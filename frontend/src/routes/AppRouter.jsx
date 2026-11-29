@@ -1,9 +1,13 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import ErrorBoundary from '../components/common/ErrorBoundary.jsx';
 import { PageLoader } from '../components/common/Display.jsx';
 import { ROLES } from '../constants/roles.js';
 import RequireRole, { RedirectIfSignedIn } from './RequireRole.jsx';
+import { warmUpServer } from '../services/apiClient.js';
+
+/** Pages where a visitor usually reads for a while before signing in: start the server early. */
+const WARM_UP_PATHS = new Set(['/', '/login', '/register']);
 
 /*
  * The landing and sign-in pages are part of the first download, because they
@@ -45,6 +49,10 @@ const InstructorProfilePage = lazy(() => import('../pages/instructor/InstructorP
 
 export default function AppRouter() {
   const location = useLocation();
+  // One silent health ping per page load (warmUpServer ignores later calls), never awaited.
+  useEffect(() => {
+    if (WARM_UP_PATHS.has(location.pathname)) warmUpServer();
+  }, [location.pathname]);
   return (
     <ErrorBoundary resetKey={location.pathname}>
       <Suspense fallback={<PageLoader />}>

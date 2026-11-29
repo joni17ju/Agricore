@@ -13,15 +13,16 @@ export function returnPathFor(user, from) {
   return typeof from === 'string' && from.startsWith(`${home}`) ? from : home;
 }
 
-/** First load is waiting on the server; explain, and offer a retry if it never answers. */
+/**
+ * First load: a quiet loader while the signed-in user is fetched (the API client
+ * retries by itself); a short error with Try again only if it never arrives.
+ */
 function StartupGate() {
   const { startupError, retryStartup } = useAuth();
   if (!startupError) return <PageLoader label="Loading AgriCore…" />;
   return (
-    <PageLoader label="The server is not answering yet">
-      <p className="page-loader__hint">
-        AgriCore&apos;s server may still be waking up, or your connection dropped. You are still signed in.
-      </p>
+    <PageLoader label="We could not load this page">
+      <p className="page-loader__hint">Please try again. You are still signed in.</p>
       <Button icon="refresh" onClick={retryStartup}>Try again</Button>
     </PageLoader>
   );

@@ -47,47 +47,77 @@ export function setToken(token) {
 }
 
 /*
- * Server status, for the "Waking up the server…" notice.
+ * Cold starts, handled quietly.
  *
- * The API runs on a free host that sleeps when idle and takes up to a minute
- * to wake. A request that is still pending after SLOW_AFTER_MS, or one being
- * retried, marks the server as waking; the notice listens through
- * subscribeServerStatus() and disappears once every request has settled.
+ * The API runs on a host that sleeps when idle and needs up to about a minute
+ * to start again. The user only ever sees each page's own loading state:
+ *   - Reads (GET) are retried every RETRY_EVERY_MS for up to GIVE_UP_AFTER_MS
+ *     when there is no response or a gateway error (502/503/504) while the
+ *     server starts. Only then does the page show its error, with Try again.
+ *   - Writes (POST, PATCH, DELETE) are never repeated: repeating one could
+ *     apply it twice (a mission attempt, a new record). If the server has not
+ *     answered recently, the client first waits for GET /health to answer,
+ *     then sends the write exactly once.
+ * A 4xx is a real answer and is never retried.
  */
-const SLOW_AFTER_MS = 2500;
-let slowRequests = 0;
-let retrying = 0;
-const statusListeners = new Set();
-
-function serverStatus() {
-  return slowRequests > 0 || retrying > 0 ? 'waking' : 'ok';
-}
-
-function emitStatus() {
-  const status = serverStatus();
-  for (const listener of statusListeners) listener(status);
-}
-
-export function subscribeServerStatus(listener) {
-  statusListeners.add(listener);
-  listener(serverStatus());
-  return () => statusListeners.delete(listener);
-}
-
-/** Fire-and-forget ping, so the server is already waking while a visitor reads the landing page. */
-export function warmUpServer() {
-  fetch(`${BASE_URL}/health`, { method: 'GET', mode: 'cors' }).catch(() => {});
-}
-
-/*
- * Retry with backoff, for the cases a sleeping or restarting server produces:
- * no response at all, or a gateway error while it boots. Only reads are
- * retried — repeating a write could apply it twice — and a 4xx is a real
- * answer, never retried.
- */
-const RETRY_DELAYS_MS = [1500, 3000, 6000, 10000, 15000, 20000];
+const RETRY_EVERY_MS = 3000;
+const GIVE_UP_AFTER_MS = 90000;
+const RECENTLY_OK_MS = 60000;
 const RETRYABLE_STATUS = new Set([502, 503, 504]);
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Shown by the page's error state when a page still cannot load after the quiet retries. */
+export const LOAD_FAILED_MESSAGE = 'We could not load this page. Please try again.';
+const SEND_FAILED_MESSAGE = 'We could not reach AgriCore. Please try again.';
+
+let lastOkAt = 0;
+const markServerOk = () => {
+  lastOkAt = Date.now();
+};
+
+/*
+ * One silent request to the health endpoint, so a sleeping server is already
+ * starting while the visitor reads the landing, login or register page.
+ * Called once per page load (main.jsx); later calls do nothing. No user data
+ * or cookies are sent, nothing waits for it and errors are ignored.
+ */
+let warmedUp = false;
+export function warmUpServer() {
+  if (warmedUp) return;
+  warmedUp = true;
+  fetch(`${BASE_URL}/health`, { method: 'GET', mode: 'cors', credentials: 'omit', cache: 'no-store' })
+    .then((response) => {
+      if (response.ok) markServerOk();
+    })
+    .catch(() => {});
+}
+
+/** Resolves true once the server answers its health check (shared by concurrent writes), or false after GIVE_UP_AFTER_MS. */
+let healthWait = null;
+function waitForServer() {
+  if (Date.now() - lastOkAt < RECENTLY_OK_MS) return Promise.resolve(true);
+  if (!healthWait) {
+    healthWait = (async () => {
+      const deadline = Date.now() + GIVE_UP_AFTER_MS;
+      for (;;) {
+        try {
+          const response = await fetch(`${BASE_URL}/health`, { method: 'GET', mode: 'cors', credentials: 'omit', cache: 'no-store' });
+          if (response.ok) {
+            markServerOk();
+            return true;
+          }
+        } catch {
+          // Not up yet: try again below.
+        }
+        if (Date.now() + RETRY_EVERY_MS > deadline) return false;
+        await wait(RETRY_EVERY_MS);
+      }
+    })().finally(() => {
+      healthWait = null;
+    });
+  }
+  return healthWait;
+}
 
 /** Raised once when a signed-in session stops being valid, so the app can say so and keep the student's place. */
 export const SESSION_EXPIRED_EVENT = 'agricore:session-expired';
@@ -105,41 +135,38 @@ async function send(path, { method, body }) {
 }
 
 async function sendWithRetry(path, options) {
-  const canRetry = options.method === 'GET';
-  let isSlow = false;
-  const slowTimer = setTimeout(() => {
-    isSlow = true;
-    slowRequests += 1;
-    emitStatus();
-  }, SLOW_AFTER_MS);
-
-  let isRetrying = false;
-  try {
-    for (let attempt = 0; ; attempt += 1) {
-      let response = null;
-      let failure = null;
-      try {
-        response = await send(path, options);
-      } catch (error) {
-        failure = error;
-      }
-      const shouldRetry = canRetry && attempt < RETRY_DELAYS_MS.length && (failure || RETRYABLE_STATUS.has(response.status));
-      if (!shouldRetry) {
-        if (failure) throw new ServiceError('Cannot reach the server. Check your connection and try again.', 0);
-        return response;
-      }
-      if (!isRetrying) {
-        isRetrying = true;
-        retrying += 1;
-        emitStatus();
-      }
-      await wait(RETRY_DELAYS_MS[attempt]);
+  if (options.method !== 'GET') {
+    // A write is sent exactly once, after the server is known to be up.
+    if (!(await waitForServer())) throw new ServiceError(SEND_FAILED_MESSAGE, 0);
+    let response;
+    try {
+      response = await send(path, options);
+    } catch {
+      throw new ServiceError(SEND_FAILED_MESSAGE, 0);
     }
-  } finally {
-    clearTimeout(slowTimer);
-    if (isSlow) slowRequests -= 1;
-    if (isRetrying) retrying -= 1;
-    if (isSlow || isRetrying) emitStatus();
+    if (!RETRYABLE_STATUS.has(response.status)) markServerOk();
+    return response;
+  }
+
+  // Reads: retried quietly while the server starts.
+  const deadline = Date.now() + GIVE_UP_AFTER_MS;
+  for (;;) {
+    let response = null;
+    let failure = null;
+    try {
+      response = await send(path, options);
+    } catch (error) {
+      failure = error;
+    }
+    if (!failure && !RETRYABLE_STATUS.has(response.status)) {
+      markServerOk();
+      return response;
+    }
+    if (Date.now() + RETRY_EVERY_MS > deadline) {
+      if (failure) throw new ServiceError(LOAD_FAILED_MESSAGE, 0);
+      return response;
+    }
+    await wait(RETRY_EVERY_MS);
   }
 }
 

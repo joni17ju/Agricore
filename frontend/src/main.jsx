@@ -20,10 +20,6 @@ import './pages/landing.css';
 import './styles/touch.css';
 
 import App from './App.jsx';
-import { warmUpServer } from './services/apiClient.js';
-
-// The API host sleeps when idle; start waking it while the first page renders.
-warmUpServer();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

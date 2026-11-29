@@ -272,8 +272,6 @@
 .skeleton-block__row:last-child { border-bottom: 0; }
 .skeleton.skeleton--circle { width: 32px; min-width: 32px; height: 32px; border-radius: 50%; }
 
-/* Server waking notice: a slim bar along the top edge, never covering content. */
-.server-wake { position: fixed; z-index: 1200; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 10px); transform: translateX(-50%); display: flex; align-items: center; gap: var(--space-2); max-width: calc(100vw - 32px); padding: 6px 14px 6px 8px; border: 1px solid var(--paper-rule); border-radius: 999px; background: var(--paper-card); box-shadow: 0 6px 18px rgba(var(--ink-rgb), 0.12); color: var(--forest-deep); font-size: var(--text-sm); animation: fade-in 240ms ease both; }
 
 /* Full-page error after something crashed (error boundary). */
 .crash-state { min-height: 60vh; min-height: 60dvh; display: grid; place-items: center; padding: var(--space-6) var(--space-4); }
