@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { returnPathFor } from '../../routes/RequireRole.jsx';
 import Button, { IconButton } from '../common/Button.jsx';
 import Icon from '../common/Icon.jsx';
+import { Logo } from '../common/Display.jsx';
 import LogoPair from '../common/LogoPair.jsx';
 import { ROLE_HOME, ROLES } from '../../constants/roles.js';
 import LoginForm from './LoginForm.jsx';
@@ -72,10 +73,7 @@ export default function AuthPanel({ view, onChangeView, onClose }) {
         <div className="auth-brand__content">
           <LogoPair tone="dark" className="auth-brand__logos" />
           <p className="auth-brand__welcome">Welcome to</p>
-          <span className="auth-brand__mark">
-            <Icon name="sprout" size={44} />
-          </span>
-          <p className="auth-brand__wordmark">AgriCore</p>
+          <span className="auth-brand__logo"><Logo light /></span>
           <p className="auth-brand__tagline">Principles of Crop Protection I</p>
         </div>
       </aside>

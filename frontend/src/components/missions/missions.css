@@ -15,6 +15,8 @@
 }
 .mission-topbar__back { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--green-700); background: var(--green-50); transition: transform var(--duration-fast) ease; }
 .mission-topbar__back:hover { transform: translateX(-2px); text-decoration: none; }
+.mission-topbar__logo { display: inline-flex; align-items: center; }
+.mission-topbar__logo .logo { --logo-h: 38px; }
 .mission-topbar__logo:hover { text-decoration: none; }
 .mission-topbar__crumbs { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--text-muted); min-width: 0; }
 .mission-topbar__crumbs strong { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

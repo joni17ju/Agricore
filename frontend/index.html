@@ -2,7 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- The AgriCore icon (shield and sprout on deep green): ICO for every browser, SVG and PNG where supported. -->
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <!-- viewport-fit=cover lets the layout pad itself for notches and rounded corners (env(safe-area-inset-*));
          interactive-widget=resizes-content makes Chrome shrink the page when the on-screen keyboard opens,
          so a focused field and the button under it can always be scrolled into view. -->
@@ -16,28 +21,31 @@
       html, body { background: #f6f2e8; margin: 0; }
       /* Shown until the app's script runs (React replaces #root's contents). */
       .boot { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; font: 600 1.05rem Georgia, 'Source Serif 4', serif; color: #143823; }
-      .boot svg { overflow: visible; }
-      .boot .stem { stroke: #1f5136; stroke-width: 2.6; stroke-linecap: round; fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; animation: boot-stem 1.8s ease-in-out infinite; }
-      .boot .leaf { fill: #1f5136; transform-box: fill-box; transform: scale(0); animation: boot-leaf 1.8s ease-in-out infinite; }
-      .boot .leaf-l { fill: #477258; transform-origin: 100% 100%; }
-      .boot .leaf-r { transform-origin: 0% 100%; animation-delay: 0.1s; }
-      @keyframes boot-stem { 0% { stroke-dashoffset: 1; } 35%, 80% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
-      @keyframes boot-leaf { 0%, 30% { transform: scale(0); } 55%, 80% { transform: scale(1); } 100% { transform: scale(1); opacity: 0; } }
-      @media (prefers-reduced-motion: reduce) { .boot .stem, .boot .leaf { animation: none; stroke-dashoffset: 0; transform: none; } }
+      /* The AgriCore mark, breathing gently (still with reduced motion). */
+      .boot img { width: auto; height: 64px; animation: boot-breathe 1.8s ease-in-out infinite; }
+      @keyframes boot-breathe { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.94); opacity: 0.72; } }
+      @media (prefers-reduced-motion: reduce) { .boot img { animation: none; } }
     </style>
     <meta name="description" content="AgriCore — gamified learning platform for Principles of Crop Protection I, DOrSU" />
-    <meta name="theme-color" content="#f6f2e8" />
+    <meta name="theme-color" content="#14532d" />
     <title>AgriCore · Principles of Crop Protection I</title>
+    <!-- Link previews (Facebook, Messenger, X, Slack…): the logo on cream, 1200 × 630. Absolute URLs, as the crawlers need. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AgriCore" />
+    <meta property="og:title" content="AgriCore · Principles of Crop Protection I" />
+    <meta property="og:description" content="Gamified learning platform for Principles of Crop Protection I, DOrSU." />
+    <meta property="og:url" content="https://agricore-web.vercel.app/" />
+    <meta property="og:image" content="https://agricore-web.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The AgriCore logo" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://agricore-web.vercel.app/og-image.png" />
   </head>
   <body>
     <div id="root">
       <div class="boot" role="status">
-        <svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true">
-          <path d="M10 41.5h28" stroke="#d9d0bb" stroke-width="2.4" stroke-linecap="round" fill="none" />
-          <path class="stem" d="M24 41V20" pathLength="1" />
-          <path class="leaf leaf-r" d="M24 24c0-7 4.6-11.5 12-11.5 0 7.8-4.6 11.8-12 11.5Z" />
-          <path class="leaf leaf-l" d="M24 30c0-6-3.9-9.6-10-9.6 0 6.6 3.9 10 10 9.6Z" />
-        </svg>
+        <img src="/images/brand/agricore-mark.png" alt="" width="107" height="140" />
         <span>Loading AgriCore…</span>
       </div>
     </div>

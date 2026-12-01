@@ -98,6 +98,9 @@ export function EmptyState({ icon = 'leaf', title, message, action }) {
   );
 }
 
+/** Where the logo files live (public/images/brand/). */
+const BRAND_DIR = '/images/brand/';
+
 /**
  * The app's one loading animation: a sprout whose stem grows and whose two
  * leaves unfold, then starts again. Pure SVG and CSS, in forest green on the
@@ -123,11 +126,11 @@ export function LoadingState({ label = 'Loading…', compact = false }) {
   );
 }
 
-/** Full-height loader for first load and route changes. */
+/** Full-height loader for first load and route changes: the AgriCore mark, breathing gently. */
 export function PageLoader({ label = 'Loading AgriCore…', children }) {
   return (
     <div className="page-loader" role="status" aria-live="polite">
-      <SproutLoader size={56} />
+      <img className="page-loader__mark" src={`${BRAND_DIR}agricore-mark.png`} alt="" width="107" height="140" />
       <span className="page-loader__label">{label}</span>
       {children}
     </div>
@@ -222,17 +225,24 @@ export function PageHeader({ title, subtitle, backTo, backLabel = 'Back', action
   );
 }
 
+/**
+ * The AgriCore logo, from the image files in public/images/brand/ (made from
+ * images/logos/agricore-logo-source.png). One place for every use:
+ *
+ *   <Logo />          symbol + wordmark
+ *   <Logo compact />  the symbol only
+ *   <Logo light />    the version for dark green backgrounds
+ *
+ * The full logo also carries the symbol-only image, hidden; narrow places
+ * (phone navbar, sidebar rail) switch to it in CSS (.logo__full / .logo__mark).
+ * Height comes from --logo-h (default 40px); the width follows the image.
+ */
 export function Logo({ light = false, compact = false }) {
+  const tone = light ? '-light' : '';
   return (
-    <span className={`logo ${light ? 'logo--light' : ''}`}>
-      <span className="logo__mark">
-        <svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true">
-          <path d="M16 27V15" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M16 17c0-5.5 3.8-9.5 10-9.5 0 6.5-3.8 9.8-10 9.5Z" fill="currentColor" opacity="0.75" />
-          <path d="M16 21c0-4.8-3.2-8-8.5-8 0 5.6 3.2 8.4 8.5 8Z" fill="currentColor" />
-        </svg>
-      </span>
-      {!compact && <span className="logo__text">AgriCore</span>}
+    <span className={`logo ${light ? 'logo--light' : ''} ${compact ? 'logo--compact' : ''}`}>
+      {!compact && <img className="logo__full" src={`${BRAND_DIR}agricore-logo${tone}.png`} alt="AgriCore" width="549" height="140" decoding="async" />}
+      <img className="logo__mark" src={`${BRAND_DIR}agricore-mark${tone}.png`} alt="AgriCore" width="107" height="140" decoding="async" />
     </span>
   );
 }

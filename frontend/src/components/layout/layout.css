@@ -45,6 +45,7 @@
 .sidebar__collapse:hover { background: var(--green-50); color: var(--green-700); }
 .sidebar__collapse:active { transform: scale(0.92); }
 .sidebar__brand { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-2) var(--space-5); }
+.sidebar__brand .logo { --logo-h: 38px; }
 .sidebar__logo:hover { text-decoration: none; }
 .sidebar__close { display: none; color: var(--on-dark-muted); }
 .sidebar__close:hover { background: rgba(var(--white-rgb), 0.1); color: var(--white); }
@@ -123,11 +124,12 @@
   .sidebar__collapse { display: grid; }
 
   .sidebar-collapsed .sidebar { width: var(--sidebar-rail); padding-inline: var(--space-2); }
-  .sidebar-collapsed .sidebar .logo__text,
+  .sidebar-collapsed .sidebar .logo__full,
   .sidebar-collapsed .sidebar__group-label,
   .sidebar-collapsed .sidebar__link-label,
   .sidebar-collapsed .sidebar__user-text { display: none; }
   .sidebar-collapsed .sidebar__brand { justify-content: center; padding-inline: 0; }
+  .sidebar-collapsed .sidebar .logo .logo__mark { display: block; }
   .sidebar-collapsed .sidebar__link,
   .sidebar-collapsed .sidebar__logout { justify-content: center; padding-inline: 0; }
   .sidebar-collapsed .sidebar__link:hover { padding-left: 0; }
@@ -177,8 +179,9 @@
 /* Tablet: icon rail */
 @media (max-width: 1100px) and (min-width: 769px) {
   .sidebar { width: var(--sidebar-rail); padding-inline: var(--space-2); }
-  .sidebar .logo__text, .sidebar__group-label, .sidebar__link-label, .sidebar__user-text { display: none; }
+  .sidebar .logo__full, .sidebar__group-label, .sidebar__link-label, .sidebar__user-text { display: none; }
   .sidebar__brand { justify-content: center; padding-inline: 0; }
+  .sidebar .logo .logo__mark { display: block; }
   .sidebar__link, .sidebar__logout { justify-content: center; padding-inline: 0; }
   .sidebar__link:hover { padding-left: 0; }
   .sidebar__link.is-active::before { left: -8px; }

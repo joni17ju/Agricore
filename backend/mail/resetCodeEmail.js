@@ -27,6 +27,52 @@ const BORDER = '#dfe7e2';
  */
 const FONT = "Arial, 'Helvetica Neue', Helvetica, sans-serif";
 
+/**
+ * Where the app is served, for the logo image in the banner: PUBLIC_APP_URL
+ * when set, otherwise the first https origin in CORS_ORIGINS (the live
+ * frontend). Only a plain https origin is used; without one the banner keeps
+ * its text-only version.
+ */
+export function publicAppUrl(env = process.env) {
+  const candidates = [env.PUBLIC_APP_URL, ...String(env.CORS_ORIGINS ?? '').split(',')];
+  for (const raw of candidates) {
+    try {
+      const url = new URL(String(raw ?? '').trim());
+      if (url.protocol === 'https:') return url.origin;
+    } catch {
+      // Not a URL: try the next one.
+    }
+  }
+  return null;
+}
+
+/** The light AgriCore logo (for the dark green banner) is 549 × 140; shown 40 px tall. */
+const LOGO_PATH = '/images/brand/agricore-logo-light.png';
+const LOGO_WIDTH = 157;
+const LOGO_HEIGHT = 40;
+
+/**
+ * The banner's brand block. With a known site address: the logo image, whose
+ * alt text is styled like the old wordmark, so a client that blocks images
+ * still shows "AgriCore" in white. Without one: the text-only block.
+ */
+function brandBlock(siteUrl) {
+  const tagline = `<div style="color:${GREEN_100}; font-family:${FONT}; font-size:12px; padding-top:6px;">Principles of Crop Protection I</div>`;
+  if (siteUrl) {
+    return `<td style="vertical-align:middle;">
+            <img src="${siteUrl}${LOGO_PATH}" width="${LOGO_WIDTH}" height="${LOGO_HEIGHT}" alt="AgriCore" style="display:block; width:${LOGO_WIDTH}px; height:${LOGO_HEIGHT}px; border:0; outline:none; text-decoration:none; color:#ffffff; font-family:${FONT}; font-size:21px; font-weight:bold;" />
+            ${tagline}
+          </td>`;
+  }
+  return `<td style="padding-right:12px; vertical-align:middle;">
+            <div style="width:36px; height:36px; background-color:${GREEN_700}; border-radius:9px; text-align:center; line-height:36px; font-size:20px;">&#127793;</div>
+          </td>
+          <td style="vertical-align:middle;">
+            <div style="color:#ffffff; font-family:${FONT}; font-size:21px; font-weight:bold; letter-spacing:-0.2px;">AgriCore</div>
+            ${tagline}
+          </td>`;
+}
+
 /*
  * The digits are spread with letter-spacing rather than by inserting spaces
  * between them. Real spaces are wrap opportunities, and on a narrow phone the
@@ -58,7 +104,7 @@ export function resetCodeText({ firstName, code, expiryMinutes }) {
   ].join('\n');
 }
 
-export function resetCodeHtml({ firstName, code, expiryMinutes }) {
+export function resetCodeHtml({ firstName, code, expiryMinutes, siteUrl = publicAppUrl() }) {
   return `<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -83,16 +129,9 @@ Your verification code is ${code}. It expires in ${expiryMinutes} minutes.
     <td style="background-color:${GREEN_800}; padding:28px 32px;">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0">
         <tr>
-          <!-- The sprout mark is drawn with a table cell rather than an image:
-               many clients block remote images by default, and an image-only
-               logo would leave a broken box at the top of the mail. -->
-          <td style="padding-right:12px; vertical-align:middle;">
-            <div style="width:36px; height:36px; background-color:${GREEN_700}; border-radius:9px; text-align:center; line-height:36px; font-size:20px;">&#127793;</div>
-          </td>
-          <td style="vertical-align:middle;">
-            <div style="color:#ffffff; font-family:${FONT}; font-size:21px; font-weight:bold; letter-spacing:-0.2px;">AgriCore</div>
-            <div style="color:${GREEN_100}; font-family:${FONT}; font-size:12px; padding-top:2px;">Principles of Crop Protection I</div>
-          </td>
+          <!-- The AgriCore logo (light version) from the live site, with alt text
+               styled as the wordmark: many clients block remote images by default. -->
+          ${brandBlock(siteUrl)}
         </tr>
       </table>
     </td>

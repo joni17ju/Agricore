@@ -640,25 +640,9 @@ html:has(.landing) {
   color: var(--green-200);
 }
 
-.auth-brand__mark {
-  display: grid;
-  place-items: center;
-  width: 84px;
-  height: 84px;
-  margin: var(--space-2) 0;
-  border-radius: var(--radius-xl);
-  background: rgba(var(--white-rgb), 0.14);
-  border: 1px solid rgba(var(--white-rgb), 0.22);
-  color: var(--white);
-}
-
-.auth-brand__wordmark {
-  margin: 0;
-  font-size: clamp(1.9rem, 3vw, 2.5rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1;
-}
+/* The AgriCore logo, light version (the panel is dark green). */
+.auth-brand__logo { margin: var(--space-2) 0; }
+.auth-brand__logo .logo { --logo-h: clamp(56px, 6vw, 72px); }
 
 .auth-brand__tagline {
   margin: 0;
@@ -824,16 +808,8 @@ html:has(.landing) {
   .auth-brand__welcome,
   .auth-brand__tagline { display: none; }
 
-  .auth-brand__mark {
-    width: 46px;
-    height: 46px;
-    margin: 0;
-    border-radius: var(--radius-md);
-  }
-
-  .auth-brand__mark .icon { width: 26px; height: 26px; }
-
-  .auth-brand__wordmark { font-size: 1.5rem; }
+  .auth-brand__logo { margin: 0; }
+  .auth-brand__logo .logo { --logo-h: 40px; }
 
   .auth-form-panel__inner { padding: var(--space-6) var(--space-5); }
 }
@@ -1165,7 +1141,6 @@ html:has(.landing) {
   /* Logo, Login, Register and the menu button share one row on small phones. */
   .landing-nav__actions { gap: 6px; }
   .landing-nav__actions .btn--sm { padding-inline: 12px; }
-  .landing-nav__brand .logo__text { font-size: 1.05rem; }
 }
 
 /* ───────── Brand lockup: [logo] [logo] | [AgriCore icon] AgriCore ─────────
@@ -1174,6 +1149,12 @@ html:has(.landing) {
 .brand-lockup__divider { flex: 0 0 1px; align-self: stretch; min-height: 32px; margin-block: 4px; background: var(--paper-rule); }
 .brand-lockup__name { display: inline-flex; align-items: center; flex-shrink: 0; color: inherit; text-decoration: none; }
 .brand-lockup__name:hover { text-decoration: none; }
+.brand-lockup .logo { --logo-h: 42px; }
+/* Phones: the navbar shares its row with Login, Register and the menu, so it shows the symbol only. */
+@media (max-width: 560px) {
+  .landing-nav__brandgroup .logo .logo__full { display: none; }
+  .landing-nav__brandgroup .logo .logo__mark { display: block; }
+}
 .landing-footer__brand { justify-content: center; }
 @media (max-width: 380px) {
   /* Narrowest phones: a little less space between the pieces, same sizes. */

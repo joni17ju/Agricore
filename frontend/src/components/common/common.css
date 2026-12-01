@@ -258,6 +258,9 @@
 }
 
 .page-loader { min-height: 60vh; min-height: 60dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); padding: var(--space-8) var(--space-4); color: var(--ink-muted); text-align: center; }
+.page-loader__mark { width: auto; height: 64px; animation: page-loader-breathe 1.8s ease-in-out infinite; }
+@keyframes page-loader-breathe { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.94); opacity: 0.72; } }
+@media (prefers-reduced-motion: reduce) { .page-loader__mark { animation: none; } }
 .page-loader__label { font-family: var(--font-serif, 'Source Serif 4', Georgia, serif); font-size: var(--text-lg); color: var(--forest-deep); }
 .page-loader__hint { max-width: 34ch; font-size: var(--text-sm); color: var(--ink-muted); margin: 0; }
 
@@ -314,10 +317,11 @@
 .page-header__actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 
 /* ───────── Logo ───────── */
-.logo { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 800; font-size: var(--text-lg); color: var(--green-800); }
-.logo__mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-sm); background: var(--green-700); color: var(--green-100); box-shadow: inset 0 -2px 0 rgba(var(--black-rgb), 0.15); }
-.logo--light { color: var(--white); }
-.logo--light .logo__mark { background: rgba(var(--white-rgb), 0.16); color: var(--green-100); }
+/* The AgriCore logo (Logo in Display.jsx): image files, height from --logo-h, width from the image. */
+.logo { --logo-h: 40px; display: inline-flex; align-items: center; flex-shrink: 0; line-height: 0; }
+.logo img { display: block; height: var(--logo-h); width: auto; max-width: none; }
+.logo .logo__mark { display: none; }
+.logo--compact .logo__mark { display: block; }
 
 /* ───────── Forms ───────── */
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }

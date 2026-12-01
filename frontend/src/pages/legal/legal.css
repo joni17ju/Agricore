@@ -65,6 +65,7 @@
 .legal__back:hover,
 .legal__switch:hover { color: var(--forest-deep); text-decoration: underline; text-underline-offset: 3px; }
 .legal__brand { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.legal__brand .logo { --logo-h: 38px; }
 
 /* ── Title block ── */
 .legal__hero {
