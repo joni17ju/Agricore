@@ -94,6 +94,39 @@ function WeeklyChart({ weekly }) {
   );
 }
 
+/** A title for the share of challenge stars earned (stars never change the score). */
+export function starTitle(stars, max) {
+  if (!max || !stars) return null;
+  const share = stars / max;
+  if (share >= 1) return 'IPM Champion';
+  if (share >= 0.7) return 'IPM Expert';
+  if (share >= 0.4) return 'Field Scout';
+  return 'Apprentice Grower';
+}
+
+/** Challenges decided by the server's replay: stars earned, a title, and each challenge. */
+function ChallengeSummary({ breakdown: b }) {
+  const title = starTitle(b.stars, b.starsMax);
+  return (
+    <section aria-labelledby="ipm-challenges-title">
+      <h3 id="ipm-challenges-title" className="text-sm"><Icon name="star" size={16} /> Challenges</h3>
+      <p className="ipm-stars-summary">
+        <strong>★ {b.stars} of {b.starsMax} stars</strong>
+        {title && <span className="ipm-title">{title}</span>}
+        <span className="text-muted">Optional extras: they do not change your score or XP.</span>
+      </p>
+      <ul className="ipm-challenge-list">
+        {b.challenges.map((c) => (
+          <li key={c.id} className={c.done ? 'is-done' : ''}>
+            <Icon name={c.done ? 'star' : 'x'} size={16} />
+            <span><strong>{c.name}</strong> {'★'.repeat(c.stars)} {c.done ? '· earned' : '· not this time'}<br />{c.text}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** The result screen's season report, from the server's replay. */
 export default function IpmSeasonReport({ breakdown: b }) {
   if (!b?.weekly || !b?.stats) return null;
@@ -127,6 +160,7 @@ export default function IpmSeasonReport({ breakdown: b }) {
           <div><dt>Hints and wrong names</dt><dd>−{b.parts.hintPenalty + b.parts.misdiagnosisPenalty}</dd></div>
         )}
       </dl>
+      {Array.isArray(b.challenges) && b.challenges.length > 0 && <ChallengeSummary breakdown={b} />}
       <WeeklyChart weekly={b.weekly} />
       <div className="ipm-season__cols">
         <div>

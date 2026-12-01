@@ -20,7 +20,8 @@
     ],
     "enemies": { "start": 5, "cap": 8 },
     "events": { "rain": true, "outbreaks": 2, "drift": false, "market": false, "inspection": false, "pollinatorVisit": true },
-    "objectives": ["prevention", "diagnoseAll", "nonChemical", "chemicalLast", "beneficials", "health"]
+    "objectives": ["prevention", "diagnoseAll", "nonChemical", "chemicalLast", "beneficials", "health"],
+    "challenges": ["scoutFirst", "zeroSpray", "beeFriendly", { "id": "thrifty", "pct": 20 }, "perfectIpm"]
   },
   "hint": "Prevention first: set resistant varieties, rotation and clean seed in the Season Plan. Then use the pyramid: cultural, mechanical and biological controls before any pesticide.",
   "explanation": "IPM combines tactics in order of risk: prevention and monitoring at the base, cultural, physical and biological controls next, and selective chemicals only as needed (Lesson 3)."

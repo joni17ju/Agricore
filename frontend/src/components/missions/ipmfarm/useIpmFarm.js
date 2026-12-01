@@ -1,24 +1,28 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CROPS, OPTIONS, PESTS, PRODUCTS, createFarm, evaluateFarm, liveRating, checkObjectives } from '../../../utils/ipmFarm.js';
+import { CROPS, OPTIONS, PESTS, PRODUCTS, createFarm, evaluateFarm, evaluateChallenges, liveRating, checkObjectives } from '../../../utils/ipmFarm.js';
 import { useMissionSound } from '../sound/MissionSound.jsx';
 
 /**
  * The live season of the IPM Farm Manager.
  *
  * It drives the same engine the server replays (utils/ipmFarm.js) with the
- * attempt's seed, on a fixed tick: one farm day per tick, never faster than
- * the speed allows, and paused while the tab is hidden. Animation runs
- * separately (FarmMap's requestAnimationFrame); the game logic never reads a
- * clock or Math.random. What is sent at the end is only the action log.
+ * attempt's seed, on a fixed tick: one farm day per tick, paused while the tab
+ * is hidden or the page goes to the background. Animation runs separately
+ * (FarmMap's requestAnimationFrame); the game logic never reads a clock or
+ * Math.random. What is sent at the end is only the action log.
  *
- * Autosave: after every change the log and the current day are kept in
- * localStorage under `autosave.key`, so a refresh can resume the same
- * attempt (same server seed) at the same day. Nothing unfinished is ever
- * submitted.
+ * Practice: while the tutorial runs, the game shows a separate practice farm
+ * (same level, its own fixed seed, a few days in so pests are there). Nothing
+ * done on it is logged, saved or scored, and the real season waits untouched.
+ *
+ * Autosave: after every change the real farm's log and day are kept in
+ * localStorage under `autosave.key`, so a refresh can resume the same attempt.
  */
 export const SPEEDS = [0, 1, 2, 4];
 const DAY_MS = 1400;
 const AUTOSAVE_VERSION = 1;
+const PRACTICE_SEED = 424242;
+const PRACTICE_DAYS = 3;
 
 /** A seed for previews (no server attempt): the preview is never submitted. */
 export const previewSeed = () => Math.floor(Math.random() * 2147483646) + 1;
@@ -46,22 +50,10 @@ function buildFarm(scenarioData, seed, resume) {
   }
 }
 
-export function readAutosave(key) {
-  try {
-    const raw = key ? window.localStorage.getItem(key) : null;
-    const saved = raw ? JSON.parse(raw) : null;
-    return saved?.v === AUTOSAVE_VERSION ? saved : null;
-  } catch {
-    return null;
-  }
-}
-
-export function clearAutosave(key) {
-  try {
-    if (key) window.localStorage.removeItem(key);
-  } catch {
-    // Storage blocked: nothing to clear.
-  }
+function buildPractice(scenarioData) {
+  const farm = createFarm(scenarioData, PRACTICE_SEED);
+  for (let d = 0; d < PRACTICE_DAYS && !farm.state.done; d += 1) farm.advance();
+  return farm;
 }
 
 /** Latest scouting counts the student may see on a plot (named pests only). */
@@ -127,21 +119,26 @@ export function nextHint(farm) {
 
 /**
  * The game state for the components. `autosave` = { key, attemptId } (none in
- * the instructor's preview).
+ * the instructor's preview). `practice` switches to the tutorial's practice farm.
  */
-export function useIpmFarm({ scenarioData, seed, resume, autosave, started }) {
+export function useIpmFarm({ scenarioData, seed, resume, autosave, started, practice = 0 }) {
   const sound = useMissionSound();
   const built = useMemo(() => buildFarm(scenarioData, seed, resume), [scenarioData, seed, resume]);
-  const farm = built.farm;
+  // A fresh practice farm for every tutorial run (practice is a counter, 0 = off).
+  const practiceFarm = useMemo(() => (practice ? buildPractice(scenarioData) : null), [practice, scenarioData]);
+  const isPractice = Boolean(practiceFarm);
+  const farm = practiceFarm ?? built.farm;
   const [, setVersion] = useState(0);
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
   const [speed, setSpeedState] = useState(0);
   const [toasts, setToasts] = useState([]);
-  const [ended, setEnded] = useState(() => farm.state.done);
   const effects = useRef([]);
   const flash = useRef({});
-  const seenMessages = useRef(farm.messages.length);
+  const seenMessages = useRef({ farm: null, count: 0 });
+  const lostChallenges = useRef(new Set());
   const toastId = useRef(0);
+
+  const ended = !isPractice && built.farm.state.done;
 
   const toast = useCallback((text, tone = 'info') => {
     toastId.current += 1;
@@ -159,26 +156,28 @@ export function useIpmFarm({ scenarioData, seed, resume, autosave, started }) {
   }, [farm]);
 
   const save = useCallback(() => {
-    if (!autosave?.key) return;
+    if (!autosave?.key || isPractice) return;
+    const real = built.farm;
     try {
       window.localStorage.setItem(autosave.key, JSON.stringify({
         v: AUTOSAVE_VERSION,
         attemptId: autosave.attemptId,
         seed,
-        log: farm.log,
-        day: farm.state.day,
-        week: Math.floor(farm.state.day / 7) + 1,
+        log: real.log,
+        day: real.state.day,
+        week: Math.floor(real.state.day / 7) + 1,
         savedAt: Date.now(),
       }));
     } catch {
       // Storage full or blocked: the run continues, it just cannot be resumed.
     }
-  }, [autosave, farm, seed]);
+  }, [autosave, built.farm, isPractice, seed]);
 
   /** New engine messages (events, diagnoses, poisoning...) become toasts, sounds and effects. */
   const readMessages = useCallback(() => {
-    const fresh = farm.messages.slice(seenMessages.current);
-    seenMessages.current = farm.messages.length;
+    if (seenMessages.current.farm !== farm) seenMessages.current = { farm, count: farm.messages.length };
+    const fresh = farm.messages.slice(seenMessages.current.count);
+    seenMessages.current.count = farm.messages.length;
     for (const m of fresh) {
       toast(m.text, m.tone);
       if (m.kind === 'drift') {
@@ -193,36 +192,58 @@ export function useIpmFarm({ scenarioData, seed, resume, autosave, started }) {
       else if (m.kind === 'misdiagnose') sound.wrong();
       else if (m.kind === 'harvest') sound.harvest?.();
     }
-  }, [farm, toast, effect, sound]);
+    // A challenge that can no longer be met is announced once (real season only).
+    if (!isPractice) {
+      for (const c of evaluateChallenges(farm)) {
+        if (c.failed && !lostChallenges.current.has(c.id)) {
+          lostChallenges.current.add(c.id);
+          toast(`Challenge missed: ${c.name}.`, 'warn');
+        }
+      }
+    }
+  }, [farm, isPractice, toast, effect, sound]);
+
+  // Messages already on a resumed farm are not replayed as toasts; challenges already lost are not re-announced.
+  useEffect(() => {
+    seenMessages.current = { farm, count: farm.messages.length };
+    if (!isPractice) for (const c of evaluateChallenges(farm)) if (c.failed) lostChallenges.current.add(c.id);
+  }, [farm, isPractice]);
 
   const step = useCallback(() => {
-    if (farm.state.done) return;
+    if (farm.state.done || isPractice) return;
     const before = Object.fromEntries(farm.plots.map((x) => [x.id, x.health]));
     farm.advance();
     const now = performance.now();
     for (const x of farm.plots) if (before[x.id] - x.health > 0.006) flash.current[x.id] = now;
     readMessages();
-    if (farm.state.done) {
-      setEnded(true);
-      setSpeedState(0);
-    }
+    if (farm.state.done) setSpeedState(0);
     save();
     refresh();
-  }, [farm, readMessages, save, refresh]);
+  }, [farm, isPractice, readMessages, save, refresh]);
 
-  // The season clock: a fixed tick per farm day.
+  // The season clock: a fixed tick per farm day; never during practice.
   useEffect(() => {
-    if (!started || ended || speed === 0) return undefined;
+    if (!started || ended || isPractice || speed === 0) return undefined;
     const id = window.setInterval(step, DAY_MS / speed);
     return () => window.clearInterval(id);
-  }, [started, ended, speed, step]);
+  }, [started, ended, isPractice, speed, step]);
 
-  // Pause while the tab is hidden.
+  // Pause while the tab is hidden or the page goes to the background, and when practice starts.
   useEffect(() => {
-    const onHide = () => document.hidden && setSpeedState(0);
+    const pause = () => setSpeedState(0);
+    const onHide = () => document.hidden && pause();
     document.addEventListener('visibilitychange', onHide);
-    return () => document.removeEventListener('visibilitychange', onHide);
+    window.addEventListener('pagehide', pause);
+    document.addEventListener('freeze', pause);
+    return () => {
+      document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('pagehide', pause);
+      document.removeEventListener('freeze', pause);
+    };
   }, []);
+  useEffect(() => {
+    if (isPractice) setSpeedState(0);
+  }, [isPractice]);
 
   /** Takes one action; returns the engine's answer. */
   const act = useCallback((action) => {
@@ -260,23 +281,29 @@ export function useIpmFarm({ scenarioData, seed, resume, autosave, started }) {
   }, [farm, sound, toast, effect, readMessages, save, refresh]);
 
   const setSpeed = useCallback((value) => {
-    setSpeedState(SPEEDS.includes(value) ? value : 0);
+    setSpeedState(isPractice ? 0 : SPEEDS.includes(value) ? value : 0);
     sound.click();
-  }, [sound]);
+  }, [sound, isPractice]);
 
   /** Plays the rest of the season with no more actions (the student chose to stop managing). */
   const finishSeason = useCallback(() => {
+    if (isPractice) return;
     while (!farm.state.done) farm.advance();
     readMessages();
-    setEnded(true);
     setSpeedState(0);
     save();
     refresh();
-  }, [farm, readMessages, save, refresh]);
+  }, [farm, isPractice, readMessages, save, refresh]);
 
   // Local preview of the result: the same rules the server replays (which decides).
-  const preview = useMemo(() => (ended ? evaluateFarm(farm) : null), [ended, farm]);
-  const answers = useCallback(() => ({ log: farm.log.map((a) => ({ ...a })), claimed: { score: preview?.score ?? null } }), [farm, preview]);
+  const preview = useMemo(() => (ended ? evaluateFarm(built.farm) : null), [ended, built.farm]);
+  const answers = useCallback(() => ({
+    log: built.farm.log.map((a) => ({ ...a })),
+    claimed: {
+      score: preview?.score ?? null,
+      challenges: (preview?.breakdown.challenges ?? []).filter((c) => c.done).map((c) => c.id),
+    },
+  }), [built.farm, preview]);
 
   const s = farm.state;
   // The HUD shows the farm as it is now (a spray's effect at once), not the start-of-day snapshot.
@@ -291,6 +318,8 @@ export function useIpmFarm({ scenarioData, seed, resume, autosave, started }) {
   const potential = farm.plots.reduce((sum, x) => sum + CROPS[x.crop].yield * CROPS[x.crop].price, 0);
   return {
     farm,
+    realFarm: built.farm,
+    isPractice,
     params: farm.params,
     state: s,
     last,
@@ -309,6 +338,7 @@ export function useIpmFarm({ scenarioData, seed, resume, autosave, started }) {
     flash,
     rating: liveRating(farm),
     objectives: checkObjectives(farm),
+    challenges: evaluateChallenges(farm),
     pressure: scoutedPressure(farm),
     potential,
     environment: Math.round(100 * (0.4 * last.enemies + 0.2 * (last.pollinators / 100) + 0.25 * (last.water / 100) + 0.15 * (last.soil / 100))),

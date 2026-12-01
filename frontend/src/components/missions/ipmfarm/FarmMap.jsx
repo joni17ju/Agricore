@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { FARM_GRID, PESTS } from '../../../utils/ipmFarm.js';
 import Icon from '../../common/Icon.jsx';
 import { MAP_H, MAP_W, PEST_SPRITE, TILE, drawBackground, drawFarm, drawRain, plotAt } from './farmArt.js';
 
 const ZOOMS = [1, 1.5, 2, 3];
-/** Art pixels are drawn at this many canvas pixels, then shown with image-rendering: pixelated. */
-const SCALE = 3;
+const MAX_SCALE = 8;
 
 /** What the map shows of the farm this frame. */
 function viewOf(game) {
@@ -61,15 +60,21 @@ function neighbour(plots, fromId, dx, dy) {
 
 /**
  * The farm map: a canvas drawn every animation frame from the engine's state,
- * inside a scrollable viewport (drag or swipe to pan; buttons, Ctrl+wheel or
- * pinch to zoom). Tap or click a plot to use the selected tool on it; with
- * the keyboard, arrows move a cursor between plots and Enter picks one.
+ * inside a viewport the student pans by dragging (mouse or finger) and zooms
+ * with the buttons, Ctrl+wheel or a pinch. The page itself never scrolls or
+ * bounces while the map is touched (touch-action: none). The canvas backing
+ * store follows its displayed size × devicePixelRatio, rounded up to whole
+ * art pixels, so the pixel art stays crisp at every size and after rotation.
+ *
+ * Tap or click a plot to use the selected tool on it; with the keyboard,
+ * arrows move a cursor between plots and Enter picks one.
  */
-export default function FarmMap({ game, selected, onPick, highlightPlot, label }) {
+const FarmMap = forwardRef(function FarmMap({ game, selected, onPick, highlightPlot, label }, ref) {
   const canvasRef = useRef(null);
   const viewportRef = useRef(null);
   const bgRef = useRef(null);
   const bgKey = useRef('');
+  const scaleRef = useRef(3);
   const pointers = useRef(new Map());
   const drag = useRef(null);
   const pinch = useRef(null);
@@ -84,6 +89,31 @@ export default function FarmMap({ game, selected, onPick, highlightPlot, label }
     ui.current = { selected, cursor, focused, highlightPlot };
   });
 
+  // Backing-store size: displayed width × devicePixelRatio, in whole art-pixel steps.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const fit = () => {
+      const w = canvas.getBoundingClientRect().width || MAP_W;
+      const dpr = window.devicePixelRatio || 1;
+      const scale = Math.max(1, Math.min(MAX_SCALE, Math.ceil((w * dpr) / MAP_W)));
+      if (scale !== scaleRef.current || canvas.width !== MAP_W * scale) {
+        scaleRef.current = scale;
+        canvas.width = MAP_W * scale;
+        canvas.height = MAP_H * scale;
+      }
+    };
+    fit();
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
+    ro?.observe(canvas);
+    window.addEventListener('resize', fit);
+    window.addEventListener('orientationchange', fit);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', fit);
+      window.removeEventListener('orientationchange', fit);
+    };
+  }, []);
+
   // The animation loop (requestAnimationFrame stops by itself while the tab is hidden).
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -96,7 +126,7 @@ export default function FarmMap({ game, selected, onPick, highlightPlot, label }
       lastDraw = t;
       const g = gameRef.current;
       const flowerStrip = g.farm.state.flowerStrip >= 0;
-      const key = `${flowerStrip}`;
+      const key = `${flowerStrip}:${g.params.plots.length}`;
       if (!bgRef.current || bgKey.current !== key) {
         const bg = document.createElement('canvas');
         bg.width = MAP_W;
@@ -105,7 +135,8 @@ export default function FarmMap({ game, selected, onPick, highlightPlot, label }
         bgRef.current = bg;
         bgKey.current = key;
       }
-      ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+      const scale = scaleRef.current;
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(bgRef.current, 0, 0);
       const view = viewOf(g);
@@ -157,6 +188,34 @@ export default function FarmMap({ game, selected, onPick, highlightPlot, label }
     zoomTo(ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, i + dir))]);
   };
 
+  // For the tutorial: reset the view, and where a plot is on screen.
+  useImperativeHandle(ref, () => ({
+    resetZoom: () => {
+      setZoom(1);
+      const vp = viewportRef.current;
+      if (vp) {
+        vp.scrollLeft = 0;
+        vp.scrollTop = 0;
+      }
+    },
+    plotRect: (id) => {
+      const def = game.params.plots.find((x) => x.id === id);
+      const canvas = canvasRef.current;
+      const vp = viewportRef.current;
+      if (!def || !canvas || !vp) return undefined;
+      const c = canvas.getBoundingClientRect();
+      const v = vp.getBoundingClientRect();
+      const [x, y, w, h] = def.rect;
+      // The part of the plot that is visible: inside the map viewport and the window.
+      const left = Math.max(v.left, 0, c.left + (x / FARM_GRID.cols) * c.width);
+      const top = Math.max(v.top, 0, c.top + (y / FARM_GRID.rows) * c.height);
+      const right = Math.min(v.right, window.innerWidth, c.left + ((x + w) / FARM_GRID.cols) * c.width);
+      const bottom = Math.min(v.bottom, window.innerHeight, c.top + ((y + h) / FARM_GRID.rows) * c.height);
+      if (right <= left || bottom <= top) return undefined;
+      return new DOMRect(left, top, right - left, bottom - top);
+    },
+  }), [game.params.plots]);
+
   const onPointerDown = (e) => {
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.current.size === 2) {
@@ -166,7 +225,7 @@ export default function FarmMap({ game, selected, onPick, highlightPlot, label }
       return;
     }
     const vp = viewportRef.current;
-    drag.current = { x: e.clientX, y: e.clientY, left: vp.scrollLeft, top: vp.scrollTop, moved: false, mouse: e.pointerType === 'mouse' };
+    drag.current = { x: e.clientX, y: e.clientY, left: vp.scrollLeft, top: vp.scrollTop, moved: false };
   };
   const onPointerMove = (e) => {
     if (!pointers.current.has(e.pointerId)) return;
@@ -179,9 +238,9 @@ export default function FarmMap({ game, selected, onPick, highlightPlot, label }
     }
     const d = drag.current;
     if (!d) return;
-    if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 6) d.moved = true;
-    // Touch pans natively (scrolling); a mouse drags the map.
-    if (d.mouse && d.moved) {
+    if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 8) d.moved = true;
+    // Mouse and finger both drag the map (the page does not scroll: touch-action is none).
+    if (d.moved) {
       const vp = viewportRef.current;
       vp.scrollLeft = d.left - (e.clientX - d.x);
       vp.scrollTop = d.top - (e.clientY - d.y);
@@ -235,17 +294,17 @@ export default function FarmMap({ game, selected, onPick, highlightPlot, label }
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={(e) => {
-          // The browser took over (native scrolling): not a tap.
           pointers.current.delete(e.pointerId);
           pinch.current = null;
           drag.current = null;
         }}
+        onContextMenu={(e) => e.preventDefault()}
       >
         <canvas
           ref={canvasRef}
           className="ipm-map__canvas"
-          width={MAP_W * SCALE}
-          height={MAP_H * SCALE}
+          width={MAP_W * 3}
+          height={MAP_H * 3}
           style={{ width: `${zoom * 100}%` }}
           aria-hidden="true"
         />
@@ -254,10 +313,12 @@ export default function FarmMap({ game, selected, onPick, highlightPlot, label }
         Arrow keys move between plots, Enter uses the selected tool on the plot, plus and minus zoom.
       </p>
       <p className="visually-hidden" aria-live="polite">{focused && cursorPlot ? `${cursorPlot.name}, ${cursorPlot.crop}` : ''}</p>
-      <div className="ipm-map__zoom" role="group" aria-label="Zoom">
+      <div className="ipm-map__zoom" role="group" aria-label="Zoom" data-tour="zoom">
         <button type="button" onClick={() => stepZoom(1)} aria-label="Zoom in" disabled={zoom >= ZOOMS[ZOOMS.length - 1]}><Icon name="plus" size={18} /></button>
         <button type="button" onClick={() => stepZoom(-1)} aria-label="Zoom out" disabled={zoom <= ZOOMS[0]}><Icon name="minus" size={18} /></button>
       </div>
     </div>
   );
-}
+});
+
+export default FarmMap;

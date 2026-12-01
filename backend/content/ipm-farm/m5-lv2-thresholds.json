@@ -20,7 +20,8 @@
     ],
     "enemies": { "start": 5, "cap": 8 },
     "events": { "rain": true, "outbreaks": 2, "drift": false, "market": false, "inspection": false, "pollinatorVisit": false },
-    "objectives": ["scoutWeekly", "diagnoseAll", "thresholdOnly", "noResurgence", "rotate", "beneficials"]
+    "objectives": ["scoutWeekly", "diagnoseAll", "thresholdOnly", "noResurgence", "rotate", "beneficials"],
+    "challenges": ["thresholdMaster", "beeFriendly", "rotationPro", "recordKeeper", "perfectIpm"]
   },
   "hint": "Below the ET, control costs more than it saves. Broad-spectrum sprays on rice kill the spiders that keep planthoppers down, and the hoppers come back stronger (resurgence).",
   "explanation": "The ET is set below the EIL so there is time to act. Calendar spraying with broad-spectrum products led to resistance, resurgence and secondary outbreaks, which is why IPM replaced it (Lesson 2)."

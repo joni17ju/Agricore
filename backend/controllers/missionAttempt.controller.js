@@ -294,6 +294,10 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
     isPassed,
     attemptedAt: new Date(),
     ...(session ? { sessionId: session._id } : {}),
+    // Decided by the replay (never by the browser); they do not touch score, pass or XP.
+    ...(Array.isArray(breakdown?.challenges)
+      ? { challenges: breakdown.challenges.filter((c) => c.done).map((c) => c.id), stars: breakdown.stars ?? 0 }
+      : {}),
   });
 
   if (session) {

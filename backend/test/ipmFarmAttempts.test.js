@@ -58,6 +58,30 @@ describe('ipm-farm attempts', () => {
     assert.equal((await attempts()).length, 1);
   });
 
+  test('the server stores the challenges its replay achieved; score and XP are unaffected by them', async () => {
+    const { attemptId, seed } = await start();
+    const farm = playStrategy(LV1, seed, 'ipm');
+    const { score, breakdown } = evaluateFarm(farm);
+    const achieved = breakdown.challenges.filter((c) => c.done).map((c) => c.id);
+    const r = await submit(attemptId, { log: farm.log, claimed: { score, challenges: achieved } });
+    assert.equal(r.status, 201, JSON.stringify(r.body));
+    assert.equal(r.body.score, score);
+    assert.equal(r.body.xpEarned, Math.round((score / 100) * 250));
+    const [saved] = await attempts();
+    assert.deepEqual([...saved.challenges].sort(), [...achieved].sort());
+    assert.equal(saved.stars, breakdown.stars);
+    assert.ok(saved.stars > 0, 'the IPM season earns at least one star');
+  });
+
+  test('a forged challenge claim is refused and records nothing', async () => {
+    const { attemptId, seed } = await start();
+    const farm = playStrategy(LV1, seed, 'nothing');
+    const r = await submit(attemptId, { log: farm.log, claimed: { challenges: ['perfectIpm'] } });
+    assert.equal(r.status, 400);
+    assert.match(r.body.message, /challenges/);
+    assert.equal((await attempts()).length, 0);
+  });
+
   test('a claimed score that does not match the replay is refused and records nothing', async () => {
     const { attemptId, seed } = await start();
     const farm = playStrategy(LV1, seed, 'nothing');

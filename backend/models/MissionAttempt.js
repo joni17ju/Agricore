@@ -24,6 +24,10 @@ const missionAttemptSchema = new Schema(
     // The started session this attempt was submitted from. Absent on attempts
     // recorded before sessions existed, which stay valid as they are.
     sessionId: { type: Schema.Types.ObjectId, ref: 'MissionSession', default: undefined },
+    // Farm game only: the optional challenges the server's replay found achieved, and their stars.
+    // Absent on every other attempt and on farm attempts recorded before challenges existed.
+    challenges: { type: [String], default: undefined },
+    stars: { type: Number, min: 0, default: undefined },
   },
   { collection: 'missionAttempts', timestamps: true },
 );

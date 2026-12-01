@@ -19,7 +19,8 @@
     ],
     "enemies": { "start": 5, "cap": 8 },
     "events": { "rain": false, "outbreaks": 2, "drift": false, "market": false, "inspection": false, "pollinatorVisit": false },
-    "objectives": ["scoutAll", "diagnoseAll", "scoutWeekly", "thresholdOnly", "health"]
+    "objectives": ["scoutAll", "diagnoseAll", "scoutWeekly", "thresholdOnly", "health"],
+    "challenges": ["sharpEyes", "scoutFirst", "fullHarvest", "zeroSpray", "perfectIpm"]
   },
   "hint": "Scout first. In the Scouting Report, read the symptoms and signs and name the pest. Act only when the count reaches the ET.",
   "explanation": "Correct diagnosis comes before any control (Lesson 1): the feeding damage (boring, chewing, sucking) and the signs point to the pest, and the right control depends on it."

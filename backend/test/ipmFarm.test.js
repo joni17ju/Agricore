@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import * as server from '../utils/ipmFarm.js';
-import { playStrategy } from '../utils/ipmStrategies.js';
+import { STRATEGIES, playStrategy } from '../utils/ipmStrategies.js';
 import { validateScenario } from '../utils/missionValidation.js';
 import { scoreMission } from '../utils/scoring.js';
 
@@ -129,5 +129,87 @@ describe('ipm-farm engine', () => {
     const { breakdown } = server.evaluateFarm(farm);
     assert.equal(breakdown.parts.hintPenalty, 2);
     assert.equal(breakdown.parts.misdiagnosisPenalty, 2);
+  });
+});
+
+describe('ipm-farm challenges', () => {
+  test('every level lists 3 to 5 challenges, all in the rule book', () => {
+    for (const { file, data } of LEVELS) {
+      const list = server.resolveFarm(data).challenges;
+      assert.ok(list.length >= 3 && list.length <= 5, file);
+      assert.ok(list.every((c) => server.CHALLENGES[c.id]), file);
+    }
+  });
+
+  test('challenges never change the score: the same season scores the same with or without them', () => {
+    for (const { data } of LEVELS) {
+      const bare = { ...data, farm: { ...data.farm, challenges: undefined } };
+      for (const name of ['ipm', 'mixed', 'nothing']) {
+        const log = playStrategy(data, 123, name).log;
+        const a = server.scoreIpmFarm(data, { log }, 123);
+        const b = server.scoreIpmFarm(bare, { log }, 123);
+        assert.equal(a.score, b.score);
+        assert.deepEqual(b.breakdown.challenges, []);
+        assert.equal(b.breakdown.stars, 0);
+      }
+    }
+  });
+
+  test('doing nothing earns no stars; spraying weekly loses Zero Spray, Bee Friendly and Threshold Master', () => {
+    for (const { data } of LEVELS) {
+      for (const seed of SEEDS.slice(0, 4)) {
+        assert.equal(server.evaluateFarm(playStrategy(data, seed, 'nothing')).breakdown.stars, 0);
+        const sprayed = server.evaluateFarm(playStrategy(data, seed, 'sprayAll')).breakdown.challenges;
+        for (const c of sprayed.filter((x) => ['zeroSpray', 'beeFriendly', 'thresholdMaster', 'perfectIpm'].includes(x.id))) assert.equal(c.done, false, c.id);
+      }
+    }
+  });
+
+  test('a challenge is marked failed during play once it can no longer be met', () => {
+    const { data } = LEVELS[0];
+    const farm = server.createFarm(data, 4);
+    farm.apply({ action: 'scout', plot: 'rice-a' });
+    farm.apply({ action: 'diagnose', plot: 'rice-a', option: 'snail' });
+    farm.apply({ action: 'spray', plot: 'rice-a', option: 'cypermethrin', dose: 'label', ppe: true });
+    const live = Object.fromEntries(server.evaluateChallenges(farm).map((c) => [c.id, c]));
+    assert.equal(live.sharpEyes.failed, true);
+    assert.equal(live.zeroSpray.failed, true);
+    assert.equal(live.scoutFirst.failed, true, 'only one of three plots was scouted before the spray');
+    assert.equal(live.fullHarvest.failed, false);
+    assert.ok(Object.values(live).every((c) => c.done === false), 'nothing is done before harvest');
+  });
+
+  test('Zero Spray and Sharp Eyes are achievable on level 1 without chemicals', () => {
+    const { data } = LEVELS[0];
+    const noChem = (farm, m) => {
+      const apply = farm.apply;
+      farm.apply = (a) => (a.action === 'spray' ? { ok: false } : apply(a));
+      STRATEGIES.ipm(farm, m);
+      farm.apply = apply;
+    };
+    const c = Object.fromEntries(server.evaluateFarm(server.playFarm(data, 3001, noChem)).breakdown.challenges.map((x) => [x.id, x.done]));
+    assert.equal(c.zeroSpray, true);
+    assert.equal(c.sharpEyes, true);
+  });
+
+  test('a tampered challenge claim is refused; a correct one is accepted', () => {
+    const { data } = LEVELS[1];
+    const farm = playStrategy(data, 55, 'ipm');
+    const { score, breakdown } = server.evaluateFarm(farm);
+    const real = breakdown.challenges.filter((c) => c.done).map((c) => c.id);
+    const ok = server.scoreIpmFarm(data, { log: farm.log, claimed: { score, challenges: [...real].reverse() } }, 55);
+    assert.equal(ok.score, score);
+    const forged = server.scoreIpmFarm(data, { log: farm.log, claimed: { score, challenges: [...real, 'perfectIpm', 'recordKeeper'] } }, 55);
+    assert.ok(forged.breakdown.invalid);
+    assert.equal(forged.score, 0);
+  });
+
+  test('the editor refuses unknown challenges and a bad budget share; a missing block is fine', () => {
+    const { data } = LEVELS[2];
+    const bad = { ...data, farm: { ...data.farm, challenges: ['flyToTheMoon', { id: 'thrifty', pct: 200 }] } };
+    assert.equal(validateScenario('ipm-farm', bad).errors.length, 2);
+    const none = { ...data, farm: { ...data.farm } };
+    delete none.farm.challenges;
+    assert.deepEqual(validateScenario('ipm-farm', none).errors, []);
   });
 });

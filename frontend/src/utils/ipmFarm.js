@@ -255,6 +255,28 @@ export const OBJECTIVES = Object.freeze({
   profit: 'Finish with a profit of at least 75% of the potential harvest value.',
 });
 
+/**
+ * Optional challenges. They are worked out from the action log, the daily
+ * history and the final farm by evaluateChallenges, so the server's replay
+ * decides them. They give stars only: they never change the score, the pass
+ * mark or the XP. A level lists its own in scenarioData.farm.challenges, as
+ * ids or { id, pct } (Thrifty Farmer's share of the budget to keep).
+ */
+export const CHALLENGES = Object.freeze({
+  sharpEyes: { name: 'Sharp Eyes', stars: 1, icon: 'eye', text: 'Name every pest correctly: no wrong names and no hints.' },
+  scoutFirst: { name: 'Scout Before You Act', stars: 1, icon: 'search', text: 'Scout every plot before your first control action.' },
+  fullHarvest: { name: 'Full Harvest', stars: 1, icon: 'basket', text: 'Harvest with crop health above 90%.' },
+  safeOperator: { name: 'Safe Operator', stars: 1, icon: 'shield', text: 'Spray at least once, always with full PPE and at the label dose.' },
+  zeroSpray: { name: 'Zero Spray', stars: 2, icon: 'ban', text: 'Finish with no chemical spray and crop health of 85% or more.' },
+  beeFriendly: { name: 'Bee Friendly', stars: 2, icon: 'bug', text: 'Keep natural enemies and bees at 60% or more all season, and harvest with crop health of 85% or more.' },
+  thresholdMaster: { name: 'Threshold Master', stars: 2, icon: 'target', text: 'Act only when a count has reached the ET, never below it.' },
+  thrifty: { name: 'Thrifty Farmer', stars: 2, icon: 'coins', text: 'Keep at least {pct}% of the budget and harvest with crop health of 85% or more.' },
+  rotationPro: { name: 'Rotation Pro', stars: 2, icon: 'refresh', text: 'Use at least two modes of action, never the same one twice in a row on a pest.' },
+  recordKeeper: { name: 'Record Keeper', stars: 2, icon: 'clipboard', text: 'Scout every plot every week.' },
+  speedRun: { name: 'Speed Run', stars: 2, icon: 'fast-forward', text: 'Take no action in the last week (let the farm run itself) and still harvest above 90% health.' },
+  perfectIpm: { name: 'Perfect IPM', stars: 3, icon: 'award', text: 'Sharp Eyes, Scout Before You Act, Threshold Master, Bee Friendly and Full Harvest together, with no broad-spectrum spray.' },
+});
+
 // ── Small helpers ──
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -348,6 +370,12 @@ export function resolveFarm(scenarioData) {
       pollinatorVisit: ev.pollinatorVisit === true,
     },
     objectives: (Array.isArray(f.objectives) ? f.objectives : []).filter((o) => typeof o === 'string' && OBJECTIVES[o]).slice(0, 8),
+    // A missing or unreadable list means no challenges in this level.
+    challenges: (Array.isArray(f.challenges) ? f.challenges : [])
+      .map((c) => (typeof c === 'string' ? { id: c } : isObj(c) ? c : {}))
+      .filter((c) => CHALLENGES[c.id])
+      .slice(0, 6)
+      .map((c) => ({ id: c.id, pct: clamp(Math.round(num(c.pct, 40)), 5, 95) })),
   };
 }
 
@@ -1074,6 +1102,67 @@ export function checkObjectives(farm) {
   return p.objectives.map((id) => ({ id, text: OBJECTIVES[id], done: Boolean(checks[id]) }));
 }
 
+const CONTROL_ACTIONS = new Set([ACTIONS.PRACTICE, ACTIONS.TRAP, ACTIONS.BIO, ACTIONS.SPRAY, ACTIONS.CLEAR]);
+
+/**
+ * The level's challenges against the farm as it stands. `final` is true at
+ * harvest; before that, a challenge is either already lost (`failed`) or
+ * still open. Returns [{ id, name, text, stars, icon, done, failed }].
+ */
+export function evaluateChallenges(farm, { final = farm.state.done } = {}) {
+  const p = farm.params;
+  const s = farm.state;
+  const hist = farm.history;
+  const log = farm.log;
+  const d = farm.decisions;
+  const health = hist[hist.length - 1].health;
+  const chem = d.filter((x) => x.category === 'chemical');
+  const curative = d.filter((x) => !OPTIONS[x.option]?.preventive);
+  const present = new Set();
+  farm.plots.forEach((x) => Object.keys(x.pests).forEach((id) => s.day >= x.arrives[id] && present.add(id)));
+  const broad = chem.some((x) => !PRODUCTS[x.option]?.selective);
+
+  // Scout Before You Act: every plot scouted before the first control in the log.
+  const firstControl = log.findIndex((a) => CONTROL_ACTIONS.has(a.action) && !OPTIONS[a.option]?.preventive);
+  const scoutedFirst = firstControl < 0 ? null
+    : farm.plots.every((x) => log.slice(0, firstControl).some((a) => a.action === ACTIONS.SCOUT && a.plot === x.id));
+  // Record Keeper: every plot scouted in every week finished so far (all weeks at harvest).
+  const weeksDone = final ? p.weeks : Math.floor(s.day / WEEK);
+  let weekMissed = false;
+  for (let w = 0; w < weeksDone && !weekMissed; w += 1) {
+    for (const x of farm.plots) {
+      if (!log.some((a) => a.action === ACTIONS.SCOUT && a.plot === x.id && Math.floor(a.day / WEEK) === w)) weekMissed = true;
+    }
+  }
+  const minEnemies = hist.reduce((m, x) => Math.min(m, x.enemies), 1);
+  const minBees = hist.reduce((m, x) => Math.min(m, x.pollinators), 100);
+  const moas = chem.map((x) => PRODUCTS[x.option]?.moa).filter(Boolean);
+
+  const results = {};
+  const rule = (id, done, failed) => { results[id] = { done: Boolean(final && done && !failed), failed: Boolean(failed) }; };
+  rule('sharpEyes', present.size > 0 && [...present].every((id) => s.identified.includes(id)), s.misdiagnoses > 0 || s.hints > 0);
+  rule('scoutFirst', scoutedFirst === true, scoutedFirst === false);
+  rule('fullHarvest', health > 0.9, health < 0.88);
+  rule('safeOperator', chem.length > 0, chem.some((x) => x.notes.includes('noPpe') || x.notes.includes('dose')));
+  rule('zeroSpray', health >= 0.85, chem.length > 0);
+  rule('beeFriendly', health >= 0.85, minEnemies < 0.6 || minBees < 60);
+  rule('thresholdMaster', curative.length > 0, curative.some((x) => x.ratio < 0.8));
+  const keep = (pct) => s.money >= (pct / 100) * p.budget;
+  rule('rotationPro', new Set(moas).size >= 2, chem.some((x) => x.notes.includes('notRotated')));
+  rule('recordKeeper', true, weekMissed);
+  rule('speedRun', health > 0.9, log.some((a) => a.day >= p.days - WEEK && a.action !== ACTIONS.HINT));
+  const parts = ['sharpEyes', 'scoutFirst', 'thresholdMaster', 'beeFriendly', 'fullHarvest'];
+  rule('perfectIpm', parts.every((id) => results[id].done), broad || parts.some((id) => results[id].failed));
+
+  return p.challenges.map((c) => {
+    const def = CHALLENGES[c.id];
+    const r = c.id === 'thrifty'
+      ? { done: Boolean(final && keep(c.pct) && health >= 0.85), failed: !keep(c.pct) }
+      : results[c.id];
+    return { id: c.id, name: def.name, text: def.text.replace('{pct}', String(c.pct)), stars: def.stars, icon: def.icon, done: r.done, failed: r.failed && !r.done };
+  });
+}
+
 /** Share of (plot, week) pairs with at least one scouting trip, over the weeks played so far. */
 function scoutingShare(farm) {
   const weeks = Math.max(1, Math.ceil(farm.state.day / WEEK));
@@ -1243,6 +1332,7 @@ export function evaluateFarm(farm) {
   ]).slice(0, 3).map(([key, text]) => ({ key, text }));
 
   const objectives = checkObjectives(farm);
+  const challenges = evaluateChallenges(farm, { final: true }).map(({ id, name, text, stars, icon, done }) => ({ id, name, text, stars, icon, done }));
   return {
     score,
     breakdown: {
@@ -1281,6 +1371,10 @@ export function evaluateFarm(farm) {
       report,
       tips,
       objectives,
+      // Optional challenges: stars only, never part of the score.
+      challenges,
+      stars: challenges.filter((c) => c.done).reduce((sum, c) => sum + c.stars, 0),
+      starsMax: challenges.reduce((sum, c) => sum + c.stars, 0),
       decisions: d.slice(0, 300),
     },
   };
@@ -1299,6 +1393,14 @@ export function scoreIpmFarm(scenarioData, answers, seed) {
   const claimed = answers?.claimed;
   if (isObj(claimed) && claimed.score !== undefined && claimed.score !== result.score) {
     return { score: 0, breakdown: { invalid: true, error: `The season replays to ${result.score}, not the ${claimed.score} that was sent.` } };
+  }
+  // Challenges are decided by the replay; a claim that differs is refused like a wrong score.
+  if (isObj(claimed) && claimed.challenges !== undefined) {
+    const real = result.breakdown.challenges.filter((c) => c.done).map((c) => c.id).sort().join(',');
+    const sent = Array.isArray(claimed.challenges) ? claimed.challenges.map(String).sort().join(',') : null;
+    if (sent !== real) {
+      return { score: 0, breakdown: { invalid: true, error: `The season replays to the challenges [${real || 'none'}], not [${sent ?? 'unreadable'}].` } };
+    }
   }
   return result;
 }
@@ -1368,6 +1470,14 @@ export function validateFarmScenario(data) {
   if (f.options !== undefined && (!Array.isArray(f.options) || f.options.some((o) => !OPTIONS[o]))) err('farm.options', 'One of the options is not in the rule book.');
   if (f.products !== undefined && (!Array.isArray(f.products) || f.products.some((o) => !PRODUCTS[o]))) err('farm.products', 'One of the products is not in the rule book.');
   if (f.objectives !== undefined && (!Array.isArray(f.objectives) || f.objectives.some((o) => !OBJECTIVES[o]))) err('farm.objectives', `Objectives must be from: ${Object.keys(OBJECTIVES).join(', ')}.`);
+  if (f.challenges !== undefined) {
+    if (!Array.isArray(f.challenges) || f.challenges.length > 6) err('farm.challenges', 'Challenges must be a list of up to 6.');
+    else f.challenges.forEach((c, i) => {
+      const id = typeof c === 'string' ? c : c?.id;
+      if (!CHALLENGES[id]) err(`farm.challenges.${i}`, `Unknown challenge (one of: ${Object.keys(CHALLENGES).join(', ')}).`);
+      if (isObj(c) && c.pct !== undefined && !(Number.isInteger(c.pct) && c.pct >= 5 && c.pct <= 95)) err(`farm.challenges.${i}.pct`, 'The share of the budget to keep must be a whole number from 5 to 95.');
+    });
+  }
   if (f.events !== undefined && !isObj(f.events)) err('farm.events', 'The events section is not readable.');
   if (Array.isArray(f.tools) && !f.tools.includes('scout')) warnings.push({ path: 'farm.tools', message: 'Without the Scout tool, students cannot see pest counts or name pests.' });
   return { errors, warnings };

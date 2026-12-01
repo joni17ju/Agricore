@@ -60,6 +60,8 @@ function ControlOptions({ game, plotId, tool, setTool, onApply }) {
   const shown = tools.includes(tool) ? [tool] : tools;
   const c = farm.params.currency;
   const pestName = (id) => (farm.state.identified.includes(id) ? PESTS[id].name : 'Unknown pest (name it first)');
+  // The tutorial points at the first row and its button.
+  let firstRow = true;
 
   return (
     <div className="ipm-options">
@@ -113,8 +115,10 @@ function ControlOptions({ game, plotId, tool, setTool, onApply }) {
                   const targets = row.kind === 'option' && row.option.scope === 'farm'
                     ? (row.option.targets.length ? row.option.targets.map((x) => PESTS[x].name).join(', ') : 'Whole farm')
                     : row.targets.length ? row.targets.map(pestName).join(', ') : `None on this ${def ? CROPS[def.crop].name.toLowerCase() : 'plot'}`;
+                  const tour = firstRow;
+                  firstRow = false;
                   return (
-                    <tr key={row.id} className={reason ? 'is-off' : ''}>
+                    <tr key={row.id} className={reason ? 'is-off' : ''} data-tour={tour ? 'option-row' : undefined}>
                       <th scope="row">
                         <span className={`ipm-cat ipm-cat--${row.kind === 'product' ? 'chemical' : row.option.category}`}>{CATEGORY_LABEL[row.kind === 'product' ? 'chemical' : row.option.category]}</span>
                         {row.name}
@@ -128,6 +132,7 @@ function ControlOptions({ game, plotId, tool, setTool, onApply }) {
                         <button
                           type="button"
                           className="ipm-apply"
+                          data-tour={tour ? 'apply' : undefined}
                           disabled={Boolean(reason)}
                           onClick={() => onApply(action)}
                           aria-describedby={reason ? `why-${row.id}` : undefined}
@@ -175,7 +180,7 @@ function Diagnose({ game, plotId, pestId, onApply }) {
   const pest = PESTS[pestId];
   const [choice, setChoice] = useState('');
   return (
-    <div className="ipm-unknown">
+    <div className="ipm-unknown" data-tour="diagnose">
       <p><strong>Unknown pest found.</strong> Feeding: {FEEDING_NOTES[pest.feeding] ?? pest.feeding}</p>
       <p><span className="ipm-label">Symptoms</span> {pest.symptoms}</p>
       <p><span className="ipm-label">Signs</span> {pest.signs}</p>
@@ -204,7 +209,7 @@ function ScoutingReport({ game, plotId, onSelectPlot, onApply }) {
   return (
     <div className="ipm-report">
       {focus && (
-        <section className="ipm-report__focus">
+        <section className="ipm-report__focus" data-tour="report">
           {!seen ? (
             <p className="ipm-note"><Icon name="search" size={14} /> Not scouted yet. Choose <strong>Scout</strong> and tap this plot (₱50).</p>
           ) : (
@@ -355,33 +360,84 @@ export const PANEL_TABS = [
 ];
 
 /**
- * The management panel: slides in from the right on wide screens and is a
- * bottom sheet on phones.
+ * The management panel: beside the map on wide screens, a bottom sheet on
+ * phones (half or full height: drag the handle, or tap it), and a side sheet
+ * in phone landscape. The header and the tab row never shrink: only the body
+ * scrolls, so the tabs are always fully visible.
  */
-export default function FarmPanel({ game, open, tab, setTab, plotId, tool, setTool, onApply, onSelectPlot, onClose }) {
+export default function FarmPanel({ game, open, tab, setTab, plotId, tool, setTool, onApply, onSelectPlot, onClose, quietFocus = false }) {
   const { farm } = game;
   const def = plotId ? farm.plotDef(plotId) : null;
   const live = plotId ? farm.plots.find((x) => x.id === plotId) : null;
   const tabs = PANEL_TABS.filter((t) => t.id !== 'plan' || farm.params.seasonPlan);
   const headingRef = useRef(null);
+  const [sheet, setSheet] = useState('half');
+  const [dragY, setDragY] = useState(0);
+  const drag = useRef(null);
   useEffect(() => {
-    if (open) headingRef.current?.focus();
-  }, [open, plotId, tab]);
+    if (open && !quietFocus) headingRef.current?.focus({ preventScroll: true });
+  }, [open, plotId, tab, quietFocus]);
   if (!open) return null;
+
+  // The sheet handle: drag up for full height, down for half (or to close from half); a tap toggles.
+  const onDown = (e) => {
+    drag.current = { y: e.clientY, moved: false };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+  const onMove = (e) => {
+    if (!drag.current) return;
+    const dy = e.clientY - drag.current.y;
+    if (Math.abs(dy) > 6) drag.current.moved = true;
+    setDragY(dy);
+  };
+  const onUp = () => {
+    const d = drag.current;
+    drag.current = null;
+    const dy = dragY;
+    setDragY(0);
+    if (!d) return;
+    if (!d.moved) setSheet((v) => (v === 'full' ? 'half' : 'full'));
+    else if (dy < -60) setSheet('full');
+    else if (dy > 60) {
+      if (sheet === 'full') setSheet('half');
+      else onClose();
+    }
+  };
+
   return (
-    <aside className="ipm-panel" aria-label="Farm management panel">
-      <div className="ipm-panel__grip" aria-hidden="true" />
+    <aside className={`ipm-panel is-${sheet}`} aria-label="Farm management panel" style={dragY ? { transform: `translateY(${Math.max(-200, dragY)}px)`, transition: 'none' } : undefined}>
+      <button
+        type="button"
+        className="ipm-panel__grip"
+        aria-label={sheet === 'full' ? 'Make the panel smaller' : 'Make the panel full height'}
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={() => { drag.current = null; setDragY(0); }}
+      >
+        <span aria-hidden="true" />
+      </button>
       <header className="ipm-panel__head">
-        <div>
+        <div className="ipm-panel__title">
           <h3 ref={headingRef} tabIndex={-1}>{def ? def.name : 'The farm'}</h3>
-          {def && <p className="text-muted">{CROPS[def.crop].name} · health {Math.round(live.health * 100)}% · {live.lastScout >= 0 ? `scouted day ${live.lastScout + 1}` : 'not scouted'}</p>}
+          {def && <p>{CROPS[def.crop].name} · health {Math.round(live.health * 100)}% · {live.lastScout >= 0 ? `scouted day ${live.lastScout + 1}` : 'not scouted'}</p>}
         </div>
         <button type="button" className="ipm-icon-btn" onClick={onClose} aria-label="Close the panel"><Icon name="x" size={18} /></button>
       </header>
-      <div className="ipm-tabs" role="tablist" aria-label="Panel">
+      <div className="ipm-tabs" role="tablist" aria-label="Panel" data-tour="tabs">
         {tabs.map((t) => (
-          <button key={t.id} type="button" role="tab" id={`ipm-tab-${t.id}`} aria-selected={tab === t.id} aria-controls="ipm-tabpanel" className={`ipm-tab ${tab === t.id ? 'is-on' : ''}`} onClick={() => setTab(t.id)}>
-            <Icon name={t.icon} size={15} /> {t.label}
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            id={`ipm-tab-${t.id}`}
+            data-tour={`tab-${t.id}`}
+            aria-selected={tab === t.id}
+            aria-controls="ipm-tabpanel"
+            className={`ipm-tab ${tab === t.id ? 'is-on' : ''}`}
+            onClick={() => setTab(t.id)}
+          >
+            <Icon name={t.icon} size={15} /> <span>{t.label}</span>
           </button>
         ))}
       </div>
