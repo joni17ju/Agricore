@@ -17,6 +17,7 @@
  *
  * No DOM, no window: this has to run unchanged in Node.
  */
+import { validateFarmScenario } from './ipmFarm.js';
 
 /** Max XP a single mission may award. Twice the highest module tier (250). */
 export const MAX_XP_LIMIT = 500;
@@ -531,6 +532,18 @@ function populationSim(c, data) {
   }
 }
 
+/**
+ * The IPM Farm Manager (utils/ipmFarm.js): the level's farm, checked against
+ * the rule book the game and the server share.
+ */
+function ipmFarm(c, data) {
+  const { errors, warnings } = validateFarmScenario(data);
+  for (const e of errors) c.error(e.path, e.message);
+  for (const w of warnings) c.warn(w.path, w.message);
+  checkText(c, data.hint, 'hint', 'The hint', { required: false, max: TEXT_LONG });
+  checkText(c, data.explanation, 'explanation', 'The explanation', { required: false, max: TEXT_LONG });
+}
+
 const VALIDATORS = {
   'decision-making': decisionMaking,
   identification,
@@ -539,6 +552,7 @@ const VALIDATORS = {
   'strategy-management': strategyManagement,
   inspection,
   'population-sim': populationSim,
+  'ipm-farm': ipmFarm,
 };
 
 /**
@@ -605,6 +619,7 @@ export function visualEditability(gameType, data) {
     'drag-and-drop': [['targets', 'array', 'target zones'], ['labels', 'array', 'labels'], ['specimen', 'object', 'specimen']],
     'strategy-management': [['pestOptions', 'array', 'pest choices'], ['tactics', 'array', 'tactics'], ['bestTacticIds', 'ids', 'best tactics']],
     'population-sim': [['sim', 'object', 'simulation settings']],
+    'ipm-farm': [['farm', 'object', 'farm settings']],
   }[gameType] ?? [];
   for (const [key, type, label] of needs) {
     const value = data[key];

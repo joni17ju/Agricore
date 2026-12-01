@@ -167,6 +167,15 @@ function populationFeedback(scenarioData, breakdown) {
   return lines;
 }
 
+/** IPM Farm Manager: the objectives, then the explanation (the season report shows the rest). */
+function ipmFarmFeedback(scenarioData, breakdown) {
+  const b = breakdown;
+  if (!b || b.invalid) return [{ ok: false, title: 'This season could not be checked', detail: b?.error }];
+  const lines = (b.objectives ?? []).map((o) => ({ ok: o.done, title: o.text }));
+  if (scenarioData.explanation) lines.push({ ok: true, title: 'Why it matters', detail: scenarioData.explanation });
+  return lines;
+}
+
 export function describeFeedback({ gameType, scenarioData, breakdown, answers }) {
   switch (gameType) {
     case GAME_TYPES.DECISION_MAKING:
@@ -183,6 +192,8 @@ export function describeFeedback({ gameType, scenarioData, breakdown, answers })
       return breakdown?.rounds ? inspectionFeedback(scenarioData, breakdown) : [];
     case GAME_TYPES.POPULATION_SIM:
       return populationFeedback(scenarioData, breakdown);
+    case GAME_TYPES.IPM_FARM:
+      return ipmFarmFeedback(scenarioData, breakdown);
     default:
       return [];
   }
@@ -224,5 +235,10 @@ export const HOW_TO_PLAY = {
     'Manage the field for a whole season: the pests grow every day.',
     'Scout to estimate the pests (you never see the exact number), and spray when they reach the economic threshold (ET), before the economic injury level (EIL).',
     'Protect the harvest without wasting money: every scouting trip and spray has a cost.',
+  ],
+  [GAME_TYPES.IPM_FARM]: [
+    'Run a top-down farm for a season: scout each plot and name the pests from their symptoms and signs.',
+    'Act only when a count reaches the action threshold (ET), with prevention, cultural, mechanical and biological controls first.',
+    'Spray only as a last resort: selective, at the label dose, with PPE, rotating modes of action. Protect the natural enemies and the profit.',
   ],
 };

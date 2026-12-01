@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { PASSING_SCORE } from '../../../constants/rules.js';
 import { isPassingScore, xpForScore } from '../../../utils/gamification.js';
 import { scoreMission } from '../../../utils/scoring.js';
@@ -20,6 +20,8 @@ const GAMES = {
   'drag-and-drop': DragDropGame,
   'strategy-management': StrategyGame,
   'population-sim': PopulationGame,
+  // Loaded only when previewed: the farm game is its own chunk.
+  'ipm-farm': lazy(() => import('../../missions/ipmfarm/IpmFarmGame.jsx')),
 };
 
 /**
@@ -71,15 +73,19 @@ export default function PreviewModal({ onClose, draft, maxXP, module, levelNumbe
             </span>
             <span className="me-note"><Icon name="shield" size={14} /> Preview only — no attempt was recorded.</span>
           </div>
+        ) : Game ? (
+          <Suspense fallback={<p className="text-muted">Loading the game…</p>}>
+            <Game
+              key={run}
+              mission={{ levelNumber, maxXP, scenarioData: draft }}
+              module={module}
+              totalLevels={totalLevels}
+              onComplete={finish}
+              seed={seed}
+            />
+          </Suspense>
         ) : (
-          <Game
-            key={run}
-            mission={{ levelNumber, maxXP, scenarioData: draft }}
-            module={module}
-            totalLevels={totalLevels}
-            onComplete={finish}
-            seed={seed}
-          />
+          <p className="text-muted">This game type has no preview yet.</p>
         )}
       </div>
     </Modal>

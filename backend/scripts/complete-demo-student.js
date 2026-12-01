@@ -38,6 +38,7 @@ import { missionGameType } from '../constants/gameTypes.js';
 import { PROGRESS_STATUS } from '../constants/rules.js';
 import { scoreMission } from '../utils/scoring.js';
 import { referenceStrategies } from '../utils/populationSim.js';
+import { playStrategy } from '../utils/ipmStrategies.js';
 
 // Simulation missions are scored on a seed; the demo attempts use this fixed one.
 const DEMO_SEED = 20261128;
@@ -84,6 +85,8 @@ const answerSets = {
   },
   // The lesson rule (spray at the ET), played on the demo seed.
   'population-sim': (d) => [{ actions: referenceStrategies(d, DEMO_SEED).et.actions }],
+  // The pure-IPM player (utils/ipmStrategies.js), played on the demo seed.
+  'ipm-farm': (d) => [{ log: playStrategy(d, DEMO_SEED, 'ipm').log }],
   inspection: (d) => {
     const perfect = {
       rounds: Object.fromEntries(

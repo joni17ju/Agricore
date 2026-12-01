@@ -1,0 +1,27 @@
+{
+  "title": "IPM Farm Manager: The Full Season",
+  "instructions": "Plan and run the whole farm for 14 weeks. Balance the four considerations of a pest management program: the consumer, the environment, the operator's safety and the farm's profit.",
+  "lesson": "Planning Pest Management Programs",
+  "farm": {
+    "version": 1,
+    "weeks": 14,
+    "budget": 30000,
+    "currency": "₱",
+    "tutorial": false,
+    "seasonPlan": true,
+    "tools": ["scout", "practice", "trap", "bio", "spray", "clear"],
+    "plots": [
+      { "id": "rice-a", "name": "Rice paddy A", "crop": "rice", "rect": [6, 2, 5, 5], "pests": [{ "id": "snail", "initial": 0.5 }, { "id": "planthopper", "initial": 0.35, "arrives": 14 }] },
+      { "id": "rice-b", "name": "Rice paddy B", "crop": "rice", "rect": [12, 2, 5, 5], "pests": [{ "id": "stemBorer", "initial": 0.45 }, { "id": "planthopper", "initial": 0.3, "arrives": 21 }] },
+      { "id": "corn-c", "name": "Corn field C", "crop": "corn", "rect": [18, 2, 5, 5], "edge": true, "pests": [{ "id": "armyworm", "initial": 0.5, "arrives": 7 }] },
+      { "id": "eggplant-d", "name": "Eggplant bed D", "crop": "eggplant", "rect": [6, 9, 5, 5], "pests": [{ "id": "efsb", "initial": 0.45, "arrives": 5 }, { "id": "aphid", "initial": 0.3, "arrives": 20 }] },
+      { "id": "tomato-e", "name": "Tomato bed E", "crop": "tomato", "rect": [12, 9, 5, 5], "pests": [{ "id": "aphid", "initial": 0.35, "arrives": 3 }] },
+      { "id": "corn-f", "name": "Corn field F", "crop": "corn", "rect": [18, 9, 5, 5], "edge": true, "pests": [{ "id": "armyworm", "initial": 0.45, "arrives": 28 }] }
+    ],
+    "enemies": { "start": 5, "cap": 8 },
+    "events": { "rain": true, "outbreaks": 3, "drift": true, "market": true, "inspection": true, "pollinatorVisit": true },
+    "objectives": ["prevention", "records", "scoutWeekly", "chemicalLast", "rotate", "phi", "ppe", "profit"]
+  },
+  "hint": "A sound program satisfies the consumer (PHI, residues), the environment (beneficials, water, bees), the operator (PPE, label dose) and profit (spend only where it saves more crop than it costs).",
+  "explanation": "A good plan is more than a list of tactics: it is built on diagnosis, monitoring and thresholds, and it is judged on the consumer, the environment, operator safety and profitability (Lesson 4)."
+}

@@ -1,0 +1,27 @@
+{
+  "title": "IPM Farm Manager: Thresholds and Resurgence",
+  "instructions": "Seven weeks of rice, corn and tomato. Monitor every week, act only when a pest passes its action threshold (ET), and see what broad-spectrum sprays do to the natural enemies.",
+  "lesson": "Pest Management Concepts",
+  "farm": {
+    "version": 1,
+    "weeks": 7,
+    "budget": 14000,
+    "currency": "₱",
+    "tutorial": false,
+    "seasonPlan": false,
+    "tools": ["scout", "practice", "trap", "bio", "spray", "clear"],
+    "options": ["sanitation", "waterManagement", "handpick", "pheromoneTrap", "stickyTrap", "trichogramma", "releasePredators", "bt", "metarhizium", "rogue", "clearWeeds"],
+    "products": ["diamide", "spinetoram", "pymetrozine", "flonicamid", "cypermethrin", "chlorpyrifos"],
+    "plots": [
+      { "id": "rice-a", "name": "Rice paddy A", "crop": "rice", "rect": [6, 2, 5, 5], "pests": [{ "id": "planthopper", "initial": 0.45 }, { "id": "stemBorer", "initial": 0.5, "arrives": 9 }] },
+      { "id": "rice-b", "name": "Rice paddy B", "crop": "rice", "rect": [12, 2, 5, 5], "pests": [{ "id": "planthopper", "initial": 0.4 }] },
+      { "id": "corn-c", "name": "Corn field C", "crop": "corn", "rect": [18, 2, 5, 5], "edge": true, "pests": [{ "id": "armyworm", "initial": 0.6, "arrives": 5 }] },
+      { "id": "tomato-e", "name": "Tomato bed E", "crop": "tomato", "rect": [12, 9, 5, 5], "pests": [{ "id": "aphid", "initial": 0.4 }] }
+    ],
+    "enemies": { "start": 5, "cap": 8 },
+    "events": { "rain": true, "outbreaks": 2, "drift": false, "market": false, "inspection": false, "pollinatorVisit": false },
+    "objectives": ["scoutWeekly", "diagnoseAll", "thresholdOnly", "noResurgence", "rotate", "beneficials"]
+  },
+  "hint": "Below the ET, control costs more than it saves. Broad-spectrum sprays on rice kill the spiders that keep planthoppers down, and the hoppers come back stronger (resurgence).",
+  "explanation": "The ET is set below the EIL so there is time to act. Calendar spraying with broad-spectrum products led to resistance, resurgence and secondary outbreaks, which is why IPM replaced it (Lesson 2)."
+}

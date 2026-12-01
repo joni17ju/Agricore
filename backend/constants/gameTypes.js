@@ -13,6 +13,8 @@ export const GAME_TYPES = Object.freeze({
   INSPECTION: 'inspection',
   // A general engine: manage a pest population over a season, day by day (utils/populationSim.js).
   POPULATION_SIM: 'population-sim',
+  // A general engine: run a farm for a season with Integrated Pest Management (utils/ipmFarm.js).
+  IPM_FARM: 'ipm-farm',
 });
 
 export const GAME_TYPE_INFO = Object.freeze({
@@ -44,6 +46,10 @@ export const GAME_TYPE_INFO = Object.freeze({
   [GAME_TYPES.POPULATION_SIM]: {
     label: 'Field Simulation',
     shortDescription: 'Manage a living field over a season: scout the pests, decide when to act, and protect the harvest without wasting money.',
+  },
+  [GAME_TYPES.IPM_FARM]: {
+    label: 'Farm Manager',
+    shortDescription: 'Run a farm for a season with Integrated Pest Management: scout, name the pests, act at the threshold with the least-toxic control, and protect the natural enemies.',
   },
 });
 

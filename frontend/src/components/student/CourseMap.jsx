@@ -21,6 +21,7 @@ const GAME_ICONS = {
   'strategy-management': 'target',
   inspection: 'zoom-in',
   'population-sim': 'trend-up',
+  'ipm-farm': 'tractor',
 };
 
 export const gameIcon = (gameType) => GAME_ICONS[gameType] ?? 'target';

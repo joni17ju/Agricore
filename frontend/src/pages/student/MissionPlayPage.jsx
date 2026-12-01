@@ -21,6 +21,8 @@ import DragDropGame from '../../components/missions/dragdrop/DragDropGame.jsx';
 import StrategyGame from '../../components/missions/strategy/StrategyGame.jsx';
 import InspectionGame from '../../components/missions/inspection/InspectionGame.jsx';
 import PopulationGame from '../../components/missions/population/PopulationGame.jsx';
+// The farm game (canvas engine) is its own chunk, loaded only when a farm mission starts.
+const IpmFarmGame = lazy(() => import('../../components/missions/ipmfarm/IpmFarmGame.jsx'));
 import { hasWebGL, prefersReducedMotion } from '../../components/missions3d/capability.js';
 import { MissionSoundControl, MissionSoundProvider, useMissionSound } from '../../components/missions/sound/MissionSound.jsx';
 
@@ -100,6 +102,7 @@ const GAMES = {
   // Plain Canvas engine; it has no separate 3D version.
   [GAME_TYPES.INSPECTION]: InspectionGame,
   [GAME_TYPES.POPULATION_SIM]: PopulationGame,
+  [GAME_TYPES.IPM_FARM]: IpmFarmGame,
 };
 
 /*
@@ -141,6 +144,32 @@ const ENDED_MESSAGES = {
   },
 };
 
+/*
+ * Games that autosave a run in progress (the farm game): the run's log is kept
+ * in this browser under one key per student and mission, so a refresh can
+ * resume the same server attempt. Nothing unfinished is ever submitted; the
+ * save is removed once the attempt is submitted or has ended.
+ */
+const AUTOSAVE_GAMES = [GAME_TYPES.IPM_FARM];
+const RESUME_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+const autosaveKey = (userId, missionId) => `agricore.ipmRun.${userId}.${missionId}`;
+function readRun(key) {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(key) ?? 'null');
+    const fresh = saved && saved.attemptId && Number.isInteger(saved.seed) && Array.isArray(saved.log) && Date.now() - saved.savedAt < RESUME_MAX_AGE_MS;
+    return fresh ? saved : null;
+  } catch {
+    return null;
+  }
+}
+function clearRun(key) {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // Storage blocked: nothing was saved either.
+  }
+}
+
 /** Sound exists only on this page: the provider wraps the mission screen and nothing else. */
 export default function MissionPlayPage() {
   return (
@@ -170,6 +199,10 @@ function MissionPlayScreen() {
   const attemptIdRef = useRef(null);
   // The server's random seed for this play: simulation games build their season from it.
   const [seed, setSeed] = useState(null);
+  // A saved run to continue (farm game), and the key it is saved under.
+  const [resume, setResume] = useState(null);
+  const [runAttemptId, setRunAttemptId] = useState(null);
+  const runKey = autosaveKey(user._id, missionId);
   const isStartingRef = useRef(false);
   const isSubmittingRef = useRef(false);
   const phaseRef = useRef(phase);
@@ -235,6 +268,24 @@ function MissionPlayScreen() {
   const gameType = missionGameType(module, mission);
   const Game = GAMES[gameType];
   const howTo = HOW_TO_PLAY[gameType];
+  const autosaves = AUTOSAVE_GAMES.includes(gameType);
+  const savedRun = autosaves && phase === 'intro' ? readRun(runKey) : null;
+
+  /** Continue the saved run: the same server attempt and seed, rebuilt from its log. */
+  const resumeRun = () => {
+    if (!savedRun) return;
+    attemptIdRef.current = savedRun.attemptId;
+    setRunAttemptId(savedRun.attemptId);
+    setSeed(savedRun.seed);
+    setResume({ log: savedRun.log, day: savedRun.day });
+    startedAt.current = Date.now();
+    sound.start();
+    setEnded(null);
+    setResult(null);
+    setAttemptKey((key) => key + 1);
+    setPhase('playing');
+    window.scrollTo({ top: 0 });
+  };
 
   /*
    * Starting asks the server for a fresh attempt first. Only then does the
@@ -248,7 +299,11 @@ function MissionPlayScreen() {
     try {
       const started = await startMissionAttempt(missionId);
       attemptIdRef.current = started.attemptId;
+      setRunAttemptId(started.attemptId);
       setSeed(started.seed ?? null);
+      // A new attempt replaces any saved run on the server, so the save goes too.
+      clearRun(runKey);
+      setResume(null);
       channelRef.current?.postMessage({ type: 'mission-started', missionId, tabId: TAB_ID });
       startedAt.current = Date.now();
       sound.start();
@@ -280,6 +335,7 @@ function MissionPlayScreen() {
         timeSpentSeconds: (Date.now() - startedAt.current) / 1000,
       });
       attemptIdRef.current = null;
+      clearRun(runKey);
       setResult(attemptResult);
       setPhase('result');
       reload();
@@ -287,6 +343,7 @@ function MissionPlayScreen() {
     } catch (err) {
       if (ATTEMPT_ENDED_CODES.includes(err.code)) {
         attemptIdRef.current = null;
+        clearRun(runKey);
         setEnded(ENDED_MESSAGES[err.code] ?? ENDED_MESSAGES.attempt_invalid);
         setPhase('ended');
       } else {
@@ -352,8 +409,13 @@ function MissionPlayScreen() {
 
             <div className="mission-intro__actions">
               <Button variant="secondary" icon="book" to={`/student/lessons/${lesson._id}`}>Review Topic</Button>
+              {savedRun && (
+                <Button size="lg" variant="secondary" icon="refresh" onClick={resumeRun} disabled={isStarting}>
+                  Resume season (week {savedRun.week ?? 1})
+                </Button>
+              )}
               <Button size="lg" icon="play" onClick={start} isLoading={isStarting} disabled={isStarting}>
-                {bestScore !== null ? 'Play Again' : 'Start Mission'}
+                {savedRun ? 'Start a new season' : bestScore !== null ? 'Play Again' : 'Start Mission'}
               </Button>
             </div>
           </section>
@@ -391,8 +453,18 @@ function MissionPlayScreen() {
             ) : (
               <>
                 {GAMES_3D[gameType] && <SimpleViewNote reason="no-webgl" />}
-                {/* The inspection game is its own canvas game, with no 3D version. */}
-                <Game key={attemptKey} mission={mission} module={module} totalLevels={totalLevels} onComplete={handleComplete} seed={seed} />
+                {/* The inspection and farm games are their own canvas games, with no 3D version. */}
+                <Suspense fallback={<LoadingState label="Loading the farm…" />}>
+                  <Game
+                    key={attemptKey}
+                    mission={mission}
+                    module={module}
+                    totalLevels={totalLevels}
+                    onComplete={handleComplete}
+                    seed={seed}
+                    {...(autosaves ? { resume, autosave: { key: runKey, attemptId: runAttemptId } } : {})}
+                  />
+                </Suspense>
               </>
             )}
             {phase === 'submitting' && <LoadingState label="Scoring your mission…" />}

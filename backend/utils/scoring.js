@@ -13,10 +13,13 @@
  *   strategy-management  { pestId, tacticIds: [tacticId, ...] }
  *   population-sim       { actions: [{ day, type: 'scout' | 'spray' }], quitDay? }
  *                        (replayed with the attempt's seed: context.seed)
+ *   ipm-farm             { log: [{ day, action, plot?, option?, product?, dose?, ppe? }], claimed?: { score } }
+ *                        (replayed with the attempt's seed; a claimed score must match)
  */
 import { GAME_TYPES } from '../constants/gameTypes.js';
 import { getEnvironmentalGrade, isPassingScore } from './gamification.js';
 import { scorePopulationSim } from './populationSim.js';
+import { scoreIpmFarm } from './ipmFarm.js';
 
 const clampScore = (value) => Math.max(0, Math.min(100, Math.round(value)));
 
@@ -256,6 +259,8 @@ const SCORERS = {
   [GAME_TYPES.STRATEGY_MANAGEMENT]: scoreStrategy,
   [GAME_TYPES.INSPECTION]: scoreInspection,
   [GAME_TYPES.POPULATION_SIM]: scorePopulation,
+  // The season is replayed from the action log with the attempt's seed (utils/ipmFarm.js).
+  [GAME_TYPES.IPM_FARM]: (scenarioData, answers, context) => scoreIpmFarm(scenarioData, answers, context?.seed),
 };
 
 /**

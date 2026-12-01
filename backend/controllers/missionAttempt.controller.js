@@ -13,6 +13,10 @@ import {
 } from '../utils/notify.js';
 import { scoreMission } from '../utils/scoring.js';
 import { validateActions } from '../utils/populationSim.js';
+import { validateFarmLog } from '../utils/ipmFarm.js';
+
+/** Games scored by replaying the student's moves with the session's seed. */
+const SEEDED_GAMES = [GAME_TYPES.POPULATION_SIM, GAME_TYPES.IPM_FARM];
 import { httpError, toObjectId } from '../utils/http.js';
 
 /** Attempts longer than this are treated as an idle tab, not real play time. */
@@ -200,11 +204,13 @@ export async function createMissionAttempt(req, res) {
    * so it needs a session that has one, and an action list that could have
    * been played (checked again, move by move, in the replay).
    */
-  if (gameType === GAME_TYPES.POPULATION_SIM) {
+  if (SEEDED_GAMES.includes(gameType)) {
     if (attemptId === undefined || attemptId === null) {
       throw sessionError(428, 'attempt_required', 'AgriCore has been updated. Please reload the page and start the mission again.');
     }
-    const checked = validateActions(mission.scenarioData, answers.actions);
+    const checked = gameType === GAME_TYPES.IPM_FARM
+      ? validateFarmLog(mission.scenarioData, answers.log)
+      : validateActions(mission.scenarioData, answers.actions);
     if (!checked.ok) throw httpError(400, `These moves could not be checked: ${checked.error}`);
   }
 
@@ -220,7 +226,7 @@ export async function createMissionAttempt(req, res) {
   }
 
   try {
-    if (gameType === GAME_TYPES.POPULATION_SIM && !Number.isInteger(session?.seed)) {
+    if (SEEDED_GAMES.includes(gameType) && !Number.isInteger(session?.seed)) {
       // Started before seeds existed: this play cannot be replayed.
       throw sessionError(409, 'attempt_invalid', 'This try was started before an update. Please restart the mission.');
     }

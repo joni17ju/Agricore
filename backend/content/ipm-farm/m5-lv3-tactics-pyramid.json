@@ -1,0 +1,27 @@
+{
+  "title": "IPM Farm Manager: The Tactics Pyramid",
+  "instructions": "Plan the season first, then manage five plots for 9 weeks. Use prevention, then cultural, mechanical and biological controls, and keep chemicals as the last resort.",
+  "lesson": "Pest Management Strategies",
+  "farm": {
+    "version": 1,
+    "weeks": 9,
+    "budget": 20000,
+    "currency": "₱",
+    "tutorial": false,
+    "seasonPlan": true,
+    "tools": ["scout", "practice", "trap", "bio", "spray", "clear"],
+    "products": ["diamide", "spinetoram", "pymetrozine", "flonicamid", "cypermethrin", "chlorpyrifos", "niclosamide"],
+    "plots": [
+      { "id": "rice-a", "name": "Rice paddy A", "crop": "rice", "rect": [6, 2, 5, 5], "pests": [{ "id": "snail", "initial": 0.6 }, { "id": "planthopper", "initial": 0.4, "arrives": 12 }] },
+      { "id": "rice-b", "name": "Rice paddy B", "crop": "rice", "rect": [12, 2, 5, 5], "pests": [{ "id": "stemBorer", "initial": 0.5 }, { "id": "snail", "initial": 0.5 }] },
+      { "id": "corn-c", "name": "Corn field C", "crop": "corn", "rect": [18, 2, 5, 5], "edge": true, "pests": [{ "id": "armyworm", "initial": 0.6, "arrives": 6 }] },
+      { "id": "eggplant-d", "name": "Eggplant bed D", "crop": "eggplant", "rect": [6, 9, 5, 5], "pests": [{ "id": "efsb", "initial": 0.5 }, { "id": "aphid", "initial": 0.35, "arrives": 10 }] },
+      { "id": "tomato-e", "name": "Tomato bed E", "crop": "tomato", "rect": [12, 9, 5, 5], "pests": [{ "id": "aphid", "initial": 0.4 }] }
+    ],
+    "enemies": { "start": 5, "cap": 8 },
+    "events": { "rain": true, "outbreaks": 2, "drift": false, "market": false, "inspection": false, "pollinatorVisit": true },
+    "objectives": ["prevention", "diagnoseAll", "nonChemical", "chemicalLast", "beneficials", "health"]
+  },
+  "hint": "Prevention first: set resistant varieties, rotation and clean seed in the Season Plan. Then use the pyramid: cultural, mechanical and biological controls before any pesticide.",
+  "explanation": "IPM combines tactics in order of risk: prevention and monitoring at the base, cultural, physical and biological controls next, and selective chemicals only as needed (Lesson 3)."
+}
