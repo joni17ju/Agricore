@@ -14,12 +14,15 @@ import Icon from '../../components/common/Icon.jsx';
 import { ConfirmDialog } from '../../components/common/Modal.jsx';
 import { sanitizeHtml } from '../../components/common/SafeHtml.jsx';
 import Tabs from '../../components/common/Tabs.jsx';
+import LessonLivePreview from '../../components/instructor/LessonLivePreview.jsx';
+import LessonThemeGallery from '../../components/instructor/LessonThemeGallery.jsx';
 import MediaManager from '../../components/instructor/MediaManager.jsx';
 import { UploadModal } from '../../components/instructor/MediaManager.jsx';
 import { MissionManager } from '../../components/instructor/MissionManager.jsx';
 import { gameIcon } from '../../components/student/CourseMap.jsx';
 import LessonDocument, { LessonFooter } from '../../components/common/lesson/LessonDocument.jsx';
 import { GAME_TYPE_INFO } from '../../constants/gameTypes.js';
+import { normalizeLessonTheme } from '../../constants/lessonThemes.js';
 import { missionCode } from '../../utils/format.js';
 
 /**
@@ -78,6 +81,10 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
   const [title, setTitle] = useState(lesson.title);
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [html, setHtml] = useState(lesson.contentBody);
+  // The lesson's theme, and a theme being tried from the gallery (hover or focus), not yet picked.
+  const savedTheme = normalizeLessonTheme(lesson.theme);
+  const [theme, setTheme] = useState(savedTheme);
+  const [previewTheme, setPreviewTheme] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   // An open mission editor with unsaved edits; switching tabs would unmount it.
@@ -91,14 +98,14 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
   // Mirrors the editor's own mode so the Media button can behave differently in it.
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [revision, setRevision] = useState(0);
-  const isDirty = html !== lesson.contentBody || title !== lesson.title;
+  const isDirty = html !== lesson.contentBody || title !== lesson.title || theme !== savedTheme;
   const templateMission = moduleEntry.lessons.flatMap((l) => l.missions)[0] ?? null;
 
   const save = async () => {
     setIsSaving(true);
     try {
       const clean = sanitizeHtml(html);
-      await updateLesson(lesson._id, { title, contentBody: clean });
+      await updateLesson(lesson._id, { title, contentBody: clean, theme });
       setHtml(clean);
       toast.success('Lesson saved.');
       setIsEditingTitle(false);
@@ -125,7 +132,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
      * The content tab pins the card to the viewport so the lesson text scrolls
      * on its own; the Media and Missions tabs stay as tall as they need to be.
      */
-    <Card className={`anim-fade-up ${tab === 'content' ? 'workspace--editor' : ''}`} padded={false}>
+    <Card className={`anim-fade-up ${tab === 'content' ? 'workspace--editor workspace--themed' : ''}`} padded={false}>
       <div className="workspace-header">
         <div className="workspace-header__crumbs">
           <Button variant="ghost" size="sm" icon="arrow-left" to={`/instructor/modules/${module._id}`}>Back to lessons</Button>
@@ -161,30 +168,45 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
       <div className="workspace-body">
         {tab === 'content' && (
           <div className="stack">
-            <Suspense fallback={<div className="rte rte--loading">Loading editor…</div>}>
-              <RichTextEditor
-                documentKey={`${lesson._id}-${revision}`}
-                initialHtml={html}
-                onChange={setHtml}
-                mediaImages={lesson.mediaAssets.filter((asset) => asset.type === 'image' && asset.url).map((asset) => ({ title: asset.title, url: asset.url }))}
-                onInsertMedia={() => {
-                  /*
-                   * In full screen the picker opens over the editor instead:
-                   * switching tabs would unmount the editor and end the mode.
-                   */
-                  if (!isFullscreen) setTab('media');
-                  setUploadOpen(true);
-                }}
-                fullscreenContext={{
-                  title,
-                  meta: `Module ${module.moduleNumber}, Lesson ${lesson.lessonNumber}`,
-                  isDirty,
-                  isSaving,
-                  onSave: save,
-                }}
-                onFullscreenChange={setIsFullscreen}
+            {/* Ribbon: the Themes gallery. Below it the editor and, beside it, the live student preview. */}
+            <LessonThemeGallery value={theme} onChange={setTheme} onPreview={setPreviewTheme} />
+            <div className="lesson-split">
+              <div className="lesson-split__editor">
+                <Suspense fallback={<div className="rte rte--loading">Loading editor…</div>}>
+                  <RichTextEditor
+                    documentKey={`${lesson._id}-${revision}`}
+                    initialHtml={html}
+                    onChange={setHtml}
+                    mediaImages={lesson.mediaAssets.filter((asset) => asset.type === 'image' && asset.url).map((asset) => ({ title: asset.title, url: asset.url }))}
+                    onInsertMedia={() => {
+                      /*
+                       * In full screen the picker opens over the editor instead:
+                       * switching tabs would unmount the editor and end the mode.
+                       */
+                      if (!isFullscreen) setTab('media');
+                      setUploadOpen(true);
+                    }}
+                    fullscreenContext={{
+                      title,
+                      meta: `Module ${module.moduleNumber}, Lesson ${lesson.lessonNumber}`,
+                      isDirty,
+                      isSaving,
+                      onSave: save,
+                    }}
+                    onFullscreenChange={setIsFullscreen}
+                  />
+                </Suspense>
+              </div>
+              <LessonLivePreview
+                kicker={`Module ${module.moduleNumber} · Topic ${lesson.lessonNumber}`}
+                context={module.title}
+                title={title}
+                html={html}
+                mediaAssets={lesson.mediaAssets}
+                theme={previewTheme ?? theme}
+                isPreviewingTheme={Boolean(previewTheme) && previewTheme !== theme}
               />
-            </Suspense>
+            </div>
             {/* The Media picker reached from the toolbar while in full screen. */}
             <UploadModal
               lessonId={lesson._id}
@@ -209,6 +231,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
             missions={missions}
             title={title}
             html={html}
+            theme={theme}
             isDirty={isDirty}
             onEditLesson={() => setTab('content')}
             onEditMissions={() => setTab('missions')}
@@ -233,7 +256,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
           <span className={`text-sm ${isDirty ? 'workspace-footer__dirty' : 'text-muted'}`}>
             {isDirty ? '● Unsaved changes' : 'All changes saved'}
           </span>
-          <Button variant="secondary" size="sm" disabled={!isDirty} onClick={() => { setTitle(lesson.title); setHtml(lesson.contentBody); setTab('content'); setRevision((r) => r + 1); }}>Discard</Button>
+          <Button variant="secondary" size="sm" disabled={!isDirty} onClick={() => { setTitle(lesson.title); setHtml(lesson.contentBody); setTheme(savedTheme); setTab('content'); setRevision((r) => r + 1); }}>Discard</Button>
           <Button size="sm" icon="save" onClick={save} disabled={!isDirty} isLoading={isSaving}>Save Lesson</Button>
         </footer>
       )}
@@ -268,7 +291,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
  * and the mission side panel — are left out; the lesson's missions are
  * listed under the content instead, with instructor actions in the footer.
  */
-function StudentViewPreview({ structure, moduleEntry, lesson, missions, title, html, isDirty, onEditLesson, onEditMissions }) {
+function StudentViewPreview({ structure, moduleEntry, lesson, missions, title, html, theme, isDirty, onEditLesson, onEditMissions }) {
   const { module, lessons } = moduleEntry;
   const index = lessons.findIndex((item) => item.lesson._id === lesson._id);
   const neighbour = (item, owner = module) => (item ? { to: `/instructor/modules/${owner._id}/lessons/${item.lesson._id}`, title: item.lesson.title } : null);
@@ -295,6 +318,7 @@ function StudentViewPreview({ structure, moduleEntry, lesson, missions, title, h
         title={title}
         html={html}
         mediaAssets={lesson.mediaAssets}
+        theme={theme}
         afterContent={(
           <section className="lesson-missions" aria-labelledby="lesson-missions-title">
             <h2 id="lesson-missions-title" className="lesson-missions__title">Missions for this lesson</h2>

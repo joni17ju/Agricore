@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { DEFAULT_LESSON_THEME, normalizeLessonTheme } from '../constants/lessonThemes.js';
 
 const { Schema } = mongoose;
 
@@ -24,6 +25,9 @@ const lessonSchema = new Schema(
     title: { type: String, required: true, trim: true },
     contentBody: { type: String, default: '' },
     mediaAssets: { type: [mediaAssetSchema], default: [] },
+    // How the lesson page looks to students: a key from constants/lessonThemes.js.
+    // Unknown values are stored as Classic; lessons saved before themes existed read as Classic too.
+    theme: { type: String, default: DEFAULT_LESSON_THEME, set: normalizeLessonTheme },
     isSeedData: { type: Boolean, default: false },
   },
   { collection: 'lessons', timestamps: true },

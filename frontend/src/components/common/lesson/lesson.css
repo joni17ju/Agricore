@@ -243,6 +243,8 @@
 /* Highlights keep the author's chosen colour (inline style) or the legacy
    fixed palette (data-color). */
 .lesson-prose mark { padding: 0 0.15em; border-radius: 2px; background: #efe1b8; color: inherit; }
+/* Author highlights are light colours: on a dark theme their text turns dark so it stays readable. */
+[data-theme-tone='dark'] .lesson-prose mark { color: #14201a; }
 .lesson-prose mark[data-color='green'] { background: #d6ecd9; }
 .lesson-prose mark[data-color='amber'] { background: #efe1b8; }
 .lesson-prose mark[data-color='blue'] { background: #d7e3f1; }
@@ -255,7 +257,7 @@
   margin: 1.6em 0;
   padding: 0.85em 1.1em 0.95em 1.15em;
   border-left: 3px solid var(--forest);
-  background: var(--paper);
+  background: var(--lesson-callout-bg, var(--paper));
 }
 .callout__label,
 .lesson-prose blockquote::before {
@@ -277,7 +279,7 @@
 .callout__body > p:first-child > strong:only-child { display: block; font-family: var(--font-serif); font-size: 1.05em; background: none; color: var(--forest-deep); }
 .callout--info { border-left-color: var(--ochre); }
 .callout--info .callout__label { color: var(--ochre-ink); }
-.callout--warning { border-left-color: var(--clay); background: #f8ece6; }
+.callout--warning { border-left-color: var(--clay); background: var(--lesson-warning-bg, #f8ece6); }
 .callout--warning .callout__label { color: var(--clay); }
 
 .lesson-prose blockquote { font-family: var(--font-serif); font-size: 1.02em; color: var(--ink-soft); }
@@ -292,7 +294,7 @@
   margin: 1.8em 0;
   padding: 0.7em 0.7em 0.6em;
   border: 1px solid var(--paper-rule);
-  background: var(--white);
+  background: var(--lesson-figure-bg, var(--white));
   box-shadow: 0 1px 2px rgba(22, 38, 28, 0.06);
 }
 .lesson-prose figure img,
@@ -340,8 +342,8 @@
 .rte__content ul.lesson-key-terms {
   margin: 0 0 2em;
   padding: 0.95em 1.2em 1.1em;
-  border-top: 2px solid var(--forest);
-  background: var(--paper);
+  border-top: 2px solid var(--lesson-objectives-line, var(--forest));
+  background: var(--lesson-objectives-bg, var(--paper));
   line-height: 1.55;
 }
 .lesson-box li + li { margin-top: 0.55em; }
@@ -418,3 +420,62 @@
 }
 .rte__content figcaption:is(:empty, :has(> br:only-child))::after { content: 'Type a caption (optional)…'; color: var(--text-subtle); pointer-events: none; }
 .rte__content figure.ProseMirror-selectednode { outline: 2px solid var(--forest); outline-offset: 3px; }
+
+/* ───────── Tables ───────── */
+
+/* Plain data tables: a tinted header row and thin borders, both from the lesson theme. */
+.lesson-prose table { width: 100%; margin: 1.6em 0; border-collapse: collapse; font-size: 0.92em; line-height: 1.45; }
+.lesson-prose th,
+.lesson-prose td { padding: 0.5em 0.75em; border: 1px solid var(--lesson-table-border, var(--paper-rule)); text-align: left; vertical-align: top; }
+.lesson-prose th { background: var(--lesson-table-head, var(--paper-deep)); font-weight: 600; color: var(--ink); }
+
+/* ───────── Lesson themes ─────────
+   A theme (constants/lessonThemes.js) sets the variables above on .lesson-doc
+   only. Here: the page colour behind the sheet, and the five heading styles.
+   Classic is the default look and needs nothing extra. */
+.lesson-doc[data-lesson-theme]:not([data-lesson-theme='classic']) {
+  padding: clamp(6px, 1.6vw, 16px);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  color: var(--ink);
+}
+.lesson-doc .lesson-sheet { color: var(--ink); }
+
+/* Underlined: no rule above, a short accent bar under the heading. */
+[data-heading-style='underlined'] .lesson-prose h2 {
+  padding-top: 0;
+  padding-bottom: 0.35em;
+  border-top: 0;
+  border-bottom: 2px solid var(--forest);
+}
+/* Boxed: the heading sits on a tinted band with an accent edge. */
+[data-heading-style='boxed'] .lesson-prose h2 {
+  padding: 0.45em 0.7em;
+  border-top: 0;
+  border-left: 4px solid var(--forest);
+  border-radius: 4px;
+  background: var(--lesson-heading-box, var(--paper));
+}
+/* Centred: number above, a short rule below; the lesson title is centred too. */
+[data-heading-style='centered'] .lesson-prose h2 { padding-top: 0; border-top: 0; text-align: center; }
+[data-heading-style='centered'] .lesson-prose h2::before {
+  display: block;
+  min-width: 0;
+  margin-bottom: 0.2em;
+  font-size: 0.62em;
+  letter-spacing: 0.18em;
+  color: var(--ochre-ink);
+}
+[data-heading-style='centered'] .lesson-prose h2:not([data-hint])::after {
+  content: '';
+  display: block;
+  width: 2.6em;
+  height: 2px;
+  margin: 0.45em auto 0;
+  background: var(--ochre);
+}
+[data-heading-style='centered'] .lesson-head { text-align: center; }
+[data-heading-style='centered'] .lesson-head__kicker { justify-content: center; }
+/* Small caps: letter-spaced small capitals. */
+[data-heading-style='smallcaps'] .lesson-prose h2 { font-variant-caps: all-small-caps; letter-spacing: 0.05em; font-size: 1.62em; }
+[data-heading-style='smallcaps'] .lesson-prose h3 { font-variant-caps: small-caps; letter-spacing: 0.03em; }

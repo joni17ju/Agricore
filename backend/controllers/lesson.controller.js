@@ -1,3 +1,4 @@
+import { normalizeLessonTheme } from '../constants/lessonThemes.js';
 import { Lesson, Mission, Progress } from '../models/index.js';
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { sanitizeLessonHtml } from '../utils/lessonHtml.js';
@@ -53,6 +54,7 @@ export async function listLessonOutlines(filter = {}) {
         lessonNumber: 1,
         title: 1,
         isSeedData: 1,
+        theme: { $ifNull: ['$theme', 'classic'] },
         createdAt: 1,
         updatedAt: 1,
         mediaCount: { $size: { $ifNull: ['$mediaAssets', []] } },
@@ -74,7 +76,9 @@ export async function listLessons(req, res) {
   const filter = {};
   if (req.query.moduleId) filter.moduleId = toObjectId(req.query.moduleId, 'moduleId');
   if (req.query.fields === 'summary') return res.json(await listLessonOutlines(filter));
-  return res.json(await Lesson.find(filter).sort({ moduleId: 1, lessonNumber: 1 }).lean());
+  const lessons = await Lesson.find(filter).sort({ moduleId: 1, lessonNumber: 1 }).lean();
+  // Lessons saved before themes existed have no theme field: they read as Classic.
+  return res.json(lessons.map((lesson) => ({ ...lesson, theme: normalizeLessonTheme(lesson.theme) })));
 }
 
 /** GET /api/lessons/:id */
@@ -84,7 +88,7 @@ export async function getLesson(req, res) {
 
 /** POST /api/lessons — instructor CMS. Numbering continues from the module's last lesson. */
 export async function createLesson(req, res) {
-  const { moduleId, title, contentBody = '', mediaAssets = [] } = req.body ?? {};
+  const { moduleId, title, contentBody = '', mediaAssets = [], theme } = req.body ?? {};
   if (!title?.trim()) throw httpError(400, 'title is required.');
   const module = toObjectId(moduleId, 'moduleId');
   const last = await Lesson.findOne({ moduleId: module }).sort({ lessonNumber: -1 });
@@ -94,6 +98,7 @@ export async function createLesson(req, res) {
     title: title.trim(),
     contentBody: cleanContentBody(contentBody),
     mediaAssets,
+    theme: normalizeLessonTheme(theme),
   });
   res.status(201).json(lesson);
 }
@@ -101,13 +106,15 @@ export async function createLesson(req, res) {
 /** PATCH /api/lessons/:id */
 export async function updateLesson(req, res) {
   const lesson = await findOr404(Lesson, req.params.id, 'Lesson');
-  const { title, contentBody, mediaAssets } = req.body ?? {};
+  const { title, contentBody, mediaAssets, theme } = req.body ?? {};
   if (title !== undefined) {
     if (!String(title).trim()) throw httpError(400, 'title cannot be empty.');
     lesson.title = String(title).trim();
   }
   if (contentBody !== undefined) lesson.contentBody = cleanContentBody(contentBody);
   if (mediaAssets !== undefined) lesson.mediaAssets = mediaAssets;
+  // An unknown theme key falls back to Classic rather than failing the save.
+  if (theme !== undefined) lesson.theme = normalizeLessonTheme(theme);
   await lesson.save();
   res.json(lesson);
 }

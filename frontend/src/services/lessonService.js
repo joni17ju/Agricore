@@ -5,6 +5,7 @@
  * Renumbering after a delete now happens server-side in the lessons and
  * missions controllers, so the old local renumber helpers are gone.
  */
+import { normalizeLessonTheme } from '../constants/lessonThemes.js';
 import { MAX_MOCK_UPLOAD_BYTES } from '../constants/rules.js';
 import { getModuleLessons } from '../utils/curriculum.js';
 import { isBlank } from '../utils/validation.js';
@@ -44,13 +45,14 @@ export async function createLesson({ moduleId, title, contentBody = '' }) {
   return lesson;
 }
 
-export async function updateLesson(lessonId, { title, contentBody }) {
+export async function updateLesson(lessonId, { title, contentBody, theme }) {
   const changes = {};
   if (title !== undefined) {
     if (isBlank(title)) throw new ServiceError('Lesson title is required.');
     changes.title = title.trim();
   }
   if (contentBody !== undefined) changes.contentBody = contentBody;
+  if (theme !== undefined) changes.theme = normalizeLessonTheme(theme);
   const lesson = await api.patch(`/lessons/${lessonId}`, changes);
   invalidateCourse();
   return lesson;

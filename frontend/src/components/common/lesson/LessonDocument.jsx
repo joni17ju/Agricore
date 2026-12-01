@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../Icon.jsx';
+import { lessonThemeAttributes } from '../../../constants/lessonThemes.js';
 import MediaAsset from '../../illustrations/MediaAsset.jsx';
 import FigureDialog from './FigureDialog.jsx';
 import { LessonTocDropdown, LessonTocRail, useActiveSection } from './LessonToc.jsx';
@@ -22,6 +23,9 @@ import { prepareLessonContent, renderLessonContent } from './lessonContent.jsx';
  * @param {boolean} [asideClosed]    the side panel is collapsed to its tab
  * @param {React.ReactNode} [afterContent] shown at the end of the article
  * @param {React.ReactNode} [footer] shown under the article
+ * @param {string} [theme]           the lesson's theme key (constants/lessonThemes.js);
+ *                                   missing or unknown means Classic. Its variables are
+ *                                   set on this container only.
  */
 export default function LessonDocument({
   kicker,
@@ -34,6 +38,7 @@ export default function LessonDocument({
   asideClosed = false,
   afterContent = null,
   footer = null,
+  theme,
 }) {
   const [zoomed, setZoomed] = useState(null);
   const closeZoom = useCallback(() => setZoomed(null), []);
@@ -43,7 +48,7 @@ export default function LessonDocument({
   const hasToc = outline.length > 1;
 
   return (
-    <div className="lesson-doc">
+    <div className="lesson-doc" {...lessonThemeAttributes(theme)}>
       <div className={['lesson-doc__grid', hasToc ? 'has-toc' : '', aside ? 'has-aside' : '', asideClosed ? 'is-aside-closed' : ''].filter(Boolean).join(' ')}>
         {hasToc && (
           <div className="lesson-doc__toc">

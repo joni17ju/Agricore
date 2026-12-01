@@ -54,6 +54,7 @@ export default function LessonViewerPage() {
         title={lesson.title}
         html={lesson.contentBody}
         mediaAssets={lesson.mediaAssets}
+        theme={lesson.theme}
         aside={<LessonMissionPanel module={module} levels={levels} closed={panelClosed} onToggle={togglePanel} />}
         asideClosed={panelClosed}
         footer={(
