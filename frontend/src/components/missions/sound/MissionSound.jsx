@@ -16,7 +16,8 @@ import { createMissionSoundEngine } from './missionSounds.js';
  *
  * To add sound to a new game type: const sound = useMissionSound(); then call
  * sound.correct(), sound.wrong(), sound.pickup(), sound.drop() or
- * sound.tick() where those things happen. Clicks are automatic.
+ * sound.tick() where those things happen (the field simulation adds
+ * sound.spray(), sound.harvest() and sound.alert()). Clicks are automatic.
  */
 const STORAGE_KEY = 'agricore.mission-sound';
 const DEFAULTS = { muted: false, volume: 0.4 };
@@ -24,7 +25,7 @@ const DEFAULTS = { muted: false, volume: 0.4 };
 const silent = () => {};
 const NOOP = {
   click: silent, pickup: silent, drop: silent, correct: silent, wrong: silent, tick: silent,
-  start: silent, victory: silent, fail: silent, badge: silent, resetStreak: silent,
+  start: silent, victory: silent, fail: silent, badge: silent, resetStreak: silent, spray: silent, harvest: silent, alert: silent,
   enabled: false, muted: true, volume: 0, setMuted: silent, setVolume: silent,
 };
 
@@ -132,6 +133,9 @@ export function MissionSoundProvider({ children }) {
     victory: () => engine.play('victory'),
     fail: () => engine.play('fail'),
     badge: () => engine.play('badge'),
+    spray: () => engine.play('spray'),
+    harvest: () => engine.play('harvest'),
+    alert: () => engine.play('alert'),
     correct: () => {
       streak.current += 1;
       engine.play('correct');

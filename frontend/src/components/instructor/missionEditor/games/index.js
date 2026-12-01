@@ -7,6 +7,7 @@ import DragDropEditor from './DragDropEditor.jsx';
 import IdentificationEditor from './IdentificationEditor.jsx';
 import MatchingEditor from './MatchingEditor.jsx';
 import StrategyEditor from './StrategyEditor.jsx';
+import PopulationEditor from './PopulationEditor.jsx';
 import { matchingClockBonus } from './scoringInsights.js';
 
 export const GAME_EDITORS = {
@@ -15,6 +16,7 @@ export const GAME_EDITORS = {
   'strategy-management': StrategyEditor,
   identification: IdentificationEditor,
   'drag-and-drop': DragDropEditor,
+  'population-sim': PopulationEditor,
 };
 
 /** One line under the countdown explaining what the clock decides. */

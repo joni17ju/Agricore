@@ -47,6 +47,7 @@ export default function Shell3D({
   pops = [],
   finale = null,
   landscapeHint = false,
+  introNote = 'Tap or click the objects in the scene, or use the buttons beside it (keyboard friendly).',
   started,
   onStart,
 }) {
@@ -130,7 +131,7 @@ export default function Shell3D({
               {steps.map((step) => <li key={step}>{step}</li>)}
             </ol>
             <p className="m3d__intro-note">
-              <Icon name="info" size={15} /> Tap or click the objects in the scene, or use the buttons beside it (keyboard friendly).
+              <Icon name="info" size={15} /> {introNote}
             </p>
             <Button ref={startRef} size="lg" icon="play" onClick={onStart}>Let&apos;s play</Button>
           </div>

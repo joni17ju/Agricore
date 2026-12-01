@@ -13,7 +13,7 @@
  * before a user gesture, and nothing should sound on page load.
  */
 const MAX_VOICES = 6;
-const RESULT_SOUNDS = new Set(['correct', 'wrong', 'victory', 'fail', 'badge', 'start', 'combo']);
+const RESULT_SOUNDS = new Set(['correct', 'wrong', 'victory', 'fail', 'badge', 'start', 'combo', 'harvest', 'alert']);
 
 const NOTE = { C4: 261.63, E4: 329.63, G4: 392.0, C5: 523.25, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, E6: 1318.5, G6: 1568 };
 
@@ -63,6 +63,38 @@ export function createMissionSoundEngine() {
     return t0 + duration;
   }
 
+  /** A burst of filtered noise (the hiss of a sprayer), made in code like the tones. */
+  function hiss({ start = 0, duration = 0.6, gain = 0.12, from = 2600, to = 900 }) {
+    const t0 = now() + start;
+    const length = Math.max(1, Math.floor(ctx.sampleRate * duration));
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const samples = buffer.getChannelData(0);
+    for (let i = 0; i < length; i += 1) samples[i] = Math.random() * 2 - 1;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.Q.value = 0.8;
+    band.frequency.setValueAtTime(from, t0);
+    band.frequency.exponentialRampToValueAtTime(to, t0 + duration);
+    const amp = ctx.createGain();
+    amp.gain.setValueAtTime(0.0001, t0);
+    amp.gain.exponentialRampToValueAtTime(gain, t0 + 0.05);
+    amp.gain.setValueAtTime(gain, t0 + duration * 0.6);
+    amp.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    source.connect(band);
+    band.connect(amp);
+    amp.connect(master);
+    source.start(t0);
+    source.stop(t0 + duration + 0.02);
+    voices += 1;
+    source.onended = () => {
+      voices = Math.max(0, voices - 1);
+      source.disconnect();
+      amp.disconnect();
+    };
+  }
+
   const SOUNDS = {
     click: () => tone({ freq: 880, type: 'triangle', duration: 0.045, gain: 0.18 }),
     pickup: () => tone({ freq: 480, slideTo: 820, type: 'triangle', duration: 0.09, gain: 0.2 }),
@@ -97,6 +129,21 @@ export function createMissionSoundEngine() {
     fail: () => {
       tone({ freq: NOTE.E4, type: 'triangle', duration: 0.22, gain: 0.16 });
       tone({ freq: NOTE.C4, type: 'triangle', start: 0.2, duration: 0.4, gain: 0.14 });
+    },
+    // Population simulator: the pump stroke and hiss of a knapsack sprayer.
+    spray: () => {
+      tone({ freq: 120, slideTo: 80, type: 'triangle', duration: 0.12, gain: 0.14 });
+      hiss({ start: 0.08, duration: 0.7, gain: 0.1 });
+    },
+    // Harvest day: a bright rising arpeggio with a soft bell on top.
+    harvest: () => {
+      [NOTE.C5, NOTE.E5, NOTE.G5, NOTE.C6].forEach((f, i) => tone({ freq: f, type: 'triangle', start: i * 0.1, duration: 0.18, gain: 0.18 }));
+      tone({ freq: NOTE.E6, type: 'sine', start: 0.42, duration: 0.7, gain: 0.08 });
+    },
+    // A warning (pests near the EIL): two short falling beeps.
+    alert: () => {
+      tone({ freq: 880, slideTo: 660, type: 'square', duration: 0.12, gain: 0.08, filter: 1800 });
+      tone({ freq: 880, slideTo: 660, type: 'square', start: 0.18, duration: 0.12, gain: 0.08, filter: 1800 });
     },
     badge: () => {
       [2093, 2637, 3136, 2637, 3520].forEach((f, i) => tone({ freq: f, start: i * 0.06, duration: 0.12, gain: 0.08 }));

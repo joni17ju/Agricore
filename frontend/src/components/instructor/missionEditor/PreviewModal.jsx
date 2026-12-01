@@ -10,6 +10,8 @@ import DragDropGame from '../../missions/dragdrop/DragDropGame.jsx';
 import IdentificationGame from '../../missions/identification/IdentificationGame.jsx';
 import MatchingGame from '../../missions/matching/MatchingGame.jsx';
 import StrategyGame from '../../missions/strategy/StrategyGame.jsx';
+import PopulationGame from '../../missions/population/PopulationGame.jsx';
+import { previewSeed } from '../../missions/population/usePopulationGame.js';
 
 const GAMES = {
   'decision-making': DecisionGame,
@@ -17,6 +19,7 @@ const GAMES = {
   matching: MatchingGame,
   'drag-and-drop': DragDropGame,
   'strategy-management': StrategyGame,
+  'population-sim': PopulationGame,
 };
 
 /**
@@ -30,14 +33,17 @@ const GAMES = {
 export default function PreviewModal({ onClose, draft, maxXP, module, levelNumber, totalLevels }) {
   const [run, setRun] = useState(0);
   const [result, setResult] = useState(null);
+  // Simulation games need a seed; the preview makes its own (nothing is submitted).
+  const [seed, setSeed] = useState(previewSeed);
   const Game = GAMES[module.gameType];
 
   const finish = (answers) => {
-    const scored = scoreMission({ gameType: module.gameType, scenarioData: draft, answers });
+    const scored = scoreMission({ gameType: module.gameType, scenarioData: draft, answers, context: { seed } });
     setResult({ score: scored.score, passed: isPassingScore(scored.score), xp: xpForScore(maxXP, scored.score) });
   };
   const again = () => {
     setResult(null);
+    setSeed(previewSeed());
     setRun((value) => value + 1);
   };
 
@@ -72,6 +78,7 @@ export default function PreviewModal({ onClose, draft, maxXP, module, levelNumbe
             module={module}
             totalLevels={totalLevels}
             onComplete={finish}
+            seed={seed}
           />
         )}
       </div>

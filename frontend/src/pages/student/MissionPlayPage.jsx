@@ -20,6 +20,7 @@ import MatchingGame from '../../components/missions/matching/MatchingGame.jsx';
 import DragDropGame from '../../components/missions/dragdrop/DragDropGame.jsx';
 import StrategyGame from '../../components/missions/strategy/StrategyGame.jsx';
 import InspectionGame from '../../components/missions/inspection/InspectionGame.jsx';
+import PopulationGame from '../../components/missions/population/PopulationGame.jsx';
 import { hasWebGL, prefersReducedMotion } from '../../components/missions3d/capability.js';
 import { MissionSoundControl, MissionSoundProvider, useMissionSound } from '../../components/missions/sound/MissionSound.jsx';
 
@@ -35,6 +36,7 @@ const LOADERS_3D = {
   [GAME_TYPES.MATCHING]: () => import('../../components/missions3d/Matching3D.jsx'),
   [GAME_TYPES.DRAG_AND_DROP]: () => import('../../components/missions3d/DragDrop3D.jsx'),
   [GAME_TYPES.STRATEGY_MANAGEMENT]: () => import('../../components/missions3d/Strategy3D.jsx'),
+  [GAME_TYPES.POPULATION_SIM]: () => import('../../components/missions3d/PopulationSim3D.jsx'),
 };
 const GAMES_3D = Object.fromEntries(Object.entries(LOADERS_3D).map(([type, load]) => [type, lazy(load)]));
 
@@ -97,6 +99,7 @@ const GAMES = {
   [GAME_TYPES.STRATEGY_MANAGEMENT]: StrategyGame,
   // Plain Canvas engine; it has no separate 3D version.
   [GAME_TYPES.INSPECTION]: InspectionGame,
+  [GAME_TYPES.POPULATION_SIM]: PopulationGame,
 };
 
 /*
@@ -165,6 +168,8 @@ function MissionPlayScreen() {
   const startedAt = useRef(0);
   // The server's id for the current play, and guards against double clicks.
   const attemptIdRef = useRef(null);
+  // The server's random seed for this play: simulation games build their season from it.
+  const [seed, setSeed] = useState(null);
   const isStartingRef = useRef(false);
   const isSubmittingRef = useRef(false);
   const phaseRef = useRef(phase);
@@ -243,6 +248,7 @@ function MissionPlayScreen() {
     try {
       const started = await startMissionAttempt(missionId);
       attemptIdRef.current = started.attemptId;
+      setSeed(started.seed ?? null);
       channelRef.current?.postMessage({ type: 'mission-started', missionId, tabId: TAB_ID });
       startedAt.current = Date.now();
       sound.start();
@@ -374,11 +380,11 @@ function MissionPlayScreen() {
         {(phase === 'playing' || phase === 'submitting') && (
           <div className={`mission-stage ${phase === 'submitting' ? 'is-submitting' : ''}`}>
             {GAMES_3D[gameType] && webgl ? (
-              <Fallback2D key={attemptKey} fallback={<Game key={attemptKey} mission={mission} module={module} totalLevels={totalLevels} onComplete={handleComplete} />}>
+              <Fallback2D key={attemptKey} fallback={<Game key={attemptKey} mission={mission} module={module} totalLevels={totalLevels} onComplete={handleComplete} seed={seed} />}>
                 <Suspense fallback={<Loading3D />}>
                   {(() => {
                     const Game3D = GAMES_3D[gameType];
-                    return <Game3D key={attemptKey} mission={mission} module={module} totalLevels={totalLevels} onComplete={handleComplete} calm={calm} />;
+                    return <Game3D key={attemptKey} mission={mission} module={module} totalLevels={totalLevels} onComplete={handleComplete} calm={calm} seed={seed} />;
                   })()}
                 </Suspense>
               </Fallback2D>
@@ -386,7 +392,7 @@ function MissionPlayScreen() {
               <>
                 {GAMES_3D[gameType] && <SimpleViewNote reason="no-webgl" />}
                 {/* The inspection game is its own canvas game, with no 3D version. */}
-                <Game key={attemptKey} mission={mission} module={module} totalLevels={totalLevels} onComplete={handleComplete} />
+                <Game key={attemptKey} mission={mission} module={module} totalLevels={totalLevels} onComplete={handleComplete} seed={seed} />
               </>
             )}
             {phase === 'submitting' && <LoadingState label="Scoring your mission…" />}

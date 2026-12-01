@@ -15,6 +15,7 @@ import { graphicsTier, particleCount } from './capability.js';
  * download and nothing copyrighted.
  *
  * @param {'healthy'|'stressed'|'recovering'} mood  colours the crops
+ * @param {number} wilt  0 (upright) to 1 (drooping): crop damage, for the field simulation
  * @param {boolean} calm  reduced motion: no swaying, no particles, and frames
  *                        render only when something changes
  */
@@ -25,7 +26,7 @@ const CROP_COLORS = {
 };
 
 /** Crop rows as two instanced meshes (stems and leaves): ~140 plants, two draw calls. */
-function CropRows({ mood = 'healthy', calm, rows = 7, perRow = 20, area = [22, 12], center = [0, 0, -4] }) {
+function CropRows({ mood = 'healthy', calm, wilt = 0, rows = 7, perRow = 20, area = [22, 12], center = [0, 0, -4] }) {
   const stems = useRef();
   const leaves = useRef();
   const count = rows * perRow;
@@ -49,12 +50,12 @@ function CropRows({ mood = 'healthy', calm, rows = 7, perRow = 20, area = [22, 1
     layout.forEach((item, index) => {
       const sway = calm ? 0 : Math.sin(time * 1.4 + item.phase) * 0.12;
       dummy.position.set(item.x, 0.45 * item.scale, item.z);
-      dummy.rotation.set(sway * 0.6, 0, sway);
+      dummy.rotation.set(sway * 0.6 + wilt * 0.35, 0, sway);
       dummy.scale.set(item.scale, item.scale, item.scale);
       dummy.updateMatrix();
       stems.current.setMatrixAt(index, dummy.matrix);
-      dummy.position.set(item.x, 0.95 * item.scale, item.z);
-      dummy.rotation.set(sway * 0.6, item.phase, sway * 1.3);
+      dummy.position.set(item.x, (0.95 - wilt * 0.22) * item.scale, item.z);
+      dummy.rotation.set(sway * 0.6 + wilt * 0.9, item.phase, sway * 1.3);
       dummy.updateMatrix();
       leaves.current.setMatrixAt(index, dummy.matrix);
     });
@@ -71,7 +72,7 @@ function CropRows({ mood = 'healthy', calm, rows = 7, perRow = 20, area = [22, 1
     });
     leaves.current.instanceColor.needsUpdate = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layout, palette]);
+  }, [layout, palette, wilt]);
 
   useFrame(({ clock }) => {
     if (!calm) place(clock.elapsedTime);
@@ -196,6 +197,7 @@ export default function GameStage({
   camera = { position: [0, 4.2, 9], fov: 45 },
   target = [0, 0.6, 0],
   showCrops = true,
+  wilt = 0,
   children,
   label = 'Mission scene',
 }) {
@@ -303,7 +305,7 @@ export default function GameStage({
           <planeGeometry args={[23, 13]} />
           <meshStandardMaterial color={mood === 'stressed' ? '#8a6f45' : '#7a5a37'} roughness={1} />
         </mesh>
-        {showCrops && <CropRows mood={mood} calm={calm} perRow={quality.perRow} />}
+        {showCrops && <CropRows mood={mood} calm={calm} wilt={wilt} perRow={quality.perRow} />}
         <Tree position={[-12, 0, -9]} scale={1.3} />
         <Tree position={[-9.5, 0, -12]} />
         <Tree position={[11, 0, -10]} scale={1.2} />

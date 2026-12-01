@@ -123,7 +123,7 @@ function lessonEntryFor(curriculum, lessonId) {
  * again — in this tab or any other — replaces the earlier attempt, so only the
  * most recent start can be submitted.
  *
- * @returns {Promise<{ attemptId: string, startedAt: string, minSeconds: number }>}
+ * @returns {Promise<{ attemptId: string, startedAt: string, minSeconds: number, seed: number }>} (seed: for simulation games)
  */
 export async function startMissionAttempt(missionId) {
   return api.post('/missionAttempts/start', { missionId });

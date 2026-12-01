@@ -110,6 +110,63 @@ function inspectionFeedback(scenarioData, breakdown) {
   });
 }
 
+/** A season of the field simulation, explained in the lesson's own terms (ET, EIL, economic damage). */
+function populationFeedback(scenarioData, breakdown) {
+  const b = breakdown;
+  if (!b || b.invalid) return [{ ok: false, title: 'This season could not be checked', detail: b?.error }];
+  const c = b.currency ?? '₱';
+  const money = (v) => `${v < 0 ? '−' : ''}${c}${Math.abs(v).toLocaleString()}`;
+  const pct = (share) => `${Math.round(share * 100)}%`;
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const lines = [];
+  const ref = b.references ?? {};
+  lines.push({
+    ok: b.parts?.profit >= 50,
+    title: `Profit ${money(b.profit)}: ${b.yieldSavedPercent}% of the yield saved, ${plural(b.sprayCount, 'spray')}, ${plural(b.scoutCount, 'scouting trip')}`,
+    detail: `The crop sold for ${money(b.cropValue)} of a possible ${money(b.maxCropValue)}; spraying and scouting cost ${money(b.costs)}.`,
+  });
+  if (b.sprayCount === 0) {
+    if (b.firstDayAtEil !== null) {
+      lines.push({ ok: false, title: `You never sprayed: pests passed the EIL on day ${b.firstDayAtEil}`, detail: 'Above the economic injury level the loss is worth more than the cost of control, so waiting caused economic damage.' });
+    } else if (b.firstDayAtEt !== null) {
+      lines.push({ ok: false, title: `Pests reached the ET on day ${b.firstDayAtEt} and you did not act`, detail: 'The economic threshold is the density at which control starts, set below the EIL to allow time for control to work.' });
+    } else {
+      lines.push({ ok: true, title: 'Pests never reached the ET, and you did not spray', detail: 'A pest being present does not automatically justify control. Waiting was right.' });
+    }
+  } else {
+    const first = b.sprays[0];
+    if (first.shareOfEt < 0.6) {
+      lines.push({ ok: false, title: `You sprayed at ${pct(first.shareOfEt)} of the ET (day ${first.day}), which wasted money`, detail: 'Below the ET, control costs more than the loss it prevents, and the pests grow back before harvest.' });
+    } else if (first.shareOfEt < 0.8) {
+      lines.push({ ok: true, title: `You sprayed a little early: at ${pct(first.shareOfEt)} of the ET (day ${first.day})`, detail: 'Close to the rule. Scouting estimates can be off, so scout again when they come near the ET before you spend on a spray.' });
+    } else if (first.density > b.eil) {
+      lines.push({ ok: false, title: `Pests passed the EIL on day ${b.firstDayAtEil} before you acted (day ${first.day})`, detail: 'The ET is set below the EIL to allow time for control to work. Act when pests reach the ET.' });
+    } else if (first.timing < 1) {
+      lines.push({ ok: false, title: `Your first spray came late: ${pct(first.shareOfEt)} of the ET, close to the EIL (day ${first.day})`, detail: 'A spray needs time to work, so start control at the ET, not at the EIL.' });
+    } else {
+      lines.push({ ok: true, title: `You sprayed at ${pct(first.shareOfEt)} of the ET (day ${first.day})`, detail: 'That is the lesson rule: start control at the economic threshold, before pests reach the economic injury level.' });
+    }
+    const early = b.sprays.slice(1).filter((s) => s.shareOfEt < 0.8);
+    if (early.length) {
+      const shares = early.map((s) => `day ${s.day}: ${pct(s.shareOfEt)}`).join(', ');
+      const wasteful = early.some((s) => s.shareOfEt < 0.6);
+      lines.push({ ok: !wasteful, title: `${plural(early.length, 'later spray')} came before the pests reached the ET (${shares} of the ET)`, detail: wasteful ? 'Well below the ET, a spray costs more than the loss it prevents.' : 'Only a little early, but every spray costs money and kills natural enemies.' });
+    }
+  }
+  if (b.daysAboveEil > 0) {
+    lines.push({ ok: false, title: `Pests were above the EIL for ${plural(b.daysAboveEil, 'day')}`, detail: 'Every day above the economic injury level, the damage was worth more than the cost of control.' });
+  }
+  if (b.parts?.oversprayPenalty > 0) {
+    lines.push({ ok: false, title: `${b.sprayCount} sprays: more than needed`, detail: `Spraying at the ET needed ${ref.et?.sprays ?? '?'} on this field. Extra sprays cost money and kill natural enemies, which helps the pests come back.` });
+  }
+  if (b.scoutCount === 0) lines.push({ ok: false, title: 'You never scouted', detail: 'Without monitoring you cannot tell when the pests reach the ET.' });
+  if (ref.never && ref.weekly && ref.et) {
+    lines.push({ ok: true, title: 'On this same field', detail: `Never spraying would have made ${money(ref.never.profit)}; spraying every week ${money(ref.weekly.profit)}; spraying when pests reach the ET ${money(ref.et.profit)}. You made ${money(b.profit)}.` });
+  }
+  if (scenarioData.explanation) lines.push({ ok: true, title: 'Why', detail: scenarioData.explanation });
+  return lines;
+}
+
 export function describeFeedback({ gameType, scenarioData, breakdown, answers }) {
   switch (gameType) {
     case GAME_TYPES.DECISION_MAKING:
@@ -124,6 +181,8 @@ export function describeFeedback({ gameType, scenarioData, breakdown, answers })
       return strategyFeedback(scenarioData, breakdown, answers);
     case GAME_TYPES.INSPECTION:
       return breakdown?.rounds ? inspectionFeedback(scenarioData, breakdown) : [];
+    case GAME_TYPES.POPULATION_SIM:
+      return populationFeedback(scenarioData, breakdown);
     default:
       return [];
   }
@@ -160,5 +219,10 @@ export const HOW_TO_PLAY = {
     'Look over the leaf with the zoom scope (mouse, finger or arrow keys) and mark each symptom you find. Wrong marks cost a try.',
     'Look closer: open the microscope on a marked spot, choose an objective, turn the fine focus until it is sharp, and mark what you see.',
     'When everything is marked, identify the pathogen or cause. Hints help but cost a little XP.',
+  ],
+  [GAME_TYPES.POPULATION_SIM]: [
+    'Manage the field for a whole season: the pests grow every day.',
+    'Scout to estimate the pests (you never see the exact number), and spray when they reach the economic threshold (ET), before the economic injury level (EIL).',
+    'Protect the harvest without wasting money: every scouting trip and spray has a cost.',
   ],
 };

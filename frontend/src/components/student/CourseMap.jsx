@@ -20,6 +20,7 @@ const GAME_ICONS = {
   'drag-and-drop': 'leaf',
   'strategy-management': 'target',
   inspection: 'zoom-in',
+  'population-sim': 'trend-up',
 };
 
 export const gameIcon = (gameType) => GAME_ICONS[gameType] ?? 'target';

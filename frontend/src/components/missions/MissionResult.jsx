@@ -9,6 +9,7 @@ import BadgeTile from '../student/BadgeTile.jsx';
 import { NextStepActions } from '../student/LessonNextStep.jsx';
 import { missionGameType } from '../../constants/gameTypes.js';
 import { describeFeedback } from './missionFeedback.js';
+import PopulationSeason from './population/PopulationSeason.jsx';
 
 const LEAVES = Array.from({ length: 14 }, (_, i) => i);
 
@@ -34,7 +35,8 @@ export default function MissionResult({ result, answers, mission, module, onRetr
     return () => timer && window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result]);
-  const feedback = describeFeedback({ gameType: missionGameType(module, mission), scenarioData: mission.scenarioData, breakdown: result.breakdown, answers });
+  const gameType = missionGameType(module, mission);
+  const feedback = describeFeedback({ gameType, scenarioData: mission.scenarioData, breakdown: result.breakdown, answers });
   const next = nextStepLink(result.nextStep);
   // Passed: the same next step as the end of the lesson (next level, topic or module).
   const lessonNext = isPassed ? result.lessonNext : null;
@@ -123,6 +125,8 @@ export default function MissionResult({ result, answers, mission, module, onRetr
           <NextStepActions step={{ ...lessonNext, secondary: null }} primaryLabel={nextLabel} />
         </section>
       )}
+
+      {gameType === 'population-sim' && <PopulationSeason breakdown={result.breakdown} />}
 
       <section className="mission-result__feedback">
         <h2><Icon name="clipboard" size={20} /> Feedback</h2>
