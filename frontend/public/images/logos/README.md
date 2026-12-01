@@ -1,12 +1,10 @@
-# Institutional logos
+# Logos
 
-Drop the two logo files here with exactly these names:
+- `dorsu-logo.png` — Davao Oriental State University (square, transparent, 505 px)
+- `agri-logo.png` — BS Agriculture program (square, transparent, 512 px)
+- `*-source.png` — the untouched originals the files above were cropped from
+- `agricore-logo-source.png` — the AgriCore logo original (app versions are in `../brand/`)
 
-- `dorsu-logo.png` — Davao Oriental State University
-- `bsagri-logo.png` — BS Agriculture department
-
-They appear automatically in the round spots on the landing page header, the
-sign-in / register / password-reset screens and the sidebar. Square PNGs of
-about 192 × 192 px with a transparent or white background work best (they are
-shown at 40–48 px inside a circle). Until a file exists its spot stays an empty
-outlined circle.
+The two school logos are shown by `LogoPair` (src/components/common/LogoPair.jsx):
+the landing navbar and footer (via BrandLockup), the sign-in / register /
+password-reset banner and the student and instructor sidebars.

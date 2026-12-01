@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Logo } from '../../components/common/Display.jsx';
 import Icon from '../../components/common/Icon.jsx';
+import LogoPair from '../../components/common/LogoPair.jsx';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { CONTACT_ADDRESS, CONTACT_EMAIL, LAST_UPDATED, LEGAL_DOCUMENTS } from './legalText.js';
 import './legal.css';
@@ -131,7 +132,11 @@ export default function LegalPage({ doc = 'terms' }) {
           ) : (
             <Link to="/" className="legal__back"><Icon name="arrow-left" size={16} /> Home</Link>
           )}
-          <Link to="/" className="legal__brand" aria-label="AgriCore home"><Logo /></Link>
+          <Link to="/" className="legal__brand" aria-label="AgriCore home">
+            <LogoPair className="legal__schools" />
+            <span className="legal__brand-divider" aria-hidden="true" />
+            <Logo />
+          </Link>
           <Link to={`/${other.slug}`} className="legal__switch">{other.title}</Link>
         </div>
       </header>

@@ -9,9 +9,9 @@ import LogoPair from './LogoPair.jsx';
  * The AgriCore logo is the image from Logo (Display.jsx); on phones the navbar
  * shows its symbol only (see .landing-nav__brandgroup in landing.css).
  *
- * The two round logo spots come from LogoPair (empty circles until the image
- * files exist in /images/logos/), so changing the logos or this order happens
- * in one place.
+ * The two school logos come from LogoPair (images in /images/logos/), so
+ * changing the logos or this order happens in one place. On phones the navbar
+ * shows them smaller (landing.css).
  *
  * @param {{ href?: string, onNavigate?: () => void, className?: string }} props
  *   href — when given, the AgriCore logo links there (the navbar links to #home).

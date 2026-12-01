@@ -1,53 +1,36 @@
-import { useState } from 'react';
-
 /**
- * The two institutional logos — Davao Oriental State University and the
- * BS Agriculture department — as two small round spots, side by side.
+ * The two school logos — Davao Oriental State University and the
+ * BS Agriculture program — side by side, at the same height.
  *
- * Drop the image files into frontend/public/images/logos/ with these exact
- * names and they appear everywhere this component is used. Until then each
- * spot is an empty outlined circle: a missing file never shows a broken-image
- * icon. Each spot has a fixed size, so nothing shifts when an image loads.
+ * The files live in frontend/public/images/logos/ (square, transparent PNGs;
+ * the untouched originals are kept next to them as *-source.png). They sit
+ * directly on the page background; on dark green (tone="dark") each one sits
+ * on a small white disc, because the Agriculture logo's black artwork
+ * disappears on dark green.
+ *
+ * Fixed width and height attributes keep the layout still while they load;
+ * they are part of the navbar and the first screen, so they load eagerly.
  */
 const LOGOS = [
-  { key: 'dorsu', src: '/images/logos/dorsu-logo.png', alt: 'Davao Oriental State University logo' },
-  { key: 'bsagri', src: '/images/logos/bsagri-logo.png', alt: 'BS Agriculture department logo' },
+  { key: 'dorsu', src: '/images/logos/dorsu-logo.png', alt: 'Davao Oriental State University logo', size: 505 },
+  { key: 'agri', src: '/images/logos/agri-logo.png', alt: 'BS Agriculture logo', size: 512 },
 ];
-
-// Remembered for the session, so a missing file is requested once, not on every page.
-const known = new Map();
-
-function LogoSpot({ src, alt }) {
-  const [state, setState] = useState(() => known.get(src) ?? 'loading');
-  const settle = (next) => {
-    known.set(src, next);
-    setState(next);
-  };
-
-  return (
-    <span className={`logo-spot is-${state}`}>
-      {state !== 'missing' && (
-        <img
-          src={src}
-          alt={alt}
-          width="48"
-          height="48"
-          decoding="async"
-          fetchPriority="low"
-          onLoad={() => settle('ok')}
-          onError={() => settle('missing')}
-        />
-      )}
-    </span>
-  );
-}
 
 /** @param {{ className?: string, size?: 'md'|'sm', tone?: 'paper'|'dark' }} props */
 export default function LogoPair({ className = '', size = 'md', tone = 'paper' }) {
   return (
     <span className={`logo-pair logo-pair--${size} logo-pair--${tone} ${className}`}>
       {LOGOS.map((logo) => (
-        <LogoSpot key={logo.key} src={logo.src} alt={logo.alt} />
+        <img
+          key={logo.key}
+          className="logo-pair__img"
+          src={logo.src}
+          alt={logo.alt}
+          width={logo.size}
+          height={logo.size}
+          loading="eager"
+          decoding="async"
+        />
       ))}
     </span>
   );

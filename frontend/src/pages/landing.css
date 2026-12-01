@@ -1143,23 +1143,28 @@ html:has(.landing) {
   .landing-nav__actions .btn--sm { padding-inline: 12px; }
 }
 
-/* ───────── Brand lockup: [logo] [logo] | [AgriCore icon] AgriCore ─────────
+/* ───────── Brand lockup: [DOrSU] [BS Agriculture] | [AgriCore logo] ─────────
    One component (BrandLockup) for the navbar and the footer. */
 .brand-lockup { display: inline-flex; align-items: center; gap: var(--space-3); min-width: 0; }
 .brand-lockup__divider { flex: 0 0 1px; align-self: stretch; min-height: 32px; margin-block: 4px; background: var(--paper-rule); }
 .brand-lockup__name { display: inline-flex; align-items: center; flex-shrink: 0; color: inherit; text-decoration: none; }
 .brand-lockup__name:hover { text-decoration: none; }
 .brand-lockup .logo { --logo-h: 42px; }
-/* Phones: the navbar shares its row with Login, Register and the menu, so it shows the symbol only. */
+.brand-lockup .logo-pair { --school-logo: 42px; }
+/* Phones: the navbar shares its row with Login, Register and the menu, so it
+   shows smaller school logos and the AgriCore symbol only. */
 @media (max-width: 560px) {
   .landing-nav__brandgroup .logo .logo__full { display: none; }
   .landing-nav__brandgroup .logo .logo__mark { display: block; }
+  .landing-nav__brandgroup .logo { --logo-h: 32px; }
+  .landing-nav__brandgroup .logo-pair { --school-logo: 30px; gap: 4px; }
+  .landing-nav__brandgroup .brand-lockup__divider { min-height: 26px; }
 }
 .landing-footer__brand { justify-content: center; }
 @media (max-width: 380px) {
   /* Narrowest phones: a little less space between the pieces, same sizes. */
   .brand-lockup { gap: var(--space-2); }
-  .brand-lockup .logo-pair { gap: 6px; }
+  .brand-lockup .logo-pair { gap: 4px; }
 }
 
 /* Sign-in, register and password reset: above "Welcome to" on the brand column,
@@ -1168,6 +1173,9 @@ html:has(.landing) {
 @media (max-width: 860px) {
   .auth-brand__content { width: 100%; }
   .auth-brand__logos { order: 3; margin: 0 0 0 auto; }
+}
+@media (max-width: 560px) {
+  .auth-brand__logos { --school-logo: 34px; gap: 5px; }
 }
 
 

@@ -64,8 +64,11 @@
 .legal__switch { justify-self: end; text-align: right; }
 .legal__back:hover,
 .legal__switch:hover { color: var(--forest-deep); text-decoration: underline; text-underline-offset: 3px; }
-.legal__brand { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+/* [DOrSU] [BS Agriculture] | [AgriCore], as on the landing page. */
+.legal__brand { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; text-decoration: none; }
 .legal__brand .logo { --logo-h: 38px; }
+.legal__schools { --school-logo: 38px; gap: 5px; }
+.legal__brand-divider { flex: 0 0 1px; height: 30px; background: var(--paper-rule); }
 
 /* ── Title block ── */
 .legal__hero {
@@ -294,6 +297,12 @@
   .legal__hero { padding-top: var(--space-6); }
   .legal__bar-inner { grid-template-columns: auto 1fr auto; }
   .legal__brand { justify-self: center; }
+  /* Phones: smaller school logos and the AgriCore symbol only, so the bar stays one row. */
+  .legal__brand .logo { --logo-h: 30px; }
+  .legal__brand .logo .logo__full { display: none; }
+  .legal__brand .logo .logo__mark { display: block; }
+  .legal__schools { --school-logo: 28px; gap: 3px; }
+  .legal__brand-divider { height: 24px; }
   .legal__switch { max-width: 9.5em; line-height: 1.2; }
   .legal__section h2 { font-size: 1.22rem; }
   .legal__foot-inner { flex-direction: column; align-items: stretch; }

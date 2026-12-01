@@ -689,9 +689,11 @@
 
 /* Institution logos under the sidebar logo; only where the sidebar shows labels. */
 .sidebar__logos { margin: calc(-1 * var(--space-2)) 0 var(--space-5) var(--space-2); }
+/* The icon rail (collapsed desktop sidebar, tablet): the two school logos as a
+   small centred row under the AgriCore symbol. */
 @media (min-width: 1101px) {
-  .sidebar-collapsed .sidebar__logos { display: none; }
+  .sidebar-collapsed .sidebar__logos { --school-logo: 30px; gap: 4px; align-self: center; margin: calc(-1 * var(--space-2)) 0 var(--space-4); }
 }
 @media (max-width: 1100px) and (min-width: 769px) {
-  .sidebar__logos { display: none; }
+  .sidebar__logos { --school-logo: 30px; gap: 4px; align-self: center; margin: calc(-1 * var(--space-2)) 0 var(--space-4); }
 }
