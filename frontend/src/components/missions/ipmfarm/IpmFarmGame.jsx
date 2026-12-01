@@ -136,7 +136,8 @@ export default function IpmFarmGame({ mission, module, onComplete, seed, resume 
     else if (step.id === 'scout-plot' && scouts >= 1) next();
     else if (step.id === 'diagnose' && (s.identified.length >= 1 || s.misdiagnoses >= 1)) next();
     else if (step.id === 'threshold' && scouts >= p.plots.length) next();
-    else if (step.id === 'play' && game.speed > 0) setTutorial(-1);
+    // Once the season is playing (from step 4 on), the tutorial has done its job.
+    else if ((step.id === 'play' || step.id === 'threshold') && game.speed > 0) setTutorial(-1);
   }, [step, tool, scouts, s.identified.length, s.misdiagnoses, p.plots.length, game.speed]);
 
   const openPanel = useCallback((nextTab, id = plotId) => {
