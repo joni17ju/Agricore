@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { User } from '../models/index.js';
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
+import { SCHOOL_ID_FORMAT, isValidStudentId, normalizeSchoolId } from '../utils/identifiers.js';
 import { notifyAccountApproved } from '../utils/notify.js';
 
 /** Never send the password hash to a client. */
@@ -49,15 +50,36 @@ export async function getUser(req, res) {
  * could award itself any badge. They are now decided server side inside the
  * mission-attempt controller, from stored attempts, and this route will not
  * write them at all.
+ *
+ * `schoolId` is absent too: it is set once, at registration or when an
+ * instructor adds the student, and never changed afterwards (see
+ * schoolIdChangeRefusal).
  */
-const EDITABLE = ['firstName', 'lastName', 'email', 'schoolId', 'sectionId', 'assignedSectionIds', 'avatarUrl', 'status', 'role'];
+const EDITABLE = ['firstName', 'lastName', 'email', 'sectionId', 'assignedSectionIds', 'avatarUrl', 'status', 'role'];
 
 /**
  * What a student may change on their own account. Section, status and role
  * are the instructor's to set: a student moving themselves to another section
  * would also move themselves onto that section's leaderboard.
  */
-const STUDENT_SELF_EDITABLE = ['firstName', 'lastName', 'email', 'schoolId', 'avatarUrl'];
+const STUDENT_SELF_EDITABLE = ['firstName', 'lastName', 'email', 'avatarUrl'];
+
+/** Message for any attempt to change an existing account's school ID. */
+export const SCHOOL_ID_LOCKED = 'The school ID cannot be changed.';
+
+/**
+ * A school ID identifies the student (it is also a sign-in name), so once the
+ * account exists nobody may change it: not an instructor, not the student.
+ * A request that repeats the current value is fine (an older form may still
+ * send it); a different value is refused rather than silently dropped, so the
+ * caller learns it did not happen. Blank and missing both mean "no ID".
+ */
+function schoolIdChangeRefusal(body, user) {
+  if (!body || !Object.hasOwn(body, 'schoolId')) return null;
+  const requested = normalizeSchoolId(body.schoolId) || null;
+  const current = normalizeSchoolId(user.schoolId) || null;
+  return requested === current ? null : SCHOOL_ID_LOCKED;
+}
 
 /**
  * Who may change whose account.
@@ -99,6 +121,9 @@ export async function updateUser(req, res) {
 
   const refusal = managementRefusal(req.user, user, { isDestructive: isDeactivating(updates, user) });
   if (refusal) throw httpError(403, refusal);
+
+  const schoolIdRefusal = schoolIdChangeRefusal(req.body, user);
+  if (schoolIdRefusal) throw httpError(403, schoolIdRefusal);
 
   if (req.user.role === 'student') {
     const blocked = Object.keys(updates).filter(
@@ -164,13 +189,22 @@ export async function createUser(req, res) {
   const normalised = String(email).trim().toLowerCase();
   if (await User.findOne({ email: normalised })) throw httpError(409, 'That email address is already in use.');
 
+  // Optional here (an instructor may not have it yet), but when given it gets
+  // the same format and uniqueness checks as registration: it cannot be
+  // corrected later.
+  const normalisedSchoolId = normalizeSchoolId(schoolId) || null;
+  if (normalisedSchoolId) {
+    if (!isValidStudentId(normalisedSchoolId)) throw httpError(400, `School ID number must be in the format ${SCHOOL_ID_FORMAT}.`);
+    if (await User.findOne({ schoolId: normalisedSchoolId })) throw httpError(409, 'That school ID number is already registered.');
+  }
+
   const user = await User.create({
     role,
     firstName: firstName.trim(),
     lastName: lastName.trim(),
     email: normalised,
     passwordHash: await bcrypt.hash(DEFAULT_NEW_USER_PASSWORD, 10),
-    schoolId,
+    schoolId: normalisedSchoolId,
     sectionId: role === 'student' ? sectionId : null,
     assignedSectionIds: [],
     status,

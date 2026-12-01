@@ -13,7 +13,8 @@ import { api } from './apiClient.js';
 import { ServiceError } from './serviceError.js';
 import { requireInstructorSection, requireUser, invalidateUser } from './serviceContext.js';
 
-const EDITABLE_FIELDS = ['firstName', 'lastName', 'email', 'schoolId'];
+/** schoolId is not here: it is set when the account is created, and the server refuses any change. */
+const EDITABLE_FIELDS = ['firstName', 'lastName', 'email'];
 
 const byName = (a, b) => a.lastName.localeCompare(b.lastName) || a.firstName.localeCompare(b.firstName);
 
@@ -70,7 +71,6 @@ export async function updateUser(userId, changes) {
   if ('firstName' in updates && isBlank(updates.firstName)) throw new ServiceError('First name is required.');
   if ('lastName' in updates && isBlank(updates.lastName)) throw new ServiceError('Last name is required.');
   if ('email' in updates) updates.email = validateEmail(updates.email);
-  if ('schoolId' in updates) updates.schoolId = isBlank(updates.schoolId) ? null : String(updates.schoolId).trim();
   return api.patch(`/users/${userId}`, updates).finally(() => invalidateUser(userId));
 }
 
@@ -189,7 +189,6 @@ export async function updateRosterStudent(instructorId, studentId, changes) {
   if ('firstName' in updates && isBlank(updates.firstName)) throw new ServiceError('First name is required.');
   if ('lastName' in updates && isBlank(updates.lastName)) throw new ServiceError('Last name is required.');
   if ('email' in updates) updates.email = validateEmail(updates.email);
-  if ('schoolId' in updates) updates.schoolId = isBlank(updates.schoolId) ? null : String(updates.schoolId).trim();
   if (changes.sectionId && String(changes.sectionId) !== String(student.sectionId)) {
     await requireInstructorSection(instructorId, changes.sectionId);
     updates.sectionId = changes.sectionId;

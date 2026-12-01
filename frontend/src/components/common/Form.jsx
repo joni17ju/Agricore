@@ -52,6 +52,39 @@ export function TextInput({ label, hint, error, required, className = '', type, 
   );
 }
 
+/**
+ * A value that is shown but cannot be edited (for example a student's school
+ * ID once the account exists). A real read-only input, so it can be focused,
+ * selected and copied, and screen readers announce it as read only; the lock
+ * icon and the helper line say why, not just a greyed-out colour.
+ */
+export function ReadOnlyInput({ label, value, hint, placeholder = 'Not set' }) {
+  const id = useId();
+  const hintId = `${id}-hint`;
+  return (
+    <div className="field field--locked">
+      <label className="field__label" htmlFor={id}>{label}</label>
+      <div className="input-locked">
+        <input
+          id={id}
+          className="input input--locked"
+          value={value ?? ''}
+          placeholder={placeholder}
+          readOnly
+          aria-readonly="true"
+          aria-describedby={hint ? hintId : undefined}
+        />
+        <Icon name="lock" size={16} className="input-locked__icon" aria-hidden="true" />
+      </div>
+      {hint && (
+        <span id={hintId} className="field__hint field__hint--locked">
+          <Icon name="lock" size={12} aria-hidden="true" /> {hint}
+        </span>
+      )}
+    </div>
+  );
+}
+
 export function TextArea({ label, hint, error, required, className = '', ...props }) {
   const id = useId();
   return (

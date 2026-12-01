@@ -17,7 +17,7 @@ import Button, { IconButton } from '../../components/common/Button.jsx';
 import Card from '../../components/common/Card.jsx';
 import DataTable from '../../components/common/DataTable.jsx';
 import { Avatar, ErrorState, LoadingState, PageHeader, Skeleton, StatusPill } from '../../components/common/Display.jsx';
-import { SearchInput, SelectInput, TextInput } from '../../components/common/Form.jsx';
+import { ReadOnlyInput, SearchInput, SelectInput, TextInput } from '../../components/common/Form.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import Modal, { ConfirmDialog } from '../../components/common/Modal.jsx';
 import { ProgressBar } from '../../components/common/Progress.jsx';
@@ -299,7 +299,8 @@ function EditStudentModal({ student, sections, onClose, onSave }) {
     setIsSaving(true);
     setError('');
     try {
-      const { _id, ...changes } = form;
+      // The school ID is shown but never sent: it cannot be changed once the account exists.
+      const { _id, schoolId: _schoolId, ...changes } = form;
       await onSave(changes);
       setForm(null);
     } catch (err) {
@@ -328,7 +329,7 @@ function EditStudentModal({ student, sections, onClose, onSave }) {
             <TextInput label="First name" value={form.firstName} onChange={update('firstName')} />
             <TextInput label="Last name" value={form.lastName} onChange={update('lastName')} />
             <div className="span-2"><TextInput label="Email address" type="email" value={form.email} onChange={update('email')} /></div>
-            <TextInput label="School ID" value={form.schoolId} onChange={update('schoolId')} placeholder="2023-0101" />
+            <ReadOnlyInput label="School ID" value={form.schoolId} hint="School ID cannot be changed." />
             <SelectInput label="Section" value={form.sectionId} onChange={update('sectionId')} options={sections.map((s) => ({ value: s._id, label: s.sectionName }))} />
             <SelectInput
               label="Status"

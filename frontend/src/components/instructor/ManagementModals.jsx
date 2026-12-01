@@ -8,7 +8,7 @@
  */
 import { useEffect, useState } from 'react';
 import Button from '../common/Button.jsx';
-import { SelectInput, TextInput } from '../common/Form.jsx';
+import { ReadOnlyInput, SelectInput, TextInput } from '../common/Form.jsx';
 import Icon from '../common/Icon.jsx';
 import Modal from '../common/Modal.jsx';
 
@@ -40,6 +40,9 @@ function useFormState(isOpen, initial) {
   return { form, setForm, error, isSaving, submit, update: (field) => (event) => setForm((f) => ({ ...f, [field]: event.target.value })) };
 }
 
+/** Edits never send the school ID: it cannot be changed once the account exists. */
+const withoutSchoolId = ({ schoolId: _schoolId, ...rest }) => rest;
+
 const ErrorBanner = ({ error }) => (error ? <div className="form-error"><Icon name="alert" size={16} /> {error}</div> : null);
 
 /** Add a student, or edit an existing one's details. */
@@ -66,7 +69,7 @@ export function StudentFormModal({ isOpen, student, sections, onClose, onSubmit 
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button icon={isEdit ? 'save' : 'user-plus'} isLoading={isSaving} onClick={() => submit(() => onSubmit(form))}>
+          <Button icon={isEdit ? 'save' : 'user-plus'} isLoading={isSaving} onClick={() => submit(() => onSubmit(isEdit ? withoutSchoolId(form) : form))}>
             {isEdit ? 'Save changes' : 'Add student'}
           </Button>
         </>
@@ -78,7 +81,11 @@ export function StudentFormModal({ isOpen, student, sections, onClose, onSubmit 
           <TextInput label="First name" value={form.firstName} onChange={update('firstName')} required />
           <TextInput label="Last name" value={form.lastName} onChange={update('lastName')} required />
           <div className="span-2"><TextInput label="Email address" type="email" value={form.email} onChange={update('email')} required /></div>
-          <TextInput label="School ID" value={form.schoolId} onChange={update('schoolId')} placeholder="2023-0795" />
+          {isEdit ? (
+            <ReadOnlyInput label="School ID" value={form.schoolId} hint="School ID cannot be changed." />
+          ) : (
+            <TextInput label="School ID" value={form.schoolId} onChange={update('schoolId')} placeholder="2023-0795" hint="Set once. It cannot be changed later." />
+          )}
           <SelectInput
             label="Section"
             value={form.sectionId}

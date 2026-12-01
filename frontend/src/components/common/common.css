@@ -364,6 +364,13 @@
 .input:hover { border-color: var(--green-400); }
 .input:focus { outline: none; border-color: var(--green-600); background: var(--surface); box-shadow: var(--focus-ring); }
 .field.has-error .input { border-color: var(--red-500); }
+/* Read-only values (ReadOnlyInput): visibly locked, still selectable and copyable. */
+.input-locked { position: relative; }
+.input.input--locked { padding-right: 42px; border-style: dashed; background: var(--surface-sunken, var(--surface-muted)); color: var(--text); cursor: text; }
+.input.input--locked:hover { border-color: var(--border-strong); }
+.input.input--locked:focus { background: var(--surface-sunken, var(--surface-muted)); }
+.input-locked__icon { position: absolute; top: 50%; right: 14px; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+.field__hint--locked { display: inline-flex; align-items: center; gap: 4px; color: var(--text-muted); }
 .input--textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
 .select { position: relative; }
 .select__control { appearance: none; padding-right: 36px; cursor: pointer; }
