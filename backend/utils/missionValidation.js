@@ -432,6 +432,105 @@ function inspection(c, data) {
   });
 }
 
+/**
+ * The population simulator (utils/populationSim.js): every model parameter
+ * the instructor can change, with limits that keep a season playable.
+ */
+export const POPULATION_LIMITS = Object.freeze({
+  days: { min: 10, max: 120 },
+  growthRate: { min: 0.01, max: 0.5 },
+  carryingCapacity: { min: 1, max: 10000 },
+  maxSprays: { max: 20 },
+  delayDays: { max: 5 },
+});
+export const POPULATION_SCENES = Object.freeze(['rice', 'corn']);
+
+function populationSim(c, data) {
+  const field = data.field;
+  if (field !== undefined && !isObject(field)) c.error('field', 'The field section is not readable.');
+  if (isObject(field)) {
+    checkText(c, field.crop, 'field.crop', 'The crop');
+    checkText(c, field.pest, 'field.pest', 'The pest');
+    if (field.scene !== undefined && !POPULATION_SCENES.includes(field.scene)) c.error('field.scene', `The scene must be one of: ${POPULATION_SCENES.join(', ')}.`);
+  }
+  checkText(c, data.goal, 'goal', 'The goal', { required: false });
+  checkText(c, data.hint, 'hint', 'The lesson hint', { required: false });
+  checkText(c, data.explanation, 'explanation', 'The explanation', { required: false, max: TEXT_LONG });
+  const sim = data.sim;
+  if (!isObject(sim)) {
+    c.error('sim', 'The simulation settings are missing.');
+    return;
+  }
+  const L = POPULATION_LIMITS;
+  const need = (value, path, label, min, max, { int = false } = {}) => {
+    if (!inRange(value, min, max) || (int && !isInt(value))) {
+      c.error(path, `${label} must be ${int ? 'a whole number' : 'a number'} from ${min} to ${max}.`);
+      return false;
+    }
+    return true;
+  };
+  const part = (key) => {
+    if (sim[key] === undefined) return {};
+    if (!isObject(sim[key])) {
+      c.error(`sim.${key}`, `The ${key} settings are not readable.`);
+      return {};
+    }
+    return sim[key];
+  };
+  need(sim.days, 'sim.days', 'The season length (days)', L.days.min, L.days.max, { int: true });
+  checkText(c, sim.unit, 'sim.unit', 'The density unit', { max: 40 });
+  const capOk = need(sim.carryingCapacity, 'sim.carryingCapacity', 'The most pests the field can hold', L.carryingCapacity.min, L.carryingCapacity.max);
+  const cap = capOk ? sim.carryingCapacity : L.carryingCapacity.max;
+  need(sim.initialDensity, 'sim.initialDensity', 'The starting density', 0.01, cap);
+  need(sim.growthRate, 'sim.growthRate', 'The daily growth rate', L.growthRate.min, L.growthRate.max);
+  need(sim.growthVariation, 'sim.growthVariation', 'The daily variation', 0, 1);
+  const etOk = need(sim.et, 'sim.et', 'The economic threshold (ET)', 0.01, cap);
+  const eilOk = need(sim.eil, 'sim.eil', 'The economic injury level (EIL)', 0.01, cap);
+  if (etOk && eilOk && sim.et >= sim.eil) c.error('sim.et', 'The ET must be below the EIL, so there is time for control to work.');
+  else if (etOk && eilOk && sim.et < sim.eil * 0.4) c.warn('sim.et', 'The ET is far below the EIL: students may spray much earlier than needed.');
+  if (capOk && eilOk && sim.eil > cap * 0.8) c.warn('sim.eil', 'The EIL is close to the most pests the field can hold: pests may never pass it.');
+  need(sim.budget, 'sim.budget', 'The budget', 0, 10_000_000);
+  const crop = part('crop');
+  need(crop.potentialYield, 'sim.crop.potentialYield', 'The potential yield', 1, 1_000_000);
+  need(crop.price, 'sim.crop.price', 'The crop price', 0, 100_000);
+  checkText(c, crop.yieldUnit, 'sim.crop.yieldUnit', 'The yield unit', { required: false, max: 20 });
+  checkText(c, crop.currency, 'sim.crop.currency', 'The currency', { required: false, max: 4 });
+  const damage = part('damage');
+  need(damage.lossBelowEil, 'sim.damage.lossBelowEil', 'The daily loss per pest below the EIL', 0, 10_000);
+  if (need(damage.lossAboveEil, 'sim.damage.lossAboveEil', 'The daily loss per pest above the EIL', 0, 10_000) && inRange(damage.lossBelowEil, 0, 10_000) && damage.lossAboveEil < damage.lossBelowEil) {
+    c.error('sim.damage.lossAboveEil', 'Pests above the EIL must cause at least as much loss as pests below it.');
+  }
+  need(damage.maxLoss, 'sim.damage.maxLoss', 'The largest possible loss (share of the yield)', 0, 1);
+  const spray = part('spray');
+  const costOk = need(spray.cost, 'sim.spray.cost', 'The spray cost', 0, 1_000_000);
+  need(spray.pestKill, 'sim.spray.pestKill', 'The share of pests a spray kills', 0.05, 1);
+  need(spray.enemyKill, 'sim.spray.enemyKill', 'The share of natural enemies a spray kills', 0, 1);
+  if (spray.maxSprays !== undefined) need(spray.maxSprays, 'sim.spray.maxSprays', 'The spray limit (0 = no limit)', 0, L.maxSprays.max, { int: true });
+  if (spray.delayDays !== undefined) need(spray.delayDays, 'sim.spray.delayDays', 'The days a spray takes to work', 0, L.delayDays.max, { int: true });
+  if (costOk && inRange(sim.budget, 0, 10_000_000) && sim.budget < spray.cost) c.warn('sim.budget', 'The budget does not cover a single spray.');
+  const scout = part('scout');
+  need(scout.cost, 'sim.scout.cost', 'The scouting cost', 0, 100_000);
+  need(scout.noise, 'sim.scout.noise', 'The scouting error', 0, 1);
+  const enemies = part('enemies');
+  if (enemies.enabled !== undefined && typeof enemies.enabled !== 'boolean') c.error('sim.enemies.enabled', 'Natural enemies must be on or off.');
+  if (enemies.enabled === true) {
+    need(enemies.initial, 'sim.enemies.initial', 'The starting number of natural enemies', 0, 10_000);
+    need(enemies.capacity, 'sim.enemies.capacity', 'The most natural enemies', 0.01, 10_000);
+    need(enemies.growthRate, 'sim.enemies.growthRate', 'The growth rate of natural enemies', 0, 1);
+    need(enemies.predationRate, 'sim.enemies.predationRate', 'The share of pests each natural enemy eats', 0, 0.5);
+  }
+  const events = part('events');
+  if (events.enabled !== undefined && typeof events.enabled !== 'boolean') c.error('sim.events.enabled', 'Random events must be on or off.');
+  if (events.enabled === true) {
+    need(events.rainChance, 'sim.events.rainChance', 'The chance of a rainy week', 0, 1);
+    need(events.rainDays, 'sim.events.rainDays', 'The length of the rain', 1, 30, { int: true });
+    need(events.rainGrowthFactor, 'sim.events.rainGrowthFactor', 'The growth during rain (× normal)', 0, 3);
+    need(events.rainSprayFactor, 'sim.events.rainSprayFactor', 'The spray strength during rain (× normal)', 0, 1);
+    need(events.immigrationChance, 'sim.events.immigrationChance', 'The chance of a pest migration', 0, 1);
+    need(events.immigrationAmount, 'sim.events.immigrationAmount', 'The number of migrating pests', 0, cap);
+  }
+}
+
 const VALIDATORS = {
   'decision-making': decisionMaking,
   identification,
@@ -439,6 +538,7 @@ const VALIDATORS = {
   'drag-and-drop': dragAndDrop,
   'strategy-management': strategyManagement,
   inspection,
+  'population-sim': populationSim,
 };
 
 /**
@@ -504,6 +604,7 @@ export function visualEditability(gameType, data) {
     matching: [['columns', 'array', 'columns'], ['target', 'object', 'target pest']],
     'drag-and-drop': [['targets', 'array', 'target zones'], ['labels', 'array', 'labels'], ['specimen', 'object', 'specimen']],
     'strategy-management': [['pestOptions', 'array', 'pest choices'], ['tactics', 'array', 'tactics'], ['bestTacticIds', 'ids', 'best tactics']],
+    'population-sim': [['sim', 'object', 'simulation settings']],
   }[gameType] ?? [];
   for (const [key, type, label] of needs) {
     const value = data[key];

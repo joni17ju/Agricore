@@ -42,6 +42,12 @@ const missionSessionSchema = new Schema(
     attemptId: { type: Schema.Types.ObjectId, ref: 'MissionAttempt', default: null },
     // The session that took over, when this one was replaced.
     replacedBy: { type: Schema.Types.ObjectId, default: null },
+    /*
+     * The random seed for this play, made by the server at start. Games that
+     * simulate (population-sim) are replayed from it on submit, so the
+     * browser never decides the field it is scored on.
+     */
+    seed: { type: Number, default: null },
   },
   { collection: 'missionSessions', timestamps: true },
 );

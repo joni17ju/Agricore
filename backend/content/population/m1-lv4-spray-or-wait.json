@@ -1,0 +1,40 @@
+{
+  "title": "Spray or Wait",
+  "instructions": "Manage a rice field for one season. Scout to estimate the stem borer larvae, and spray only when they reach the economic threshold (ET), before they pass the economic injury level (EIL).",
+  "difficulty": "easy",
+  "field": {
+    "crop": "Rice",
+    "pest": "Rice stem borer",
+    "pestPlural": "stem borer larvae",
+    "scene": "rice"
+  },
+  "goal": "Protect the harvest without wasting money.",
+  "hint": "Spray when pests reach the ET.",
+  "explanation": "A pest being present does not automatically justify control: compare the cost of control with the loss it prevents. The economic injury level (EIL) is the lowest pest density that causes economic damage. The economic threshold (ET) is the density at which control starts, set below the EIL to allow time for control to work.",
+  "lessonNote": "Game values. The EIL uses the lesson's worked example: EIL = C ÷ (V × I × D × K) = 1,800 ÷ (20 × 10 × 0.9) = 10 larvae per m². The ET of 7, the growth rate, the yield, the budget, the scouting cost and the 2-day spray delay are invented game values, not real agricultural data.",
+  "sim": {
+    "days": 50,
+    "unit": "larvae per m²",
+    "initialDensity": 1.2,
+    "growthRate": 0.12,
+    "growthVariation": 0.3,
+    "carryingCapacity": 40,
+    "et": 7,
+    "eil": 10,
+    "budget": 20000,
+    "crop": { "potentialYield": 5000, "yieldUnit": "kg/ha", "price": 20, "currency": "₱" },
+    "damage": { "lossBelowEil": 0.2, "lossAboveEil": 8, "maxLoss": 0.9 },
+    "spray": { "cost": 1800, "pestKill": 0.9, "enemyKill": 0.6, "maxSprays": 6, "delayDays": 2 },
+    "scout": { "cost": 100, "noise": 0.25 },
+    "enemies": { "enabled": true, "initial": 2, "growthRate": 0.05, "capacity": 3, "predationRate": 0.01 },
+    "events": {
+      "enabled": false,
+      "rainChance": 0.5,
+      "rainDays": 7,
+      "rainGrowthFactor": 0.6,
+      "rainSprayFactor": 0.6,
+      "immigrationChance": 0.5,
+      "immigrationAmount": 3
+    }
+  }
+}

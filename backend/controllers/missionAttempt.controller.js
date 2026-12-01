@@ -1,5 +1,6 @@
+import crypto from 'node:crypto';
 import mongoose from 'mongoose';
-import { missionGameType } from '../constants/gameTypes.js';
+import { GAME_TYPES, missionGameType } from '../constants/gameTypes.js';
 import { PROGRESS_STATUS } from '../constants/rules.js';
 import { Lesson, Mission, MissionAttempt, MissionSession, Module, Progress, SESSION_STATUS, User } from '../models/index.js';
 import { calculateXpAward } from '../utils/gamification.js';
@@ -11,6 +12,7 @@ import {
   notifyStudentAtRisk,
 } from '../utils/notify.js';
 import { scoreMission } from '../utils/scoring.js';
+import { validateActions } from '../utils/populationSim.js';
 import { httpError, toObjectId } from '../utils/http.js';
 
 /** Attempts longer than this are treated as an idle tab, not real play time. */
@@ -57,6 +59,10 @@ export async function listMissionAttempts(req, res) {
  * attemptId. A student holds at most one active play per level: starting
  * again (another tab, another browser, "Play again") replaces the earlier one,
  * so only the latest can be submitted.
+ *
+ * Every play also gets a random seed from the server. Simulation games build
+ * their season from it, and the submission is replayed with the same seed, so
+ * the browser can neither choose nor re-roll the field it is scored on.
  */
 export async function startMissionAttempt(req, res) {
   if (req.user.role !== 'student') throw httpError(403, 'Only students can start missions.');
@@ -86,12 +92,14 @@ export async function startMissionAttempt(req, res) {
       { $set: { status: SESSION_STATUS.REPLACED, isActive: false, endedAt: now, replacedBy: sessionId } },
     );
     try {
-      const session = await MissionSession.create({ _id: sessionId, studentId, missionId, startedAt: now });
+      const seed = crypto.randomInt(1, 2 ** 31);
+      const session = await MissionSession.create({ _id: sessionId, studentId, missionId, startedAt: now, seed });
       return res.status(201).json({
         attemptId: session._id,
         missionId,
         startedAt: session.startedAt,
         minSeconds: MIN_PLAY_SECONDS,
+        seed: session.seed,
       });
     } catch (error) {
       if (!isDuplicateKey(error)) throw error;
@@ -182,6 +190,23 @@ export async function createMissionAttempt(req, res) {
 
   const mission = await Mission.findById(toObjectId(missionId, 'missionId'));
   if (!mission) throw httpError(404, 'Mission not found.');
+  const lesson = await Lesson.findById(mission.lessonId);
+  const module = lesson ? await Module.findById(lesson.moduleId) : null;
+  if (!module) throw httpError(404, 'This mission is not part of a module.');
+  const gameType = missionGameType(module, mission);
+
+  /*
+   * A simulation is scored by replaying its actions with the session's seed,
+   * so it needs a session that has one, and an action list that could have
+   * been played (checked again, move by move, in the replay).
+   */
+  if (gameType === GAME_TYPES.POPULATION_SIM) {
+    if (attemptId === undefined || attemptId === null) {
+      throw sessionError(428, 'attempt_required', 'AgriCore has been updated. Please reload the page and start the mission again.');
+    }
+    const checked = validateActions(mission.scenarioData, answers.actions);
+    if (!checked.ok) throw httpError(400, `These moves could not be checked: ${checked.error}`);
+  }
 
   let session = null;
   if (attemptId !== undefined && attemptId !== null) {
@@ -195,7 +220,11 @@ export async function createMissionAttempt(req, res) {
   }
 
   try {
-    return await recordAttempt(res, { student, mission, session, answers, timeSpentSeconds });
+    if (gameType === GAME_TYPES.POPULATION_SIM && !Number.isInteger(session?.seed)) {
+      // Started before seeds existed: this play cannot be replayed.
+      throw sessionError(409, 'attempt_invalid', 'This try was started before an update. Please restart the mission.');
+    }
+    return await recordAttempt(res, { student, mission, lesson, module, gameType, session, answers, timeSpentSeconds });
   } catch (error) {
     // Free the claim, so the student can simply start again.
     if (session) {
@@ -208,10 +237,8 @@ export async function createMissionAttempt(req, res) {
   }
 }
 
-async function recordAttempt(res, { student, mission, session, answers: submittedAnswers, timeSpentSeconds }) {
+async function recordAttempt(res, { student, mission, lesson, module, gameType, session, answers: submittedAnswers, timeSpentSeconds }) {
   let answers = submittedAnswers;
-  const lesson = await Lesson.findById(mission.lessonId);
-  const module = await Module.findById(lesson.moduleId);
 
   /*
    * With a session, play time is the server's own measurement. The matching
@@ -229,10 +256,13 @@ async function recordAttempt(res, { student, mission, session, answers: submitte
 
   // Authoritative scoring, from the stored scenario rather than the request.
   const { score, isPassed, breakdown } = scoreMission({
-    gameType: missionGameType(module, mission),
+    gameType,
     scenarioData: mission.scenarioData,
     answers,
+    context: { seed: session?.seed ?? null },
   });
+  // A replay that fails (an action the season did not allow) records nothing.
+  if (breakdown?.invalid) throw httpError(400, `These moves could not be checked: ${breakdown.error}`);
 
   // Replays only add the difference, so repeating a mission can't farm XP.
   const previousAttempts = await MissionAttempt.find({ studentId: student._id, missionId: mission._id });

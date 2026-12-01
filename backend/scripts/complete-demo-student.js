@@ -37,6 +37,10 @@ import { BADGES_BY_CODE } from '../constants/badges.js';
 import { missionGameType } from '../constants/gameTypes.js';
 import { PROGRESS_STATUS } from '../constants/rules.js';
 import { scoreMission } from '../utils/scoring.js';
+import { referenceStrategies } from '../utils/populationSim.js';
+
+// Simulation missions are scored on a seed; the demo attempts use this fixed one.
+const DEMO_SEED = 20261128;
 import { calculateLevel, calculateStreak, calculateTotalXP, calculateXpAward } from '../utils/gamification.js';
 import { evaluateNewBadges } from '../utils/badgeRules.js';
 import { findSectionRank } from '../utils/awards.js';
@@ -78,6 +82,8 @@ const answerSets = {
     for (const o of others.slice(0, 3)) sets.push({ pestId: d.correctPestId, tacticIds: [...d.bestTacticIds.slice(0, -1), o.id] });
     return sets;
   },
+  // The lesson rule (spray at the ET), played on the demo seed.
+  'population-sim': (d) => [{ actions: referenceStrategies(d, DEMO_SEED).et.actions }],
   inspection: (d) => {
     const perfect = {
       rounds: Object.fromEntries(
@@ -146,7 +152,7 @@ try {
     // Play time: 35–55% of a countdown, otherwise 1–4 minutes.
     const time = limit ? Math.round(limit * (0.35 + pick(`${mission._id}t`, 21) / 100)) : 60 + pick(`${mission._id}t`, 180);
     const candidates = (answerSets[type]?.(d, time) ?? [])
-      .map((answers) => ({ answers, ...scoreMission({ gameType: type, scenarioData: d, answers }) }))
+      .map((answers) => ({ answers, ...scoreMission({ gameType: type, scenarioData: d, answers, context: { seed: DEMO_SEED } }) }))
       .filter((c) => c.isPassed && c.score >= 90);
     if (!candidates.length) throw new Error(`No passing answers could be built for ${moduleOf(mission).title} level ${mission.levelNumber} (${type}).`);
     const chosen = candidates[pick(String(mission._id), candidates.length)];

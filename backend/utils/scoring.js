@@ -11,9 +11,12 @@
  *   matching             { selections: { [columnKey]: optionId }, timeRemainingSeconds }
  *   drag-and-drop        { placements: { [targetId]: labelId } }
  *   strategy-management  { pestId, tacticIds: [tacticId, ...] }
+ *   population-sim       { actions: [{ day, type: 'scout' | 'spray' }], quitDay? }
+ *                        (replayed with the attempt's seed: context.seed)
  */
 import { GAME_TYPES } from '../constants/gameTypes.js';
 import { getEnvironmentalGrade, isPassingScore } from './gamification.js';
+import { scorePopulationSim } from './populationSim.js';
 
 const clampScore = (value) => Math.max(0, Math.min(100, Math.round(value)));
 
@@ -236,6 +239,15 @@ function scoreInspection(scenarioData, { rounds: answered = {} } = {}) {
   return { score: clampScore(score), breakdown: { rounds: results } };
 }
 
+// ── Population simulator (general engine) ──
+/**
+ * The season is replayed from the student's actions with the attempt's seed
+ * (given by the server, never by the browser); see utils/populationSim.js.
+ */
+function scorePopulation(scenarioData, answers, context) {
+  return scorePopulationSim(scenarioData, answers, context?.seed);
+}
+
 const SCORERS = {
   [GAME_TYPES.DECISION_MAKING]: scoreDecisionMaking,
   [GAME_TYPES.IDENTIFICATION]: scoreIdentification,
@@ -243,15 +255,17 @@ const SCORERS = {
   [GAME_TYPES.DRAG_AND_DROP]: scoreDragAndDrop,
   [GAME_TYPES.STRATEGY_MANAGEMENT]: scoreStrategy,
   [GAME_TYPES.INSPECTION]: scoreInspection,
+  [GAME_TYPES.POPULATION_SIM]: scorePopulation,
 };
 
 /**
- * Score a mission attempt.
+ * Score a mission attempt. `context` carries what the server holds for the
+ * attempt rather than the answers (the population simulator's seed).
  * @returns {{ score: number, isPassed: boolean, breakdown: object }}
  */
-export function scoreMission({ gameType, scenarioData, answers }) {
+export function scoreMission({ gameType, scenarioData, answers, context }) {
   const scorer = SCORERS[gameType];
   if (!scorer) throw new Error(`No scorer for game type "${gameType}"`);
-  const { score, breakdown } = scorer(scenarioData, answers ?? {});
+  const { score, breakdown } = scorer(scenarioData, answers ?? {}, context ?? {});
   return { score, isPassed: isPassingScore(score), breakdown };
 }

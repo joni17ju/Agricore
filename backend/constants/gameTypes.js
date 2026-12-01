@@ -11,6 +11,8 @@ export const GAME_TYPES = Object.freeze({
   STRATEGY_MANAGEMENT: 'strategy-management',
   // A general engine: inspect a photo with a zoom scope, mark findings, then answer a question.
   INSPECTION: 'inspection',
+  // A general engine: manage a pest population over a season, day by day (utils/populationSim.js).
+  POPULATION_SIM: 'population-sim',
 });
 
 export const GAME_TYPE_INFO = Object.freeze({
@@ -38,6 +40,10 @@ export const GAME_TYPE_INFO = Object.freeze({
   [GAME_TYPES.INSPECTION]: {
     label: 'Inspection',
     shortDescription: 'Look over the leaf with a zoom scope, mark the symptoms, look closer under the microscope, then identify the pathogen or cause.',
+  },
+  [GAME_TYPES.POPULATION_SIM]: {
+    label: 'Field Simulation',
+    shortDescription: 'Manage a living field over a season: scout the pests, decide when to act, and protect the harvest without wasting money.',
   },
 });
 
