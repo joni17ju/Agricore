@@ -1,13 +1,19 @@
 import { GAME_TYPES } from '../constants/gameTypes.js';
-import { publicScenario } from './photoLabelling.js';
-
-/** Whether a mission carries a photo-labelling answer key (by its game type or its shape). */
-const isLabelling = (mission) =>
-  mission?.gameType === GAME_TYPES.PHOTO_LABELLING
-  || (Array.isArray(mission?.scenarioData?.rounds) && mission.scenarioData.rounds.some((r) => Array.isArray(r?.labels)));
+import { isDragDropScenario, publicScenario } from './photoLabelling.js';
 
 /**
- * A mission as a student may see it. Photo-labelling missions lose their
+ * Whether a mission carries a labelling answer key (by its game type or its
+ * shape): photo labelling, and the Module 4 drag-and-drop levels, which are
+ * played as labelling rounds (their targets name the right label).
+ */
+const isLabelling = (mission) =>
+  mission?.gameType === GAME_TYPES.PHOTO_LABELLING
+  || (Array.isArray(mission?.scenarioData?.rounds) && mission.scenarioData.rounds.some((r) => Array.isArray(r?.labels)))
+  || isDragDropScenario(mission?.scenarioData);
+
+/**
+ * A mission as a student may see it. Labelling missions (photo labelling and
+ * drag-and-drop) lose their
  * answer key (label texts, which label goes in which box, the facts): the
  * cards arrive when an attempt starts, and the facts after each check (see
  * missionAttempt.controller.js). Every other game is returned unchanged.

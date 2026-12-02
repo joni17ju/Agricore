@@ -17,6 +17,7 @@ import {
   getLessonGameMissions,
   findMissionLevel,
   levelMission,
+  levelNavigation,
   missionNextStep,
 } from '../utils/curriculum.js';
 import { calculateLevel, calculateTotalXP } from '../utils/gamification.js';
@@ -238,6 +239,8 @@ export async function submitAttempt({ studentId, missionId, attemptId, answers, 
     unlockedModule:
       nextModuleAfter && moduleAfter?.isCleared && !moduleBefore?.isCleared ? nextModuleAfter.module : null,
     nextStep: findNextStep(curriculumAfter),
+    // The level after this one in the module's mission, and whether it is open now (Next level / Finish module).
+    levelNav: levelNavigation(curriculumAfter, module._id, missionId),
     // Where the module's mission leads now: its next level, the next module, or back to the level map.
     lessonNext: missionNextStep(curriculumAfter, module._id),
   };

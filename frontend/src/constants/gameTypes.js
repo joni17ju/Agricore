@@ -34,7 +34,7 @@ export const GAME_TYPE_INFO = Object.freeze({
   },
   [GAME_TYPES.DRAG_AND_DROP]: {
     label: 'Drag-and-Drop',
-    shortDescription: 'Drag structural labels onto the flashing target zones of a weed specimen.',
+    shortDescription: 'Drag the label cards onto the boxes that point to the parts of a weed specimen, check, fix the red ones and try again.',
   },
   [GAME_TYPES.STRATEGY_MANAGEMENT]: {
     label: 'Strategy & Management',

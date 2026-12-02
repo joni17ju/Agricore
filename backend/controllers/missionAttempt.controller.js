@@ -19,7 +19,9 @@ import { checkRound, dealCards, factsFor, hintFor, labellingRules, revealRound, 
 /** Games scored by replaying the student's moves with the session's seed. */
 const SEEDED_GAMES = [GAME_TYPES.POPULATION_SIM, GAME_TYPES.IPM_FARM];
 /** Games that need a started session to be submitted at all (seeded, or checked on the server). */
-const SESSION_GAMES = [...SEEDED_GAMES, GAME_TYPES.PHOTO_LABELLING];
+// Checked round by round on the server, from a key dealt at the start (see utils/photoLabelling.js).
+const LABELLING_GAMES = [GAME_TYPES.PHOTO_LABELLING, GAME_TYPES.DRAG_AND_DROP];
+const SESSION_GAMES = [...SEEDED_GAMES, ...LABELLING_GAMES];
 import { httpError, toObjectId } from '../utils/http.js';
 
 /** Attempts longer than this are treated as an idle tab, not real play time. */
@@ -102,8 +104,8 @@ export async function startMissionAttempt(req, res) {
     );
     try {
       const seed = crypto.randomInt(1, 2 ** 31);
-      // Photo labelling: deal the word cards now, with random ids; the card → label key stays here.
-      const dealt = gameType === GAME_TYPES.PHOTO_LABELLING
+      // Labelling games: deal the word cards now, with random ids; the card → label key stays here.
+      const dealt = LABELLING_GAMES.includes(gameType)
         ? dealCards(mission.scenarioData, seed, () => crypto.randomBytes(6).toString('hex'))
         : null;
       const session = await MissionSession.create({
@@ -220,8 +222,11 @@ export async function createMissionAttempt(req, res) {
   if (SESSION_GAMES.includes(gameType) && (attemptId === undefined || attemptId === null)) {
     throw sessionError(428, 'attempt_required', 'AgriCore has been updated. Please reload the page and start the mission again.');
   }
-  if (gameType === GAME_TYPES.PHOTO_LABELLING && (!answers.rounds || typeof answers.rounds !== 'object' || Array.isArray(answers.rounds))) {
-    throw httpError(400, 'These labels could not be checked: the rounds are missing.');
+  if (LABELLING_GAMES.includes(gameType) && (!answers.rounds || typeof answers.rounds !== 'object' || Array.isArray(answers.rounds))) {
+    // Drag-and-drop used to send { placements }, scored in the browser's favour; that shape is no longer accepted.
+    throw httpError(400, gameType === GAME_TYPES.DRAG_AND_DROP
+      ? 'AgriCore has been updated. Please reload the page and start the level again.'
+      : 'These labels could not be checked: the rounds are missing.');
   }
   if (SEEDED_GAMES.includes(gameType)) {
     const checked = gameType === GAME_TYPES.IPM_FARM
@@ -242,7 +247,7 @@ export async function createMissionAttempt(req, res) {
   }
 
   try {
-    if (gameType === GAME_TYPES.PHOTO_LABELLING && !session?.labelling?.key) {
+    if (LABELLING_GAMES.includes(gameType) && !session?.labelling?.key) {
       throw sessionError(409, 'attempt_invalid', 'This try was started before an update. Please restart the mission.');
     }
     if (SEEDED_GAMES.includes(gameType) && !Number.isInteger(session?.seed)) {
@@ -448,7 +453,7 @@ async function gameTypeOf(mission) {
   return module ? missionGameType(module, mission) : null;
 }
 
-/** The student's own in-progress photo-labelling session, with its mission. */
+/** The student's own in-progress labelling session (photo labelling or drag-and-drop), with its mission. */
 async function labellingSession(req) {
   const attemptId = req.params.attemptId;
   if (!mongoose.isValidObjectId(attemptId)) throw sessionError(400, 'attempt_invalid', 'Invalid attempt id.');

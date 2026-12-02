@@ -198,7 +198,8 @@ export function describeFeedback({ gameType, scenarioData, breakdown, answers })
     case GAME_TYPES.MATCHING:
       return matchingFeedback(scenarioData, breakdown);
     case GAME_TYPES.DRAG_AND_DROP:
-      return dragDropFeedback(scenarioData, breakdown);
+      // Played as a labelling round since the server checks it; older attempts have per-target results.
+      return breakdown?.rounds ? labellingFeedback(breakdown) : dragDropFeedback(scenarioData, breakdown);
     case GAME_TYPES.STRATEGY_MANAGEMENT:
       return strategyFeedback(scenarioData, breakdown, answers);
     case GAME_TYPES.INSPECTION:
@@ -232,9 +233,9 @@ export const HOW_TO_PLAY = {
     'Finish all three correctly before the countdown ends for a time bonus.',
   ],
   [GAME_TYPES.DRAG_AND_DROP]: [
-    'Drag each structural label onto its flashing target zone (or tap a label, then tap a zone).',
-    'Tap a placed label to move it back to the dock.',
-    'Press Verify Identification before the timer runs out.',
+    'Drag each label card from the green tray onto the box that points to its part of the weed (or tap a card, then a box).',
+    'Press Check: right boxes turn green and stay; fix the red ones and check again. You have 3 tries.',
+    'Stuck? A hint fills one box for a small penalty. Score 70 or more to unlock the next level.',
   ],
   [GAME_TYPES.STRATEGY_MANAGEMENT]: [
     'Read the field observations and diagnose the pest.',

@@ -2,14 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { checkRound, dealCards, factsFor, hintFor, labellingRules, publicScenario, revealRound, scoreRound, starsFor } from '../../../utils/photoLabelling.js';
 import { checkLabellingRound, hintLabellingRound } from '../../../services/missionService.js';
 import Icon from '../../common/Icon.jsx';
+import WeedSpecimen from '../../illustrations/WeedSpecimen.jsx';
 import { useMissionSound } from '../sound/MissionSound.jsx';
 import LabelBoard from './LabelBoard.jsx';
 import { CartoonBackdrop, Celebration, HowToCard, IconStrip, StageDialog, StarRow, TitleScreen } from './LabelScreens.jsx';
+import LevelActions from './LevelActions.jsx';
 import { useFitHeight, useFullscreen, useHowtoSkip } from './labelHooks.js';
 import './labelling.css';
 
 const AUTOSAVE_VERSION = 1;
-const WRONG_RETURN_MS = 900;
 const TOAST_MS = 4200;
 
 /**
@@ -71,19 +72,24 @@ function useChecker({ data, attempt, seed }) {
   return { remote, check, hint, cards, scenario, rules, getLocalRecord: () => (local ? { key: local.key, rounds: recordRef.current } : null) };
 }
 
-const freshRound = (rules) => ({ placements: {}, last: null, marks: {}, facts: {}, triesLeft: rules.triesPerRound, hintsLeft: rules.hintsPerRound, tries: 0, hints: 0, solved: false, revealed: false, answers: null, correct: 0, total: 0, hintBox: null });
+const freshRound = (rules) => ({ placements: {}, last: null, marks: {}, facts: {}, triesLeft: rules.triesPerRound, hintsLeft: rules.hintsPerRound, tries: 0, hints: 0, solved: false, revealed: false, needsFix: false, answers: null, correct: 0, total: 0, hintBox: null });
 
 /**
- * Photo labelling (Module 4), played like a classic labelling activity: a
- * title screen, a how-to-play card (can be turned off per student), then one
- * round per photo on a single stage. Drag each word card from the green tray
- * to its box, press Check: right boxes turn green with a tick, wrong cards
- * turn red and pop back to the tray. A round has a few tries (then the
- * answers are shown) and hints for a small penalty. At the end only the
- * placements last checked are sent; the server scores its own record of the
- * checks.
+ * The Module 4 labelling activities, played like a classic labelling
+ * activity: photo labelling (real photos, several rounds) and the
+ * drag-and-drop levels (one round on a specimen drawing). A title screen, a
+ * how-to-play card (can be turned off per student), then one round per
+ * picture on a single stage. Drag each word card from the green tray to its
+ * box and press Check (the server checks it):
+ *   - some wrong: "2 of 4 right - fix the red ones" with Try again; the red
+ *     cards go back to the tray, the green ones stay locked; no answers yet;
+ *   - all right, or the last try used: the round ends (answers shown only
+ *     then, as "Correct answer: …").
+ * When every round has ended, the attempt is submitted on its own and the
+ * level-complete panel shows the server's score with Next level / Finish
+ * module, Retry level, See results and Back to module missions.
  */
-export default function PhotoLabellingGame({ mission, onComplete, seed, attempt = null, resume = null, autosave = null }) {
+export default function PhotoLabellingGame({ mission, onComplete, seed, attempt = null, resume = null, autosave = null, onRetry = null, onShowResult = null, isRetrying = false }) {
   const data = mission.scenarioData;
   const sound = useMissionSound();
   const checker = useChecker({ data, attempt, seed });
@@ -99,6 +105,8 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
   const [message, setMessage] = useState(null);
   const [celebrate, setCelebrate] = useState(0);
   const [showFacts, setShowFacts] = useState(false);
+  // The level's end: { status: 'saving' | 'done' | 'error', result, error }.
+  const [final, setFinal] = useState(null);
   const rootRef = useRef(null);
   const submitted = useRef(false);
   const full = useFullscreen(rootRef);
@@ -109,11 +117,12 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
   const cards = checker.cards[round?.id] ?? [];
   const finished = rs.solved || rs.revealed;
   const allFinished = rounds.every((r) => state[r.id]?.solved || state[r.id]?.revealed);
+  const isLast = index >= rounds.length - 1;
   const update = useCallback((id, patch) => setState((s) => ({ ...s, [id]: { ...s[id], ...(typeof patch === 'function' ? patch(s[id]) : patch) } })), []);
 
-  // Autosave the run (a student's attempt only), so a refresh resumes it.
+  // Autosave the run (a student's attempt only), so a refresh resumes it; never once it is submitted.
   useEffect(() => {
-    if (!autosave?.key || !checker.remote || screen !== 'play') return;
+    if (!autosave?.key || !checker.remote || screen !== 'play' || final) return;
     try {
       window.localStorage.setItem(autosave.key, JSON.stringify({
         v: AUTOSAVE_VERSION,
@@ -127,7 +136,7 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
     } catch {
       // Storage blocked: the run continues, it just cannot be resumed.
     }
-  }, [autosave, checker.remote, checker.cards, screen, index, state, seed]);
+  }, [autosave, checker.remote, checker.cards, screen, index, state, seed, final]);
 
   // Messages show briefly over the stage, then fade.
   useEffect(() => {
@@ -138,8 +147,41 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
 
   const say = (text, tone = 'info') => setMessage({ text, tone, at: Date.now() });
 
+  /** Sends the level (only the placements last checked; the server scores its own record). */
+  const submitLevel = useCallback(async () => {
+    if (submitted.current) return;
+    submitted.current = true;
+    setFinal({ status: 'saving' });
+    const answers = { rounds: Object.fromEntries(rounds.map((r) => [r.id, state[r.id].last])) };
+    const localRecord = checker.getLocalRecord();
+    try {
+      const result = await onComplete(answers, localRecord ? { labelling: localRecord } : undefined, { stay: true });
+      // The instructor's preview shows its own result and returns nothing.
+      if (!result) return;
+      setFinal({ status: 'done', result });
+      try {
+        if (autosave?.key) window.localStorage.removeItem(autosave.key);
+      } catch {
+        // Nothing to clear.
+      }
+    } catch (err) {
+      submitted.current = false;
+      if (err?.code === 'attempt_too_fast') {
+        // Finished within the minimum play time: send again in a moment (the effect below resubmits).
+        window.setTimeout(() => setFinal(null), 3500);
+        return;
+      }
+      setFinal({ status: 'error', error: err?.message ?? 'Your score could not be saved.' });
+    }
+  }, [rounds, state, checker, onComplete, autosave]);
+
+  // Every round has ended: the level is submitted by itself.
+  useEffect(() => {
+    if (screen === 'play' && allFinished && !final && !submitted.current) submitLevel();
+  }, [screen, allFinished, final, submitLevel]);
+
   const check = async () => {
-    if (busy || finished) return;
+    if (busy || finished || rs.needsFix) return;
     const missing = round.boxes.filter((b) => !rs.placements[b.id]).length;
     if (missing) {
       say(`Put a card in every box first (${missing} empty).`, 'warn');
@@ -149,9 +191,8 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
     setBusy(true);
     try {
       const res = await checker.check(round.id, rs.placements);
-      const marks = res.results;
       update(round.id, (prev) => ({
-        marks,
+        marks: res.results,
         last: { ...prev.placements },
         facts: { ...prev.facts, ...res.facts },
         triesLeft: res.triesLeft,
@@ -159,30 +200,23 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
         tries: prev.tries + 1,
         solved: res.solved,
         revealed: res.revealed,
+        // Some wrong with tries left: the student fixes the red ones (Try again).
+        needsFix: !res.solved && !res.revealed,
         answers: res.answers ?? null,
         correct: res.correct,
         total: res.total,
         hintBox: null,
       }));
       setSelected(null);
+      setMessage(null);
       if (res.solved) {
         sound.victory();
         setCelebrate((c) => c + 1);
-        say(rs.tries === 0 && rs.hints === 0 ? 'Perfect! Every label is right on the first try.' : 'All labels are right!', 'ok');
       } else if (res.revealed) {
         sound.fail();
-        say(`${res.correct} of ${res.total} right. No tries left: the answers are shown in amber.`, 'warn');
       } else {
         if (res.correct) sound.correct();
         window.setTimeout(() => sound.wrong(), res.correct ? 250 : 0);
-        say(`${res.correct} of ${res.total} right. The red cards go back to the tray: try again (${res.triesLeft} ${res.triesLeft === 1 ? 'try' : 'tries'} left).`, 'warn');
-        // Wrong cards pop back to the tray after a moment; right ones stay, locked.
-        window.setTimeout(() => {
-          update(round.id, (prev) => ({
-            placements: Object.fromEntries(Object.entries(prev.placements).filter(([b]) => marks[b])),
-            marks: Object.fromEntries(Object.entries(prev.marks).filter(([, v]) => v)),
-          }));
-        }, WRONG_RETURN_MS);
       }
     } catch (err) {
       say(err.message, 'error');
@@ -192,8 +226,18 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
     }
   };
 
+  /** "Try again": the red cards go back to the tray; the green ones stay, locked. */
+  const tryAgain = () => {
+    update(round.id, (prev) => ({
+      placements: Object.fromEntries(Object.entries(prev.placements).filter(([b]) => prev.marks[b])),
+      marks: Object.fromEntries(Object.entries(prev.marks).filter(([, v]) => v)),
+      needsFix: false,
+    }));
+    sound.click();
+  };
+
   const hint = async () => {
-    if (busy || finished || rs.hintsLeft <= 0) return;
+    if (busy || finished || rs.needsFix || rs.hintsLeft <= 0) return;
     setBusy(true);
     try {
       const h = await checker.hint(round.id);
@@ -207,7 +251,7 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
         return { placements, hintBox: h.boxId, hints: prev.hints + 1, hintsLeft: h.hintsLeft };
       });
       sound.drop();
-      say(`Hint: "${h.text}" goes in box ${round.boxes.findIndex((b) => b.id === h.boxId) + 1}. Hints lower this round's score a little.`, 'info');
+      say(`Hint: "${h.text}" goes in box ${round.boxes.findIndex((b) => b.id === h.boxId) + 1}. Hints lower the score a little.`, 'info');
     } catch (err) {
       say(err.message, 'error');
     } finally {
@@ -225,46 +269,84 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
     }
   };
 
-  const finish = () => {
-    if (submitted.current || !allFinished) return;
-    submitted.current = true;
-    const answers = { rounds: Object.fromEntries(rounds.map((r) => [r.id, state[r.id].last])) };
-    const localRecord = checker.getLocalRecord();
-    onComplete(answers, localRecord ? { labelling: localRecord } : undefined);
-    window.setTimeout(() => {
-      submitted.current = false;
-    }, 5000);
-  };
-
   const roundScore = scoreRound({ tries: rs.tries, hints: rs.hints, solved: rs.solved, correct: rs.correct, total: rs.total || round?.boxes.length });
   const factList = round ? round.boxes.map((b, i) => ({ b, i, fact: rs.facts[b.id] ?? (rs.answers?.[b.id]?.fact), text: (rs.answers?.[b.id]?.text) ?? cards.find((c) => c.id === rs.placements[b.id])?.text })).filter((x) => x.fact) : [];
-  const isLast = index >= rounds.length - 1;
+  const levelEnded = allFinished && isLast && finished;
+
+  // The level-complete panel can sit below the fold on a phone: bring it into view.
+  useEffect(() => {
+    if (!levelEnded) return;
+    const t = window.setTimeout(() => rootRef.current?.querySelector('.lab-final')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }), 300);
+    return () => window.clearTimeout(t);
+  }, [levelEnded, final?.status]);
 
   if (!rounds.length) return <p className="text-muted">This activity has no rounds yet.</p>;
 
-  const controls = !finished ? (
+  const controls = levelEnded ? null : !finished ? (
     <>
-      <button type="button" className="lab-check" onClick={check} disabled={busy}><Icon name="check" size={18} strokeWidth={3} /> Check</button>
-      <button type="button" className="lab-sq" onClick={hint} disabled={busy || rs.hintsLeft <= 0} aria-label={`Hint (${rs.hintsLeft} left)`} title={`Hint (${rs.hintsLeft} left)`}>
+      <button type="button" className="lab-check" onClick={check} disabled={busy || rs.needsFix}><Icon name="check" size={18} strokeWidth={3} /> Check</button>
+      <button type="button" className="lab-sq" onClick={hint} disabled={busy || rs.needsFix || rs.hintsLeft <= 0} aria-label={`Hint (${rs.hintsLeft} left)`} title={`Hint (${rs.hintsLeft} left)`}>
         <Icon name="lightbulb" size={18} />
         <span className="lab-sq__badge" aria-hidden="true">{rs.hintsLeft}</span>
       </button>
     </>
-  ) : isLast ? (
-    <button type="button" className="lab-check is-next" onClick={finish} disabled={!allFinished}><Icon name="trophy" size={18} /> Results</button>
   ) : (
-    <button type="button" className="lab-check is-next" onClick={nextRound}>Next <Icon name="arrow-right" size={18} /></button>
+    <button type="button" className="lab-check is-next" onClick={nextRound}>Next photo <Icon name="arrow-right" size={18} /></button>
   );
 
-  const roundEnd = finished ? (
-    <div className={`lab-roundend ${rs.solved ? 'is-solved' : ''}`}>
-      <StarRow stars={starsFor(roundScore)} />
-      <span className="lab-roundend__text">{rs.solved ? 'Round complete' : 'Round over'} · {roundScore} points</span>
-      {factList.length > 0 && (
-        <button type="button" className="lab-roundend__facts" onClick={() => setShowFacts(true)}><Icon name="lightbulb" size={16} /> Did you know?</button>
-      )}
-    </div>
-  ) : null;
+  const factsButton = factList.length > 0 && (
+    <button type="button" className="lab-roundend__facts" onClick={() => setShowFacts(true)}><Icon name="lightbulb" size={16} /> Did you know?</button>
+  );
+
+  let trayContent = null;
+  if (rs.needsFix) {
+    trayContent = (
+      <div className="lab-fix" role="status">
+        <p className="lab-fix__text"><Icon name="alert" size={18} /> <strong>{rs.correct} of {rs.total} right</strong> <span>- fix the red ones</span></p>
+        <span className="lab-fix__tries">{rs.triesLeft} {rs.triesLeft === 1 ? 'try' : 'tries'} left</span>
+        {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
+        <button type="button" className="lab-act is-primary" onClick={tryAgain} autoFocus><Icon name="refresh" size={18} /> Try again</button>
+      </div>
+    );
+  } else if (levelEnded) {
+    const res = final?.result;
+    const score = res?.score ?? null;
+    trayContent = (
+      <div className={`lab-final ${res?.isPassed ? 'is-passed' : ''}`} role="status" aria-live="polite">
+        <div className="lab-final__head">
+          {score !== null && <StarRow stars={starsFor(score)} />}
+          <strong className="lab-final__title">
+            {final?.status === 'saving' && 'Level complete · saving your score…'}
+            {final?.status === 'error' && 'Your score could not be saved'}
+            {final?.status === 'done' && `Level complete · ${score} points${res.isPassed ? ' · Passed' : ''}`}
+          </strong>
+          {factsButton}
+        </div>
+        {final?.status === 'error' && (
+          <div className="lab-actions">
+            <p className="lab-actions__reason">{final.error}</p>
+            <div className="lab-actions__row">
+              <button type="button" className="lab-act is-primary" onClick={() => { setFinal(null); }}><Icon name="refresh" size={18} /> Save again</button>
+            </div>
+          </div>
+        )}
+        {final?.status === 'done' && (
+          <LevelActions result={res} onRetry={onRetry} isRetrying={isRetrying} onSeeResults={onShowResult ? () => onShowResult(res) : null} />
+        )}
+      </div>
+    );
+  } else if (finished) {
+    trayContent = (
+      <div className={`lab-roundend ${rs.solved ? 'is-solved' : ''}`}>
+        <StarRow stars={starsFor(roundScore)} />
+        <span className="lab-roundend__text">{rs.solved ? 'Round complete' : 'Round over'} · {roundScore} points</span>
+        {factsButton}
+      </div>
+    );
+  }
+
+  const art = round?.art ?? null;
+  const counter = rounds.length > 1 ? `${index + 1} of ${rounds.length}` : `Level ${mission.levelNumber}`;
 
   return (
     <div
@@ -277,7 +359,7 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
         <TitleScreen
           name={scenario.activityName ?? scenario.title}
           subtitle={scenario.subtitle ?? 'Labelling Activity'}
-          meta={`${rounds.length} photos · ${rules.triesPerRound} tries each`}
+          meta={rounds.length > 1 ? `${rounds.length} photos · ${rules.triesPerRound} tries each` : `${round?.title ?? ''} · ${round?.boxes.length ?? 0} labels · ${rules.triesPerRound} tries`}
           onGo={() => { sound.start(); setScreen(skipHowto ? 'play' : 'howto'); }}
         />
       )}
@@ -288,7 +370,7 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
           setSkip={setSkipHowto}
           lines={[
             'Or tap a card, then tap a box. Drop a card on a filled box to swap them.',
-            `Press Check: right labels turn green, wrong ones go back to the tray. ${rules.triesPerRound} tries per photo.`,
+            `Press Check: right labels turn green, wrong ones red; fix the red ones and check again. ${rules.triesPerRound} tries${rounds.length > 1 ? ' per photo' : ''}.`,
             'A Hint fills one box for a small penalty.',
           ]}
           onPlay={() => { sound.click(); setScreen('play'); }}
@@ -298,11 +380,11 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
       {screen === 'play' && round && (
         <section className="lab-play" aria-labelledby="lab-round-title">
           <header className="lab-top">
-            <h3 id="lab-round-title" className="lab-top__title">{round.title}</h3>
+            <h3 id="lab-round-title" className="lab-top__title">{round.title}{round.subtitle ? <em> ({round.subtitle})</em> : null}</h3>
             {round.intro && <p className="lab-top__intro">{round.intro}</p>}
             <div className="lab-top__chips">
-              {!finished && <span className="lab-chip">{rs.triesLeft} {rs.triesLeft === 1 ? 'try' : 'tries'} left</span>}
-              <span className="lab-chip lab-chip--count" aria-label={`Photo ${index + 1} of ${rounds.length}`}>{index + 1} of {rounds.length}</span>
+              {!finished && <span className={`lab-chip ${rs.triesLeft === 1 ? 'is-low' : ''}`}>{rs.triesLeft} {rs.triesLeft === 1 ? 'try' : 'tries'} left</span>}
+              <span className="lab-chip lab-chip--count" aria-label={rounds.length > 1 ? `Photo ${index + 1} of ${rounds.length}` : `Level ${mission.levelNumber}`}>{counter}</span>
             </div>
           </header>
 
@@ -313,16 +395,18 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
             placements={rs.placements}
             onPlace={(placements) => update(round.id, { placements, marks: Object.fromEntries(Object.entries(rs.marks).filter(([b, v]) => v && placements[b])) })}
             marks={rs.marks}
-            locked={finished || busy}
+            locked={finished || busy || rs.needsFix}
             reveal={rs.revealed ? rs.answers : null}
             hintBox={rs.hintBox}
             selected={selected}
             setSelected={setSelected}
             sound={sound}
+            picture={art ? { node: <WeedSpecimen imageKey={art} />, aspect: 1, alt: `${round.title} specimen drawing` } : null}
             credit={round.credit || round.license ? `Photo: ${round.credit ?? ''}${round.license ? ` · ${round.license}` : ''}` : null}
             controls={controls}
             tools={<IconStrip sound={sound} full={full} />}
-            trayContent={roundEnd}
+            trayContent={trayContent}
+            final={levelEnded}
             overlay={(
               <>
                 {message && <p key={message.at} className={`lab-toast is-${message.tone}`} role="status">{message.text}</p>}

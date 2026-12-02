@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { GAME_TYPE_INFO, missionGameType } from '../../constants/gameTypes.js';
 import { LESSON_STATE } from '../../constants/rules.js';
@@ -59,6 +59,8 @@ function LevelStop({ level, module, index }) {
 export default function ModuleMissionPage() {
   const { moduleId } = useParams();
   const { user } = useAuth();
+  // "Finish module" on the last level comes back here with a celebration.
+  const finished = useLocation().state?.moduleFinished === true;
   const { data: entry, error, isLoading, reload } = useAsync(() => getStudentModule(user._id, moduleId), [user._id, moduleId]);
   useDocumentTitle(entry ? entry.mission.title : 'Mission');
 
@@ -78,6 +80,21 @@ export default function ModuleMissionPage() {
   return (
     <div className="page">
       <PageHeader title="Mission" backTo="/student/missions" backLabel="All missions" />
+
+      {finished && (
+        <section className="module-finished anim-pop" role="status">
+          <div className="leaf-confetti" aria-hidden="true">
+            {Array.from({ length: 14 }, (_, i) => (
+              <span key={i} style={{ '--x': `${(i * 37) % 100}%`, '--delay': `${(i % 7) * 120}ms`, '--drift': `${((i % 5) - 2) * 30}px`, '--turn': `${180 + i * 30}deg` }} />
+            ))}
+          </div>
+          <Icon name="trophy" size={30} />
+          <div>
+            <strong>{entry.isCleared ? `${mission.title} complete!` : 'Last level passed!'}</strong>
+            <p>{entry.isCleared ? 'Every level is passed. Well done!' : `Pass the remaining levels (${mission.totalLevels - mission.passedLevels} left) to clear the module.`}</p>
+          </div>
+        </section>
+      )}
 
       <section className="module-hero mission-hero anim-fade-up">
         <div className="module-hero__row">

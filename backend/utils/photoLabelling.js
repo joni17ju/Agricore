@@ -22,6 +22,10 @@
  *
  * The instructor's preview runs the same functions in the browser on the
  * unsaved draft (the instructor already sees the key there).
+ *
+ * The Module 4 drag-and-drop levels use the same rules: their data is read as
+ * one labelling round on the specimen drawing (see fromDragDrop), so their
+ * answer key stays on the server too.
  */
 
 export const LABELLING_LIMITS = Object.freeze({ minRounds: 1, maxRounds: 6, minLabels: 2, maxLabels: 8, maxDecoys: 3, maxText: 60, maxFact: 280 });
@@ -55,7 +59,8 @@ export function labellingRules(data) {
 }
 
 /** Rounds with their boxes in a fixed order: box "b1" is the first label, "b2" the second... */
-export function roundsOf(data) {
+export function roundsOf(source) {
+  const data = asLabelling(source);
   return (Array.isArray(data?.rounds) ? data.rounds : []).filter(isObj).map((r) => ({
     ...r,
     labels: (Array.isArray(r.labels) ? r.labels : []).filter(isObj),
@@ -68,10 +73,65 @@ const boxId = (index) => `b${index + 1}`;
 export const sideOf = (label) => (SIDES.includes(label.side) && label.side !== 'auto' ? label.side : num(label.x, 50) < 50 ? 'left' : 'right');
 
 /**
+ * The Module 4 drag-and-drop levels are played as one labelling round on
+ * their specimen drawing, with the same server checks, tries, hints and
+ * scoring. Their stored data keeps its own shape ({ specimen, targets:
+ * [{ id, x, y, correctLabelId }], labels: [{ id, text, hint }] }); this reads
+ * it as a labelling scenario, without changing it:
+ *   - each target is a box, and the label it needs is that box's answer;
+ *   - labels no target needs are decoy cards;
+ *   - a label's hint is the fact shown once its box is right.
+ * Boxes go on the side of the drawing their part is on; parts near the middle
+ * go to the emptier side.
+ */
+export const isDragDropScenario = (data) => Array.isArray(data?.targets) && Array.isArray(data?.labels) && !Array.isArray(data?.rounds);
+
+export function fromDragDrop(data) {
+  const labels = data.labels.filter(isObj);
+  const byId = Object.fromEntries(labels.map((l) => [l.id, l]));
+  const targets = data.targets.filter(isObj);
+  const count = { left: 0, right: 0 };
+  const side = {};
+  [...targets].sort((a, b) => Math.abs(num(b.x, 50) - 50) - Math.abs(num(a.x, 50) - 50)).forEach((t) => {
+    const x = num(t.x, 50);
+    const s = x < 45 ? 'left' : x > 55 ? 'right' : count.left <= count.right ? 'left' : 'right';
+    side[t.id] = s;
+    count[s] += 1;
+  });
+  const needed = new Set(targets.map((t) => t.correctLabelId));
+  const sp = isObj(data.specimen) ? data.specimen : {};
+  return {
+    title: data.title,
+    instructions: data.instructions,
+    activityName: data.title,
+    subtitle: 'Labelling Activity',
+    ...(data.triesPerRound !== undefined ? { triesPerRound: data.triesPerRound } : {}),
+    ...(data.hintsPerRound !== undefined ? { hintsPerRound: data.hintsPerRound } : {}),
+    specimen: { commonName: sp.commonName, scientificName: sp.scientificName, group: sp.group, imageKey: sp.imageKey },
+    rounds: [{
+      id: 'specimen',
+      title: sp.commonName ?? data.title,
+      subtitle: sp.scientificName,
+      intro: data.instructions,
+      art: sp.imageKey ?? null,
+      labels: targets.map((t) => {
+        const l = byId[t.correctLabelId] ?? {};
+        return { id: String(t.correctLabelId), text: String(l.text ?? ''), x: num(t.x, 50), y: num(t.y, 50), side: side[t.id], fact: String(l.hint ?? '') };
+      }),
+      decoys: labels.filter((l) => !needed.has(l.id)).map((l) => ({ id: l.id, text: String(l.text ?? '') })),
+    }],
+  };
+}
+
+/** A level's data as a labelling scenario: photo labelling as it is, drag-and-drop through fromDragDrop. */
+export const asLabelling = (data) => (isDragDropScenario(data) ? fromDragDrop(data) : data);
+
+/**
  * What a student's browser receives: photos and box positions, nothing that
  * tells which label goes where.
  */
-export function publicScenario(data) {
+export function publicScenario(source) {
+  const data = asLabelling(source);
   const rules = labellingRules(data);
   return {
     title: data?.title,
@@ -81,11 +141,14 @@ export function publicScenario(data) {
     triesPerRound: rules.triesPerRound,
     hintsPerRound: rules.hintsPerRound,
     public: true,
+    ...(isObj(data?.specimen) ? { specimen: data.specimen } : {}),
     rounds: roundsOf(data).map((r) => ({
       id: r.id,
       title: r.title,
+      subtitle: r.subtitle,
       intro: r.intro,
       image: r.image,
+      art: r.art,
       credit: r.credit,
       license: r.license,
       boxes: r.labels.map((l, i) => ({ id: boxId(i), x: num(l.x, 50), y: num(l.y, 50), side: sideOf(l) })),
@@ -215,7 +278,8 @@ export const starsFor = (score) => (score >= 90 ? 3 : score >= 70 ? 2 : score >=
  * (solved or revealed), and each submitted round must be the placements the
  * server checked last; anything else is refused (invalid).
  */
-export function scoreLabelling(data, answers, record) {
+export function scoreLabelling(source, answers, record) {
+  const data = asLabelling(source);
   const rules = labellingRules(data);
   const rounds = roundsOf(data);
   if (!rounds.length) return { score: 0, breakdown: { invalid: true, error: 'This mission has no rounds.' } };
@@ -246,6 +310,7 @@ export function scoreLabelling(data, answers, record) {
       id: r.id,
       title: r.title,
       image: r.image,
+      art: r.art,
       credit: r.credit,
       license: r.license,
       score,

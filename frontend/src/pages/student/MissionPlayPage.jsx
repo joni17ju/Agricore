@@ -17,7 +17,6 @@ import { gameIcon } from '../../components/student/CourseMap.jsx';
 import DecisionGame from '../../components/missions/decision/DecisionGame.jsx';
 import IdentificationGame from '../../components/missions/identification/IdentificationGame.jsx';
 import MatchingGame from '../../components/missions/matching/MatchingGame.jsx';
-import DragDropGame from '../../components/missions/dragdrop/DragDropGame.jsx';
 import StrategyGame from '../../components/missions/strategy/StrategyGame.jsx';
 import InspectionGame from '../../components/missions/inspection/InspectionGame.jsx';
 import PopulationGame from '../../components/missions/population/PopulationGame.jsx';
@@ -98,7 +97,8 @@ const GAMES = {
   [GAME_TYPES.DECISION_MAKING]: DecisionGame,
   [GAME_TYPES.IDENTIFICATION]: IdentificationGame,
   [GAME_TYPES.MATCHING]: MatchingGame,
-  [GAME_TYPES.DRAG_AND_DROP]: DragDropGame,
+  // Module 4: the drag-and-drop levels are played as labelling rounds, checked on the server.
+  [GAME_TYPES.DRAG_AND_DROP]: PhotoLabellingGame,
   [GAME_TYPES.STRATEGY_MANAGEMENT]: StrategyGame,
   // Plain Canvas engine; it has no separate 3D version.
   [GAME_TYPES.INSPECTION]: InspectionGame,
@@ -152,7 +152,8 @@ const ENDED_MESSAGES = {
  * resume the same server attempt. Nothing unfinished is ever submitted; the
  * save is removed once the attempt is submitted or has ended.
  */
-const AUTOSAVE_GAMES = [GAME_TYPES.IPM_FARM, GAME_TYPES.PHOTO_LABELLING];
+const LABELLING_GAMES = [GAME_TYPES.PHOTO_LABELLING, GAME_TYPES.DRAG_AND_DROP];
+const AUTOSAVE_GAMES = [GAME_TYPES.IPM_FARM, ...LABELLING_GAMES];
 const RESUME_MAX_AGE_MS = 6 * 60 * 60 * 1000;
 const autosaveKey = (userId, missionId) => `agricore.ipmRun.${userId}.${missionId}`;
 function readRun(key) {
@@ -327,11 +328,18 @@ function MissionPlayScreen() {
     }
   };
 
-  const handleComplete = async (gameAnswers) => {
+  /*
+   * With { stay: true } (the Module 4 labelling games) the game keeps its
+   * stage on screen and shows the result itself: the attempt is submitted the
+   * same way, and the result is returned to the game instead of opening the
+   * result screen (the game's "See results" opens it).
+   */
+  const handleComplete = async (gameAnswers, _extra, options = {}) => {
+    const stay = Boolean(options.stay);
     // One submission per attempt, however fast the button is pressed.
-    if (isSubmittingRef.current || !attemptIdRef.current) return;
+    if (isSubmittingRef.current || !attemptIdRef.current) return undefined;
     isSubmittingRef.current = true;
-    setPhase('submitting');
+    if (!stay) setPhase('submitting');
     setAnswers(gameAnswers);
     try {
       const attemptResult = await submitAttempt({
@@ -344,20 +352,25 @@ function MissionPlayScreen() {
       attemptIdRef.current = null;
       clearRun(runKey);
       setResult(attemptResult);
+      if (stay) return attemptResult;
       setPhase('result');
       reload();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      return attemptResult;
     } catch (err) {
       if (ATTEMPT_ENDED_CODES.includes(err.code)) {
         attemptIdRef.current = null;
         clearRun(runKey);
         setEnded(ENDED_MESSAGES[err.code] ?? ENDED_MESSAGES.attempt_invalid);
         setPhase('ended');
-      } else {
-        // Nothing was recorded (too fast, offline, a server error): the answers are still on screen to send again.
-        toast.error(err.message);
-        setPhase('playing');
+        return undefined;
       }
+      // The game on the stage shows the error and offers to send again.
+      if (stay) throw err;
+      // Nothing was recorded (too fast, offline, a server error): the answers are still on screen to send again.
+      toast.error(err.message);
+      setPhase('playing');
+      return undefined;
     } finally {
       isSubmittingRef.current = false;
     }
@@ -419,11 +432,11 @@ function MissionPlayScreen() {
               <Button variant="secondary" icon="book" to={`/student/lessons/${lesson._id}`}>Review Topic</Button>
               {savedRun && (
                 <Button size="lg" variant="secondary" icon="refresh" onClick={resumeRun} disabled={isStarting}>
-                  {gameType === GAME_TYPES.PHOTO_LABELLING ? `Resume (photo ${savedRun.week ?? 1})` : `Resume season (week ${savedRun.week ?? 1})`}
+                  {gameType === GAME_TYPES.DRAG_AND_DROP ? 'Resume level' : gameType === GAME_TYPES.PHOTO_LABELLING ? `Resume (photo ${savedRun.week ?? 1})` : `Resume season (week ${savedRun.week ?? 1})`}
                 </Button>
               )}
               <Button size="lg" icon="play" onClick={start} isLoading={isStarting} disabled={isStarting}>
-                {savedRun ? (gameType === GAME_TYPES.PHOTO_LABELLING ? 'Start again' : 'Start a new season') : bestScore !== null ? 'Play Again' : 'Start Mission'}
+                {savedRun ? (LABELLING_GAMES.includes(gameType) ? 'Start again' : 'Start a new season') : bestScore !== null ? 'Play Again' : 'Start Mission'}
               </Button>
             </div>
           </section>
@@ -471,7 +484,13 @@ function MissionPlayScreen() {
                     onComplete={handleComplete}
                     seed={seed}
                     {...(autosaves ? { resume, autosave: { key: runKey, attemptId: runAttemptId } } : {})}
-                    {...(gameType === GAME_TYPES.PHOTO_LABELLING ? { attempt: { id: runAttemptId, labelling } } : {})}
+                    {...(LABELLING_GAMES.includes(gameType) ? {
+                      attempt: { id: runAttemptId, labelling },
+                      // The level's end is shown on the stage: Retry level starts a fresh attempt, See results opens the result screen.
+                      onRetry: start,
+                      isRetrying: isStarting,
+                      onShowResult: () => { setPhase('result'); window.scrollTo({ top: 0, behavior: 'smooth' }); },
+                    } : {})}
                   />
                 </Suspense>
               </>

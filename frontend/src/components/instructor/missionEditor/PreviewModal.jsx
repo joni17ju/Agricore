@@ -6,23 +6,25 @@ import Button from '../../common/Button.jsx';
 import Icon from '../../common/Icon.jsx';
 import Modal from '../../common/Modal.jsx';
 import DecisionGame from '../../missions/decision/DecisionGame.jsx';
-import DragDropGame from '../../missions/dragdrop/DragDropGame.jsx';
 import IdentificationGame from '../../missions/identification/IdentificationGame.jsx';
 import MatchingGame from '../../missions/matching/MatchingGame.jsx';
 import StrategyGame from '../../missions/strategy/StrategyGame.jsx';
 import PopulationGame from '../../missions/population/PopulationGame.jsx';
 import { previewSeed } from '../../missions/population/usePopulationGame.js';
 
+const LabellingGame = lazy(() => import('../../missions/labelling/PhotoLabellingGame.jsx'));
+
 const GAMES = {
   'decision-making': DecisionGame,
   identification: IdentificationGame,
   matching: MatchingGame,
-  'drag-and-drop': DragDropGame,
+  // Module 4's drag-and-drop levels play as labelling rounds (checked locally here: the instructor has the key).
+  'drag-and-drop': LabellingGame,
   'strategy-management': StrategyGame,
   'population-sim': PopulationGame,
   // Loaded only when previewed: the farm game is its own chunk.
   'ipm-farm': lazy(() => import('../../missions/ipmfarm/IpmFarmGame.jsx')),
-  'photo-labelling': lazy(() => import('../../missions/labelling/PhotoLabellingGame.jsx')),
+  'photo-labelling': LabellingGame,
 };
 
 /**

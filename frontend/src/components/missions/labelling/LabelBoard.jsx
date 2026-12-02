@@ -54,7 +54,7 @@ function useSlide(containerRef, ids) {
  */
 export default function LabelBoard({
   round, cards, placements, onPlace, marks, locked, reveal, hintBox, selected, setSelected, sound,
-  picture = null, controls = null, tools = null, trayContent = null, overlay = null, credit = null,
+  picture = null, controls = null, tools = null, trayContent = null, overlay = null, credit = null, final = false,
 }) {
   const compact = useCompactLayout();
   const short = useShortLandscape();
@@ -357,13 +357,15 @@ export default function LabelBoard({
               disabled={locked}
               aria-label={`Box ${numberOf[box.id]}${selected ? `: place "${cardById[selected]?.text}" here` : ', empty'}`}
             >
-              {answer && mark !== true ? <span className="lab-box__answer">{answer.text}</span> : null}
+              {answer && mark !== true ? <span className="lab-box__answer">Correct answer: {answer.text}</span> : null}
             </button>
           )}
-          {card && answer && mark !== true && <span className="lab-box__correction">Answer: {answer.text}</span>}
+          {/* Shown only once the round's tries are used up (the server sends the answers then). */}
+          {card && answer && mark !== true && <span className="lab-box__correct">Correct answer: {answer.text}</span>}
         </div>
-        {mark === true && <span className="lab-box__badge is-right"><Icon name="check" size={13} strokeWidth={3.2} aria-label="Right" /></span>}
-        {mark === false && <span className="lab-box__badge is-wrong"><Icon name="x" size={13} strokeWidth={3.2} aria-label="Wrong" /></span>}
+        {/* Status marks, not buttons: a green circle with a tick, a red diamond with a cross. */}
+        {mark === true && <span className="lab-box__mark is-right" role="img" aria-label="Right"><Icon name="check" size={13} strokeWidth={3.2} /></span>}
+        {mark === false && <span className="lab-box__mark is-wrong" role="img" aria-label="Wrong"><span className="lab-box__mark-in"><Icon name="x" size={12} strokeWidth={3.4} /></span></span>}
       </div>
     );
   };
@@ -398,7 +400,7 @@ export default function LabelBoard({
 
   return (
     <div
-      className={`lab-board ${compact ? 'is-compact' : ''} ${hasTop ? 'has-top' : ''} ${hasBottom ? 'has-bottom' : ''}`}
+      className={`lab-board ${final ? 'is-final' : ''} ${compact ? 'is-compact' : ''} ${hasTop ? 'has-top' : ''} ${hasBottom ? 'has-bottom' : ''}`}
       ref={boardRef}
       style={geo?.need ? { '--lab-need': `${geo.need}px` } : undefined}
     >

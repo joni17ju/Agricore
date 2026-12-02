@@ -1,4 +1,5 @@
 import Icon from '../../common/Icon.jsx';
+import WeedSpecimen from '../../illustrations/WeedSpecimen.jsx';
 import './labelling.css';
 
 function Stars({ n }) {
@@ -19,11 +20,11 @@ export default function LabellingReview({ breakdown }) {
   if (!Array.isArray(rounds) || !rounds.length || !rounds[0]?.boxes) return null;
   return (
     <section className="mission-result__feedback lab-review" aria-labelledby="lab-review-title">
-      <h2 id="lab-review-title"><Icon name="image" size={20} /> Your photos</h2>
+      <h2 id="lab-review-title"><Icon name="image" size={20} /> {rounds.some((r) => r.art) ? 'Your labels' : 'Your photos'}</h2>
       {rounds.map((r, ri) => (
         <article key={r.id} className="lab-review__round">
           <div className="lab-review__photo">
-            <img src={r.image} alt={r.title} loading="lazy" />
+            {r.art ? <WeedSpecimen imageKey={r.art} className="lab-review__art" /> : <img src={r.image} alt={r.title} loading="lazy" />}
             {r.boxes.map((b, i) => (
               <span key={b.id} className={`lab-marker ${b.right ? 'is-right' : 'is-wrong'}`} style={{ left: `${b.x}%`, top: `${b.y}%` }} aria-hidden="true">{i + 1}</span>
             ))}

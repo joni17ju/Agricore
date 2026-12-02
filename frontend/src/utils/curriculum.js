@@ -269,6 +269,38 @@ export function missionNextStep(curriculum, moduleId) {
 }
 
 /**
+ * Where a level sits in its module's mission, after an attempt: the level
+ * that follows it in the mission's order (and whether the student may open
+ * it now, by the same unlock rules as the level map), or that it is the last
+ * level. Nothing here unlocks anything; it only reads the curriculum.
+ */
+export function levelNavigation(curriculum, moduleId, missionId) {
+  const entry = curriculum.find((e) => String(e.module._id) === String(moduleId));
+  if (!entry) return null;
+  const levels = entry.mission.levels;
+  const index = levels.findIndex((l) => String(l.mission._id) === String(missionId));
+  if (index === -1) return null;
+  const next = levels[index + 1] ?? null;
+  return {
+    position: levels[index].position,
+    total: levels.length,
+    isLast: !next,
+    mapPath: missionMapPath(entry.module),
+    moduleCleared: Boolean(entry.isCleared),
+    next: next
+      ? {
+        missionId: next.mission._id,
+        position: next.position,
+        title: next.mission.scenarioData?.title ?? '',
+        kind: next.kind,
+        isUnlocked: next.state !== LESSON_STATE.LOCKED,
+        to: `/student/missions/${next.mission._id}/play`,
+      }
+      : null,
+  };
+}
+
+/**
  * What a student should do at the end of a lesson (the lesson page and the
  * result screen of older links). Shape: { primary, secondary, previous, note,
  * isCourseComplete }; never a disabled or dead action.

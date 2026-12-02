@@ -107,7 +107,7 @@
 .lab-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 99px; background: #fff; color: var(--lab-green-dark); font-size: 0.8rem; font-weight: 800; white-space: nowrap; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08); }
 .lab-chip--count { background: var(--lab-green); color: #fff; }
 .lab-chip--time { font-variant-numeric: tabular-nums; }
-.lab-chip--time.is-low { background: #fde0da; color: #8f2216; }
+.lab-chip--time.is-low, .lab-chip.is-low { background: #fde0da; color: #8f2216; }
 
 .lab-board { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
 .lab-stage {
@@ -128,8 +128,10 @@
 .lab-col--bottom { grid-column: 2; grid-row: 3; min-height: 46px; }
 .lab-photo { position: relative; z-index: 1; grid-column: 2; grid-row: 2; min-width: 0; min-height: 0; }
 .lab-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; -webkit-user-drag: none; user-select: none; filter: drop-shadow(0 0 0 #fff) drop-shadow(0 6px 16px rgba(21, 60, 35, 0.22)); }
-.lab-photo__art { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 16px; background: #fff; box-shadow: 0 6px 18px rgba(21, 60, 35, 0.16); }
-.lab-photo__art > svg { display: block; width: 100%; height: 100%; }
+/* The drawing keeps its own square: no frame around it, so no blank bars beside it. */
+.lab-photo__art { position: absolute; inset: 0; }
+.lab-photo__art > svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 6px 14px rgba(21, 60, 35, 0.2)); }
+.lab-photo__art > svg > rect:first-of-type { rx: 16px; ry: 16px; }
 .lab-photo__credit[style] { transform: translate(-100%, -100%); }
 .lab-photo__credit { position: absolute; right: 6px; bottom: 4px; z-index: 2; max-width: 70%; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.82); color: #4b5d51; font-size: 0.68rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -161,17 +163,25 @@
 .lab-box__num { display: none; }
 .lab-box__slot { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
 .lab-box__empty { flex: 1; width: 100%; min-height: 38px; padding: 0 6px; border: 0; border-radius: 2px; background: transparent; font: inherit; cursor: pointer; }
-.lab-box__answer { font-weight: 800; color: #7a5300; font-size: 0.85rem; }
-.lab-box__correction { padding: 2px 6px 1px; font-size: 0.72rem; font-weight: 800; line-height: 1.2; color: #7a5300; overflow-wrap: anywhere; }
+.lab-box__answer { font-weight: 800; color: #1e6b31; font-size: 0.82rem; }
+/* After the last try only: the right answer as a small green tag under the box's card. */
+.lab-box__correct { align-self: flex-start; margin: 3px 2px 1px; padding: 2px 8px; border-radius: 99px; background: #e2f4e5; color: #1e6b31; font-size: 0.74rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
 .lab-box.is-target { border-style: dashed; border-color: var(--lab-green); background: #f5fbf6; }
 .lab-box.is-hover { border-style: solid; border-color: var(--lab-green); background: #e3f6e6; box-shadow: 0 0 0 3px rgba(76, 192, 112, 0.5); }
 .lab-box.is-right { border: 2px solid #2e8b3e; background: #effaf0; }
 .lab-box.is-wrong { border: 2px solid var(--lab-red); background: #fdeeec; animation: lab-shake 360ms ease; }
-.lab-box.is-answer { border: 2px solid var(--lab-amber); background: #fff7e3; }
+.lab-box.is-answer:not(.is-wrong) { border: 2px solid #2e8b3e; background: #f5fbf6; }
 .lab-box.is-hint { box-shadow: 0 0 0 4px rgba(243, 200, 75, 0.75); }
-.lab-box__badge { position: absolute; top: -10px; right: -10px; z-index: 2; display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid #fff; border-radius: 50%; color: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); animation: lab-badge 300ms cubic-bezier(.2, 1.6, .4, 1) both; }
-.lab-box__badge.is-right { background: #2e8b3e; }
-.lab-box__badge.is-wrong { background: var(--lab-red); }
+/* Status marks on the box's top-left corner (never a button): right = green circle with a tick,
+   wrong = red diamond with a cross. Different shape and colour, so they read without colour too. */
+.lab-box__mark { position: absolute; top: -11px; left: -11px; z-index: 2; display: grid; place-items: center; width: 24px; height: 24px; color: #fff; pointer-events: none; animation: lab-badge 300ms cubic-bezier(.2, 1.6, .4, 1) both; }
+.lab-box__mark.is-right { border: 2px solid #fff; border-radius: 50%; background: #2e8b3e; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
+.lab-box__mark.is-wrong { width: 22px; height: 22px; top: -10px; left: -10px; border: 2px solid #fff; border-radius: 4px; background: var(--lab-red); transform: rotate(45deg); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); animation-name: lab-badge-d; }
+.lab-box__mark-in { display: grid; place-items: center; transform: rotate(-45deg); }
+@keyframes lab-badge-d { from { transform: rotate(45deg) scale(0.2); } to { transform: rotate(45deg); } }
+.lab-board.is-compact .lab-box__mark { top: 50%; left: auto; right: 8px; margin-top: -12px; }
+.lab-board.is-compact .lab-box__mark.is-wrong { margin-top: -11px; }
+.lab-board.is-compact .lab-box.is-right, .lab-board.is-compact .lab-box.is-wrong { padding-right: 40px; }
 @keyframes lab-shake { 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
 @keyframes lab-badge { from { transform: scale(0.2); } to { transform: none; } }
 
@@ -302,6 +312,46 @@
 .lab-facts li > .icon { flex: none; margin-top: 3px; color: var(--lab-green); }
 .lab-facts__num { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--lab-green-soft); color: var(--lab-green-dark); font-size: 0.75rem; font-weight: 800; }
 
+/* After a Check with wrong boxes: the banner in the tray, with Try again. */
+.lab-fix { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; margin: 0 auto; color: #fff; text-align: center; }
+.lab-fix__text { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 1rem; }
+.lab-fix__text span { font-weight: 700; }
+.lab-fix__tries { padding: 3px 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.2); font-size: 0.82rem; font-weight: 800; white-space: nowrap; }
+
+/* The level's end: score, stars and the action buttons (in the tray's place). */
+.lab-board.is-final .lab-tray { width: min(880px, 74vw); padding-top: 12px; }
+.lab-final { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; color: #fff; }
+.lab-final__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; text-align: center; }
+.lab-final__title { font-size: 1.05rem; }
+.lab-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+.lab-actions__row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+.lab-actions__reason { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.85rem; font-weight: 700; }
+.lab-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 6px 16px;
+  border: 2px solid #cfe6d4;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--lab-green-dark);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.14);
+}
+.lab-act.is-primary { border-color: #f3c84b; background: linear-gradient(180deg, #ffe07a, #f3c84b); color: #3b2a00; box-shadow: 0 4px 0 #b98d12; }
+.lab-act:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.14); }
+.lab-act:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }
+.lab-act:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.lab-act__short { display: none; }
+/* On the result screen the same buttons sit on the page, not on the green tray. */
+.mission-result .lab-actions { padding: 14px; border-radius: 16px; background: linear-gradient(180deg, var(--lab-green-mid, #2f9c55), var(--lab-green, #1f7a3f)); color: #fff; }
+
 /* ── Portrait phones: picture on top with numbered dots, boxes under it, tray and bar fixed at the bottom ── */
 .lab-markers { position: absolute; inset: 0; pointer-events: none; }
 .lab-marker {
@@ -347,6 +397,11 @@
     column-gap: 0;
   }
   .lab-board.is-compact .lab-tray { grid-area: tray; width: auto; min-height: 60px; padding: 8px; border-radius: 18px 18px 0 0; }
+  .lab-board.is-compact.is-final .lab-foot { position: static; }
+  .lab-board.is-compact.is-final .lab-tray { width: auto; }
+  .lab-board.is-compact .lab-actions__row { display: grid; grid-template-columns: 1fr 1fr; }
+  .lab-board.is-compact .lab-act { white-space: normal; text-align: center; font-size: 0.88rem; padding: 6px 8px; }
+  .lab-board.is-compact .lab-fix__text { font-size: 0.92rem; }
   .lab-board.is-compact .lab-foot__left,
   .lab-board.is-compact .lab-foot__right { align-self: stretch; display: flex; align-items: center; padding: 6px 8px; padding-bottom: max(6px, env(safe-area-inset-bottom)); background: var(--lab-green-dark); }
   .lab-board.is-compact .lab-foot__left { grid-area: left; justify-self: stretch; }
@@ -382,10 +437,23 @@
   .lab-foot__left { padding-bottom: 6px; }
   .lab-check { min-height: 44px; padding: 4px 14px; font-size: 0.92rem; }
   .lab-sq { width: 44px; height: 44px; }
+  /* Phone landscape: the level end in two short lines, so the picture keeps its room. */
+  .lab-board.is-final .lab-foot { grid-template-columns: 0 minmax(0, 1fr) auto; column-gap: 8px; }
+  .lab-board.is-final .lab-foot__left { display: none; }
+  .lab-board.is-final .lab-tray { grid-column: 2; width: auto; justify-self: stretch; padding: 6px 10px 4px; }
+  .lab-board.is-final .lab-foot__right { grid-column: 3; }
+  .lab-final { gap: 4px; }
+  .lab-final__title { font-size: 0.9rem; }
+  .lab-final .lab-actions__row { flex-wrap: nowrap; gap: 6px; }
+  .lab-final .lab-roundend__facts { min-height: 36px; padding: 2px 12px; font-size: 0.85rem; }
+  .lab-act { min-height: 44px; padding: 4px 10px; font-size: 0.8rem; }
+  .lab-act__long { display: none; }
+  .lab-act__short { display: inline; }
+  .lab-actions__reason { font-size: 0.75rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lab-box, .lab-card, .lab-toast, .lab-stars .icon, .lab-confetti span, .lab-box__badge, .lab-check.is-next, .lab-celebrate__bubble, .lab-dialog__card, .lab-big-btn { animation: none !important; transition: none !important; }
+  .lab-box, .lab-card, .lab-toast, .lab-stars .icon, .lab-confetti span, .lab-box__mark, .lab-check.is-next, .lab-celebrate__bubble, .lab-dialog__card, .lab-big-btn { animation: none !important; transition: none !important; }
   .lab-confetti { display: none; }
   .lab-celebrate__bubble { opacity: 0; }
 }
@@ -394,7 +462,7 @@
 .lab-review { display: flex; flex-direction: column; gap: var(--space-4); }
 .lab-review__round { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--space-3); padding: 12px; border-radius: 16px; background: var(--paper, #f7f4ec); border: 1px solid var(--border); }
 .lab-review__photo { position: relative; align-self: start; }
-.lab-review__photo img { display: block; width: 100%; height: auto; border-radius: 10px; }
+.lab-review__photo img, .lab-review__photo .lab-review__art { display: block; width: 100%; height: auto; border-radius: 10px; }
 .lab-review__photo .lab-marker { width: 24px; height: 24px; font-size: 0.75rem; }
 .lab-review h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 6px; font-size: 1rem; }
 .lab-review ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: var(--text-sm); line-height: 1.4; }

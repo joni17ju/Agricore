@@ -7,7 +7,8 @@
  *   decision-making      { choices: { [scenarioId]: choiceId } }
  *   identification       { marks: [{ x, y }], pathogenGuesses: [optionId, ...] }
  *   matching             { selections: { [columnKey]: optionId }, timeRemainingSeconds }
- *   drag-and-drop        { placements: { [targetId]: labelId } }
+ *   drag-and-drop        { rounds: { specimen: { [boxId]: cardId } } } (checked on the server like photo
+ *                        labelling; attempts recorded before used { placements: { [targetId]: labelId } })
  *   strategy-management  { pestId, tacticIds: [tacticId, ...] }
  *   population-sim       { actions: [{ day, type: 'scout' | 'spray' }], quitDay? }
  *                        (replayed with the attempt's seed: context.seed)
@@ -256,7 +257,11 @@ const SCORERS = {
   [GAME_TYPES.DECISION_MAKING]: scoreDecisionMaking,
   [GAME_TYPES.IDENTIFICATION]: scoreIdentification,
   [GAME_TYPES.MATCHING]: scoreMatching,
-  [GAME_TYPES.DRAG_AND_DROP]: scoreDragAndDrop,
+  // Played as a labelling round and scored from the server's record of its checks; the old
+  // { placements } shape is still read for older attempts (the server no longer accepts it).
+  [GAME_TYPES.DRAG_AND_DROP]: (scenarioData, answers, context) => (answers?.rounds
+    ? scoreLabelling(scenarioData, answers, context?.labelling)
+    : scoreDragAndDrop(scenarioData, answers)),
   [GAME_TYPES.STRATEGY_MANAGEMENT]: scoreStrategy,
   [GAME_TYPES.INSPECTION]: scoreInspection,
   [GAME_TYPES.POPULATION_SIM]: scorePopulation,

@@ -12,6 +12,7 @@ import { describeFeedback } from './missionFeedback.js';
 import PopulationSeason from './population/PopulationSeason.jsx';
 import IpmSeasonReport from './ipmfarm/IpmSeasonReport.jsx';
 import LabellingReview from './labelling/LabellingReview.jsx';
+import LevelActions from './labelling/LevelActions.jsx';
 
 const LEAVES = Array.from({ length: 14 }, (_, i) => i);
 
@@ -44,6 +45,8 @@ export default function MissionResult({ result, answers, mission, module, onRetr
   const lessonNext = isPassed ? result.lessonNext : null;
   const nextLabel = lessonNext?.primary?.kind === 'mission' ? 'Next level' : undefined;
   const rankImproved = rankBefore && rankAfter && rankAfter < rankBefore;
+  // Module 4's labelling games (photo labelling and drag-and-drop) end with the same level actions as on their stage.
+  const isLabelling = (gameType === 'photo-labelling' || gameType === 'drag-and-drop') && Array.isArray(result.breakdown?.rounds) && Boolean(result.levelNav);
 
   return (
     <div className={`mission-result ${isPassed ? 'is-success' : 'is-failure'}`}>
@@ -122,7 +125,13 @@ export default function MissionResult({ result, answers, mission, module, onRetr
         </section>
       )}
 
-      {lessonNext?.primary && (
+      {isLabelling && (
+        <section className="mission-result__next" aria-label="What to do next">
+          <LevelActions result={result} onRetry={onRetry} isRetrying={isRetrying} />
+        </section>
+      )}
+
+      {!isLabelling && lessonNext?.primary && (
         <section className="mission-result__next" aria-label="What to do next">
           <NextStepActions step={{ ...lessonNext, secondary: null }} primaryLabel={nextLabel} />
         </section>
@@ -130,7 +139,7 @@ export default function MissionResult({ result, answers, mission, module, onRetr
 
       {gameType === 'population-sim' && <PopulationSeason breakdown={result.breakdown} />}
       {gameType === 'ipm-farm' && <IpmSeasonReport breakdown={result.breakdown} />}
-      {gameType === 'photo-labelling' && <LabellingReview breakdown={result.breakdown} />}
+      {(gameType === 'photo-labelling' || gameType === 'drag-and-drop') && <LabellingReview breakdown={result.breakdown} />}
 
       <section className="mission-result__feedback">
         <h2><Icon name="clipboard" size={20} /> Feedback</h2>
@@ -147,7 +156,7 @@ export default function MissionResult({ result, answers, mission, module, onRetr
         </ul>
       </section>
 
-      <footer className="mission-result__actions">
+      {!isLabelling && <footer className="mission-result__actions">
         <Button variant="secondary" icon="arrow-left" to={`/student/modules/${module._id}/mission`}>Back to the level map</Button>
         <Button variant={isPassed ? 'secondary' : 'primary'} icon="refresh" onClick={onRetry} isLoading={isRetrying}>
           {isPassed ? 'Play Again' : 'Try Again'}
@@ -155,7 +164,7 @@ export default function MissionResult({ result, answers, mission, module, onRetr
         {isPassed && !lessonNext?.primary && next && (
           <Button size="lg" iconRight="arrow-right" to={next.to}>{next.label}</Button>
         )}
-      </footer>
+      </footer>}
     </div>
   );
 }

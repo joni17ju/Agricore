@@ -1,7 +1,7 @@
 /**
  * Pointer and keyboard helpers for placing things on a specimen stage, in the
  * games' own coordinate system: x as a percentage of the stage's width and y
- * as a percentage of its height (see IdentificationGame and DragDropGame).
+ * as a percentage of its height (see IdentificationGame and the labelling stage).
  */
 
 export const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
