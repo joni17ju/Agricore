@@ -24,18 +24,18 @@ export async function upsertProgress(req, res) {
   }
 
   /*
-   * A student can only record that they opened a lesson. Completion is
-   * written by the mission-attempt route from passed attempts, so a student
-   * marking their own lesson "completed" here would unlock the next module
-   * without playing. An existing row is never demoted either.
+   * A student records that they opened a topic (in-progress) or finished
+   * reading it (completed). Missions are per module now: finishing every
+   * topic unlocks the module's mission, and the next module still needs every
+   * level of that mission passed, so finishing a topic cannot skip any play.
+   * A row is never demoted (completed stays completed).
    */
   if (req.user?.role === 'student') {
-    if (status !== 'in-progress') throw httpError(403, 'Lesson completion is recorded when you pass its missions.');
-    const row = await Progress.findOneAndUpdate(
-      { studentId: toObjectId(studentId, 'studentId'), lessonId: toObjectId(lessonId, 'lessonId') },
-      { $setOnInsert: { status } },
-      { upsert: true, new: true, setDefaultsOnInsert: true },
-    );
+    if (status !== 'in-progress' && status !== 'completed') throw httpError(403, 'A student can only open or finish a topic.');
+    const filter = { studentId: toObjectId(studentId, 'studentId'), lessonId: toObjectId(lessonId, 'lessonId') };
+    const row = status === 'completed'
+      ? await Progress.findOneAndUpdate(filter, { $set: { status } }, { upsert: true, new: true, setDefaultsOnInsert: true })
+      : await Progress.findOneAndUpdate(filter, { $setOnInsert: { status } }, { upsert: true, new: true, setDefaultsOnInsert: true });
     return res.json(row);
   }
   const row = await Progress.findOneAndUpdate(

@@ -3,14 +3,27 @@
  * "a linear, restricted module map that locks future content until all prior
  * module prerequisites are fully cleared").
  *
+ * Each module has ONE mission (Table 1 of the manuscript: one game type per
+ * module) with many levels: all of the module's mission documents, ordered
+ * with the levels of the module's main game type first (by topic, then level
+ * number) and any levels of another game type after them, as "Review
+ * scenarios". Nothing is merged or deleted: each level is still its own
+ * mission document with its own attempts, scores and XP.
+ *
  * Rules
  * - Module 1 is open. Module N opens when Module N-1 is cleared.
- * - A module is cleared when all of its lessons are completed.
- * - Inside an open module, Lesson 1 is open; Lesson N opens when Lesson N-1 is completed.
- * - A lesson is completed when its progress record says so, or when every mission
- *   level of the lesson has a passed attempt.
+ * - Inside an open module, Topic 1 is open; Topic N opens when Topic N-1 is completed.
+ * - A topic is completed when the student finishes reading it (its progress
+ *   record says so) or, for students who played before missions were grouped
+ *   by module, when every mission level of that topic has a passed attempt.
+ * - The module's mission unlocks when every topic of the module is completed.
+ *   Inside it, Level 1 is open and each level opens when the one before it is
+ *   passed (a passed level can always be replayed).
+ * - A module is cleared when every topic is completed and every level of its
+ *   mission is passed.
  */
 import { LESSON_STATE, PROGRESS_STATUS } from '../constants/rules.js';
+import { GAME_TYPE_INFO, isMainGameLevel, missionGameType, moduleMainGameType } from '../constants/gameTypes.js';
 import { getBestAttemptsByMission } from './gamification.js';
 
 export const byNumber = (key) => (a, b) => a[key] - b[key];
@@ -29,10 +42,28 @@ export function getLessonGameMissions(missions, lessonId) {
     .sort(byNumber('levelNumber'));
 }
 
-/** All game missions of a module in level order. */
+/** All game missions of a module in topic and level order. */
 export function getModuleGameMissions(missions, moduleLessons) {
   return moduleLessons.flatMap((lesson) => getLessonGameMissions(missions, lesson._id));
 }
+
+/**
+ * The module's one mission: its levels in play order (main game first, then
+ * "Review scenarios"), each with the topic it belongs to.
+ */
+export function orderModuleMissionLevels(module, moduleLessons, missions) {
+  const all = moduleLessons.flatMap((lesson) => getLessonGameMissions(missions, lesson._id).map((mission) => ({ mission, lesson })));
+  const main = all.filter((x) => isMainGameLevel(module, x.mission));
+  const review = all.filter((x) => !isMainGameLevel(module, x.mission));
+  return [...main.map((x) => ({ ...x, kind: 'main' })), ...review.map((x) => ({ ...x, kind: 'review' }))]
+    .map((x, i) => ({ ...x, position: i + 1 }));
+}
+
+/** The mission's display name: "Module 4: Weed Science Mission". */
+export const moduleMissionTitle = (module) => `Module ${module.moduleNumber}: ${module.title} Mission`;
+
+/** A level's mission with its place in the module mission as its level number (for display). */
+export const levelMission = (level) => ({ ...level.mission, levelNumber: level.position, storedLevelNumber: level.mission.levelNumber });
 
 /**
  * Full curriculum tree for one student with computed lock/progress state.
@@ -70,7 +101,7 @@ export function buildStudentCurriculum({ modules, lessons, missions, attempts, p
       const storedStatus = progressByLesson.get(lesson._id);
       const isCompleted =
         storedStatus === PROGRESS_STATUS.COMPLETED || (levels.length > 0 && passedLevels === levels.length);
-      const isStarted = storedStatus === PROGRESS_STATUS.IN_PROGRESS || levels.some((level) => level.isAttempted);
+      const isStarted = storedStatus === PROGRESS_STATUS.IN_PROGRESS;
 
       let state = LESSON_STATE.LOCKED;
       if (moduleUnlocked && previousLessonCompleted) {
@@ -84,7 +115,25 @@ export function buildStudentCurriculum({ modules, lessons, missions, attempts, p
     });
 
     const completedLessons = lessonEntries.filter((entry) => entry.state === LESSON_STATE.COMPLETED).length;
-    const allLessonsCompleted = completedLessons === moduleLessons.length;
+    const hasLessons = moduleLessons.length > 0;
+    const allLessonsCompleted = hasLessons && completedLessons === moduleLessons.length;
+
+    // The module's one mission.
+    const missionUnlocked = moduleUnlocked && allLessonsCompleted;
+    let previousLevelPassed = true;
+    const missionLevels = orderModuleMissionLevels(module, moduleLessons, missions).map((item) => {
+      const level = { ...describeMission(item.mission), lesson: item.lesson, kind: item.kind, position: item.position };
+      let state = LESSON_STATE.LOCKED;
+      if (missionUnlocked && (level.isPassed || previousLevelPassed)) {
+        state = level.isPassed ? LESSON_STATE.COMPLETED : level.isAttempted ? LESSON_STATE.IN_PROGRESS : LESSON_STATE.AVAILABLE;
+      }
+      previousLevelPassed = level.isPassed;
+      return { ...level, state };
+    });
+    const passedLevels = missionLevels.filter((level) => level.isPassed).length;
+    const totalLevels = missionLevels.length;
+    const mainGameType = moduleMainGameType(module);
+    const mismatched = missionLevels.filter((level) => level.kind === 'review').map((level) => missionGameType(module, level.mission));
 
     /*
      * A module with no lessons yet is not "cleared" — there is nothing in it
@@ -93,15 +142,19 @@ export function buildStudentCurriculum({ modules, lessons, missions, attempts, p
      * own findClearedModuleNumbers, which skips empty modules when awarding
      * the module badges.
      */
-    const hasLessons = moduleLessons.length > 0;
-    const isCleared = moduleUnlocked && hasLessons && allLessonsCompleted;
-    const totalLevels = lessonEntries.reduce((sum, entry) => sum + entry.totalLevels, 0);
-    const passedLevels = lessonEntries.reduce((sum, entry) => sum + entry.passedLevels, 0);
+    const isCleared = missionUnlocked && passedLevels === totalLevels;
+
+    let missionState = LESSON_STATE.LOCKED;
+    if (missionUnlocked) {
+      if (totalLevels > 0 && passedLevels === totalLevels) missionState = LESSON_STATE.COMPLETED;
+      else if (missionLevels.some((level) => level.isAttempted || level.isPassed)) missionState = LESSON_STATE.IN_PROGRESS;
+      else missionState = LESSON_STATE.AVAILABLE;
+    }
 
     let state = LESSON_STATE.LOCKED;
     if (moduleUnlocked) {
       if (isCleared) state = LESSON_STATE.COMPLETED;
-      else if (lessonEntries.some((entry) => entry.state !== LESSON_STATE.AVAILABLE)) state = LESSON_STATE.IN_PROGRESS;
+      else if (lessonEntries.some((entry) => entry.state !== LESSON_STATE.AVAILABLE) || missionState !== LESSON_STATE.LOCKED) state = LESSON_STATE.IN_PROGRESS;
       else state = LESSON_STATE.AVAILABLE;
     }
     /*
@@ -121,37 +174,53 @@ export function buildStudentCurriculum({ modules, lessons, missions, attempts, p
       passedLevels,
       totalLevels,
       progressPercent: moduleLessons.length ? Math.round((completedLessons / moduleLessons.length) * 100) : 0,
+      mission: {
+        title: moduleMissionTitle(module),
+        mainGameType,
+        gameLabel: GAME_TYPE_INFO[mainGameType]?.label ?? 'Mission',
+        state: missionState,
+        isUnlocked: missionUnlocked,
+        levels: missionLevels,
+        passedLevels,
+        totalLevels,
+        progressPercent: totalLevels ? Math.round((passedLevels / totalLevels) * 100) : 0,
+        lessonsLeft: moduleLessons.length - completedLessons,
+        // Game types of levels that are not the module's main game (shown as "Review scenarios").
+        mismatchedTypes: [...new Set(mismatched)],
+      },
     };
   });
 }
 
-/**
- * The next thing the student should do: the first unpassed mission level of the
- * first open lesson. Returns null when everything is cleared.
- */
-export function findNextStep(curriculum) {
+/** The module mission entry and level of a mission, or null. */
+export function findMissionLevel(curriculum, missionId) {
   for (const moduleEntry of curriculum) {
-    if (moduleEntry.state === LESSON_STATE.LOCKED || moduleEntry.isCleared) continue;
-    for (const lessonEntry of moduleEntry.lessons) {
-      if (lessonEntry.state === LESSON_STATE.AVAILABLE || lessonEntry.state === LESSON_STATE.IN_PROGRESS) {
-        const level = lessonEntry.levels.find((item) => !item.isPassed);
-        return { type: level ? 'mission' : 'lesson', module: moduleEntry.module, lesson: lessonEntry.lesson, mission: level?.mission ?? null };
-      }
-    }
+    const level = moduleEntry.mission.levels.find((item) => String(item.mission._id) === String(missionId));
+    if (level) return { moduleEntry, level };
   }
   return null;
 }
 
-/** Whether the student may open a lesson or play a mission right now. */
-export function canAccessMission(curriculum, missionId) {
+/**
+ * The next thing the student should do: the first unfinished topic of the
+ * first open module, then that module's first unpassed level. Returns null
+ * when everything is cleared.
+ */
+export function findNextStep(curriculum) {
   for (const moduleEntry of curriculum) {
-    for (const lessonEntry of moduleEntry.lessons) {
-      if (lessonEntry.levels.some((level) => level.mission._id === missionId)) {
-        return lessonEntry.state !== LESSON_STATE.LOCKED;
-      }
-    }
+    if (moduleEntry.state === LESSON_STATE.LOCKED || moduleEntry.isCleared) continue;
+    const lessonEntry = moduleEntry.lessons.find((entry) => entry.state === LESSON_STATE.AVAILABLE || entry.state === LESSON_STATE.IN_PROGRESS);
+    if (lessonEntry) return { type: 'lesson', module: moduleEntry.module, lesson: lessonEntry.lesson, mission: null };
+    const level = moduleEntry.mission.levels.find((item) => !item.isPassed && item.state !== LESSON_STATE.LOCKED);
+    if (level) return { type: 'mission', module: moduleEntry.module, lesson: level.lesson, mission: levelMission(level) };
   }
-  return false;
+  return null;
+}
+
+/** Whether the student may play a mission level right now. */
+export function canAccessMission(curriculum, missionId) {
+  const found = findMissionLevel(curriculum, missionId);
+  return Boolean(found) && found.level.state !== LESSON_STATE.LOCKED;
 }
 
 export function canAccessLesson(curriculum, lessonId) {
@@ -162,132 +231,93 @@ export function canAccessLesson(curriculum, lessonId) {
   return false;
 }
 
+const missionMapPath = (module) => `/student/modules/${module._id}/mission`;
+
 /**
- * What a student should do at the end of a lesson, from the curriculum the
- * unlock rules above already computed (nothing here changes those rules).
- *
- * Returns
- *   primary    the one main action: { kind, to, label, ariaLabel }
- *              kind 'mission' | 'lesson' | 'module' | 'dashboard' | 'module-page'
- *   secondary  an extra link, or null (the next topic while the mission is
- *              still open, when that topic is already unlocked)
- *   previous   { to, title, label } of the topic before, or null — the
- *              previous module's last topic for a module's first topic
- *   note       one sentence explaining what unlocks what, or null
- *   isCourseComplete  true on the last topic once every module is cleared
- *
- * Never returns a disabled or dead action: when the way forward is locked it
- * points at the mission (or the module page) and the note says what unlocks it.
- * Returns null when the lesson is not in the curriculum.
+ * Where to go after playing a level of a module's mission: the next open
+ * level, else (module cleared) the next module, else back to the level map.
+ * Same shape as the other next steps: { primary, secondary, note, isCourseComplete }.
+ */
+export function missionNextStep(curriculum, moduleId) {
+  const index = curriculum.findIndex((entry) => String(entry.module._id) === String(moduleId));
+  if (index === -1) return null;
+  const moduleEntry = curriculum[index];
+  const { module, mission } = moduleEntry;
+  const result = { primary: null, secondary: null, previous: null, note: null, isCourseComplete: false };
+  const next = mission.levels.find((level) => !level.isPassed && level.state !== LESSON_STATE.LOCKED);
+  if (next) {
+    result.primary = { kind: 'mission', to: `/student/missions/${next.mission._id}/play`, label: `Level ${next.position}`, ariaLabel: `Play level ${next.position}: ${next.mission.scenarioData?.title ?? ''}` };
+    result.secondary = { to: missionMapPath(module), label: 'Level map', ariaLabel: `${mission.title}: level map` };
+    return result;
+  }
+  const nextModule = curriculum.slice(index + 1).find((entry) => entry.lessons.length > 0);
+  if (moduleEntry.isCleared && nextModule && nextModule.state !== LESSON_STATE.LOCKED) {
+    const first = nextModule.lessons[0];
+    const label = `Continue to Module ${nextModule.module.moduleNumber}: ${nextModule.module.title}`;
+    result.primary = { kind: 'module', to: `/student/lessons/${first.lesson._id}`, label, ariaLabel: `${label}, first topic: ${first.lesson.title}` };
+    return result;
+  }
+  if (moduleEntry.isCleared && !nextModule) {
+    result.isCourseComplete = curriculum.filter((entry) => entry.lessons.length > 0).every((entry) => entry.isCleared);
+    result.primary = { kind: 'dashboard', to: '/student', label: 'Back to dashboard', ariaLabel: 'Back to dashboard' };
+    result.note = result.isCourseComplete ? 'You have cleared every module of the course. Well done!' : null;
+    return result;
+  }
+  result.primary = { kind: 'module-page', to: missionMapPath(module), label: 'Back to the level map', ariaLabel: `${mission.title}: level map` };
+  result.note = `Pass every level of the ${mission.title} to unlock the next module.`;
+  return result;
+}
+
+/**
+ * What a student should do at the end of a lesson (the lesson page and the
+ * result screen of older links). Shape: { primary, secondary, previous, note,
+ * isCourseComplete }; never a disabled or dead action.
+ *   - topic not finished yet: finish it (the lesson page offers the button);
+ *   - another topic follows: the next topic;
+ *   - last topic: the module's mission (it unlocks when every topic is done).
  */
 export function lessonNextStep(curriculum, lessonId) {
   const modules = curriculum.filter((entry) => entry.lessons.length > 0);
   const moduleIndex = modules.findIndex((entry) => entry.lessons.some((item) => String(item.lesson._id) === String(lessonId)));
   if (moduleIndex === -1) return null;
-
   const moduleEntry = modules[moduleIndex];
-  const { module } = moduleEntry;
+  const { module, mission } = moduleEntry;
   const lessonIndex = moduleEntry.lessons.findIndex((item) => String(item.lesson._id) === String(lessonId));
   const lessonEntry = moduleEntry.lessons[lessonIndex];
   const nextLessonEntry = moduleEntry.lessons[lessonIndex + 1] ?? null;
-  const nextModuleEntry = modules[moduleIndex + 1] ?? null;
-  const previousModuleEntry = modules[moduleIndex - 1] ?? null;
-
   const lessonPath = (lesson) => `/student/lessons/${lesson._id}`;
-  const isOpen = (entry) => Boolean(entry) && entry.state !== LESSON_STATE.LOCKED;
-  const topicLabel = (lesson) => `Next topic: ${lesson.title}`;
-  const moduleLabel = (entry) => `Module ${entry.module.moduleNumber}: ${entry.module.title}`;
+  const result = { primary: null, secondary: null, previous: null, note: null, isCourseComplete: false };
 
-  // Previous: the topic before in this module, else the previous module's last topic.
-  const previousEntry = lessonIndex > 0 ? moduleEntry.lessons[lessonIndex - 1] : previousModuleEntry?.lessons.at(-1) ?? null;
-  const previous = isOpen(previousEntry)
-    ? { to: lessonPath(previousEntry.lesson), title: previousEntry.lesson.title, label: lessonIndex > 0 ? 'Previous topic' : `Previous module · Module ${previousModuleEntry.module.moduleNumber}` }
-    : null;
-
-  const openLevel = lessonEntry.levels.find((level) => !level.isPassed) ?? null;
-  const isCompleted = lessonEntry.state === LESSON_STATE.COMPLETED;
-  const result = { primary: null, secondary: null, previous, note: null, isCourseComplete: false };
-
-  // 0. A locked lesson (normally never shown): point back to its module.
   if (lessonEntry.state === LESSON_STATE.LOCKED) {
-    result.primary = { kind: 'module-page', to: `/student/modules/${module._id}`, label: `Back to Module ${module.moduleNumber}`, ariaLabel: `Back to ${moduleLabel(moduleEntry)}` };
-    result.note = 'This topic opens once the topics before it are cleared.';
+    result.primary = { kind: 'module-page', to: `/student/modules/${module._id}`, label: `Back to Module ${module.moduleNumber}`, ariaLabel: `Back to Module ${module.moduleNumber}: ${module.title}` };
+    result.note = 'This topic opens once the topics before it are finished.';
     return result;
   }
-
-  // 1. The lesson still has a mission to clear: that is the main action.
-  if (!isCompleted && openLevel) {
-    result.primary = {
-      kind: 'mission',
-      to: `/student/missions/${openLevel.mission._id}/play`,
-      label: 'Take the mission',
-      ariaLabel: `Take the mission: ${openLevel.mission.scenarioData?.title ?? lessonEntry.lesson.title}`,
-    };
-    if (nextLessonEntry && isOpen(nextLessonEntry)) {
-      result.secondary = { to: lessonPath(nextLessonEntry.lesson), label: topicLabel(nextLessonEntry.lesson), ariaLabel: topicLabel(nextLessonEntry.lesson) };
-    } else if (nextLessonEntry) {
-      result.note = `Clear this mission to unlock the next topic, ${nextLessonEntry.lesson.title}.`;
-    } else if (nextModuleEntry && !isOpen(nextModuleEntry)) {
-      result.note = `Clear this mission to unlock Module ${nextModuleEntry.module.moduleNumber}: ${nextModuleEntry.module.title}.`;
-    } else if (!nextModuleEntry) {
-      result.note = 'Clear this mission to finish the course.';
-    }
+  if (lessonEntry.state !== LESSON_STATE.COMPLETED) {
+    result.primary = { kind: 'module-page', to: `/student/modules/${module._id}`, label: `Back to Module ${module.moduleNumber}`, ariaLabel: `Back to Module ${module.moduleNumber}: ${module.title}` };
+    result.note = nextLessonEntry ? `Finish this topic to unlock ${nextLessonEntry.lesson.title}.` : `Finish this topic to unlock the ${mission.title}.`;
     return result;
   }
-
-  // 2. Not completed and no mission at all: it cannot be cleared by the student.
-  if (!isCompleted && !openLevel) {
-    if (nextLessonEntry && isOpen(nextLessonEntry)) {
-      result.primary = { kind: 'lesson', to: lessonPath(nextLessonEntry.lesson), label: topicLabel(nextLessonEntry.lesson), ariaLabel: topicLabel(nextLessonEntry.lesson) };
-    } else {
-      result.primary = { kind: 'module-page', to: `/student/modules/${module._id}`, label: `Back to Module ${module.moduleNumber}`, ariaLabel: `Back to ${moduleLabel(moduleEntry)}` };
-      result.note = 'This topic has no mission yet, so the topics after it stay locked. Your instructor needs to add one.';
-    }
+  if (nextLessonEntry && nextLessonEntry.state !== LESSON_STATE.LOCKED) {
+    const label = `Next topic: ${nextLessonEntry.lesson.title}`;
+    result.primary = { kind: 'lesson', to: lessonPath(nextLessonEntry.lesson), label, ariaLabel: label };
     return result;
   }
-
-  // 3. Completed, and another topic follows in this module.
-  if (nextLessonEntry) {
-    if (isOpen(nextLessonEntry)) {
-      result.primary = { kind: 'lesson', to: lessonPath(nextLessonEntry.lesson), label: topicLabel(nextLessonEntry.lesson), ariaLabel: topicLabel(nextLessonEntry.lesson) };
-    } else {
-      result.primary = { kind: 'module-page', to: `/student/modules/${module._id}`, label: `Back to Module ${module.moduleNumber}`, ariaLabel: `Back to ${moduleLabel(moduleEntry)}` };
-      result.note = `${nextLessonEntry.lesson.title} opens once every topic before it is cleared.`;
-    }
+  if (mission.isUnlocked && mission.totalLevels > 0) {
+    result.primary = { kind: 'mission', to: missionMapPath(module), label: `Open the ${mission.title}`, ariaLabel: `Open the ${mission.title}` };
     return result;
   }
-
-  // 4. Completed, last topic of the module, and a module follows.
-  if (nextModuleEntry) {
-    if (isOpen(nextModuleEntry)) {
-      const first = nextModuleEntry.lessons[0];
-      const label = `Continue to ${moduleLabel(nextModuleEntry)}`;
-      result.primary = { kind: 'module', to: lessonPath(first.lesson), label, ariaLabel: `${label}, first topic: ${first.lesson.title}` };
-    } else {
-      result.primary = { kind: 'module-page', to: `/student/modules/${module._id}`, label: `Back to Module ${module.moduleNumber}`, ariaLabel: `Back to ${moduleLabel(moduleEntry)}` };
-      result.note = `Clear every topic in Module ${module.moduleNumber} to unlock Module ${nextModuleEntry.module.moduleNumber}: ${nextModuleEntry.module.title}.`;
-    }
-    return result;
-  }
-
-  // 5. Completed, last topic of the last module.
-  result.isCourseComplete = modules.every((entry) => entry.isCleared);
-  result.primary = { kind: 'dashboard', to: '/student', label: 'Back to dashboard', ariaLabel: 'Back to dashboard' };
-  result.note = result.isCourseComplete
-    ? 'You have cleared every module of the course. Well done!'
-    : 'This was the last topic. Clear the remaining topics to finish the course.';
-  return result;
+  return missionNextStep(curriculum, module._id);
 }
 
 /**
  * The previous / next links in a student lesson's footer, from the curriculum
- * the unlock rules above already computed (the rules are unchanged).
+ * the unlock rules above already computed.
  *
  *   next      the next topic when it is unlocked; on a module's last topic the
- *             next module's first topic ("Next module"); on the course's last
- *             topic the dashboard. A locked next module is still shown, muted,
- *             with a hint, and leads to what unlocks it (this topic's mission,
- *             or the module page) — never a dead link.
+ *             module's mission once it is unlocked, otherwise the next
+ *             module's first topic (or, locked, what unlocks it); on the
+ *             course's last topic the dashboard. Never a dead link.
  *   previous  the topic before; on a module's first topic, the previous
  *             module's last topic when it is unlocked.
  *
@@ -301,7 +331,6 @@ export function lessonFooterLinks(curriculum, lessonId) {
 
   const moduleEntry = modules[moduleIndex];
   const lessonIndex = moduleEntry.lessons.findIndex((item) => String(item.lesson._id) === String(lessonId));
-  const lessonEntry = moduleEntry.lessons[lessonIndex];
   const isOpen = (entry) => Boolean(entry) && entry.state !== LESSON_STATE.LOCKED;
   const lessonPath = (lesson) => `/student/lessons/${lesson._id}`;
   const moduleName = (entry) => `Module ${entry.module.moduleNumber}: ${entry.module.title}`;
@@ -321,23 +350,25 @@ export function lessonFooterLinks(curriculum, lessonId) {
   let next = null;
   const nextLesson = moduleEntry.lessons[lessonIndex + 1];
   const nextModule = modules[moduleIndex + 1];
+  const { mission } = moduleEntry;
   if (nextLesson) {
     if (isOpen(nextLesson)) next = { to: lessonPath(nextLesson.lesson), title: nextLesson.lesson.title, label: 'Next topic', ariaLabel: `Next topic: ${nextLesson.lesson.title}` };
+    else next = { to: `/student/modules/${moduleEntry.module._id}`, title: nextLesson.lesson.title, label: 'Next topic', muted: true, hint: 'Finish this topic to unlock it', ariaLabel: `${nextLesson.lesson.title} is locked. Finish this topic to unlock it: go to the module` };
+  } else if (mission.totalLevels > 0 && !moduleEntry.isCleared) {
+    next = mission.isUnlocked
+      ? { to: missionMapPath(moduleEntry.module), title: mission.title, label: 'Module mission', ariaLabel: `Open the ${mission.title}` }
+      : { to: `/student/modules/${moduleEntry.module._id}`, title: mission.title, label: 'Module mission', muted: true, hint: 'Finish every topic to unlock it', ariaLabel: `The ${mission.title} is locked. Finish every topic of the module to unlock it: go to the module` };
   } else if (nextModule) {
     const first = nextModule.lessons[0];
     if (isOpen(nextModule) && isOpen(first)) {
       next = { to: lessonPath(first.lesson), title: moduleName(nextModule), label: 'Next module', ariaLabel: `Next module, ${moduleName(nextModule)}: first topic, ${first.lesson.title}` };
     } else {
       // Locked: shown muted, and it leads to what unlocks it.
-      const openLevel = lessonEntry.levels.find((level) => !level.isPassed);
-      next = openLevel
-        ? { to: `/student/missions/${openLevel.mission._id}/play`, title: moduleName(nextModule), label: 'Next module', muted: true, hint: 'Clear the mission to unlock this module', ariaLabel: `${moduleName(nextModule)} is locked. Clear the mission to unlock it: take the mission` }
-        : { to: `/student/modules/${moduleEntry.module._id}`, title: moduleName(nextModule), label: 'Next module', muted: true, hint: 'Clear every topic in this module to unlock it', ariaLabel: `${moduleName(nextModule)} is locked. Clear every topic in Module ${moduleEntry.module.moduleNumber} to unlock it: go to the module` };
+      next = { to: missionMapPath(moduleEntry.module), title: moduleName(nextModule), label: 'Next module', muted: true, hint: 'Clear the module mission to unlock this module', ariaLabel: `${moduleName(nextModule)} is locked. Clear the ${mission.title} to unlock it: open the level map` };
     }
   } else {
     next = { to: '/student', title: 'Dashboard', label: 'Back to dashboard', ariaLabel: 'Back to dashboard' };
   }
-
   return { previous, next };
 }
 

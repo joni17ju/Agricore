@@ -15,9 +15,9 @@ import {
   canAccessMission,
   findNextStep,
   getLessonGameMissions,
-  getModuleGameMissions,
-  getModuleLessons,
-  lessonNextStep,
+  findMissionLevel,
+  levelMission,
+  missionNextStep,
 } from '../utils/curriculum.js';
 import { calculateLevel, calculateTotalXP } from '../utils/gamification.js';
 import { ROLES } from '../constants/roles.js';
@@ -55,19 +55,21 @@ export async function getMissionForStudent(studentId, missionId) {
   const curriculum = buildStudentCurriculum({ ...course, attempts, progress });
 
   if (!canAccessMission(curriculum, missionId)) {
-    throw new ServiceError('This mission is locked. Complete the previous topic first.', 403);
+    throw new ServiceError('This level is locked. Finish every topic of the module, then pass the levels before it.', 403);
   }
 
-  const moduleLevels = getModuleGameMissions(course.missions, getModuleLessons(course.lessons, module._id));
+  // One mission per module: this level's place in it (main game first, then review scenarios).
+  const { moduleEntry, level } = findMissionLevel(curriculum, missionId);
   const missionAttempts = attempts
     .filter((a) => String(a.missionId) === String(missionId))
     .sort((a, b) => String(b.attemptedAt).localeCompare(String(a.attemptedAt)));
 
   return {
-    mission,
+    mission: levelMission(level),
     lesson,
     module,
-    totalLevels: moduleLevels.length,
+    moduleMission: { title: moduleEntry.mission.title, kind: level.kind, position: level.position, path: `/student/modules/${module._id}/mission` },
+    totalLevels: moduleEntry.mission.totalLevels,
     totalXP: calculateTotalXP(attempts),
     attempts: missionAttempts,
     bestScore: missionAttempts.length ? Math.max(...missionAttempts.map((a) => a.score)) : null,
@@ -75,16 +77,16 @@ export async function getMissionForStudent(studentId, missionId) {
   };
 }
 
-/** All missions of the student's curriculum with their state (Missions hub page). */
+/** One mission per module, with its levels and state (Missions hub page). */
 export async function listStudentMissions(studentId) {
   await requireUser(studentId, ROLES.STUDENT);
   const [course, { attempts, progress }] = await Promise.all([getCourse(), getStudentActivity(studentId)]);
   return buildStudentCurriculum({ ...course, attempts, progress }).map((moduleEntry) => ({
     module: moduleEntry.module,
-    state: moduleEntry.state,
-    levels: moduleEntry.lessons.flatMap((lessonEntry) =>
-      lessonEntry.levels.map((level) => ({ ...level, lesson: lessonEntry.lesson, state: lessonEntry.state })),
-    ),
+    moduleState: moduleEntry.state,
+    completedLessons: moduleEntry.completedLessons,
+    totalLessons: moduleEntry.totalLessons,
+    mission: moduleEntry.mission,
   }));
 }
 
@@ -168,7 +170,7 @@ export async function submitAttempt({ studentId, missionId, attemptId, answers, 
 
   const curriculumBefore = buildStudentCurriculum({ ...course, ...before });
   if (!canAccessMission(curriculumBefore, missionId)) {
-    throw new ServiceError('This mission is locked. Complete the previous topic first.', 403);
+    throw new ServiceError('This level is locked. Finish every topic of the module, then pass the levels before it.', 403);
   }
 
   const totalXPBefore = calculateTotalXP(before.attempts);
@@ -236,8 +238,8 @@ export async function submitAttempt({ studentId, missionId, attemptId, answers, 
     unlockedModule:
       nextModuleAfter && moduleAfter?.isCleared && !moduleBefore?.isCleared ? nextModuleAfter.module : null,
     nextStep: findNextStep(curriculumAfter),
-    // Where this mission's lesson leads now: its next level, topic or module.
-    lessonNext: lessonNextStep(curriculumAfter, lesson._id),
+    // Where the module's mission leads now: its next level, the next module, or back to the level map.
+    lessonNext: missionNextStep(curriculumAfter, module._id),
   };
 }
 

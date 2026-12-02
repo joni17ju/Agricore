@@ -84,12 +84,28 @@ export async function getLessonForStudent(studentId, lessonId) {
       module: entry.module,
       state: entry.state,
       levels: entry.levels,
+      // The module's one mission (it unlocks once every topic of the module is finished).
+      moduleMission: curriculum.find((m) => String(m.module._id) === String(entry.module._id))?.mission ?? null,
+      lessonsLeft: curriculum.find((m) => String(m.module._id) === String(entry.module._id))?.mission.lessonsLeft ?? 0,
       previousLesson: allLessons[index - 1]?.lesson ?? null,
       nextLesson: next && next.state !== LESSON_STATE.LOCKED ? next.lesson : null,
       // Footer links: previous / next topic, next module or dashboard at the ends.
       footer: lessonFooterLinks(curriculum, lessonId),
     };
   }
+}
+
+/**
+ * Record that the student finished reading a topic. This is what completes a
+ * topic now (missions are per module and unlock once every topic is done).
+ * A completed topic is never demoted.
+ */
+export async function completeLesson(studentId, lessonId) {
+  const curriculum = await getStudentCurriculum(studentId);
+  if (!canAccessLesson(curriculum, lessonId)) throw new ServiceError('This topic is locked.', 403);
+  const row = await api.patch('/progress', { studentId, lessonId, status: PROGRESS_STATUS.COMPLETED });
+  invalidateActivity(studentId);
+  return row;
 }
 
 /** Record that the student opened a lesson (Learn step). */

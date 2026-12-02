@@ -268,7 +268,8 @@ function MissionPlayScreen() {
     );
   }
 
-  const { mission, module, lesson, totalLevels, totalXP, bestScore } = data;
+  const { mission, module, lesson, totalLevels, totalXP, bestScore, moduleMission } = data;
+  const mapPath = moduleMission?.path ?? `/student/modules/${module._id}`;
   const gameType = missionGameType(module, mission);
   const Game = GAMES[gameType];
   const howTo = HOW_TO_PLAY[gameType];
@@ -365,16 +366,16 @@ function MissionPlayScreen() {
   return (
     <div className={`mission-page mission-page--${gameType} ${phase === 'playing' || phase === 'submitting' ? 'mission-page--playing' : ''}`}>
       <header className="mission-topbar">
-        <Link to={`/student/modules/${module._id}`} className="mission-topbar__back" aria-label="Leave mission">
+        <Link to={mapPath} className="mission-topbar__back" aria-label="Back to the level map">
           <Icon name="arrow-left" size={20} />
         </Link>
         <Link to="/student" className="mission-topbar__logo" aria-label="AgriCore dashboard"><Logo compact /></Link>
         <nav className="mission-topbar__crumbs" aria-label="Breadcrumb">
           <span className="hide-sm">Principles of Crop Protection I</span>
           <Icon name="chevron-right" size={14} className="hide-sm" />
-          <span className="hide-sm">Module {module.moduleNumber}: {module.title}</span>
+          <span className="hide-sm">{moduleMission?.title ?? `Module ${module.moduleNumber}: ${module.title}`}</span>
           <Icon name="chevron-right" size={14} className="hide-sm" />
-          <strong>{lesson.title}</strong>
+          <strong>{moduleMission ? `Level ${mission.levelNumber}${moduleMission.kind === 'review' ? ' · Review' : ''}` : lesson.title}</strong>
         </nav>
         <div className="mission-topbar__right">
           <MissionSoundControl />
@@ -397,6 +398,7 @@ function MissionPlayScreen() {
 
             <div className="mission-intro__facts">
               <StatusPill tone="blue" icon="layers">Level {mission.levelNumber} of {totalLevels}</StatusPill>
+              {moduleMission?.kind === 'review' && <StatusPill tone="neutral" icon="refresh">Review scenario</StatusPill>}
               <StatusPill tone="gold" icon="star">Up to {mission.maxXP} XP</StatusPill>
               {mission.scenarioData.timeLimitSeconds && (
                 <StatusPill tone="amber" icon="timer">{formatClock(mission.scenarioData.timeLimitSeconds)} countdown</StatusPill>
@@ -435,7 +437,7 @@ function MissionPlayScreen() {
             <h1>{ended.title}</h1>
             <p className="text-muted">{ended.message}</p>
             <div className="mission-intro__actions">
-              <Button variant="secondary" icon="arrow-left" to={`/student/modules/${module._id}`}>Back to module</Button>
+              <Button variant="secondary" icon="arrow-left" to={mapPath}>Back to the level map</Button>
               {ended.reload ? (
                 <Button size="lg" icon="refresh" onClick={() => window.location.reload()}>Reload page</Button>
               ) : (

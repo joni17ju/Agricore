@@ -58,6 +58,38 @@ export const GAME_TYPE_INFO = Object.freeze({
   },
 });
 
+/**
+ * The manuscript's game per module (Table 1): each module has ONE mission of
+ * this game type, with many levels.
+ */
+export const MANUSCRIPT_GAME_TYPES = Object.freeze({
+  1: GAME_TYPES.DECISION_MAKING,
+  2: GAME_TYPES.IDENTIFICATION,
+  3: GAME_TYPES.MATCHING,
+  4: GAME_TYPES.DRAG_AND_DROP,
+  5: GAME_TYPES.STRATEGY_MANAGEMENT,
+});
+
+/**
+ * Engines that play a module's main game: the zoom inspection is Module 2's
+ * identification game, photo labelling is Module 4's drag-and-drop game, the
+ * IPM Farm Manager is Module 5's strategy game.
+ */
+export const GAME_FAMILIES = Object.freeze({
+  [GAME_TYPES.IDENTIFICATION]: [GAME_TYPES.IDENTIFICATION, GAME_TYPES.INSPECTION],
+  [GAME_TYPES.DRAG_AND_DROP]: [GAME_TYPES.DRAG_AND_DROP, GAME_TYPES.PHOTO_LABELLING],
+  [GAME_TYPES.STRATEGY_MANAGEMENT]: [GAME_TYPES.STRATEGY_MANAGEMENT, GAME_TYPES.IPM_FARM],
+});
+
+/** A module's main game type: the manuscript's for Modules 1–5, the module's own for any added later. */
+export const moduleMainGameType = (module) => MANUSCRIPT_GAME_TYPES[module?.moduleNumber] ?? module?.gameType;
+
+/** Whether a mission level plays its module's main game (otherwise it is a "Review scenarios" level). */
+export function isMainGameLevel(module, mission) {
+  const main = moduleMainGameType(module);
+  return (GAME_FAMILIES[main] ?? [main]).includes(missionGameType(module, mission));
+}
+
 /** IPM control tactic categories used by the Module 5 strategy game. */
 export const TACTIC_CATEGORIES = Object.freeze({
   CULTURAL: 'cultural',

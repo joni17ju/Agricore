@@ -534,3 +534,57 @@ a.module-card:hover .module-card__chevron { transform: translateX(4px); }
   .dash-skeleton__banner { min-height: 120px; padding: var(--space-4); gap: var(--space-3); }
   .dash-skeleton__card { min-height: 160px; }
 }
+
+/* ── One mission per module: cards, the level map ── */
+.level-dot.is-review { border-style: dashed; }
+.mission-card { display: flex; flex-direction: column; gap: var(--space-3); }
+.mission-card__dots { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.mission-card__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.mission-card__foot p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+
+.mission-hero__kicker { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-xs); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.9; }
+.mission-hero__actions { margin-top: var(--space-3); }
+
+.mission-locked { display: flex; gap: var(--space-3); align-items: flex-start; margin-top: var(--space-4); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--surface); border: 1px dashed var(--border-strong); }
+.mission-locked > .icon { flex: none; color: var(--text-muted); margin-top: 2px; }
+.mission-locked h2 { margin: 0 0 4px; font-size: 1.05rem; }
+.mission-locked p { margin: 0 0 8px; }
+.mission-locked ul { margin: 0; padding-left: 1rem; display: grid; gap: 4px; }
+
+.module-mission-card { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); margin-top: var(--space-5); padding: var(--space-4) var(--space-5); border-radius: var(--radius-xl); background: linear-gradient(135deg, var(--green-50), var(--surface)); border: 1px solid var(--green-200, var(--border)); box-shadow: var(--shadow-sm); }
+.module-mission-card.is-locked { background: var(--surface); border-style: dashed; }
+.module-mission-card__icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--green-700); color: var(--white); flex: none; }
+.module-mission-card.is-locked .module-mission-card__icon { background: var(--surface-muted, #eee); color: var(--text-muted); }
+.module-mission-card__body { flex: 1 1 260px; min-width: 0; display: grid; gap: 6px; }
+.module-mission-card__body h2 { margin: 0; font-size: 1.15rem; overflow-wrap: anywhere; }
+.module-mission-card__body p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+
+.level-map { margin-top: var(--space-5); }
+.level-map__title { display: flex; align-items: center; gap: 8px; margin: 0 0 var(--space-3); font-size: 1.05rem; }
+.level-map__path { position: relative; list-style: none; margin: 0; padding: 0 0 0 4px; display: grid; gap: 10px; }
+/* The path: a line joining the level stops. */
+.level-map__path::before { content: ''; position: absolute; left: 27px; top: 22px; bottom: 22px; width: 3px; border-radius: 3px; background: repeating-linear-gradient(to bottom, var(--green-300, #9fcfaa) 0 8px, transparent 8px 14px); }
+.level-stop { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 60px; padding: 8px 14px 8px 0; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--border); color: inherit; text-decoration: none; box-shadow: var(--shadow-sm); transition: transform 120ms ease, box-shadow 120ms ease; }
+a.level-stop:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+a.level-stop:focus-visible { outline: 3px solid var(--gold-500, #f3c84b); outline-offset: 2px; }
+.level-stop.is-locked { opacity: 0.65; box-shadow: none; }
+.level-stop__dot { position: relative; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; margin-left: 4px; border-radius: 50%; border: 3px solid var(--surface); background: var(--surface-muted, #eef0ec); color: var(--text-muted); font-weight: 800; box-shadow: 0 0 0 2px var(--border-strong); }
+.level-stop__dot.is-available, .level-stop__dot.is-in-progress { background: var(--gold-500, #f3c84b); color: #3b2a1c; box-shadow: 0 0 0 2px #c99a12; }
+.level-stop__dot.is-completed { background: var(--green-700); color: var(--white); box-shadow: 0 0 0 2px var(--green-700); }
+.level-stop__text { display: grid; gap: 1px; min-width: 0; }
+.level-stop__text strong { overflow-wrap: anywhere; }
+.level-stop__text small { color: var(--text-muted); overflow-wrap: anywhere; }
+.level-stop__kicker { font-size: var(--text-xs); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--green-700); }
+.level-stop.is-review .level-stop__kicker { color: var(--text-muted); }
+.level-stop__score { font-weight: 800; color: var(--text-muted); white-space: nowrap; font-size: var(--text-sm); }
+.level-map--review .level-stop__dot { border-style: dashed; }
+@media (max-width: 480px) {
+  .level-stop { grid-template-columns: 44px minmax(0, 1fr); padding-right: 10px; }
+  .level-stop__score { grid-column: 2; justify-self: start; }
+  .module-mission-card { padding: var(--space-4); }
+}
+
+/* The hero already states "X of Y levels passed"; keep it only as the bar's accessible name. */
+.mission-hero .progress__meta {
+  display: none;
+}

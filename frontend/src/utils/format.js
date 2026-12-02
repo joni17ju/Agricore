@@ -40,7 +40,7 @@ export function greeting(date = new Date()) {
 /** "Mission 3.2" — module number and level number. */
 export function missionCode(module, mission) {
   if (!module || !mission) return 'Mission';
-  return `Mission ${module.moduleNumber}.${mission.levelNumber}`;
+  return `Module ${module.moduleNumber} · Level ${mission.levelNumber}`;
 }
 
 export const pluralize = (count, word, plural = `${word}s`) => `${count} ${count === 1 ? word : plural}`;

@@ -1,10 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useBreadcrumb } from '../../context/BreadcrumbContext.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
-import { getLessonForStudent, markLessonViewed } from '../../services/progressService.js';
+import { completeLesson, getLessonForStudent, markLessonViewed } from '../../services/progressService.js';
+import { useToast } from '../../context/ToastContext.jsx';
 import { prefetchLesson } from '../../services/serviceContext.js';
 import Button from '../../components/common/Button.jsx';
 import { ErrorState, LoadingState } from '../../components/common/Display.jsx';
@@ -23,6 +24,8 @@ export default function LessonViewerPage() {
   const { user } = useAuth();
   const { data, error, isLoading, reload } = useAsync(() => getLessonForStudent(user._id, lessonId), [user._id, lessonId]);
   const [panelClosed, togglePanel] = useMissionPanelState();
+  const toast = useToast();
+  const [finishing, setFinishing] = useState(false);
   useDocumentTitle(data?.lesson.title ?? 'Lesson');
   useBreadcrumb(
     data ? [{ label: 'Modules', to: '/student/modules' }, { label: data.lesson.title }] : null,
@@ -43,8 +46,27 @@ export default function LessonViewerPage() {
   if (isLoading) return <LoadingState label="Loading lesson…" />;
   if (error) return <ErrorState error={error} onRetry={reload} backTo="/student/modules" />;
 
-  const { lesson, module, levels, footer } = data;
-  const missionTarget = levels.find((level) => !level.isPassed) ?? levels[0];
+  const { lesson, module, footer, moduleMission, lessonsLeft, state } = data;
+  const isFinished = state === 'completed';
+  // Finishing a topic unlocks the next one; finishing the last one unlocks the module's mission.
+  const finish = async () => {
+    setFinishing(true);
+    try {
+      await completeLesson(user._id, lessonId);
+      await reload();
+      toast.success?.(lessonsLeft <= 1 && moduleMission?.totalLevels ? `Topic finished. The ${moduleMission.title} is unlocked!` : 'Topic finished. The next topic is unlocked.');
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setFinishing(false);
+    }
+  };
+  let action = null;
+  if (!isFinished) {
+    action = <Button icon="check-circle" onClick={finish} isLoading={finishing} disabled={finishing}>I finished this topic</Button>;
+  } else if (moduleMission?.isUnlocked && moduleMission.totalLevels > 0) {
+    action = <Button icon="target" to={`/student/modules/${module._id}/mission`}>Open the module mission</Button>;
+  }
 
   return (
     <div className="page lesson-page">
@@ -55,17 +77,13 @@ export default function LessonViewerPage() {
         html={lesson.contentBody}
         mediaAssets={lesson.mediaAssets}
         theme={lesson.theme}
-        aside={<LessonMissionPanel module={module} levels={levels} closed={panelClosed} onToggle={togglePanel} />}
+        aside={<LessonMissionPanel module={module} mission={moduleMission} lessonsLeft={lessonsLeft} closed={panelClosed} onToggle={togglePanel} />}
         asideClosed={panelClosed}
         footer={(
           <LessonFooter
             previous={footer.previous}
             next={footer.next}
-            action={missionTarget ? (
-              <Button icon="target" to={`/student/missions/${missionTarget.mission._id}/play`}>
-                Take the mission
-              </Button>
-            ) : null}
+            action={action}
           />
         )}
       />

@@ -338,9 +338,10 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
     isPassed: true,
   });
   const status = passed.length >= levels.length ? PROGRESS_STATUS.COMPLETED : PROGRESS_STATUS.IN_PROGRESS;
+  // Never demote: a topic the student finished reading stays completed while its levels are still being played.
   await Progress.findOneAndUpdate(
     { studentId: student._id, lessonId: lesson._id },
-    { $set: { status } },
+    status === PROGRESS_STATUS.COMPLETED ? { $set: { status } } : { $setOnInsert: { status } },
     { upsert: true, new: true, setDefaultsOnInsert: true },
   );
 

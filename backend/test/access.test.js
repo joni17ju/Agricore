@@ -106,11 +106,16 @@ describe('student records', () => {
     assert.equal((await ctx.call('GET', `/progress?studentId=${fx.ben._id}`, { token: fx.tokens.ana })).status, 403);
   });
 
-  test('a student cannot mark their own lesson completed', async () => {
+  test('a student finishes their own topic; it is never demoted; other statuses and other students are refused', async () => {
     const body = { studentId: fx.ana._id, lessonId: fx.lesson._id, status: 'completed' };
-    assert.equal((await ctx.call('PATCH', '/progress', { token: fx.tokens.ana, body })).status, 403);
+    const done = await ctx.call('PATCH', '/progress', { token: fx.tokens.ana, body });
+    assert.equal(done.status, 200);
+    assert.equal(done.body.status, 'completed');
     const viewed = await ctx.call('PATCH', '/progress', { token: fx.tokens.ana, body: { ...body, status: 'in-progress' } });
     assert.equal(viewed.status, 200);
+    assert.equal(viewed.body.status, 'completed', 'opening a finished topic again does not demote it');
+    assert.equal((await ctx.call('PATCH', '/progress', { token: fx.tokens.ana, body: { ...body, status: 'locked' } })).status, 403);
+    assert.equal((await ctx.call('PATCH', '/progress', { token: fx.tokens.ana, body: { ...body, studentId: fx.ben._id } })).status, 403);
   });
 });
 

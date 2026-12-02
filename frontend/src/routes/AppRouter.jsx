@@ -28,6 +28,7 @@ const StudentLayout = lazy(() => import('../layouts/StudentLayout.jsx'));
 const StudentDashboard = lazy(() => import('../pages/student/StudentDashboard.jsx'));
 const ModulesPage = lazy(() => import('../pages/student/ModulesPage.jsx'));
 const ModuleDetailPage = lazy(() => import('../pages/student/ModuleDetailPage.jsx'));
+const ModuleMissionPage = lazy(() => import('../pages/student/ModuleMissionPage.jsx'));
 const LessonViewerPage = lazy(() => import('../pages/student/LessonViewerPage.jsx'));
 const MissionsPage = lazy(() => import('../pages/student/MissionsPage.jsx'));
 const MissionPlayPage = lazy(() => import('../pages/student/MissionPlayPage.jsx'));
@@ -82,6 +83,7 @@ export default function AppRouter() {
               <Route index element={<StudentDashboard />} />
               <Route path="modules" element={<ModulesPage />} />
               <Route path="modules/:moduleId" element={<ModuleDetailPage />} />
+              <Route path="modules/:moduleId/mission" element={<ModuleMissionPage />} />
               <Route path="lessons/:lessonId" element={<LessonViewerPage />} />
               <Route path="missions" element={<MissionsPage />} />
               <Route path="leaderboard" element={<LeaderboardPage />} />

@@ -7,6 +7,7 @@ import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { useSeenUnlocks } from '../../hooks/useSeenUnlocks.js';
 import { getStudentModule } from '../../services/progressService.js';
+import Button from '../../components/common/Button.jsx';
 import { EmptyState, ErrorState, LoadingState, PageHeader } from '../../components/common/Display.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import { ProgressBar } from '../../components/common/Progress.jsx';
@@ -74,6 +75,28 @@ export default function ModuleDetailPage() {
           />
         ))}
       </div>
+
+      {/* The module's one mission (manuscript Table 1), after its topics. */}
+      {entry.mission.totalLevels > 0 && (
+        <section className={`module-mission-card anim-fade-up ${entry.mission.isUnlocked ? '' : 'is-locked'}`} aria-labelledby="module-mission-title">
+          <span className="module-mission-card__icon"><Icon name={entry.mission.isUnlocked ? gameIcon(entry.mission.mainGameType) : 'lock'} size={26} /></span>
+          <div className="module-mission-card__body">
+            <span className="page-header__eyebrow">{entry.mission.gameLabel} game · {entry.mission.totalLevels} levels</span>
+            <h2 id="module-mission-title">{entry.mission.title}</h2>
+            <ProgressBar value={entry.mission.progressPercent} size="sm" tone="green" label={`${entry.mission.passedLevels} of ${entry.mission.totalLevels} levels passed`} showValue />
+            {!entry.mission.isUnlocked && (
+              <p className="text-sm text-muted">
+                <Icon name="lock" size={14} /> Unlocks after you finish every topic above ({entry.completedLessons} of {entry.totalLessons} done).
+              </p>
+            )}
+          </div>
+          {entry.mission.isUnlocked && (
+            <Button icon="target" to={`/student/modules/${module._id}/mission`}>
+              {entry.mission.state === LESSON_STATE.COMPLETED ? 'Review the levels' : 'Open mission'}
+            </Button>
+          )}
+        </section>
+      )}
     </div>
   );
 }

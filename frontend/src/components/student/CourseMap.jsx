@@ -6,7 +6,6 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { GAME_TYPE_INFO } from '../../constants/gameTypes.js';
 import { LESSON_STATE } from '../../constants/rules.js';
-import { missionCode } from '../../utils/format.js';
 import Button from '../common/Button.jsx';
 import { StatusPill } from '../common/Display.jsx';
 import Icon from '../common/Icon.jsx';
@@ -134,16 +133,16 @@ export function ModuleMapCard({ entry, index, playUnlock }) {
   );
 }
 
-export function TopicCard({ entry, module, index, playUnlock }) {
-  const { lesson, state, levels } = entry;
+export function TopicCard({ entry, index, playUnlock }) {
+  const { lesson, state } = entry;
   const isLocked = state === LESSON_STATE.LOCKED;
-  const nextLevel = levels.find((level) => !level.isPassed);
 
+  // Topics are read; the module's one mission (below the topics) unlocks when every topic is finished.
   let status;
-  if (state === LESSON_STATE.COMPLETED) status = <span className="topic-card__status is-cleared"><Icon name="check-circle" size={16} /> Mission Cleared</span>;
-  else if (isLocked) status = <span className="topic-card__status is-locked"><Icon name="lock" size={16} /> Locked — Complete previous topic first</span>;
-  else if (levels.some((level) => level.isAttempted)) status = <span className="topic-card__status is-progress"><Icon name="clock" size={16} /> In progress</span>;
-  else status = <span className="topic-card__status is-ready"><Icon name="alert" size={16} /> Ready to attempt</span>;
+  if (state === LESSON_STATE.COMPLETED) status = <span className="topic-card__status is-cleared"><Icon name="check-circle" size={16} /> Topic finished</span>;
+  else if (isLocked) status = <span className="topic-card__status is-locked"><Icon name="lock" size={16} /> Locked — finish the previous topic first</span>;
+  else if (state === LESSON_STATE.IN_PROGRESS) status = <span className="topic-card__status is-progress"><Icon name="clock" size={16} /> Reading</span>;
+  else status = <span className="topic-card__status is-ready"><Icon name="book" size={16} /> Ready to read</span>;
 
   return (
     <article className={`topic-card topic-card--${state} anim-fade-up ${playUnlock ? 'is-unlocking' : ''}`} style={{ '--i': index }}>
@@ -151,34 +150,20 @@ export function TopicCard({ entry, module, index, playUnlock }) {
       <h3>Topic {lesson.lessonNumber}: {lesson.title}</h3>
       <p className="topic-card__summary">{summarizeHtml(lesson.contentBody)}</p>
 
-      {levels.length > 0 && (
-        <div className="topic-card__levels" aria-label="Mission levels">
-          {levels.map((level) => (
-            <span key={level.mission._id} className={`level-dot ${level.isPassed ? 'is-passed' : level.isAttempted ? 'is-attempted' : ''}`} title={`${missionCode(module, level.mission)}${level.bestScore !== null ? ` · best ${level.bestScore}%` : ''}`}>
-              {level.isPassed ? <Icon name="check" size={12} strokeWidth={3} /> : level.mission.levelNumber}
-            </span>
-          ))}
-        </div>
-      )}
-
       <div className="topic-card__footer">
         {status}
         <div className="topic-card__actions">
           {isLocked ? (
             <Button variant="secondary" size="sm" icon="lock" disabled aria-label="Locked" />
           ) : (
-            <>
-              <Button variant={state === LESSON_STATE.COMPLETED ? 'primary' : 'soft'} size="sm" icon="book" to={`/student/lessons/${lesson._id}`}>View Content</Button>
-              {nextLevel && (
-                <Button size="sm" icon="play" to={`/student/missions/${nextLevel.mission._id}/play`}>
-                  Start Mission Assessment
-                </Button>
-              )}
-            </>
+            <Button variant={state === LESSON_STATE.COMPLETED ? 'secondary' : 'primary'} size="sm" icon="book" to={`/student/lessons/${lesson._id}`}>
+              {state === LESSON_STATE.COMPLETED ? 'Read again' : 'Read topic'}
+            </Button>
           )}
         </div>
       </div>
     </article>
   );
 }
+
 

@@ -60,7 +60,7 @@ export default function MissionResult({ result, answers, mission, module, onRetr
           <Icon name={isPassed ? 'trophy' : 'refresh'} size={34} />
         </span>
         <p className="mission-result__code">{missionCode(module, mission)} · {mission.scenarioData.title}</p>
-        <h1>{isPassed ? (moduleCleared ? 'Module Cleared!' : 'Mission Cleared!') : 'Not quite yet'}</h1>
+        <h1>{isPassed ? (moduleCleared ? 'Module Cleared!' : 'Level Cleared!') : 'Not quite yet'}</h1>
         <p className="text-muted">
           {isPassed
             ? 'Great work protecting the crops. Your progress has been saved.'
@@ -148,7 +148,7 @@ export default function MissionResult({ result, answers, mission, module, onRetr
       </section>
 
       <footer className="mission-result__actions">
-        <Button variant="secondary" icon="arrow-left" to={`/student/modules/${module._id}`}>Back to Module</Button>
+        <Button variant="secondary" icon="arrow-left" to={`/student/modules/${module._id}/mission`}>Back to the level map</Button>
         <Button variant={isPassed ? 'secondary' : 'primary'} icon="refresh" onClick={onRetry} isLoading={isRetrying}>
           {isPassed ? 'Play Again' : 'Try Again'}
         </Button>
