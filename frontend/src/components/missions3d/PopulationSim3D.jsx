@@ -155,7 +155,8 @@ function Rain({ calm }) {
 
 export default function PopulationSim3D({ mission, module, onComplete, calm, seed }) {
   const data = mission.scenarioData;
-  const [started, setStarted] = useState(false);
+  // The how-to is on the mission intro (shared by every game), so the scene starts at once: no second click.
+  const [started, setStarted] = useState(true);
   const { pops, pop } = useXpPops();
   const { finale, finish } = useFinale(onComplete, calm);
   const game = usePopulationGame({ scenarioData: data, seed, started, onFinish: finish });

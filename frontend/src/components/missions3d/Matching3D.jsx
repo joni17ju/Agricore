@@ -81,7 +81,8 @@ function Crate({ option, columnIndex, row, state, onPick, calm }) {
 
 export default function Matching3D({ mission, module, onComplete, calm }) {
   const data = mission.scenarioData;
-  const [started, setStarted] = useState(false);
+  // The how-to is on the mission intro (shared by every game), so the scene starts at once: no second click.
+  const [started, setStarted] = useState(true);
   const [selections, setSelections] = useState({});
   const [finished, setFinished] = useState(null);
   const [streak, setStreak] = useState(0);

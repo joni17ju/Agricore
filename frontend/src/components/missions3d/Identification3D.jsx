@@ -97,7 +97,8 @@ function Jar({ option, x, state, onPick }) {
 
 export default function Identification3D({ mission, module, onComplete, calm }) {
   const data = mission.scenarioData;
-  const [started, setStarted] = useState(false);
+  // The how-to is on the mission intro (shared by every game), so the scene starts at once: no second click.
+  const [started, setStarted] = useState(true);
   const [zoomIndex, setZoomIndex] = useState(0);
   const [marks, setMarks] = useState([]);
   const [guesses, setGuesses] = useState([]);

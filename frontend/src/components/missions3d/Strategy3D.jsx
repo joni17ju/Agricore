@@ -85,7 +85,8 @@ function Tool({ tactic, x, z, selected, disabled, onPick }) {
 
 export default function Strategy3D({ mission, module, onComplete, calm }) {
   const data = mission.scenarioData;
-  const [started, setStarted] = useState(false);
+  // The how-to is on the mission intro (shared by every game), so the scene starts at once: no second click.
+  const [started, setStarted] = useState(true);
   const [pestId, setPestId] = useState('');
   const [tacticIds, setTacticIds] = useState([]);
   const [warning, setWarning] = useState('');

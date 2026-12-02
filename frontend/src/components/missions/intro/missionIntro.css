@@ -1,0 +1,159 @@
+/* ─────────────────────────────────────────────────────────────
+   The intro before every mission level (all modules): a picture of the
+   game, the level and its lesson, one goal, How to play in 3–5 steps,
+   folded goals and challenges, the pass rule and the buttons (the main
+   button stays in view at the bottom of the card).
+   ───────────────────────────────────────────────────────────── */
+.mi { --mi-wood: #3b2a1c; --mi-leaf: #2f5538; --mi-gold: #f3c84b; display: flex; flex-direction: column; min-width: 0; max-width: 100%; color: var(--ink); }
+.mi__card {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 1.6vw, 18px);
+  padding: clamp(14px, 2.4vw, 26px);
+  padding-bottom: 0;
+  border: 2px solid #e8dfc4;
+  border-radius: 22px;
+  background: #fffdf6;
+  box-shadow: 0 5px 0 rgba(59, 42, 28, 0.12);
+}
+.mi__banner { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); align-items: center; gap: clamp(14px, 2.4vw, 28px); }
+.mi__pic { position: relative; aspect-ratio: 3 / 2; overflow: hidden; border: 3px solid var(--mi-wood); border-radius: 16px; background: #7fb65a; box-shadow: 0 4px 0 rgba(59, 42, 28, 0.25); }
+.mi__map { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; image-rendering: crisp-edges; }
+.mi__head { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mi__kicker { color: #1e6b31; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+.mi__head h2 { margin: 0; font-size: clamp(1.5rem, 3.2vw, 2.2rem); line-height: 1.1; overflow-wrap: anywhere; }
+.mi__goal { margin: 0; font-size: clamp(1rem, 1.6vw, 1.12rem); line-height: 1.45; color: #2d3a30; max-width: 46ch; }
+.mi__facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
+.mi__facts li { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; background: #eef6ea; color: #1e5a2c; font-size: 0.85rem; font-weight: 800; }
+.mi__h { margin: 0; font-size: 1.1rem; }
+.mi__steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.mi__steps.is-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.mi__steps li { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px; border: 2px solid #e8dfc4; border-radius: 16px; background: #fff; }
+.mi__step-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--mi-leaf); color: #fff; }
+.mi__steps strong { display: flex; align-items: center; gap: 6px; font-size: 1.02rem; line-height: 1.2; }
+.mi__step-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; border-radius: 50%; background: var(--mi-gold); color: #3b2a00; font-size: 0.75rem; }
+.mi__steps li > span:last-child { color: #3d4a40; font-size: 0.9rem; line-height: 1.35; }
+.mi__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 8px 12px; border-radius: 14px; background: #f4f1e4; }
+.mi__rowhead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+.mi__rowhead > .icon { color: var(--mi-leaf); }
+.mi__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.mi__chips li { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 99px; background: #fff; border: 1px solid #d9e8d4; color: #1e5a2c; font-size: 0.85rem; font-weight: 700; }
+.mi__more { flex-basis: auto; }
+.mi__more.is-open { flex-basis: 100%; }
+.mi__toggle { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 6px; border: 0; background: none; color: #1e5a2c; font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.mi__toggle:focus-visible, .mi__keys summary:focus-visible { outline: 3px solid var(--mi-gold); outline-offset: 2px; border-radius: 8px; }
+.mi__list { display: grid; gap: 6px; margin: 4px 0 6px; padding: 0; list-style: none; line-height: 1.4; }
+.mi__list li { display: flex; gap: 8px; align-items: flex-start; }
+.mi__list .icon { flex: none; margin-top: 3px; color: var(--mi-leaf); }
+.mi__stars { color: #8a6400; letter-spacing: 1px; }
+.mi__note { margin: 0 0 6px; color: #4b5a4f; font-size: 0.85rem; }
+.mi__pass { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 800; color: #5a4200; }
+.mi__keys { color: #4b5a4f; font-size: 0.85rem; }
+.mi__keys summary { display: inline-flex; align-items: center; min-height: 32px; cursor: pointer; font-weight: 700; }
+.mi__keys p { margin: 2px 0 0; }
+/* The buttons stay in view at the bottom of the card while it scrolls. */
+.mi__foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 0 calc(-1 * clamp(14px, 2.4vw, 26px));
+  padding: 12px clamp(14px, 2.4vw, 26px);
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid #ece4cc;
+  border-radius: 0 0 20px 20px;
+  background: #fffdf6;
+}
+.mi__actions, .mi__more-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.mi__start { min-height: 52px; }
+
+@media (max-width: 1100px) {
+  .mi__steps.is-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .mi__banner { grid-template-columns: minmax(0, 1fr); }
+  /* A shorter banner: the map keeps its shape and is cropped at the edges. */
+  .mi__pic { aspect-ratio: auto; height: clamp(140px, 30vh, 230px); height: clamp(140px, 30dvh, 230px); }
+  .mi__steps, .mi__steps.is-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px), (pointer: coarse) {
+  .mi__keys { display: none; }
+}
+@media (max-width: 640px) {
+  /* Only the main button is pinned; the other two come just before it, in the flow. */
+  .mi__foot { display: contents; }
+  .mi__more-actions { order: 1; }
+  .mi__more-actions .btn { flex: 1 1 auto; }
+  .mi__actions {
+    order: 2;
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 0 calc(-1 * clamp(14px, 2.4vw, 26px));
+    padding: 10px clamp(14px, 2.4vw, 26px);
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    border-top: 1px solid #ece4cc;
+    border-radius: 0 0 20px 20px;
+    background: #fffdf6;
+  }
+  .mi__start { flex: 1 1 100%; }
+}
+@media (max-width: 359px) {
+  .mi__steps, .mi__steps.is-5 { grid-template-columns: minmax(0, 1fr); }
+  .mi__steps li { flex-direction: row; flex-wrap: wrap; align-items: center; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .mi__banner { grid-template-columns: minmax(0, 240px) minmax(0, 1fr); }
+  .mi__pic { aspect-ratio: 3 / 2; height: auto; }
+  .mi__steps, .mi__steps.is-5 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+}
+
+.mi__kicker a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.mi__skip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: -4px; color: #4b5a4f; font-weight: 700; cursor: pointer; }
+.mi__skip input { width: 20px; height: 20px; accent-color: #1f7a3f; }
+.mi__skipped { margin: 0; }
+
+/* ── The pictures (flat, original art; no images, no 3D) ── */
+.mi__pic .mi-art__frame { position: absolute; inset: 0; }
+.mi-art { position: absolute; inset: 0; overflow: hidden; }
+.mi-art__fill { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Decision-making: the guide and three cards fanned out over the farm scene. */
+.mi-art__guide { position: absolute; left: 4%; bottom: -4%; width: 30%; }
+.mi-art__guide svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25)); }
+.mi-art__cards { position: absolute; right: 6%; bottom: 8%; width: 52%; height: 58%; }
+.mi-art__card { position: absolute; bottom: 0; left: calc(var(--i) * 30%); display: flex; flex-direction: column; gap: 6%; width: 38%; height: 100%; padding: 8% 7%; border: 2px solid #e8dfc4; border-radius: 10px; background: #fffdf6; box-shadow: 0 6px 14px rgba(21, 40, 28, 0.3); transform-origin: 50% 120%; transform: rotate(calc((var(--i) - 1) * 9deg)); }
+.mi-art__card b { display: grid; place-items: center; width: 34%; aspect-ratio: 1; border-radius: 50%; background: #2f5538; color: #fff; font-size: clamp(0.6rem, 1.6vw, 0.9rem); }
+.mi-art__card i { display: block; height: 7%; border-radius: 4px; background: #e2dccb; }
+.mi-art__card i:last-child { width: 60%; }
+/* Identification: red marks, and the round scope with a magnified spot. */
+.mi-art__mark { position: absolute; width: 9%; aspect-ratio: 1; border: 3px solid #d0352a; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.8); }
+.mi-art__scope { position: absolute; width: 40%; aspect-ratio: 1; border: 5px solid #3b2a1c; border-radius: 50%; overflow: hidden; transform: translate(-50%, -50%); box-shadow: 0 0 0 3px #fff, 0 10px 22px rgba(0, 0, 0, 0.35); background: #f3efe2; }
+.mi-art__scope-in { position: absolute; }
+.mi-art__mark.is-big { left: 50%; top: 50%; width: 46%; border-width: 4px; }
+/* Matching: cards in a grid, face down or showing pests and natural enemies, with match lines. */
+.mi-art--matching { background: linear-gradient(160deg, #e6f2df, #cfe5c4); }
+.mi-art__grid { position: absolute; inset: 8% 6%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 8% 6%; }
+.mi-art__tile { display: grid; place-items: center; border: 2px solid #e8dfc4; border-radius: 12px; background: #fffdf6; box-shadow: 0 4px 0 rgba(59, 42, 28, 0.18); overflow: hidden; }
+.mi-art__tile svg { width: 78%; height: 78%; }
+.mi-art__back { width: 100%; height: 100%; background: repeating-linear-gradient(45deg, #2f5538 0 8px, #3c6a46 8px 16px); }
+.mi-art__lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.mi-art__lines path { fill: none; stroke: #f3c84b; stroke-width: 4; stroke-dasharray: 8 6; stroke-linecap: round; }
+/* Labelling: the stage, the drawing or photo, white boxes with arrows, the green tray. */
+.mi-art__photo { position: absolute; left: 35%; top: 11%; width: 30%; height: 60%; border-radius: 8px; overflow: hidden; background: #fff; box-shadow: 0 6px 14px rgba(21, 60, 35, 0.2); }
+.mi-art__photo svg, .mi-art__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mi-art__arrows { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mi-art__arrows line { stroke: #1f2a22; stroke-width: 1.6; }
+.mi-art__box { position: absolute; width: 18%; height: 11%; border: 1.5px solid #1f2a22; border-radius: 3px; background: #fff; transform: translateY(-50%); }
+.mi-art__box.is-left { left: 3.5%; }
+.mi-art__box.is-right { right: 3.5%; }
+.mi-art__tray { position: absolute; left: 22%; right: 22%; bottom: 0; display: flex; justify-content: center; gap: 4%; padding: 2.5% 3% 3%; border-radius: 14px 14px 0 0; background: linear-gradient(180deg, #2f9c55, #1f7a3f); }
+.mi-art__tray i { display: block; width: 24%; height: 18px; border-radius: 6px; background: #fff; }
+@media (max-width: 860px) {
+  /* Shorter banner on narrow screens: the picture keeps its shape and is cropped at the edges. */
+  .mi-art__guide { width: 24%; }
+}
+/* Anything focused or scrolled to stays clear of the pinned button bar. */
+.mi__card :is(button, a, summary, input) { scroll-margin-bottom: 110px; }

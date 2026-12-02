@@ -5,9 +5,9 @@ import Icon from '../../common/Icon.jsx';
 import WeedSpecimen from '../../illustrations/WeedSpecimen.jsx';
 import { useMissionSound } from '../sound/MissionSound.jsx';
 import LabelBoard from './LabelBoard.jsx';
-import { CartoonBackdrop, Celebration, HowToCard, IconStrip, StageDialog, StarRow, TitleScreen } from './LabelScreens.jsx';
+import { CartoonBackdrop, Celebration, IconStrip, StageDialog, StarRow } from './LabelScreens.jsx';
 import LevelActions from './LevelActions.jsx';
-import { useFitHeight, useFullscreen, useHowtoSkip } from './labelHooks.js';
+import { useFitHeight, useFullscreen } from './labelHooks.js';
 import './labelling.css';
 
 const AUTOSAVE_VERSION = 1;
@@ -77,9 +77,9 @@ const freshRound = (rules) => ({ placements: {}, last: null, marks: {}, facts: {
 /**
  * The Module 4 labelling activities, played like a classic labelling
  * activity: photo labelling (real photos, several rounds) and the
- * drag-and-drop levels (one round on a specimen drawing). A title screen, a
- * how-to-play card (can be turned off per student), then one round per
- * picture on a single stage. Drag each word card from the green tray to its
+ * drag-and-drop levels (one round on a specimen drawing). After the
+ * mission's intro screen (its title, how to play, "Don't show again"), one
+ * round per picture on a single stage. Drag each word card from the green tray to its
  * box and press Check (the server checks it):
  *   - some wrong: "2 of 4 right - fix the red ones" with Try again; the red
  *     cards go back to the tray, the green ones stay locked; no answers yet;
@@ -96,8 +96,8 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
   const { scenario, rules } = checker;
   const rounds = scenario.rounds;
   const saved = resume?.labelling ?? null;
-  const [skipHowto, setSkipHowto] = useHowtoSkip();
-  const [screen, setScreen] = useState(saved ? 'play' : 'title');
+  // The title and how-to-play are on the mission's intro screen (shared by every game): the game opens on the stage.
+  const screen = 'play';
   const [index, setIndex] = useState(saved?.index ?? 0);
   const [state, setState] = useState(() => saved?.rounds ?? Object.fromEntries(rounds.map((r) => [r.id, freshRound(rules)])));
   const [selected, setSelected] = useState(null);
@@ -355,28 +355,6 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
       style={fit ? { '--lab-fit': `${fit}px` } : undefined}
     >
       <CartoonBackdrop />
-      {screen === 'title' && (
-        <TitleScreen
-          name={scenario.activityName ?? scenario.title}
-          subtitle={scenario.subtitle ?? 'Labelling Activity'}
-          meta={rounds.length > 1 ? `${rounds.length} photos · ${rules.triesPerRound} tries each` : `${round?.title ?? ''} · ${round?.boxes.length ?? 0} labels · ${rules.triesPerRound} tries`}
-          onGo={() => { sound.start(); setScreen(skipHowto ? 'play' : 'howto'); }}
-        />
-      )}
-
-      {screen === 'howto' && (
-        <HowToCard
-          skip={skipHowto}
-          setSkip={setSkipHowto}
-          lines={[
-            'Or tap a card, then tap a box. Drop a card on a filled box to swap them.',
-            `Press Check: right labels turn green, wrong ones red; fix the red ones and check again. ${rules.triesPerRound} tries${rounds.length > 1 ? ' per photo' : ''}.`,
-            'A Hint fills one box for a small penalty.',
-          ]}
-          onPlay={() => { sound.click(); setScreen('play'); }}
-        />
-      )}
-
       {screen === 'play' && round && (
         <section className="lab-play" aria-labelledby="lab-round-title">
           <header className="lab-top">

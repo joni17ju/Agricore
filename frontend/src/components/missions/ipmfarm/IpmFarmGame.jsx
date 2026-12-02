@@ -5,7 +5,6 @@ import Button from '../../common/Button.jsx';
 import Icon from '../../common/Icon.jsx';
 import { useMissionSound } from '../sound/MissionSound.jsx';
 import CoachTour from './CoachTour.jsx';
-import FarmIntro from './FarmIntro.jsx';
 import FarmMap from './FarmMap.jsx';
 import FarmPanel, { SpriteIcon } from './FarmPanel.jsx';
 import { buildTourSteps, readTourMemory, rememberTour, tourPlot } from './ipmTour.js';
@@ -182,15 +181,15 @@ function Chips({ game, open, setOpen }) {
  * which is never submitted, makes its own. `resume` (a saved log and day)
  * continues a run after a refresh; `autosave` says where to keep it.
  */
-export default function IpmFarmGame({ mission, module, onComplete, seed, resume = null, autosave = null }) {
+export default function IpmFarmGame({ mission, onComplete, seed, resume = null, autosave = null, openTutorial = false }) {
   const data = mission.scenarioData;
   const level = mission.levelNumber ?? 1;
   const { user } = useAuth();
   const userId = user?._id ?? 'guest';
   const sound = useMissionSound();
   const [ownSeed] = useState(previewSeed);
-  // The intro shows when a level opens, and again (with "Resume season") when a saved season is continued.
-  const [started, setStarted] = useState(false);
+  // The intro is the mission page's (shared by every game): the season starts when the game opens.
+  const started = true;
   const [practice, setPractice] = useState(0);
   const game = useIpmFarm({ scenarioData: data, seed: seed ?? ownSeed, resume, autosave, started, practice });
   const { farm, params: p, state: s } = game;
@@ -292,16 +291,26 @@ export default function IpmFarmGame({ mission, module, onComplete, seed, resume 
     },
   };
 
-  const begin = () => {
-    sound.click();
-    setStarted(true);
-    // A resumed season simply continues (its tutorial and plan were done when it began).
+  /*
+   * On opening: the intro's "How to play (tutorial)" opens the full tutorial;
+   * otherwise a first-timer gets the tutorial (the full one on Level 1, the
+   * new features on later levels), or the Season Plan opens. A resumed
+   * season simply continues.
+   */
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current) return;
+    opened.current = true;
+    if (openTutorial) {
+      startTour('full');
+      return;
+    }
     if (resume) return;
     const seen = readTourMemory(userId);
     if (level === 1 && !seen.full) startTour('full');
     else if (level > 1 && !seen.levels.includes(level)) startTour('new');
     else if (p.seasonPlan) openPanel('plan', null);
-  };
+  }, [openTutorial, resume, userId, level, p.seasonPlan, startTour, openPanel]);
 
   const showHint = () => {
     const r = game.act({ action: 'hint' });
@@ -350,27 +359,6 @@ export default function IpmFarmGame({ mission, module, onComplete, seed, resume 
   });
 
   const mapLabel = useMemo(() => `Farm map, ${p.plots.length} plots. Selected tool: ${tool ? TOOL_INFO[tool].label : 'none'}.`, [p.plots.length, tool]);
-
-  if (!started) {
-    return (
-      <FarmIntro
-        data={data}
-        params={p}
-        level={level}
-        objectives={game.objectives}
-        challenges={game.challenges}
-        isResume={Boolean(resume)}
-        resumeWeek={Math.floor((s.day ?? 0) / 7) + 1}
-        onStart={begin}
-        onTutorial={() => {
-          sound.click();
-          setStarted(true);
-          startTour('full');
-        }}
-        backTo={module?._id ? `/student/modules/${module._id}/mission` : null}
-      />
-    );
-  }
 
   const toolList = TOOLS.filter((t) => p.tools.includes(t));
   return (

@@ -2,18 +2,17 @@ import { Component, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
-import { GAME_TYPES, GAME_TYPE_INFO, missionGameType } from '../../constants/gameTypes.js';
+import { GAME_TYPES, missionGameType } from '../../constants/gameTypes.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { ATTEMPT_ENDED_CODES, getMissionForStudent, startMissionAttempt, submitAttempt } from '../../services/missionService.js';
-import { formatClock, missionCode } from '../../utils/format.js';
 import Button from '../../components/common/Button.jsx';
-import { Avatar, ErrorState, LoadingState, Logo, StatusPill, XPPill } from '../../components/common/Display.jsx';
+import { Avatar, ErrorState, LoadingState, Logo, XPPill } from '../../components/common/Display.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import ScrollToTopButton from '../../components/common/ScrollToTopButton.jsx';
 import MissionResult from '../../components/missions/MissionResult.jsx';
-import { HOW_TO_PLAY } from '../../components/missions/missionFeedback.js';
-import { gameIcon } from '../../components/student/CourseMap.jsx';
+import MissionIntro from '../../components/missions/intro/MissionIntro.jsx';
+import { buildIntro } from '../../components/missions/intro/introContent.js';
 import DecisionGame from '../../components/missions/decision/DecisionGame.jsx';
 import IdentificationGame from '../../components/missions/identification/IdentificationGame.jsx';
 import MatchingGame from '../../components/missions/matching/MatchingGame.jsx';
@@ -207,6 +206,8 @@ function MissionPlayScreen() {
   const [runAttemptId, setRunAttemptId] = useState(null);
   // Photo labelling: the word cards dealt by the server for this attempt (no answer key).
   const [labelling, setLabelling] = useState(null);
+  // The farm game opens its spotlight tutorial when the intro's "How to play (tutorial)" started it.
+  const [openTutorial, setOpenTutorial] = useState(false);
   const runKey = autosaveKey(user._id, missionId);
   const isStartingRef = useRef(false);
   const isSubmittingRef = useRef(false);
@@ -219,11 +220,7 @@ function MissionPlayScreen() {
     phaseRef.current = phase;
   }, [phase]);
 
-  // Start downloading the 3D scene while the intro is read, so Start opens it quickly.
-  const loadedGameType = data ? missionGameType(data.module, data.mission) : null;
-  useEffect(() => {
-    if (webgl && LOADERS_3D[loadedGameType]) LOADERS_3D[loadedGameType]().catch(() => {});
-  }, [webgl, loadedGameType]);
+  // The 3D code is downloaded only once Start is pressed (the intro never loads three.js).
 
   // While playing: no pull-to-refresh or overscroll bounce (see mission-phone.css).
   const isPlaying = phase === 'playing' || phase === 'submitting';
@@ -273,7 +270,7 @@ function MissionPlayScreen() {
   const mapPath = moduleMission?.path ?? `/student/modules/${module._id}`;
   const gameType = missionGameType(module, mission);
   const Game = GAMES[gameType];
-  const howTo = HOW_TO_PLAY[gameType];
+  const intro = buildIntro({ gameType, mission, lesson, totalLevels, moduleMission });
   const autosaves = AUTOSAVE_GAMES.includes(gameType);
   const savedRun = autosaves && phase === 'intro' ? readRun(runKey) : null;
 
@@ -284,6 +281,7 @@ function MissionPlayScreen() {
     setRunAttemptId(savedRun.attemptId);
     setSeed(savedRun.seed);
     setResume({ log: savedRun.log, day: savedRun.day, labelling: savedRun.labelling ?? null });
+    setOpenTutorial(false);
     setLabelling(savedRun.labelling?.cards ? { cards: savedRun.labelling.cards } : null);
     startedAt.current = Date.now();
     sound.start();
@@ -299,8 +297,9 @@ function MissionPlayScreen() {
    * game appear, so what the student plays is always the attempt the server
    * will accept. `isStarting` keeps the current screen up meanwhile.
    */
-  const start = async () => {
+  const start = async ({ tutorial = false } = {}) => {
     if (isStartingRef.current) return;
+    setOpenTutorial(tutorial);
     isStartingRef.current = true;
     setIsStarting(true);
     try {
@@ -399,47 +398,20 @@ function MissionPlayScreen() {
 
       <main className="mission-main">
         {phase === 'intro' && (
-          <section className="mission-intro anim-scale-in">
-            <div className="mission-intro__badge">
-              <Icon name={gameIcon(gameType)} size={36} />
-            </div>
-            <span className="page-header__eyebrow">
-              {missionCode(module, mission)} · {GAME_TYPE_INFO[gameType].label} Game
-            </span>
-            <h1>{mission.scenarioData.title}</h1>
-            <p className="text-muted">{mission.scenarioData.instructions}</p>
-
-            <div className="mission-intro__facts">
-              <StatusPill tone="blue" icon="layers">Level {mission.levelNumber} of {totalLevels}</StatusPill>
-              {moduleMission?.kind === 'review' && <StatusPill tone="neutral" icon="refresh">Review scenario</StatusPill>}
-              <StatusPill tone="gold" icon="star">Up to {mission.maxXP} XP</StatusPill>
-              {mission.scenarioData.timeLimitSeconds && (
-                <StatusPill tone="amber" icon="timer">{formatClock(mission.scenarioData.timeLimitSeconds)} countdown</StatusPill>
-              )}
-              {bestScore !== null && <StatusPill tone="green" icon="trophy">Best {bestScore}%</StatusPill>}
-            </div>
-
-            <ol className="mission-intro__how">
-              {howTo.map((step, index) => (
-                <li key={step} className="anim-fade-up" style={{ '--i': index + 1 }}>
-                  <span>{index + 1}</span>
-                  {step}
-                </li>
-              ))}
-            </ol>
-
-            <div className="mission-intro__actions">
-              <Button variant="secondary" icon="book" to={`/student/lessons/${lesson._id}`}>Review Topic</Button>
-              {savedRun && (
-                <Button size="lg" variant="secondary" icon="refresh" onClick={resumeRun} disabled={isStarting}>
-                  {gameType === GAME_TYPES.DRAG_AND_DROP ? 'Resume level' : gameType === GAME_TYPES.PHOTO_LABELLING ? `Resume (photo ${savedRun.week ?? 1})` : `Resume season (week ${savedRun.week ?? 1})`}
-                </Button>
-              )}
-              <Button size="lg" icon="play" onClick={start} isLoading={isStarting} disabled={isStarting}>
-                {savedRun ? (LABELLING_GAMES.includes(gameType) ? 'Start again' : 'Start a new season') : bestScore !== null ? 'Play Again' : 'Start Mission'}
-              </Button>
-            </div>
-          </section>
+          <MissionIntro
+            intro={intro}
+            lessonTo={`/student/lessons/${lesson._id}`}
+            backTo={mapPath}
+            bestScore={bestScore}
+            onStart={() => start()}
+            startLabel={savedRun ? (LABELLING_GAMES.includes(gameType) ? 'Start again' : 'Start a new season') : null}
+            isStarting={isStarting}
+            resume={savedRun ? {
+              label: gameType === GAME_TYPES.DRAG_AND_DROP ? 'Resume level' : gameType === GAME_TYPES.PHOTO_LABELLING ? `Resume (photo ${savedRun.week ?? 1})` : `Resume season (week ${savedRun.week ?? 1})`,
+              onResume: resumeRun,
+            } : null}
+            onTutorial={intro.tutorial ? () => start({ tutorial: true }) : null}
+          />
         )}
 
         {phase === 'ended' && ended && (
@@ -484,6 +456,7 @@ function MissionPlayScreen() {
                     onComplete={handleComplete}
                     seed={seed}
                     {...(autosaves ? { resume, autosave: { key: runKey, attemptId: runAttemptId } } : {})}
+                    {...(gameType === GAME_TYPES.IPM_FARM ? { openTutorial } : {})}
                     {...(LABELLING_GAMES.includes(gameType) ? {
                       attempt: { id: runAttemptId, labelling },
                       // The level's end is shown on the stage: Retry level starts a fresh attempt, See results opens the result screen.

@@ -84,5 +84,5 @@ export default function FarmPreview({ params, label }) {
     };
   }, [params]);
 
-  return <canvas ref={canvasRef} className="ipm-intro__map" role="img" aria-label={label} width={MAP_W} height={MAP_H} />;
+  return <canvas ref={canvasRef} className="mi__map" role="img" aria-label={label} width={MAP_W} height={MAP_H} />;
 }

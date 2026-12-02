@@ -92,7 +92,8 @@ function Visitors({ kind, calm }) {
 
 export default function Decision3D({ mission, module, onComplete, calm }) {
   const { scenarios, title } = mission.scenarioData;
-  const [started, setStarted] = useState(false);
+  // The how-to is on the mission intro (shared by every game), so the scene starts at once: no second click.
+  const [started, setStarted] = useState(true);
   const [index, setIndex] = useState(0);
   const [choices, setChoices] = useState({});
   const [streak, setStreak] = useState(0);

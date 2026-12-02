@@ -4,9 +4,8 @@ import { SpeakerIcon } from '../sound/MissionSound.jsx';
 
 /**
  * Shared pieces of the labelling activities (the photo labelling engine and
- * the Module 4 drag-and-drop missions): the title screen, the how-to-play
- * card, the icon strip (sound, full screen), the round-end celebration, and
- * the hooks that size the stage to the screen.
+ * the Module 4 drag-and-drop missions): the cartoon backdrop, the icon strip
+ * (sound, full screen), the round-end celebration and the stage dialog.
  */
 
 /** A flat cartoon field behind the stage (sky, sun, clouds, hills); original art. */
@@ -33,46 +32,6 @@ export function CartoonBackdrop() {
         <path d="M1110 724 l-7 -18 M1110 724 l0 -22 M1110 724 l8 -17" />
       </g>
     </svg>
-  );
-}
-
-export function TitleScreen({ name, subtitle = 'Labelling Activity', meta, onGo }) {
-  return (
-    <section className="lab-screen" aria-labelledby="lab-title-name">
-      <div className="lab-titlecard anim-scale-in">
-        <span className="lab-titlecard__badge" aria-hidden="true"><Icon name="leaf" size={34} /></span>
-        <h2 id="lab-title-name">{name}</h2>
-        <p className="lab-ribbon"><span>{subtitle}</span></p>
-        {meta && <p className="lab-titlecard__meta">{meta}</p>}
-        <button type="button" className="lab-big-btn" onClick={onGo}>Let's go!</button>
-      </div>
-    </section>
-  );
-}
-
-export function HowToCard({ lines = [], onPlay, skip, setSkip }) {
-  return (
-    <section className="lab-screen" aria-labelledby="lab-howto-title">
-      <div className="lab-howto anim-scale-in" role="dialog" aria-modal="false" aria-labelledby="lab-howto-title">
-        <h2 id="lab-howto-title">How to play</h2>
-        <div className="lab-howto__demo" aria-hidden="true">
-          <span className="lab-howto__card">Label</span>
-          <svg viewBox="0 0 80 30" width="80" height="30"><path d="M4 22 Q40 -6 70 16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeDasharray="5 5" /><path d="M64 9 L72 17 L62 20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          <span className="lab-howto__box" />
-        </div>
-        <p className="lab-howto__lead">Drag and drop the labels into the correct place on the image!</p>
-        {lines.length > 0 && (
-          <ul>
-            {lines.map((line) => <li key={line}>{line}</li>)}
-          </ul>
-        )}
-        <button type="button" className="lab-big-btn" onClick={onPlay}><Icon name="play" size={20} /> Play</button>
-        <label className="lab-howto__skip">
-          <input type="checkbox" checked={skip} onChange={(e) => setSkip(e.target.checked)} />
-          <span>Don't show again</span>
-        </label>
-      </div>
-    </section>
   );
 }
 
