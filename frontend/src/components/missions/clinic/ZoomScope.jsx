@@ -92,7 +92,7 @@ export default function ZoomScope({ plant, marks, onMarks, onZoom, disabled = fa
   const size = `${zoom * 100}%`;
   const markR = Math.max(0.5, 4 / zoom);
   return (
-    <div className="pc-scope">
+    <div className="pc-scope" data-tour="scope">
       <div
         ref={boxRef}
         className="pc-scope__lens"

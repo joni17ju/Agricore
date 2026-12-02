@@ -50,6 +50,39 @@ How tools behave:
 - A tool with no clue for a plant says "Nothing unusual."
 - A **Hint** names a plant worth examining. Each hint costs `hintPenalty` points (at most `hintsPerLevel` hints).
 
+## The tutorial
+
+The game uses the same guided spotlight tutorial component as Module 5 (`components/missions/ipmfarm/CoachTour.jsx`). Its steps are in `components/missions/clinic/clinicTour.js`.
+
+- **Practice plant:** the tutorial adds a built-in *practice tomato* to the shelf. Its clues are worked out in the browser from `DEMO_DATA`, so nothing in the tutorial calls the server, spends a tool use or a hint, or reaches the submitted journal. The server also refuses the practice plant if it is ever sent. The practice plant and its page are removed when the tutorial ends.
+- **Steps (17):**
+  1. The goal.
+  2. The client requests clipboard.
+  3. The shelves: **tap the practice tomato**.
+  4. The examination table.
+  5. The tools and their remaining uses.
+  6. Closer Inspection: **press Zoom**.
+  7. Circling a symptom: **zoom to 2× and tap the spot**.
+  8. Smell: **press Smell**.
+  9. Touch.
+  10. Underside.
+  11. Roots.
+  12. Microscope (only where the level has it).
+  13. Compare.
+  14. The note card: **Add to journal**.
+  15. The journal: **pick Sick**.
+  16. Finishing the page (symptoms, cause, disease, match to a client, Submit diagnosis).
+  17. Hints and their penalty; how scoring and passing (70%) work.
+
+  Hands-on steps (in bold) wait for the action, tick when done, and offer **Show me** after 4 seconds.
+- **Keys and buttons:** Enter or → go to the next step, ← goes back, Escape skips. **Skip tutorial** is always shown.
+- **When it opens:**
+  - Automatically the first time a student starts Level 1.
+  - Later levels show only what is new in them: Level 3 introduces the microscope, with a link to replay the full tutorial.
+  - Completion is remembered per account in this browser, like Module 5.
+  - It can be replayed from the **?** button in the top bar or from the intro's **How to play (tutorial)**.
+  - A resumed level does not open it.
+
 ## Data format (one level's `scenarioData`)
 
 ```jsonc

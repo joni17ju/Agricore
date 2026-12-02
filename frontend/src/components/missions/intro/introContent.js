@@ -260,6 +260,7 @@ function clinic(d) {
     keys: 'Tab moves between plants and tools · Enter picks · in the scope: arrows move, + and − zoom, Enter marks',
     picture: { kind: 'clinic', plants: plants.slice(0, 5).map((p) => ({ crop: p.crop, look: p.art?.look })) },
     primaryLabel: 'Open the clinic',
+    tutorial: true,
   };
 }
 

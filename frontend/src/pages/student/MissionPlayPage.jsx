@@ -414,6 +414,8 @@ function MissionPlayScreen() {
           <strong>{moduleMission ? `Level ${mission.levelNumber}${moduleMission.kind === 'review' ? ' · Review' : ''}` : lesson.title}</strong>
         </nav>
         <div className="mission-topbar__right">
+          {/* A game may put its own "?" tutorial button here (the Plant Clinic does). */}
+          <span id="mission-topbar-slot" className="mission-topbar__slot" />
           <MissionSoundControl />
           <XPPill xp={result?.totalXP ?? totalXP} prefix="" />
           <Avatar firstName={user.firstName} lastName={user.lastName} size={34} src={user.avatarUrl} />
@@ -482,7 +484,7 @@ function MissionPlayScreen() {
                     seed={seed}
                     {...(autosaves ? { resume, autosave: { key: runKey, attemptId: runAttemptId } } : {})}
                     {...(gameType === GAME_TYPES.IPM_FARM ? { openTutorial } : {})}
-                    {...(gameType === GAME_TYPES.PLANT_CLINIC ? { attempt: { id: runAttemptId } } : {})}
+                    {...(gameType === GAME_TYPES.PLANT_CLINIC ? { attempt: { id: runAttemptId }, openTutorial } : {})}
                     {...(LABELLING_GAMES.includes(gameType) ? {
                       attempt: { id: runAttemptId, labelling },
                       // The level's end is shown on the stage: Retry level starts a fresh attempt, See results opens the result screen.

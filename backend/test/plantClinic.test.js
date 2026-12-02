@@ -273,3 +273,66 @@ describe('Plant Clinic attempts', () => {
     assert.equal(r.status, 428);
   });
 });
+
+describe('Plant Clinic tutorial', async () => {
+  const tour = await import('../../frontend/src/components/missions/clinic/clinicTour.js');
+  test('the practice plant is in no level, and its clues are worked out without any record', () => {
+    for (const level of CONTENT.levels) assert.ok(!level.plants.some((p) => p.id === tour.PRACTICE_ID));
+    const c = tour.practiceTool('smell');
+    assert.match(c.text, /Practice clue/);
+    assert.equal(tour.practiceTool('microscope').visual, 'conidia-chain');
+    assert.ok(tour.practiceMarked([tour.practiceMark()]));
+    assert.ok(!tour.practiceMarked([{ ...tour.practiceMark(), zoom: 1 }]), 'the practice spot needs 2× like a real one');
+  });
+
+  test('nothing from the tutorial stays in the journal, the order or the clues', () => {
+    const out = tour.stripPractice({
+      pages: { practice: { status: 'sick' }, p1: { status: 'healthy' } },
+      order: ['practice', 'p1'],
+      clues: { 'practice:smell': {}, 'p1:smell': {} },
+    });
+    assert.deepEqual(out, { pages: { p1: { status: 'healthy' } }, order: ['p1'], clues: { 'p1:smell': {} } });
+  });
+
+  test('every feature, in order; the microscope only where it exists; the "new in this level" tour', () => {
+    const ids = (steps) => steps.map((s) => s.id);
+    const full1 = tour.buildClinicTour({ level: 1, data: publicClinic(CONTENT.levels[0]), mode: 'full' });
+    assert.deepEqual(ids(full1), ['goal', 'clipboard', 'shelf', 'stage', 'tools', 'scope', 'mark', 'smell', 'touch', 'underside', 'roots', 'compare', 'note', 'journal', 'journal-more', 'hint', 'score']);
+    const full3 = tour.buildClinicTour({ level: 3, data: publicClinic(CONTENT.levels[2]), mode: 'full' });
+    assert.ok(ids(full3).includes('microscope'));
+    assert.deepEqual(ids(tour.buildClinicTour({ level: 3, data: publicClinic(CONTENT.levels[2]), mode: 'new' })), ['new-intro', 'microscope']);
+    assert.deepEqual(tour.buildClinicTour({ level: 2, data: publicClinic(CONTENT.levels[1]), mode: 'new' }), []);
+    const handsOn = full1.filter((s) => s.wait).map((s) => s.id);
+    assert.deepEqual(handsOn, ['shelf', 'scope', 'mark', 'smell', 'note', 'journal']);
+    for (const s of full1) {
+      assert.ok(s.title && s.text, s.id);
+      if (s.wait) assert.ok(s.wait.prompt && typeof s.wait.done === 'function' && typeof s.wait.showMe === 'function', s.id);
+    }
+  });
+});
+
+describe('Plant Clinic tutorial and the server', () => {
+  let c2;
+  let f2;
+  let m;
+  before(async () => {
+    c2 = await startTestServer();
+  });
+  after(async () => {
+    await c2?.stop();
+  });
+  test('the practice plant cannot spend a tool use, a hint or reach a journal on the server', async () => {
+    f2 = await seedFixture(c2);
+    m = await c2.models.Mission.create({ lessonId: f2.lesson._id, levelNumber: 3, maxXP: 150, gameType: 'plant-clinic', scenarioData: L1 });
+    const s = await c2.call('POST', '/missionAttempts/start', { token: f2.tokens.ana, body: { missionId: m._id } });
+    await ageSession(c2.models, s.body.attemptId);
+    const r = await c2.call('POST', `/missionAttempts/${s.body.attemptId}/clinic/tool`, { token: f2.tokens.ana, body: { plantId: 'practice', tool: 'smell' } });
+    assert.equal(r.status, 400);
+    const session = await c2.models.MissionSession.findById(s.body.attemptId).lean();
+    assert.equal(Object.keys(session.clinic.uses ?? {}).length, 0, 'no use recorded');
+    assert.equal(Object.keys(session.clinic.seen ?? {}).length, 0, 'no plant examined on the record');
+    const pages = { ...perfectPages(L1), practice: { status: 'sick', cause: 'fungus', disease: 'peanut-leaf-spot' } };
+    const sub = await c2.call('POST', '/missionAttempts', { token: f2.tokens.ana, body: { attemptId: s.body.attemptId, studentId: f2.ana._id, missionId: m._id, answers: { pages }, timeSpentSeconds: 60 } });
+    assert.equal(sub.status, 400, 'a practice page in the journal is refused');
+  });
+});

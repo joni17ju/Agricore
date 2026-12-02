@@ -19,7 +19,7 @@ export default function Journal({ data, plants, pages, order, current, onPage, o
   const taken = (reqId) => Object.entries(pages).some(([id, pg]) => id !== plant?.id && pg?.request === reqId);
   const at = order.indexOf(current);
   return (
-    <section className="pc-journal" aria-label="Journal">
+    <section className="pc-journal" aria-label="Journal" data-tour="journal">
       <header className="pc-journal__head">
         <h2><Icon name="book" size={18} /> Journal</h2>
         <div className="pc-journal__tabs" role="tablist" aria-label="Journal pages">
@@ -59,7 +59,7 @@ export default function Journal({ data, plants, pages, order, current, onPage, o
             {(page.marks ?? []).length > 0 && <p className="pc-muted"><Icon name="target" size={14} /> {page.marks.length} red circle{page.marks.length === 1 ? '' : 's'} marked with the zoom scope.</p>}
           </fieldset>
 
-          <fieldset className="pc-field" disabled={submitted}>
+          <fieldset className="pc-field" disabled={submitted} data-tour="journal-status">
             <legend>Is the plant healthy or sick?</legend>
             <div className="pc-seg" role="radiogroup">
               {['healthy', 'sick'].map((v) => (
@@ -123,7 +123,7 @@ export default function Journal({ data, plants, pages, order, current, onPage, o
         </div>
       )}
 
-      <footer className="pc-journal__foot">
+      <footer className="pc-journal__foot" data-tour="journal-foot">
         {!submitted && (
           <>
             <p className="pc-muted" aria-live="polite">{canSubmit ? 'Every client has a finished page. Ready to submit!' : missing}</p>

@@ -163,11 +163,19 @@ export default function CoachTour({ steps, ctl, onClose, onFullTour }) {
     return () => window.cancelAnimationFrame(raf);
   }, [step]);
 
+  /*
+   * The card's size, measured after each render. Within one step it only
+   * grows: a card that is shorter when placed wide (beside a very large
+   * target) would otherwise flip between two placements forever.
+   */
+  const tallest = useRef({ index: -1, h: 0 });
   useLayoutEffect(() => {
     const el = cardRef.current;
     if (!el) return;
+    if (tallest.current.index !== index) tallest.current = { index, h: 0 };
     const w = Math.min(380, window.innerWidth - 20);
-    const h = el.scrollHeight;
+    const h = Math.max(el.scrollHeight, tallest.current.h);
+    tallest.current.h = h;
     if (Math.abs(h - cardSize.h) > 2 || w !== cardSize.w) setCardSize({ w, h });
   });
 

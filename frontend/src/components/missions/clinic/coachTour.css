@@ -1,0 +1,54 @@
+/* The spotlight tutorial (the same component and look as Module 5; a copy, so this game does not load the farm styles). */
+.ipm-coach { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+.ipm-coach__block { position: fixed; pointer-events: auto; background: transparent; }
+.ipm-coach__hole {
+  position: fixed;
+  pointer-events: none;
+  border-radius: 14px;
+  box-shadow: 0 0 0 3px #ffd34d, 0 0 22px 6px rgba(255, 211, 77, 0.65), 0 0 0 200vmax rgba(8, 16, 11, 0.64);
+  transition: left 320ms ease, top 320ms ease, width 320ms ease, height 320ms ease, border-radius 320ms ease;
+  animation: ipm-coach-pulse 1.6s ease-in-out infinite;
+}
+.ipm-coach__hole.is-none { left: 50%; top: 40%; width: 0; height: 0; animation: none; box-shadow: 0 0 0 200vmax rgba(8, 16, 11, 0.64); }
+.ipm-coach__hole.is-done { box-shadow: 0 0 0 4px #6fd27a, 0 0 24px 8px rgba(111, 210, 122, 0.7), 0 0 0 200vmax rgba(8, 16, 11, 0.5); }
+@keyframes ipm-coach-pulse {
+  50% { box-shadow: 0 0 0 5px #fff0a8, 0 0 30px 10px rgba(255, 211, 77, 0.8), 0 0 0 200vmax rgba(8, 16, 11, 0.64); }
+}
+.ipm-coach__card {
+  position: fixed;
+  z-index: 91;
+  pointer-events: auto;
+  max-width: calc(100vw - 20px);
+  padding: 14px 16px 12px;
+  border-radius: 16px;
+  background: #fffbe9;
+  border: 3px solid var(--ipm-gold, #f3c84b);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  color: var(--ink);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  transition: left 260ms ease, top 260ms ease;
+}
+.ipm-coach__count { margin: 0 0 2px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #8a6a12; }
+.ipm-coach__card h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font-size: 1.08rem; outline: none; }
+.ipm-coach__card p { margin: 0 0 8px; }
+.ipm-coach__check { color: var(--ipm-good, #2e8b3e); }
+.ipm-coach__task { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 9px; background: #fff0c6; font-weight: 700; }
+.ipm-coach__task.is-done { background: #def3dc; color: #1f6a2b; }
+.ipm-coach__actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.ipm-coach__actions > span { display: flex; gap: 6px; margin-left: auto; }
+.ipm-coach__btn { min-width: 76px; min-height: 44px; padding: 6px 14px; border-radius: 10px; border: 2px solid #1e5f2a; background: #2e9a3e; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.ipm-coach__btn.is-secondary { background: #fff; color: #1e5f2a; }
+.ipm-coach__btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.ipm-coach .ipm-linkbtn { min-height: 44px; padding: 0 4px; border: 0; background: none; font: inherit; font-weight: 700; color: #1e5f2a; text-decoration: underline; cursor: pointer; }
+.ipm-coach__card { color: #2f3a2a; }
+.ipm-coach__card h3:focus, .ipm-coach__card h3:focus-visible { outline: none !important; box-shadow: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .ipm-coach__hole, .ipm-coach__card { animation: none !important; transition: none !important; }
+}
+
+/* The "?" tutorial button in the mission's top bar. */
+.mission-topbar__slot { display: contents; }
+.pc-tourbtn { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 2px solid #2f3a2a; border-radius: 50%; background: #fff3c4; color: #2f3a2a; cursor: pointer; }
+.pc-tourbtn:focus-visible { outline: 3px solid #1f8a45; outline-offset: 2px; }
