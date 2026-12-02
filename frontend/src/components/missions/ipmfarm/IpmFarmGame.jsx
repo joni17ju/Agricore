@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CROPS, PESTS, TOOLS, TOOL_INFO } from '../../../utils/ipmFarm.js';
-import { PASSING_SCORE } from '../../../constants/rules.js';
 import { useAuth } from '../../../context/AuthContext.jsx';
 import Button from '../../common/Button.jsx';
 import Icon from '../../common/Icon.jsx';
 import { useMissionSound } from '../sound/MissionSound.jsx';
 import CoachTour from './CoachTour.jsx';
+import FarmIntro from './FarmIntro.jsx';
 import FarmMap from './FarmMap.jsx';
 import FarmPanel, { SpriteIcon } from './FarmPanel.jsx';
 import { buildTourSteps, readTourMemory, rememberTour, tourPlot } from './ipmTour.js';
@@ -189,7 +189,8 @@ export default function IpmFarmGame({ mission, module, onComplete, seed, resume 
   const userId = user?._id ?? 'guest';
   const sound = useMissionSound();
   const [ownSeed] = useState(previewSeed);
-  const [started, setStarted] = useState(Boolean(resume));
+  // The intro shows when a level opens, and again (with "Resume season") when a saved season is continued.
+  const [started, setStarted] = useState(false);
   const [practice, setPractice] = useState(0);
   const game = useIpmFarm({ scenarioData: data, seed: seed ?? ownSeed, resume, autosave, started, practice });
   const { farm, params: p, state: s } = game;
@@ -294,6 +295,8 @@ export default function IpmFarmGame({ mission, module, onComplete, seed, resume 
   const begin = () => {
     sound.click();
     setStarted(true);
+    // A resumed season simply continues (its tutorial and plan were done when it began).
+    if (resume) return;
     const seen = readTourMemory(userId);
     if (level === 1 && !seen.full) startTour('full');
     else if (level > 1 && !seen.levels.includes(level)) startTour('new');
@@ -350,37 +353,22 @@ export default function IpmFarmGame({ mission, module, onComplete, seed, resume 
 
   if (!started) {
     return (
-      <div className="ipm-game ipm-intro">
-        <header className="ipm-intro__head">
-          <span className="m3d__kicker">Module {module.moduleNumber} · Farm Manager · {data.lesson}</span>
-          <h2>{data.title}</h2>
-          <p>{data.instructions}</p>
-        </header>
-        <div className="ipm-intro__grid">
-          <section>
-            <h3><Icon name="info" size={16} /> How it works</h3>
-            <ol>
-              <li>{p.weeks} weeks, {p.plots.length} plots ({[...new Set(p.plots.map((x) => CROPS[x.crop].name))].join(', ')}) and {money(p.currency, p.budget)} to spend.</li>
-              <li><strong>Scout</strong> a plot to see its pests, then <strong>name</strong> each pest from its symptoms and signs.</li>
-              <li>Act only when a count reaches the action threshold (ET). Use <strong>Practice</strong>, <strong>Traps</strong>, <strong>Bio Control</strong> or <strong>Move or Clear</strong> first; <strong>Spray</strong> is the last resort.</li>
-              {p.seasonPlan && <li>Set the <strong>Season Plan</strong> (prevention) before the first day ends.</li>}
-              <li>Pause or speed up the days. The season ends at harvest; then submit it. Pass mark {PASSING_SCORE}%.</li>
-            </ol>
-          </section>
-          <section>
-            <h3><Icon name="target" size={16} /> Objectives</h3>
-            <ul className="ipm-objectives">{game.objectives.map((o) => <li key={o.id}><Icon name="target" size={14} /> {o.text}</li>)}</ul>
-            {game.challenges.length > 0 && (
-              <>
-                <h3 className="ipm-intro__sub"><Icon name="star" size={16} /> Challenges (optional, for stars)</h3>
-                <ul className="ipm-objectives">{game.challenges.map((c) => <li key={c.id}><Icon name={c.icon} size={14} /> <span><strong>{c.name}</strong> {'★'.repeat(c.stars)}: {c.text}</span></li>)}</ul>
-              </>
-            )}
-            <p className="text-muted ipm-keys">Keyboard: 1–6 tools, arrows and Enter on the map, Space pause, N next day, G guide, H hint.</p>
-          </section>
-        </div>
-        <Button size="lg" icon="play" onClick={begin}>Start the season</Button>
-      </div>
+      <FarmIntro
+        data={data}
+        params={p}
+        level={level}
+        objectives={game.objectives}
+        challenges={game.challenges}
+        isResume={Boolean(resume)}
+        resumeWeek={Math.floor((s.day ?? 0) / 7) + 1}
+        onStart={begin}
+        onTutorial={() => {
+          sound.click();
+          setStarted(true);
+          startTour('full');
+        }}
+        backTo={module?._id ? `/student/modules/${module._id}/mission` : null}
+      />
     );
   }
 
