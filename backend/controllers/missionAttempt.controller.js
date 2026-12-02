@@ -15,13 +15,16 @@ import { scoreMission } from '../utils/scoring.js';
 import { validateActions } from '../utils/populationSim.js';
 import { validateFarmLog } from '../utils/ipmFarm.js';
 import { checkRound, dealCards, factsFor, hintFor, labellingRules, revealRound, roundsOf } from '../utils/photoLabelling.js';
+import { checkClinicAnswers, clinicRules, hintFor as clinicHintFor, applyToolUse } from '../utils/plantClinic.js';
 
 /** Games scored by replaying the student's moves with the session's seed. */
 const SEEDED_GAMES = [GAME_TYPES.POPULATION_SIM, GAME_TYPES.IPM_FARM];
 /** Games that need a started session to be submitted at all (seeded, or checked on the server). */
 // Checked round by round on the server, from a key dealt at the start (see utils/photoLabelling.js).
 const LABELLING_GAMES = [GAME_TYPES.PHOTO_LABELLING, GAME_TYPES.DRAG_AND_DROP];
-const SESSION_GAMES = [...SEEDED_GAMES, ...LABELLING_GAMES];
+// Plant Clinic: each tool use is answered (and counted) by the server; the key never leaves it (utils/plantClinic.js).
+const CLINIC_GAMES = [GAME_TYPES.PLANT_CLINIC];
+const SESSION_GAMES = [...SEEDED_GAMES, ...LABELLING_GAMES, ...CLINIC_GAMES];
 import { httpError, toObjectId } from '../utils/http.js';
 
 /** Attempts longer than this are treated as an idle tab, not real play time. */
@@ -111,6 +114,7 @@ export async function startMissionAttempt(req, res) {
       const session = await MissionSession.create({
         _id: sessionId, studentId, missionId, startedAt: now, seed,
         ...(dealt ? { labelling: { key: dealt.key, rounds: {} } } : {}),
+        ...(CLINIC_GAMES.includes(gameType) ? { clinic: { v: 0, uses: {}, seen: {}, hints: 0, hinted: [] } } : {}),
       });
       return res.status(201).json({
         attemptId: session._id,
@@ -228,6 +232,11 @@ export async function createMissionAttempt(req, res) {
       ? 'AgriCore has been updated. Please reload the page and start the level again.'
       : 'These labels could not be checked: the rounds are missing.');
   }
+  if (CLINIC_GAMES.includes(gameType)) {
+    // Unfinished, malformed or tampered journals are refused before anything is recorded.
+    const checked = checkClinicAnswers(mission.scenarioData, answers);
+    if (!checked.ok) throw sessionError(400, checked.code ?? 'answers_invalid', checked.error);
+  }
   if (SEEDED_GAMES.includes(gameType)) {
     const checked = gameType === GAME_TYPES.IPM_FARM
       ? validateFarmLog(mission.scenarioData, answers.log)
@@ -248,6 +257,9 @@ export async function createMissionAttempt(req, res) {
 
   try {
     if (LABELLING_GAMES.includes(gameType) && !session?.labelling?.key) {
+      throw sessionError(409, 'attempt_invalid', 'This try was started before an update. Please restart the mission.');
+    }
+    if (CLINIC_GAMES.includes(gameType) && !session?.clinic) {
       throw sessionError(409, 'attempt_invalid', 'This try was started before an update. Please restart the mission.');
     }
     if (SEEDED_GAMES.includes(gameType) && !Number.isInteger(session?.seed)) {
@@ -289,7 +301,7 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
     gameType,
     scenarioData: mission.scenarioData,
     answers,
-    context: { seed: session?.seed ?? null, labelling: session?.labelling ?? null },
+    context: { seed: session?.seed ?? null, labelling: session?.labelling ?? null, clinic: session?.clinic ?? null },
   });
   // A replay that fails (an action the season did not allow) records nothing.
   if (breakdown?.invalid) throw httpError(400, `These moves could not be checked: ${breakdown.error}`);
@@ -545,4 +557,66 @@ export async function hintLabellingRound(req, res) {
   if (!hint) throw httpError(409, 'Every box is already right.');
   await saveRound(session, roundId, rec, { ...rec, tries: rec.tries ?? 0, hints: hints + 1 });
   res.json({ roundId, ...hint, hintsLeft: rules.hintsPerRound - hints - 1 });
+}
+
+/** The student's own in-progress Plant Clinic session, with its mission. */
+async function clinicSession(req) {
+  const attemptId = req.params.attemptId;
+  if (!mongoose.isValidObjectId(attemptId)) throw sessionError(400, 'attempt_invalid', 'Invalid attempt id.');
+  const session = await MissionSession.findById(attemptId).lean();
+  if (!session) throw sessionError(404, 'attempt_invalid', 'This mission attempt was not found. Please start the mission again.');
+  if (String(session.studentId) !== String(req.user._id)) throw sessionError(403, 'attempt_forbidden', 'This mission attempt belongs to another account.');
+  if (session.status === SESSION_STATUS.REPLACED) throw sessionError(409, 'attempt_replaced', 'This mission was opened in another tab. Please continue there or restart.');
+  if (session.status !== SESSION_STATUS.IN_PROGRESS) throw sessionError(409, 'attempt_already_submitted', 'This attempt has already been submitted.');
+  if (Date.now() - new Date(session.startedAt).getTime() > SESSION_MAX_AGE_MS) throw sessionError(409, 'attempt_expired', 'This mission was started too long ago. Please restart it.');
+  if (!session.clinic) throw httpError(400, 'This attempt is not a Plant Clinic level.');
+  const mission = await Mission.findById(session.missionId).lean();
+  if (!mission) throw httpError(404, 'Mission not found.');
+  return { session, mission };
+}
+
+/*
+ * Saves the clinic record only if it is still the one that was read, so two
+ * requests at once cannot both spend the last use of a tool.
+ */
+async function saveClinic(session, next) {
+  const updated = await MissionSession.findOneAndUpdate(
+    { _id: session._id, status: SESSION_STATUS.IN_PROGRESS, 'clinic.v': session.clinic.v ?? 0 },
+    { $set: { clinic: { ...next, v: (session.clinic.v ?? 0) + 1 } } },
+    { returnDocument: 'after' },
+  );
+  if (!updated) throw httpError(409, 'Another action was in progress. Please try again.');
+}
+
+/**
+ * POST /api/missionAttempts/:attemptId/clinic/tool  { plantId, tool }
+ *
+ * The clue that tool gives for that plant (or "Nothing unusual."), from the
+ * key kept on the server. A new tool use spends one of the level's uses of
+ * that tool; using it again on the same plant is free.
+ */
+export async function clinicToolRoute(req, res) {
+  const { session, mission } = await clinicSession(req);
+  const plantId = String(req.body?.plantId ?? '');
+  const tool = String(req.body?.tool ?? '');
+  const result = applyToolUse(mission.scenarioData, session.clinic, plantId, tool);
+  if (!result.ok) throw sessionError(result.code === 'tool_limit' ? 409 : 400, result.code ?? 'tool_invalid', result.error);
+  // Only a new tool use (not seen on this plant before) changes the record.
+  if (JSON.stringify(result.record.seen) !== JSON.stringify(session.clinic.seen ?? {})) await saveClinic(session, result.record);
+  res.json({ plantId, tool, ...result.clue, left: result.left });
+}
+
+/**
+ * POST /api/missionAttempts/:attemptId/clinic/hint
+ * Names a plant worth examining, and records the hint (it lowers the score a little).
+ */
+export async function clinicHintRoute(req, res) {
+  const { session, mission } = await clinicSession(req);
+  const rules = clinicRules(mission.scenarioData);
+  const hints = session.clinic.hints ?? 0;
+  if (hints >= rules.hintsPerLevel) throw httpError(409, 'No hints left in this level.');
+  const hint = clinicHintFor(mission.scenarioData, session.clinic);
+  if (!hint) throw httpError(409, 'There is nothing left to hint at.');
+  await saveClinic(session, { ...session.clinic, hints: hints + 1, hinted: [...(session.clinic.hinted ?? []), hint.plantId] });
+  res.json({ ...hint, hintsLeft: rules.hintsPerLevel - hints - 1, penalty: rules.hintPenalty });
 }

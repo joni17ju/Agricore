@@ -26,6 +26,7 @@ const silent = () => {};
 const NOOP = {
   click: silent, pickup: silent, drop: silent, correct: silent, wrong: silent, tick: silent,
   start: silent, victory: silent, fail: silent, badge: silent, resetStreak: silent, spray: silent, harvest: silent, alert: silent,
+  whir: silent, sniff: silent, squish: silent, flip: silent, scribble: silent, stamp: silent, lift: silent, jingle: silent, setBed: silent,
   enabled: false, muted: true, volume: 0, setMuted: silent, setVolume: silent,
 };
 
@@ -137,6 +138,16 @@ export function MissionSoundProvider({ children }) {
     spray: () => engine.play('spray'),
     harvest: () => engine.play('harvest'),
     alert: () => engine.play('alert'),
+    // Plant Clinic tool sounds, and the quiet greenhouse music and ambience (setBed(null) stops it).
+    whir: () => engine.play('whir'),
+    sniff: () => engine.play('sniff'),
+    squish: () => engine.play('squish'),
+    flip: () => engine.play('flip'),
+    scribble: () => engine.play('scribble'),
+    stamp: () => engine.play('stamp'),
+    lift: () => engine.play('lift'),
+    jingle: () => engine.play('jingle'),
+    setBed: (bed) => engine.setBed(bed),
     correct: () => {
       streak.current += 1;
       engine.play('correct');

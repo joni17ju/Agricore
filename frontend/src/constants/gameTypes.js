@@ -16,6 +16,8 @@ export const GAME_TYPES = Object.freeze({
   IPM_FARM: 'ipm-farm',
   // A general engine: label the parts of real photos, round by round (utils/photoLabelling.js).
   PHOTO_LABELLING: 'photo-labelling',
+  // Module 2's Plant Clinic: examine plants with tools, keep a journal, diagnose each client's plant (utils/plantClinic.js).
+  PLANT_CLINIC: 'plant-clinic',
 });
 
 export const GAME_TYPE_INFO = Object.freeze({
@@ -56,6 +58,10 @@ export const GAME_TYPE_INFO = Object.freeze({
     label: 'Photo Labelling',
     shortDescription: 'Drag the word cards onto the right parts of real photos, check your labels and learn a fact about each part.',
   },
+  [GAME_TYPES.PLANT_CLINIC]: {
+    label: 'Plant Clinic',
+    shortDescription: 'Examine plants in a greenhouse clinic with a zoom scope and other tools, mark the symptoms, and diagnose the plant of each client in your journal.',
+  },
 });
 
 /**
@@ -76,7 +82,7 @@ export const MANUSCRIPT_GAME_TYPES = Object.freeze({
  * IPM Farm Manager is Module 5's strategy game.
  */
 export const GAME_FAMILIES = Object.freeze({
-  [GAME_TYPES.IDENTIFICATION]: [GAME_TYPES.IDENTIFICATION, GAME_TYPES.INSPECTION],
+  [GAME_TYPES.IDENTIFICATION]: [GAME_TYPES.IDENTIFICATION, GAME_TYPES.INSPECTION, GAME_TYPES.PLANT_CLINIC],
   [GAME_TYPES.DRAG_AND_DROP]: [GAME_TYPES.DRAG_AND_DROP, GAME_TYPES.PHOTO_LABELLING],
   [GAME_TYPES.STRATEGY_MANAGEMENT]: [GAME_TYPES.STRATEGY_MANAGEMENT, GAME_TYPES.IPM_FARM],
 });

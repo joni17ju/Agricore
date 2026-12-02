@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { checkLabellingRound, createMissionAttempt, hintLabellingRound, listMissionAttempts, startMissionAttempt } from '../controllers/missionAttempt.controller.js';
+import { checkLabellingRound, clinicHintRoute, createMissionAttempt, hintLabellingRound, listMissionAttempts, startMissionAttempt, clinicToolRoute } from '../controllers/missionAttempt.controller.js';
 import { requireAuth, requireSelfOrStaff } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 
@@ -18,5 +18,8 @@ router.post('/missionAttempts/start', requireAuth, startLimit, startMissionAttem
 const checkLimit = rateLimit({ name: 'labelling-check', windowMs: 5 * 60 * 1000, max: 200 });
 router.post('/missionAttempts/:attemptId/check', requireAuth, checkLimit, checkLabellingRound);
 router.post('/missionAttempts/:attemptId/hint', requireAuth, checkLimit, hintLabellingRound);
+// Plant Clinic: each tool use and hint is answered and counted by the server.
+router.post('/missionAttempts/:attemptId/clinic/tool', requireAuth, checkLimit, clinicToolRoute);
+router.post('/missionAttempts/:attemptId/clinic/hint', requireAuth, checkLimit, clinicHintRoute);
 router.post('/missionAttempts', requireAuth, submitLimit, requireSelfOrStaff((req) => req.body?.studentId), createMissionAttempt);
 export default router;

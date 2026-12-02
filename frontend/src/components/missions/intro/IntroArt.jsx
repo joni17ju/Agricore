@@ -4,6 +4,7 @@ import LeafSpecimen from '../../illustrations/LeafSpecimen.jsx';
 import PestIllustration from '../../illustrations/PestIllustration.jsx';
 import WeedSpecimen from '../../illustrations/WeedSpecimen.jsx';
 import FarmPreview from '../ipmfarm/FarmPreview.jsx';
+import { Greenhouse, LeafSpecimen as ClinicLeaf, PottedPlant } from '../clinic/clinicArt.jsx';
 
 /*
  * The picture at the top of a mission intro, drawn from each game's own
@@ -108,12 +109,34 @@ function LabellingArt({ art, image, boxes = [] }) {
   );
 }
 
+/** Module 2: the Plant Clinic greenhouse, with the zoom scope over a leaf and a few red marks. */
+function ClinicArt({ plants = [] }) {
+  const spots = [
+    { id: 'a', x: 38, y: 40, r: 5, look: 'brown-spot', minZoom: 1 },
+    { id: 'b', x: 60, y: 58, r: 4.5, look: 'brown-spot', minZoom: 1 },
+    { id: 'c', x: 52, y: 30, r: 2.5, look: 'brown-spot', minZoom: 1 },
+  ];
+  return (
+    <div className="mi-art mi-art--clinic">
+      <Greenhouse />
+      <div className="mi-clinic__shelf" aria-hidden="true">
+        {plants.slice(0, 5).map((p, i) => <PottedPlant key={i} crop={p.crop} look={p.look} />)}
+      </div>
+      <div className="mi-clinic__scope" aria-hidden="true">
+        <ClinicLeaf crop="peanut" spots={spots} zoom={3} />
+        <svg viewBox="0 0 100 100" className="mi-clinic__marks">{spots.map((s) => <circle key={s.id} cx={s.x} cy={s.y} r={s.r + 3} />)}</svg>
+      </div>
+    </div>
+  );
+}
+
 export default function IntroArt({ picture, label }) {
   const p = picture ?? { kind: 'decision' };
   let art;
   if (p.kind === 'farm' && p.params) art = <FarmPreview params={p.params} label={p.label ?? label} />;
   else if (p.kind === 'leaf') art = <LeafArt specimenKey={p.specimenKey} spots={p.spots} />;
   else if (p.kind === 'matching') art = <MatchingArt pests={p.pests} />;
+  else if (p.kind === 'clinic') art = <ClinicArt plants={p.plants} />;
   else if (p.kind === 'labelling') art = <LabellingArt art={p.art} image={p.image} boxes={p.boxes} />;
   else art = <DecisionArt sceneKey={p.sceneKey} />;
   if (p.kind === 'farm') return art;

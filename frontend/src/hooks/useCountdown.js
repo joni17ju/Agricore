@@ -8,7 +8,8 @@ import { useMissionPaused } from '../components/missions/exit/missionPause.js';
 export function useCountdown(totalSeconds, { isRunning = true, onExpire } = {}) {
   const [remaining, setRemaining] = useState(totalSeconds);
   // Also paused while a mission's exit dialog is open (the time never counts against the student).
-  const running = isRunning && !useMissionPaused();
+  const paused = useMissionPaused();
+  const running = isRunning && !paused;
   const onExpireRef = useRef(onExpire);
   onExpireRef.current = onExpire;
 

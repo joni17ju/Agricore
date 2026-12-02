@@ -12,6 +12,7 @@ import { describeFeedback } from './missionFeedback.js';
 import PopulationSeason from './population/PopulationSeason.jsx';
 import IpmSeasonReport from './ipmfarm/IpmSeasonReport.jsx';
 import LabellingReview from './labelling/LabellingReview.jsx';
+import ClinicReview from './clinic/ClinicReview.jsx';
 import LevelActions from './labelling/LevelActions.jsx';
 
 const LEAVES = Array.from({ length: 14 }, (_, i) => i);
@@ -140,6 +141,7 @@ export default function MissionResult({ result, answers, mission, module, onRetr
       {gameType === 'population-sim' && <PopulationSeason breakdown={result.breakdown} />}
       {gameType === 'ipm-farm' && <IpmSeasonReport breakdown={result.breakdown} />}
       {(gameType === 'photo-labelling' || gameType === 'drag-and-drop') && <LabellingReview breakdown={result.breakdown} />}
+      {gameType === 'plant-clinic' && <ClinicReview breakdown={result.breakdown} mission={mission} />}
 
       <section className="mission-result__feedback">
         <h2><Icon name="clipboard" size={20} /> Feedback</h2>

@@ -12,8 +12,10 @@
  * tap or click inside a mission — browsers (and iOS in particular) block audio
  * before a user gesture, and nothing should sound on page load.
  */
+import { startAmbience, startMusic } from '../scenario/audio/synth.js';
+
 const MAX_VOICES = 6;
-const RESULT_SOUNDS = new Set(['correct', 'wrong', 'victory', 'fail', 'badge', 'start', 'combo', 'harvest', 'alert']);
+const RESULT_SOUNDS = new Set(['correct', 'wrong', 'victory', 'fail', 'badge', 'start', 'combo', 'harvest', 'alert', 'jingle', 'stamp', 'whir', 'sniff', 'squish', 'flip', 'scribble', 'lift']);
 
 const NOTE = { C4: 261.63, E4: 329.63, G4: 392.0, C5: 523.25, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, E6: 1318.5, G6: 1568 };
 
@@ -30,6 +32,22 @@ export function createMissionSoundEngine() {
   let tapOpen = false;
 
   const now = () => (ctx ? ctx.currentTime : 0);
+  // A quiet background bed (music and ambience) some games ask for: { music, ambience } names.
+  let bedWanted = null;
+  let bed = null;
+  function stopBed() {
+    bed?.music?.stop();
+    bed?.ambience?.stop?.();
+    bed?.gain?.disconnect();
+    bed = null;
+  }
+  function startBed() {
+    if (!ctx || !master || !bedWanted || bed) return;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.45;
+    gain.connect(master);
+    bed = { gain, music: bedWanted.music ? startMusic(ctx, gain, bedWanted.music) : null, ambience: bedWanted.ambience ? startAmbience(ctx, gain, bedWanted.ambience) : null };
+  }
 
   /** One enveloped tone. Returns its end time. */
   function tone({ freq, type = 'sine', start = 0, duration = 0.12, gain = 0.3, attack = 0.005, slideTo = null, filter = null }) {
@@ -145,6 +163,23 @@ export function createMissionSoundEngine() {
       tone({ freq: 880, slideTo: 660, type: 'square', duration: 0.12, gain: 0.08, filter: 1800 });
       tone({ freq: 880, slideTo: 660, type: 'square', start: 0.18, duration: 0.12, gain: 0.08, filter: 1800 });
     },
+    // Plant Clinic tools: the zoom scope's whir, a sniff, a squish, a page flip, a pen scribble, a stamp, a lift.
+    whir: () => tone({ freq: 300, slideTo: 900, type: 'sawtooth', duration: 0.28, gain: 0.05, filter: 1400 }),
+    sniff: () => {
+      hiss({ duration: 0.18, gain: 0.07, from: 3000, to: 4200 });
+      hiss({ start: 0.24, duration: 0.22, gain: 0.08, from: 3000, to: 4600 });
+    },
+    squish: () => tone({ freq: 220, slideTo: 90, type: 'sine', duration: 0.18, gain: 0.2, filter: 600 }),
+    flip: () => hiss({ duration: 0.22, gain: 0.07, from: 1800, to: 5000 }),
+    scribble: () => [0, 0.07, 0.14, 0.21].forEach((t) => hiss({ start: t, duration: 0.06, gain: 0.05, from: 4200, to: 2600 })),
+    stamp: () => {
+      tone({ freq: 110, type: 'sine', duration: 0.14, gain: 0.3 });
+      hiss({ duration: 0.08, gain: 0.08, from: 900, to: 400 });
+    },
+    lift: () => tone({ freq: 260, slideTo: 520, type: 'triangle', duration: 0.22, gain: 0.12 }),
+    jingle: () => {
+      [NOTE.C5, NOTE.E5, NOTE.G5, NOTE.C6, NOTE.G5, NOTE.C6].forEach((f, i) => tone({ freq: f, type: 'triangle', start: i * 0.1, duration: i === 5 ? 0.5 : 0.14, gain: 0.18 }));
+    },
     badge: () => {
       [2093, 2637, 3136, 2637, 3520].forEach((f, i) => tone({ freq: f, start: i * 0.06, duration: 0.12, gain: 0.08 }));
     },
@@ -168,6 +203,13 @@ export function createMissionSoundEngine() {
         source.start(0);
       }
       if (ctx.state === 'suspended' && !muted) ctx.resume().catch(() => {});
+      if (!muted) startBed();
+    },
+    /** Background music and ambience for this game (null stops it). Starts once the audio is unlocked. */
+    setBed(wanted) {
+      bedWanted = wanted;
+      stopBed();
+      if (ctx && !muted) startBed();
     },
     play(name, arg) {
       if (!ctx || muted || ctx.state !== 'running' || !SOUNDS[name]) return;
@@ -210,8 +252,13 @@ export function createMissionSoundEngine() {
       muted = value;
       if (!ctx) return;
       master.gain.setTargetAtTime(value ? 0 : volume, ctx.currentTime, 0.02);
-      if (value) ctx.suspend().catch(() => {});
-      else ctx.resume().catch(() => {});
+      if (value) {
+        ctx.suspend().catch(() => {});
+        stopBed();
+      } else {
+        ctx.resume().catch(() => {});
+        startBed();
+      }
     },
     /** Silence immediately (tab hidden). */
     suspend() {
@@ -222,6 +269,7 @@ export function createMissionSoundEngine() {
     },
     /** Stop everything and release the audio hardware (leaving the mission). */
     close() {
+      stopBed();
       if (!ctx) return;
       ctx.close().catch(() => {});
       ctx = null;

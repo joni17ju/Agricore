@@ -9,7 +9,7 @@ const { Schema } = mongoose;
  *
  * gameType picks which mission game the module uses.
  */
-export const GAME_TYPES = ['decision-making', 'identification', 'matching', 'drag-and-drop', 'strategy-management', 'inspection', 'population-sim', 'ipm-farm', 'photo-labelling'];
+export const GAME_TYPES = ['decision-making', 'identification', 'matching', 'drag-and-drop', 'strategy-management', 'inspection', 'population-sim', 'ipm-farm', 'photo-labelling', 'plant-clinic'];
 
 const moduleSchema = new Schema(
   {

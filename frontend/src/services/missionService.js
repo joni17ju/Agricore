@@ -142,6 +142,16 @@ export async function hintLabellingRound(attemptId, roundId) {
   return api.post(`/missionAttempts/${attemptId}/hint`, { roundId });
 }
 
+/** Plant Clinic: one tool use on one plant; the server answers with the clue and counts the use. */
+export async function clinicToolUse(attemptId, plantId, tool) {
+  return api.post(`/missionAttempts/${attemptId}/clinic/tool`, { plantId, tool });
+}
+
+/** Plant Clinic: a plant worth examining (recorded as a hint by the server). */
+export async function clinicHint(attemptId) {
+  return api.post(`/missionAttempts/${attemptId}/clinic/hint`, {});
+}
+
 /** Error codes from the server that mean "this attempt can no longer be submitted". */
 export const ATTEMPT_ENDED_CODES = Object.freeze([
   'attempt_replaced',

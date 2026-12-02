@@ -233,6 +233,36 @@ function farm(d) {
   };
 }
 
+function clinic(d) {
+  const plants = Array.isArray(d.plants) ? d.plants : [];
+  const requests = Array.isArray(d.requests) ? d.requests : [];
+  const tools = Array.isArray(d.tools) ? d.tools : [];
+  return {
+    title: String(d.title ?? '').replace(/^Plant Clinic:\s*/i, ''),
+    goal: `Help ${plural(requests.length || 1, 'client')}: find the plant like theirs, examine it, and diagnose what is wrong.`,
+    facts: [
+      { icon: 'sprout', text: plural(plants.length, 'plant') },
+      { icon: 'clipboard', text: plural(requests.length, 'request') },
+      { icon: 'search', text: plural(tools.length, 'tool') },
+    ],
+    steps: [
+      { icon: 'hand', title: 'Pick a plant', text: 'Tap a plant on the shelf.' },
+      { icon: 'zoom-in', title: 'Use your tools', text: 'Zoom, smell, touch, flip, lift.' },
+      { icon: 'book', title: 'Note your clues', text: 'Pin clues and fill its journal page.' },
+      { icon: 'check-circle', title: 'Submit your diagnosis', text: 'Match each client, then submit.' },
+    ],
+    goals: [
+      { id: 'match', chip: 'Match every client', text: 'Find the plant each client describes.' },
+      { id: 'marks', chip: 'Circle the symptoms', text: 'Zoom in and put a red circle on each symptom: some only show at high magnification.' },
+      { id: 'cause', chip: 'Name the cause', text: 'Choose the right cause and disease.' },
+      { id: 'tools', chip: 'Use tools wisely', text: 'Tools have limited uses: think before you use one.' },
+    ],
+    keys: 'Tab moves between plants and tools · Enter picks · in the scope: arrows move, + and − zoom, Enter marks',
+    picture: { kind: 'clinic', plants: plants.slice(0, 5).map((p) => ({ crop: p.crop, look: p.art?.look })) },
+    primaryLabel: 'Open the clinic',
+  };
+}
+
 function generic(d) {
   return {
     goal: short(d.instructions || 'Play the level and use what you learned in the topic.'),
@@ -257,6 +287,7 @@ const BUILDERS = {
   [GAME_TYPES.DRAG_AND_DROP]: labelling,
   [GAME_TYPES.PHOTO_LABELLING]: labelling,
   [GAME_TYPES.IPM_FARM]: farm,
+  [GAME_TYPES.PLANT_CLINIC]: clinic,
 };
 
 /**

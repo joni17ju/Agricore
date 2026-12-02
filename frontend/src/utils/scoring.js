@@ -16,12 +16,15 @@
  *                        (replayed with the attempt's seed; a claimed score must match)
  *   photo-labelling      { rounds: { [roundId]: { [boxId]: cardId } } } (the placements last checked)
  *                        (scored from the session's check record: context.labelling)
+ *   plant-clinic         { pages: { [plantId]: { status, symptoms, cause, disease, request, marks } } }
+ *                        (tool uses and hints from the session's record: context.clinic)
  */
 import { GAME_TYPES } from '../constants/gameTypes.js';
 import { getEnvironmentalGrade, isPassingScore } from './gamification.js';
 import { scorePopulationSim } from './populationSim.js';
 import { scoreIpmFarm } from './ipmFarm.js';
 import { scoreLabelling } from './photoLabelling.js';
+import { scoreClinic } from './plantClinic.js';
 
 const clampScore = (value) => Math.max(0, Math.min(100, Math.round(value)));
 
@@ -269,6 +272,8 @@ const SCORERS = {
   [GAME_TYPES.IPM_FARM]: (scenarioData, answers, context) => scoreIpmFarm(scenarioData, answers, context?.seed),
   // Scored from the server's own record of each round's checks (context.labelling), never from the browser.
   [GAME_TYPES.PHOTO_LABELLING]: (scenarioData, answers, context) => scoreLabelling(scenarioData, answers, context?.labelling),
+  // The journal against the key; tool uses and hints from the server's record of the play (context.clinic).
+  [GAME_TYPES.PLANT_CLINIC]: (scenarioData, answers, context) => scoreClinic(scenarioData, answers, context?.clinic),
 };
 
 /**

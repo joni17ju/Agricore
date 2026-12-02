@@ -1,5 +1,6 @@
 import { GAME_TYPES } from '../constants/gameTypes.js';
 import { isDragDropScenario, publicScenario } from './photoLabelling.js';
+import { publicClinic } from './plantClinic.js';
 
 /**
  * Whether a mission carries a labelling answer key (by its game type or its
@@ -19,8 +20,11 @@ const isLabelling = (mission) =>
  * missionAttempt.controller.js). Every other game is returned unchanged.
  */
 export function missionForStudent(mission) {
-  if (!mission || !isLabelling(mission)) return mission;
+  if (!mission) return mission;
   const plain = typeof mission.toObject === 'function' ? mission.toObject() : mission;
+  // Plant Clinic: the plants and requests only; diagnoses, symptoms and clues stay on the server (utils/plantClinic.js).
+  if (plain.gameType === GAME_TYPES.PLANT_CLINIC) return { ...plain, scenarioData: publicClinic(plain.scenarioData) };
+  if (!isLabelling(mission)) return mission;
   return { ...plain, scenarioData: publicScenario(plain.scenarioData) };
 }
 

@@ -19,6 +19,7 @@
  */
 import { validateFarmScenario } from './ipmFarm.js';
 import { validateLabellingScenario } from './photoLabelling.js';
+import { validateClinicScenario } from './plantClinic.js';
 
 /** Max XP a single mission may award. Twice the highest module tier (250). */
 export const MAX_XP_LIMIT = 500;
@@ -552,6 +553,13 @@ function photoLabelling(c, data) {
   for (const w of warnings) c.warn(w.path, w.message);
 }
 
+/** Plant Clinic (utils/plantClinic.js): plants, client requests, tool clues and the key. */
+function plantClinic(c, data) {
+  const { errors, warnings } = validateClinicScenario(data);
+  for (const e of errors) c.error(e.path, e.message);
+  for (const w of warnings) c.warn(w.path, w.message);
+}
+
 const VALIDATORS = {
   'decision-making': decisionMaking,
   identification,
@@ -562,6 +570,7 @@ const VALIDATORS = {
   'population-sim': populationSim,
   'ipm-farm': ipmFarm,
   'photo-labelling': photoLabelling,
+  'plant-clinic': plantClinic,
 };
 
 /**

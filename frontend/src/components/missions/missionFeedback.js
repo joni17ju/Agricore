@@ -189,6 +189,18 @@ function labellingFeedback(breakdown) {
   });
 }
 
+/** Plant Clinic: one line per client request (the page-by-page review follows on the result screen). */
+function clinicFeedback(scenarioData, breakdown) {
+  if (!breakdown?.clinic) return [];
+  const requests = scenarioData?.requests ?? [];
+  return (breakdown.requests ?? []).map((r, i) => {
+    const q = requests.find((x) => x.id === r.requestId);
+    const ok = r.match && r.cause && r.disease;
+    const parts = [r.match ? 'right plant' : 'wrong plant', r.cause ? 'right cause' : 'wrong cause', r.disease ? 'right disease' : 'wrong disease'];
+    return { ok, title: `Request ${i + 1}${q ? ` from ${q.from}` : ''}: ${ok ? 'diagnosed correctly' : 'not fully right'}`, detail: `${parts.join(', ')}.` };
+  });
+}
+
 export function describeFeedback({ gameType, scenarioData, breakdown, answers }) {
   switch (gameType) {
     case GAME_TYPES.DECISION_MAKING:
@@ -210,6 +222,8 @@ export function describeFeedback({ gameType, scenarioData, breakdown, answers })
       return labellingFeedback(breakdown);
     case GAME_TYPES.IPM_FARM:
       return ipmFarmFeedback(scenarioData, breakdown);
+    case GAME_TYPES.PLANT_CLINIC:
+      return clinicFeedback(scenarioData, breakdown);
     default:
       return [];
   }

@@ -56,6 +56,8 @@ const missionSessionSchema = new Schema(
      * The attempt is scored from this record, not from the browser.
      */
     labelling: { type: Schema.Types.Mixed, default: undefined },
+    /** Plant Clinic only: the tool uses, plants examined and hints of this play (utils/plantClinic.js). */
+    clinic: { type: Schema.Types.Mixed, default: undefined },
   },
   { collection: 'missionSessions', timestamps: true },
 );
