@@ -21,6 +21,14 @@ const missionSchema = new Schema(
     // Null plays the module's game; a value lets one level use another game,
     // e.g. a decision scenario for a concept topic in a drag-and-drop module.
     gameType: { type: String, enum: [...Object.values(GAME_TYPES), null], default: null },
+    /*
+     * An unpublished level is kept with all its attempts, completions and XP,
+     * but students no longer see it and it no longer counts in the level map,
+     * module progress, module clearing or "Next level" (see PUBLISHED in
+     * utils/missionView.js). Instructors still see it, marked unpublished.
+     * Missing on older documents: they are published.
+     */
+    isPublished: { type: Boolean, default: true },
     isSeedData: { type: Boolean, default: false },
   },
   { collection: 'missions', timestamps: true },

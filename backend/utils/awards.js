@@ -24,7 +24,8 @@ export async function findClearedModuleNumbers(studentId, modules) {
   for (const module of modules) {
     const lessons = await Lesson.find({ moduleId: module._id }, { _id: 1 });
     if (lessons.length === 0) continue;
-    const missions = await Mission.find({ lessonId: { $in: lessons.map((l) => l._id) } }, { _id: 1 });
+    // Unpublished levels do not count towards clearing a module.
+    const missions = await Mission.find({ lessonId: { $in: lessons.map((l) => l._id) }, isPublished: { $ne: false } }, { _id: 1 });
     // A module with no missions is not "cleared" — there was nothing to clear.
     if (missions.length === 0) continue;
     if (missions.every((mission) => passedIds.has(String(mission._id)))) {

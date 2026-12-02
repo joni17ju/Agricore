@@ -1,11 +1,11 @@
 # Plant Clinic (Module 2)
 
-The Module 2 mission is a plant-clinic investigation game. In each level, farmers bring **client requests** (on the clipboard). The student does four things:
+The Module 2 mission is a plant-clinic investigation game set in a sunny greenhouse. In each level, farmers send **client requests** (notification cards). The student does four things:
 
 1. Picks plants off the greenhouse shelves.
-2. Examines them with tools.
+2. Examines them with five tools.
 3. Circles symptoms with the zoom scope.
-4. Fills in a journal page per plant, matching each client to their plant.
+4. Fills in a page of the **clinic journal** (a book) per plant, matching each client to their plant.
 
 Submitting the journal ends the level.
 
@@ -13,41 +13,52 @@ This document explains the level data, how to add plants, symptoms, tool clues a
 
 | Where | What |
 |---|---|
-| `backend/content/plant-clinic/module-2.json` | The 8 levels as installed (level *n* goes on the *n*th main-game level of Module 2) |
+| `backend/content/plant-clinic/module-2.json` | The 5 levels as installed, and `lessonNumbers` (level *n* goes on the first main-game level of lesson `lessonNumbers[n-1]`) |
 | `backend/utils/plantClinic.js` and `frontend/src/utils/plantClinic.js` | The rules (identical copies; a test compares them): public view, tool uses, hints, validation, scoring, review |
 | `backend/scripts/install-plant-clinic.js` | The install script (dry run by default, `--apply`, `--restore <backup>`) |
-| `frontend/src/components/missions/clinic/` | The game, art, zoom scope, journal, review and instructor preview |
+| `frontend/src/components/missions/clinic/` | The game (`PlantClinicGame.jsx`), notification requests (`Notifications.jsx`), the journal book (`Book.jsx`), art, zoom scope, tutorial, review and instructor preview |
 
 ## Levels and lessons
 
-Each level stays linked to its Module 2 topic (lesson), so levels practise one topic each, with difficulty increasing from Level 1 to Level 8.
+There is one level per Module 2 topic (lesson), with difficulty increasing from Level 1 to Level 5. Every level has at least one symptom that only shows at 20×.
 
-| Level | Topic | Plants and problems | Clients |
-|---|---|---|---|
-| 1 | Plant Pathology: healthy vs diseased | Cercospora leaf spot of peanut, bean rust, healthy peanut, bean, pepper, tomato | 2 |
-| 2 | Causes: biotic vs abiotic | Zinc deficiency (rice), rice blast, water stress (cucumber), nitrogen deficiency, healthy rice, cucumber, corn, tomato | 3 |
-| 3 | Causes: pathogen groups (the microscope arrives) | Mosaic virus (pepper), bacterial wilt (tomato), root-knot nematode (eggplant), water-stress decoy, healthy plants | 3 |
-| 4 | Disease cycle: inoculum, incubation, reproduction | Powdery mildew (one cucumber still in its latent period, visible only at 10× to 20×), rice sheath blight (sclerotia), rice blast, healthy plants | 2 |
-| 5 | Disease cycle: penetration, spread, survival | Mango anthracnose, banana leaf spot (Sigatoka), citrus canker (entry through leafminer wounds), healthy plants | 3 |
-| 6 | Epidemiology: weather and patterns | Late blight (tomato; uses the real photos), bacterial leaf blight (rice, after a typhoon), herbicide drift (abiotic, one edge of the field), bacterial-wilt decoy, healthy plants | 3 |
-| 7 | Epidemiology: wind and vectors | Corn rust, rice tungro (green leafhopper), nitrogen deficiency, bean rust, healthy plants | 4 |
-| 8 | Variability: races, pathovars, formae speciales | Fusarium wilt TR4 (Cavendish), bacterial leaf blight on a "resistant" variety, rice blast breaking resistance, Sigatoka and water-stress decoys | 4 |
+| Level | Lesson | Topic | Client plants (problems) | Other plants | Plants | Clients |
+|---|---|---|---|---|---|---|
+| 1 | 1 | Plant Pathology: healthy vs diseased, the disease triangle | Cercospora leaf spot (peanut), bean rust (a pustule only at 20×) | Healthy peanut, bean, tomato, pepper | 6 | 2 |
+| 2 | 3 | Causes: bacteria, nematodes, viruses, abiotic | Bacterial wilt (tomato), root-knot nematode (eggplant; yellowing at 20×), zinc deficiency (rice; a spot at 20×) | Water stress (tomato), mosaic virus (pepper), healthy plants | 8 | 3 |
+| 3 | 4 | Disease cycle (the microscope arrives) | Powdery mildew still in its latent period (cucumber; 10× to 20×), sheath blight (rice), anthracnose (mango; 20×) | Powdery mildew (second cucumber), healthy plants | 8 | 3 |
+| 4 | 5 | Epidemiology: weather, patterns, speed (Field Notes matter most) | Late blight (tomato; the real photos, 20×), bacterial leaf blight (rice), herbicide drift (tomato) | Corn rust, healthy plants | 8 | 3 |
+| 5 | 6 | Variability: races, resistance breakdown, look-alikes | Fusarium wilt TR4 (banana), bacterial leaf blight on a "resistant" rice (ooze at 20×), blast on a "blast-resistant" rice (10× to 20×), Sigatoka (banana; 20×) | Water stress (banana), citrus canker with leafminer (the mixed case), healthy plants | 10 | 4 |
+
+Lesson 2 keeps its decision-making review level ("Is It Really a Disease?"), which this game does not touch.
+
+## The screen
+
+- **Left:** the five tools, each with dots for its remaining uses. On phones they are a bar at the bottom.
+- **Middle:** the greenhouse shelves and the examination table. A small sticky note shows the last clue, with **Add to journal**.
+- **Right:**
+  - **Client requests** as notification cards: avatar, name, a one- or two-line message and a status chip (Open, Diagnosing, Answered). A bell with a badge counts the open requests and folds or unfolds the stack. A new card slides in and folds after a few seconds unless it is pinned. An open card shows the whole message, the field history and **Diagnose this** (which opens the journal).
+  - **The clinic journal**, a book that opens and closes: a cover with the AgriCore sprout and shield, a spine and ribbon, a summary page at the front, then a two-page spread per plant (notes and sketch on the left, the diagnosis form on the right), bookmark tabs with ticks for finished pages, Prev/Next with a page-flip sound, handwritten-style entries, a DONE or SENT stamp, and **Submit diagnosis** on the last page.
+- **Top bar:** the level name, progress, **Hint**, **?** (tutorial) and sound.
+- **Phones:** portrait shows the shelves as a strip, the tools at the bottom, the bell opening the requests as a bottom sheet, and the book as a bottom sheet with one page at a time. Landscape shows the book as a right-hand sheet. The layout works from 320 px to 1920 px with no sideways scrolling and 44 px tap targets.
 
 ## The tools
 
 | Tool | What it shows | Limit |
 |---|---|---|
-| Closer Inspection | The zoom scope (1×, 2×, 3×, 5×, 10×, 20×) over one leaf. Tap to put a red circle on a symptom. | None |
-| Smell, Touch | A text clue | Per level (`toolLimits`) |
-| Underside | The leaf turned over | Per level |
-| Roots | The plant lifted out of its pot, or the cut stem | Per level |
-| Microscope | A micrograph view (from Level 3) | Per level |
-| Compare | The plant beside a healthy one | Per level |
+| Closer Inspection (Zoom) | The zoom scope (1×, 2×, 3×, 5×, 10×, 20×) over one leaf. Tap to put a red circle on a symptom; a symptom appears only from its `minZoom`. | None |
+| Underside | The leaf turned over (fuzz, rust, powder, ooze) | Per level (`toolLimits.underside`) |
+| Stem & Roots | The cut stem and the roots (galls, brown strands, ooze, dry roots) | Per level (`toolLimits.stem`) |
+| Microscope | A micrograph view (from Level 3) | Per level (`toolLimits.microscope`) |
+| Field Notes | The field history: weather, spread, variety, what the farmer did | None |
+
+The earlier Smell, Touch and Compare tools were removed; the server refuses them.
 
 How tools behave:
 
 - A tool used again on the same plant is free.
 - A tool with no clue for a plant says "Nothing unusual."
+- Using a tool turns the journal to that plant's page.
 - A **Hint** names a plant worth examining. Each hint costs `hintPenalty` points (at most `hintsPerLevel` hints).
 
 ## The tutorial
@@ -55,24 +66,23 @@ How tools behave:
 The game uses the same guided spotlight tutorial component as Module 5 (`components/missions/ipmfarm/CoachTour.jsx`). Its steps are in `components/missions/clinic/clinicTour.js`.
 
 - **Practice plant:** the tutorial adds a built-in *practice tomato* to the shelf. Its clues are worked out in the browser from `DEMO_DATA`, so nothing in the tutorial calls the server, spends a tool use or a hint, or reaches the submitted journal. The server also refuses the practice plant if it is ever sent. The practice plant and its page are removed when the tutorial ends.
-- **Steps (17):**
+- **Steps (15 on Level 1; 16 where the level has the microscope):**
   1. The goal.
-  2. The client requests clipboard.
+  2. The client requests (the bell on phones).
   3. The shelves: **tap the practice tomato**.
   4. The examination table.
   5. The tools and their remaining uses.
   6. Closer Inspection: **press Zoom**.
   7. Circling a symptom: **zoom to 2× and tap the spot**.
-  8. Smell: **press Smell**.
-  9. Touch.
-  10. Underside.
-  11. Roots.
-  12. Microscope (only where the level has it).
-  13. Compare.
-  14. The note card: **Add to journal**.
-  15. The journal: **pick Sick**.
-  16. Finishing the page (symptoms, cause, disease, match to a client, Submit diagnosis).
-  17. Hints and their penalty; how scoring and passing (70%) work.
+  8. Underside.
+  9. Stem & Roots: **press Stem & Roots**.
+  10. Microscope (only where the level has it).
+  11. Field Notes.
+  12. The sticky note: **Add to journal**.
+  13. The journal book: **open it**.
+  14. The diagnosis page: **pick Sick**.
+  15. Hints and their penalty.
+  16. How scoring and passing (70%) work.
 
   Hands-on steps (in bold) wait for the action, tick when done, and offer **Show me** after 4 seconds.
 - **Keys and buttons:** Enter or → go to the next step, ← goes back, Escape skips. **Skip tutorial** is always shown.
@@ -91,14 +101,15 @@ The game uses the same guided spotlight tutorial component as Module 5 (`compone
   "instructions": "…",
   "topic": "Plant Pathology: telling healthy plants from diseased plants",
   "tools": { "microscope": false },          // a tool set to false is hidden; the microscope must be true to appear
-  "toolLimits": { "smell": 3, "touch": 3, "underside": 4, "roots": 2, "compare": 2, "microscope": 3 },
-  "toolPar": 8,                               // tool uses that still earn full efficiency points
+  "toolLimits": { "underside": 3, "stem": 2 },
+  "toolPar": 6,                               // tool uses that still earn full efficiency points
   "hintPenalty": 5, "hintsPerLevel": 3, "wrongMarkPenalty": 2,
   "symptomOptions": [{ "id": "leaf-spots", "label": "Leaf spots or lesions (dead tissue)" }],
   "diseaseOptions": [{ "id": "bean-rust", "name": "Bean rust" }],   // include decoys
   "requests": [
     { "id": "q1", "from": "Aling Nena", "role": "peanut grower", "avatar": "nena",
-      "text": "My peanut leaves have small brown spots…", "answer": { "plantId": "p1" } }
+      "text": "My peanut leaves have small brown spots…",
+      "history": "The field history shown when the card is opened.", "answer": { "plantId": "p1" } }
   ],
   "plants": [
     {
@@ -114,7 +125,7 @@ The game uses the same guided spotlight tutorial component as Module 5 (`compone
       "tools": {
         "scope": "What the zoom scope note says.",
         "underside": { "text": "…", "visual": "spots-through" },
-        "touch": "The spots feel dry and papery."
+        "notes": "Field Notes: rain every afternoon this week…"
       },
       "why": "Shown on the result screen.",
       "tip": "A management tip from the lesson."
@@ -134,10 +145,10 @@ The game uses the same guided spotlight tutorial component as Module 5 (`compone
 - **`diagnosis.cause`**: `fungus`, `oomycete`, `bacterium`, `virus`, `nematode` or `abiotic`. Healthy plants have `{ "status": "healthy" }` only.
 - **`tools.<tool>`**: a text, or `{ text, visual, image }`. Leave a tool out to get "Nothing unusual."
   - `underside` visuals: `clean`, `white-fuzz`, `rust`, `powder`, `spots-through`, `ooze`.
-  - `roots` visuals: `healthy`, `galls`, `dry`, `rotten`, `ooze` (cut stem in water), `brown-inside` (cross-section with brown strands).
+  - `stem` visuals: `healthy`, `galls`, `dry`, `rotten`, `ooze` (cut stem in water), `brown-inside` (cross-section with brown strands).
   - `microscope` visuals: `empty`, `virus-none`, `sporangia`, `conidia-chain`, `conidia-pear`, `conidia-sickle`, `conidia-needle`, `rust-spores`, `bacteria`, `nematode`, `acervulus`, `sclerotia`. Give `image` to show a real micrograph instead of the drawing.
-  - `compare` visuals: `same`, `different`.
-- **Requests**: each request must point to a different sick plant. `avatar` is one of the Module 1 characters: `mila`, `ramon`, `nena`, `jun`.
+  - `scope` and `notes` are text only.
+- **Requests**: each request must point to a different sick plant, and has a `history` (shown on the open card). `avatar` is one of the Module 1 characters: `mila`, `ramon`, `nena`, `jun`.
 
 The mission editor (instructor, Missions) opens Plant Clinic levels in its JSON view and checks them with the same rules (`validateClinicScenario`). "Preview as student" plays the draft locally.
 
@@ -168,7 +179,7 @@ How the photo is shown:
 - If a photo does not load, the drawing is used.
 - The photo is stretched to the square scope, so square photos look best.
 
-Level 6 (late blight) already uses the existing `round-1-base.jpg` and `round-1-reveal.jpg`.
+Level 4 (late blight) already uses the existing `round-1-base.jpg` and `round-1-reveal.jpg`.
 
 ## Scoring and security
 
@@ -215,9 +226,11 @@ node scripts/install-plant-clinic.js --restore backups/module2-before-plant-clin
 
 How the script behaves:
 
-- The main-game levels of Module 2 (identification, inspection or plant clinic) are converted in topic and level order. Each keeps its `_id`, lesson, level number and max XP, so attempts, progress and XP stay linked.
+- Level *n* goes on the **first** main-game level (identification, inspection or plant clinic) of lesson `lessonNumbers[n-1]`. Each keeps its `_id`, lesson, level number and max XP, so attempts, progress and XP stay linked.
+- **Other main-game levels** of Module 2 are set `isPublished: false`. They are kept with all their attempts and XP, but students no longer see or start them, and they are not counted in the level map, module progress, "Next level", module clearing or the dashboard. Instructors still see them, marked "Unpublished".
 - Review levels of another game type (such as the decision-making "Is It Really a Disease?") are not touched.
-- **Fewer than 8 main levels:** the rest are added.
-- **More than 8:** the extras are left as they are.
-- **Rerunning:** changes nothing.
+- **A lesson without a main level:** a level is added for it.
+- **Rerunning:** changes nothing ("Everything is already installed").
 - **Deleting:** it never deletes anything.
+- **`--restore`:** puts back each mission's game type, scenario data, published flag and max XP from the backup.
+- **XP:** the script never changes max XP. In the live install every kept level already had student XP, so each keeps its 150 XP, and the Module 2 main game now offers 5 × 150 = 750 XP instead of 8 × 150 = 1,200. No student loses earned XP: XP from the unpublished levels stays in their totals.

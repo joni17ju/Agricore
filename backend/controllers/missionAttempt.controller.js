@@ -26,6 +26,7 @@ const LABELLING_GAMES = [GAME_TYPES.PHOTO_LABELLING, GAME_TYPES.DRAG_AND_DROP];
 const CLINIC_GAMES = [GAME_TYPES.PLANT_CLINIC];
 const SESSION_GAMES = [...SEEDED_GAMES, ...LABELLING_GAMES, ...CLINIC_GAMES];
 import { httpError, toObjectId } from '../utils/http.js';
+import { PUBLISHED, isPublished } from '../utils/missionView.js';
 
 /** Attempts longer than this are treated as an idle tab, not real play time. */
 const MAX_TIME_SECONDS = 60 * 60;
@@ -80,7 +81,7 @@ export async function startMissionAttempt(req, res) {
   if (req.user.role !== 'student') throw httpError(403, 'Only students can start missions.');
   const missionId = toObjectId(req.body?.missionId, 'missionId');
   const mission = await Mission.findById(missionId).lean();
-  if (!mission) throw httpError(404, 'Mission not found.');
+  if (!mission || !isPublished(mission)) throw httpError(404, 'Mission not found.');
   const gameType = await gameTypeOf(mission);
 
   const studentId = req.user._id;
@@ -348,7 +349,7 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
    * attempt, otherwise in-progress. Lock state is not written here — it stays
    * derived from prior-lesson completion on the client.
    */
-  const levels = await Mission.find({ lessonId: lesson._id }, { _id: 1 });
+  const levels = await Mission.find({ lessonId: lesson._id, ...PUBLISHED }, { _id: 1 });
   const passed = await MissionAttempt.distinct('missionId', {
     studentId: student._id,
     missionId: { $in: levels.map((l) => l._id) },
@@ -450,7 +451,7 @@ async function findClearedModuleNumbersBefore(studentId, modules, excludeAttempt
   for (const module of modules) {
     const lessons = await Lesson.find({ moduleId: module._id }, { _id: 1 });
     if (lessons.length === 0) continue;
-    const missions = await Mission.find({ lessonId: { $in: lessons.map((l) => l._id) } }, { _id: 1 });
+    const missions = await Mission.find({ lessonId: { $in: lessons.map((l) => l._id) }, ...PUBLISHED }, { _id: 1 });
     if (missions.length === 0) continue;
     if (missions.every((m) => passedIds.has(String(m._id)))) cleared.push(module.moduleNumber);
   }

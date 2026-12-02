@@ -93,7 +93,7 @@ export async function getCourse() {
   if (!coursePromise) {
     const lessonsPath = courseAudience === 'summary' ? '/lessons?fields=summary' : '/lessons';
     coursePromise = Promise.all([api.get('/modules'), api.get(lessonsPath), api.get('/missions')])
-      .then(([modules, lessons, missions]) => buildCourse({ modules, lessons, missions }))
+      .then(([modules, lessons, missions]) => buildCourse({ modules, lessons, missions: missions.filter((m) => m.isPublished !== false) }))
       .catch((error) => {
         // Never cache a failure, or the app stays broken until a reload.
         coursePromise = null;

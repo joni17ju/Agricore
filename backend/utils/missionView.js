@@ -28,5 +28,9 @@ export function missionForStudent(mission) {
   return { ...plain, scenarioData: publicScenario(plain.scenarioData) };
 }
 
+/** Missions students can see and that count (an unpublished level is hidden, its data kept). */
+export const PUBLISHED = Object.freeze({ isPublished: { $ne: false } });
+export const isPublished = (mission) => mission?.isPublished !== false;
+
 /** Applies missionForStudent when the viewer is a student. */
 export const missionForViewer = (mission, user) => (user?.role === 'student' ? missionForStudent(mission) : mission);

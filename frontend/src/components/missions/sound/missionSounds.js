@@ -15,7 +15,7 @@
 import { startAmbience, startMusic } from '../scenario/audio/synth.js';
 
 const MAX_VOICES = 6;
-const RESULT_SOUNDS = new Set(['correct', 'wrong', 'victory', 'fail', 'badge', 'start', 'combo', 'harvest', 'alert', 'jingle', 'stamp', 'whir', 'sniff', 'squish', 'flip', 'scribble', 'lift']);
+const RESULT_SOUNDS = new Set(['correct', 'wrong', 'victory', 'fail', 'badge', 'start', 'combo', 'harvest', 'alert', 'jingle', 'stamp', 'whir', 'sniff', 'squish', 'flip', 'scribble', 'lift', 'cut']);
 
 const NOTE = { C4: 261.63, E4: 329.63, G4: 392.0, C5: 523.25, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, E6: 1318.5, G6: 1568 };
 
@@ -177,6 +177,11 @@ export function createMissionSoundEngine() {
       hiss({ duration: 0.08, gain: 0.08, from: 900, to: 400 });
     },
     lift: () => tone({ freq: 260, slideTo: 520, type: 'triangle', duration: 0.22, gain: 0.12 }),
+    // Stem & Roots: a quick snip of the stem.
+    cut: () => {
+      hiss({ duration: 0.09, gain: 0.09, from: 5200, to: 3000 });
+      tone({ freq: 1400, slideTo: 700, type: 'triangle', start: 0.04, duration: 0.07, gain: 0.07 });
+    },
     jingle: () => {
       [NOTE.C5, NOTE.E5, NOTE.G5, NOTE.C6, NOTE.G5, NOTE.C6].forEach((f, i) => tone({ freq: f, type: 'triangle', start: i * 0.1, duration: i === 5 ? 0.5 : 0.14, gain: 0.18 }));
     },

@@ -28,9 +28,17 @@
  * Answers: { pages: { [plantId]: { status: 'healthy' | 'sick', symptoms: [id],
  *   cause, disease, request, marks: [{ x, y, zoom }] } } }
  * Record (server): { uses: { [tool]: n }, seen: { [plantId:tool]: true }, hints, hinted: [plantId] }
+ *
+ * The five tools: scope (Closer Inspection, the zoom scope, unlimited),
+ * underside, stem (Stem & Roots), microscope (opt-in per level), and notes
+ * (Field Notes: the field's history, unlimited). Uses of underside, stem and
+ * microscope are limited per level.
  */
 
-export const CLINIC_TOOLS = Object.freeze(['scope', 'smell', 'touch', 'underside', 'roots', 'microscope', 'compare']);
+export const CLINIC_TOOLS = Object.freeze(['scope', 'underside', 'stem', 'microscope', 'notes']);
+/** Tools with no limit (they do not count against efficient tool use either). */
+export const UNLIMITED_TOOLS = Object.freeze(['scope', 'notes']);
+const limited = (t) => !UNLIMITED_TOOLS.includes(t);
 export const ZOOM_STEPS = Object.freeze([1, 2, 3, 5, 10, 20]);
 
 export const CLINIC_CAUSES = Object.freeze([
@@ -44,7 +52,7 @@ export const CLINIC_CAUSES = Object.freeze([
 
 export const CLINIC_DEFAULTS = Object.freeze({
   // Uses per level; the zoom scope is not limited.
-  toolLimits: { smell: 4, touch: 4, underside: 4, roots: 3, microscope: 3, compare: 2 },
+  toolLimits: { underside: 4, stem: 3, microscope: 3 },
   hintPenalty: 5,
   hintsPerLevel: 3,
   wrongMarkPenalty: 2,
@@ -60,12 +68,10 @@ export const CLINIC_POINTS = Object.freeze({ match: 15, cause: 10, disease: 20, 
 export const NEUTRAL_CLUE = 'Nothing unusual.';
 const NEUTRAL = {
   scope: 'Use the zoom buttons to look closer. Some symptoms only show at high magnification.',
-  smell: 'It smells fresh and green, like a healthy plant. Nothing unusual.',
-  touch: 'The leaves and stem feel firm and normal. Nothing unusual.',
   underside: 'The underside of the leaf looks clean. Nothing unusual.',
-  roots: 'White, branching roots in moist soil. Nothing unusual.',
+  stem: 'The cut stem is clean and green inside, and the roots are white and branching. Nothing unusual.',
   microscope: 'No fungal threads, spores, bacteria or worms under the microscope. Nothing unusual.',
-  compare: 'Side by side, it looks the same as a healthy plant. Nothing unusual.',
+  notes: 'No special history for this plant: normal weather, watering and care. Nothing unusual.',
 };
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -83,7 +89,7 @@ export function clinicRules(data) {
   const requests = arr(data?.requests);
   return {
     tools: enabled,
-    limits: Object.fromEntries(enabled.filter((t) => t !== 'scope').map((t) => [t, clamp(Math.round(num(limits[t], 3)), 1, 12)])),
+    limits: Object.fromEntries(enabled.filter(limited).map((t) => [t, clamp(Math.round(num(limits[t], 3)), 1, 12)])),
     // Tool uses that still earn full marks for working efficiently.
     toolPar: clamp(Math.round(num(data?.toolPar, requests.length * 3 + 2)), 1, 60),
     hintPenalty: clamp(num(data?.hintPenalty, d.hintPenalty), 0, 20),
@@ -116,7 +122,8 @@ export function publicClinic(data) {
     causes: CLINIC_CAUSES,
     symptomOptions: arr(data?.symptomOptions).map((o) => ({ id: str(o?.id), label: str(o?.label) })),
     diseaseOptions: arr(data?.diseaseOptions).map((o) => ({ id: str(o?.id), name: str(o?.name) })),
-    requests: arr(data?.requests).map((q) => ({ id: str(q?.id), from: str(q?.from), role: str(q?.role), avatar: str(q?.avatar), text: str(q?.text) })),
+    // The request card's short field history is context the client tells everyone (not the answer).
+    requests: arr(data?.requests).map((q) => ({ id: str(q?.id), from: str(q?.from), role: str(q?.role), avatar: str(q?.avatar), text: str(q?.text), history: str(q?.history) })),
     plants: plantsOf(data).map((p) => ({
       id: p.id,
       tag: str(p.tag),
@@ -133,7 +140,7 @@ export function publicClinic(data) {
   };
 }
 
-const NEUTRAL_VISUAL = { underside: 'clean', roots: 'healthy', microscope: 'empty', compare: 'same' };
+const NEUTRAL_VISUAL = { underside: 'clean', stem: 'healthy', microscope: 'empty' };
 
 /**
  * The clue a tool gives for a plant: { text, visual, image? }. Tools a plant
@@ -163,13 +170,13 @@ export function applyToolUse(data, record, plantId, tool) {
   if (!rules.tools.includes(tool)) return { ok: false, error: 'That tool is not available in this level.' };
   const rec = { uses: { ...(record?.uses ?? {}) }, seen: { ...(record?.seen ?? {}) }, hints: record?.hints ?? 0, hinted: [...(record?.hinted ?? [])] };
   const key = `${plantId}:${tool}`;
-  const left = (t) => (t === 'scope' ? null : Math.max(0, rules.limits[t] - (rec.uses[t] ?? 0)));
+  const left = (t) => (limited(t) ? Math.max(0, rules.limits[t] - (rec.uses[t] ?? 0)) : null);
   if (!rec.seen[key]) {
-    if (tool !== 'scope' && left(tool) <= 0) return { ok: false, error: 'No uses of this tool left in this level.', code: 'tool_limit' };
+    if (limited(tool) && left(tool) <= 0) return { ok: false, error: 'No uses of this tool left in this level.', code: 'tool_limit' };
     rec.seen[key] = true;
     rec.uses[tool] = (rec.uses[tool] ?? 0) + 1;
   }
-  return { ok: true, clue: toolClue(data, plantId, tool), record: rec, left: Object.fromEntries(rules.tools.filter((t) => t !== 'scope').map((t) => [t, left(t)])) };
+  return { ok: true, clue: toolClue(data, plantId, tool), record: rec, left: Object.fromEntries(rules.tools.filter(limited).map((t) => [t, left(t)])) };
 }
 
 /** A plant worth examining: a client's plant not looked at yet (then any sick one). */
@@ -301,7 +308,7 @@ export function scoreClinic(data, answers, record) {
   const markPoints = required ? (P.marks * found) / required : P.marks;
   const wrongPenalty = Math.min(rules.wrongMarkCap, wrong * rules.wrongMarkPenalty);
 
-  const toolUses = Object.entries(rec.uses ?? {}).filter(([t]) => t !== 'scope').reduce((s, [, v]) => s + (Number(v) || 0), 0);
+  const toolUses = Object.entries(rec.uses ?? {}).filter(([t]) => limited(t)).reduce((s, [, v]) => s + (Number(v) || 0), 0);
   const toolPoints = clamp(P.tools - Math.max(0, toolUses - rules.toolPar) * 2, 0, P.tools);
   const hints = clamp(Math.round(Number(rec.hints) || 0), 0, 20);
   const hintPenalty = hints * rules.hintPenalty;
@@ -371,7 +378,7 @@ export function reviewClinic(data, answers, marksByPlant = {}) {
   });
 }
 
-export const CLINIC_LIMITS = Object.freeze({ minPlants: 2, maxPlants: 12, minRequests: 1, maxRequests: 4, maxSpots: 12, maxText: 400 });
+export const CLINIC_LIMITS = Object.freeze({ minPlants: 2, maxPlants: 12, minRequests: 1, maxRequests: 4, maxSpots: 12, maxText: 500 });
 export const SPOT_LOOKS = Object.freeze(['brown-spot', 'dark-lesion', 'diamond', 'white-powder', 'orange-pustule', 'water-soaked', 'canker', 'yellow-streak', 'necrotic-edge', 'dusty-brown', 'mosaic-patch', 'ooze-drop', 'tear', 'insect-bite', 'dust', 'water-drop']);
 export const PLANT_LOOKS = Object.freeze(['healthy', 'wilted', 'yellow', 'mottled', 'stunted', 'pale', 'scorched']);
 

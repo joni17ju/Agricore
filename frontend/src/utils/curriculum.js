@@ -38,7 +38,8 @@ export function getModuleLessons(lessons, moduleId) {
 
 export function getLessonGameMissions(missions, lessonId) {
   return missions
-    .filter((mission) => mission.lessonId === lessonId)
+    // An unpublished level (kept for its data) is not part of the level map or of any count.
+    .filter((mission) => mission.lessonId === lessonId && mission.isPublished !== false)
     .sort(byNumber('levelNumber'));
 }
 

@@ -1,21 +1,25 @@
 {
-  "note": "Plant Clinic levels for Module 2 (see docs/plant-clinic.md). Level n is installed on the nth main-game level of Module 2.",
+  "note": "Plant Clinic levels for Module 2 (see docs/plant-clinic.md). Level n is installed on the main-game level of Module 2 lesson lessonNumbers[n - 1].",
+  "lessonNumbers": [
+    1,
+    3,
+    4,
+    5,
+    6
+  ],
   "levels": [
     {
       "title": "Plant Clinic: First Day at the Clinic",
-      "instructions": "Read the client requests on the clipboard. Tap a plant to put it on the examination table, use the tools to collect clues, mark the symptoms with the zoom scope, and write a journal page for each plant you examine. Match each client to the plant that looks like theirs, then submit your diagnosis.",
-      "topic": "Plant Pathology: telling healthy plants from diseased plants",
+      "instructions": "Read the client requests in the notifications. Tap a plant to put it on the examination table, use the tools to collect clues, circle the symptoms with Closer Inspection, and fill in a page of the journal book for each plant you examine. Match each client to the plant like theirs, then submit your diagnosis.",
+      "topic": "Plant Pathology: healthy and diseased plants, the disease triangle",
       "tools": {
         "microscope": false
       },
       "toolLimits": {
-        "smell": 3,
-        "touch": 3,
-        "underside": 4,
-        "roots": 2,
-        "compare": 2
+        "underside": 3,
+        "stem": 2
       },
-      "toolPar": 8,
+      "toolPar": 6,
       "hintPenalty": 5,
       "hintsPerLevel": 3,
       "wrongMarkPenalty": 2,
@@ -91,10 +95,6 @@
           "name": "Bean rust"
         },
         {
-          "id": "rice-blast",
-          "name": "Rice blast"
-        },
-        {
           "id": "powdery-mildew",
           "name": "Powdery mildew"
         },
@@ -105,6 +105,10 @@
         {
           "id": "mosaic-virus",
           "name": "Mosaic virus"
+        },
+        {
+          "id": "rice-blast",
+          "name": "Rice blast"
         }
       ],
       "requests": [
@@ -113,7 +117,8 @@
           "from": "Aling Nena",
           "role": "peanut grower, Davao Oriental",
           "avatar": "nena",
-          "text": "My peanut leaves have small brown spots, each with a yellow ring around it. Which plant on the shelf looks like mine, and what is wrong with it?",
+          "text": "My peanut leaves have small brown spots, each with a yellow ring. Which plant on the shelf looks like mine, and what is wrong with it?",
+          "history": "Rainy weeks; the spots started on the oldest leaves.",
           "answer": {
             "plantId": "p1"
           }
@@ -123,7 +128,8 @@
           "from": "Jun",
           "role": "young bean farmer",
           "avatar": "jun",
-          "text": "The leaves of my string beans look a bit yellow on top, and my fingers turn orange when I touch the underside. Which plant is like mine?",
+          "text": "My string bean leaves look freckled with yellow on top, and something rusty rubs off underneath. Which plant is like mine?",
+          "history": "Dewy mornings; it began in one corner and is spreading.",
           "answer": {
             "plantId": "p4"
           }
@@ -199,17 +205,17 @@
           "tools": {
             "scope": "Brown, roughly round spots with a yellow ring (halo) around each. Zoom in: a young spot is starting near the top.",
             "underside": {
-              "text": "The spots show through on the underside, with tiny dark tufts in them: spores of the fungus, seen with a hand lens.",
+              "text": "The spots show through underneath, with tiny dark tufts in them: spores of the fungus (a sign).",
               "visual": "spots-through"
             },
-            "touch": "The spots feel dry and papery. Nothing rubs off on your finger.",
-            "compare": {
-              "text": "Next to a healthy peanut, this one has spotted leaves and some older leaves are yellowing and dropping early.",
-              "visual": "different"
-            }
+            "stem": {
+              "text": "The stem is firm and clean inside; white, healthy roots with nitrogen nodules.",
+              "visual": "healthy"
+            },
+            "notes": "Planted in the same field as last season's peanuts. Weeks of rain and warm nights. Spots began on the oldest, lowest leaves."
           },
-          "why": "Round brown spots with yellow halos, starting on older leaves, are the typical symptom of Cercospora leaf spot, a fungal disease. The dark tufts are a sign: the spores of the fungus.",
-          "tip": "Remove and destroy infected crop residue after harvest, rotate peanut with a non-legume crop, and plant clean seed."
+          "why": "Round brown spots with yellow halos, starting on older leaves, are Cercospora leaf spot, a fungal disease. The dark tufts are a sign: the spores. The disease triangle is complete: a susceptible host, the fungus surviving in old peanut residue, and warm, wet weather.",
+          "tip": "Rotate peanut with a non-legume crop, remove infected residue after harvest, and plant clean seed."
         },
         {
           "id": "p2",
@@ -241,8 +247,8 @@
             "status": "healthy"
           },
           "findings": [],
-          "why": "Peanut B is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
+          "why": "Peanut B is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
         },
         {
           "id": "p3",
@@ -266,8 +272,8 @@
             "status": "healthy"
           },
           "findings": [],
-          "why": "Bean A is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
+          "why": "Bean A is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
         },
         {
           "id": "p4",
@@ -297,9 +303,9 @@
                 "id": "s3",
                 "x": 50,
                 "y": 36,
-                "r": 1.5,
+                "r": 1.2,
                 "look": "orange-pustule",
-                "minZoom": 5
+                "minZoom": 20
               },
               {
                 "id": "d1",
@@ -332,51 +338,26 @@
             },
             {
               "spot": "s3",
-              "name": "A tiny new pustule, visible at 5×"
+              "name": "A tiny new pustule, visible only at 20×"
             }
           ],
           "tools": {
-            "scope": "From above the leaf looks almost normal. Zoom in on the pale flecks: small raised dots are breaking through.",
+            "scope": "From above the leaf looks almost normal. Zoom in on the pale flecks: small raised dots are breaking through. The newest one needs 20×.",
             "underside": {
-              "text": "The underside is covered with small, raised, reddish-orange pustules full of powdery spores.",
+              "text": "The underside is covered with small, raised, reddish-orange pustules. A rusty powder rubs off on your finger: spores of the rust fungus.",
               "visual": "rust"
             },
-            "touch": "A rusty orange powder rubs off on your finger: these are spores of the rust fungus.",
-            "compare": {
-              "text": "Next to a healthy bean, the leaves are paler and freckled with yellow.",
-              "visual": "different"
-            }
+            "stem": {
+              "text": "Firm stem and white roots. Nothing unusual.",
+              "visual": "healthy"
+            },
+            "notes": "Dew on the leaves every morning. The rust appeared first in the corner nearest the neighbour's bean field, then spread."
           },
-          "why": "Orange-brown pustules that leave a rusty powder on your finger are a sign of a rust fungus. The spores blow in the wind to other bean plants.",
+          "why": "Orange-brown pustules that leave a rusty powder are a sign of a rust fungus. The spores blow in the wind to other bean plants, which is why it spread from one corner.",
           "tip": "Plant resistant varieties, avoid wetting the leaves late in the day, and remove badly infected leaves early."
         },
         {
           "id": "p5",
-          "tag": "Pepper",
-          "crop": "pepper",
-          "shelf": 1,
-          "art": {
-            "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 62,
-                "y": 52,
-                "r": 3,
-                "look": "tear",
-                "minZoom": 1
-              }
-            ]
-          },
-          "diagnosis": {
-            "status": "healthy"
-          },
-          "findings": [],
-          "why": "Pepper is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
-        },
-        {
-          "id": "p6",
           "tag": "Tomato",
           "crop": "tomato",
           "shelf": 0,
@@ -397,24 +378,46 @@
             "status": "healthy"
           },
           "findings": [],
-          "why": "Tomato is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
+          "why": "Tomato is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
+        },
+        {
+          "id": "p6",
+          "tag": "Pepper",
+          "crop": "pepper",
+          "shelf": 1,
+          "art": {
+            "look": "healthy",
+            "spots": [
+              {
+                "id": "d1",
+                "x": 62,
+                "y": 52,
+                "r": 3,
+                "look": "tear",
+                "minZoom": 1
+              }
+            ]
+          },
+          "diagnosis": {
+            "status": "healthy"
+          },
+          "findings": [],
+          "why": "Pepper is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
         }
       ]
     },
     {
-      "title": "Plant Clinic: Living or Not Living?",
-      "instructions": "Read the client requests on the clipboard. Tap a plant to put it on the examination table, use the tools to collect clues, mark the symptoms with the zoom scope, and write a journal page for each plant you examine. Match each client to the plant that looks like theirs, then submit your diagnosis.",
-      "topic": "Causes of Plant Diseases: biotic and abiotic causes",
+      "title": "Plant Clinic: Who Is the Culprit?",
+      "instructions": "Read the client requests in the notifications. Tap a plant to put it on the examination table, use the tools to collect clues, circle the symptoms with Closer Inspection, and fill in a page of the journal book for each plant you examine. Match each client to the plant like theirs, then submit your diagnosis.",
+      "topic": "Causes of Plant Diseases: bacteria, nematodes, viruses and abiotic causes",
       "tools": {
         "microscope": false
       },
       "toolLimits": {
-        "smell": 3,
-        "touch": 3,
         "underside": 3,
-        "roots": 3,
-        "compare": 2
+        "stem": 4
       },
       "toolPar": 11,
       "hintPenalty": 5,
@@ -484,8 +487,24 @@
       ],
       "diseaseOptions": [
         {
+          "id": "bacterial-wilt",
+          "name": "Bacterial wilt"
+        },
+        {
+          "id": "root-knot",
+          "name": "Root-knot nematode"
+        },
+        {
           "id": "zinc-deficiency",
           "name": "Zinc deficiency"
+        },
+        {
+          "id": "water-stress",
+          "name": "Water stress (drought)"
+        },
+        {
+          "id": "mosaic-virus",
+          "name": "Mosaic virus"
         },
         {
           "id": "nitrogen-deficiency",
@@ -496,507 +515,40 @@
           "name": "Rice blast"
         },
         {
-          "id": "water-stress",
-          "name": "Water stress (drought)"
-        },
-        {
-          "id": "bacterial-wilt",
-          "name": "Bacterial wilt"
-        },
-        {
-          "id": "tungro",
-          "name": "Rice tungro"
-        },
-        {
-          "id": "powdery-mildew",
-          "name": "Powdery mildew"
-        }
-      ],
-      "requests": [
-        {
-          "id": "q1",
-          "from": "Mang Ramon",
-          "role": "rice farmer, Mati City",
-          "avatar": "ramon",
-          "text": "My young rice plants are short, and the upper leaves have dusty brown spots. The whole low corner of the field looks the same. Is it a disease?",
-          "answer": {
-            "plantId": "p1"
-          }
-        },
-        {
-          "id": "q2",
-          "from": "Mang Ramon",
-          "role": "rice farmer, Mati City",
-          "avatar": "ramon",
-          "text": "In another field, some leaves have spots shaped like a diamond, grey in the middle with brown edges, and they are spreading. Which plant is like that?",
-          "answer": {
-            "plantId": "p2"
-          }
-        },
-        {
-          "id": "q3",
-          "from": "Aling Nena",
-          "role": "backyard gardener",
-          "avatar": "nena",
-          "text": "My cucumber droops every hot afternoon but looks better in the evening. I have been busy and forgot to water. What is wrong?",
-          "answer": {
-            "plantId": "p5"
-          }
-        }
-      ],
-      "plants": [
-        {
-          "id": "p1",
-          "tag": "Rice A",
-          "crop": "rice",
-          "shelf": 0,
-          "art": {
-            "look": "stunted",
-            "spots": [
-              {
-                "id": "s1",
-                "x": 30,
-                "y": 49,
-                "r": 3,
-                "look": "dusty-brown",
-                "minZoom": 1
-              },
-              {
-                "id": "s2",
-                "x": 52,
-                "y": 51,
-                "r": 3,
-                "look": "dusty-brown",
-                "minZoom": 1
-              },
-              {
-                "id": "s3",
-                "x": 72,
-                "y": 48,
-                "r": 2,
-                "look": "dusty-brown",
-                "minZoom": 3
-              }
-            ]
-          },
-          "diagnosis": {
-            "status": "sick",
-            "cause": "abiotic",
-            "disease": "zinc-deficiency",
-            "pathogen": "No pathogen: too little zinc in the soil",
-            "symptoms": [
-              "leaf-spots",
-              "stunting"
-            ]
-          },
-          "findings": [
-            {
-              "spot": "s1",
-              "name": "Dusty brown spot"
-            },
-            {
-              "spot": "s2",
-              "name": "Dusty brown spot"
-            },
-            {
-              "spot": "s3",
-              "name": "Small dusty brown spot"
-            }
-          ],
-          "tools": {
-            "scope": "Many small, dusty brown spots on the upper leaves, all looking the same. No grey centres, no fuzz.",
-            "roots": {
-              "text": "The roots are short but white and clean, with no galls or rot. The soil is waterlogged and grey.",
-              "visual": "healthy"
-            },
-            "compare": {
-              "text": "Next to a healthy rice plant, this one is shorter with fewer tillers, and the whole plant is affected evenly.",
-              "visual": "different"
-            },
-            "underside": {
-              "text": "The same dusty spots, but no spores or fuzzy growth anywhere.",
-              "visual": "spots-through"
-            }
-          },
-          "why": "Dusty brown spots on the upper leaves of stunted rice, the same across a whole low, waterlogged area and with no sign of a pathogen, point to zinc deficiency: an abiotic (non-living) cause. It does not spread from plant to plant.",
-          "tip": "Apply zinc (for example zinc sulfate) as advised by the agriculture office, and drain waterlogged fields from time to time."
-        },
-        {
-          "id": "p2",
-          "tag": "Rice B",
-          "crop": "rice",
-          "shelf": 0,
-          "art": {
-            "look": "healthy",
-            "spots": [
-              {
-                "id": "s1",
-                "x": 36,
-                "y": 50,
-                "r": 4,
-                "look": "diamond",
-                "minZoom": 1
-              },
-              {
-                "id": "s2",
-                "x": 64,
-                "y": 49,
-                "r": 3.5,
-                "look": "diamond",
-                "minZoom": 1
-              },
-              {
-                "id": "s3",
-                "x": 82,
-                "y": 51,
-                "r": 1.8,
-                "look": "diamond",
-                "minZoom": 5
-              }
-            ]
-          },
-          "diagnosis": {
-            "status": "sick",
-            "cause": "fungus",
-            "disease": "rice-blast",
-            "pathogen": "Magnaporthe oryzae (Pyricularia oryzae), a fungus",
-            "symptoms": [
-              "leaf-spots"
-            ]
-          },
-          "findings": [
-            {
-              "spot": "s1",
-              "name": "Diamond-shaped blast lesion"
-            },
-            {
-              "spot": "s2",
-              "name": "Diamond-shaped blast lesion"
-            },
-            {
-              "spot": "s3",
-              "name": "A young lesion, visible at 5×"
-            }
-          ],
-          "tools": {
-            "scope": "Spindle (diamond) shaped spots with grey-white centres and brown edges. Zoom in near the leaf tip: a new one is starting.",
-            "compare": {
-              "text": "Next to a healthy plant, only some leaves are spotted, and the spots are of different ages: the disease is spreading.",
-              "visual": "different"
-            },
-            "touch": "The spots feel dry. Nothing rubs off."
-          },
-          "why": "Diamond-shaped lesions with grey centres and brown margins, appearing on some plants first and spreading, are rice blast, caused by a fungus. A living cause spreads; a nutrient problem does not.",
-          "tip": "Avoid too much nitrogen fertiliser, plant resistant varieties, and destroy infected straw after harvest."
-        },
-        {
-          "id": "p3",
-          "tag": "Rice C",
-          "crop": "rice",
-          "shelf": 0,
-          "art": {
-            "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 50,
-                "y": 50,
-                "r": 2,
-                "look": "dust",
-                "minZoom": 3
-              }
-            ]
-          },
-          "diagnosis": {
-            "status": "healthy"
-          },
-          "findings": [],
-          "why": "Rice C is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
-        },
-        {
-          "id": "p4",
-          "tag": "Cucumber A",
-          "crop": "cucumber",
-          "shelf": 1,
-          "art": {
-            "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 40,
-                "y": 40,
-                "r": 2.5,
-                "look": "insect-bite",
-                "minZoom": 2
-              }
-            ]
-          },
-          "diagnosis": {
-            "status": "healthy"
-          },
-          "findings": [],
-          "why": "Cucumber A is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
-        },
-        {
-          "id": "p5",
-          "tag": "Cucumber B",
-          "crop": "cucumber",
-          "shelf": 1,
-          "art": {
-            "look": "wilted",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 66,
-                "y": 60,
-                "r": 3,
-                "look": "tear",
-                "minZoom": 1
-              }
-            ]
-          },
-          "diagnosis": {
-            "status": "sick",
-            "cause": "abiotic",
-            "disease": "water-stress",
-            "pathogen": "No pathogen: not enough water",
-            "symptoms": [
-              "wilting"
-            ]
-          },
-          "findings": [],
-          "tools": {
-            "scope": "The leaves are limp but green, with no spots, no powder and no fuzz.",
-            "touch": "The leaves feel soft and limp. The soil in the pot is hard and bone dry.",
-            "roots": {
-              "text": "The roots are white and healthy, with no galls and no rot, but the soil around them is completely dry.",
-              "visual": "dry"
-            },
-            "compare": {
-              "text": "Next to a healthy cucumber, this one droops, but its leaves have the same colour and no spots.",
-              "visual": "different"
-            }
-          },
-          "why": "Wilting that comes in the heat of the day and recovers in the evening, with dry soil and healthy roots, is water stress: an abiotic cause. Nothing living is attacking the plant.",
-          "tip": "Water deeply in the early morning and mulch the soil to keep it moist."
-        },
-        {
-          "id": "p6",
-          "tag": "Rice D",
-          "crop": "rice",
-          "shelf": 0,
-          "art": {
-            "look": "yellow",
-            "spots": []
-          },
-          "diagnosis": {
-            "status": "sick",
-            "cause": "abiotic",
-            "disease": "nitrogen-deficiency",
-            "pathogen": "No pathogen: too little nitrogen",
-            "symptoms": [
-              "chlorosis",
-              "stunting"
-            ]
-          },
-          "findings": [],
-          "tools": {
-            "scope": "The whole leaf is evenly pale yellow-green, oldest leaves first. No spots.",
-            "roots": {
-              "text": "Clean, white roots. Nothing unusual.",
-              "visual": "healthy"
-            },
-            "compare": {
-              "text": "Next to a healthy plant, it is paler all over, especially the older lower leaves.",
-              "visual": "different"
-            }
-          },
-          "why": "Even yellowing that starts on the older, lower leaves, on a pale and slightly small plant, is nitrogen deficiency: an abiotic cause.",
-          "tip": "Apply nitrogen fertiliser in split doses based on a leaf colour chart."
-        },
-        {
-          "id": "p7",
-          "tag": "Corn",
-          "crop": "corn",
-          "shelf": 1,
-          "art": {
-            "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 40,
-                "y": 50,
-                "r": 3,
-                "look": "tear",
-                "minZoom": 1
-              }
-            ]
-          },
-          "diagnosis": {
-            "status": "healthy"
-          },
-          "findings": [],
-          "why": "Corn is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
-        },
-        {
-          "id": "p8",
-          "tag": "Tomato",
-          "crop": "tomato",
-          "shelf": 1,
-          "art": {
-            "look": "healthy",
-            "spots": []
-          },
-          "diagnosis": {
-            "status": "healthy"
-          },
-          "findings": [],
-          "why": "Tomato is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
-        }
-      ]
-    },
-    {
-      "title": "Plant Clinic: Who Is the Culprit?",
-      "instructions": "Read the client requests on the clipboard. Tap a plant to put it on the examination table, use the tools to collect clues, mark the symptoms with the zoom scope, and write a journal page for each plant you examine. Match each client to the plant that looks like theirs, then submit your diagnosis.",
-      "topic": "Causes of Plant Diseases: viruses, bacteria and nematodes",
-      "tools": {
-        "microscope": true
-      },
-      "toolLimits": {
-        "smell": 3,
-        "touch": 3,
-        "underside": 3,
-        "roots": 3,
-        "microscope": 3,
-        "compare": 2
-      },
-      "toolPar": 12,
-      "hintPenalty": 5,
-      "hintsPerLevel": 3,
-      "wrongMarkPenalty": 2,
-      "symptomOptions": [
-        {
-          "id": "leaf-spots",
-          "label": "Leaf spots or lesions (dead tissue)"
-        },
-        {
-          "id": "blight",
-          "label": "Blight (large areas die quickly)"
-        },
-        {
-          "id": "wilting",
-          "label": "Wilting (droops although the soil is moist)"
-        },
-        {
-          "id": "chlorosis",
-          "label": "Yellowing (chlorosis)"
-        },
-        {
-          "id": "mosaic",
-          "label": "Mosaic or mottled leaves"
-        },
-        {
-          "id": "leaf-curl",
-          "label": "Curled or twisted leaves"
-        },
-        {
-          "id": "stunting",
-          "label": "Stunting (small, short plant)"
-        },
-        {
-          "id": "galls",
-          "label": "Galls or swellings"
-        },
-        {
-          "id": "powdery",
-          "label": "Powdery coating (a sign)"
-        },
-        {
-          "id": "pustules",
-          "label": "Pustules of spores (a sign)"
-        },
-        {
-          "id": "fuzz",
-          "label": "Fuzzy or cottony growth (a sign)"
-        },
-        {
-          "id": "ooze",
-          "label": "Bacterial ooze (a sign)"
-        },
-        {
-          "id": "canker",
-          "label": "Raised, corky spots (cankers)"
-        },
-        {
-          "id": "vascular",
-          "label": "Brown streaks inside the stem"
-        },
-        {
-          "id": "sclerotia",
-          "label": "Hard resting bodies (sclerotia, a sign)"
-        }
-      ],
-      "diseaseOptions": [
-        {
-          "id": "mosaic-virus",
-          "name": "Mosaic virus"
-        },
-        {
-          "id": "bacterial-wilt",
-          "name": "Bacterial wilt"
-        },
-        {
-          "id": "root-knot",
-          "name": "Root-knot nematode"
-        },
-        {
-          "id": "water-stress",
-          "name": "Water stress (drought)"
-        },
-        {
-          "id": "powdery-mildew",
-          "name": "Powdery mildew"
-        },
-        {
           "id": "late-blight",
           "name": "Late blight"
-        },
-        {
-          "id": "nitrogen-deficiency",
-          "name": "Nitrogen deficiency"
         }
       ],
       "requests": [
         {
           "id": "q1",
-          "from": "Aling Nena",
-          "role": "backyard gardener",
-          "avatar": "nena",
-          "text": "My pepper leaves are patchy light and dark green, and they are small and wrinkled. Aphids were on them last month. Which plant is like mine?",
-          "answer": {
-            "plantId": "p1"
-          }
-        },
-        {
-          "id": "q2",
           "from": "Jun",
           "role": "young tomato farmer",
           "avatar": "jun",
           "text": "One of my tomatoes wilted in two days even though the soil is wet and the leaves are still green. What is attacking it?",
+          "history": "Wet soil; tomatoes grown here three seasons in a row.",
           "answer": {
-            "plantId": "p3"
+            "plantId": "p1"
+          }
+        },
+        {
+          "id": "q2",
+          "from": "Mang Ramon",
+          "role": "vegetable farmer",
+          "avatar": "ramon",
+          "text": "My eggplants stay small and yellow, and wilt on hot days even after watering. Which plant is like mine?",
+          "history": "Sandy soil; eggplant and tomato grown here for years.",
+          "answer": {
+            "plantId": "p4"
           }
         },
         {
           "id": "q3",
           "from": "Mang Ramon",
-          "role": "vegetable farmer",
+          "role": "rice farmer, Mati City",
           "avatar": "ramon",
-          "text": "My eggplants stay small and yellow, and they wilt on hot days even after watering. Which plant is like mine?",
+          "text": "My young rice is short, with dusty brown spots on the upper leaves, all across the low, wet corner of the field. Is it a disease?",
+          "history": "The low corner stays flooded; nothing spreads plant to plant.",
           "answer": {
             "plantId": "p6"
           }
@@ -1005,107 +557,9 @@
       "plants": [
         {
           "id": "p1",
-          "tag": "Pepper A",
-          "crop": "pepper",
-          "shelf": 0,
-          "art": {
-            "look": "mottled",
-            "spots": [
-              {
-                "id": "s1",
-                "x": 40,
-                "y": 42,
-                "r": 6,
-                "look": "mosaic-patch",
-                "minZoom": 1
-              },
-              {
-                "id": "s2",
-                "x": 60,
-                "y": 60,
-                "r": 5,
-                "look": "mosaic-patch",
-                "minZoom": 1
-              },
-              {
-                "id": "d1",
-                "x": 70,
-                "y": 36,
-                "r": 2.5,
-                "look": "insect-bite",
-                "minZoom": 2
-              }
-            ]
-          },
-          "diagnosis": {
-            "status": "sick",
-            "cause": "virus",
-            "disease": "mosaic-virus",
-            "pathogen": "A mosaic virus, spread by aphids",
-            "symptoms": [
-              "mosaic",
-              "leaf-curl",
-              "stunting"
-            ]
-          },
-          "findings": [
-            {
-              "spot": "s1",
-              "name": "Light and dark green mosaic patch"
-            },
-            {
-              "spot": "s2",
-              "name": "Light and dark green mosaic patch"
-            }
-          ],
-          "tools": {
-            "scope": "Light and dark green patches side by side (a mosaic), with wrinkled, slightly curled leaf edges. No spots of dead tissue.",
-            "microscope": {
-              "text": "Nothing to see: viruses are far too small for a light microscope. The cells look normal. When nothing shows but the leaves are mottled and distorted, think of a virus.",
-              "visual": "virus-none"
-            },
-            "compare": {
-              "text": "Next to a healthy pepper, this plant is smaller, with small, crinkled, mottled leaves.",
-              "visual": "different"
-            },
-            "underside": {
-              "text": "A few aphid skins, but no spores or growth.",
-              "visual": "clean"
-            }
-          },
-          "why": "A mosaic of light and dark green with curled, small leaves and a stunted plant, with nothing visible under the microscope, points to a virus. Viruses live inside cells and are often spread by insects such as aphids.",
-          "tip": "Remove infected plants early, control aphids, and plant virus-free seedlings."
-        },
-        {
-          "id": "p2",
-          "tag": "Pepper B",
-          "crop": "pepper",
-          "shelf": 0,
-          "art": {
-            "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 34,
-                "y": 56,
-                "r": 3,
-                "look": "tear",
-                "minZoom": 1
-              }
-            ]
-          },
-          "diagnosis": {
-            "status": "healthy"
-          },
-          "findings": [],
-          "why": "Pepper B is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
-        },
-        {
-          "id": "p3",
           "tag": "Tomato A",
           "crop": "tomato",
-          "shelf": 1,
+          "shelf": 0,
           "art": {
             "look": "wilted",
             "spots": [
@@ -1133,29 +587,24 @@
           "findings": [],
           "tools": {
             "scope": "The leaves are green but limp. No spots, no powder, no fuzz.",
-            "touch": "The leaves hang limp although the soil is wet. The stem feels firm on the outside.",
-            "roots": {
+            "underside": {
+              "text": "Clean underneath: no spores or growth.",
+              "visual": "clean"
+            },
+            "stem": {
               "text": "Cut open, the lower stem has brown streaks inside. Put in a glass of water, the cut stem releases milky white threads: bacterial ooze.",
               "visual": "ooze"
             },
-            "microscope": {
-              "text": "Masses of tiny rod-shaped bacteria stream out of the cut water-conducting vessels.",
-              "visual": "bacteria"
-            },
-            "smell": "A slightly sour smell at the cut stem, nothing strong.",
-            "compare": {
-              "text": "Next to a healthy tomato in equally wet soil, this one has collapsed while its leaves are still green.",
-              "visual": "different"
-            }
+            "notes": "The soil is moist, not dry. Tomatoes have been planted here three seasons in a row. Two plants in the row wilted this week, one after the other."
           },
           "why": "Sudden wilting of a green plant in moist soil, brown streaks inside the stem and milky ooze streaming from the cut stem are bacterial wilt. The bacteria block the plant's water vessels.",
           "tip": "Remove and destroy wilted plants, rotate with non-host crops such as corn, and use grafted or resistant seedlings."
         },
         {
-          "id": "p4",
+          "id": "p2",
           "tag": "Tomato B",
           "crop": "tomato",
-          "shelf": 1,
+          "shelf": 0,
           "art": {
             "look": "healthy",
             "spots": [
@@ -1173,14 +622,14 @@
             "status": "healthy"
           },
           "findings": [],
-          "why": "Tomato B is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
+          "why": "Tomato B is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
         },
         {
-          "id": "p5",
+          "id": "p3",
           "tag": "Tomato C",
           "crop": "tomato",
-          "shelf": 1,
+          "shelf": 0,
           "art": {
             "look": "wilted",
             "spots": []
@@ -1196,27 +645,32 @@
           },
           "findings": [],
           "tools": {
-            "touch": "The leaves are limp and the soil in the pot is dry and cracked.",
-            "roots": {
-              "text": "Healthy white roots in dry soil. No streaks inside the stem.",
+            "stem": {
+              "text": "The stem is clean inside; healthy white roots in soil that is dry and cracked.",
               "visual": "dry"
             },
-            "microscope": {
-              "text": "No bacteria, spores or worms: the tissue looks normal.",
-              "visual": "empty"
-            }
+            "notes": "The water pump broke last week. The plant droops at midday and recovers in the evening."
           },
-          "why": "Wilting with dry soil and healthy roots and stem is water stress, not a disease.",
-          "tip": "Water regularly and mulch."
+          "why": "Wilting with dry soil and a clean stem and roots is water stress, not a disease: nothing living is attacking the plant.",
+          "tip": "Water deeply in the early morning and mulch the soil."
         },
         {
-          "id": "p6",
+          "id": "p4",
           "tag": "Eggplant A",
           "crop": "eggplant",
-          "shelf": 2,
+          "shelf": 1,
           "art": {
             "look": "stunted",
-            "spots": []
+            "spots": [
+              {
+                "id": "s1",
+                "x": 46,
+                "y": 50,
+                "r": 1.2,
+                "look": "mosaic-patch",
+                "minZoom": 20
+              }
+            ]
           },
           "diagnosis": {
             "status": "sick",
@@ -1230,31 +684,32 @@
               "wilting"
             ]
           },
-          "findings": [],
+          "findings": [
+            {
+              "spot": "s1",
+              "name": "Faint yellowing between the veins, visible only at 20×"
+            }
+          ],
           "tools": {
-            "scope": "The leaves are pale yellow-green with no spots. The plant is small for its age.",
-            "roots": {
-              "text": "The roots are covered with knobby swellings (galls) that are part of the root: they do not rub off.",
+            "scope": "Pale yellow-green leaves, small for the plant's age. Zoom right in: faint yellowing between the veins.",
+            "underside": {
+              "text": "Clean underneath.",
+              "visual": "clean"
+            },
+            "stem": {
+              "text": "Lifted from the pot, the roots are covered with knobby swellings (galls) that are part of the root: they do not rub off.",
               "visual": "galls"
             },
-            "microscope": {
-              "text": "Inside a gall: swollen, pear-shaped female nematodes and tiny worm-like young ones.",
-              "visual": "nematode"
-            },
-            "compare": {
-              "text": "Next to a healthy eggplant, this one is half the size and paler.",
-              "visual": "different"
-            },
-            "touch": "The leaves are slightly limp in the heat."
+            "notes": "Sandy soil. Eggplant and tomato have been grown here for years without a break. The poor plants are in patches."
           },
-          "why": "Stunting, yellowing and wilting in heat, with galls on the roots, are caused by root-knot nematodes: microscopic worms that feed inside the roots.",
+          "why": "Stunting, yellowing and wilting in heat, with galls on the roots, are caused by root-knot nematodes: microscopic worms that feed inside the roots, so water and nutrients cannot move up.",
           "tip": "Rotate with non-host crops, add organic matter, and use resistant varieties or clean, nematode-free seedlings."
         },
         {
-          "id": "p7",
+          "id": "p5",
           "tag": "Eggplant B",
           "crop": "eggplant",
-          "shelf": 2,
+          "shelf": 1,
           "art": {
             "look": "healthy",
             "spots": [
@@ -1272,43 +727,167 @@
             "status": "healthy"
           },
           "findings": [],
-          "why": "Eggplant B is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
+          "why": "Eggplant B is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
+        },
+        {
+          "id": "p6",
+          "tag": "Rice A",
+          "crop": "rice",
+          "shelf": 2,
+          "art": {
+            "look": "stunted",
+            "spots": [
+              {
+                "id": "s1",
+                "x": 30,
+                "y": 49,
+                "r": 3,
+                "look": "dusty-brown",
+                "minZoom": 1
+              },
+              {
+                "id": "s2",
+                "x": 52,
+                "y": 51,
+                "r": 3,
+                "look": "dusty-brown",
+                "minZoom": 1
+              },
+              {
+                "id": "s3",
+                "x": 74,
+                "y": 49,
+                "r": 1.2,
+                "look": "dusty-brown",
+                "minZoom": 20
+              }
+            ]
+          },
+          "diagnosis": {
+            "status": "sick",
+            "cause": "abiotic",
+            "disease": "zinc-deficiency",
+            "pathogen": "No pathogen: too little zinc in the soil",
+            "symptoms": [
+              "leaf-spots",
+              "stunting"
+            ]
+          },
+          "findings": [
+            {
+              "spot": "s1",
+              "name": "Dusty brown spot"
+            },
+            {
+              "spot": "s2",
+              "name": "Dusty brown spot"
+            },
+            {
+              "spot": "s3",
+              "name": "Tiny dusty spot, visible only at 20×"
+            }
+          ],
+          "tools": {
+            "scope": "Many small, dusty brown spots on the upper leaves, all alike. No grey centres, no fuzz.",
+            "underside": {
+              "text": "The same dusty spots, but no spores or growth anywhere.",
+              "visual": "spots-through"
+            },
+            "stem": {
+              "text": "Short but white, clean roots. The soil is waterlogged and grey.",
+              "visual": "healthy"
+            },
+            "notes": "The whole low, flooded corner looks the same; nothing spreads from plant to plant. No new fertiliser this season."
+          },
+          "why": "Dusty brown spots on the upper leaves of stunted rice, the same across a whole waterlogged area, with no sign of a pathogen and no spread, point to zinc deficiency: an abiotic cause.",
+          "tip": "Apply zinc (for example zinc sulfate) as advised, and drain waterlogged fields from time to time."
+        },
+        {
+          "id": "p7",
+          "tag": "Pepper A",
+          "crop": "pepper",
+          "shelf": 2,
+          "art": {
+            "look": "mottled",
+            "spots": [
+              {
+                "id": "s1",
+                "x": 40,
+                "y": 42,
+                "r": 6,
+                "look": "mosaic-patch",
+                "minZoom": 1
+              }
+            ]
+          },
+          "diagnosis": {
+            "status": "sick",
+            "cause": "virus",
+            "disease": "mosaic-virus",
+            "pathogen": "A mosaic virus, spread by aphids",
+            "symptoms": [
+              "mosaic",
+              "leaf-curl",
+              "stunting"
+            ]
+          },
+          "findings": [
+            {
+              "spot": "s1",
+              "name": "Light and dark green mosaic patch"
+            }
+          ],
+          "tools": {
+            "underside": {
+              "text": "A few aphid skins, but no spores or growth.",
+              "visual": "clean"
+            },
+            "notes": "Aphids were on the peppers last month. The mottled plants are scattered through the row."
+          },
+          "why": "A light and dark green mosaic with curled leaves on a small plant, after aphids, points to a virus. Viruses live inside cells and are spread by insects.",
+          "tip": "Remove infected plants early, control aphids, and plant virus-free seedlings."
         },
         {
           "id": "p8",
-          "tag": "Cucumber",
-          "crop": "cucumber",
+          "tag": "Rice B",
+          "crop": "rice",
           "shelf": 2,
           "art": {
             "look": "healthy",
-            "spots": []
+            "spots": [
+              {
+                "id": "d1",
+                "x": 50,
+                "y": 50,
+                "r": 2,
+                "look": "dust",
+                "minZoom": 3
+              }
+            ]
           },
           "diagnosis": {
             "status": "healthy"
           },
           "findings": [],
-          "why": "Cucumber is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
+          "why": "Rice B is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
         }
       ]
     },
     {
       "title": "Plant Clinic: Before the Symptoms Show",
-      "instructions": "Read the client requests on the clipboard. Tap a plant to put it on the examination table, use the tools to collect clues, mark the symptoms with the zoom scope, and write a journal page for each plant you examine. Match each client to the plant that looks like theirs, then submit your diagnosis.",
-      "topic": "Disease Cycle: inoculum, incubation and reproduction",
+      "instructions": "Read the client requests in the notifications. Tap a plant to put it on the examination table, use the tools to collect clues, circle the symptoms with Closer Inspection, and fill in a page of the journal book for each plant you examine. Match each client to the plant like theirs, then submit your diagnosis.",
+      "topic": "Disease Cycle: survival, spread, infection and symptoms",
       "tools": {
         "microscope": true
       },
       "toolLimits": {
-        "smell": 2,
-        "touch": 3,
         "underside": 3,
-        "roots": 2,
-        "microscope": 3,
-        "compare": 2
+        "stem": 2,
+        "microscope": 3
       },
-      "toolPar": 9,
+      "toolPar": 10,
       "hintPenalty": 5,
       "hintsPerLevel": 3,
       "wrongMarkPenalty": 2,
@@ -1384,6 +963,10 @@
           "name": "Rice sheath blight"
         },
         {
+          "id": "anthracnose",
+          "name": "Mango anthracnose"
+        },
+        {
           "id": "rice-blast",
           "name": "Rice blast"
         },
@@ -1396,8 +979,8 @@
           "name": "Bacterial wilt"
         },
         {
-          "id": "nitrogen-deficiency",
-          "name": "Nitrogen deficiency"
+          "id": "sigatoka",
+          "name": "Banana leaf spot (Sigatoka)"
         }
       ],
       "requests": [
@@ -1406,7 +989,8 @@
           "from": "Aling Nena",
           "role": "cucumber grower",
           "avatar": "nena",
-          "text": "My neighbour's cucumbers are white with powder. Mine look fine. Did the disease reach my plants already? Find the plant like mine and check closely.",
+          "text": "My neighbour's cucumbers are white with powder. Mine look fine. Has the disease reached my plants already?",
+          "history": "The neighbour's field is upwind; dry, breezy days.",
           "answer": {
             "plantId": "p2"
           }
@@ -1416,9 +1000,21 @@
           "from": "Mang Ramon",
           "role": "rice farmer",
           "avatar": "ramon",
-          "text": "There are grey-green patches on the rice stems near the water, and hard brown balls the size of a mustard seed. What is it, and where do the balls come from?",
+          "text": "Grey-green patches on the rice stems near the water, and hard brown balls like mustard seeds. What is it?",
+          "history": "Thick planting, lots of nitrogen; the same field had it last year.",
           "answer": {
-            "plantId": "p5"
+            "plantId": "p4"
+          }
+        },
+        {
+          "id": "q3",
+          "from": "Jun",
+          "role": "mango grower, Davao",
+          "avatar": "jun",
+          "text": "After the rains my mango leaves got dark brown to black spots, and the flowers turned black too.",
+          "history": "Rain during flowering; dead twigs were left on the trees.",
+          "answer": {
+            "plantId": "p6"
           }
         }
       ],
@@ -1470,11 +1066,15 @@
             }
           ],
           "tools": {
-            "touch": "A white powder wipes off on your finger: spores and fungal threads on the leaf surface.",
+            "underside": {
+              "text": "A thin white powder on both sides of the leaf.",
+              "visual": "powder"
+            },
             "microscope": {
               "text": "Chains of barrel-shaped spores (conidia) standing up from fungal threads on the leaf surface.",
               "visual": "conidia-chain"
-            }
+            },
+            "notes": "The neighbour's field, where the disease started two weeks ago."
           },
           "why": "White powdery patches that wipe off are a sign of powdery mildew, a fungus that lives on the leaf surface and makes new spores every few days.",
           "tip": "Remove the worst leaves, space plants for air flow, and use resistant varieties."
@@ -1507,7 +1107,7 @@
                 "id": "s3",
                 "x": 66,
                 "y": 38,
-                "r": 1.5,
+                "r": 1.4,
                 "look": "white-powder",
                 "minZoom": 20
               },
@@ -1545,18 +1145,18 @@
             }
           ],
           "tools": {
-            "scope": "At normal size the leaf looks healthy. The disease may be in its incubation period: zoom in a lot.",
-            "touch": "Nothing wipes off yet.",
+            "scope": "At normal size the leaf looks healthy. The disease may still be in its incubation period: zoom in a lot.",
+            "underside": {
+              "text": "Nothing to see yet underneath.",
+              "visual": "clean"
+            },
             "microscope": {
               "text": "A few short fungal threads with the first chains of barrel-shaped spores: the fungus has started to reproduce.",
               "visual": "conidia-chain"
             },
-            "compare": {
-              "text": "Side by side with a healthy cucumber, it looks the same to the naked eye.",
-              "visual": "same"
-            }
+            "notes": "The neighbour's infected field is upwind. Dry, breezy days carry the spores across."
           },
-          "why": "Spores from the neighbour's field (the inoculum) landed and infected this plant. During the incubation (latent) period the colonies are too small to see without magnification. Powdery mildew is polycyclic: each colony soon makes new spores that infect more leaves.",
+          "why": "Spores from the neighbour's field (the inoculum) were blown in and infected this plant. During the incubation (latent) period the colonies are too small to see without magnification. Powdery mildew repeats its cycle many times a season (polycyclic).",
           "tip": "Scout often with a hand lens, remove the first infected leaves, and protect the crop early when a neighbouring field is infected."
         },
         {
@@ -1581,37 +1181,12 @@
             "status": "healthy"
           },
           "findings": [],
-          "why": "Cucumber C is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
+          "why": "Cucumber C is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
         },
         {
           "id": "p4",
           "tag": "Rice A",
-          "crop": "rice",
-          "shelf": 1,
-          "art": {
-            "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 40,
-                "y": 50,
-                "r": 2,
-                "look": "dust",
-                "minZoom": 3
-              }
-            ]
-          },
-          "diagnosis": {
-            "status": "healthy"
-          },
-          "findings": [],
-          "why": "Rice A is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
-        },
-        {
-          "id": "p5",
-          "tag": "Rice B",
           "crop": "rice",
           "shelf": 1,
           "art": {
@@ -1669,92 +1244,34 @@
           ],
           "tools": {
             "scope": "Oval grey-green lesions with brown edges on the sheath near the water line. Zoom in: small round brown bodies sit on the lesion.",
-            "touch": "The small brown balls are hard and come off easily: these are sclerotia.",
+            "stem": {
+              "text": "The lesions run up the sheath from the water line; hard brown balls come off easily: sclerotia. Roots are fine.",
+              "visual": "healthy"
+            },
             "microscope": {
               "text": "Thick brown fungal threads branching at right angles, and a sclerotium: a hard knot of threads that survives in soil and water.",
               "visual": "sclerotia"
             },
-            "compare": {
-              "text": "Next to a healthy plant, the lower sheaths are blotched near the water line.",
-              "visual": "different"
-            }
+            "notes": "Planted thickly with plenty of nitrogen. The same field had the problem last season; floating debris collects at the field edges."
           },
           "why": "Sheath blight survives between seasons as sclerotia (hard resting bodies) in the soil and floating in irrigation water. They are the inoculum that starts new infections near the water line, the first step of the disease cycle.",
-          "tip": "Remove floating debris, avoid too dense planting and too much nitrogen, and plough under or remove infected stubble."
+          "tip": "Remove floating debris, avoid dense planting and too much nitrogen, and remove or plough under infected stubble."
         },
         {
-          "id": "p6",
-          "tag": "Rice C",
+          "id": "p5",
+          "tag": "Rice B",
           "crop": "rice",
           "shelf": 1,
           "art": {
             "look": "healthy",
             "spots": [
               {
-                "id": "s1",
-                "x": 60,
-                "y": 50,
-                "r": 3,
-                "look": "diamond",
-                "minZoom": 1
-              }
-            ]
-          },
-          "diagnosis": {
-            "status": "sick",
-            "cause": "fungus",
-            "disease": "rice-blast",
-            "pathogen": "Magnaporthe oryzae, a fungus",
-            "symptoms": [
-              "leaf-spots"
-            ]
-          },
-          "findings": [
-            {
-              "spot": "s1",
-              "name": "Diamond-shaped blast lesion"
-            }
-          ],
-          "tools": {
-            "microscope": {
-              "text": "Pear-shaped spores with two cross-walls (three cells).",
-              "visual": "conidia-pear"
-            }
-          },
-          "why": "A diamond-shaped lesion with a grey centre is rice blast, a fungal disease.",
-          "tip": "Avoid too much nitrogen and plant resistant varieties."
-        },
-        {
-          "id": "p7",
-          "tag": "Pepper",
-          "crop": "pepper",
-          "shelf": 2,
-          "art": {
-            "look": "healthy",
-            "spots": []
-          },
-          "diagnosis": {
-            "status": "healthy"
-          },
-          "findings": [],
-          "why": "Pepper is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
-        },
-        {
-          "id": "p8",
-          "tag": "Bean",
-          "crop": "bean",
-          "shelf": 2,
-          "art": {
-            "look": "healthy",
-            "spots": [
-              {
                 "id": "d1",
-                "x": 60,
-                "y": 40,
-                "r": 2.5,
-                "look": "insect-bite",
-                "minZoom": 2
+                "x": 40,
+                "y": 50,
+                "r": 2,
+                "look": "dust",
+                "minZoom": 3
               }
             ]
           },
@@ -1762,160 +1279,14 @@
             "status": "healthy"
           },
           "findings": [],
-          "why": "Bean is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
-        }
-      ]
-    },
-    {
-      "title": "Plant Clinic: How Did It Get In?",
-      "instructions": "Read the client requests on the clipboard. Tap a plant to put it on the examination table, use the tools to collect clues, mark the symptoms with the zoom scope, and write a journal page for each plant you examine. Match each client to the plant that looks like theirs, then submit your diagnosis.",
-      "topic": "Disease Cycle: penetration, spread and survival",
-      "tools": {
-        "microscope": true
-      },
-      "toolLimits": {
-        "smell": 3,
-        "touch": 3,
-        "underside": 4,
-        "roots": 2,
-        "microscope": 3,
-        "compare": 2
-      },
-      "toolPar": 12,
-      "hintPenalty": 5,
-      "hintsPerLevel": 3,
-      "wrongMarkPenalty": 2,
-      "symptomOptions": [
-        {
-          "id": "leaf-spots",
-          "label": "Leaf spots or lesions (dead tissue)"
+          "why": "Rice B is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
         },
         {
-          "id": "blight",
-          "label": "Blight (large areas die quickly)"
-        },
-        {
-          "id": "wilting",
-          "label": "Wilting (droops although the soil is moist)"
-        },
-        {
-          "id": "chlorosis",
-          "label": "Yellowing (chlorosis)"
-        },
-        {
-          "id": "mosaic",
-          "label": "Mosaic or mottled leaves"
-        },
-        {
-          "id": "leaf-curl",
-          "label": "Curled or twisted leaves"
-        },
-        {
-          "id": "stunting",
-          "label": "Stunting (small, short plant)"
-        },
-        {
-          "id": "galls",
-          "label": "Galls or swellings"
-        },
-        {
-          "id": "powdery",
-          "label": "Powdery coating (a sign)"
-        },
-        {
-          "id": "pustules",
-          "label": "Pustules of spores (a sign)"
-        },
-        {
-          "id": "fuzz",
-          "label": "Fuzzy or cottony growth (a sign)"
-        },
-        {
-          "id": "ooze",
-          "label": "Bacterial ooze (a sign)"
-        },
-        {
-          "id": "canker",
-          "label": "Raised, corky spots (cankers)"
-        },
-        {
-          "id": "vascular",
-          "label": "Brown streaks inside the stem"
-        },
-        {
-          "id": "sclerotia",
-          "label": "Hard resting bodies (sclerotia, a sign)"
-        }
-      ],
-      "diseaseOptions": [
-        {
-          "id": "anthracnose",
-          "name": "Mango anthracnose"
-        },
-        {
-          "id": "sigatoka",
-          "name": "Banana leaf spot (Sigatoka)"
-        },
-        {
-          "id": "citrus-canker",
-          "name": "Citrus canker"
-        },
-        {
-          "id": "powdery-mildew",
-          "name": "Powdery mildew"
-        },
-        {
-          "id": "bacterial-wilt",
-          "name": "Bacterial wilt"
-        },
-        {
-          "id": "water-stress",
-          "name": "Water stress (drought)"
-        },
-        {
-          "id": "fusarium-wilt",
-          "name": "Fusarium wilt of banana (Panama disease)"
-        }
-      ],
-      "requests": [
-        {
-          "id": "q1",
-          "from": "Mang Ramon",
-          "role": "mango grower, Davao",
-          "avatar": "ramon",
-          "text": "After the rains my mango leaves got dark brown to black spots, and the flowers turned black too. Which plant is like my tree?",
-          "answer": {
-            "plantId": "p1"
-          }
-        },
-        {
-          "id": "q2",
-          "from": "Jun",
-          "role": "banana farmer",
-          "avatar": "jun",
-          "text": "My banana leaves have thin brown streaks that grow into spots with grey centres. The old leaves dry up early. Which plant matches?",
-          "answer": {
-            "plantId": "p4"
-          }
-        },
-        {
-          "id": "q3",
-          "from": "Aling Nena",
-          "role": "calamansi grower",
-          "avatar": "nena",
-          "text": "My calamansi leaves have raised brown corky spots with a yellow ring, on both sides. Insects tunnelled in the leaves earlier. What is it?",
-          "answer": {
-            "plantId": "p6"
-          }
-        }
-      ],
-      "plants": [
-        {
-          "id": "p1",
+          "id": "p6",
           "tag": "Mango A",
           "crop": "mango",
-          "shelf": 0,
+          "shelf": 2,
           "art": {
             "look": "healthy",
             "spots": [
@@ -1939,9 +1310,9 @@
                 "id": "s3",
                 "x": 50,
                 "y": 44,
-                "r": 1.6,
+                "r": 1.4,
                 "look": "orange-pustule",
-                "minZoom": 10
+                "minZoom": 20
               }
             ]
           },
@@ -1966,29 +1337,29 @@
             },
             {
               "spot": "s3",
-              "name": "Pinkish-orange spore mass, visible at 10×"
+              "name": "Pinkish-orange spore mass, visible only at 20×"
             }
           ],
           "tools": {
-            "scope": "Irregular dark brown to black spots. Zoom in on a spot centre: tiny pinkish-orange spore masses.",
+            "scope": "Irregular dark brown to black spots. Zoom right in on a spot centre: tiny pinkish-orange spore masses.",
+            "underside": {
+              "text": "The dark spots show through; no powder or fuzz.",
+              "visual": "spots-through"
+            },
             "microscope": {
               "text": "Small cushion-like fruiting bodies (acervuli) with dark bristles, releasing masses of colourless oval spores.",
               "visual": "acervulus"
             },
-            "touch": "The spots are sunken and dry.",
-            "compare": {
-              "text": "Next to a healthy mango, there are dark spots on leaves and dead, black flower clusters.",
-              "visual": "different"
-            }
+            "notes": "It rained almost every day while the trees flowered. Dead twigs and old flower stalks were left on the trees from last year."
           },
-          "why": "Mango anthracnose is caused by a fungus that survives on dead twigs, leaves and old flower stalks. In wet weather its spores are splashed by rain onto new leaves and flowers: that is how it spreads (dissemination).",
+          "why": "Mango anthracnose survives on dead twigs, leaves and old flower stalks. In wet weather its spores are splashed by rain onto new leaves and flowers: that is how it spreads.",
           "tip": "Prune and burn dead twigs and old flower stalks, and protect flowers in rainy weather as advised."
         },
         {
-          "id": "p2",
+          "id": "p7",
           "tag": "Mango B",
           "crop": "mango",
-          "shelf": 0,
+          "shelf": 2,
           "art": {
             "look": "healthy",
             "spots": [
@@ -2006,245 +1377,14 @@
             "status": "healthy"
           },
           "findings": [],
-          "why": "Mango B is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
-        },
-        {
-          "id": "p3",
-          "tag": "Banana A",
-          "crop": "banana",
-          "shelf": 1,
-          "art": {
-            "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 70,
-                "y": 46,
-                "r": 3,
-                "look": "tear",
-                "minZoom": 1
-              }
-            ]
-          },
-          "diagnosis": {
-            "status": "healthy"
-          },
-          "findings": [],
-          "why": "Banana A is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
-        },
-        {
-          "id": "p4",
-          "tag": "Banana B",
-          "crop": "banana",
-          "shelf": 1,
-          "art": {
-            "look": "healthy",
-            "spots": [
-              {
-                "id": "s1",
-                "x": 30,
-                "y": 40,
-                "r": 4,
-                "look": "yellow-streak",
-                "minZoom": 1
-              },
-              {
-                "id": "s2",
-                "x": 54,
-                "y": 58,
-                "r": 5,
-                "look": "brown-spot",
-                "minZoom": 1
-              },
-              {
-                "id": "s3",
-                "x": 72,
-                "y": 44,
-                "r": 1.6,
-                "look": "yellow-streak",
-                "minZoom": 5
-              },
-              {
-                "id": "d1",
-                "x": 84,
-                "y": 60,
-                "r": 3,
-                "look": "tear",
-                "minZoom": 1
-              }
-            ]
-          },
-          "diagnosis": {
-            "status": "sick",
-            "cause": "fungus",
-            "disease": "sigatoka",
-            "pathogen": "Pseudocercospora (Mycosphaerella) species, fungi",
-            "symptoms": [
-              "leaf-spots",
-              "chlorosis"
-            ]
-          },
-          "findings": [
-            {
-              "spot": "s1",
-              "name": "Early streak"
-            },
-            {
-              "spot": "s2",
-              "name": "Mature spot with a grey centre"
-            },
-            {
-              "spot": "s3",
-              "name": "A tiny first streak, visible at 5×"
-            }
-          ],
-          "tools": {
-            "scope": "Thin streaks along the leaf veins, and older oval spots with grey centres and dark edges.",
-            "underside": {
-              "text": "The streaks are darker on the underside, where most spores are made.",
-              "visual": "spots-through"
-            },
-            "microscope": {
-              "text": "Long, thin, needle-like spores with several cross-walls.",
-              "visual": "conidia-needle"
-            },
-            "compare": {
-              "text": "Next to a healthy banana, the old leaves are drying up early.",
-              "visual": "different"
-            }
-          },
-          "why": "Sigatoka leaf spot is a fungal disease. Its spores are carried by wind and rain, and it survives on old, dead leaves. Removing infected leaves (deleafing) removes the inoculum.",
-          "tip": "Cut and remove spotted leaves regularly, keep good drainage, and space plants for air flow."
-        },
-        {
-          "id": "p5",
-          "tag": "Calamansi A",
-          "crop": "citrus",
-          "shelf": 2,
-          "art": {
-            "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 52,
-                "y": 52,
-                "r": 2.5,
-                "look": "insect-bite",
-                "minZoom": 2
-              }
-            ]
-          },
-          "diagnosis": {
-            "status": "healthy"
-          },
-          "findings": [],
-          "why": "Calamansi A is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
-        },
-        {
-          "id": "p6",
-          "tag": "Calamansi B",
-          "crop": "citrus",
-          "shelf": 2,
-          "art": {
-            "look": "healthy",
-            "spots": [
-              {
-                "id": "s1",
-                "x": 42,
-                "y": 44,
-                "r": 4,
-                "look": "canker",
-                "minZoom": 1
-              },
-              {
-                "id": "s2",
-                "x": 60,
-                "y": 58,
-                "r": 3.5,
-                "look": "canker",
-                "minZoom": 1
-              },
-              {
-                "id": "s3",
-                "x": 32,
-                "y": 60,
-                "r": 1.6,
-                "look": "canker",
-                "minZoom": 5
-              },
-              {
-                "id": "d1",
-                "x": 66,
-                "y": 40,
-                "r": 4,
-                "look": "insect-bite",
-                "minZoom": 1
-              }
-            ]
-          },
-          "diagnosis": {
-            "status": "sick",
-            "cause": "bacterium",
-            "disease": "citrus-canker",
-            "pathogen": "Xanthomonas citri, a bacterium",
-            "symptoms": [
-              "canker",
-              "leaf-spots"
-            ]
-          },
-          "findings": [
-            {
-              "spot": "s1",
-              "name": "Raised corky canker with a yellow halo"
-            },
-            {
-              "spot": "s2",
-              "name": "Canker"
-            },
-            {
-              "spot": "s3",
-              "name": "A young water-soaked canker, visible at 5×"
-            }
-          ],
-          "tools": {
-            "scope": "Raised, corky, brown spots with an oily edge and a yellow halo. A pale winding tunnel (a leafminer track) runs nearby.",
-            "underside": {
-              "text": "The same raised corky spots show on the underside too.",
-              "visual": "spots-through"
-            },
-            "touch": "The spots feel rough and raised, like a scab.",
-            "microscope": {
-              "text": "Bacteria ooze from the cut edge of a lesion. No fungal threads or spores.",
-              "visual": "bacteria"
-            }
-          },
-          "why": "Citrus canker bacteria cannot break through the leaf on their own: they enter through natural openings (stomata) and wounds, such as leafminer tunnels (penetration). Wind-driven rain splashes them to new leaves.",
-          "tip": "Control leafminers, prune and burn infected twigs, and plant windbreaks."
-        },
-        {
-          "id": "p7",
-          "tag": "Tomato",
-          "crop": "tomato",
-          "shelf": 2,
-          "art": {
-            "look": "healthy",
-            "spots": []
-          },
-          "diagnosis": {
-            "status": "healthy"
-          },
-          "findings": [],
-          "why": "Tomato is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
+          "why": "Mango B is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
         },
         {
           "id": "p8",
           "tag": "Pepper",
           "crop": "pepper",
-          "shelf": 0,
+          "shelf": 2,
           "art": {
             "look": "healthy",
             "spots": [
@@ -2262,27 +1402,24 @@
             "status": "healthy"
           },
           "findings": [],
-          "why": "Pepper is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
+          "why": "Pepper is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
         }
       ]
     },
     {
       "title": "Plant Clinic: After the Rains",
-      "instructions": "Read the client requests on the clipboard. Tap a plant to put it on the examination table, use the tools to collect clues, mark the symptoms with the zoom scope, and write a journal page for each plant you examine. Match each client to the plant that looks like theirs, then submit your diagnosis.",
-      "topic": "Disease Epidemiology: weather, spread and patterns in the field",
+      "instructions": "Read the client requests in the notifications. Tap a plant to put it on the examination table, use the tools to collect clues, circle the symptoms with Closer Inspection, and fill in a page of the journal book for each plant you examine. Match each client to the plant like theirs, then submit your diagnosis.",
+      "topic": "Disease Epidemiology: weather, spread patterns and speed of spread",
       "tools": {
         "microscope": true
       },
       "toolLimits": {
-        "smell": 3,
-        "touch": 3,
         "underside": 3,
-        "roots": 2,
-        "microscope": 3,
-        "compare": 2
+        "stem": 3,
+        "microscope": 3
       },
-      "toolPar": 12,
+      "toolPar": 10,
       "hintPenalty": 5,
       "hintsPerLevel": 3,
       "wrongMarkPenalty": 2,
@@ -2362,6 +1499,10 @@
           "name": "Herbicide (spray drift) injury"
         },
         {
+          "id": "corn-rust",
+          "name": "Corn rust"
+        },
+        {
           "id": "rice-blast",
           "name": "Rice blast"
         },
@@ -2384,7 +1525,8 @@
           "from": "Jun",
           "role": "tomato farmer, Bukidnon highlands",
           "avatar": "jun",
-          "text": "After a week of cool, rainy nights, my tomato leaves have big dark patches, and in the morning there is a white fuzz under them. It is spreading fast. Which plant is like mine?",
+          "text": "After a week of cool, rainy nights my tomato leaves have big dark patches, with white fuzz in the morning. It is spreading fast.",
+          "history": "Cool, wet nights; the whole field changed in a few days.",
           "answer": {
             "plantId": "p1"
           }
@@ -2394,7 +1536,8 @@
           "from": "Mang Ramon",
           "role": "rice farmer",
           "avatar": "ramon",
-          "text": "After the typhoon flooded my field, many rice leaves turned yellow-white from the tips, with wavy edges. Which plant is like mine?",
+          "text": "After the typhoon flooded my field, many rice leaves turned yellow-white from the tips, with wavy edges.",
+          "history": "Typhoon, flooding and torn leaves; it spread through the floodwater.",
           "answer": {
             "plantId": "p4"
           }
@@ -2404,7 +1547,8 @@
           "from": "Aling Nena",
           "role": "vegetable grower",
           "avatar": "nena",
-          "text": "Only the tomato row next to my neighbour's corn field has twisted, cupped leaves. It happened the day after he sprayed. Is it a disease?",
+          "text": "Only the tomato row next to my neighbour's corn field has twisted, cupped leaves, the day after he sprayed. Is it a disease?",
+          "history": "Sudden, along one edge only, the day after a spray.",
           "answer": {
             "plantId": "p3"
           }
@@ -2497,20 +1641,20 @@
           "tools": {
             "scope": "Large, dark, greasy-looking dead areas. Zoom in to 20× where the dead tissue meets the green leaf.",
             "underside": {
-              "text": "In the morning dampness, a white, downy fuzz grows at the edge of the dark patches on the underside: spore-bearing growth.",
+              "text": "In the morning dampness, a white, downy fuzz grows at the edge of the dark patches: spore-bearing growth.",
               "visual": "white-fuzz"
             },
-            "smell": "It smells sour, like rotting vegetables.",
+            "stem": {
+              "text": "Dark lesions on the stem too, but the inside is not streaked and the roots are fine.",
+              "visual": "healthy"
+            },
             "microscope": {
               "text": "Branched threads carrying lemon-shaped sporangia: the water mould that causes late blight.",
               "visual": "sporangia"
             },
-            "compare": {
-              "text": "Next to a healthy tomato, whole leaves are collapsing and turning brown.",
-              "visual": "different"
-            }
+            "notes": "A week of cool nights (about 15 °C) with rain and fog. On Monday a few plants had spots; by Friday most of the field was blighted."
           },
-          "why": "Late blight is a polycyclic disease: in cool, wet weather each lesion makes masses of sporangia every few days, which spread in wind and rain. The right environment turns a few infected plants into an epidemic within days.",
+          "why": "Late blight is polycyclic: in cool, wet weather each lesion makes masses of sporangia every few days, carried by wind and rain. The right environment turns a few infected plants into an epidemic within days.",
           "tip": "Remove infected plants at once, avoid overhead watering, protect the crop before cool rainy spells, and plant resistant varieties."
         },
         {
@@ -2535,8 +1679,8 @@
             "status": "healthy"
           },
           "findings": [],
-          "why": "Tomato B is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
+          "why": "Tomato B is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
         },
         {
           "id": "p3",
@@ -2559,22 +1703,18 @@
           "findings": [],
           "tools": {
             "scope": "The young leaves are twisted and cupped, with no spots, no fuzz and no powder.",
-            "smell": "A faint chemical smell on the leaves.",
-            "roots": {
-              "text": "Healthy white roots. Nothing unusual.",
+            "stem": {
+              "text": "Clean stem and healthy roots. Nothing unusual.",
               "visual": "healthy"
             },
             "microscope": {
               "text": "No pathogen: no threads, spores or bacteria.",
               "visual": "empty"
             },
-            "compare": {
-              "text": "Plants further from the corn field look normal: the damage follows one edge of the field.",
-              "visual": "different"
-            }
+            "notes": "The neighbour sprayed weedkiller on his corn on a windy afternoon. The next day only the row along that edge had twisted leaves; rows further away are normal, and nothing has spread since."
           },
-          "why": "Damage that appears suddenly, along one edge of the field, right after a nearby spray, with no sign of a pathogen and no spread, points to an abiotic cause: herbicide drift.",
-          "tip": "Talk with neighbours about spraying on calm days, and keep a buffer strip between fields."
+          "why": "Damage that appears suddenly, along one edge, right after a nearby spray, with no pathogen and no spread, points to an abiotic cause: herbicide drift.",
+          "tip": "Ask neighbours to spray on calm days, and keep a buffer strip between fields."
         },
         {
           "id": "p4",
@@ -2637,17 +1777,17 @@
           ],
           "tools": {
             "scope": "Yellow to white lesions from the leaf tip down the edges, with wavy borders. Zoom in to 10× on the lesion edge.",
-            "touch": "Early in the morning, tiny sticky yellowish droplets on the leaf: bacterial ooze.",
+            "underside": {
+              "text": "Tiny sticky yellowish droplets in the morning: bacterial ooze.",
+              "visual": "ooze"
+            },
             "microscope": {
               "text": "Clouds of bacteria stream out of the cut leaf edge into the water drop.",
               "visual": "bacteria"
             },
-            "compare": {
-              "text": "Next to a healthy plant, many leaves are blighted from the tips.",
-              "visual": "different"
-            }
+            "notes": "A typhoon flooded the field and tore the leaves. In the week after, the blight showed up downstream of the flooded part first, then everywhere the water went."
           },
-          "why": "Bacterial leaf blight spreads in floodwater and wind-driven rain, and enters through wounds that storms make in the leaves. After a typhoon the environment favours a rapid epidemic.",
+          "why": "Bacterial leaf blight spreads in floodwater and wind-driven rain, entering through wounds that storms make. After a typhoon the environment favours a fast epidemic.",
           "tip": "Plant resistant varieties, use balanced fertiliser, and drain flooded fields when possible."
         },
         {
@@ -2672,290 +1812,14 @@
             "status": "healthy"
           },
           "findings": [],
-          "why": "Rice B is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
+          "why": "Rice B is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
         },
         {
           "id": "p6",
-          "tag": "Rice C",
-          "crop": "rice",
-          "shelf": 1,
-          "art": {
-            "look": "healthy",
-            "spots": []
-          },
-          "diagnosis": {
-            "status": "healthy"
-          },
-          "findings": [],
-          "why": "Rice C is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
-        },
-        {
-          "id": "p7",
-          "tag": "Corn",
-          "crop": "corn",
-          "shelf": 2,
-          "art": {
-            "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 50,
-                "y": 50,
-                "r": 3,
-                "look": "tear",
-                "minZoom": 1
-              }
-            ]
-          },
-          "diagnosis": {
-            "status": "healthy"
-          },
-          "findings": [],
-          "why": "Corn is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
-        },
-        {
-          "id": "p8",
-          "tag": "Pepper",
-          "crop": "pepper",
-          "shelf": 2,
-          "art": {
-            "look": "healthy",
-            "spots": []
-          },
-          "diagnosis": {
-            "status": "healthy"
-          },
-          "findings": [],
-          "why": "Pepper is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
-        },
-        {
-          "id": "p9",
-          "tag": "Eggplant",
-          "crop": "eggplant",
-          "shelf": 2,
-          "art": {
-            "look": "wilted",
-            "spots": []
-          },
-          "diagnosis": {
-            "status": "sick",
-            "cause": "bacterium",
-            "disease": "bacterial-wilt",
-            "pathogen": "Ralstonia solanacearum, a bacterium",
-            "symptoms": [
-              "wilting",
-              "vascular",
-              "ooze"
-            ]
-          },
-          "findings": [],
-          "tools": {
-            "roots": {
-              "text": "Brown streaks inside the lower stem; milky threads stream from the cut stem in water.",
-              "visual": "ooze"
-            },
-            "microscope": {
-              "text": "Masses of rod-shaped bacteria.",
-              "visual": "bacteria"
-            }
-          },
-          "why": "Sudden wilting with brown streaks and ooze inside the stem is bacterial wilt.",
-          "tip": "Remove wilted plants and rotate with non-host crops."
-        },
-        {
-          "id": "p10",
-          "tag": "Bean",
-          "crop": "bean",
-          "shelf": 2,
-          "art": {
-            "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 40,
-                "y": 50,
-                "r": 2.5,
-                "look": "insect-bite",
-                "minZoom": 2
-              }
-            ]
-          },
-          "diagnosis": {
-            "status": "healthy"
-          },
-          "findings": [],
-          "why": "Bean is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
-        }
-      ]
-    },
-    {
-      "title": "Plant Clinic: Spreading Across the Fields",
-      "instructions": "Read the client requests on the clipboard. Tap a plant to put it on the examination table, use the tools to collect clues, mark the symptoms with the zoom scope, and write a journal page for each plant you examine. Match each client to the plant that looks like theirs, then submit your diagnosis.",
-      "topic": "Disease Epidemiology: wind, vectors and disease spread",
-      "tools": {
-        "microscope": true
-      },
-      "toolLimits": {
-        "smell": 3,
-        "touch": 4,
-        "underside": 4,
-        "roots": 3,
-        "microscope": 4,
-        "compare": 3
-      },
-      "toolPar": 15,
-      "hintPenalty": 5,
-      "hintsPerLevel": 3,
-      "wrongMarkPenalty": 2,
-      "symptomOptions": [
-        {
-          "id": "leaf-spots",
-          "label": "Leaf spots or lesions (dead tissue)"
-        },
-        {
-          "id": "blight",
-          "label": "Blight (large areas die quickly)"
-        },
-        {
-          "id": "wilting",
-          "label": "Wilting (droops although the soil is moist)"
-        },
-        {
-          "id": "chlorosis",
-          "label": "Yellowing (chlorosis)"
-        },
-        {
-          "id": "mosaic",
-          "label": "Mosaic or mottled leaves"
-        },
-        {
-          "id": "leaf-curl",
-          "label": "Curled or twisted leaves"
-        },
-        {
-          "id": "stunting",
-          "label": "Stunting (small, short plant)"
-        },
-        {
-          "id": "galls",
-          "label": "Galls or swellings"
-        },
-        {
-          "id": "powdery",
-          "label": "Powdery coating (a sign)"
-        },
-        {
-          "id": "pustules",
-          "label": "Pustules of spores (a sign)"
-        },
-        {
-          "id": "fuzz",
-          "label": "Fuzzy or cottony growth (a sign)"
-        },
-        {
-          "id": "ooze",
-          "label": "Bacterial ooze (a sign)"
-        },
-        {
-          "id": "canker",
-          "label": "Raised, corky spots (cankers)"
-        },
-        {
-          "id": "vascular",
-          "label": "Brown streaks inside the stem"
-        },
-        {
-          "id": "sclerotia",
-          "label": "Hard resting bodies (sclerotia, a sign)"
-        }
-      ],
-      "diseaseOptions": [
-        {
-          "id": "corn-rust",
-          "name": "Corn rust"
-        },
-        {
-          "id": "tungro",
-          "name": "Rice tungro"
-        },
-        {
-          "id": "nitrogen-deficiency",
-          "name": "Nitrogen deficiency"
-        },
-        {
-          "id": "bean-rust",
-          "name": "Bean rust"
-        },
-        {
-          "id": "rice-blast",
-          "name": "Rice blast"
-        },
-        {
-          "id": "zinc-deficiency",
-          "name": "Zinc deficiency"
-        },
-        {
-          "id": "mosaic-virus",
-          "name": "Mosaic virus"
-        },
-        {
-          "id": "bacterial-leaf-blight",
-          "name": "Bacterial leaf blight of rice"
-        }
-      ],
-      "requests": [
-        {
-          "id": "q1",
-          "from": "Jun",
-          "role": "corn farmer",
-          "avatar": "jun",
-          "text": "Small rusty-brown bumps appeared on my corn leaves, first on one side of the field facing the wind, now everywhere. What is it?",
-          "answer": {
-            "plantId": "p1"
-          }
-        },
-        {
-          "id": "q2",
-          "from": "Mang Ramon",
-          "role": "rice farmer",
-          "avatar": "ramon",
-          "text": "Some rice hills are short with yellow-orange leaves from the tips, and there are many small green leafhoppers. Which plant is like mine?",
-          "answer": {
-            "plantId": "p4"
-          }
-        },
-        {
-          "id": "q3",
-          "from": "Mang Ramon",
-          "role": "rice farmer",
-          "avatar": "ramon",
-          "text": "In my upland field the whole field is pale, oldest leaves first, but nothing is spreading from plant to plant. What is wrong?",
-          "answer": {
-            "plantId": "p6"
-          }
-        },
-        {
-          "id": "q4",
-          "from": "Aling Nena",
-          "role": "bean grower",
-          "avatar": "nena",
-          "text": "My pole beans have orange powder under the leaves that spread from one corner. Which plant is like mine?",
-          "answer": {
-            "plantId": "p9"
-          }
-        }
-      ],
-      "plants": [
-        {
-          "id": "p1",
           "tag": "Corn A",
           "crop": "corn",
-          "shelf": 0,
+          "shelf": 2,
           "art": {
             "look": "healthy",
             "spots": [
@@ -2969,27 +1833,11 @@
               },
               {
                 "id": "s2",
-                "x": 46,
-                "y": 53,
-                "r": 2.5,
-                "look": "orange-pustule",
-                "minZoom": 1
-              },
-              {
-                "id": "s3",
                 "x": 64,
                 "y": 47,
                 "r": 1.5,
                 "look": "orange-pustule",
                 "minZoom": 5
-              },
-              {
-                "id": "s4",
-                "x": 80,
-                "y": 52,
-                "r": 1.2,
-                "look": "orange-pustule",
-                "minZoom": 10
               }
             ]
           },
@@ -3009,46 +1857,34 @@
             },
             {
               "spot": "s2",
-              "name": "Rust pustule"
-            },
-            {
-              "spot": "s3",
               "name": "Small pustule, visible at 5×"
-            },
-            {
-              "spot": "s4",
-              "name": "New pustule, visible at 10×"
             }
           ],
           "tools": {
-            "touch": "A rusty brown powder rubs off: millions of spores.",
             "underside": {
-              "text": "Pustules on both sides of the leaf.",
+              "text": "Pustules on both sides; rusty powder rubs off.",
               "visual": "rust"
             },
             "microscope": {
-              "text": "Round to oval, spiny, golden-brown spores (urediniospores).",
+              "text": "Round, spiny, golden-brown spores.",
               "visual": "rust-spores"
             },
-            "compare": {
-              "text": "Next to a healthy plant, the leaves are freckled with brown pustules.",
-              "visual": "different"
-            }
+            "notes": "It started on the side of the field facing the wind and moved across in two weeks."
           },
-          "why": "Rust spores are light and carried far by wind, so the disease appears first on the side facing the wind and then across the field. Many new spores each cycle make it a fast, polycyclic epidemic.",
-          "tip": "Plant resistant hybrids, plant on time, and scout the windward side first."
+          "why": "Rust spores are light and blow far, so the disease starts on the windward side and moves across the field.",
+          "tip": "Plant resistant hybrids and scout the windward side first."
         },
         {
-          "id": "p2",
+          "id": "p7",
           "tag": "Corn B",
           "crop": "corn",
-          "shelf": 0,
+          "shelf": 2,
           "art": {
             "look": "healthy",
             "spots": [
               {
                 "id": "d1",
-                "x": 40,
+                "x": 50,
                 "y": 50,
                 "r": 3,
                 "look": "tear",
@@ -3060,152 +1896,21 @@
             "status": "healthy"
           },
           "findings": [],
-          "why": "Corn B is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
+          "why": "Corn B is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
         },
         {
-          "id": "p3",
-          "tag": "Corn C",
-          "crop": "corn",
-          "shelf": 0,
-          "art": {
-            "look": "healthy",
-            "spots": []
-          },
-          "diagnosis": {
-            "status": "healthy"
-          },
-          "findings": [],
-          "why": "Corn C is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
-        },
-        {
-          "id": "p4",
-          "tag": "Rice A",
-          "crop": "rice",
-          "shelf": 1,
-          "art": {
-            "look": "yellow",
-            "spots": [
-              {
-                "id": "s1",
-                "x": 84,
-                "y": 50,
-                "r": 5,
-                "look": "yellow-streak",
-                "minZoom": 1
-              }
-            ]
-          },
-          "diagnosis": {
-            "status": "sick",
-            "cause": "virus",
-            "disease": "tungro",
-            "pathogen": "Rice tungro viruses, spread by the green leafhopper",
-            "symptoms": [
-              "chlorosis",
-              "stunting"
-            ]
-          },
-          "findings": [
-            {
-              "spot": "s1",
-              "name": "Yellow-orange colour from the leaf tip"
-            }
-          ],
-          "tools": {
-            "scope": "Yellow to orange leaves, starting from the tips. No spots of dead tissue, no spores.",
-            "microscope": {
-              "text": "Nothing visible: viruses are too small for a light microscope.",
-              "visual": "virus-none"
-            },
-            "compare": {
-              "text": "Next to a healthy plant, it is much shorter with fewer tillers.",
-              "visual": "different"
-            },
-            "underside": {
-              "text": "A small green leafhopper jumps off: the insect that carries the virus.",
-              "visual": "clean"
-            }
-          },
-          "why": "Tungro is a virus disease spread by the green leafhopper (a vector). Infected hills are scattered where the insects fed, and the disease spreads as the vectors move.",
-          "tip": "Plant resistant varieties, plant at the same time as neighbours, and remove infected stubble."
-        },
-        {
-          "id": "p5",
-          "tag": "Rice B",
-          "crop": "rice",
-          "shelf": 1,
-          "art": {
-            "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 50,
-                "y": 50,
-                "r": 2,
-                "look": "dust",
-                "minZoom": 3
-              }
-            ]
-          },
-          "diagnosis": {
-            "status": "healthy"
-          },
-          "findings": [],
-          "why": "Rice B is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
-        },
-        {
-          "id": "p6",
-          "tag": "Rice C",
-          "crop": "rice",
-          "shelf": 1,
-          "art": {
-            "look": "pale",
-            "spots": []
-          },
-          "diagnosis": {
-            "status": "sick",
-            "cause": "abiotic",
-            "disease": "nitrogen-deficiency",
-            "pathogen": "No pathogen: too little nitrogen",
-            "symptoms": [
-              "chlorosis",
-              "stunting"
-            ]
-          },
-          "findings": [],
-          "tools": {
-            "scope": "Evenly pale yellow-green leaves, oldest first. No spots.",
-            "roots": {
-              "text": "Clean roots. Nothing unusual.",
-              "visual": "healthy"
-            },
-            "microscope": {
-              "text": "No pathogen.",
-              "visual": "empty"
-            },
-            "compare": {
-              "text": "The whole field looks the same: no patches, no spread.",
-              "visual": "different"
-            }
-          },
-          "why": "Even paleness over a whole field, oldest leaves first, with no spread and no pathogen, is nitrogen deficiency (abiotic).",
-          "tip": "Apply nitrogen in split doses, guided by a leaf colour chart."
-        },
-        {
-          "id": "p7",
-          "tag": "Bean A",
-          "crop": "bean",
+          "id": "p8",
+          "tag": "Eggplant",
+          "crop": "eggplant",
           "shelf": 2,
           "art": {
             "look": "healthy",
             "spots": [
               {
                 "id": "d1",
-                "x": 54,
-                "y": 40,
+                "x": 40,
+                "y": 50,
                 "r": 2.5,
                 "look": "insect-bite",
                 "minZoom": 2
@@ -3216,144 +1921,24 @@
             "status": "healthy"
           },
           "findings": [],
-          "why": "Bean A is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
-        },
-        {
-          "id": "p8",
-          "tag": "Pepper",
-          "crop": "pepper",
-          "shelf": 2,
-          "art": {
-            "look": "healthy",
-            "spots": []
-          },
-          "diagnosis": {
-            "status": "healthy"
-          },
-          "findings": [],
-          "why": "Pepper is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
-        },
-        {
-          "id": "p9",
-          "tag": "Bean B",
-          "crop": "bean",
-          "shelf": 2,
-          "art": {
-            "look": "healthy",
-            "spots": [
-              {
-                "id": "s1",
-                "x": 44,
-                "y": 44,
-                "r": 2.5,
-                "look": "yellow-streak",
-                "minZoom": 1
-              },
-              {
-                "id": "s2",
-                "x": 58,
-                "y": 58,
-                "r": 1.6,
-                "look": "orange-pustule",
-                "minZoom": 5
-              }
-            ]
-          },
-          "diagnosis": {
-            "status": "sick",
-            "cause": "fungus",
-            "disease": "bean-rust",
-            "pathogen": "Uromyces appendiculatus, a rust fungus",
-            "symptoms": [
-              "pustules",
-              "chlorosis"
-            ]
-          },
-          "findings": [
-            {
-              "spot": "s1",
-              "name": "Yellow fleck above a pustule"
-            },
-            {
-              "spot": "s2",
-              "name": "Pustule, visible at 5×"
-            }
-          ],
-          "tools": {
-            "underside": {
-              "text": "Reddish-orange pustules full of powdery spores on the underside.",
-              "visual": "rust"
-            },
-            "touch": "Orange powder rubs off on your finger.",
-            "microscope": {
-              "text": "Round, spiny, brown spores.",
-              "visual": "rust-spores"
-            }
-          },
-          "why": "Bean rust spreads by wind-blown spores from a first infected spot (a focus) outward across the field.",
-          "tip": "Remove the first infected plants and plant resistant varieties."
-        },
-        {
-          "id": "p10",
-          "tag": "Eggplant",
-          "crop": "eggplant",
-          "shelf": 2,
-          "art": {
-            "look": "healthy",
-            "spots": []
-          },
-          "diagnosis": {
-            "status": "healthy"
-          },
-          "findings": [],
-          "why": "Eggplant is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
-        },
-        {
-          "id": "p11",
-          "tag": "Tomato",
-          "crop": "tomato",
-          "shelf": 0,
-          "art": {
-            "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 60,
-                "y": 40,
-                "r": 2.5,
-                "look": "water-drop",
-                "minZoom": 1
-              }
-            ]
-          },
-          "diagnosis": {
-            "status": "healthy"
-          },
-          "findings": [],
-          "why": "Tomato is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
+          "why": "Eggplant is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
         }
       ]
     },
     {
       "title": "Plant Clinic: The Resistant Variety Fails",
-      "instructions": "Read the client requests on the clipboard. Tap a plant to put it on the examination table, use the tools to collect clues, mark the symptoms with the zoom scope, and write a journal page for each plant you examine. Match each client to the plant that looks like theirs, then submit your diagnosis.",
-      "topic": "Variability of Plant Pathogens: races, pathovars and resistance",
+      "instructions": "Read the client requests in the notifications. Tap a plant to put it on the examination table, use the tools to collect clues, circle the symptoms with Closer Inspection, and fill in a page of the journal book for each plant you examine. Match each client to the plant like theirs, then submit your diagnosis.",
+      "topic": "Variability of Plant Pathogens: races, resistance breakdown and look-alikes",
       "tools": {
         "microscope": true
       },
       "toolLimits": {
-        "smell": 3,
-        "touch": 4,
         "underside": 4,
-        "roots": 4,
-        "microscope": 4,
-        "compare": 3
+        "stem": 4,
+        "microscope": 4
       },
-      "toolPar": 16,
+      "toolPar": 14,
       "hintPenalty": 5,
       "hintsPerLevel": 3,
       "wrongMarkPenalty": 2,
@@ -3449,12 +2034,12 @@
           "name": "Citrus canker"
         },
         {
-          "id": "tungro",
-          "name": "Rice tungro"
-        },
-        {
           "id": "zinc-deficiency",
           "name": "Zinc deficiency"
+        },
+        {
+          "id": "nitrogen-deficiency",
+          "name": "Nitrogen deficiency"
         }
       ],
       "requests": [
@@ -3463,7 +2048,8 @@
           "from": "Jun",
           "role": "Cavendish banana worker, Davao del Norte",
           "avatar": "jun",
-          "text": "Our Cavendish bananas have yellow old leaves that collapse around the trunk, and the trunk is splitting at the base. Which plant is like ours?",
+          "text": "Our Cavendish bananas have yellow old leaves that collapse around the trunk, and the trunk is splitting at the base.",
+          "history": "Workers move between farms; the patch keeps growing each month.",
           "answer": {
             "plantId": "p1"
           }
@@ -3473,7 +2059,8 @@
           "from": "Mang Ramon",
           "role": "rice farmer",
           "avatar": "ramon",
-          "text": "I planted a variety sold as resistant to bacterial leaf blight, but the leaves still dry from the tips with wavy yellow edges. Which plant is like mine?",
+          "text": "I planted a variety sold as resistant to bacterial leaf blight, but the leaves still dry from the tips with wavy yellow edges.",
+          "history": "The same \"resistant\" variety for five seasons in a row.",
           "answer": {
             "plantId": "p4"
           }
@@ -3483,7 +2070,8 @@
           "from": "Mang Ramon",
           "role": "rice farmer",
           "avatar": "ramon",
-          "text": "Another \"blast-resistant\" variety now has diamond-shaped grey spots after three seasons in the same field. Which plant matches?",
+          "text": "Another \"blast-resistant\" variety now has tiny grey spots after three seasons in the same field.",
+          "history": "Three seasons of the same variety; heavy nitrogen this year.",
           "answer": {
             "plantId": "p6"
           }
@@ -3493,7 +2081,8 @@
           "from": "Aling Nena",
           "role": "banana grower",
           "avatar": "nena",
-          "text": "My Lakatan banana leaves have brown streaks and grey-centred spots, mostly on the older leaves. Is it the same as the Cavendish problem?",
+          "text": "My Lakatan banana has brown streaks and grey-centred spots on older leaves. Is it the same as the Cavendish problem?",
+          "history": "Old leaves left hanging; streaks first, then spots.",
           "answer": {
             "plantId": "p3"
           }
@@ -3549,22 +2138,21 @@
           ],
           "tools": {
             "scope": "The older leaves yellow from the edges inward. No spots with grey centres.",
-            "roots": {
-              "text": "Cut across, the trunk (pseudostem) and rhizome show reddish-brown streaks in the water-conducting strands.",
+            "underside": {
+              "text": "No spores or streaks underneath.",
+              "visual": "clean"
+            },
+            "stem": {
+              "text": "Cut across, the trunk (pseudostem) shows reddish-brown streaks in the water-conducting strands. The base of the trunk is split open.",
               "visual": "brown-inside"
             },
-            "touch": "The base of the trunk is cracked and split open.",
             "microscope": {
               "text": "Curved, sickle-shaped spores with several cross-walls (macroconidia) of Fusarium.",
               "visual": "conidia-sickle"
             },
-            "compare": {
-              "text": "Next to a healthy banana, the dead leaves hang down like a skirt around the trunk.",
-              "visual": "different"
-            },
-            "smell": "A faint rotten smell from the split trunk base."
+            "notes": "Cavendish, which resisted the older race of this wilt for decades. Workers walk between farms in the same boots. The dying patch grows every month."
           },
-          "why": "Fusarium wilt is caused by Fusarium oxysporum f. sp. cubense: a forma specialis that attacks banana. The virulent Tropical Race 4, found in Mindanao in 2005, kills Cavendish bananas that resisted the older race. The fungus survives in the soil for decades.",
+          "why": "Fusarium oxysporum f. sp. cubense is a forma specialis that attacks banana. The virulent Tropical Race 4, found in Mindanao in 2005, kills Cavendish bananas that resisted the older race. It survives in soil for decades and moves with soil on boots and tools.",
           "tip": "Quarantine infected areas, disinfect boots and tools, never move soil or planting material from infected farms, and plant tolerant varieties."
         },
         {
@@ -3573,24 +2161,32 @@
           "crop": "banana",
           "shelf": 0,
           "art": {
-            "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 60,
-                "y": 50,
-                "r": 3,
-                "look": "tear",
-                "minZoom": 1
-              }
-            ]
+            "look": "wilted",
+            "spots": []
           },
           "diagnosis": {
-            "status": "healthy"
+            "status": "sick",
+            "cause": "abiotic",
+            "disease": "water-stress",
+            "pathogen": "No pathogen: drought",
+            "symptoms": [
+              "wilting"
+            ]
           },
           "findings": [],
-          "why": "Banana B (Cavendish) is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
+          "tools": {
+            "stem": {
+              "text": "Dry soil; the trunk is clean inside, with no brown strands.",
+              "visual": "dry"
+            },
+            "microscope": {
+              "text": "No pathogen.",
+              "visual": "empty"
+            },
+            "notes": "No rain for three weeks and the irrigation line is blocked."
+          },
+          "why": "Drooping leaves in dry soil, with a clean trunk inside, are water stress, not Fusarium wilt: a look-alike.",
+          "tip": "Irrigate in dry spells and mulch."
         },
         {
           "id": "p3",
@@ -3620,9 +2216,9 @@
                 "id": "s3",
                 "x": 76,
                 "y": 40,
-                "r": 1.4,
+                "r": 1.2,
                 "look": "yellow-streak",
-                "minZoom": 10
+                "minZoom": 20
               }
             ]
           },
@@ -3647,24 +2243,25 @@
             },
             {
               "spot": "s3",
-              "name": "First streak, visible at 10×"
+              "name": "First streak, visible only at 20×"
             }
           ],
           "tools": {
-            "roots": {
-              "text": "Clean roots and no brown strands inside the trunk.",
+            "underside": {
+              "text": "The streaks are darker underneath, where most spores are made.",
+              "visual": "spots-through"
+            },
+            "stem": {
+              "text": "Clean trunk inside and healthy roots.",
               "visual": "healthy"
             },
             "microscope": {
               "text": "Long, thin, needle-like spores.",
               "visual": "conidia-needle"
             },
-            "underside": {
-              "text": "Streaks are darker on the underside.",
-              "visual": "spots-through"
-            }
+            "notes": "Old leaves are left hanging on the plants; wet, windy weather."
           },
-          "why": "Streaks and grey-centred spots on the leaves, with a clean trunk inside, are Sigatoka leaf spot, not Fusarium wilt. Different diseases need different management.",
+          "why": "Streaks and grey-centred spots on the leaves, with a clean trunk inside, are Sigatoka leaf spot, not Fusarium wilt. Look-alike problems need different management.",
           "tip": "Remove spotted leaves regularly and keep good drainage."
         },
         {
@@ -3728,18 +2325,18 @@
           ],
           "tools": {
             "scope": "Yellow-white lesions from the tip down the edges. Zoom right in on the lesion edge for droplets.",
+            "underside": {
+              "text": "Sticky droplets in the morning.",
+              "visual": "ooze"
+            },
             "microscope": {
               "text": "Bacteria stream from the cut leaf edge.",
               "visual": "bacteria"
             },
-            "touch": "Tiny sticky droplets on the leaf in the morning.",
-            "compare": {
-              "text": "The \"resistant\" plant is as blighted as a susceptible one.",
-              "visual": "different"
-            }
+            "notes": "The same \"resistant\" variety planted for five seasons in a row. Neighbours with other varieties have less blight."
           },
           "why": "Xanthomonas oryzae pv. oryzae has many races. A variety resistant to one race can be attacked by another race that has become common, so resistance can stop working.",
-          "tip": "Rotate varieties with different resistance genes, use clean seed, and combine resistance with balanced fertiliser and field sanitation."
+          "tip": "Rotate varieties with different resistance genes, use clean seed, and combine resistance with balanced fertiliser and sanitation."
         },
         {
           "id": "p5",
@@ -3754,8 +2351,8 @@
             "status": "healthy"
           },
           "findings": [],
-          "why": "Rice B is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
+          "why": "Rice B is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
         },
         {
           "id": "p6",
@@ -3769,17 +2366,17 @@
                 "id": "s1",
                 "x": 40,
                 "y": 50,
-                "r": 3.5,
+                "r": 1.6,
                 "look": "diamond",
-                "minZoom": 1
+                "minZoom": 10
               },
               {
                 "id": "s2",
                 "x": 70,
                 "y": 49,
-                "r": 1.4,
+                "r": 1.2,
                 "look": "diamond",
-                "minZoom": 10
+                "minZoom": 20
               },
               {
                 "id": "d1",
@@ -3803,25 +2400,23 @@
           "findings": [
             {
               "spot": "s1",
-              "name": "Diamond-shaped blast lesion"
+              "name": "Small diamond-shaped lesion, visible at 10×"
             },
             {
               "spot": "s2",
-              "name": "Young lesion, visible at 10×"
+              "name": "Young lesion, visible only at 20×"
             }
           ],
           "tools": {
+            "scope": "At first sight the leaf looks clean. Zoom in: tiny spindle-shaped spots with grey centres.",
             "microscope": {
-              "text": "Pear-shaped spores with three cells.",
+              "text": "Pear-shaped spores with two cross-walls (three cells).",
               "visual": "conidia-pear"
             },
-            "compare": {
-              "text": "Spotted like a susceptible plant: the resistance has broken down.",
-              "visual": "different"
-            }
+            "notes": "The same blast-resistant variety for three seasons, with heavy nitrogen this year. A few neighbouring fields of the same variety report spots too."
           },
           "why": "Planting the same resistant variety for many seasons lets a race of the blast fungus that can attack it build up. That is why breeders look for durable resistance and farmers rotate varieties.",
-          "tip": "Rotate varieties, do not rely on a single tactic, and avoid excess nitrogen."
+          "tip": "Rotate varieties, avoid excess nitrogen, and do not rely on a single tactic."
         },
         {
           "id": "p7",
@@ -3832,21 +2427,52 @@
             "look": "healthy",
             "spots": [
               {
+                "id": "s1",
+                "x": 42,
+                "y": 44,
+                "r": 4,
+                "look": "canker",
+                "minZoom": 1
+              },
+              {
                 "id": "d1",
-                "x": 50,
-                "y": 50,
-                "r": 2.5,
+                "x": 66,
+                "y": 40,
+                "r": 4,
                 "look": "insect-bite",
-                "minZoom": 2
+                "minZoom": 1
               }
             ]
           },
           "diagnosis": {
-            "status": "healthy"
+            "status": "sick",
+            "cause": "bacterium",
+            "disease": "citrus-canker",
+            "pathogen": "Xanthomonas citri, a bacterium",
+            "symptoms": [
+              "canker",
+              "leaf-spots"
+            ]
           },
-          "findings": [],
-          "why": "Calamansi is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
+          "findings": [
+            {
+              "spot": "s1",
+              "name": "Raised corky canker with a yellow halo"
+            }
+          ],
+          "tools": {
+            "underside": {
+              "text": "The same raised corky spots underneath.",
+              "visual": "spots-through"
+            },
+            "microscope": {
+              "text": "Bacteria ooze from the cut edge of a lesion.",
+              "visual": "bacteria"
+            },
+            "notes": "Leafminers tunnelled in the leaves earlier, then came wind-driven rain. (A mixed case: insect wounds let the bacteria in.)"
+          },
+          "why": "Citrus canker bacteria enter through stomata and wounds such as leafminer tunnels: a mixed case of an insect and a disease together.",
+          "tip": "Control leafminers, prune and burn infected twigs, and plant windbreaks."
         },
         {
           "id": "p8",
@@ -3854,51 +2480,27 @@
           "crop": "banana",
           "shelf": 0,
           "art": {
-            "look": "wilted",
-            "spots": []
-          },
-          "diagnosis": {
-            "status": "sick",
-            "cause": "abiotic",
-            "disease": "water-stress",
-            "pathogen": "No pathogen: drought",
-            "symptoms": [
-              "wilting"
-            ]
-          },
-          "findings": [],
-          "tools": {
-            "roots": {
-              "text": "Dry soil; the trunk is clean inside, with no brown strands.",
-              "visual": "dry"
-            },
-            "touch": "The leaves are limp and the soil is dry; the trunk base is sound.",
-            "microscope": {
-              "text": "No pathogen.",
-              "visual": "empty"
-            }
-          },
-          "why": "Drooping leaves in dry soil, with a clean trunk inside, are water stress, not Fusarium wilt.",
-          "tip": "Irrigate in dry spells and mulch."
-        },
-        {
-          "id": "p9",
-          "tag": "Tomato",
-          "crop": "tomato",
-          "shelf": 2,
-          "art": {
             "look": "healthy",
-            "spots": []
+            "spots": [
+              {
+                "id": "d1",
+                "x": 60,
+                "y": 50,
+                "r": 3,
+                "look": "tear",
+                "minZoom": 1
+              }
+            ]
           },
           "diagnosis": {
             "status": "healthy"
           },
           "findings": [],
-          "why": "Tomato is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
+          "why": "Banana D (Cavendish) is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
         },
         {
-          "id": "p10",
+          "id": "p9",
           "tag": "Corn",
           "crop": "corn",
           "shelf": 2,
@@ -3919,11 +2521,11 @@
             "status": "healthy"
           },
           "findings": [],
-          "why": "Corn is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
+          "why": "Corn is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
         },
         {
-          "id": "p11",
+          "id": "p10",
           "tag": "Mango",
           "crop": "mango",
           "shelf": 2,
@@ -3935,33 +2537,8 @@
             "status": "healthy"
           },
           "findings": [],
-          "why": "Mango is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
-        },
-        {
-          "id": "p12",
-          "tag": "Rice D",
-          "crop": "rice",
-          "shelf": 1,
-          "art": {
-            "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 40,
-                "y": 50,
-                "r": 2,
-                "look": "dust",
-                "minZoom": 3
-              }
-            ]
-          },
-          "diagnosis": {
-            "status": "healthy"
-          },
-          "findings": [],
-          "why": "Rice D is healthy: green, firm leaves, clean roots and nothing under the microscope. Any small marks are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing and regular scouting."
+          "why": "Mango is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
         }
       ]
     }

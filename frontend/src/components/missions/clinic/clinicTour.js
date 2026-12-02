@@ -23,7 +23,7 @@ const STORAGE_PREFIX = 'agricore.clinicTour.v1.';
 export const DEMO_DATA = {
   title: 'Practice',
   tools: { microscope: true },
-  toolLimits: { smell: 99, touch: 99, underside: 99, roots: 99, microscope: 99, compare: 99 },
+  toolLimits: { underside: 99, stem: 99, microscope: 99 },
   symptomOptions: [],
   diseaseOptions: [],
   requests: [],
@@ -37,12 +37,10 @@ export const DEMO_DATA = {
     findings: [{ spot: 's1', name: 'Practice spot' }],
     tools: {
       scope: 'A round brown spot with a yellow ring. At 1× the leaf looks almost healthy: zoom in to 2× to see the spot clearly, then tap it to put a red circle on it.',
-      smell: 'It smells a little sour, like old leaves. (Practice clue.)',
-      touch: 'The spot feels dry and papery. (Practice clue.)',
       underside: { text: 'The spot shows through underneath, with tiny dark dots. (Practice clue.)', visual: 'spots-through' },
-      roots: { text: 'White, healthy roots. Nothing unusual.', visual: 'healthy' },
+      stem: { text: 'The cut stem is clean and green inside; white, healthy roots. (Practice clue.)', visual: 'healthy' },
       microscope: { text: 'Fungal threads and a few spores. (Practice clue.)', visual: 'conidia-chain' },
-      compare: { text: 'Next to a healthy tomato, this leaf has one brown spot. (Practice clue.)', visual: 'different' },
+      notes: 'Rainy week; the spot appeared on an older leaf first. (Practice clue.)',
     },
   }],
 };
@@ -102,42 +100,46 @@ const has = (data, tool) => (data?.tools ?? []).includes(tool);
 export function buildClinicTour({ level, data, mode }) {
   const all = [
     { id: 'goal', target: null, title: 'Welcome to the Plant Clinic!', text: "I'm Ma'am Mila. Farmers bring us their worries about sick plants. Your job: find the plant like theirs, examine it, and diagnose what is wrong. Let's practise on a plant that does not count." },
-    { id: 'clipboard', target: 'clipboard', title: 'Client requests', text: 'Each farmer describes their problem on the clipboard. Read every request: you will match each one to a plant on the shelf.' },
     {
-      id: 'shelf', target: 'shelf-practice', title: 'Pick a plant',
+      id: 'requests', target: (c) => document.querySelector(c.phone ? '[data-tour="bell"]' : '[data-tour="notifications"]'), title: 'Client requests',
+      text: 'Requests arrive like notifications. The bell shows how many are still open; tap it to show or hide them. Tap a card to read the whole request and the field history, then "Diagnose this".',
+    },
+    {
+      id: 'shelf', target: 'shelf-practice', title: 'Pick a plant', before: (c) => c.closeRequests(),
       text: 'The plants stand on the shelves with name tags. A small badge shows a plant you have examined or diagnosed.',
       wait: { prompt: 'Tap the practice tomato on the shelf.', done: (c) => c.selected === PRACTICE_ID, showMe: (c) => c.pick(PRACTICE_ID) },
     },
     { id: 'stage', target: 'stage', title: 'The examination table', text: 'The plant you pick goes on this round table, nice and big, so you can examine it.' },
-    { id: 'tools', target: 'tools', before: () => document.querySelector('[data-tour="tools"]')?.scrollIntoView({ block: 'center' }), title: 'Your tools', text: 'Each tool shows a different kind of clue. The small number is how many uses are left in the level, so choose tools that fit the problem. (Practice uses are free.)' },
+    { id: 'tools', target: 'tools', before: () => document.querySelector('[data-tour="tools"]')?.scrollIntoView({ block: 'center' }), title: 'Your tools', text: 'Five tools, each showing a different kind of clue. The dots show how many uses are left in the level, so choose tools that fit the problem. (Practice uses are free.)' },
     {
-      id: 'scope', target: 'tool-scope', title: 'Closer Inspection', text: 'The zoom scope looks at a leaf from 1× up to 20×. Some symptoms are too small to see until you zoom in, so a leaf can look healthy at first.',
+      id: 'scope', target: 'tool-scope', title: 'Closer Inspection', text: 'The zoom scope looks at a leaf from 1× up to 20×. Some symptoms are too small to see until you zoom in, so a leaf can look healthy at first. It has no limit.',
       wait: { prompt: 'Press Zoom (Closer Inspection).', done: (c) => c.tool === 'scope' && c.selected === PRACTICE_ID, showMe: (c) => c.useTool('scope') },
     },
     {
       id: 'mark', target: 'scope', title: 'Circle the symptom', text: 'Choose 2× and tap the brown spot to put a red circle on it. A circle counts only at the magnification where the symptom shows. Circles on healthy tissue cost a few points.',
       wait: { prompt: 'Zoom to 2× and tap the brown spot.', done: (c) => practiceMarked(c.marks(PRACTICE_ID)), showMe: (c) => c.addMark(PRACTICE_ID, practiceMark()) },
     },
+    { id: 'underside', target: 'tool-underside', title: 'Underside', text: 'Turn the leaf over. Signs of the pathogen often hide underneath: rust pustules, white fuzz, powder, or spots showing through.' },
     {
-      id: 'smell', target: 'tool-smell', title: 'Smell', text: 'Some diseases smell: rotting tissue smells sour. Many plants smell normal, and the note says so.',
-      wait: { prompt: 'Press Smell.', done: (c) => c.tool === 'smell', showMe: (c) => c.useTool('smell') },
+      id: 'stem', target: 'tool-stem', title: 'Stem & Roots', text: 'Cut the stem and lift the plant: brown streaks inside or milky ooze point to a wilt, galls on the roots point to nematodes, dry soil points to water stress.',
+      wait: { prompt: 'Open Stem & Roots.', done: (c) => c.tool === 'stem', showMe: (c) => c.useTool('stem') },
     },
-    { id: 'touch', target: 'tool-touch', title: 'Touch', text: 'Touch tells you if leaves are limp, if a stem is soft, or if a powder rubs off on your finger (rust spores do).' },
-    { id: 'underside', target: 'tool-underside', title: 'Underside', text: 'Turn the leaf over. Many signs of the pathogen, like rust pustules or white fuzz, hide under the leaf.' },
-    { id: 'roots', target: 'tool-roots', title: 'Roots', text: 'Lift the plant out of its pot. Galls on the roots point to nematodes; dry soil points to water stress; brown streaks inside the stem point to a wilt.' },
     { id: 'microscope', target: 'tool-microscope', since: 3, when: () => has(data, 'microscope'), title: 'Microscope', text: 'New tool! The microscope shows the pathogen itself: fungal spores, bacteria streaming out, or nematodes. Viruses are too small to see, which is a clue too.' },
-    { id: 'compare', target: 'tool-compare', title: 'Compare', text: 'Compare puts the plant beside a healthy one, so you can see what changed. It has only a few uses.' },
+    { id: 'notes', target: 'tool-notes', title: 'Field Notes', text: 'The field history: weather, when it started, how it spread, what was planted and sprayed. Think of the disease triangle: host, pathogen and environment. It has no limit.' },
     {
-      id: 'note', target: 'note', title: 'The note card', text: 'Every tool writes what it found on this note. Pin the useful clues into your journal.',
+      id: 'note', target: 'note', title: 'The observation note', text: 'Every tool writes what it found on this small note. Pin the useful clues into your journal.',
       wait: { prompt: 'Press "Add to journal".', done: (c) => c.clueCount(PRACTICE_ID) > 0, showMe: (c) => c.pin() },
     },
     {
-      id: 'journal', target: 'journal-status', title: 'Your journal', text: 'Every plant you examine gets a page. First decide: is it healthy or sick?',
-      before: (c) => c.openJournal(),
+      id: 'book', target: 'book', title: 'Your journal book', text: 'Every plant you examine gets its own pages. Open the book; the ribbon bookmarks jump to a plant, and the arrows flip the pages.',
+      wait: { prompt: 'Open the book.', done: (c) => c.bookOpen, showMe: (c) => c.openBook() },
+    },
+    {
+      id: 'journal', target: 'journal-status', title: 'The diagnosis page', before: (c) => c.openBook(PRACTICE_ID, 'R'),
+      text: 'On the right page decide: healthy or sick? Then tick the symptoms, choose the likely cause (fungus, bacterium, virus, nematode or abiotic), pick the disease and match the page to a client. When every client has a finished page, press Submit diagnosis on the last page.',
       wait: { prompt: 'Pick Sick for the practice tomato.', done: (c) => c.status(PRACTICE_ID) === 'sick', showMe: (c) => c.setStatus(PRACTICE_ID, 'sick') },
     },
-    { id: 'journal-more', target: 'journal-foot', title: 'Finish the page', before: (c) => c.openJournal(), text: 'Then tick the symptoms and signs, choose the likely cause (fungus, bacterium, virus, nematode or abiotic), pick the disease, and match the page to a client. When every client has a finished page, press Submit diagnosis.' },
-    { id: 'hint', target: 'tool-hint', before: (c) => c.closeJournal(), title: 'Hints', text: `Stuck? A hint highlights a plant worth examining. Each hint costs ${data?.hintPenalty ?? 5} points.` },
+    { id: 'hint', target: 'tool-hint', before: (c) => c.closeBook(), title: 'Hints', text: `Stuck? A hint highlights a plant worth examining. Each hint costs ${data?.hintPenalty ?? 5} points.` },
     { id: 'score', target: null, title: 'How you pass', text: 'Your score is out of 100: the right plant, cause and disease for each client, the symptoms you circled and ticked, healthy or sick calls, and using tools wisely. Score 70% or more to pass. The practice plant now leaves the shelf. Good luck!' },
   ].filter((s) => !s.when || s.when());
   if (mode === 'full') return all;

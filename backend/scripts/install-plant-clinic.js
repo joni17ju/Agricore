@@ -1,5 +1,5 @@
 /**
- * Switch the Module 2 main-game levels to the Plant Clinic, from a content file.
+ * Set the Module 2 main-game levels to the Plant Clinic (5 levels, one per lesson topic), from a content file.
  *
  *   node scripts/install-plant-clinic.js                       dry run (default): shows what would change
  *   node scripts/install-plant-clinic.js --apply               backs up every Module 2 mission, then writes
@@ -8,9 +8,11 @@
  * Options: --module 2  --content content/plant-clinic/module-2.json
  *
  * Safety
- * - Level n of the content goes on the nth main-game level of the module (see
- *   scripts/lib/plantClinicInstall.js). Each mission keeps its _id, lesson,
- *   level number and max XP, so attempts, progress and XP stay linked.
+ * - Level n of the content goes on the main-game level of its lesson
+ *   (lessonNumbers in the content file; see scripts/lib/plantClinicInstall.js).
+ *   Each mission keeps its _id, lesson, level number and max XP, so attempts,
+ *   progress and XP stay linked. Main-game levels left over are set
+ *   unpublished (hidden from students, not counted), never deleted.
  * - Running it again changes nothing (levels already installed are skipped).
  * - Every level is validated with the same rules as the mission editor; any
  *   error stops the script before anything is written.
@@ -35,7 +37,7 @@ const restoreFile = arg('restore', null);
 const moduleNumber = Number(arg('module', 2));
 const contentFile = path.resolve(arg('content', 'content/plant-clinic/module-2.json'));
 
-const { levels } = JSON.parse(fs.readFileSync(contentFile, 'utf8'));
+const { levels, lessonNumbers } = JSON.parse(fs.readFileSync(contentFile, 'utf8'));
 let bad = false;
 levels.forEach((level, i) => {
   const { errors } = validateScenario('plant-clinic', level);
@@ -68,20 +70,20 @@ try {
         console.log(`would restore ${m._id} (level ${m.levelNumber}) to ${m.gameType ?? 'the module game'} "${m.scenarioData?.title}"`);
         continue;
       }
-      await Mission.updateOne({ _id: m._id }, { $set: { gameType: m.gameType ?? null, scenarioData: m.scenarioData } });
+      await Mission.updateOne({ _id: m._id }, { $set: { gameType: m.gameType ?? null, scenarioData: m.scenarioData, isPublished: m.isPublished !== false, maxXP: m.maxXP } });
       console.log(`restored ${m._id} (level ${m.levelNumber})`);
     }
     if (!apply) console.log('Dry run: nothing was changed. Add --apply to restore.');
   } else {
-    const plan = planClinicInstall({ module, lessons, missions, levels });
+    const plan = planClinicInstall({ module, lessons, missions, levels, lessonNumbers });
     for (const row of plan.rows) {
-      const where = row.action === 'add' ? `new mission, stored level ${row.levelNumber}` : `${row.missionId} (stored level ${row.levelNumber}, ${row.from.gameType} "${row.from.title}")`;
+      const where = row.action === 'add' ? `new mission on lesson ${row.lessonNumber}, stored level ${row.levelNumber}` : `${row.missionId} (lesson ${row.lessonNumber}, stored level ${row.levelNumber}, ${row.from.gameType} "${row.from.title}")`;
       console.log(`Level ${row.position}: ${row.action} ${where} → "${row.content.title}", ${row.content.plants.length} plants, ${row.content.requests.length} requests, max XP ${row.maxXP}`);
     }
-    for (const x of plan.extra) console.log(`Left as it is (more main levels than content): ${x.missionId} level ${x.levelNumber} "${x.title}"`);
+    for (const x of plan.extra) console.log(`${x.action === 'unpublish' ? 'Will unpublish (hidden, data kept)' : 'Already hidden'}: ${x.missionId} stored level ${x.levelNumber} "${x.title}"`);
     const others = missions.filter((m) => !plan.rows.some((r) => String(r.missionId) === String(m._id)) && !plan.extra.some((x) => String(x.missionId) === String(m._id)));
     for (const m of others) console.log(`Not touched (review level): ${m._id} level ${m.levelNumber} ${m.gameType ?? module.gameType} "${m.scenarioData?.title}"`);
-    if (!plan.rows.some((r) => r.action !== 'already')) console.log('Everything is already installed.');
+    if (!plan.rows.some((r) => r.action !== 'already') && !plan.extra.some((x) => x.action === 'unpublish')) console.log('Everything is already installed.');
     else if (!apply) console.log('Dry run: nothing was changed. Run with --apply to write it.');
     else {
       const dir = path.resolve('backups');

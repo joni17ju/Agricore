@@ -97,6 +97,7 @@ export function MissionManager({ lesson, module, missions, templateMission, modu
               <span className="manage-list__icon"><Icon name="target" size={18} /></span>
               <div className="manage-list__text">
                 <strong>{mission.scenarioData.title}</strong>
+                {mission.isPublished === false && <span className="mission-unpublished" title="Hidden from students; its attempts and XP are kept"> · Unpublished</span>}
                 <small>
                   {missionCode(module, mission)} · {mission.maxXP} XP
                   {mission.gameType && mission.gameType !== module.gameType ? ` · ${GAME_TYPE_INFO[mission.gameType].label} game` : ''}

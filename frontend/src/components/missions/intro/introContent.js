@@ -247,7 +247,7 @@ function clinic(d) {
     ],
     steps: [
       { icon: 'hand', title: 'Pick a plant', text: 'Tap a plant on the shelf.' },
-      { icon: 'zoom-in', title: 'Use your tools', text: 'Zoom, smell, touch, flip, lift.' },
+      { icon: 'zoom-in', title: 'Use your tools', text: 'Zoom in, turn the leaf, cut the stem, look closer.' },
       { icon: 'book', title: 'Note your clues', text: 'Pin clues and fill its journal page.' },
       { icon: 'check-circle', title: 'Submit your diagnosis', text: 'Match each client, then submit.' },
     ],
