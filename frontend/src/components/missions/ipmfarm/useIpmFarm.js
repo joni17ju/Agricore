@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CROPS, OPTIONS, PESTS, PRODUCTS, createFarm, evaluateFarm, evaluateChallenges, liveRating, checkObjectives } from '../../../utils/ipmFarm.js';
+import { useMissionPaused } from '../exit/missionPause.js';
 import { useMissionSound } from '../sound/MissionSound.jsx';
 
 /**
@@ -172,6 +173,10 @@ export function useIpmFarm({ scenarioData, seed, resume, autosave, started, prac
       // Storage full or blocked: the run continues, it just cannot be resumed.
     }
   }, [autosave, built.farm, isPractice, seed]);
+  // Saved from the first moment of the real season, so "Your progress is saved" is true even on day 0.
+  useEffect(() => {
+    if (started && !isPractice) save();
+  }, [started, isPractice, save]);
 
   /** New engine messages (events, diagnoses, poisoning...) become toasts, sounds and effects. */
   const readMessages = useCallback(() => {
@@ -221,12 +226,13 @@ export function useIpmFarm({ scenarioData, seed, resume, autosave, started, prac
     refresh();
   }, [farm, isPractice, readMessages, save, refresh]);
 
-  // The season clock: a fixed tick per farm day; never during practice.
+  // The season clock: a fixed tick per farm day; never during practice, nor while the exit dialog is open.
+  const exitOpen = useMissionPaused();
   useEffect(() => {
-    if (!started || ended || isPractice || speed === 0) return undefined;
+    if (!started || ended || isPractice || speed === 0 || exitOpen) return undefined;
     const id = window.setInterval(step, DAY_MS / speed);
     return () => window.clearInterval(id);
-  }, [started, ended, isPractice, speed, step]);
+  }, [started, ended, isPractice, speed, step, exitOpen]);
 
   // Pause while the tab is hidden or the page goes to the background, and when practice starts.
   useEffect(() => {

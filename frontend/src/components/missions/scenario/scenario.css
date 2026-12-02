@@ -260,15 +260,12 @@ img.sc-layer { object-fit: cover; object-position: center bottom; }
   text-align: left;
   cursor: pointer;
   perspective: 1000px;
-  transform: translateY(140%) rotate(var(--rot));
-  opacity: 0;
-  transition: transform 450ms cubic-bezier(.2, 1.2, .4, 1), opacity 300ms ease;
+  /* Solid at all times: not dealt yet = below the stage (never transparent). */
+  transform: translateY(170%) rotate(var(--rot));
+  transition: transform 450ms cubic-bezier(.2, 1.2, .4, 1);
 }
-.dc.is-dealt { transform: translateY(var(--lift)) rotate(var(--rot)); opacity: 1; }
-.sg--choose .dc:hover, .sg--choose .dc:focus-visible { transform: translateY(-14px) rotate(0) scale(1.05); z-index: 2; }
-.dc.is-selected { transform: translateY(-36px) rotate(0) scale(1.1) !important; z-index: 3; }
-.dc.is-selected .dc__face { box-shadow: 0 0 0 5px var(--sg-gold), 0 16px 26px rgba(0, 0, 0, 0.35); }
-.sg-hand.has-selected .dc:not(.is-selected) { opacity: 0.72; transform: translateY(18px) rotate(var(--rot)) scale(0.94); }
+.dc.is-dealt { transform: translateY(var(--lift)) rotate(var(--rot)); }
+.sg--choose .sg-hand .dc:hover, .sg--choose .sg-hand .dc:focus-visible { transform: translateY(-14px) rotate(0); z-index: 2; }
 .dc.is-chosen { transform: translateY(0) rotate(0) scale(1); width: clamp(110px, 14vw, 180px); }
 .dc:disabled { cursor: default; }
 .dc__inner { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(180deg); transition: transform 500ms ease; }
@@ -328,7 +325,7 @@ img.sc-layer { object-fit: cover; object-position: center bottom; }
   .sg--deal .sg-cast, .sg--choose .sg-cast, .sg--outcome .sg-cast { opacity: 0; }
   .sg-cast { height: 52%; }
   .sg-actor { width: clamp(120px, 38vw, 200px); }
-  .dc { width: 31vw; aspect-ratio: 5 / 10; }
+  .dc { aspect-ratio: 5 / 10; }
   .dc__window { flex-basis: 34%; }
   .dc__tab { font-size: 0.8rem; margin-top: -10px; }
   .dc__text { font-size: 0.8rem; padding: 4px 6px; line-height: 1.22; }
@@ -350,7 +347,7 @@ img.sc-layer { object-fit: cover; object-position: center bottom; }
   .sg--deal .sg-cast, .sg--choose .sg-cast, .sg--outcome .sg-cast { opacity: 0; }
   .sg-cast { height: 70%; }
   .sg-actor { width: clamp(110px, 18vw, 170px); }
-  .dc { width: clamp(100px, 16vw, 150px); }
+  .dc { aspect-ratio: 5 / 6.6; }
   .dc__text { font-size: 0.72rem; padding: 3px 5px; }
   .sg--outcome .sg-hand { display: none; }
   .sg-why { font-size: 0.88rem; }
@@ -375,9 +372,7 @@ img.sc-layer { object-fit: cover; object-position: center bottom; }
   .sg-hand { flex-direction: column; align-items: stretch; gap: 8px; width: calc(100% - 20px); }
   .sg .dc { width: 100%; aspect-ratio: auto; height: clamp(100px, 16.5vh, 126px); }
   .sg .dc.is-dealt { transform: none; }
-  .sg--choose .dc:hover, .sg--choose .dc:focus-visible { transform: scale(1.02); }
-  .sg .dc.is-selected { transform: scale(1.03) !important; }
-  .sg-hand.has-selected .dc:not(.is-selected) { transform: scale(0.97); }
+  .sg--choose .sg-hand .dc:hover, .sg--choose .sg-hand .dc:focus-visible { transform: scale(1.02); }
   .dc__face { display: grid; grid-template-columns: 32% 1fr; grid-template-rows: auto 1fr; column-gap: 6px; }
   .dc__window { grid-row: 1 / 3; border-radius: 40% 10px 10px 40% / 50% 10px 10px 50%; }
   .dc__tab { align-self: start; justify-self: start; margin-top: 0; font-size: 0.86rem; }
@@ -386,4 +381,201 @@ img.sc-layer { object-fit: cover; object-position: center bottom; }
   .sg-hand__help { display: none; }
   .sg-confirm { bottom: calc(100% + 8px); }
   .sg--choose .sg-recap p, .sg--deal .sg-recap p { font-size: 0.85rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+}
+
+/* ═════════ Layers, from back to front (one scale, so nothing can cover the choice) ═════════ */
+.sg {
+  --z-fx: 1; --z-light: 2; --z-cast: 10; --z-bubble: 20; --z-hud: 30; --z-hand: 40;
+  --z-pick: 50; --z-banner: 55; --z-top: 56; --z-final: 60;
+  --card-w: clamp(110px, 17vw, 215px);
+}
+.sc { z-index: 0; }
+.fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: var(--z-fx); pointer-events: none; overflow: visible; }
+.sg-light { position: absolute; inset: 0; z-index: var(--z-light); pointer-events: none; opacity: 0; transition: opacity 700ms ease, background-color 700ms ease; }
+.sg-light.is-bright { opacity: 1; background: radial-gradient(120% 80% at 70% 10%, rgba(255, 248, 200, 0.45), transparent 60%); }
+.sg-light.is-warm { opacity: 1; background: rgba(255, 210, 140, 0.16); }
+.sg-light.is-dim { opacity: 1; background: rgba(30, 36, 70, 0.28); }
+.sg-cast { z-index: var(--z-cast); }
+.sg-bubble, .sg-recap { z-index: var(--z-bubble); }
+.sg-hud { z-index: var(--z-hud); }
+.sg-hud:has(.sg-audio__panel) { z-index: var(--z-top); }
+.sg-hand { z-index: var(--z-hand); }
+.sg-final { z-index: var(--z-final); }
+.sg .dc { width: var(--card-w); }
+
+/* ── Cards are solid: frame, window and text panel all opaque ── */
+.dc__face { background-color: var(--frame); isolation: isolate; }
+.dc__window { background-color: #fff; }
+.dc__text { background-color: #fff; }
+.dc__face::after { content: ""; position: absolute; inset: 0; border-radius: 12px; background: #1b1b1b; opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
+/* While one card is lifted, the other two slide down and darken (an overlay, not transparency). */
+.sg-hand.has-selected .dc:not(.is-picked) { transform: translateY(calc(var(--card-w) * 0.62)) rotate(var(--rot)); }
+.sg-hand.has-selected .dc:not(.is-picked) .dc__face::after { opacity: 0.32; }
+.sg-hand .dc.is-picked { visibility: hidden; }
+
+/* ── The lifted card, the Confirm button and "Pick a different card" ── */
+.sg-pick {
+  position: absolute;
+  left: 50%;
+  bottom: calc(max(28px, calc(env(safe-area-inset-bottom) + 18px)) + var(--card-w) * 0.62);
+  z-index: var(--z-pick);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transform: translateX(-50%);
+  animation: sg-lift 260ms cubic-bezier(.2, 1.3, .4, 1);
+}
+.sg-pick .dc--lifted { position: relative; width: calc(var(--card-w) * 1.15); aspect-ratio: 5 / 7; padding: 0; border: 0; background: none; cursor: pointer; transform: none; }
+.sg-pick .dc--lifted .dc__face { position: absolute; inset: 0; box-shadow: 0 0 0 5px var(--sg-gold), 0 0 28px 6px rgba(255, 210, 63, 0.7), 0 18px 30px rgba(0, 0, 0, 0.35); }
+.sg-pick .dc--lifted:focus-visible { outline: 4px solid #fff; outline-offset: 8px; border-radius: 18px; }
+.sg-pick__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; }
+.sg-pick .sg-confirm { position: static; transform: none; min-height: 50px; padding: 6px 26px; font-size: 1.1rem; animation: none; }
+.sg-unpick { min-height: 44px; padding: 4px 14px; border: 2px solid var(--sg-ink); border-radius: 12px; background: rgba(255, 255, 255, 0.96); color: var(--sg-ink); font: inherit; font-weight: 800; cursor: pointer; }
+.sg-unpick:focus-visible { outline: 4px solid var(--sg-gold); outline-offset: 2px; }
+.sg-pick__tip { margin: 0; padding: 4px 12px; border: 2px solid var(--sg-ink); border-radius: 99px; background: #fff; font-weight: 800; font-size: 0.85rem; }
+@keyframes sg-lift { from { transform: translate(-50%, 60px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+/* While a card is lifted the situation shrinks to one line (it comes back after). */
+.sg-recap.is-compact { padding-block: 4px; }
+.sg-recap.is-compact p { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.9rem; }
+.sg-recap.is-compact .ch-badge { width: 28px; height: 28px; }
+
+/* ── The decision effect ── */
+.sc { transition: transform 900ms cubic-bezier(.2, .9, .3, 1); transform-origin: 50% 80%; }
+.sc.is-cam-push { transform: scale(1.06); }
+.sc.is-cam-shake { animation: sg-shake 600ms ease 200ms; }
+@keyframes sg-shake { 20% { transform: translateX(-10px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
+.sg-banner {
+  position: absolute;
+  top: 26%;
+  left: 50%;
+  z-index: var(--z-banner);
+  margin: 0;
+  padding: 6px 26px 4px;
+  border: 4px solid var(--sg-ink);
+  border-radius: 18px;
+  background: var(--sg-gold);
+  color: #111;
+  font-family: "Anton", "Impact", "Haettenschweiler", "Arial Narrow Bold", sans-serif;
+  font-size: clamp(1.8rem, 6vw, 3.4rem);
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+  white-space: nowrap;
+  transform: translateX(-50%) rotate(-3deg);
+  box-shadow: 0 8px 0 rgba(42, 31, 23, 0.25);
+  pointer-events: none;
+  animation: sg-banner 2400ms cubic-bezier(.2, 1.4, .4, 1) both;
+}
+.sg-banner.is-bad { background: #ffb39c; }
+@keyframes sg-banner { 0% { opacity: 0; transform: translateX(-50%) rotate(-3deg) scale(0.3); } 14% { opacity: 1; transform: translateX(-50%) rotate(-3deg) scale(1.08); } 22%, 86% { opacity: 1; transform: translateX(-50%) rotate(-3deg) scale(1); } 100% { opacity: 0; transform: translateX(-50%) rotate(-3deg) scale(0.96); } }
+.sg-effect-top { position: absolute; inset: 0; z-index: var(--z-top); pointer-events: none; overflow: hidden; }
+.sg-skip { position: absolute; right: 12px; bottom: 12px; z-index: var(--z-top); min-height: 44px; padding: 4px 14px; border: 2px solid var(--sg-ink); border-radius: 12px; background: rgba(255, 255, 255, 0.95); font: inherit; font-weight: 800; cursor: pointer; }
+.sg-meter { position: relative; }
+.sg-meter__delta { position: absolute; right: -4px; top: -16px; padding: 0 5px; border-radius: 8px; background: #fff; font-weight: 900; font-size: 0.78rem; animation: sg-float 1600ms ease-out both; }
+.sg-meter__delta.is-up { color: #1f6a2b; }
+.sg-meter__delta.is-down { color: #a3341f; }
+@keyframes sg-float { 0% { opacity: 0; transform: translateY(8px); } 20% { opacity: 1; } 80% { opacity: 1; transform: translateY(-8px); } 100% { opacity: 0; transform: translateY(-14px); } }
+/* Characters react: a cheer jump, a worried wobble, a thinking tilt. */
+.sg-cast.is-cheer .sg-actor .ch { animation: sg-jump 520ms ease 2; }
+.sg-cast.is-worry .sg-actor .ch { animation: sg-wobble 600ms ease 2; }
+.sg-cast.is-think .sg-actor .ch { animation: sg-tilt 900ms ease 1; }
+@keyframes sg-jump { 50% { translate: 0 -26px; } }
+@keyframes sg-wobble { 25% { rotate: -3deg; } 75% { rotate: 3deg; } }
+@keyframes sg-tilt { 50% { rotate: -5deg; } }
+
+/* Props: drawn in their end state; the animation plays from the start (so skip and reduced motion show the end). */
+.fx-prop { animation: fx-in 300ms ease both; }
+@keyframes fx-in { from { opacity: 0; } }
+.fx-pop, .fx-grow, .fx-grow-x, .fx-spin, .fx-mist, .fx-tumble, .fx-twinkle, .fx-dust { transform-box: fill-box; }
+.fx-pop { transform-origin: center; animation: fx-pop 600ms cubic-bezier(.2, 1.5, .4, 1) var(--d, 0ms) both; }
+.fx-grow { transform-origin: center bottom; animation: fx-grow 700ms cubic-bezier(.2, 1.4, .4, 1) var(--d, 0ms) both; }
+.fx-grow-x { transform-origin: left center; animation: fx-grow-x 1500ms ease-out var(--d, 0ms) both; }
+.fx-grow-x.is-right { transform-origin: right center; }
+.fx-drive { animation: fx-drive 1800ms cubic-bezier(.3, .7, .3, 1) var(--d, 0ms) both; }
+.fx-sail { animation: fx-sail 1900ms cubic-bezier(.3, .7, .3, 1) var(--d, 0ms) both; }
+.fx-drop { animation: fx-drop 650ms cubic-bezier(.3, 1.4, .5, 1) var(--d, 0ms) both; }
+.fx-fade { animation: fx-fade 800ms ease var(--d, 0ms) both; }
+.fx-away { opacity: 0; transform: translate(var(--ax, 0px), var(--ay, -200px)); animation: fx-away 1100ms ease-in var(--d, 0ms) both; }
+.fx-flee { opacity: 0; transform: translate(var(--ax, 0px), var(--ay, -500px)); animation: fx-away 1300ms ease-in var(--d, 0ms) both; }
+.fx-spin { transform-origin: center; animation: fx-spin 2000ms cubic-bezier(.2, .6, .4, 1) var(--d, 0ms) both; }
+.fx-tilt { animation: fx-tilt 900ms cubic-bezier(.5, 0, .7, 1) var(--d, 0ms) both; }
+.fx-scan { animation: fx-scan 2000ms ease-in-out var(--d, 0ms) both; }
+.fx-flyin { animation: fx-flyin 1100ms cubic-bezier(.2, .8, .3, 1) var(--d, 0ms) both; }
+.fx-mist { transform-origin: center; animation: fx-mist 900ms ease-out var(--d, 0ms) both; }
+.fx-tumble { transform-origin: center; animation: fx-tumble 900ms ease-in var(--d, 0ms) both; }
+.fx-rise { animation: fx-rise 1400ms ease-out var(--d, 0ms) both; }
+.fx-twinkle { transform-origin: center; animation: fx-twinkle 900ms ease var(--d, 0ms) both; }
+.fx-leaf { opacity: 0; animation: fx-leaf 1600ms ease-in var(--d, 0ms) both; }
+.fx-dust { transform-origin: center; opacity: 0; animation: fx-dust 1200ms ease-out var(--d, 0ms) both; }
+@keyframes fx-pop { from { transform: scale(0); opacity: 0; } }
+@keyframes fx-grow { from { transform: scaleY(0); } }
+@keyframes fx-grow-x { from { transform: scaleX(0); } }
+@keyframes fx-drive { from { transform: translateX(-1100px); } }
+@keyframes fx-sail { from { transform: translateX(1100px); } }
+@keyframes fx-drop { from { transform: translateY(-260px); opacity: 0; } }
+@keyframes fx-fade { from { opacity: 0; } }
+@keyframes fx-away { from { opacity: 1; transform: none; } }
+@keyframes fx-spin { from { transform: rotate(-1080deg); } }
+@keyframes fx-tilt { from { transform: rotate(0deg); } }
+@keyframes fx-scan { 0% { transform: translate(-420px, 40px); } 45% { transform: translate(160px, -40px); } }
+@keyframes fx-flyin { from { transform: translate(var(--fx, 0px), var(--fy, -400px)); opacity: 0; } }
+@keyframes fx-mist { from { transform: scale(0.2); opacity: 0; } }
+@keyframes fx-tumble { from { transform: translateY(-200px) rotate(0deg); } }
+@keyframes fx-rise { from { transform: translateY(40px); opacity: 0; } }
+@keyframes fx-twinkle { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.3); opacity: 1; } }
+@keyframes fx-leaf { 0% { opacity: 0; transform: translateY(0) rotate(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(420px) rotate(240deg); } }
+@keyframes fx-dust { 0% { opacity: 0; transform: scale(0.3); } 30% { opacity: 0.7; } 100% { opacity: 0; transform: scale(1.6); } }
+/* A selected (not yet confirmed) card: a faint, still preview of its main prop, nothing about right or wrong. */
+.fx--hint { opacity: 0.45; animation: fx-hint 1.6s ease-in-out infinite; }
+.fx--hint * { animation: none !important; }
+@keyframes fx-hint { 50% { opacity: 0.25; } }
+/* Skipped: jump to the end of every animation. */
+.fx--done *, .sg.is-skipped .sg-cast * { animation-duration: 1ms !important; animation-delay: 0ms !important; }
+
+/* ── Phones ── */
+@media (max-width: 700px) {
+  .sg { --card-w: 31vw; }
+  .sg--effect .sg-hand { display: none; }
+  .sg-pick__tip { display: none; }
+  .sg-pick .dc--lifted { aspect-ratio: 5 / 8.4; }
+}
+@media (max-width: 420px) and (orientation: portrait) {
+  .sg { --card-w: calc(100vw - 44px); }
+  /* Stacked hand: the two other cards become slim strips at the bottom while one is lifted. */
+  .sg-hand.has-selected .dc:not(.is-picked) { transform: none; height: 50px; }
+  .sg-hand.has-selected .dc:not(.is-picked) .dc__text, .sg-hand.has-selected .dc:not(.is-picked) .dc__window { visibility: hidden; }
+  .sg-hand.has-selected .dc.is-picked { display: none; }
+  .sg-pick { bottom: calc(max(28px, calc(env(safe-area-inset-bottom) + 18px)) + 116px); width: calc(100% - 20px); }
+  .sg-pick .dc--lifted { width: 100%; aspect-ratio: auto; height: clamp(112px, 19vh, 150px); }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .sg { --card-w: clamp(96px, 14vw, 140px); }
+  .sg-hand.has-selected .dc:not(.is-picked) { transform: translateY(calc(var(--card-w) * 1.05)) rotate(var(--rot)); }
+  .sg-pick { flex-direction: row; align-items: flex-end; bottom: calc(14px + var(--card-w) * 0.32); }
+  .sg-pick .dc--lifted { width: var(--card-w); aspect-ratio: 5 / 6.6; }
+  .sg-pick__actions { flex-direction: column; align-items: stretch; }
+  .sg-pick__tip { display: none; }
+  .sg--effect .sg-hand { display: none; }
+  .sg-banner { top: 30%; font-size: 2rem; }
+}
+
+/* Reduced motion: still end states, a short fade, the banner word. */
+@media (prefers-reduced-motion: reduce) {
+  .sg .sg-banner { animation: sg-fade-only 300ms ease both !important; }
+  .sc.is-cam-push { transform: none; }
+}
+.sg.is-calm .sg-banner { animation: sg-fade-only 300ms ease both !important; }
+@keyframes sg-fade-only { from { opacity: 0; } }
+
+/* The hand box itself never blocks (only its cards take taps), and its help line steps aside for the lifted card. */
+.sg-hand { pointer-events: none; }
+.sg-hand > * { pointer-events: auto; }
+.sg-hand.has-selected .sg-hand__help { display: none; }
+/* Phones: the cast steps aside for the cards, so both faces stay in the situation caption. */
+.sg-recap__faces { display: contents; }
+.sg-recap__other { display: none; }
+@media (max-width: 700px), (max-height: 520px) and (orientation: landscape) {
+  .sg-recap__other { display: block; }
+  .sg-recap .ch-badge { display: block; flex: none; }
+  .sg-recap.is-compact .ch-badge { width: 28px; height: 28px; }
 }

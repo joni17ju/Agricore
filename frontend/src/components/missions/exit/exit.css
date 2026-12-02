@@ -1,0 +1,58 @@
+/* "Leave this mission?" (every game type): a centred cartoon card over the game. */
+.exit-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(20, 28, 22, 0.55);
+  animation: exit-fade 160ms ease both;
+}
+.exit-dialog__box {
+  width: min(400px, 100%);
+  padding: 22px 20px 18px;
+  border: 3px solid #2a1f17;
+  border-radius: 22px;
+  background: #fffdf6;
+  color: #2a1f17;
+  text-align: center;
+  box-shadow: 0 8px 0 rgba(42, 31, 23, 0.25), 0 20px 40px rgba(0, 0, 0, 0.3);
+  animation: exit-pop 220ms cubic-bezier(.2, 1.4, .4, 1) both;
+}
+.exit-dialog__badge {
+  display: inline-grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 8px;
+  border: 3px solid #2a1f17;
+  border-radius: 50%;
+  background: #ffd23f;
+}
+.exit-dialog h2 { margin: 0 0 6px; font-size: 1.35rem; line-height: 1.2; }
+.exit-dialog p { margin: 0 0 18px; font-size: 1rem; line-height: 1.45; overflow-wrap: anywhere; }
+.exit-dialog__actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.exit-dialog__actions button {
+  flex: 1 1 120px;
+  min-height: 48px;
+  padding: 8px 18px;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 800;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.exit-dialog__stay { border: 3px solid #2a1f17; background: linear-gradient(180deg, #45c06f, #1f8a45); color: #fff; box-shadow: 0 4px 0 #0e3d1f; }
+.exit-dialog__leave { border: 3px solid #b42a26; background: #fff; color: #b42a26; }
+.exit-dialog__leave:hover { background: #fff1f0; }
+.exit-dialog__actions button:focus-visible { outline: 4px solid #ffd23f; outline-offset: 3px; }
+@keyframes exit-fade { from { opacity: 0; } }
+@keyframes exit-pop { from { transform: scale(0.85); opacity: 0; } }
+@media (max-width: 360px) {
+  .exit-dialog__box { padding: 18px 14px 14px; }
+  .exit-dialog h2 { font-size: 1.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exit-dialog, .exit-dialog__box { animation: exit-fade 120ms ease both; }
+}

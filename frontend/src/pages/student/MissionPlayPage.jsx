@@ -26,6 +26,9 @@ const PhotoLabellingGame = lazy(() => import('../../components/missions/labellin
 const ScenarioGame = lazy(() => import('../../components/missions/scenario/ScenarioGame.jsx'));
 import { hasWebGL, prefersReducedMotion } from '../../components/missions3d/capability.js';
 import { MissionSoundControl, MissionSoundProvider, useMissionSound } from '../../components/missions/sound/MissionSound.jsx';
+import ExitDialog from '../../components/missions/exit/ExitDialog.jsx';
+import { MissionPauseContext } from '../../components/missions/exit/missionPause.js';
+import { useExitGuard } from '../../components/missions/exit/useExitGuard.js';
 
 /*
  * Every game with a 3D scene is played in 3D. The 3D code is loaded only on a
@@ -215,6 +218,7 @@ function MissionPlayScreen() {
   const isSubmittingRef = useRef(false);
   const phaseRef = useRef(phase);
   const channelRef = useRef(null);
+  const stageRef = useRef(null);
   useDocumentTitle(data?.mission.scenarioData.title ?? 'Mission');
 
   // Read by the other-tab listener, which is set up once per mission.
@@ -258,6 +262,18 @@ function MissionPlayScreen() {
       channelRef.current = null;
     };
   }, [missionId]);
+
+  // "Leave this mission?" for every way out of a run in progress (every game type).
+  const exit = useExitGuard({
+    phase,
+    result,
+    saved: data ? AUTOSAVE_GAMES.includes(missionGameType(data.module, data.mission)) : false,
+    stageRef,
+    backTo: data ? (data.moduleMission?.path ?? `/student/modules/${data.module._id}`) : '/student/modules',
+    runKey: `${missionId}:${attemptKey}`,
+    resumed: Boolean(resume),
+    onOpen: () => sound.click(),
+  });
 
   if (isLoading && !data) return <div className="mission-page"><LoadingState label="Preparing mission…" /></div>;
   if (error) {
@@ -350,7 +366,8 @@ function MissionPlayScreen() {
         missionId,
         attemptId: attemptIdRef.current,
         answers: gameAnswers,
-        timeSpentSeconds: (Date.now() - startedAt.current) / 1000,
+        // The time the exit dialog was open is not playing time.
+        timeSpentSeconds: Math.max(0, Date.now() - startedAt.current - exit.pausedMs.current) / 1000,
       });
       attemptIdRef.current = null;
       clearRun(runKey);
@@ -437,7 +454,8 @@ function MissionPlayScreen() {
         )}
 
         {(phase === 'playing' || phase === 'submitting') && (
-          <div className={`mission-stage ${phase === 'submitting' ? 'is-submitting' : ''}`}>
+          <div ref={stageRef} className={`mission-stage ${phase === 'submitting' ? 'is-submitting' : ''}`}>
+            <MissionPauseContext.Provider value={Boolean(exit.ask)}>
             {use3D && webgl ? (
               <Fallback2D key={attemptKey} fallback={<Game key={attemptKey} mission={mission} module={module} totalLevels={totalLevels} onComplete={handleComplete} seed={seed} />}>
                 <Suspense fallback={<Loading3D />}>
@@ -472,6 +490,7 @@ function MissionPlayScreen() {
                 </Suspense>
               </>
             )}
+            </MissionPauseContext.Provider>
             {phase === 'submitting' && <LoadingState label="Scoring your mission…" />}
           </div>
         )}
@@ -480,6 +499,15 @@ function MissionPlayScreen() {
           <MissionResult result={result} answers={answers} mission={mission} module={module} onRetry={start} isRetrying={isStarting} />
         )}
       </main>
+
+      {exit.ask && (
+        <ExitDialog
+          saved={autosaves}
+          onStay={exit.stay}
+          onLeave={exit.leave}
+          returnFocus={() => document.querySelector('.mission-topbar__back')}
+        />
+      )}
 
       {/* Missions run outside AppShell, so this page mounts the button itself. */}
       <ScrollToTopButton />

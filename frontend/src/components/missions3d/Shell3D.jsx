@@ -110,7 +110,7 @@ export default function Shell3D({
             </div>
           )}
           {finale && (
-            <div className={`m3d__finale is-${finale.passed ? 'win' : 'retry'}`} role="status">
+            <div className={`m3d__finale is-${finale.passed ? 'win' : 'retry'}`} role="status" data-mission-complete>
               <Icon name={finale.passed ? 'trophy' : 'refresh'} size={40} />
               <strong>{finale.passed ? 'Mission complete!' : 'Not quite — keep going!'}</strong>
               <span>Scoring your answers…</span>

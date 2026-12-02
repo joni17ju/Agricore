@@ -17,7 +17,7 @@ import * as defaultSynth from './synth.js';
 
 export const AUDIO_BASE = '/audio/module-1';
 export const DEFAULT_MIX = Object.freeze({ music: 0.4, voice: 1, ambience: 0.35, sfx: 0.7 });
-export const SFX_NAMES = Object.freeze(['deal', 'flip', 'hover', 'select', 'confirm', 'correct', 'wrong', 'xp', 'streak', 'transition', 'bubble', 'click', 'complete']);
+export const SFX_NAMES = Object.freeze(['deal', 'flip', 'hover', 'select', 'confirm', 'correct', 'wrong', 'xp', 'streak', 'transition', 'bubble', 'click', 'complete', 'whoosh', 'spray', 'sprout', 'buzz', 'gate']);
 export const MUSIC_MOODS = Object.freeze(['calm', 'curious', 'tense', 'happy', 'victory', 'sad']);
 export const AMBIENCE_TYPES = Object.freeze(['birds', 'wind', 'crowd', 'insects', 'water', 'crickets', 'rain']);
 /** Music is lowered to this share of its volume while a character speaks. */

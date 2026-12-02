@@ -21,10 +21,10 @@ function Layer({ sceneId, name, part, props, variant }) {
  * day (variant), and the outcome mood (good: brighter sky, golden crops, the
  * pests fly away, coins; bad: darker, the pests multiply, dry leaves).
  */
-function Scene({ sceneId, variant = 'day', outcome = null, label }) {
+function Scene({ sceneId, variant = 'day', outcome = null, label, camera = null }) {
   const def = SCENES[sceneId] ?? SCENES['corn-field'];
   return (
-    <div className={`sc sc--${sceneId} is-${variant} ${outcome ? `is-${outcome}` : ''}`} role="img" aria-label={label ?? def.title}>
+    <div className={`sc sc--${sceneId} is-${variant} ${outcome ? `is-${outcome}` : ''} ${camera ? `is-cam-${camera}` : ''}`} role="img" aria-label={label ?? def.title}>
       {def.layers.map(([part, props = {}], i) => (
         <Layer key={`${part}-${i}`} sceneId={sceneId} name={props.name ?? part} part={part} props={props} variant={variant} />
       ))}

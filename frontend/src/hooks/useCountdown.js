@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useMissionPaused } from '../components/missions/exit/missionPause.js';
 
 /**
  * Countdown timer in whole seconds.
@@ -6,6 +7,8 @@ import { useEffect, useRef, useState } from 'react';
  */
 export function useCountdown(totalSeconds, { isRunning = true, onExpire } = {}) {
   const [remaining, setRemaining] = useState(totalSeconds);
+  // Also paused while a mission's exit dialog is open (the time never counts against the student).
+  const running = isRunning && !useMissionPaused();
   const onExpireRef = useRef(onExpire);
   onExpireRef.current = onExpire;
 
@@ -14,7 +17,7 @@ export function useCountdown(totalSeconds, { isRunning = true, onExpire } = {}) 
   }, [totalSeconds]);
 
   useEffect(() => {
-    if (!isRunning || !totalSeconds) return undefined;
+    if (!running || !totalSeconds) return undefined;
     const interval = setInterval(() => {
       setRemaining((seconds) => {
         if (seconds <= 1) {
@@ -26,7 +29,7 @@ export function useCountdown(totalSeconds, { isRunning = true, onExpire } = {}) 
       });
     }, 1000);
     return () => clearInterval(interval);
-  }, [isRunning, totalSeconds]);
+  }, [running, totalSeconds]);
 
   return remaining;
 }

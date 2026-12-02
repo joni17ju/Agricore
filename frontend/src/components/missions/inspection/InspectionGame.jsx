@@ -7,6 +7,7 @@ import { useEffect, useRef } from 'react';
 import { scoreMission } from '../../../utils/scoring.js';
 import { GAME_TYPES } from '../../../constants/gameTypes.js';
 import { graphicsTier, prefersReducedMotion } from '../../missions3d/capability.js';
+import { useMissionPaused } from '../exit/missionPause.js';
 import { useMissionSound } from '../sound/MissionSound.jsx';
 import { createInspectionGame } from './inspectionEngine.js';
 import './inspection.css';
@@ -14,6 +15,9 @@ import './inspection.css';
 export default function InspectionGame({ mission, onComplete }) {
   const hostRef = useRef(null);
   const sound = useMissionSound();
+  const paused = useMissionPaused();
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
   // Latest callbacks without restarting the engine.
   const latest = useRef({ sound, onComplete });
   useEffect(() => {
@@ -29,6 +33,7 @@ export default function InspectionGame({ mission, onComplete }) {
       // Weak devices: the microscope keeps only its vignette and focus blur.
       light: graphicsTier() !== 'high',
       // The lens click of the microscope uses the existing pick-up sound.
+      isPaused: () => pausedRef.current,
       onSound: (name) => latest.current.sound[name === 'lens' ? 'pickup' : name]?.(),
       // A local preview only; the server scores the submitted marks itself.
       scoreAnswers: (answers) => scoreMission({ gameType: GAME_TYPES.INSPECTION, scenarioData: mission.scenarioData, answers }),

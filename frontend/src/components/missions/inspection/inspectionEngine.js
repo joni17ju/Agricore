@@ -1494,7 +1494,8 @@ export function createInspectionGame(container, options) {
   /* Timer */
   const timer = state.timeLeft !== null && !calibrate
     ? setInterval(() => {
-        if (state.phase === 'done') return;
+        // Paused while the mission's exit dialog is open: that time never counts.
+        if (state.phase === 'done' || options.isPaused?.()) return;
         state.timeLeft = Math.max(0, state.timeLeft - 1);
         if (state.timeLeft > 0 && state.timeLeft <= 10 && state.timeLeft !== lastTick) {
           lastTick = state.timeLeft;

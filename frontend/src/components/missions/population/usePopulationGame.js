@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PASSING_SCORE } from '../../../constants/rules.js';
 import { createSimulation, scorePopulationSim } from '../../../utils/populationSim.js';
+import { useMissionPaused } from '../exit/missionPause.js';
 import { useMissionSound } from '../sound/MissionSound.jsx';
 
 /**
@@ -62,12 +63,13 @@ export function usePopulationGame({ scenarioData, seed, started, onFinish }) {
     refresh();
   }, [sim, say, sound, refresh]);
 
-  // The season clock.
+  // The season clock (stopped while the exit dialog is open).
+  const exitOpen = useMissionPaused();
   useEffect(() => {
-    if (!started || done || ended || speed === 0) return undefined;
+    if (!started || done || ended || speed === 0 || exitOpen) return undefined;
     const id = window.setInterval(step, DAY_MS / speed);
     return () => window.clearInterval(id);
-  }, [started, done, ended, speed, step]);
+  }, [started, done, ended, speed, step, exitOpen]);
 
   // Pause while the tab is hidden.
   useEffect(() => {

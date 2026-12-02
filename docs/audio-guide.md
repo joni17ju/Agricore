@@ -150,6 +150,11 @@ the jingle), soft, never harsh, each under 30 KB.
 | `bubble.mp3` | A speech bubble appears (a pop) |
 | `click.mp3` | A button is pressed |
 | `complete.mp3` | The mission is finished (a happy jingle) |
+| `whoosh.mp3` | A decision effect: something moves fast (a ship, a truck, the drying fan) |
+| `spray.mp3` | A decision effect: a sprayer mists the crop |
+| `sprout.mp3` | A decision effect: crops grow, helpers arrive (a bright rising sound) |
+| `buzz.mp3` | A decision effect: pests or mold spread (a low buzz) |
+| `gate.mp3` | A decision effect: something stops (a gate or sign slams shut) |
 
 ## 5. Format and size
 

@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import Icon from '../../common/Icon.jsx';
+import { useMissionPaused } from '../exit/missionPause.js';
 import { useFitHeight } from '../labelling/labelHooks.js';
 import AudioSettings from './audio/AudioSettings.jsx';
 import { SFX_NAMES, urls } from './audio/audioManager.js';
@@ -7,11 +8,18 @@ import { useScenarioAudio } from './audio/useScenarioAudio.js';
 import { displayOrder } from './cardOrder.js';
 import { CHARACTERS, Character, CharacterBadge } from './Characters.jsx';
 import { CardBack, CardFace, framesFor } from './DecisionCard.jsx';
+import { effectFor } from './decisionEffects.js';
+import { EffectScene } from './EffectLayer.jsx';
 import Scene from './Scene.jsx';
 import { METERS, SCENES, meterDelta, sceneFor, splitBubbles } from './scenes.js';
+import { initialPick, pickReducer } from './selection.js';
 import './scenario.css';
 
 const TYPE_MS = 28;
+// The confirmed decision plays out: sound, banner, meters, end state, then the guide speaks.
+const EFFECT_STEPS = { sound: 0, banner: 300, meters: 800, settle: 1700, outcome: 2600 };
+const CALM_STEPS = { sound: 0, banner: 0, meters: 0, settle: 0, outcome: 900 };
+const EFFECT_SFX = { whoosh: 'whoosh', spray: 'spray', sprout: 'sprout', buzz: 'buzz', click: 'click', gate: 'gate' };
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /**
@@ -39,7 +47,19 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
   const [bubble, setBubble] = useState(0);
   const [typed, setTyped] = useState(0);
   const [talking, setTalking] = useState(false);
-  const [selected, setSelected] = useState(null);
+  // Choosing: one card is lifted (selected), then confirmed (selection.js).
+  const [pick, dispatch] = useReducer(pickReducer, initialPick);
+  const selected = pick.selected;
+  const [confirmedOnce, setConfirmedOnce] = useState(false);
+  const confirmRef = useRef(null);
+  // The decision effect: the effect, how far it has got (0 acting, 1 banner, 2 settled), and how it plays.
+  const [effect, setEffect] = useState(null);
+  const [fxStage, setFxStage] = useState(0);
+  const [fxMode, setFxMode] = useState('play');
+  const [deltas, setDeltas] = useState(null);
+  const fxSteps = useRef([]);
+  const fxTimers = useRef([]);
+  const fxClock = useRef({ start: 0, elapsed: 0, running: false });
   const [focusPos, setFocusPos] = useState(0);
   const [answers, setAnswers] = useState({});
   const [results, setResults] = useState([]);
@@ -55,6 +75,9 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
     document.addEventListener('visibilitychange', on);
     return () => document.removeEventListener('visibilitychange', on);
   }, []);
+  // ...and while the "Leave this mission?" dialog is open.
+  const exitOpen = useMissionPaused();
+  const paused = hidden || exitOpen;
   const cardRefs = useRef([]);
   const voiceRun = useRef(0);
   // True while the current line has a real voice (recorded or Read aloud): then no blips at all.
@@ -200,41 +223,124 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
     return deal();
   };
 
+  /* ── The decision effect: each step runs once, on its timer, or at once when skipped ── */
+  const clearFxTimers = () => {
+    fxTimers.current.forEach((t) => window.clearTimeout(t));
+    fxTimers.current = [];
+  };
+  const runFxStep = (i) => {
+    const step = fxSteps.current[i];
+    if (!step || step.done) return;
+    step.done = true;
+    step.fn();
+  };
+  const scheduleFx = (from) => {
+    clearFxTimers();
+    fxClock.current = { start: performance.now() - from, elapsed: from, running: true };
+    fxSteps.current.forEach((step, i) => {
+      if (!step.done) fxTimers.current.push(window.setTimeout(() => runFxStep(i), Math.max(0, step.at - from)));
+    });
+  };
+  const skipEffect = () => {
+    if (phase !== 'effect') return;
+    clearFxTimers();
+    fxClock.current.running = false;
+    setFxMode('done');
+    fxSteps.current.forEach((_, i) => runFxStep(i));
+  };
+  // Paused (tab hidden, exit dialog open): the steps wait, and carry on from where they were.
+  useEffect(() => {
+    if (phase !== 'effect') return;
+    if (paused && fxClock.current.running) {
+      fxClock.current.elapsed = performance.now() - fxClock.current.start;
+      fxClock.current.running = false;
+      clearFxTimers();
+    } else if (!paused && !fxClock.current.running) scheduleFx(fxClock.current.elapsed);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paused, phase]);
+  useEffect(() => clearFxTimers, []);
+
   const confirm = (choice) => {
     if (phase !== 'choose' || !choice) return;
     const good = choice.points === best.points;
     setAnswers((a) => ({ ...a, [scenario.id]: choice.id }));
     setResults((list) => [...list, { scenario, choice, good }]);
+    setConfirmedOnce(true);
     audio.sfx('confirm');
-    window.setTimeout(() => {
-      audio.sfx(good ? 'correct' : 'wrong');
-      buzz(good ? 40 : [30, 60, 30]);
-    }, 180);
+    const fx = effectFor(sc.key, choice, good);
     const nextStreak = good ? streak + 1 : 0;
-    setStreak(nextStreak);
-    if (good && nextStreak >= 2) window.setTimeout(() => audio.sfx('streak'), 700);
-    // Meters and XP pops: visual only (the server scores the decision ids).
-    const d = meterDelta(choice.points);
-    setMeters((m) => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, Math.max(5, Math.min(100, v + d[k]))])));
-    setXpPop({ key: Date.now(), xp: Math.round((xpPer * choice.points) / 100) });
-    window.setTimeout(() => audio.sfx('xp'), 900);
-    setSelected(null);
+    const at = calm ? CALM_STEPS : EFFECT_STEPS;
+    setEffect(fx);
+    setFxStage(0);
+    setFxMode(calm ? 'done' : 'play');
     setBubble(0);
-    setPhase('outcome');
+    setPhase('effect');
+    fxSteps.current = [
+      { at: at.sound + 120, fn: () => audio.sfx(EFFECT_SFX[fx.sound] ?? 'click') },
+      { at: at.banner, fn: () => setFxStage((s) => Math.max(s, 1)) },
+      {
+        at: at.meters,
+        fn: () => {
+          // Meters and XP pops: visual only (the server scores the decision ids).
+          const d = meterDelta(choice.points);
+          setMeters((m) => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, Math.max(5, Math.min(100, v + d[k]))])));
+          setDeltas({ key: Date.now(), ...d });
+        },
+      },
+      {
+        at: at.settle,
+        fn: () => {
+          setFxStage(2);
+          audio.sfx(good ? 'correct' : 'wrong');
+          buzz(good ? 40 : [30, 60, 30]);
+          setStreak(nextStreak);
+          if (good && nextStreak >= 2) audio.sfx('streak');
+        },
+      },
+      {
+        at: at.outcome,
+        fn: () => {
+          fxClock.current.running = false;
+          setFxMode('done');
+          setXpPop({ key: Date.now(), xp: Math.round((xpPer * choice.points) / 100) });
+          audio.sfx('xp');
+          setPhase('outcome');
+        },
+      },
+    ];
+    scheduleFx(0);
   };
+
+  // A confirmed pick (Confirm, Enter, or a second tap on the card) starts the effect.
+  useEffect(() => {
+    if (pick.confirmed && phase === 'choose') confirm(order.find((c) => c.id === pick.confirmed));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pick.confirmed]);
 
   const choose = (choice, pos) => {
     if (phase !== 'choose') return;
     setFocusPos(pos);
-    if (selected === choice.id) confirm(choice);
-    else {
-      setSelected(choice.id);
-      audio.sfx('select');
-    }
+    if (selected !== choice.id) audio.sfx('select');
+    dispatch({ type: 'select', id: choice.id });
   };
+  const unpick = () => {
+    const pos = order.findIndex((c) => c.id === selected);
+    dispatch({ type: 'unselect' });
+    audio.sfx('click');
+    window.setTimeout(() => cardRefs.current[Math.max(0, pos)]?.focus({ preventScroll: true }), 30);
+  };
+  // The lifted card's Confirm button takes the focus (Enter confirms; Escape puts it back).
+  useEffect(() => {
+    if (phase === 'choose' && selected) window.setTimeout(() => confirmRef.current?.focus({ preventScroll: true }), 30);
+  }, [selected, phase]);
 
   const nextScenario = () => {
     audio.stopVoice();
+    clearFxTimers();
+    setEffect(null);
+    setDeltas(null);
+    setFxStage(0);
+    dispatch({ type: 'reset' });
     if (index < scenarios.length - 1) {
       audio.sfx('transition');
       setIndex((i) => i + 1);
@@ -257,24 +363,39 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
     }, 5000);
   };
 
-  // Keyboard: Enter/Space advance the story; 1–3 pick a card, arrows move between cards, Enter confirms.
+  // Keyboard: Enter/Space advance the story; 1–3 pick a card, arrows move between (or switch) cards,
+  // Enter confirms the lifted card, Escape puts it back; during the effect, Enter/Space/Escape skip it.
   useEffect(() => {
     const onKey = (e) => {
-      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.altKey || e.ctrlKey || e.metaKey || exitOpen) return;
       if (e.target?.closest?.('.sg-audio__panel, input, textarea, select')) return;
+      const arrow = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
       if (phase === 'choose') {
         const n = Number(e.key);
         if (n >= 1 && n <= order.length) {
           e.preventDefault();
           choose(order[n - 1], n - 1);
-          cardRefs.current[n - 1]?.focus({ preventScroll: true });
-        } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        } else if (arrow && selected) {
           e.preventDefault();
-          const p = (focusPos + (e.key === 'ArrowRight' ? 1 : -1) + order.length) % order.length;
+          dispatch({ type: 'switch', dir: arrow, ids: order.map((c) => c.id) });
+          audio.sfx('select');
+        } else if (arrow && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+          e.preventDefault();
+          const p = (focusPos + arrow + order.length) % order.length;
           setFocusPos(p);
           cardRefs.current[p]?.focus({ preventScroll: true });
           audio.sfx('hover');
+        } else if (e.key === 'Escape' && selected) {
+          e.preventDefault();
+          e.stopPropagation();
+          unpick();
+        } else if (e.key === 'Enter' && selected && !(e.target instanceof HTMLButtonElement)) {
+          e.preventDefault();
+          dispatch({ type: 'confirm' });
         }
+      } else if (phase === 'effect' && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape')) {
+        e.preventDefault();
+        skipEffect();
       } else if (phase === 'dialogue' && (e.key === 'Enter' || e.key === ' ') && !(e.target instanceof HTMLButtonElement)) {
         e.preventDefault();
         advance();
@@ -286,21 +407,41 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
 
   if (!scenario && phase !== 'final') return <p className="text-muted">This mission has no scenarios.</p>;
 
-  const outcomeMood = phase === 'outcome' ? (isGood ? 'good' : 'bad') : phase === 'final' ? 'good' : null;
+  // The effect has settled into its end state (good or bad), then the outcome follows.
+  const settled = phase === 'outcome' || (phase === 'effect' && fxStage >= 2);
+  const outcomeMood = settled ? (isGood ? 'good' : 'bad') : phase === 'final' ? 'good' : null;
   const speakerId = phase === 'outcome' ? 'mila' : sc?.speaker;
   // The guide stands on the left; the scenario's villager on the right.
   const villager = sc ? (sc.speaker === 'mila' ? sc.listener : sc.speaker) : null;
-  const speakerExpr = phase === 'outcome' ? (isGood ? 'happy' : 'thinking') : sc?.mood ?? 'neutral';
-  const otherExpr = phase === 'outcome' ? (isGood ? 'happy' : 'worried') : 'thinking';
+  const speakerExpr = settled ? (isGood ? 'happy' : 'thinking') : sc?.mood ?? 'neutral';
+  const otherExpr = settled ? (isGood ? 'happy' : 'worried') : 'thinking';
   const goodCount = results.filter((x) => x.good).length;
+  const showFx = (phase === 'effect' || phase === 'outcome') && effect;
+  const selectedChoice = phase === 'choose' && selected ? order.find((c) => c.id === selected) : null;
+  const selectedPos = selectedChoice ? order.indexOf(selectedChoice) : -1;
+  // While a card is lifted: a faint, still hint of what it does (never whether it works).
+  const hint = selectedChoice && sc ? effectFor(sc.key, selectedChoice, true) : null;
+  const react = phase === 'effect' && fxStage >= 2 && effect ? ({ jump: 'cheer' }[effect.react] ?? effect.react) : null;
+  // The camera pushes in (and stays in until the next situation) or shakes once.
+  const camera = showFx && !calm && effect.camera && (phase === 'effect' || effect.camera === 'push') ? effect.camera : null;
 
   return (
     <div
       ref={rootRef}
-      className={`sg sg--${phase} ${calm ? 'is-calm' : ''} ${hidden ? 'is-hidden' : ''}`}
+      className={`sg sg--${phase} ${calm ? 'is-calm' : ''} ${paused ? 'is-hidden' : ''} ${fxMode === 'done' ? 'is-skipped' : ''}`}
       style={fit ? { '--sg-fit': `${fit}px` } : undefined}
+      onClick={phase === 'effect' ? skipEffect : undefined}
     >
-      <Scene sceneId={phase === 'final' ? 'harvest-festival' : sc.scene} variant={phase === 'final' ? 'day' : sc.variant} outcome={outcomeMood} label={phase === 'final' ? SCENES['harvest-festival'].title : sceneDef.title} />
+      <Scene
+        sceneId={phase === 'final' ? 'harvest-festival' : sc.scene}
+        variant={phase === 'final' ? 'day' : sc.variant}
+        outcome={outcomeMood}
+        camera={camera}
+        label={phase === 'final' ? SCENES['harvest-festival'].title : sceneDef.title}
+      />
+      {showFx && <EffectScene effect={effect} mode={phase === 'outcome' ? 'done' : fxMode} />}
+      {hint && <EffectScene key={selected} effect={hint} mode="hint" />}
+      {showFx && <div className={`sg-light is-${effect.light}`} aria-hidden="true" />}
 
       {/* HUD: progress, streak, the (visual) meters, sound settings */}
       <header className="sg-hud">
@@ -316,6 +457,11 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
             <div key={m.id} className="sg-meter" title={`${m.label} ${meters[m.id]}%`}>
               <Icon name={m.icon} size={14} />
               <span className="sg-meter__bar"><span style={{ width: `${meters[m.id]}%` }} /></span>
+              {deltas && deltas[m.id] ? (
+                <span key={deltas.key} className={`sg-meter__delta ${deltas[m.id] > 0 ? 'is-up' : 'is-down'}`} aria-hidden="true">
+                  {deltas[m.id] > 0 ? '+' : ''}{deltas[m.id]}
+                </span>
+              ) : null}
               <span className="sr-only">{m.label} {meters[m.id]}%</span>
             </div>
           ))}
@@ -326,7 +472,7 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
       {phase !== 'final' && (
         <>
           {/* The cast */}
-          <div className="sg-cast" aria-hidden="true">
+          <div className={`sg-cast ${react ? `is-${react}` : ''}`} aria-hidden="true">
             <div className={`sg-actor is-left ${speakerId === 'mila' ? 'is-speaking' : ''}`}>
               <Character id="mila" expression={speakerId === 'mila' ? speakerExpr : otherExpr} talking={talking && speakerId === 'mila'} />
             </div>
@@ -393,39 +539,41 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
             </section>
           )}
 
-          {/* While choosing, the situation stays readable as a short caption. */}
+          {/* While choosing, the situation stays readable as a short caption (one line while a card is lifted). */}
           {(phase === 'deal' || phase === 'choose') && (
-            <section className="sg-recap" aria-label="The situation">
+            <section className={`sg-recap ${selected ? 'is-compact' : ''}`} aria-label="The situation">
               <CharacterBadge id={sc.speaker} expression={sc.mood} />
               <p>{scenario.prompt}</p>
+              {(sc.speaker !== 'mila' || (villager && villager !== 'mila')) && <span className="sg-recap__other"><CharacterBadge id={sc.speaker === 'mila' ? villager : 'mila'} expression="thinking" /></span>}
             </section>
           )}
 
           {/* The hand of decision cards */}
-          {(phase === 'deal' || phase === 'choose' || phase === 'outcome') && (
+          {(phase === 'deal' || phase === 'choose' || phase === 'effect' || phase === 'outcome') && (
             <div className={`sg-hand ${selected ? 'has-selected' : ''}`} role="group" aria-label="Your choices">
               {phase === 'choose' && (
-                <p className="sg-hand__help" id="sg-hand-help">{selected ? 'Tap the card again (or press Enter) to confirm.' : 'Pick a card: tap it, or press 1, 2 or 3.'}</p>
+                <p className="sg-hand__help" id="sg-hand-help">{selected ? 'Confirm your card, or pick a different one.' : 'Pick a card: tap it, or press 1, 2 or 3.'}</p>
               )}
               {order.map((choice, pos) => {
                 const isChosen = chosen?.id === choice.id;
-                if (phase === 'outcome' && !isChosen) return null;
+                if ((phase === 'outcome' || phase === 'effect') && !isChosen) return null;
                 const faceUp = phase !== 'deal' || dealt > pos;
+                const isPicked = selected === choice.id;
                 return (
                   <button
                     key={choice.id}
                     ref={(el) => { cardRefs.current[pos] = el; }}
                     type="button"
                     data-own-sound
-                    className={`dc ${faceUp ? 'is-up' : ''} ${dealt > pos || phase !== 'deal' ? 'is-dealt' : ''} ${selected === choice.id ? 'is-selected' : ''} ${isChosen ? 'is-chosen' : ''}`}
+                    className={`dc ${faceUp ? 'is-up' : ''} ${dealt > pos || phase !== 'deal' ? 'is-dealt' : ''} ${isPicked ? 'is-picked' : ''} ${isChosen ? 'is-chosen' : ''}`}
                     style={{ '--rot': `${(pos - (order.length - 1) / 2) * 6}deg`, '--lift': `${Math.abs(pos - (order.length - 1) / 2) * 10}px` }}
                     onClick={() => choose(choice, pos)}
                     onPointerEnter={() => phase === 'choose' && audio.sfx('hover')}
                     disabled={phase !== 'choose'}
                     tabIndex={phase === 'choose' ? (focusPos === pos ? 0 : -1) : -1}
-                    aria-pressed={selected === choice.id}
+                    aria-pressed={isPicked}
                     aria-describedby={phase === 'choose' ? 'sg-hand-help' : undefined}
-                    aria-label={`Card ${pos + 1}: ${choice.title}. ${choice.description}${selected === choice.id ? '. Selected: press again to confirm.' : ''}`}
+                    aria-label={`Card ${pos + 1}: ${choice.title}. ${choice.description}`}
                   >
                     <span className="dc__inner">
                       <CardFace choice={choice} palette={palettes[pos]} number={pos + 1} />
@@ -434,18 +582,55 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
                   </button>
                 );
               })}
-              {phase === 'choose' && selected && (
-                <button type="button" className="sg-confirm" data-own-sound onClick={() => confirm(order.find((c) => c.id === selected))}>
-                  <Icon name="check" size={18} /> Confirm
-                </button>
-              )}
             </div>
+          )}
+
+          {/* The lifted card, above everything, with Confirm right under it. */}
+          {selectedChoice && (
+            <div className="sg-pick" role="group" aria-label="Your pick">
+              {!confirmedOnce && <p className="sg-pick__tip">Tap Confirm, or tap the card again.</p>}
+              <button
+                type="button"
+                className="dc dc--lifted is-up is-dealt"
+                data-own-sound
+                onClick={() => dispatch({ type: 'confirm' })}
+                aria-label={`Card ${selectedPos + 1}: ${selectedChoice.title}. ${selectedChoice.description}. Tap to confirm.`}
+              >
+                <span className="dc__inner">
+                  <CardFace choice={selectedChoice} palette={palettes[selectedPos]} number={selectedPos + 1} />
+                  <CardBack />
+                </span>
+              </button>
+              <div className="sg-pick__actions">
+                <button ref={confirmRef} type="button" className="sg-confirm" data-own-sound onClick={() => dispatch({ type: 'confirm' })}>
+                  <Icon name="check" size={20} /> Confirm
+                </button>
+                <button type="button" className="sg-unpick" data-own-sound onClick={unpick}>Pick a different card</button>
+              </div>
+            </div>
+          )}
+
+          {/* The decision acted out: the banner word, a burst of confetti for a good one, and Skip. */}
+          {phase === 'effect' && effect && (
+            <>
+              {fxStage >= 1 && <p className={`sg-banner ${effect.tone === 'bad' ? 'is-bad' : ''}`} role="status">{effect.banner}</p>}
+              {fxStage >= 2 && effect.tone === 'good' && !calm && (
+                <div className="sg-effect-top" aria-hidden="true">
+                  <div className="sg-confetti">
+                    {Array.from({ length: 18 }, (_, i) => <span key={i} style={{ '--x': `${(i * 37) % 100}%`, '--d': `${(i % 6) * 70}ms`, '--r': `${(i % 5) * 60 - 120}deg` }} />)}
+                  </div>
+                </div>
+              )}
+              <button type="button" className="sg-skip" data-own-sound onClick={(e) => { e.stopPropagation(); skipEffect(); }}>
+                Skip <Icon name="chevron-right" size={16} />
+              </button>
+            </>
           )}
         </>
       )}
 
       {phase === 'final' && (
-        <section className="sg-final" aria-labelledby="sg-final-title">
+        <section className="sg-final" data-mission-complete aria-labelledby="sg-final-title">
           <div className="sg-confetti" aria-hidden="true">
             {Array.from({ length: 24 }, (_, i) => <span key={i} style={{ '--x': `${(i * 41) % 100}%`, '--d': `${(i % 8) * 90}ms`, '--r': `${(i % 5) * 60 - 120}deg` }} />)}
           </div>

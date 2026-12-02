@@ -101,6 +101,19 @@ export const SFX_GENERATORS = {
   transition: (ctx, out) => noise(ctx, out, { duration: 0.5, freq: 300, sweepTo: 3000, peak: 0.08, q: 0.7, attack: 0.15 }),
   bubble: (ctx, out) => tone(ctx, out, { freq: 500, type: 'sine', peak: 0.1, decay: 0.07, glide: 1100 }),
   click: (ctx, out) => tone(ctx, out, { freq: 1200, type: 'triangle', peak: 0.06, decay: 0.04 }),
+  // The decision effects (one per kind of decision).
+  whoosh: (ctx, out) => noise(ctx, out, { duration: 0.45, freq: 250, sweepTo: 2600, peak: 0.11, q: 0.9, attack: 0.12 }),
+  spray: (ctx, out) => noise(ctx, out, { duration: 0.7, type: 'highpass', freq: 3200, peak: 0.07, q: 0.4, attack: 0.05 }),
+  sprout: (ctx, out) => {
+    const t = ctx.currentTime;
+    [523, 659, 784].forEach((f, i) => tone(ctx, out, { t: t + i * 0.08, freq: f, type: 'triangle', peak: 0.09, decay: 0.16, glide: f * 1.5 }));
+  },
+  buzz: (ctx, out) => tone(ctx, out, { freq: 140, type: 'sawtooth', peak: 0.06, attack: 0.05, decay: 0.5, glide: 170, lowpass: 900 }),
+  gate: (ctx, out) => {
+    const t = ctx.currentTime;
+    tone(ctx, out, { t, freq: 160, type: 'square', peak: 0.08, decay: 0.12, lowpass: 700 });
+    noise(ctx, out, { t: t + 0.02, duration: 0.18, type: 'lowpass', freq: 500, peak: 0.12 });
+  },
   complete: (ctx, out) => {
     const t = ctx.currentTime;
     [67, 72, 76, 79, 84, 79, 84].forEach((n, i) => tone(ctx, out, { freq: midi(n), type: 'triangle', peak: 0.12, decay: i === 6 ? 0.6 : 0.16, t: t + i * 0.11 }));
