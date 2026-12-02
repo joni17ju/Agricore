@@ -98,6 +98,19 @@ export default function MissionResult({ result, answers, mission, module, onRetr
         </div>
       </section>
 
+      {/* The one row of end-of-level actions, right under the score and XP (utils/curriculum.js levelEndActions). */}
+      {hasLevelEnd && (
+        <section className="mission-result__next" aria-label="What to do next">
+          <LevelActions result={result} onRetry={onRetry} isRetrying={isRetrying} />
+        </section>
+      )}
+
+      {!hasLevelEnd && lessonNext?.primary && (
+        <section className="mission-result__next" aria-label="What to do next">
+          <NextStepActions step={{ ...lessonNext, secondary: null }} primaryLabel={nextLabel} />
+        </section>
+      )}
+
       {(unlockedModule || unlockedLessons.length > 0) && (
         <section className="mission-result__unlocks">
           {unlockedModule && (
@@ -126,18 +139,6 @@ export default function MissionResult({ result, answers, mission, module, onRetr
         </section>
       )}
 
-      {hasLevelEnd && (
-        <section className="mission-result__next" aria-label="What to do next">
-          <LevelActions result={result} onRetry={onRetry} isRetrying={isRetrying} />
-        </section>
-      )}
-
-      {!hasLevelEnd && lessonNext?.primary && (
-        <section className="mission-result__next" aria-label="What to do next">
-          <NextStepActions step={{ ...lessonNext, secondary: null }} primaryLabel={nextLabel} />
-        </section>
-      )}
-
       {gameType === 'population-sim' && <PopulationSeason breakdown={result.breakdown} />}
       {gameType === 'ipm-farm' && <IpmSeasonReport breakdown={result.breakdown} />}
       {(gameType === 'photo-labelling' || gameType === 'drag-and-drop') && <LabellingReview breakdown={result.breakdown} />}
@@ -157,12 +158,6 @@ export default function MissionResult({ result, answers, mission, module, onRetr
           ))}
         </ul>
       </section>
-
-      {hasLevelEnd && (
-        <footer className="mission-result__next" aria-label="What to do next (again, after the review)">
-          <LevelActions result={result} onRetry={onRetry} isRetrying={isRetrying} />
-        </footer>
-      )}
 
       {!hasLevelEnd && <footer className="mission-result__actions">
         <Button variant="secondary" icon="arrow-left" to={`/student/modules/${module._id}/mission`}>Back to the level map</Button>

@@ -397,3 +397,24 @@
 @media (max-width: 640px) {
   .mission-sound__volume { display: none; }
 }
+
+/* Phones: a compact score area, so the one row of end-of-level actions (right under it) is on the
+   first screen and the student never scrolls past the long feedback list to find it. */
+@media (max-width: 640px) {
+  .mission-result__hero { gap: 4px; }
+  .mission-result__icon { width: 48px; height: 48px; }
+  .mission-result__icon .icon { width: 24px; height: 24px; }
+  .mission-result__hero h1 { margin: 0; font-size: 1.5rem; }
+  .mission-result__hero > p { margin: 0; font-size: 0.88rem; }
+  .mission-result__scores { flex-wrap: nowrap; gap: 12px; margin-top: 6px; width: 100%; }
+  .mission-result__scores .ring { width: 88px !important; height: 88px !important; flex: none; }
+  .mission-result__scores .ring svg { width: 88px; height: 88px; }
+  .mission-result__score { font-size: 1.4rem; }
+  .mission-result__xp { flex: 1; min-width: 0; text-align: left; }
+  .mission-result .mission-result__next { padding: 10px; }
+  .mission-result .lab-actions { padding: 10px; }
+  .mission-result .lab-act { flex: 1 1 calc(50% - 4px); min-width: 0; padding: 6px 10px; font-size: 0.9rem; }
+  .mission-result .lab-act.is-primary { flex-basis: 100%; }
+  .mission-result .lab-act__long { display: none; }
+  .mission-result .lab-act__short { display: inline; }
+}
