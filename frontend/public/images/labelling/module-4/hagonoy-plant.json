@@ -1,0 +1,53 @@
+{
+  "id": "hagonoy-plant",
+  "status": "pending photo",
+  "title": "Hagonoy (Siam weed)",
+  "intro": "Hagonoy (Chromolaena odorata) is an invasive shrub that takes over pastures, plantations and roadsides.",
+  "photo": "hagonoy-plant.jpg",
+  "credit": "",
+  "license": "",
+  "labels": [
+    {
+      "id": "flowers",
+      "text": "Pale-lilac flower heads",
+      "x": 50,
+      "y": 10,
+      "side": "auto",
+      "fact": "Clusters of pale-lilac to white flower heads appear in the dry season."
+    },
+    {
+      "id": "opposite",
+      "text": "Opposite leaves",
+      "x": 30,
+      "y": 40,
+      "side": "auto",
+      "fact": "Leaves grow in pairs, opposite each other on the stem."
+    },
+    {
+      "id": "three-veined",
+      "text": "Three-veined, toothed leaf",
+      "x": 72,
+      "y": 45,
+      "side": "auto",
+      "fact": "Each triangular leaf has three main veins and a toothed edge, and smells when crushed."
+    },
+    {
+      "id": "stem",
+      "text": "Hairy stem",
+      "x": 50,
+      "y": 80,
+      "side": "auto",
+      "fact": "Young stems are soft and hairy; old stems become woody."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "swollen",
+      "text": "Swollen petioles"
+    },
+    {
+      "id": "spines",
+      "text": "Paired spines"
+    }
+  ]
+}

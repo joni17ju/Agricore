@@ -1,0 +1,45 @@
+{
+  "id": "nutsedge-flower-head",
+  "status": "pending photo",
+  "title": "The nutsedge flower head",
+  "intro": "Seen close up, the flower head helps confirm a sedge.",
+  "photo": "nutsedge-flower-head.jpg",
+  "credit": "",
+  "license": "",
+  "labels": [
+    {
+      "id": "spikelets",
+      "text": "Reddish-purple spikelets",
+      "x": 50,
+      "y": 30,
+      "side": "auto",
+      "fact": "Flattened spikelets hold many tiny flowers; purple nutsedge has reddish-purple ones."
+    },
+    {
+      "id": "bracts",
+      "text": "Leaf-like bracts",
+      "x": 25,
+      "y": 65,
+      "side": "auto",
+      "fact": "Long leafy bracts spread out just below the flower cluster."
+    },
+    {
+      "id": "stalk",
+      "text": "Triangular flower stalk",
+      "x": 50,
+      "y": 90,
+      "side": "auto",
+      "fact": "The stalk carrying the flowers is triangular too."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "ligule",
+      "text": "Ligule"
+    },
+    {
+      "id": "panicle",
+      "text": "Grass panicle"
+    }
+  ]
+}

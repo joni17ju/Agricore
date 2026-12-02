@@ -14,9 +14,12 @@ import {
 import { scoreMission } from '../utils/scoring.js';
 import { validateActions } from '../utils/populationSim.js';
 import { validateFarmLog } from '../utils/ipmFarm.js';
+import { checkRound, dealCards, factsFor, hintFor, labellingRules, revealRound, roundsOf } from '../utils/photoLabelling.js';
 
 /** Games scored by replaying the student's moves with the session's seed. */
 const SEEDED_GAMES = [GAME_TYPES.POPULATION_SIM, GAME_TYPES.IPM_FARM];
+/** Games that need a started session to be submitted at all (seeded, or checked on the server). */
+const SESSION_GAMES = [...SEEDED_GAMES, GAME_TYPES.PHOTO_LABELLING];
 import { httpError, toObjectId } from '../utils/http.js';
 
 /** Attempts longer than this are treated as an idle tab, not real play time. */
@@ -71,7 +74,9 @@ export async function listMissionAttempts(req, res) {
 export async function startMissionAttempt(req, res) {
   if (req.user.role !== 'student') throw httpError(403, 'Only students can start missions.');
   const missionId = toObjectId(req.body?.missionId, 'missionId');
-  if (!(await Mission.exists({ _id: missionId }))) throw httpError(404, 'Mission not found.');
+  const mission = await Mission.findById(missionId).lean();
+  if (!mission) throw httpError(404, 'Mission not found.');
+  const gameType = await gameTypeOf(mission);
 
   const studentId = req.user._id;
   const sessionId = new mongoose.Types.ObjectId();
@@ -97,13 +102,21 @@ export async function startMissionAttempt(req, res) {
     );
     try {
       const seed = crypto.randomInt(1, 2 ** 31);
-      const session = await MissionSession.create({ _id: sessionId, studentId, missionId, startedAt: now, seed });
+      // Photo labelling: deal the word cards now, with random ids; the card → label key stays here.
+      const dealt = gameType === GAME_TYPES.PHOTO_LABELLING
+        ? dealCards(mission.scenarioData, seed, () => crypto.randomBytes(6).toString('hex'))
+        : null;
+      const session = await MissionSession.create({
+        _id: sessionId, studentId, missionId, startedAt: now, seed,
+        ...(dealt ? { labelling: { key: dealt.key, rounds: {} } } : {}),
+      });
       return res.status(201).json({
         attemptId: session._id,
         missionId,
         startedAt: session.startedAt,
         minSeconds: MIN_PLAY_SECONDS,
         seed: session.seed,
+        ...(dealt ? { labelling: { cards: dealt.cards } } : {}),
       });
     } catch (error) {
       if (!isDuplicateKey(error)) throw error;
@@ -204,10 +217,13 @@ export async function createMissionAttempt(req, res) {
    * so it needs a session that has one, and an action list that could have
    * been played (checked again, move by move, in the replay).
    */
+  if (SESSION_GAMES.includes(gameType) && (attemptId === undefined || attemptId === null)) {
+    throw sessionError(428, 'attempt_required', 'AgriCore has been updated. Please reload the page and start the mission again.');
+  }
+  if (gameType === GAME_TYPES.PHOTO_LABELLING && (!answers.rounds || typeof answers.rounds !== 'object' || Array.isArray(answers.rounds))) {
+    throw httpError(400, 'These labels could not be checked: the rounds are missing.');
+  }
   if (SEEDED_GAMES.includes(gameType)) {
-    if (attemptId === undefined || attemptId === null) {
-      throw sessionError(428, 'attempt_required', 'AgriCore has been updated. Please reload the page and start the mission again.');
-    }
     const checked = gameType === GAME_TYPES.IPM_FARM
       ? validateFarmLog(mission.scenarioData, answers.log)
       : validateActions(mission.scenarioData, answers.actions);
@@ -226,6 +242,9 @@ export async function createMissionAttempt(req, res) {
   }
 
   try {
+    if (gameType === GAME_TYPES.PHOTO_LABELLING && !session?.labelling?.key) {
+      throw sessionError(409, 'attempt_invalid', 'This try was started before an update. Please restart the mission.');
+    }
     if (SEEDED_GAMES.includes(gameType) && !Number.isInteger(session?.seed)) {
       // Started before seeds existed: this play cannot be replayed.
       throw sessionError(409, 'attempt_invalid', 'This try was started before an update. Please restart the mission.');
@@ -265,7 +284,7 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
     gameType,
     scenarioData: mission.scenarioData,
     answers,
-    context: { seed: session?.seed ?? null },
+    context: { seed: session?.seed ?? null, labelling: session?.labelling ?? null },
   });
   // A replay that fails (an action the season did not allow) records nothing.
   if (breakdown?.invalid) throw httpError(400, `These moves could not be checked: ${breakdown.error}`);
@@ -418,4 +437,106 @@ async function findClearedModuleNumbersBefore(studentId, modules, excludeAttempt
     if (missions.every((m) => passedIds.has(String(m._id)))) cleared.push(module.moduleNumber);
   }
   return cleared;
+}
+
+/** The game a mission is played as (its own game type, or its module's). */
+async function gameTypeOf(mission) {
+  if (mission.gameType) return mission.gameType;
+  const lesson = await Lesson.findById(mission.lessonId).select('moduleId').lean();
+  const module = lesson ? await Module.findById(lesson.moduleId).select('gameType').lean() : null;
+  return module ? missionGameType(module, mission) : null;
+}
+
+/** The student's own in-progress photo-labelling session, with its mission. */
+async function labellingSession(req) {
+  const attemptId = req.params.attemptId;
+  if (!mongoose.isValidObjectId(attemptId)) throw sessionError(400, 'attempt_invalid', 'Invalid attempt id.');
+  const session = await MissionSession.findById(attemptId).lean();
+  if (!session) throw sessionError(404, 'attempt_invalid', 'This mission attempt was not found. Please start the mission again.');
+  if (String(session.studentId) !== String(req.user._id)) throw sessionError(403, 'attempt_forbidden', 'This mission attempt belongs to another account.');
+  if (session.status === SESSION_STATUS.REPLACED) throw sessionError(409, 'attempt_replaced', 'This mission was opened in another tab. Please continue there or restart.');
+  if (session.status !== SESSION_STATUS.IN_PROGRESS) throw sessionError(409, 'attempt_already_submitted', 'This attempt has already been submitted.');
+  if (Date.now() - new Date(session.startedAt).getTime() > SESSION_MAX_AGE_MS) throw sessionError(409, 'attempt_expired', 'This mission was started too long ago. Please restart it.');
+  if (!session.labelling?.key) throw httpError(400, 'This attempt is not a labelling activity.');
+  const mission = await Mission.findById(session.missionId).lean();
+  if (!mission) throw httpError(404, 'Mission not found.');
+  const roundId = String(req.body?.roundId ?? '');
+  if (!roundsOf(mission.scenarioData).some((r) => r.id === roundId)) throw httpError(400, 'Unknown round.');
+  const rec = session.labelling.rounds?.[roundId] ?? {};
+  if (rec.solved || rec.revealed) throw httpError(409, 'This round is already finished.');
+  return { session, mission, roundId, rec, rules: labellingRules(mission.scenarioData) };
+}
+
+/*
+ * Saves a round's record only if it is still the one that was read (no other
+ * check or hint got in between), so a double click cannot spend two tries.
+ */
+async function saveRound(session, roundId, before, next) {
+  const path = `labelling.rounds.${roundId}`;
+  const guard = before.tries === undefined && before.hints === undefined
+    ? { [path]: { $exists: false } }
+    : { [`${path}.tries`]: before.tries ?? 0, [`${path}.hints`]: before.hints ?? 0 };
+  const updated = await MissionSession.findOneAndUpdate(
+    { _id: session._id, status: SESSION_STATUS.IN_PROGRESS, ...guard },
+    { $set: { [path]: next } },
+    { returnDocument: 'after' },
+  );
+  if (!updated) throw httpError(409, 'Another check of this round was in progress. Please try again.');
+}
+
+/**
+ * POST /api/missionAttempts/:attemptId/check  { roundId, placements: { boxId: cardId } }
+ *
+ * Marks each box right or wrong against the key kept in the session, spends a
+ * try, and returns the facts of the right boxes. When the round is solved or
+ * its tries are used up, the answers of the whole round are revealed. The
+ * record it keeps is what the attempt is scored from.
+ */
+export async function checkLabellingRound(req, res) {
+  const { session, mission, roundId, rec, rules } = await labellingSession(req);
+  const result = checkRound(mission.scenarioData, roundId, req.body?.placements, session.labelling.key);
+  if (!result.ok) throw httpError(400, result.error);
+  if (!result.complete) throw httpError(400, 'Put a card in every box before checking.');
+  const tries = (rec.tries ?? 0) + 1;
+  const solved = result.correct === result.total;
+  const revealed = !solved && tries >= rules.triesPerRound;
+  const next = {
+    tries,
+    hints: rec.hints ?? 0,
+    solved,
+    revealed,
+    correct: result.correct,
+    total: result.total,
+    last: { ...req.body.placements },
+    results: result.results,
+  };
+  await saveRound(session, roundId, rec, next);
+  const rightBoxes = Object.keys(result.results).filter((b) => result.results[b]);
+  res.json({
+    roundId,
+    results: result.results,
+    correct: result.correct,
+    total: result.total,
+    facts: factsFor(mission.scenarioData, roundId, rightBoxes),
+    triesLeft: Math.max(0, rules.triesPerRound - tries),
+    hintsLeft: Math.max(0, rules.hintsPerRound - next.hints),
+    solved,
+    revealed,
+    ...(solved || revealed ? { answers: revealRound(mission.scenarioData, roundId, session.labelling.key) } : {}),
+  });
+}
+
+/**
+ * POST /api/missionAttempts/:attemptId/hint  { roundId }
+ * Shows one correct box and its card (the first one not right on the last
+ * check), and records the hint against the round's score.
+ */
+export async function hintLabellingRound(req, res) {
+  const { session, mission, roundId, rec, rules } = await labellingSession(req);
+  const hints = rec.hints ?? 0;
+  if (hints >= rules.hintsPerRound) throw httpError(409, 'No hints left for this round.');
+  const hint = hintFor(mission.scenarioData, roundId, session.labelling.key, rec.results);
+  if (!hint) throw httpError(409, 'Every box is already right.');
+  await saveRound(session, roundId, rec, { ...rec, tries: rec.tries ?? 0, hints: hints + 1 });
+  res.json({ roundId, ...hint, hintsLeft: rules.hintsPerRound - hints - 1 });
 }

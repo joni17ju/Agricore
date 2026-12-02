@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "seed": "node scripts/generateMockActivity.mjs"
+    "seed": "node scripts/generateMockActivity.mjs",
+    "check:labelling": "node scripts/check-labelling.mjs"
   },
   "dependencies": {
     "@react-spring/three": "^10.1.2",

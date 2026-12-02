@@ -48,6 +48,14 @@ const missionSessionSchema = new Schema(
      * browser never decides the field it is scored on.
      */
     seed: { type: Number, default: null },
+    /*
+     * Photo labelling only: the answer key of the cards dealt to this play
+     * ({ key: { roundId: { cardId: labelId } } }, never sent to the browser)
+     * and the server's record of each round's checks
+     * ({ rounds: { roundId: { tries, hints, solved, revealed, correct, total, last, results } } }).
+     * The attempt is scored from this record, not from the browser.
+     */
+    labelling: { type: Schema.Types.Mixed, default: undefined },
   },
   { collection: 'missionSessions', timestamps: true },
 );

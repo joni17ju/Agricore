@@ -16,6 +16,7 @@
  * No DOM, no window: this has to run unchanged in Node.
  */
 import { validateFarmScenario } from './ipmFarm.js';
+import { validateLabellingScenario } from './photoLabelling.js';
 
 /** Max XP a single mission may award. Twice the highest module tier (250). */
 export const MAX_XP_LIMIT = 500;
@@ -542,6 +543,13 @@ function ipmFarm(c, data) {
   checkText(c, data.explanation, 'explanation', 'The explanation', { required: false, max: TEXT_LONG });
 }
 
+/** Photo labelling (utils/photoLabelling.js): rounds of photos with labelled points. */
+function photoLabelling(c, data) {
+  const { errors, warnings } = validateLabellingScenario(data);
+  for (const e of errors) c.error(e.path, e.message);
+  for (const w of warnings) c.warn(w.path, w.message);
+}
+
 const VALIDATORS = {
   'decision-making': decisionMaking,
   identification,
@@ -551,6 +559,7 @@ const VALIDATORS = {
   inspection,
   'population-sim': populationSim,
   'ipm-farm': ipmFarm,
+  'photo-labelling': photoLabelling,
 };
 
 /**
@@ -618,6 +627,7 @@ export function visualEditability(gameType, data) {
     'strategy-management': [['pestOptions', 'array', 'pest choices'], ['tactics', 'array', 'tactics'], ['bestTacticIds', 'ids', 'best tactics']],
     'population-sim': [['sim', 'object', 'simulation settings']],
     'ipm-farm': [['farm', 'object', 'farm settings']],
+    'photo-labelling': [['rounds', 'array', 'rounds']],
   }[gameType] ?? [];
   for (const [key, type, label] of needs) {
     const value = data[key];

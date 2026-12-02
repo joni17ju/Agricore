@@ -1,0 +1,49 @@
+{
+  "id": "grass-stem-cut",
+  "status": "pending photo",
+  "title": "Inside a grass stem",
+  "intro": "A grass stem cut lengthwise and across shows how grasses differ from sedges.",
+  "photo": "grass-stem-cut.jpg",
+  "credit": "",
+  "license": "",
+  "labels": [
+    {
+      "id": "round",
+      "text": "Round stem outline",
+      "x": 25,
+      "y": 30,
+      "side": "auto",
+      "fact": "Grass stems are round (or flattened) in cross-section, never triangular."
+    },
+    {
+      "id": "hollow",
+      "text": "Hollow internode",
+      "x": 60,
+      "y": 40,
+      "side": "auto",
+      "fact": "Between the joints the stem is usually hollow."
+    },
+    {
+      "id": "node",
+      "text": "Solid node",
+      "x": 60,
+      "y": 70,
+      "side": "auto",
+      "fact": "At each node the stem is solid; sedges have no such joints."
+    },
+    {
+      "id": "sheath",
+      "text": "Leaf sheath",
+      "x": 80,
+      "y": 80,
+      "side": "auto",
+      "fact": "The leaf sheath wraps the stem above each node."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "triangular",
+      "text": "Triangular, solid stem"
+    }
+  ]
+}

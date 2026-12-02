@@ -22,6 +22,7 @@ const GAMES = {
   'population-sim': PopulationGame,
   // Loaded only when previewed: the farm game is its own chunk.
   'ipm-farm': lazy(() => import('../../missions/ipmfarm/IpmFarmGame.jsx')),
+  'photo-labelling': lazy(() => import('../../missions/labelling/PhotoLabellingGame.jsx')),
 };
 
 /**
@@ -39,8 +40,9 @@ export default function PreviewModal({ onClose, draft, maxXP, module, levelNumbe
   const [seed, setSeed] = useState(previewSeed);
   const Game = GAMES[module.gameType];
 
-  const finish = (answers) => {
-    const scored = scoreMission({ gameType: module.gameType, scenarioData: draft, answers, context: { seed } });
+  // Games that check on the way (photo labelling) pass their local record of the checks as extra context.
+  const finish = (answers, extra) => {
+    const scored = scoreMission({ gameType: module.gameType, scenarioData: draft, answers, context: { seed, ...(extra ?? {}) } });
     setResult({ score: scored.score, passed: isPassingScore(scored.score), xp: xpForScore(maxXP, scored.score) });
   };
   const again = () => {

@@ -1,0 +1,53 @@
+{
+  "id": "clogged-canal",
+  "status": "pending photo",
+  "title": "A clogged irrigation canal",
+  "intro": "Mats of water hyacinth block canals, slow the water and starve fields of irrigation.",
+  "photo": "clogged-canal.jpg",
+  "credit": "",
+  "license": "",
+  "labels": [
+    {
+      "id": "mat",
+      "text": "Floating mat",
+      "x": 50,
+      "y": 45,
+      "side": "auto",
+      "fact": "Plants knit together into mats so dense that people can almost walk on them."
+    },
+    {
+      "id": "canal",
+      "text": "Irrigation canal",
+      "x": 30,
+      "y": 75,
+      "side": "auto",
+      "fact": "Blocked canals deliver less water to the fields downstream."
+    },
+    {
+      "id": "bank",
+      "text": "Canal bank",
+      "x": 85,
+      "y": 70,
+      "side": "auto",
+      "fact": "Mats pile up against banks, structures and gates."
+    },
+    {
+      "id": "daughters",
+      "text": "Daughter plants spreading",
+      "x": 70,
+      "y": 25,
+      "side": "auto",
+      "fact": "New plants on runners push into open water and keep the mat growing."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "weed-free",
+      "text": "Weed-free water"
+    },
+    {
+      "id": "rice",
+      "text": "Rice seedlings"
+    }
+  ]
+}

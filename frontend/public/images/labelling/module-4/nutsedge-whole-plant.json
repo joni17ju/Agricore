@@ -1,0 +1,61 @@
+{
+  "id": "nutsedge-whole-plant",
+  "status": "pending photo",
+  "title": "Purple nutsedge: the whole plant",
+  "intro": "Purple nutsedge (Cyperus rotundus) is a sedge and one of the world's worst weeds. Sedges have edges.",
+  "photo": "nutsedge-whole-plant.jpg",
+  "credit": "",
+  "license": "",
+  "labels": [
+    {
+      "id": "flower-head",
+      "text": "Flower and seed head",
+      "x": 50,
+      "y": 10,
+      "side": "auto",
+      "fact": "Reddish-purple spikelets grow in an open cluster at the top of the stem."
+    },
+    {
+      "id": "tri-stem",
+      "text": "Triangular, solid stem",
+      "x": 45,
+      "y": 40,
+      "side": "auto",
+      "fact": "Roll the stem between your fingers: a sedge stem is triangular and solid, with no nodes."
+    },
+    {
+      "id": "three-ranked",
+      "text": "Three-ranked leaves",
+      "x": 70,
+      "y": 60,
+      "side": "auto",
+      "fact": "The leaves come out in three rows, one on each side of the triangle."
+    },
+    {
+      "id": "rhizome",
+      "text": "Rhizome (underground runner)",
+      "x": 30,
+      "y": 85,
+      "side": "auto",
+      "fact": "Underground stems spread sideways and start new plants."
+    },
+    {
+      "id": "tuber",
+      "text": "Tuber (nut)",
+      "x": 62,
+      "y": 92,
+      "side": "auto",
+      "fact": "Tubers store food and can sprout again after the top is cut: the reason nutsedge comes back after weeding."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "node",
+      "text": "Node (joint)"
+    },
+    {
+      "id": "hollow",
+      "text": "Round, hollow stem"
+    }
+  ]
+}

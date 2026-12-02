@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { createMissionAttempt, listMissionAttempts, startMissionAttempt } from '../controllers/missionAttempt.controller.js';
+import { checkLabellingRound, createMissionAttempt, hintLabellingRound, listMissionAttempts, startMissionAttempt } from '../controllers/missionAttempt.controller.js';
 import { requireAuth, requireSelfOrStaff } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 
@@ -14,5 +14,9 @@ const router = Router();
 router.get('/missionAttempts', requireAuth, requireSelfOrStaff((req) => req.query.studentId), listMissionAttempts);
 // Declared before any '/missionAttempts/:id' route could shadow "start".
 router.post('/missionAttempts/start', requireAuth, startLimit, startMissionAttempt);
+// Photo labelling: the server checks each round (the answer key never reaches the browser).
+const checkLimit = rateLimit({ name: 'labelling-check', windowMs: 5 * 60 * 1000, max: 200 });
+router.post('/missionAttempts/:attemptId/check', requireAuth, checkLimit, checkLabellingRound);
+router.post('/missionAttempts/:attemptId/hint', requireAuth, checkLimit, hintLabellingRound);
 router.post('/missionAttempts', requireAuth, submitLimit, requireSelfOrStaff((req) => req.body?.studentId), createMissionAttempt);
 export default router;

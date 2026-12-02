@@ -15,6 +15,8 @@ export const GAME_TYPES = Object.freeze({
   POPULATION_SIM: 'population-sim',
   // A general engine: run a farm for a season with Integrated Pest Management (utils/ipmFarm.js).
   IPM_FARM: 'ipm-farm',
+  // A general engine: label the parts of real photos, round by round (utils/photoLabelling.js).
+  PHOTO_LABELLING: 'photo-labelling',
 });
 
 export const GAME_TYPE_INFO = Object.freeze({
@@ -50,6 +52,10 @@ export const GAME_TYPE_INFO = Object.freeze({
   [GAME_TYPES.IPM_FARM]: {
     label: 'Farm Manager',
     shortDescription: 'Run a farm for a season with Integrated Pest Management: scout, name the pests, act at the threshold with the least-toxic control, and protect the natural enemies.',
+  },
+  [GAME_TYPES.PHOTO_LABELLING]: {
+    label: 'Photo Labelling',
+    shortDescription: 'Drag the word cards onto the right parts of real photos, check your labels and learn a fact about each part.',
   },
 });
 

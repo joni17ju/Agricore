@@ -129,6 +129,16 @@ export async function startMissionAttempt(missionId) {
   return api.post('/missionAttempts/start', { missionId });
 }
 
+/** Photo labelling: the server checks a round's placements { boxId: cardId } (the key never reaches the browser). */
+export async function checkLabellingRound(attemptId, roundId, placements) {
+  return api.post(`/missionAttempts/${attemptId}/check`, { roundId, placements });
+}
+
+/** Photo labelling: one correct box and its card, for a small penalty. */
+export async function hintLabellingRound(attemptId, roundId) {
+  return api.post(`/missionAttempts/${attemptId}/hint`, { roundId });
+}
+
 /** Error codes from the server that mean "this attempt can no longer be submitted". */
 export const ATTEMPT_ENDED_CODES = Object.freeze([
   'attempt_replaced',

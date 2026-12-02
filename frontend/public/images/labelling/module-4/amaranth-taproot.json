@@ -1,0 +1,53 @@
+{
+  "id": "amaranth-taproot",
+  "status": "pending photo",
+  "title": "Spiny amaranth roots",
+  "intro": "Pulled out of the soil, the roots show it is a dicot.",
+  "photo": "amaranth-taproot.jpg",
+  "credit": "",
+  "license": "",
+  "labels": [
+    {
+      "id": "taproot",
+      "text": "Taproot",
+      "x": 50,
+      "y": 70,
+      "side": "auto",
+      "fact": "One thick main root grows straight down and can reach water deep in the soil."
+    },
+    {
+      "id": "laterals",
+      "text": "Lateral roots",
+      "x": 75,
+      "y": 80,
+      "side": "auto",
+      "fact": "Side roots branch off the taproot."
+    },
+    {
+      "id": "crown",
+      "text": "Root crown",
+      "x": 50,
+      "y": 35,
+      "side": "auto",
+      "fact": "The point where the root meets the stem."
+    },
+    {
+      "id": "red-base",
+      "text": "Reddish stem base",
+      "x": 50,
+      "y": 15,
+      "side": "auto",
+      "fact": "Spiny amaranth stems are often reddish near the base."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "rhizome",
+      "text": "Rhizome"
+    },
+    {
+      "id": "tuber",
+      "text": "Tuber"
+    }
+  ]
+}

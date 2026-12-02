@@ -1,0 +1,49 @@
+{
+  "id": "broadleaf-seedling",
+  "status": "pending photo",
+  "title": "A broadleaf seedling",
+  "intro": "Broadleaf seedlings are easy to tell from grass seedlings.",
+  "photo": "broadleaf-seedling.jpg",
+  "credit": "",
+  "license": "",
+  "labels": [
+    {
+      "id": "cotyledons",
+      "text": "Two seed leaves (cotyledons)",
+      "x": 30,
+      "y": 35,
+      "side": "auto",
+      "fact": "Dicots emerge with two seed leaves, opposite each other."
+    },
+    {
+      "id": "true-leaves",
+      "text": "First true leaves",
+      "x": 60,
+      "y": 15,
+      "side": "auto",
+      "fact": "The first true leaves already show the shape of the adult leaf."
+    },
+    {
+      "id": "hypocotyl",
+      "text": "Seedling stem (hypocotyl)",
+      "x": 50,
+      "y": 65,
+      "side": "auto",
+      "fact": "The short stem below the seed leaves."
+    },
+    {
+      "id": "taproot",
+      "text": "Young taproot",
+      "x": 50,
+      "y": 90,
+      "side": "auto",
+      "fact": "Even young dicots grow one main root."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "one-leaf",
+      "text": "One seed leaf"
+    }
+  ]
+}

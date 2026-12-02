@@ -1,0 +1,45 @@
+{
+  "id": "hagonoy-invasion",
+  "status": "pending photo",
+  "title": "Hagonoy taking over",
+  "intro": "An invasive species spreads beyond where it was introduced and harms crops, livestock or native plants.",
+  "photo": "hagonoy-invasion.jpg",
+  "credit": "",
+  "license": "",
+  "labels": [
+    {
+      "id": "thicket",
+      "text": "Dense hagonoy thicket",
+      "x": 30,
+      "y": 40,
+      "side": "auto",
+      "fact": "Hagonoy forms thickets that shade out other plants and fuel dry-season fires."
+    },
+    {
+      "id": "pasture",
+      "text": "Pasture being invaded",
+      "x": 70,
+      "y": 60,
+      "side": "auto",
+      "fact": "Grazing land is lost as the shrub spreads; livestock avoid it."
+    },
+    {
+      "id": "edge",
+      "text": "Disturbed edge",
+      "x": 50,
+      "y": 85,
+      "side": "auto",
+      "fact": "Cleared or disturbed ground is where new invaders establish first."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "native",
+      "text": "Native forest"
+    },
+    {
+      "id": "rice",
+      "text": "Rice paddy"
+    }
+  ]
+}

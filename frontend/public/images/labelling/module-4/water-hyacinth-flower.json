@@ -1,0 +1,45 @@
+{
+  "id": "water-hyacinth-flower",
+  "status": "pending photo",
+  "title": "The water hyacinth flower",
+  "intro": "The flower is beautiful, but the plant is a serious pest.",
+  "photo": "water-hyacinth-flower.jpg",
+  "credit": "",
+  "license": "",
+  "labels": [
+    {
+      "id": "petals",
+      "text": "Lavender petals",
+      "x": 30,
+      "y": 40,
+      "side": "auto",
+      "fact": "Six lavender petals per flower."
+    },
+    {
+      "id": "spot",
+      "text": "Yellow patch on the upper petal",
+      "x": 50,
+      "y": 25,
+      "side": "auto",
+      "fact": "A yellow spot edged with blue on the top petal guides insects to the nectar."
+    },
+    {
+      "id": "spike",
+      "text": "Flower spike",
+      "x": 60,
+      "y": 80,
+      "side": "auto",
+      "fact": "Many flowers open together on one upright spike."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "pappus",
+      "text": "Hairy pappus"
+    },
+    {
+      "id": "bract",
+      "text": "Spiny bract"
+    }
+  ]
+}

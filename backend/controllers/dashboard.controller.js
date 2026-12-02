@@ -2,6 +2,7 @@ import { Mission, MissionAttempt, Module, Progress, Section } from '../models/in
 import { httpError } from '../utils/http.js';
 import { rankSection } from './leaderboard.controller.js';
 import { listLessonOutlines } from './lesson.controller.js';
+import { missionForStudent } from '../utils/missionView.js';
 
 /** How many of the top ranks the dashboard's leaderboard card shows. */
 const PREVIEW_ROWS = 5;
@@ -53,7 +54,7 @@ export async function getDashboard(req, res) {
   res.json({
     user: account,
     section: section ? { _id: section._id, sectionName: section.sectionName } : null,
-    course: { modules, lessons, missions },
+    course: { modules, lessons, missions: missions.map(missionForStudent) },
     attempts,
     progress,
     leaderboard: { period: 'overall', totalStudents: ranking.length, rows },

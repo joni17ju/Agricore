@@ -13,11 +13,14 @@
  *                        (replayed with the attempt's seed: context.seed)
  *   ipm-farm             { log: [{ day, action, plot?, option?, product?, dose?, ppe? }], claimed?: { score } }
  *                        (replayed with the attempt's seed; a claimed score must match)
+ *   photo-labelling      { rounds: { [roundId]: { [boxId]: cardId } } } (the placements last checked)
+ *                        (scored from the session's check record: context.labelling)
  */
 import { GAME_TYPES } from '../constants/gameTypes.js';
 import { getEnvironmentalGrade, isPassingScore } from './gamification.js';
 import { scorePopulationSim } from './populationSim.js';
 import { scoreIpmFarm } from './ipmFarm.js';
+import { scoreLabelling } from './photoLabelling.js';
 
 const clampScore = (value) => Math.max(0, Math.min(100, Math.round(value)));
 
@@ -259,6 +262,8 @@ const SCORERS = {
   [GAME_TYPES.POPULATION_SIM]: scorePopulation,
   // The season is replayed from the action log with the attempt's seed (utils/ipmFarm.js).
   [GAME_TYPES.IPM_FARM]: (scenarioData, answers, context) => scoreIpmFarm(scenarioData, answers, context?.seed),
+  // Scored from the server's own record of each round's checks (context.labelling), never from the browser.
+  [GAME_TYPES.PHOTO_LABELLING]: (scenarioData, answers, context) => scoreLabelling(scenarioData, answers, context?.labelling),
 };
 
 /**

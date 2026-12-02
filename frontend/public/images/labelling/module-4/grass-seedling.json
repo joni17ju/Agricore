@@ -1,0 +1,49 @@
+{
+  "id": "grass-seedling",
+  "status": "pending photo",
+  "title": "A grass seedling",
+  "intro": "Weeds are easiest to control as seedlings, so it pays to recognise them early.",
+  "photo": "grass-seedling.jpg",
+  "credit": "",
+  "license": "",
+  "labels": [
+    {
+      "id": "seed-leaf",
+      "text": "One seed leaf",
+      "x": 45,
+      "y": 30,
+      "side": "auto",
+      "fact": "Grasses are monocots: the seedling shows a single, narrow first leaf."
+    },
+    {
+      "id": "blade",
+      "text": "Narrow leaf blade",
+      "x": 70,
+      "y": 15,
+      "side": "auto",
+      "fact": "Even the first leaves are narrow with parallel veins."
+    },
+    {
+      "id": "seed",
+      "text": "Seed remains",
+      "x": 50,
+      "y": 70,
+      "side": "auto",
+      "fact": "The old seed coat often stays attached near the base for a while."
+    },
+    {
+      "id": "roots",
+      "text": "Fibrous roots",
+      "x": 50,
+      "y": 90,
+      "side": "auto",
+      "fact": "Fine fibrous roots spread out near the soil surface."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "two-cotyledons",
+      "text": "Two seed leaves"
+    }
+  ]
+}

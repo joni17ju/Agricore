@@ -1,0 +1,66 @@
+{
+  "module": 4,
+  "note": "Which rounds make up each Module 4 labelling mission. A mission switches to the photo labelling game only when at least 3 of its rounds are ready (photo present, status \"ready\"). See docs/photo-labelling.md.",
+  "missions": [
+    {
+      "level": 1,
+      "currentTitle": "Goosegrass Morphology",
+      "title": "Grass Weeds Up Close",
+      "instructions": "Label the parts of real grass weeds: drag each word card to the right box, then press Check.",
+      "rounds": [
+        "goosegrass-whole-plant",
+        "grass-leaf-junction",
+        "grass-stem-cut",
+        "grass-seedling"
+      ]
+    },
+    {
+      "level": 2,
+      "currentTitle": "Sedges Have Edges",
+      "title": "Sedges Have Edges",
+      "instructions": "Label the parts of purple nutsedge and see why sedges are not grasses.",
+      "rounds": [
+        "nutsedge-whole-plant",
+        "sedge-stem-cut",
+        "nutsedge-tubers",
+        "nutsedge-flower-head"
+      ]
+    },
+    {
+      "level": 3,
+      "currentTitle": "A Spiny Broadleaf",
+      "title": "Broadleaf Weeds Up Close",
+      "instructions": "Label the parts of spiny amaranth and other broadleaf (dicot) weeds.",
+      "rounds": [
+        "spiny-amaranth-plant",
+        "broadleaf-leaf",
+        "amaranth-taproot",
+        "amaranth-seed-head",
+        "broadleaf-seedling"
+      ]
+    },
+    {
+      "level": 8,
+      "currentTitle": "The Invading Hagonoy",
+      "title": "Invaders: Hagonoy",
+      "instructions": "Label hagonoy (Siam weed) and see how an invasive shrub spreads.",
+      "rounds": [
+        "hagonoy-plant",
+        "hagonoy-flower-heads",
+        "hagonoy-invasion"
+      ]
+    },
+    {
+      "level": 9,
+      "currentTitle": "Clogged Irrigation Canal",
+      "title": "Invaders: Water Hyacinth",
+      "instructions": "Label water hyacinth and the damage it does to irrigation canals.",
+      "rounds": [
+        "water-hyacinth-plant",
+        "water-hyacinth-flower",
+        "clogged-canal",
+        "hyacinth-stalk-cut"
+      ]
+    }
+  ]
+}

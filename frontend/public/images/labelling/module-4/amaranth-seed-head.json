@@ -1,0 +1,49 @@
+{
+  "id": "amaranth-seed-head",
+  "status": "pending photo",
+  "title": "Amaranth flowers and seeds",
+  "intro": "A single amaranth plant can produce many thousands of seeds.",
+  "photo": "amaranth-seed-head.jpg",
+  "credit": "",
+  "license": "",
+  "labels": [
+    {
+      "id": "terminal",
+      "text": "Terminal flower spike",
+      "x": 50,
+      "y": 15,
+      "side": "auto",
+      "fact": "The main spike at the tip of the stem holds most of the seeds."
+    },
+    {
+      "id": "axillary",
+      "text": "Axillary flower clusters",
+      "x": 25,
+      "y": 55,
+      "side": "auto",
+      "fact": "Smaller clusters grow where the leaves join the stem."
+    },
+    {
+      "id": "bracts",
+      "text": "Spiny bracts",
+      "x": 70,
+      "y": 45,
+      "side": "auto",
+      "fact": "Small pointed bracts surround the tiny flowers."
+    },
+    {
+      "id": "seeds",
+      "text": "Tiny black seeds",
+      "x": 75,
+      "y": 85,
+      "side": "auto",
+      "fact": "Seeds are small and shiny black; they can stay in the soil seed bank for years."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "tuber",
+      "text": "Tuber"
+    }
+  ]
+}

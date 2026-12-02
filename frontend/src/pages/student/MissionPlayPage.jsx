@@ -23,6 +23,7 @@ import InspectionGame from '../../components/missions/inspection/InspectionGame.
 import PopulationGame from '../../components/missions/population/PopulationGame.jsx';
 // The farm game (canvas engine) is its own chunk, loaded only when a farm mission starts.
 const IpmFarmGame = lazy(() => import('../../components/missions/ipmfarm/IpmFarmGame.jsx'));
+const PhotoLabellingGame = lazy(() => import('../../components/missions/labelling/PhotoLabellingGame.jsx'));
 import { hasWebGL, prefersReducedMotion } from '../../components/missions3d/capability.js';
 import { MissionSoundControl, MissionSoundProvider, useMissionSound } from '../../components/missions/sound/MissionSound.jsx';
 
@@ -103,6 +104,7 @@ const GAMES = {
   [GAME_TYPES.INSPECTION]: InspectionGame,
   [GAME_TYPES.POPULATION_SIM]: PopulationGame,
   [GAME_TYPES.IPM_FARM]: IpmFarmGame,
+  [GAME_TYPES.PHOTO_LABELLING]: PhotoLabellingGame,
 };
 
 /*
@@ -150,7 +152,7 @@ const ENDED_MESSAGES = {
  * resume the same server attempt. Nothing unfinished is ever submitted; the
  * save is removed once the attempt is submitted or has ended.
  */
-const AUTOSAVE_GAMES = [GAME_TYPES.IPM_FARM];
+const AUTOSAVE_GAMES = [GAME_TYPES.IPM_FARM, GAME_TYPES.PHOTO_LABELLING];
 const RESUME_MAX_AGE_MS = 6 * 60 * 60 * 1000;
 const autosaveKey = (userId, missionId) => `agricore.ipmRun.${userId}.${missionId}`;
 function readRun(key) {
@@ -202,6 +204,8 @@ function MissionPlayScreen() {
   // A saved run to continue (farm game), and the key it is saved under.
   const [resume, setResume] = useState(null);
   const [runAttemptId, setRunAttemptId] = useState(null);
+  // Photo labelling: the word cards dealt by the server for this attempt (no answer key).
+  const [labelling, setLabelling] = useState(null);
   const runKey = autosaveKey(user._id, missionId);
   const isStartingRef = useRef(false);
   const isSubmittingRef = useRef(false);
@@ -277,7 +281,8 @@ function MissionPlayScreen() {
     attemptIdRef.current = savedRun.attemptId;
     setRunAttemptId(savedRun.attemptId);
     setSeed(savedRun.seed);
-    setResume({ log: savedRun.log, day: savedRun.day });
+    setResume({ log: savedRun.log, day: savedRun.day, labelling: savedRun.labelling ?? null });
+    setLabelling(savedRun.labelling?.cards ? { cards: savedRun.labelling.cards } : null);
     startedAt.current = Date.now();
     sound.start();
     setEnded(null);
@@ -300,6 +305,7 @@ function MissionPlayScreen() {
       const started = await startMissionAttempt(missionId);
       attemptIdRef.current = started.attemptId;
       setRunAttemptId(started.attemptId);
+      setLabelling(started.labelling ?? null);
       setSeed(started.seed ?? null);
       // A new attempt replaces any saved run on the server, so the save goes too.
       clearRun(runKey);
@@ -411,11 +417,11 @@ function MissionPlayScreen() {
               <Button variant="secondary" icon="book" to={`/student/lessons/${lesson._id}`}>Review Topic</Button>
               {savedRun && (
                 <Button size="lg" variant="secondary" icon="refresh" onClick={resumeRun} disabled={isStarting}>
-                  Resume season (week {savedRun.week ?? 1})
+                  {gameType === GAME_TYPES.PHOTO_LABELLING ? `Resume (photo ${savedRun.week ?? 1})` : `Resume season (week ${savedRun.week ?? 1})`}
                 </Button>
               )}
               <Button size="lg" icon="play" onClick={start} isLoading={isStarting} disabled={isStarting}>
-                {savedRun ? 'Start a new season' : bestScore !== null ? 'Play Again' : 'Start Mission'}
+                {savedRun ? (gameType === GAME_TYPES.PHOTO_LABELLING ? 'Start again' : 'Start a new season') : bestScore !== null ? 'Play Again' : 'Start Mission'}
               </Button>
             </div>
           </section>
@@ -463,6 +469,7 @@ function MissionPlayScreen() {
                     onComplete={handleComplete}
                     seed={seed}
                     {...(autosaves ? { resume, autosave: { key: runKey, attemptId: runAttemptId } } : {})}
+                    {...(gameType === GAME_TYPES.PHOTO_LABELLING ? { attempt: { id: runAttemptId, labelling } } : {})}
                   />
                 </Suspense>
               </>

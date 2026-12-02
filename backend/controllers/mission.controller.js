@@ -2,17 +2,20 @@ import { Lesson, Mission, MissionAttempt, Module } from '../models/index.js';
 import { GAME_TYPES, missionGameType } from '../constants/gameTypes.js';
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { validateMaxXP, validateScenario } from '../utils/missionValidation.js';
+import { missionForViewer } from '../utils/missionView.js';
 
 /** GET /api/missions?lessonId=... */
 export async function listMissions(req, res) {
   const filter = {};
   if (req.query.lessonId) filter.lessonId = toObjectId(req.query.lessonId, 'lessonId');
-  res.json(await Mission.find(filter).sort({ lessonId: 1, levelNumber: 1 }).lean());
+  const missions = await Mission.find(filter).sort({ lessonId: 1, levelNumber: 1 }).lean();
+  // Students never receive a photo-labelling answer key.
+  res.json(missions.map((m) => missionForViewer(m, req.user)));
 }
 
 /** GET /api/missions/:id */
 export async function getMission(req, res) {
-  res.json(await findOr404(Mission, req.params.id, 'Mission'));
+  res.json(missionForViewer(await findOr404(Mission, req.params.id, 'Mission'), req.user));
 }
 
 /**

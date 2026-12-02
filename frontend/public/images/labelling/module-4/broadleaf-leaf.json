@@ -1,0 +1,61 @@
+{
+  "id": "broadleaf-leaf",
+  "status": "pending photo",
+  "title": "A broadleaf leaf",
+  "intro": "One leaf shows the main features of broadleaf (dicot) weeds.",
+  "photo": "broadleaf-leaf.jpg",
+  "credit": "",
+  "license": "",
+  "labels": [
+    {
+      "id": "blade",
+      "text": "Leaf blade",
+      "x": 70,
+      "y": 30,
+      "side": "auto",
+      "fact": "The wide, flat part of the leaf."
+    },
+    {
+      "id": "midrib",
+      "text": "Midrib",
+      "x": 50,
+      "y": 45,
+      "side": "auto",
+      "fact": "The main vein running down the centre of the blade."
+    },
+    {
+      "id": "netted",
+      "text": "Netted veins",
+      "x": 75,
+      "y": 60,
+      "side": "auto",
+      "fact": "Smaller veins branch into a net, the mark of a dicot."
+    },
+    {
+      "id": "margin",
+      "text": "Leaf margin",
+      "x": 25,
+      "y": 35,
+      "side": "auto",
+      "fact": "The edge of the leaf; its shape (smooth, toothed, lobed) helps identification."
+    },
+    {
+      "id": "petiole",
+      "text": "Petiole (leaf stalk)",
+      "x": 45,
+      "y": 90,
+      "side": "auto",
+      "fact": "The stalk that joins the blade to the stem."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "parallel",
+      "text": "Parallel veins"
+    },
+    {
+      "id": "ligule",
+      "text": "Ligule"
+    }
+  ]
+}

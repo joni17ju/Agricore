@@ -1,0 +1,45 @@
+{
+  "id": "hagonoy-flower-heads",
+  "status": "pending photo",
+  "title": "Hagonoy flowers and seeds",
+  "intro": "Seeds are how hagonoy spreads so fast.",
+  "photo": "hagonoy-flower-heads.jpg",
+  "credit": "",
+  "license": "",
+  "labels": [
+    {
+      "id": "head",
+      "text": "Flower head",
+      "x": 45,
+      "y": 30,
+      "side": "auto",
+      "fact": "Each head holds many small tubular flowers."
+    },
+    {
+      "id": "pappus",
+      "text": "Hairy pappus on seeds",
+      "x": 70,
+      "y": 60,
+      "side": "auto",
+      "fact": "A ring of bristles lets the seeds float on the wind, carried far by wind, animals and vehicles."
+    },
+    {
+      "id": "bracts",
+      "text": "Bracts",
+      "x": 35,
+      "y": 70,
+      "side": "auto",
+      "fact": "Overlapping bracts form a cup around each flower head."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "pod",
+      "text": "Seed pod"
+    },
+    {
+      "id": "spike",
+      "text": "Flower spike"
+    }
+  ]
+}

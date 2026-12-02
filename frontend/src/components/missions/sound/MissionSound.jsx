@@ -167,7 +167,7 @@ export function useCountdownTicks(remaining, isRunning = true) {
   }, [remaining]);
 }
 
-function SpeakerIcon({ muted }) {
+export function SpeakerIcon({ muted }) {
   return (
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none" />

@@ -1,0 +1,61 @@
+{
+  "id": "spiny-amaranth-plant",
+  "status": "pending photo",
+  "title": "Spiny amaranth: the whole plant",
+  "intro": "Spiny amaranth (Amaranthus spinosus) is a broadleaf (dicot) weed of upland crops.",
+  "photo": "spiny-amaranth-plant.jpg",
+  "credit": "",
+  "license": "",
+  "labels": [
+    {
+      "id": "flower-spike",
+      "text": "Flower spikes",
+      "x": 50,
+      "y": 10,
+      "side": "auto",
+      "fact": "Dense spikes of tiny flowers produce huge numbers of small, shiny seeds."
+    },
+    {
+      "id": "blade",
+      "text": "Broad leaf blade",
+      "x": 75,
+      "y": 35,
+      "side": "auto",
+      "fact": "Broadleaves have wide, flat blades with netted veins."
+    },
+    {
+      "id": "spines",
+      "text": "Paired spines at the leaf base",
+      "x": 35,
+      "y": 45,
+      "side": "auto",
+      "fact": "Sharp spines in pairs where each leaf joins the stem make the plant painful to pull."
+    },
+    {
+      "id": "stem",
+      "text": "Branching stem",
+      "x": 50,
+      "y": 60,
+      "side": "auto",
+      "fact": "The reddish stem branches freely, unlike a grass or sedge."
+    },
+    {
+      "id": "taproot",
+      "text": "Taproot",
+      "x": 50,
+      "y": 92,
+      "side": "auto",
+      "fact": "A dicot has one main root that grows down deep."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "fibrous",
+      "text": "Fibrous roots"
+    },
+    {
+      "id": "sheath",
+      "text": "Leaf sheath"
+    }
+  ]
+}

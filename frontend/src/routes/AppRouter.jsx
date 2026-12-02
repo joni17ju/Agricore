@@ -40,6 +40,8 @@ const InstructorDashboard = lazy(() => import('../pages/instructor/InstructorDas
 const ModulesOverviewPage = lazy(() => import('../pages/instructor/ModulesOverviewPage.jsx'));
 const ModuleLessonsPage = lazy(() => import('../pages/instructor/ModuleLessonsPage.jsx'));
 const LessonEditorPage = lazy(() => import('../pages/instructor/LessonEditorPage.jsx'));
+// Photo-labelling calibrate tool: open in development, instructors only in production (the page checks).
+const LabellingCalibratePage = lazy(() => import('../pages/LabellingCalibratePage.jsx'));
 const RosterPage = lazy(() => import('../pages/instructor/RosterPage.jsx'));
 const AccountRequestsPage = lazy(() => import('../pages/instructor/AccountRequestsPage.jsx'));
 const SectionsPage = lazy(() => import('../pages/instructor/SectionsPage.jsx'));
@@ -105,6 +107,7 @@ export default function AppRouter() {
             </Route>
           </Route>
 
+          <Route path="/labelling/calibrate" element={<LabellingCalibratePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>

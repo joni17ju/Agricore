@@ -1,0 +1,45 @@
+{
+  "id": "sedge-stem-cut",
+  "status": "pending photo",
+  "title": "Inside a sedge stem",
+  "intro": "Cut a sedge stem across to see why sedges are not grasses.",
+  "photo": "sedge-stem-cut.jpg",
+  "credit": "",
+  "license": "",
+  "labels": [
+    {
+      "id": "triangle",
+      "text": "Triangular outline",
+      "x": 30,
+      "y": 35,
+      "side": "auto",
+      "fact": "The cut stem is a triangle: \"sedges have edges\"."
+    },
+    {
+      "id": "solid",
+      "text": "Solid pith",
+      "x": 55,
+      "y": 45,
+      "side": "auto",
+      "fact": "The stem is filled with spongy pith; grass internodes are hollow."
+    },
+    {
+      "id": "leaf-rows",
+      "text": "Leaves in three rows",
+      "x": 75,
+      "y": 70,
+      "side": "auto",
+      "fact": "Leaves arise from the three sides of the stem."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "hollow",
+      "text": "Hollow centre"
+    },
+    {
+      "id": "ligule",
+      "text": "Ligule"
+    }
+  ]
+}

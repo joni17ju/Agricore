@@ -1,0 +1,61 @@
+{
+  "id": "grass-leaf-junction",
+  "status": "pending photo",
+  "title": "Where a grass leaf meets the stem",
+  "intro": "Close up, the joint between leaf and stem shows the parts used to tell grasses apart.",
+  "photo": "grass-leaf-junction.jpg",
+  "credit": "",
+  "license": "",
+  "labels": [
+    {
+      "id": "blade",
+      "text": "Leaf blade",
+      "x": 70,
+      "y": 20,
+      "side": "auto",
+      "fact": "The flat, narrow part of the leaf that catches light."
+    },
+    {
+      "id": "ligule",
+      "text": "Ligule",
+      "x": 52,
+      "y": 45,
+      "side": "auto",
+      "fact": "A small membrane or fringe of hairs where the blade meets the sheath. Its shape helps identify grass species."
+    },
+    {
+      "id": "collar",
+      "text": "Collar",
+      "x": 40,
+      "y": 52,
+      "side": "auto",
+      "fact": "The band at the back of the leaf where the blade joins the sheath."
+    },
+    {
+      "id": "sheath",
+      "text": "Leaf sheath",
+      "x": 45,
+      "y": 72,
+      "side": "auto",
+      "fact": "The lower part of the leaf wraps around the stem like a tube."
+    },
+    {
+      "id": "node",
+      "text": "Node",
+      "x": 48,
+      "y": 92,
+      "side": "auto",
+      "fact": "The solid joint of the stem, where the sheath is attached."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "petiole",
+      "text": "Petiole (leaf stalk)"
+    },
+    {
+      "id": "netted",
+      "text": "Netted veins"
+    }
+  ]
+}

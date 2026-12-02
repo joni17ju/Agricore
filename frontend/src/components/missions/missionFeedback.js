@@ -176,6 +176,19 @@ function ipmFarmFeedback(scenarioData, breakdown) {
   return lines;
 }
 
+/** Photo labelling: one line per photo (the review below shows every label and fact). */
+function labellingFeedback(breakdown) {
+  if (!breakdown || breakdown.invalid) return [{ ok: false, title: 'These labels could not be checked', detail: breakdown?.error }];
+  return (breakdown.rounds ?? []).map((r) => {
+    const right = (r.boxes ?? []).filter((b) => b.right).length;
+    return {
+      ok: r.solved,
+      title: `${r.title}: ${r.solved ? 'all labels right' : `${right} of ${(r.boxes ?? []).length} right`} (${r.score} points)`,
+      detail: `${r.tries} ${r.tries === 1 ? 'try' : 'tries'}${r.hints ? `, ${r.hints} hint${r.hints === 1 ? '' : 's'}` : ''}${r.revealed ? '; the answers were shown after the last try.' : '.'}`,
+    };
+  });
+}
+
 export function describeFeedback({ gameType, scenarioData, breakdown, answers }) {
   switch (gameType) {
     case GAME_TYPES.DECISION_MAKING:
@@ -192,6 +205,8 @@ export function describeFeedback({ gameType, scenarioData, breakdown, answers })
       return breakdown?.rounds ? inspectionFeedback(scenarioData, breakdown) : [];
     case GAME_TYPES.POPULATION_SIM:
       return populationFeedback(scenarioData, breakdown);
+    case GAME_TYPES.PHOTO_LABELLING:
+      return labellingFeedback(breakdown);
     case GAME_TYPES.IPM_FARM:
       return ipmFarmFeedback(scenarioData, breakdown);
     default:
@@ -235,6 +250,11 @@ export const HOW_TO_PLAY = {
     'Manage the field for a whole season: the pests grow every day.',
     'Scout to estimate the pests (you never see the exact number), and spray when they reach the economic threshold (ET), before the economic injury level (EIL).',
     'Protect the harvest without wasting money: every scouting trip and spray has a cost.',
+  ],
+  [GAME_TYPES.PHOTO_LABELLING]: [
+    'Look at each real photo and the empty label boxes pointing to its parts.',
+    'Drag each word card into the right box (or tap a card, then a box). One or two cards do not belong anywhere.',
+    'Press Check: right labels turn green and teach you a fact. You have a few tries per photo, and a hint if you are stuck.',
   ],
   [GAME_TYPES.IPM_FARM]: [
     'Run a top-down farm for a season: scout each plot and name the pests from their symptoms and signs.',

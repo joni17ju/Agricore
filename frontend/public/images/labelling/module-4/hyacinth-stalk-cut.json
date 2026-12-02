@@ -1,0 +1,41 @@
+{
+  "id": "hyacinth-stalk-cut",
+  "status": "pending photo",
+  "title": "Inside the floating leaf stalk",
+  "intro": "Cut open, the swollen leaf stalk shows how the plant floats.",
+  "photo": "hyacinth-stalk-cut.jpg",
+  "credit": "",
+  "license": "",
+  "labels": [
+    {
+      "id": "air",
+      "text": "Air-filled spongy tissue",
+      "x": 50,
+      "y": 45,
+      "side": "auto",
+      "fact": "Spongy tissue full of air spaces (aerenchyma) makes the stalk float like a buoy."
+    },
+    {
+      "id": "wall",
+      "text": "Stalk wall",
+      "x": 20,
+      "y": 50,
+      "side": "auto",
+      "fact": "A thin outer layer holds the spongy tissue."
+    },
+    {
+      "id": "blade",
+      "text": "Leaf blade",
+      "x": 75,
+      "y": 12,
+      "side": "auto",
+      "fact": "The leaf blade sits on top of the floating stalk."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "hollow",
+      "text": "Hollow internode"
+    }
+  ]
+}

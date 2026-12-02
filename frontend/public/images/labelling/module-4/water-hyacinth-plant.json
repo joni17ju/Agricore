@@ -1,0 +1,61 @@
+{
+  "id": "water-hyacinth-plant",
+  "status": "pending photo",
+  "title": "Water hyacinth: the whole plant",
+  "intro": "Water hyacinth (Pontederia crassipes) is a floating invasive plant of rivers, lakes and irrigation canals.",
+  "photo": "water-hyacinth-plant.jpg",
+  "credit": "",
+  "license": "",
+  "labels": [
+    {
+      "id": "flower",
+      "text": "Lavender flower spike",
+      "x": 50,
+      "y": 10,
+      "side": "auto",
+      "fact": "Showy lavender flowers made it a popular ornamental, which is how it spread around the world."
+    },
+    {
+      "id": "leaf",
+      "text": "Glossy, rounded leaf",
+      "x": 25,
+      "y": 35,
+      "side": "auto",
+      "fact": "Thick, shiny leaves stand up out of the water."
+    },
+    {
+      "id": "petiole",
+      "text": "Swollen leaf stalk (float)",
+      "x": 60,
+      "y": 55,
+      "side": "auto",
+      "fact": "The bulb-like stalk is full of air spaces that keep the plant afloat."
+    },
+    {
+      "id": "stolon",
+      "text": "Runner to a daughter plant",
+      "x": 85,
+      "y": 65,
+      "side": "auto",
+      "fact": "Plants send out runners and can double their number in about two weeks."
+    },
+    {
+      "id": "roots",
+      "text": "Feathery roots",
+      "x": 50,
+      "y": 90,
+      "side": "auto",
+      "fact": "Long, dark, feathery roots hang in the water."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "taproot",
+      "text": "Taproot"
+    },
+    {
+      "id": "spines",
+      "text": "Axillary spines"
+    }
+  ]
+}
