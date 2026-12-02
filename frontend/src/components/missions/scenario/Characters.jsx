@@ -1,3 +1,4 @@
+import { memo, useEffect } from 'react';
 import { useImageOverride } from './useImageOverride.js';
 
 /*
@@ -51,6 +52,7 @@ function Eyes({ expression }) {
   if (expression === 'happy') {
     return (
       <g className="ch__eyes" fill="none" stroke={OUT} strokeWidth="4" strokeLinecap="round">
+        <rect x="74" y="86" width="52" height="20" fill="none" stroke="none" />
         <path d="M76 94 q8 -9 16 0" />
         <path d="M108 94 q8 -9 16 0" />
       </g>
@@ -61,6 +63,7 @@ function Eyes({ expression }) {
   const dy = expression === 'thinking' ? -3 : 0;
   return (
     <g className="ch__eyes">
+      <rect x="74" y="86" width="52" height="20" fill="none" stroke="none" />
       <ellipse cx="84" cy="95" rx={r + 3} ry={r + 3.5} fill="#fff" />
       <ellipse cx="116" cy="95" rx={r + 3} ry={r + 3.5} fill="#fff" />
       <circle cx={84 + dx} cy={96 + dy} r={r} fill={OUT} />
@@ -191,21 +194,38 @@ function Head({ c, expression }) {
   );
 }
 
+/*
+ * Calm, steady characters: each one blinks on its own rhythm (two blinks per
+ * cycle at uneven gaps, about every 3 to 6 seconds), breathes very slightly
+ * (1.5 px over 5 s, on its own inner group), and moves its mouth only while
+ * it speaks. Reactions (a cheer or a worried wobble after a choice) play on
+ * the wrapper around the character in the game, so no two animations ever
+ * drive the same transform.
+ */
+const RHYTHM = { mila: { blink: '8.6s', delay: '-1.2s' }, ramon: { blink: '9.8s', delay: '-4.1s' }, nena: { blink: '7.4s', delay: '-2.6s' }, jun: { blink: '10.6s', delay: '-6.3s' } };
+
 /** One character: the drawn portrait (or its image file), with an expression and a talking mouth. */
-export function Character({ id, expression = 'neutral', talking = false, className = '', label }) {
+export const Character = memo(function Character({ id, expression = 'neutral', talking = false, className = '', label }) {
   const c = CHARACTERS[id] ?? CHARACTERS.mila;
   const image = useImageOverride([`/images/characters/${id}-${expression}`, `/images/characters/${id}`]);
+  // Development only: counts mounts, so a check can prove the cast is not remounted by the typewriter or the cards.
+  useEffect(() => {
+    if (import.meta.env?.DEV) window.__chMounts = (window.__chMounts ?? 0) + 1;
+  }, []);
   const cls = `ch ch--${id} is-${expression} ${talking ? 'is-talking' : ''} ${className}`;
+  const rhythm = RHYTHM[id] ?? RHYTHM.mila;
   if (image) return <img className={`${cls} ch--image`} src={image} alt={label ?? `${c.name}, ${expression}`} draggable={false} />;
   return (
-    <svg className={cls} viewBox="0 0 200 280" role="img" aria-label={label ?? `${c.name}, ${expression}`}>
-      <g className="ch__bob">
-        <Body c={c} />
-        <Head c={c} expression={expression} />
+    <svg className={cls} viewBox="0 0 200 280" role="img" aria-label={label ?? `${c.name}, ${expression}`} style={{ '--blink': rhythm.blink, '--blink-delay': rhythm.delay }}>
+      <g className="ch__breath">
+        <g className="ch__body">
+          <Body c={c} />
+          <Head c={c} expression={expression} />
+        </g>
       </g>
     </svg>
   );
-}
+});
 
 /** A small round portrait for the speech bubble's name tag. */
 export function CharacterBadge({ id, expression = 'neutral', talking = false }) {

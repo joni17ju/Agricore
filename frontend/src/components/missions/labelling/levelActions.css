@@ -1,0 +1,30 @@
+/* The end-of-level buttons (every game type: the result screen and the labelling stage). */
+.lab-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+.lab-actions__row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+.lab-actions__reason { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.85rem; font-weight: 700; text-align: center; }
+.lab-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 46px;
+  padding: 6px 16px;
+  border: 2px solid #cfe6d4;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--lab-green-dark, #14542b);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.14);
+}
+.lab-act.is-primary { border-color: #f3c84b; background: linear-gradient(180deg, #ffe07a, #f3c84b); color: #3b2a00; box-shadow: 0 4px 0 #b98d12; }
+.lab-act:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.14); }
+.lab-act:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }
+.lab-act:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.lab-act__short { display: none; }
+.mission-result .lab-actions { padding: 14px; border-radius: 16px; background: linear-gradient(180deg, var(--lab-green-mid, #2f9c55), var(--lab-green, #1f7a3f)); color: #fff; }

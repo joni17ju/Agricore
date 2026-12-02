@@ -149,20 +149,20 @@ img.sc-layer { object-fit: cover; object-position: center bottom; }
 
 /* ── The cast ── */
 .sg-cast { position: absolute; left: 0; right: 0; bottom: 0; height: 64%; z-index: 3; pointer-events: none; }
-.sg-actor { position: absolute; bottom: -2%; width: clamp(130px, 22vw, 300px); transition: transform 500ms ease, opacity 400ms ease; }
+.sg-actor { position: absolute; bottom: -2%; width: clamp(130px, 22vw, 300px); transform-origin: 50% 100%; transition: opacity 400ms ease; }
 .sg-actor.is-left { left: 2%; }
 .sg-actor.is-right { right: 2%; }
-.sg-actor:not(.is-speaking) { transform: scale(0.94); }
-.sg-actor.is-speaking { transform: scale(1.02); }
 .sg-actor .ch { width: 100%; height: auto; display: block; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.2)); }
 .sg-actor.is-right .ch { transform: scaleX(-1); }
-.ch__bob { animation: ch-bob 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
-.ch__eyes { animation: ch-blink 5s infinite; transform-box: fill-box; transform-origin: center; }
+/* Idle: a very slight breath on its own group, blinks on the eyes, the mouth only while speaking. */
+.ch__breath { animation: ch-breath 5s ease-in-out infinite; will-change: transform; }
+.ch__eyes { animation: ch-blink var(--blink, 8.6s) linear var(--blink-delay, 0s) infinite; transform-box: fill-box; transform-origin: center; }
 .ch__mouth-open { opacity: 0; }
 .ch.is-talking .ch__mouth-open, .ch-badge.is-talking .ch__mouth-open { animation: ch-talk 260ms steps(1) infinite; }
 .ch.is-talking .ch__mouth-closed, .ch-badge.is-talking .ch__mouth-closed { animation: ch-talk-closed 260ms steps(1) infinite; }
-@keyframes ch-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-@keyframes ch-blink { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes ch-breath { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+/* Two quick blinks per cycle, at uneven gaps. */
+@keyframes ch-blink { 0%, 43%, 46.5%, 100% { transform: scaleY(1); } 44.8% { transform: scaleY(0.1); } 89%, 92.5% { transform: scaleY(1); } 90.8% { transform: scaleY(0.1); } }
 @keyframes ch-talk { 0% { opacity: 1; } 50% { opacity: 0; } }
 @keyframes ch-talk-closed { 0% { opacity: 0; } 50% { opacity: 1; } }
 
@@ -476,9 +476,10 @@ img.sc-layer { object-fit: cover; object-position: center bottom; }
 .sg-meter__delta.is-down { color: #a3341f; }
 @keyframes sg-float { 0% { opacity: 0; transform: translateY(8px); } 20% { opacity: 1; } 80% { opacity: 1; transform: translateY(-8px); } 100% { opacity: 0; transform: translateY(-14px); } }
 /* Characters react: a cheer jump, a worried wobble, a thinking tilt. */
-.sg-cast.is-cheer .sg-actor .ch { animation: sg-jump 520ms ease 2; }
-.sg-cast.is-worry .sg-actor .ch { animation: sg-wobble 600ms ease 2; }
-.sg-cast.is-think .sg-actor .ch { animation: sg-tilt 900ms ease 1; }
+/* The planned reactions after a choice: once, on the wrapper (never on the drawing and its own animations). */
+.sg-cast.is-cheer .sg-actor { animation: sg-jump 520ms ease 2; }
+.sg-cast.is-worry .sg-actor { animation: sg-wobble 600ms ease 2; }
+.sg-cast.is-think .sg-actor { animation: sg-tilt 900ms ease 1; }
 @keyframes sg-jump { 50% { translate: 0 -26px; } }
 @keyframes sg-wobble { 25% { rotate: -3deg; } 75% { rotate: 3deg; } }
 @keyframes sg-tilt { 50% { rotate: -5deg; } }
@@ -530,7 +531,9 @@ img.sc-layer { object-fit: cover; object-position: center bottom; }
 .fx--hint * { animation: none !important; }
 @keyframes fx-hint { 50% { opacity: 0.25; } }
 /* Skipped: jump to the end of every animation. */
-.fx--done *, .sg.is-skipped .sg-cast * { animation-duration: 1ms !important; animation-delay: 0ms !important; }
+/* Skipped: the effect jumps to its end, and a reaction in progress stops (the idle breath, blinks and mouth are never touched). */
+.fx--done * { animation-duration: 1ms !important; animation-delay: 0ms !important; }
+.sg.is-skipped .sg-cast .sg-actor { animation: none; }
 
 /* ── Phones ── */
 @media (max-width: 700px) {
@@ -579,3 +582,11 @@ img.sc-layer { object-fit: cover; object-position: center bottom; }
   .sg-recap .ch-badge { display: block; flex: none; }
   .sg-recap.is-compact .ch-badge { width: 28px; height: 28px; }
 }
+
+/* Reduced motion: the characters are still (no breath, no blinks, no reactions); only the mouth of the one speaking moves. */
+@media (prefers-reduced-motion: reduce) {
+  .sg .ch.is-talking .ch__mouth-open { animation: ch-talk 260ms steps(1) infinite !important; }
+  .sg .ch.is-talking .ch__mouth-closed { animation: ch-talk-closed 260ms steps(1) infinite !important; }
+}
+.sg.is-calm .ch.is-talking .ch__mouth-open { animation: ch-talk 260ms steps(1) infinite !important; }
+.sg.is-calm .ch.is-talking .ch__mouth-closed { animation: ch-talk-closed 260ms steps(1) infinite !important; }

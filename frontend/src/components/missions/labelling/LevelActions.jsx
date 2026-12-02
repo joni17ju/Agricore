@@ -1,54 +1,55 @@
+import { useId } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PASSING_SCORE } from '../../../constants/rules.js';
 import Icon from '../../common/Icon.jsx';
+import './levelActions.css';
 
 /**
- * What to do after a Module 4 level (both labelling games, on the game stage
- * and on the result screen):
- *   - passed and another level follows: "Next level" (primary), opened only
- *     if the level map's own unlock rules allow it;
- *   - passed and it is the module's last level: "Finish module", back to the
- *     module's level map with a celebration;
- *   - not passed: "Next level" disabled with the reason, "Retry level" primary;
- *   - always: "Retry level" (a fresh attempt with a new shuffle; the best
- *     score is kept), "See results" (when given) and "Back to module missions".
+ * The buttons at the end of a level, for every game type (the result
+ * screen, and the Module 4 labelling stage). What they offer comes from one
+ * rule, levelEndActions() in utils/curriculum.js, sent with the result:
+ *   - passed, another level follows: "Next level: <title>" (primary);
+ *   - not passed: "Retry level" (primary); "Next level" disabled with the reason;
+ *   - passed, last level: "Finish module", then "Continue to Module N" when the
+ *     next module is open, or "Back to modules" with what is still needed;
+ *   - always: "Retry level", "See results" (when given) and "Back to module missions".
  */
 export default function LevelActions({ result, onRetry, isRetrying = false, onSeeResults = null, className = '' }) {
   const navigate = useNavigate();
-  const nav = result?.levelNav ?? null;
-  const passed = Boolean(result?.isPassed);
-  const finish = passed && nav?.isLast;
-  const next = nav?.next ?? null;
-  const nextOpen = passed && next?.isUnlocked;
-  const reason = !next || finish
-    ? null
-    : !passed
-      ? `Score ${PASSING_SCORE} or more to unlock the next level.`
-      : !next.isUnlocked
-        ? `Pass the earlier levels first to open level ${next.position}.`
-        : null;
-  const reasonId = 'lab-next-reason';
-
+  const reasonId = useId();
+  const end = result?.levelEnd ?? null;
+  if (!end) return null;
+  const next = end.next;
+  const reason = (!end.finish && next && !next.enabled && next.reason) || end.backToModules?.reason || null;
   return (
     <div className={`lab-actions ${className}`}>
       <div className="lab-actions__row">
-        {finish && (
-          <button type="button" className="lab-act is-primary" onClick={() => navigate(nav.mapPath, { state: { moduleFinished: true, moduleCleared: nav.moduleCleared } })}>
-            <Icon name="trophy" size={18} /> Finish module
+        {end.continueModule && (
+          <button type="button" className="lab-act is-primary" onClick={() => navigate(end.continueModule.to)}>
+            {end.continueModule.label} <Icon name="arrow-right" size={18} />
           </button>
         )}
-        {!finish && next && (
+        {end.finish && (
+          <button type="button" className={`lab-act ${end.continueModule ? '' : 'is-primary'}`} onClick={() => navigate(end.finish.to, { state: end.finish.state })}>
+            <Icon name="trophy" size={18} /> {end.finish.label}
+          </button>
+        )}
+        {end.backToModules && (
+          <button type="button" className="lab-act" onClick={() => navigate(end.backToModules.to)} aria-describedby={reasonId}>
+            <Icon name="layers" size={18} /> {end.backToModules.label}
+          </button>
+        )}
+        {!end.finish && next && (
           <button
             type="button"
-            className={`lab-act ${nextOpen ? 'is-primary' : ''}`}
-            onClick={() => nextOpen && navigate(next.to)}
-            disabled={!nextOpen}
+            className={`lab-act ${end.primary === 'next' && next.enabled ? 'is-primary' : ''}`}
+            onClick={() => next.enabled && navigate(next.to)}
+            disabled={!next.enabled}
             aria-describedby={reason ? reasonId : undefined}
           >
-            Next level <Icon name="arrow-right" size={18} />
+            {next.label} <Icon name="arrow-right" size={18} />
           </button>
         )}
-        <button type="button" className={`lab-act ${passed ? '' : 'is-primary'}`} onClick={onRetry} disabled={isRetrying} aria-busy={isRetrying || undefined}>
+        <button type="button" className={`lab-act ${end.primary === 'retry' ? 'is-primary' : ''}`} style={end.primary === 'retry' ? { order: -1 } : undefined} onClick={onRetry} disabled={isRetrying} aria-busy={isRetrying || undefined}>
           <Icon name="refresh" size={18} /> {isRetrying ? 'Starting…' : 'Retry level'}
         </button>
         {onSeeResults && (
@@ -56,11 +57,11 @@ export default function LevelActions({ result, onRetry, isRetrying = false, onSe
             <Icon name="chart" size={18} /> See results
           </button>
         )}
-        <button type="button" className="lab-act" onClick={() => navigate(nav?.mapPath ?? '/student/missions')} aria-label="Back to module missions">
-          <Icon name="arrow-left" size={18} /> <span className="lab-act__long">Back to module missions</span><span className="lab-act__short" aria-hidden="true">Missions</span>
+        <button type="button" className="lab-act" onClick={() => navigate(end.secondary.to)} aria-label={end.secondary.label}>
+          <Icon name="arrow-left" size={18} /> <span className="lab-act__long">{end.secondary.label}</span><span className="lab-act__short" aria-hidden="true">Missions</span>
         </button>
       </div>
-      {reason && <p id={reasonId} className="lab-actions__reason"><Icon name="lock" size={14} /> {reason}</p>}
+      {reason && <p id={reasonId} className="lab-actions__reason"><Icon name={end.backToModules ? 'info' : 'lock'} size={14} /> {reason}</p>}
     </div>
   );
 }

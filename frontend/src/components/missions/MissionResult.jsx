@@ -46,8 +46,8 @@ export default function MissionResult({ result, answers, mission, module, onRetr
   const lessonNext = isPassed ? result.lessonNext : null;
   const nextLabel = lessonNext?.primary?.kind === 'mission' ? 'Next level' : undefined;
   const rankImproved = rankBefore && rankAfter && rankAfter < rankBefore;
-  // Module 4's labelling games (photo labelling and drag-and-drop) end with the same level actions as on their stage.
-  const isLabelling = (gameType === 'photo-labelling' || gameType === 'drag-and-drop') && Array.isArray(result.breakdown?.rounds) && Boolean(result.levelNav);
+  // Every game type ends with the same level buttons (utils/curriculum.js levelEndActions: next level, retry, finish module).
+  const hasLevelEnd = Boolean(result.levelEnd);
 
   return (
     <div className={`mission-result ${isPassed ? 'is-success' : 'is-failure'}`}>
@@ -126,13 +126,13 @@ export default function MissionResult({ result, answers, mission, module, onRetr
         </section>
       )}
 
-      {isLabelling && (
+      {hasLevelEnd && (
         <section className="mission-result__next" aria-label="What to do next">
           <LevelActions result={result} onRetry={onRetry} isRetrying={isRetrying} />
         </section>
       )}
 
-      {!isLabelling && lessonNext?.primary && (
+      {!hasLevelEnd && lessonNext?.primary && (
         <section className="mission-result__next" aria-label="What to do next">
           <NextStepActions step={{ ...lessonNext, secondary: null }} primaryLabel={nextLabel} />
         </section>
@@ -158,7 +158,13 @@ export default function MissionResult({ result, answers, mission, module, onRetr
         </ul>
       </section>
 
-      {!isLabelling && <footer className="mission-result__actions">
+      {hasLevelEnd && (
+        <footer className="mission-result__next" aria-label="What to do next (again, after the review)">
+          <LevelActions result={result} onRetry={onRetry} isRetrying={isRetrying} />
+        </footer>
+      )}
+
+      {!hasLevelEnd && <footer className="mission-result__actions">
         <Button variant="secondary" icon="arrow-left" to={`/student/modules/${module._id}/mission`}>Back to the level map</Button>
         <Button variant={isPassed ? 'secondary' : 'primary'} icon="refresh" onClick={onRetry} isLoading={isRetrying}>
           {isPassed ? 'Play Again' : 'Try Again'}

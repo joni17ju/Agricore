@@ -22,7 +22,7 @@
  * - A module is cleared when every topic is completed and every level of its
  *   mission is passed.
  */
-import { LESSON_STATE, PROGRESS_STATUS } from '../constants/rules.js';
+import { LESSON_STATE, PASSING_SCORE, PROGRESS_STATUS } from '../constants/rules.js';
 import { GAME_TYPE_INFO, isMainGameLevel, missionGameType, moduleMainGameType } from '../constants/gameTypes.js';
 import { getBestAttemptsByMission } from './gamification.js';
 
@@ -298,6 +298,85 @@ export function levelNavigation(curriculum, moduleId, missionId) {
       }
       : null,
   };
+}
+
+/**
+ * The buttons at the end of a level, for every game type (one rule, read
+ * from the module mission's own level order and the level map's unlock
+ * states; nothing here unlocks anything):
+ *
+ *   - passed, another level follows: primary "Next level: <title>";
+ *   - not passed: primary "Retry level"; "Next level" stays disabled with
+ *     the reason, unless the level map already has it open (for example
+ *     this level was passed on an earlier try);
+ *   - passed and it is the module's last level: "Finish module", then
+ *     "Continue to Module N: <title>" only when the module is cleared and
+ *     the next module is open; otherwise "Back to modules" with what is
+ *     still needed;
+ *   - always: "Back to module missions" (the level map).
+ *
+ * Replays, levels played out of order and resumed runs all use the same
+ * order: the level that follows THIS level, never "the first unpassed one".
+ */
+export function levelEndActions(curriculum, moduleId, missionId, isPassed) {
+  const index = curriculum.findIndex((e) => String(e.module._id) === String(moduleId));
+  if (index === -1) return null;
+  const entry = curriculum[index];
+  const levels = entry.mission.levels;
+  const at = levels.findIndex((l) => String(l.mission._id) === String(missionId));
+  if (at === -1) return null;
+  const passed = Boolean(isPassed);
+  const level = levels[at];
+  const nextLevel = levels[at + 1] ?? null;
+  const isLast = !nextLevel;
+  const mapPath = missionMapPath(entry.module);
+  const result = {
+    passed,
+    position: level.position,
+    total: levels.length,
+    isLast,
+    mapPath,
+    moduleCleared: Boolean(entry.isCleared),
+    primary: passed ? (isLast ? 'finish' : 'next') : 'retry',
+    next: null,
+    finish: null,
+    continueModule: null,
+    backToModules: null,
+    secondary: { label: 'Back to module missions', to: mapPath },
+  };
+  if (nextLevel) {
+    const title = nextLevel.mission.scenarioData?.title ?? '';
+    const open = nextLevel.state !== LESSON_STATE.LOCKED;
+    const enabled = open && (passed || nextLevel.isPassed || level.isPassed);
+    result.next = {
+      position: nextLevel.position,
+      title,
+      label: title ? `Next level: ${title}` : `Next level (${nextLevel.position})`,
+      to: `/student/missions/${nextLevel.mission._id}/play`,
+      enabled,
+      reason: enabled ? null : !passed ? `Score ${PASSING_SCORE} or more to unlock level ${nextLevel.position}.` : `Pass the earlier levels first to open level ${nextLevel.position}.`,
+    };
+  }
+  if (passed && isLast) {
+    result.finish = { label: 'Finish module', to: mapPath, state: { moduleFinished: true, moduleCleared: Boolean(entry.isCleared) } };
+    const nextModule = curriculum.slice(index + 1).find((e) => e.lessons.length > 0) ?? null;
+    if (entry.isCleared && nextModule && nextModule.state !== LESSON_STATE.LOCKED) {
+      const first = nextModule.lessons[0];
+      result.continueModule = { label: `Continue to Module ${nextModule.module.moduleNumber}: ${nextModule.module.title}`, to: `/student/lessons/${first.lesson._id}` };
+    } else {
+      const left = levels.filter((l) => !l.isPassed).map((l) => l.position);
+      result.backToModules = {
+        label: 'Back to modules',
+        to: '/student/modules',
+        reason: !entry.isCleared
+          ? `Pass ${left.length === 1 ? `level ${left[0]}` : `levels ${left.join(', ')}`} of the ${entry.mission.title} to finish the module and unlock the next one.`
+          : nextModule
+            ? `Module ${nextModule.module.moduleNumber} is not open yet.`
+            : 'You have finished the last module of the course. Well done!',
+      };
+    }
+  }
+  return result;
 }
 
 /**

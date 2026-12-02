@@ -428,7 +428,7 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
   return (
     <div
       ref={rootRef}
-      className={`sg sg--${phase} ${calm ? 'is-calm' : ''} ${paused ? 'is-hidden' : ''} ${fxMode === 'done' ? 'is-skipped' : ''}`}
+      className={`sg sg--${phase} ${calm ? 'is-calm' : ''} ${paused ? 'is-hidden' : ''} ${phase === 'effect' && fxMode === 'done' ? 'is-skipped' : ''}`}
       style={fit ? { '--sg-fit': `${fit}px` } : undefined}
       onClick={phase === 'effect' ? skipEffect : undefined}
     >

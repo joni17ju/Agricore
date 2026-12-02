@@ -17,6 +17,7 @@ import {
   getLessonGameMissions,
   findMissionLevel,
   levelMission,
+  levelEndActions,
   levelNavigation,
   missionNextStep,
 } from '../utils/curriculum.js';
@@ -253,6 +254,8 @@ export async function submitAttempt({ studentId, missionId, attemptId, answers, 
     levelNav: levelNavigation(curriculumAfter, module._id, missionId),
     // Where the module's mission leads now: its next level, the next module, or back to the level map.
     lessonNext: missionNextStep(curriculumAfter, module._id),
+    // The end-of-level buttons for every game type (utils/curriculum.js levelEndActions).
+    levelEnd: levelEndActions(curriculumAfter, module._id, missionId, isPassed),
   };
 }
 
