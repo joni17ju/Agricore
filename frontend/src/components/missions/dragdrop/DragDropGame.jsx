@@ -1,281 +1,210 @@
 /**
- * Module 4 — Drag-and-Drop game (Proposal Table 1, Fig 21).
- * Drag structural labels onto flashing target zones on a weed specimen.
- * Uses pointer events so dragging works with mouse, pen and touch; tapping a
- * label and then a zone is also supported.
+ * Module 4 — Drag-and-Drop game (Proposal Table 1, Fig 21), played like a
+ * classic labelling activity on the same stage as the photo labelling
+ * engine: a title screen, a how-to-play card, then the weed specimen in the
+ * middle with a white label box beside each part, joined to it by an arrow,
+ * and the word cards in a green tray at the bottom.
+ *
+ * The rules are unchanged: one Check (or the clock checks for you), right
+ * boxes turn green and wrong ones red with the right answer shown, and the
+ * answers sent are the placements that were checked: { placements: { [targetId]: labelId } }.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCountdown } from '../../../hooks/useCountdown.js';
-import Button from '../../common/Button.jsx';
+import { formatClock } from '../../../utils/format.js';
 import Icon from '../../common/Icon.jsx';
-import { SegmentedProgress } from '../../common/Progress.jsx';
 import WeedSpecimen from '../../illustrations/WeedSpecimen.jsx';
-import { CountdownTimer } from '../MissionHud.jsx';
-
-const DRAG_THRESHOLD = 6;
-const ZONE_HIT_RADIUS = 44;
-
+import LabelBoard from '../labelling/LabelBoard.jsx';
+import { CartoonBackdrop, Celebration, HowToCard, IconStrip, StageDialog, TitleScreen } from '../labelling/LabelScreens.jsx';
+import { useFitHeight, useFullscreen, useHowtoSkip } from '../labelling/labelHooks.js';
 import { useMissionSound } from '../sound/MissionSound.jsx';
+import '../labelling/labelling.css';
 
-export default function DragDropGame({ mission, module, totalLevels, onComplete }) {
+const TOAST_MS = 4200;
+
+/** Boxes go on the side of the specimen their part is on; parts near the middle go to the emptier side. */
+function boxesFor(targets) {
+  const count = { left: 0, right: 0 };
+  const sideOf = {};
+  for (const t of [...targets].sort((a, b) => Math.abs(b.x - 50) - Math.abs(a.x - 50))) {
+    const side = t.x < 45 ? 'left' : t.x > 55 ? 'right' : count.left <= count.right ? 'left' : 'right';
+    sideOf[t.id] = side;
+    count[side] += 1;
+  }
+  return targets.map((t) => ({ id: t.id, x: t.x, y: t.y, side: sideOf[t.id] }));
+}
+
+export default function DragDropGame({ mission, totalLevels, onComplete }) {
   const data = mission.scenarioData;
   const sound = useMissionSound();
-  const zoneRefs = useRef({});
-  const [placements, setPlacements] = useState({}); // zoneId → labelId
-  const [selectedLabelId, setSelectedLabelId] = useState(null);
-  const [drag, setDrag] = useState(null); // { labelId, fromZoneId, startX, startY, x, y, moved, overZoneId }
-  const [verified, setVerified] = useState(false);
-  const [bouncedZone, setBouncedZone] = useState(null);
-  const dragRef = useRef(null);
+  const [skipHowto, setSkipHowto] = useHowtoSkip();
+  const [screen, setScreen] = useState('title');
+  const [placements, setPlacements] = useState({}); // targetId → labelId
+  const [selected, setSelected] = useState(null);
+  const [checked, setChecked] = useState(null); // the placements that were checked
+  const [armed, setArmed] = useState(false);
+  const [message, setMessage] = useState(null);
+  const [showClues, setShowClues] = useState(false);
+  const rootRef = useRef(null);
+  const sent = useRef(false);
+  const full = useFullscreen(rootRef);
+  const fit = useFitHeight(rootRef);
 
+  const round = useMemo(() => ({ id: 'specimen', title: data.title, boxes: boxesFor(data.targets) }), [data]);
+  const cards = useMemo(() => data.labels.map((l) => ({ id: l.id, text: l.text, hint: l.hint })), [data]);
+  const verified = checked !== null;
+
+  const placementsRef = useRef(placements);
+  useEffect(() => {
+    placementsRef.current = placements;
+  }, [placements]);
   const remaining = useCountdown(data.timeLimitSeconds, {
-    isRunning: !verified,
-    onExpire: () => setVerified(true),
+    isRunning: screen === 'play' && !verified,
+    onExpire: () => setChecked((c) => c ?? { ...placementsRef.current }),
   });
 
-  const labelById = Object.fromEntries(data.labels.map((label) => [label.id, label]));
-  const placedLabelIds = new Set(Object.values(placements));
-  const dockLabels = data.labels.filter((label) => !placedLabelIds.has(label.id));
-  const filledCount = Object.keys(placements).length;
-  const correctCount = data.targets.filter((t) => placements[t.id] === t.correctLabelId).length;
+  const marks = verified ? Object.fromEntries(data.targets.map((t) => [t.id, checked[t.id] === t.correctLabelId])) : {};
+  const correct = data.targets.filter((t) => checked?.[t.id] === t.correctLabelId).length;
+  const perfect = verified && correct === data.targets.length;
+  const labelText = Object.fromEntries(data.labels.map((l) => [l.id, l.text]));
+  const reveal = verified ? Object.fromEntries(data.targets.filter((t) => checked[t.id] !== t.correctLabelId).map((t) => [t.id, { text: labelText[t.correctLabelId] }])) : null;
 
-  const place = (labelId, zoneId) => {
-    sound.drop();
-    setPlacements((previous) => {
-      const next = {};
-      for (const [zone, label] of Object.entries(previous)) {
-        if (label !== labelId && zone !== zoneId) next[zone] = label;
-      }
-      next[zoneId] = labelId;
-      return next;
-    });
-    setSelectedLabelId(null);
-    setBouncedZone(zoneId);
-    setTimeout(() => setBouncedZone(null), 450);
-  };
-
-  const unplace = (zoneId) => {
-    setPlacements((previous) => {
-      const next = { ...previous };
-      delete next[zoneId];
-      return next;
-    });
-  };
-
-  const zoneAt = (x, y) => {
-    let closest = null;
-    for (const target of data.targets) {
-      const element = zoneRefs.current[target.id];
-      if (!element) continue;
-      const rect = element.getBoundingClientRect();
-      const distance = Math.hypot(x - (rect.left + rect.width / 2), y - (rect.top + rect.height / 2));
-      if (distance <= ZONE_HIT_RADIUS && (!closest || distance < closest.distance)) closest = { id: target.id, distance };
-    }
-    return closest?.id ?? null;
-  };
-
-  const listenersRef = useRef(null);
-
-  const detachListeners = () => {
-    if (!listenersRef.current) return;
-    const { onMove, onUp } = listenersRef.current;
-    window.removeEventListener('pointermove', onMove);
-    window.removeEventListener('pointerup', onUp);
-    window.removeEventListener('pointercancel', onUp);
-    listenersRef.current = null;
-  };
-
-  useEffect(() => detachListeners, []);
-
-  /** Listeners are attached immediately (not in an effect) so fast flicks are never missed. */
-  const startDrag = (event, labelId, fromZoneId = null) => {
-    if (!verified) sound.pickup();
-    if (verified || event.button > 0) return;
-    event.preventDefault();
-    detachListeners();
-    const initial = { labelId, fromZoneId, startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY, moved: false, overZoneId: null };
-    dragRef.current = initial;
-    setDrag(initial);
-
-    const onMove = (moveEvent) => {
-      const current = dragRef.current;
-      if (!current) return;
-      const moved = current.moved || Math.hypot(moveEvent.clientX - current.startX, moveEvent.clientY - current.startY) > DRAG_THRESHOLD;
-      const next = { ...current, x: moveEvent.clientX, y: moveEvent.clientY, moved, overZoneId: moved ? zoneAt(moveEvent.clientX, moveEvent.clientY) : null };
-      dragRef.current = next;
-      setDrag(next);
-    };
-
-    const onUp = (upEvent) => {
-      detachListeners();
-      const current = dragRef.current;
-      dragRef.current = null;
-      setDrag(null);
-      if (!current) return;
-      const overZoneId = current.moved ? zoneAt(upEvent.clientX, upEvent.clientY) ?? current.overZoneId : null;
-      if (!current.moved) {
-        // A tap: placed labels go back to the dock, dock labels become selected.
-        if (current.fromZoneId) unplace(current.fromZoneId);
-        else setSelectedLabelId((selected) => (selected === current.labelId ? null : current.labelId));
-      } else if (overZoneId) {
-        place(current.labelId, overZoneId);
-      } else if (current.fromZoneId) {
-        unplace(current.fromZoneId);
-      }
-    };
-
-    listenersRef.current = { onMove, onUp };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onUp);
-  };
-
-  const handleZoneClick = (zoneId) => {
-    if (verified) return;
-    if (selectedLabelId) place(selectedLabelId, zoneId);
-  };
-
-  const verify = () => setVerified(true);
-
-  // Checked by the player or by the clock: all right → chime, otherwise a gentle buzz.
+  // Checked by the player or by the clock: all right → a cheer, otherwise a gentle buzz.
   useEffect(() => {
     if (!verified) return;
-    if (correctCount === data.targets.length) sound.correct();
-    else sound.wrong();
+    if (perfect) sound.victory();
+    else {
+      if (correct) sound.correct();
+      window.setTimeout(() => sound.wrong(), correct ? 250 : 0);
+    }
+    setSelected(null);
+    setMessage({ text: perfect ? 'Every label is right!' : remaining === 0 ? `Time's up: ${correct} of ${data.targets.length} right. The right answers are shown in amber.` : `${correct} of ${data.targets.length} right. The right answers are shown in amber.`, tone: perfect ? 'ok' : 'warn', at: Date.now() });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [verified]);
-  const draggingLabel = drag?.moved ? labelById[drag.labelId] : null;
+
+  useEffect(() => {
+    if (!message) return undefined;
+    const t = window.setTimeout(() => setMessage(null), TOAST_MS);
+    return () => window.clearTimeout(t);
+  }, [message]);
+
+  const check = () => {
+    if (verified) return;
+    const filled = Object.keys(placements).length;
+    if (filled === 0) {
+      setMessage({ text: 'Drag at least one label onto a box first.', tone: 'warn', at: Date.now() });
+      sound.wrong();
+      return;
+    }
+    const empty = data.targets.length - filled;
+    if (empty > 0 && !armed) {
+      setArmed(true);
+      setMessage({ text: `${empty} ${empty === 1 ? 'box is' : 'boxes are'} still empty. Press Check again to check anyway (there is only one check).`, tone: 'warn', at: Date.now() });
+      return;
+    }
+    setChecked({ ...placements });
+  };
+
+  const finish = () => {
+    if (sent.current) return;
+    sent.current = true;
+    onComplete({ placements: checked });
+  };
+
+  const controls = !verified ? (
+    <>
+      <button type="button" className="lab-check" onClick={check}><Icon name="check" size={18} strokeWidth={3} /> Check</button>
+      <button type="button" className="lab-sq" onClick={() => setShowClues(true)} aria-label="Clues for the labels" title="Clues"><Icon name="lightbulb" size={18} /></button>
+    </>
+  ) : (
+    <button type="button" className="lab-check is-next" onClick={finish}><Icon name="trophy" size={18} /> Results</button>
+  );
+
+  const roundEnd = verified ? (
+    <div className={`lab-roundend ${perfect ? 'is-solved' : ''}`}>
+      <Icon name={perfect ? 'award' : 'check-circle'} size={20} />
+      <span className="lab-roundend__text">{correct} of {data.targets.length} right</span>
+    </div>
+  ) : null;
+
+  const clock = data.timeLimitSeconds ? (
+    <span className={`lab-chip lab-chip--time ${remaining <= 10 && !verified ? 'is-low' : ''}`} role="timer" aria-label={`${remaining} seconds left`}>
+      <Icon name="timer" size={14} /> {formatClock(remaining)}
+    </span>
+  ) : null;
 
   return (
-    <div className={`dd-game ${drag?.moved ? 'is-dragging' : ''}`}>
-      <header className="game-header">
-        <h1>Module {module.moduleNumber}: {module.title} Identification</h1>
-        <div className="game-header__chips">
-          <CountdownTimer remaining={remaining} total={data.timeLimitSeconds} />
-        </div>
-      </header>
+    <div
+      ref={rootRef}
+      className={`lab-game lab-game--${screen} ${full.pseudoFull ? 'is-pseudo-full' : ''} ${full.isFull ? 'is-full' : ''}`}
+      style={fit ? { '--lab-fit': `${fit}px` } : undefined}
+    >
+      <CartoonBackdrop />
+      {screen === 'title' && (
+        <TitleScreen
+          name={data.title}
+          meta={`${data.specimen.commonName} · ${data.targets.length} labels${data.timeLimitSeconds ? ` · ${formatClock(data.timeLimitSeconds)}` : ''}`}
+          onGo={() => { sound.start?.(); setScreen(skipHowto ? 'play' : 'howto'); }}
+        />
+      )}
 
-      <div className="dd-layout">
-        <section className="dd-workspace">
-          <div className="dd-workspace__header">
-            <h2>Weed Morphology Workspace</h2>
-            <div className="dd-workspace__progress">
-              <SegmentedProgress total={totalLevels} current={mission.levelNumber} />
+      {screen === 'howto' && (
+        <HowToCard
+          skip={skipHowto}
+          setSkip={setSkipHowto}
+          lines={[
+            'Or tap a label, then tap a box. Drop a label on a filled box to swap them.',
+            'Press Check once when you are done: right labels turn green, wrong ones red.',
+            ...(data.timeLimitSeconds ? [`Watch the clock: after ${formatClock(data.timeLimitSeconds)} your labels are checked.`] : []),
+          ]}
+          onPlay={() => { sound.click?.(); setScreen('play'); }}
+        />
+      )}
+
+      {screen === 'play' && (
+        <section className="lab-play" aria-labelledby="dd-title">
+          <header className="lab-top">
+            <h3 id="dd-title" className="lab-top__title">{data.specimen.commonName} <em>({data.specimen.scientificName})</em></h3>
+            {data.instructions && <p className="lab-top__intro">{data.instructions}</p>}
+            <div className="lab-top__chips">
+              {clock}
+              <span className="lab-chip lab-chip--count" aria-label={`Level ${mission.levelNumber} of ${totalLevels}`}>Level {mission.levelNumber} of {totalLevels}</span>
             </div>
-          </div>
+          </header>
 
-          <div className="dd-specimen">
-           <div className="dd-stage">
-            <WeedSpecimen imageKey={data.specimen.imageKey} />
-            <span className="dd-specimen__chip">Challenge Progress: {mission.levelNumber} of {totalLevels}</span>
-
-            {data.targets.map((target, index) => {
-              const labelId = placements[target.id];
-              const label = labelId ? labelById[labelId] : null;
-              const isCorrect = labelId === target.correctLabelId;
-              const isOver = drag?.overZoneId === target.id;
-              const alignRight = target.x > 60;
-              return (
-                <div
-                  key={target.id}
-                  className={`dd-zone ${label ? 'is-filled' : ''} ${isOver ? 'is-over' : ''} ${verified ? (isCorrect ? 'is-correct' : 'is-wrong') : ''} ${bouncedZone === target.id ? 'is-bounce' : ''} ${selectedLabelId && !label ? 'is-inviting' : ''}`}
-                  style={{ left: `${target.x}%`, top: `${target.y}%` }}
-                >
-                  <button
-                    type="button"
-                    ref={(element) => { zoneRefs.current[target.id] = element; }}
-                    className="dd-zone__target"
-                    onClick={() => handleZoneClick(target.id)}
-                    aria-label={label ? `Target ${index + 1}: ${label.text}` : `Empty target ${index + 1}`}
-                  >
-                    {verified ? <Icon name={isCorrect ? 'check' : 'x'} size={16} strokeWidth={3} /> : <span className="dd-zone__dot" />}
-                  </button>
-                  {label && (
-                    <span
-                      className={`dd-tag ${alignRight ? 'dd-tag--left' : ''}`}
-                      onPointerDown={(event) => startDrag(event, label.id, target.id)}
-                      role="button"
-                      tabIndex={verified ? -1 : 0}
-                      onKeyDown={(event) => event.key === 'Enter' && !verified && unplace(target.id)}
-                    >
-                      {label.text}
-                      {verified && !isCorrect && <small>→ {labelById[target.correctLabelId].text}</small>}
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-           </div>
-
-            <div className="dd-dock" aria-label="Labels dock">
-              <span className="dd-dock__title">Labels Dock</span>
-              <div className="dd-dock__labels">
-                {dockLabels.length === 0 && <span className="dd-dock__empty">All labels placed</span>}
-                {dockLabels.map((label) => (
-                  <button
-                    key={label.id}
-                    type="button"
-                    className={`dd-label ${selectedLabelId === label.id ? 'is-selected' : ''} ${drag?.moved && drag.labelId === label.id ? 'is-lifted' : ''}`}
-                    onPointerDown={(event) => startDrag(event, label.id)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        setSelectedLabelId((selected) => (selected === label.id ? null : label.id));
-                      }
-                    }}
-                    disabled={verified}
-                  >
-                    <Icon name="grip" size={14} />
-                    [{label.text}]
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
+          <LabelBoard
+            round={round}
+            cards={cards}
+            placements={verified ? checked : placements}
+            onPlace={(next) => { setPlacements(next); setArmed(false); }}
+            marks={marks}
+            locked={verified}
+            reveal={reveal}
+            hintBox={null}
+            selected={selected}
+            setSelected={setSelected}
+            sound={sound}
+            picture={{ node: <WeedSpecimen imageKey={data.specimen.imageKey} />, aspect: 1, alt: `${data.specimen.commonName} specimen` }}
+            controls={controls}
+            tools={<IconStrip sound={sound} full={full} />}
+            trayContent={roundEnd}
+            overlay={(
+              <>
+                {message && <p key={message.at} className={`lab-toast is-${message.tone}`} role="status">{message.text}</p>}
+                {perfect && <Celebration text="Perfect!" />}
+                {showClues && (
+                  <StageDialog title="Clues" onClose={() => setShowClues(false)}>
+                    <ul className="lab-facts">
+                      {data.labels.map((l) => (
+                        <li key={l.id}><Icon name="sprout" size={16} /><span><strong>{l.text}</strong>: {l.hint}</span></li>
+                      ))}
+                    </ul>
+                  </StageDialog>
+                )}
+              </>
+            )}
+          />
         </section>
-
-        <aside className="dd-inventory">
-          <h2>Label Inventory</h2>
-          <div className="dd-inventory__card">
-            <h3><Icon name="leaf" size={18} /> Drag Labels to Targets</h3>
-            <p>
-              Drag labels of the structures of <strong>{data.specimen.commonName}</strong> (<em>{data.specimen.scientificName}</em>) onto the flashing targets.
-              You can also tap a label, then tap a target.
-            </p>
-          </div>
-          <ul className="dd-inventory__list">
-            {data.labels.map((label) => (
-              <li key={label.id} className={placedLabelIds.has(label.id) ? 'is-placed' : ''}>
-                <Icon name={placedLabelIds.has(label.id) ? 'check-circle' : 'sprout'} size={18} />
-                <div>
-                  <strong>{label.text}</strong>
-                  <small>{label.hint}</small>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <span className="chip">{data.specimen.group}</span>
-
-          {verified ? (
-            <div className={`dd-result ${correctCount === data.targets.length ? 'is-perfect' : ''}`}>
-              <strong>{correctCount} of {data.targets.length} correct</strong>
-              <p className="text-sm">{remaining === 0 ? "Time's up — your placements were checked." : 'Placements verified.'}</p>
-              <Button block size="lg" iconRight="chevron-right" className="next-level-btn is-ready" onClick={() => onComplete({ placements })}>
-                NEXT LEVEL
-              </Button>
-            </div>
-          ) : (
-            <Button block size="lg" icon="check-circle" onClick={verify} disabled={filledCount === 0}>
-              Verify Identification {filledCount < data.targets.length && `(${filledCount}/${data.targets.length})`}
-            </Button>
-          )}
-        </aside>
-      </div>
-
-      {draggingLabel && (
-        <div className="dd-ghost" style={{ left: drag.x, top: drag.y }} aria-hidden="true">
-          [{draggingLabel.text}]
-        </div>
       )}
     </div>
   );

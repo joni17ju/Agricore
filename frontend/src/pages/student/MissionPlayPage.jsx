@@ -31,13 +31,13 @@ import { MissionSoundControl, MissionSoundProvider, useMissionSound } from '../.
  * Every game with a 3D scene is played in 3D. The 3D code is loaded only on a
  * mission page (three.js stays out of every other page), starting while the
  * intro is on screen. The scenes send exactly the same answers as the 2D
- * games, so the server scores them identically.
+ * games, so the server scores them identically. The Module 4 drag-and-drop
+ * missions are played on the flat labelling stage (no 3D scene).
  */
 const LOADERS_3D = {
   [GAME_TYPES.DECISION_MAKING]: () => import('../../components/missions3d/Decision3D.jsx'),
   [GAME_TYPES.IDENTIFICATION]: () => import('../../components/missions3d/Identification3D.jsx'),
   [GAME_TYPES.MATCHING]: () => import('../../components/missions3d/Matching3D.jsx'),
-  [GAME_TYPES.DRAG_AND_DROP]: () => import('../../components/missions3d/DragDrop3D.jsx'),
   [GAME_TYPES.STRATEGY_MANAGEMENT]: () => import('../../components/missions3d/Strategy3D.jsx'),
   [GAME_TYPES.POPULATION_SIM]: () => import('../../components/missions3d/PopulationSim3D.jsx'),
 };

@@ -1,54 +1,76 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import Icon from '../../common/Icon.jsx';
+import { scrollParent, spreadAlong, useCompactLayout, useShortLandscape } from './labelHooks.js';
 
-/** True on narrow portrait screens: numbered markers and a box list instead of arrows. */
-export function useCompactLayout() {
-  const query = '(max-width: 640px) and (orientation: portrait)';
-  const [compact, setCompact] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const on = () => setCompact(mq.matches);
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, []);
-  return compact;
-}
+const EDGE_GAP = 22;
+const prefersCalm = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-/** The rectangle the photo really fills inside its frame (object-fit: contain). */
-function containedRect(img) {
-  const box = img.getBoundingClientRect();
-  const nw = img.naturalWidth || 4;
-  const nh = img.naturalHeight || 3;
-  const scale = Math.min(box.width / nw, box.height / nh);
-  const w = nw * scale;
-  const h = nh * scale;
+/** The rectangle the picture really fills inside its frame (object-fit: contain, or an SVG's "meet"). */
+function containedRect(frame, aspect) {
+  const box = frame.getBoundingClientRect();
+  const scale = Math.min(box.width / aspect, box.height);
+  const w = aspect * scale;
+  const h = scale;
   return { left: box.left + (box.width - w) / 2, top: box.top + (box.height - h) / 2, width: w, height: h };
 }
 
+/** Cards that move in the tray slide to their new place (and new cards slide in). */
+function useSlide(containerRef, ids) {
+  const prev = useRef({});
+  useLayoutEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const now = {};
+    for (const c of el.querySelectorAll('[data-card]')) now[c.dataset.card] = c.offsetLeft;
+    if (!prefersCalm() && typeof Element.prototype.animate === 'function') {
+      for (const c of el.querySelectorAll('[data-card]')) {
+        const before = prev.current[c.dataset.card];
+        if (before === undefined) {
+          if (Object.keys(prev.current).length) c.animate([{ transform: 'translateX(28px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'ease-out' });
+        } else if (Math.abs(before - now[c.dataset.card]) > 1) {
+          c.animate([{ transform: `translateX(${before - now[c.dataset.card]}px)` }, { transform: 'none' }], { duration: 240, easing: 'ease-out' });
+        }
+      }
+    }
+    prev.current = now;
+  }, [containerRef, ids]);
+}
+
 /**
- * The game board of one round: the photo, the label boxes around it joined
- * to their points by thin arrows (or, on portrait phones, numbered markers
- * on the photo and a numbered box list below), and the tray of word cards.
+ * The game stage of one round: the picture in the middle, plain white label
+ * boxes in columns on its left and right (and rows above or below), each
+ * lined up with the part it labels and joined to it by a thin arrow; below,
+ * the green tray of word cards, the Check controls (bottom left) and the icon
+ * strip (bottom right). On portrait phones: numbered dots on the picture, the
+ * numbered boxes stacked under it, and the tray fixed at the bottom.
  *
- * Placing a card works four ways, all with pointer events so desktop, phone
- * and tablet behave the same:
- *   - drag a card (from the tray or a box) onto a box: the box highlights,
- *     the card snaps in; dropping on a filled box swaps the two cards;
- *     dropping on the tray returns it;
- *   - tap (or click) a card to pick it up, then tap a box (a filled box swaps);
- *   - keyboard: Tab to a card, Enter to pick it up, Tab to a box, Enter to
- *     place; Escape puts it down;
- *   - a picked-up card that is in a box goes back with "Back to the tray".
- * The page never scrolls while a card is dragged (touch-action: none on cards).
+ * Placing a card works with mouse, touch, pen and keyboard (pointer events):
+ *   - drag a card from the tray (or a box) onto a box: the box lights up, the
+ *     card snaps in; dropping on a filled box swaps; dropping on the tray
+ *     returns it;
+ *   - tap a card to pick it up, then tap a box (or the tray to return it);
+ *   - keyboard: Tab to a card, Enter picks it up, Tab to a box, Enter places
+ *     it; Escape puts it down.
  */
-export default function LabelBoard({ round, cards, placements, onPlace, marks, locked, reveal, hintBox, selected, setSelected, sound }) {
+export default function LabelBoard({
+  round, cards, placements, onPlace, marks, locked, reveal, hintBox, selected, setSelected, sound,
+  picture = null, controls = null, tools = null, trayContent = null, overlay = null, credit = null,
+}) {
   const compact = useCompactLayout();
+  const short = useShortLandscape();
+  const markerId = useId().replace(/:/g, '');
   const boardRef = useRef(null);
+  const frameRef = useRef(null);
   const imgRef = useRef(null);
+  const footRef = useRef(null);
+  const trayCardsRef = useRef(null);
+  const colRefs = useRef({});
   const boxRefs = useRef({});
+  const [aspect, setAspect] = useState(picture?.aspect ?? null);
   const [geo, setGeo] = useState(null);
   const [drag, setDrag] = useState(null);
   const [hover, setHover] = useState(null);
+  const [trayScroll, setTrayScroll] = useState({ left: false, right: false });
   const dragRef = useRef(null);
   const selectedRef = useRef(selected);
   useEffect(() => {
@@ -61,32 +83,69 @@ export default function LabelBoard({ round, cards, placements, onPlace, marks, l
   const boxes = round.boxes;
   const numberOf = Object.fromEntries(boxes.map((b, i) => [b.id, i + 1]));
   const sides = { left: [], right: [], top: [], bottom: [] };
-  for (const b of boxes) (sides[b.side] ?? sides.right).push(b);
-  sides.left.sort((a, b) => a.y - b.y);
-  sides.right.sort((a, b) => a.y - b.y);
-  sides.top.sort((a, b) => a.x - b.x);
-  sides.bottom.sort((a, b) => a.x - b.x);
+  for (const b of boxes) {
+    const side = short && (b.side === 'top' || b.side === 'bottom') ? (b.x < 50 ? 'left' : 'right') : b.side;
+    (sides[side] ?? sides.right).push(b);
+  }
+  const src = picture?.node ? null : (picture?.src ?? round.image);
+  const alt = picture?.alt ?? round.title;
 
-  // Arrows and markers: measured from the real photo rectangle, so they stay on their points after any resize or rotation.
+  // Box positions and arrows: measured from the real picture rectangle, so they stay on their points after any resize or rotation.
   const measure = useCallback(() => {
     const board = boardRef.current;
+    const frame = frameRef.current;
     const img = imgRef.current;
-    if (!board || !img || !img.complete || !img.naturalWidth) return;
+    const asp = aspect ?? (img?.complete && img.naturalWidth ? img.naturalWidth / img.naturalHeight : null);
+    if (!board || !frame || !asp) return;
+    if (!aspect) setAspect(asp);
     const b = board.getBoundingClientRect();
-    const r = containedRect(img);
-    const lines = boxes.map((box) => {
-      const el = boxRefs.current[box.id];
-      const px = r.left - b.left + (box.x / 100) * r.width;
-      const py = r.top - b.top + (box.y / 100) * r.height;
-      if (!el) return { id: box.id, px, py };
-      const e = el.getBoundingClientRect();
-      const ex = box.side === 'left' ? e.right - b.left : box.side === 'right' ? e.left - b.left : e.left - b.left + e.width / 2;
-      const ey = box.side === 'top' ? e.bottom - b.top : box.side === 'bottom' ? e.top - b.top : e.top - b.top + e.height / 2;
-      return { id: box.id, px, py, ex, ey };
-    });
-    const next = { w: Math.round(b.width), h: Math.round(b.height), lines };
+    const fr = frame.getBoundingClientRect();
+    const r = containedRect(frame, asp);
+    const pts = Object.fromEntries(boxes.map((box) => [box.id, { px: r.left - b.left + (box.x / 100) * r.width, py: r.top - b.top + (box.y / 100) * r.height }]));
+    const pos = {};
+    let need = 0;
+    const imgTop = r.top - b.top;
+    const imgBottom = r.top - b.top + r.height;
+    const lines = [];
+    if (!compact) {
+      for (const side of ['left', 'right', 'top', 'bottom']) {
+        const col = colRefs.current[side];
+        if (!col || !sides[side].length) continue;
+        const c = col.getBoundingClientRect();
+        const vertical = side === 'left' || side === 'right';
+        const items = sides[side].map((box) => {
+          const el = boxRefs.current[box.id];
+          return { id: box.id, want: vertical ? pts[box.id].py - (c.top - b.top) : pts[box.id].px - (c.left - b.left), len: el ? (vertical ? el.offsetHeight : el.offsetWidth) : 48, thick: el ? (vertical ? el.offsetWidth : el.offsetHeight) : 48 };
+        });
+        const spread = spreadAlong(items, vertical ? c.height : c.width);
+        if (vertical) need = Math.max(need, spread.need);
+        for (const it of items) {
+          const start = spread.pos[it.id];
+          const { px, py } = pts[it.id];
+          // Boxes above or below sit just off the picture's own edge (not the frame's), so their arrows stay short.
+          const yTop = side === 'top' ? Math.max(c.top - b.top, imgTop - EDGE_GAP - it.thick) : imgBottom + EDGE_GAP;
+          pos[it.id] = vertical ? start : { x: start, y: Math.round(yTop - (c.top - b.top)) };
+          const ex = side === 'left' ? c.left - b.left + it.thick : side === 'right' ? c.left - b.left + (c.width - it.thick) : c.left - b.left + start + it.len / 2;
+          const ey = vertical ? c.top - b.top + start + it.len / 2 : side === 'top' ? yTop + it.thick : yTop;
+          lines.push({ id: it.id, ex: Math.round(ex), ey: Math.round(ey), px: Math.round(px), py: Math.round(py) });
+        }
+      }
+    }
+    const next = {
+      w: Math.round(b.width),
+      h: Math.round(b.height),
+      pts: Object.fromEntries(Object.entries(pts).map(([id, p]) => [id, { px: Math.round(p.px), py: Math.round(p.py) }])),
+      // Numbered dots (portrait phones), relative to the picture frame.
+      // The picture's own rectangle inside the frame (for the photo credit).
+      img: { right: Math.round(r.left - fr.left + r.width), bottom: Math.round(r.top - fr.top + r.height) },
+      mk: Object.fromEntries(boxes.map((box) => [box.id, { x: Math.round(r.left - fr.left + (box.x / 100) * r.width), y: Math.round(r.top - fr.top + (box.y / 100) * r.height) }])),
+      pos,
+      need: Math.round(need),
+      lines,
+    };
     setGeo((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
-  }, [boxes]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [boxes, aspect, compact, short]);
 
   useLayoutEffect(() => {
     measure();
@@ -94,16 +153,34 @@ export default function LabelBoard({ round, cards, placements, onPlace, marks, l
   useEffect(() => {
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => measure()) : null;
     if (boardRef.current) ro?.observe(boardRef.current);
+    if (frameRef.current) ro?.observe(frameRef.current);
     window.addEventListener('resize', measure);
     window.addEventListener('orientationchange', measure);
-    window.addEventListener('scroll', measure, true);
     return () => {
       ro?.disconnect();
       window.removeEventListener('resize', measure);
       window.removeEventListener('orientationchange', measure);
-      window.removeEventListener('scroll', measure, true);
     };
   }, [measure]);
+
+  // The tray: arrows when the cards do not fit, and cards that slide along as others are used.
+  const trayIds = tray.map((c) => c.id).join(',');
+  useSlide(trayCardsRef, trayIds);
+  const updateTrayScroll = useCallback(() => {
+    const el = trayCardsRef.current;
+    if (!el) return;
+    const next = { left: el.scrollLeft > 2, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 2 };
+    setTrayScroll((old) => (old.left === next.left && old.right === next.right ? old : next));
+  }, []);
+  useLayoutEffect(() => {
+    updateTrayScroll();
+  });
+  const scrollTray = (dir) => {
+    const el = trayCardsRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * Math.max(120, el.clientWidth * 0.7), behavior: prefersCalm() ? 'auto' : 'smooth' });
+    sound.click?.();
+  };
 
   /** Places a card into a box (swapping with whatever is there), or back to the tray (box = null). */
   const place = useCallback((cardId, boxId) => {
@@ -111,7 +188,8 @@ export default function LabelBoard({ round, cards, placements, onPlace, marks, l
     const next = { ...placements };
     const from = Object.keys(next).find((b) => next[b] === cardId);
     if (boxId === null) {
-      if (from) delete next[from];
+      if (!from) return;
+      delete next[from];
     } else {
       if (marks?.[boxId] === true || from === boxId) return;
       const occupant = next[boxId];
@@ -145,19 +223,26 @@ export default function LabelBoard({ round, cards, placements, onPlace, marks, l
     dragRef.current = { cardId, fromBox, startX: e.clientX, startY: e.clientY, dx: e.clientX - rect.left, dy: e.clientY - rect.top, w: rect.width, moved: false, pointerId: e.pointerId };
   };
   useEffect(() => {
+    let scroller = null;
     const move = (e) => {
       const d = dragRef.current;
       if (!d || e.pointerId !== d.pointerId) return;
       if (!d.moved && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < 6) return;
       if (!d.moved) {
         d.moved = true;
+        scroller = scrollParent(boardRef.current);
         sound.pickup();
       }
       e.preventDefault();
-      // Near the top or bottom edge, scroll the page so any box can be reached.
-      const edge = 56;
-      if (e.clientY > window.innerHeight - edge) window.scrollBy(0, 14);
-      else if (e.clientY < edge) window.scrollBy(0, -14);
+      // Near the top of the view, or just above the tray, scroll so every box can be reached.
+      const top = scroller ? scroller.getBoundingClientRect().top : 0;
+      const foot = footRef.current?.getBoundingClientRect();
+      const bottom = foot && foot.top < window.innerHeight ? foot.top : window.innerHeight;
+      // Only in the direction the card is moving: lifting a card up out of the tray never scrolls the page down.
+      const dir = Math.sign(e.clientY - (d.lastY ?? e.clientY));
+      d.lastY = e.clientY;
+      const by = dir < 0 && e.clientY < top + 48 ? -14 : dir > 0 && e.clientY > bottom - 48 && e.clientY < bottom ? 14 : 0;
+      if (by) (scroller ?? window).scrollBy(0, by);
       setDrag({ cardId: d.cardId, x: e.clientX - d.dx, y: e.clientY - d.dy, w: d.w });
       const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('[data-drop]');
       setHover(hit ? hit.dataset.drop : null);
@@ -206,13 +291,25 @@ export default function LabelBoard({ round, cards, placements, onPlace, marks, l
     e.preventDefault();
     const sel = selectedRef.current;
     if (inBoxId && sel && sel !== cardId) activateBox(inBoxId);
-    else setSelected(sel === cardId ? null : cardId);
+    else {
+      setSelected(sel === cardId ? null : cardId);
+      sound.click();
+    }
   };
   useEffect(() => {
     const esc = (e) => e.key === 'Escape' && setSelected(null);
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
   }, [setSelected]);
+
+  const onTrayClick = (e) => {
+    if (e.target.closest('[data-card], button')) return;
+    const sel = selectedRef.current;
+    if (sel && boxOfCard[sel] && !locked) {
+      place(sel, null);
+      setSelected(null);
+    }
+  };
 
   const renderCard = (card, inBoxId = null) => (
     <button
@@ -221,13 +318,14 @@ export default function LabelBoard({ round, cards, placements, onPlace, marks, l
       className={`lab-card ${selected === card.id ? 'is-selected' : ''} ${drag?.cardId === card.id ? 'is-dragging' : ''} ${inBoxId ? 'is-in-box' : ''}`}
       onPointerDown={(e) => onCardPointerDown(e, card.id)}
       onKeyDown={(e) => onCardKey(e, card.id, inBoxId)}
+      onContextMenu={(e) => e.preventDefault()}
       aria-pressed={selected === card.id}
       aria-label={`${card.text}${selected === card.id ? ', picked up' : ''}${inBoxId ? `, in box ${numberOf[inBoxId]}` : ''}`}
+      title={card.hint || undefined}
       disabled={locked || (inBoxId && marks?.[inBoxId] === true)}
       data-card={card.id}
     >
-      <Icon name="grip" size={14} aria-hidden="true" />
-      <span>{card.text}</span>
+      {card.text}
     </button>
   );
 
@@ -236,87 +334,141 @@ export default function LabelBoard({ round, cards, placements, onPlace, marks, l
     const mark = marks?.[box.id];
     const answer = reveal?.[box.id];
     const state = mark === true ? 'is-right' : mark === false ? 'is-wrong' : '';
+    const top = geo?.pos?.[box.id];
+    const style = compact || top === undefined ? undefined : typeof top === 'number' ? { top } : { left: top.x, top: top.y };
     return (
       <div
         key={box.id}
         ref={(el) => { boxRefs.current[box.id] = el; }}
-        className={`lab-box lab-box--${box.side} ${state} ${hover === box.id ? 'is-hover' : ''} ${hintBox === box.id ? 'is-hint' : ''} ${answer && mark !== true ? 'is-answer' : ''} ${selected && !card && !locked ? 'is-target' : ''}`}
+        className={`lab-box ${state} ${style ? 'is-placed' : ''} ${hover === box.id ? 'is-hover' : ''} ${hintBox === box.id ? 'is-hint' : ''} ${answer && mark !== true ? 'is-answer' : ''} ${selected && !locked && placements[box.id] !== selected && mark !== true ? 'is-target' : ''}`}
+        style={style}
         data-drop={locked || mark === true ? undefined : box.id}
         data-box={box.id}
       >
         <span className="lab-box__num" aria-hidden="true">{numberOf[box.id]}</span>
-        {card ? (
-          renderCard(card, box.id)
-        ) : (
-          <button
-            type="button"
-            className="lab-box__empty"
-            onClick={() => activateBox(box.id)}
-            disabled={locked}
-            aria-label={`Box ${numberOf[box.id]}${selected ? `: place "${cardById[selected]?.text}" here` : ', empty'}`}
-          >
-            {answer && mark !== true ? <span className="lab-box__answer">{answer.text}</span> : <span className="lab-box__hint-text" aria-hidden="true">{selected ? 'Place here' : ''}</span>}
-          </button>
-        )}
-        {card && answer && mark !== true && <span className="lab-box__correction">Answer: {answer.text}</span>}
-        {mark === true && <Icon name="check" size={16} className="lab-box__icon" aria-label="Right" />}
-        {mark === false && <Icon name="x" size={16} className="lab-box__icon" aria-label="Wrong" />}
+        <div className="lab-box__slot">
+          {card ? (
+            renderCard(card, box.id)
+          ) : (
+            <button
+              type="button"
+              className="lab-box__empty"
+              onClick={() => activateBox(box.id)}
+              disabled={locked}
+              aria-label={`Box ${numberOf[box.id]}${selected ? `: place "${cardById[selected]?.text}" here` : ', empty'}`}
+            >
+              {answer && mark !== true ? <span className="lab-box__answer">{answer.text}</span> : null}
+            </button>
+          )}
+          {card && answer && mark !== true && <span className="lab-box__correction">Answer: {answer.text}</span>}
+        </div>
+        {mark === true && <span className="lab-box__badge is-right"><Icon name="check" size={13} strokeWidth={3.2} aria-label="Right" /></span>}
+        {mark === false && <span className="lab-box__badge is-wrong"><Icon name="x" size={13} strokeWidth={3.2} aria-label="Wrong" /></span>}
       </div>
     );
   };
 
+  const onImgLoad = (e) => {
+    const img = e.currentTarget;
+    if (img.naturalWidth && img.naturalHeight) setAspect(img.naturalWidth / img.naturalHeight);
+  };
+  const lineClass = (id) => `lab-arrow ${marks?.[id] === true ? 'is-right' : marks?.[id] === false ? 'is-wrong' : ''} ${hover === id ? 'is-hover' : ''}`;
+  const markerFor = (id) => `url(#${markerId}-${marks?.[id] === true ? 'right' : marks?.[id] === false ? 'wrong' : hover === id ? 'hover' : 'ink'})`;
+
   const photo = (
-    <div className="lab-photo">
-      <img ref={imgRef} src={round.image} alt={round.title} onLoad={measure} draggable={false} />
+    <div className="lab-photo" ref={frameRef} style={compact && aspect ? { aspectRatio: String(aspect) } : undefined}>
+      {src ? (
+        <img ref={imgRef} src={src} alt={alt} onLoad={onImgLoad} draggable={false} />
+      ) : (
+        <div className="lab-photo__art" role="img" aria-label={alt}>{picture?.node}</div>
+      )}
+      {credit && <span className="lab-photo__credit" style={geo?.img ? { right: 'auto', bottom: 'auto', left: geo.img.right - 4, top: geo.img.bottom - 4 } : undefined}>{credit}</span>}
+      {compact && geo && (
+        <div className="lab-markers" aria-hidden="true">
+          {boxes.map((box) => (
+            <span key={box.id} className={`lab-marker ${marks?.[box.id] === true ? 'is-right' : marks?.[box.id] === false ? 'is-wrong' : ''} ${hintBox === box.id ? 'is-hint' : ''} ${hover === box.id ? 'is-hover' : ''}`} style={{ left: geo.mk[box.id].x, top: geo.mk[box.id].y }} data-marker={box.id}>{numberOf[box.id]}</span>
+          ))}
+        </div>
+      )}
     </div>
   );
 
+  const hasTop = sides.top.length > 0;
+  const hasBottom = sides.bottom.length > 0;
+
   return (
-    <div className={`lab-board ${compact ? 'is-compact' : ''}`} ref={boardRef}>
+    <div
+      className={`lab-board ${compact ? 'is-compact' : ''} ${hasTop ? 'has-top' : ''} ${hasBottom ? 'has-bottom' : ''}`}
+      ref={boardRef}
+      style={geo?.need ? { '--lab-need': `${geo.need}px` } : undefined}
+    >
       {compact ? (
-        <>
+        <div className="lab-stage">
           {photo}
-          <div className="lab-boxlist">{boxes.map(renderBox)}</div>
-        </>
+          <div className="lab-boxlist">{boxes.map((b) => renderBox(b))}</div>
+        </div>
       ) : (
         <div className="lab-stage">
-          {sides.top.length > 0 && <div className="lab-side lab-side--top">{sides.top.map(renderBox)}</div>}
-          <div className="lab-side lab-side--left">{sides.left.map(renderBox)}</div>
+          {['top', 'left', 'right', 'bottom'].map((side) => (sides[side].length > 0 || side === 'left' || side === 'right') && (
+            <div key={side} className={`lab-col lab-col--${side}`} ref={(el) => { colRefs.current[side] = el; }}>
+              {sides[side].map((b) => renderBox(b))}
+            </div>
+          ))}
           {photo}
-          <div className="lab-side lab-side--right">{sides.right.map(renderBox)}</div>
-          {sides.bottom.length > 0 && <div className="lab-side lab-side--bottom">{sides.bottom.map(renderBox)}</div>}
         </div>
       )}
-      {geo && (
-        compact ? (
-          <div className="lab-markers" aria-hidden="true">
-            {geo.lines.map((l) => (
-              <span key={l.id} className={`lab-marker ${marks?.[l.id] === true ? 'is-right' : marks?.[l.id] === false ? 'is-wrong' : ''} ${hintBox === l.id ? 'is-hint' : ''}`} style={{ left: l.px, top: l.py }} data-marker={l.id}>{numberOf[l.id]}</span>
+
+      {!compact && geo && (
+        <svg className="lab-arrows" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w} ${geo.h}`} aria-hidden="true">
+          <defs>
+            {[['ink', '#1f2a22'], ['hover', '#1f7a3f'], ['right', '#2e8b3e'], ['wrong', '#c0392b']].map(([name, color]) => (
+              <marker key={name} id={`${markerId}-${name}`} viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+                <path d="M0 0.8 L10 5 L0 9.2 Z" fill={color} />
+              </marker>
             ))}
-          </div>
-        ) : (
-          <svg className="lab-arrows" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w} ${geo.h}`} aria-hidden="true">
-            {geo.lines.filter((l) => l.ex !== undefined).map((l) => (
-              <g key={l.id} className={`lab-arrow ${marks?.[l.id] === true ? 'is-right' : marks?.[l.id] === false ? 'is-wrong' : ''} ${hover === l.id ? 'is-hover' : ''}`}>
-                <line x1={l.ex} y1={l.ey} x2={l.px} y2={l.py} />
-                <circle cx={l.px} cy={l.py} r="4.5" data-arrow={l.id} />
-              </g>
-            ))}
-          </svg>
-        )
+          </defs>
+          {geo.lines.map((l) => (
+            <g key={l.id} className={lineClass(l.id)} data-arrow={l.id}>
+              <line className="lab-arrow__halo" x1={l.ex} y1={l.ey} x2={l.px} y2={l.py} />
+              <line className="lab-arrow__line" x1={l.ex} y1={l.ey} x2={l.px} y2={l.py} markerEnd={markerFor(l.id)} />
+            </g>
+          ))}
+        </svg>
       )}
-      <div className={`lab-tray ${hover === 'tray' ? 'is-hover' : ''}`} data-drop="tray" role="group" aria-label="Word cards">
-        {tray.length === 0 && !locked && <p className="lab-tray__empty">Every card is placed. Press Check.</p>}
-        {tray.map((c) => renderCard(c))}
-        {selected && boxOfCard[selected] && !locked && (
-          <button type="button" className="lab-tray__back" onClick={() => { place(selected, null); setSelected(null); }}>
-            <Icon name="arrow-down" size={14} /> Back to the tray
-          </button>
-        )}
+
+      {overlay}
+
+      <div className="lab-foot" ref={footRef}>
+        <div className="lab-foot__left">{controls}</div>
+        <div className={`lab-tray ${hover === 'tray' ? 'is-hover' : ''} ${trayContent ? 'is-custom' : ''}`} data-drop={trayContent ? undefined : 'tray'} onClick={onTrayClick} role="group" aria-label="Word cards">
+          {trayContent ?? (
+            <>
+              {trayScroll.left && (
+                <button type="button" className="lab-tray__arrow is-left" onClick={() => scrollTray(-1)} aria-label="Previous cards"><Icon name="chevron-left" size={20} /></button>
+              )}
+              <div className="lab-tray__cards" ref={trayCardsRef} onScroll={updateTrayScroll}>
+                {tray.map((c) => renderCard(c))}
+                {tray.length === 0 && (
+                  <p className="lab-tray__done"><Icon name="check-circle" size={18} /> All labels placed - press Check</p>
+                )}
+              </div>
+              {trayScroll.right && (
+                <button type="button" className="lab-tray__arrow is-right" onClick={() => scrollTray(1)} aria-label="More cards"><Icon name="chevron-right" size={20} /></button>
+              )}
+              {selected && boxOfCard[selected] && !locked && (
+                <button type="button" className="lab-tray__back" onClick={() => { place(selected, null); setSelected(null); }}>
+                  <Icon name="arrow-down" size={14} /> Back to the tray
+                </button>
+              )}
+            </>
+          )}
+        </div>
+        <div className="lab-foot__right">{tools}</div>
       </div>
+
       {drag && (
-        <div className="lab-card lab-card--ghost" style={{ left: drag.x, top: drag.y, width: drag.w }} aria-hidden="true">
-          <Icon name="grip" size={14} /> <span>{cardById[drag.cardId]?.text}</span>
+        <div className="lab-card lab-card--ghost" style={{ left: drag.x, top: drag.y, minWidth: Math.min(drag.w, 220) }} aria-hidden="true">
+          {cardById[drag.cardId]?.text}
         </div>
       )}
     </div>

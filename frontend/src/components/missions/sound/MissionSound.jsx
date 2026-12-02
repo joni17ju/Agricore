@@ -52,7 +52,7 @@ function saveSettings(settings) {
 }
 
 /** Taps on these give the soft click sound. */
-const CLICKABLE = 'button, a, [role="button"], [role="radio"], [role="checkbox"], [role="tab"], select, input, canvas, .decision-card, .match-option, .pathogen-card, .tactic-card, .dd-label, .dd-zone, .id-viewport';
+const CLICKABLE = 'button, a, [role="button"], [role="radio"], [role="checkbox"], [role="tab"], select, input, canvas, .decision-card, .match-option, .pathogen-card, .tactic-card, .id-viewport';
 
 export function MissionSoundProvider({ children }) {
   // One engine for the life of the mission screen (created lazily, no audio until a tap).

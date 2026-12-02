@@ -2,12 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { checkRound, dealCards, factsFor, hintFor, labellingRules, publicScenario, revealRound, scoreRound, starsFor } from '../../../utils/photoLabelling.js';
 import { checkLabellingRound, hintLabellingRound } from '../../../services/missionService.js';
 import Icon from '../../common/Icon.jsx';
-import { SpeakerIcon, useMissionSound } from '../sound/MissionSound.jsx';
+import { useMissionSound } from '../sound/MissionSound.jsx';
 import LabelBoard from './LabelBoard.jsx';
+import { CartoonBackdrop, Celebration, HowToCard, IconStrip, StageDialog, StarRow, TitleScreen } from './LabelScreens.jsx';
+import { useFitHeight, useFullscreen, useHowtoSkip } from './labelHooks.js';
 import './labelling.css';
 
 const AUTOSAVE_VERSION = 1;
 const WRONG_RETURN_MS = 900;
+const TOAST_MS = 4200;
 
 /**
  * The checks of a round go to the server (a student's attempt: the answer key
@@ -70,29 +73,15 @@ function useChecker({ data, attempt, seed }) {
 
 const freshRound = (rules) => ({ placements: {}, last: null, marks: {}, facts: {}, triesLeft: rules.triesPerRound, hintsLeft: rules.hintsPerRound, tries: 0, hints: 0, solved: false, revealed: false, answers: null, correct: 0, total: 0, hintBox: null });
 
-function Confetti() {
-  return (
-    <div className="lab-confetti" aria-hidden="true">
-      {Array.from({ length: 18 }, (_, i) => <span key={i} style={{ '--x': `${(i * 53) % 100}%`, '--d': `${(i % 6) * 70}ms`, '--r': `${(i % 5) * 70 - 140}deg` }} />)}
-    </div>
-  );
-}
-
-function StarRow({ stars, label }) {
-  return (
-    <span className="lab-stars" role="img" aria-label={label ?? `${stars} of 3 stars`}>
-      {[0, 1, 2].map((i) => <Icon key={i} name="star" size={18} className={i < stars ? 'is-on' : ''} />)}
-    </span>
-  );
-}
-
 /**
- * Photo labelling (Module 4): a title screen, a how-to-play card, then one
- * round per photo. Drag each word card to its box, press Check: right boxes
- * turn green and show a fact, wrong cards pop back to the tray. A round has a
- * few tries (then the answers are shown) and hints for a small penalty. At the
- * end only the placements last checked are sent; the server scores its own
- * record of the checks.
+ * Photo labelling (Module 4), played like a classic labelling activity: a
+ * title screen, a how-to-play card (can be turned off per student), then one
+ * round per photo on a single stage. Drag each word card from the green tray
+ * to its box, press Check: right boxes turn green with a tick, wrong cards
+ * turn red and pop back to the tray. A round has a few tries (then the
+ * answers are shown) and hints for a small penalty. At the end only the
+ * placements last checked are sent; the server scores its own record of the
+ * checks.
  */
 export default function PhotoLabellingGame({ mission, onComplete, seed, attempt = null, resume = null, autosave = null }) {
   const data = mission.scenarioData;
@@ -101,6 +90,7 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
   const { scenario, rules } = checker;
   const rounds = scenario.rounds;
   const saved = resume?.labelling ?? null;
+  const [skipHowto, setSkipHowto] = useHowtoSkip();
   const [screen, setScreen] = useState(saved ? 'play' : 'title');
   const [index, setIndex] = useState(saved?.index ?? 0);
   const [state, setState] = useState(() => saved?.rounds ?? Object.fromEntries(rounds.map((r) => [r.id, freshRound(rules)])));
@@ -108,10 +98,11 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
   const [celebrate, setCelebrate] = useState(0);
-  const [pseudoFull, setPseudoFull] = useState(false);
-  const [isFull, setIsFull] = useState(false);
+  const [showFacts, setShowFacts] = useState(false);
   const rootRef = useRef(null);
   const submitted = useRef(false);
+  const full = useFullscreen(rootRef);
+  const fit = useFitHeight(rootRef);
 
   const round = rounds[index];
   const rs = state[round?.id] ?? freshRound(rules);
@@ -138,11 +129,12 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
     }
   }, [autosave, checker.remote, checker.cards, screen, index, state, seed]);
 
+  // Messages show briefly over the stage, then fade.
   useEffect(() => {
-    const on = () => setIsFull(Boolean(document.fullscreenElement));
-    document.addEventListener('fullscreenchange', on);
-    return () => document.removeEventListener('fullscreenchange', on);
-  }, []);
+    if (!message) return undefined;
+    const t = window.setTimeout(() => setMessage(null), TOAST_MS);
+    return () => window.clearTimeout(t);
+  }, [message]);
 
   const say = (text, tone = 'info') => setMessage({ text, tone, at: Date.now() });
 
@@ -183,7 +175,7 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
       } else {
         if (res.correct) sound.correct();
         window.setTimeout(() => sound.wrong(), res.correct ? 250 : 0);
-        say(`${res.correct} of ${res.total} right. The wrong cards go back to the tray: try again (${res.triesLeft} ${res.triesLeft === 1 ? 'try' : 'tries'} left).`, 'warn');
+        say(`${res.correct} of ${res.total} right. The red cards go back to the tray: try again (${res.triesLeft} ${res.triesLeft === 1 ? 'try' : 'tries'} left).`, 'warn');
         // Wrong cards pop back to the tray after a moment; right ones stay, locked.
         window.setTimeout(() => {
           update(round.id, (prev) => ({
@@ -226,10 +218,10 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
   const nextRound = () => {
     setMessage(null);
     setSelected(null);
+    setShowFacts(false);
     if (index < rounds.length - 1) {
       setIndex(index + 1);
       sound.click();
-      rootRef.current?.scrollIntoView?.({ block: 'start' });
     }
   };
 
@@ -244,59 +236,74 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
     }, 5000);
   };
 
-  const toggleFullscreen = async () => {
-    const el = rootRef.current;
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else if (document.fullscreenEnabled && el?.requestFullscreen) await el.requestFullscreen();
-      else setPseudoFull((v) => !v);
-    } catch {
-      setPseudoFull((v) => !v);
-    }
-  };
-
   const roundScore = scoreRound({ tries: rs.tries, hints: rs.hints, solved: rs.solved, correct: rs.correct, total: rs.total || round?.boxes.length });
-  const progress = Math.round((rounds.filter((r) => state[r.id]?.solved || state[r.id]?.revealed).length / Math.max(1, rounds.length)) * 100);
   const factList = round ? round.boxes.map((b, i) => ({ b, i, fact: rs.facts[b.id] ?? (rs.answers?.[b.id]?.fact), text: (rs.answers?.[b.id]?.text) ?? cards.find((c) => c.id === rs.placements[b.id])?.text })).filter((x) => x.fact) : [];
+  const isLast = index >= rounds.length - 1;
 
   if (!rounds.length) return <p className="text-muted">This activity has no rounds yet.</p>;
 
+  const controls = !finished ? (
+    <>
+      <button type="button" className="lab-check" onClick={check} disabled={busy}><Icon name="check" size={18} strokeWidth={3} /> Check</button>
+      <button type="button" className="lab-sq" onClick={hint} disabled={busy || rs.hintsLeft <= 0} aria-label={`Hint (${rs.hintsLeft} left)`} title={`Hint (${rs.hintsLeft} left)`}>
+        <Icon name="lightbulb" size={18} />
+        <span className="lab-sq__badge" aria-hidden="true">{rs.hintsLeft}</span>
+      </button>
+    </>
+  ) : isLast ? (
+    <button type="button" className="lab-check is-next" onClick={finish} disabled={!allFinished}><Icon name="trophy" size={18} /> Results</button>
+  ) : (
+    <button type="button" className="lab-check is-next" onClick={nextRound}>Next <Icon name="arrow-right" size={18} /></button>
+  );
+
+  const roundEnd = finished ? (
+    <div className={`lab-roundend ${rs.solved ? 'is-solved' : ''}`}>
+      <StarRow stars={starsFor(roundScore)} />
+      <span className="lab-roundend__text">{rs.solved ? 'Round complete' : 'Round over'} · {roundScore} points</span>
+      {factList.length > 0 && (
+        <button type="button" className="lab-roundend__facts" onClick={() => setShowFacts(true)}><Icon name="lightbulb" size={16} /> Did you know?</button>
+      )}
+    </div>
+  ) : null;
+
   return (
-    <div ref={rootRef} className={`lab-game ${pseudoFull ? 'is-pseudo-full' : ''} ${isFull ? 'is-full' : ''}`}>
+    <div
+      ref={rootRef}
+      className={`lab-game lab-game--${screen} ${full.pseudoFull ? 'is-pseudo-full' : ''} ${full.isFull ? 'is-full' : ''}`}
+      style={fit ? { '--lab-fit': `${fit}px` } : undefined}
+    >
+      <CartoonBackdrop />
       {screen === 'title' && (
-        <section className="lab-title">
-          <div className="lab-title__card">
-            <Icon name="leaf" size={44} className="lab-title__icon" />
-            <h2>{scenario.activityName ?? scenario.title}</h2>
-            <p className="lab-title__bar">{scenario.subtitle ?? 'Labelling Activity'}</p>
-            <p className="lab-title__meta">{rounds.length} photos · {rules.triesPerRound} tries each</p>
-            <button type="button" className="lab-big-btn" onClick={() => { sound.start(); setScreen('howto'); }}>Let's go!</button>
-          </div>
-        </section>
+        <TitleScreen
+          name={scenario.activityName ?? scenario.title}
+          subtitle={scenario.subtitle ?? 'Labelling Activity'}
+          meta={`${rounds.length} photos · ${rules.triesPerRound} tries each`}
+          onGo={() => { sound.start(); setScreen(skipHowto ? 'play' : 'howto'); }}
+        />
       )}
 
       {screen === 'howto' && (
-        <section className="lab-title">
-          <div className="lab-title__card lab-howto">
-            <h2><Icon name="info" size={22} /> How to play</h2>
-            <p className="lab-howto__lead">Drag and drop the word cards into the right boxes on the photo!</p>
-            <ol>
-              <li>Drag a card onto a box (or tap a card, then tap a box). Drop a card on a filled box to swap.</li>
-              <li>Press <strong>Check</strong>. Right labels turn green and show a fact; wrong cards go back to the tray.</li>
-              <li>You have {rules.triesPerRound} tries per photo. A <strong>Hint</strong> fills one box for a small penalty.</li>
-            </ol>
-            <button type="button" className="lab-big-btn" onClick={() => { sound.click(); setScreen('play'); }}><Icon name="play" size={20} /> Play</button>
-          </div>
-        </section>
+        <HowToCard
+          skip={skipHowto}
+          setSkip={setSkipHowto}
+          lines={[
+            'Or tap a card, then tap a box. Drop a card on a filled box to swap them.',
+            `Press Check: right labels turn green, wrong ones go back to the tray. ${rules.triesPerRound} tries per photo.`,
+            'A Hint fills one box for a small penalty.',
+          ]}
+          onPlay={() => { sound.click(); setScreen('play'); }}
+        />
       )}
 
       {screen === 'play' && round && (
         <section className="lab-play" aria-labelledby="lab-round-title">
-          <header className="lab-head">
-            <div className="lab-head__count">Photo {index + 1} of {rounds.length}{!finished && <span className="lab-head__tries"> · {rs.triesLeft} {rs.triesLeft === 1 ? 'try' : 'tries'} left</span>}</div>
-            <div className="lab-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label="Rounds finished"><span style={{ width: `${progress}%` }} /></div>
-            <h3 id="lab-round-title">{round.title}</h3>
-            {round.intro && <p className="lab-head__intro">{round.intro}</p>}
+          <header className="lab-top">
+            <h3 id="lab-round-title" className="lab-top__title">{round.title}</h3>
+            {round.intro && <p className="lab-top__intro">{round.intro}</p>}
+            <div className="lab-top__chips">
+              {!finished && <span className="lab-chip">{rs.triesLeft} {rs.triesLeft === 1 ? 'try' : 'tries'} left</span>}
+              <span className="lab-chip lab-chip--count" aria-label={`Photo ${index + 1} of ${rounds.length}`}>{index + 1} of {rounds.length}</span>
+            </div>
           </header>
 
           <LabelBoard
@@ -312,55 +319,26 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
             selected={selected}
             setSelected={setSelected}
             sound={sound}
+            credit={round.credit || round.license ? `Photo: ${round.credit ?? ''}${round.license ? ` · ${round.license}` : ''}` : null}
+            controls={controls}
+            tools={<IconStrip sound={sound} full={full} />}
+            trayContent={roundEnd}
+            overlay={(
+              <>
+                {message && <p key={message.at} className={`lab-toast is-${message.tone}`} role="status">{message.text}</p>}
+                {rs.solved && celebrate > 0 && <Celebration key={celebrate} text={rs.tries <= 1 && rs.hints === 0 ? 'Perfect!' : 'Well done!'} />}
+                {showFacts && (
+                  <StageDialog title="Did you know?" onClose={() => setShowFacts(false)}>
+                    <ul className="lab-facts">
+                      {factList.map(({ b, i, fact, text }) => (
+                        <li key={b.id}><span className="lab-facts__num">{i + 1}</span><span><strong>{text}</strong>: {fact}</span></li>
+                      ))}
+                    </ul>
+                  </StageDialog>
+                )}
+              </>
+            )}
           />
-          {(round.credit || round.license) && <p className="lab-credit">Photo: {round.credit}{round.license ? ` · ${round.license}` : ''}</p>}
-
-          {message && <p key={message.at} className={`lab-message is-${message.tone}`} role="status">{message.text}</p>}
-
-          {factList.length > 0 && (
-            <section className="lab-facts" aria-label="Facts">
-              <h4><Icon name="lightbulb" size={16} /> Did you know?</h4>
-              <ul>
-                {factList.map(({ b, i, fact, text }) => (
-                  <li key={b.id}><span className="lab-facts__num">{i + 1}</span><span><strong>{text}</strong>: {fact}</span></li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {finished && (
-            <div className={`lab-roundend ${rs.solved ? 'is-solved' : ''}`}>
-              {rs.solved && celebrate > 0 && <Confetti key={celebrate} />}
-              <StarRow stars={starsFor(roundScore)} />
-              <span>{rs.solved ? 'Round complete' : 'Round over'} · {roundScore} points</span>
-            </div>
-          )}
-
-          <footer className="lab-bar">
-            <div className="lab-bar__left">
-              {!finished ? (
-                <>
-                  <button type="button" className="lab-check" onClick={check} disabled={busy}><Icon name="check" size={20} /> Check</button>
-                  <button type="button" className="lab-hint" onClick={hint} disabled={busy || rs.hintsLeft <= 0}>
-                    <Icon name="lightbulb" size={18} /> Hint <small>({rs.hintsLeft} left)</small>
-                  </button>
-                  <span className="lab-tries">{rs.triesLeft} {rs.triesLeft === 1 ? 'try' : 'tries'} left</span>
-                </>
-              ) : index < rounds.length - 1 ? (
-                <button type="button" className="lab-check" onClick={nextRound}>Next photo <Icon name="arrow-right" size={20} /></button>
-              ) : (
-                <button type="button" className="lab-check" onClick={finish} disabled={!allFinished}><Icon name="trophy" size={20} /> See my results</button>
-              )}
-            </div>
-            <div className="lab-bar__right">
-              <button type="button" className="lab-icon-btn" onClick={() => sound.setMuted?.(!sound.muted)} aria-pressed={!sound.muted} aria-label={sound.muted ? 'Turn sound on' : 'Turn sound off'} title="Sound">
-                <SpeakerIcon muted={sound.muted} />
-              </button>
-              <button type="button" className="lab-icon-btn" onClick={toggleFullscreen} aria-pressed={isFull || pseudoFull} aria-label={isFull || pseudoFull ? 'Exit full screen' : 'Full screen'} title="Full screen">
-                <Icon name={isFull || pseudoFull ? 'collapse' : 'expand'} size={18} />
-              </button>
-            </div>
-          </footer>
         </section>
       )}
     </div>
