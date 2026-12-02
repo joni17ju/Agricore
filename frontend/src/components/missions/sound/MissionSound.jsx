@@ -74,7 +74,8 @@ export function MissionSoundProvider({ children }) {
     // Click sound, played after the game's own handlers so a result sound can take its place.
     const onClick = (event) => {
       engine.unlock();
-      if (event.target instanceof Element && event.target.closest(CLICKABLE)) {
+      // Elements marked data-own-sound play their own sound (the Module 1 scenario game): no second click.
+      if (event.target instanceof Element && event.target.closest(CLICKABLE) && !event.target.closest('[data-own-sound]')) {
         engine.tapClick();
       }
     };

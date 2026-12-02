@@ -1,0 +1,471 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Icon from '../../common/Icon.jsx';
+import { useFitHeight } from '../labelling/labelHooks.js';
+import AudioSettings from './audio/AudioSettings.jsx';
+import { SFX_NAMES, urls } from './audio/audioManager.js';
+import { useScenarioAudio } from './audio/useScenarioAudio.js';
+import { displayOrder } from './cardOrder.js';
+import { CHARACTERS, Character, CharacterBadge } from './Characters.jsx';
+import { CardBack, CardFace, framesFor } from './DecisionCard.jsx';
+import Scene from './Scene.jsx';
+import { METERS, SCENES, meterDelta, sceneFor, splitBubbles } from './scenes.js';
+import './scenario.css';
+
+const TYPE_MS = 28;
+const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * Module 1 (Introduction to Crop Protection) as an animated cartoon scenario
+ * game: each scenario is a scene with characters who tell the situation in
+ * speech bubbles (the scenario's own words), then three decision cards are
+ * dealt; the chosen card plays out on the scene, and the guide explains why.
+ *
+ * Only the presentation is new. The answers are the same as before,
+ * { choices: { [scenarioId]: decisionId } }, scored by the server by id; the
+ * cards are shown in a seeded order per attempt (cardOrder.js), and the
+ * meters, streak and XP pops are visual only.
+ */
+export default function ScenarioGame({ mission, onComplete, seed }) {
+  const data = mission.scenarioData;
+  const scenarios = useMemo(() => (Array.isArray(data.scenarios) ? data.scenarios : []), [data]);
+  const level = mission.levelNumber ?? 1;
+  const { audio, settings, update, unlocked, muted, setMuted, buzz } = useScenarioAudio();
+  const rootRef = useRef(null);
+  const fit = useFitHeight(rootRef);
+  const calm = useMemo(reducedMotion, []);
+
+  const [index, setIndex] = useState(0);
+  const [phase, setPhase] = useState('dialogue'); // dialogue → deal → choose → outcome → (next) … → final
+  const [bubble, setBubble] = useState(0);
+  const [typed, setTyped] = useState(0);
+  const [talking, setTalking] = useState(false);
+  const [selected, setSelected] = useState(null);
+  const [focusPos, setFocusPos] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [results, setResults] = useState([]);
+  const [meters, setMeters] = useState({ food: 50, income: 50, health: 50 });
+  const [streak, setStreak] = useState(0);
+  const [xpPop, setXpPop] = useState(null);
+  const [dealt, setDealt] = useState(0);
+  const sent = useRef(false);
+  // Animations pause while the tab is hidden (the audio does too, in useScenarioAudio).
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    const on = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', on);
+    return () => document.removeEventListener('visibilitychange', on);
+  }, []);
+  const cardRefs = useRef([]);
+  const voiceRun = useRef(0);
+  // True while the current line has a real voice (recorded or Read aloud): then no blips at all.
+  const voiced = useRef(false);
+
+  const scenario = scenarios[index];
+  const sc = useMemo(() => (scenario ? sceneFor(level, scenario) : null), [level, scenario]);
+  const sceneDef = sc ? SCENES[sc.scene] : null;
+  const bubbles = useMemo(() => (scenario ? splitBubbles(scenario.prompt) : []), [scenario]);
+  const order = useMemo(() => (scenario ? displayOrder(scenario.choices, seed, `${level}:${scenario.id}`) : []), [scenario, seed, level]);
+  const palettes = useMemo(() => framesFor(order), [order]);
+  const chosen = scenario ? order.find((c) => c.id === answers[scenario.id]) : null;
+  const best = scenario ? scenario.choices.reduce((a, b) => (b.points > a.points ? b : a), scenario.choices[0]) : null;
+  const isGood = chosen && best && chosen.points === best.points;
+  const xpPer = Math.round((mission.maxXP ?? 100) / Math.max(1, scenarios.length));
+
+  // What is being said right now: a prompt bubble, or the guide's outcome line.
+  const line = useMemo(() => (phase === 'outcome' && chosen
+    ? { who: 'mila', text: chosen.outcome, key: urls.outcome(sc.key, chosen.id) }
+    : phase === 'dialogue' ? { who: sc?.speaker ?? 'mila', text: bubbles[bubble] ?? '', key: urls.voice(sc?.key, bubble + 1) } : null), [phase, chosen, sc, bubbles, bubble]);
+  const lineText = line?.text ?? '';
+  // While a recorded line is being fetched (at most a moment), the text waits so the voice starts with it.
+  const [waitingVoice, setWaitingVoice] = useState(false);
+  const typing = Boolean(line) && typed < lineText.length && !waitingVoice;
+  // The line is fully shown (the Why? panel and the Next buttons appear only then).
+  const lineDone = Boolean(line) && !waitingVoice && typed >= lineText.length;
+
+  /* ── Music, ambience and preloading follow the scene (after the first tap) ── */
+  useEffect(() => {
+    if (!unlocked || !sceneDef) return;
+    if (phase === 'final') {
+      audio.setMood('victory');
+      audio.setAmbience('birds');
+      return;
+    }
+    audio.setMood(sceneDef.music);
+    audio.setAmbience(sceneDef.ambience);
+    const next = scenarios[index + 1];
+    const nextSc = next ? sceneFor(level, next) : null;
+    const filesFor = (s, k) => (s ? [...splitBubbles(s.prompt).map((_, n) => urls.voice(k.key, n + 1)), ...s.choices.map((c) => urls.outcome(k.key, c.id))] : []);
+    audio.preload([
+      ...SFX_NAMES.map(urls.sfx),
+      urls.music(sceneDef.music), urls.ambience(sceneDef.ambience),
+      ...filesFor(scenario, sc),
+      ...(nextSc ? [urls.music(SCENES[nextSc.scene].music), urls.ambience(SCENES[nextSc.scene].ambience), ...filesFor(next, nextSc)] : []),
+    ]);
+  }, [unlocked, sceneDef, phase, audio, scenarios, index, level, scenario, sc]);
+
+  /* ── Each line: its recorded voice if there is one, else Read aloud or voice blips while it types ── */
+  useEffect(() => {
+    if (!line) return undefined;
+    setTyped(calm ? lineText.length : 0);
+    audio.sfx('bubble');
+    const run = voiceRun.current + 1;
+    voiceRun.current = run;
+    const profile = CHARACTERS[line.who] ?? CHARACTERS.mila;
+    const speakNow = () => {
+      if (voiceRun.current !== run) return;
+      setWaitingVoice(false);
+      voiced.current = false;
+      let handle = audio.playVoice(line.key);
+      if (!handle && settings.readAloud) handle = audio.speak(lineText, profile.speech);
+      if (handle) {
+        voiced.current = true;
+        setTalking(true);
+        handle.ended.then(() => voiceRun.current === run && setTalking(false));
+      } else setTalking(!calm);
+    };
+    if (audio.has(line.key) || !audio.state.started) speakNow();
+    else {
+      // A recorded line may still be loading: wait for it briefly, never longer (the blips take over).
+      setWaitingVoice(true);
+      const timer = window.setTimeout(speakNow, 400);
+      // Loaded, or known to have no file: go on at once (no file is the usual case: no wait at all).
+      audio.load(line.key).then(() => {
+        window.clearTimeout(timer);
+        speakNow();
+      });
+    }
+    return () => {
+      voiceRun.current += 1;
+      audio.stopVoice();
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, index, bubble, audio]);
+
+  // Music ducks while a character "talks" with blips, as it does for a recorded line.
+  const blipping = typing && settings.blips && !settings.readAloud;
+  useEffect(() => {
+    if (!blipping) return undefined;
+    audio.duck(true);
+    return () => {
+      if (!audio.state.voices) audio.duck(false);
+    };
+  }, [blipping, audio]);
+
+  // The typewriter (and the blips, one every few letters, when nothing else is speaking).
+  useEffect(() => {
+    if (!typing) {
+      if (!audio.state.voices) setTalking(false);
+      return undefined;
+    }
+    const profile = (CHARACTERS[line.who] ?? CHARACTERS.mila).voice;
+    const t = window.setTimeout(() => {
+      setTyped((n) => n + 1);
+      const ch = lineText[typed];
+      if (settings.blips && !settings.readAloud && !voiced.current && typed % 3 === 0 && /\S/.test(ch)) audio.blip(profile, ch);
+    }, TYPE_MS);
+    return () => window.clearTimeout(t);
+  }, [typing, typed, lineText, line, settings.blips, settings.readAloud, audio]);
+
+  /* ── Moving on ── */
+  const finishTyping = () => {
+    setWaitingVoice(false);
+    voiceRun.current += 1;
+    setTyped(lineText.length);
+    audio.stopVoice();
+    setTalking(false);
+  };
+  const deal = useCallback(() => {
+    setPhase('deal');
+    setDealt(0);
+    audio.sfx('deal');
+    const steps = calm ? [0, 0, 0] : [350, 650, 950];
+    steps.forEach((ms, i) => window.setTimeout(() => {
+      setDealt(i + 1);
+      audio.sfx('flip');
+    }, ms));
+    window.setTimeout(() => {
+      setPhase('choose');
+      setFocusPos(0);
+      window.setTimeout(() => cardRefs.current[0]?.focus({ preventScroll: true }), 30);
+    }, calm ? 50 : 1250);
+  }, [audio, calm]);
+
+  const advance = () => {
+    if (phase !== 'dialogue') return;
+    if (!lineDone) return finishTyping();
+    if (bubble < bubbles.length - 1) {
+      setBubble((b) => b + 1);
+      return undefined;
+    }
+    return deal();
+  };
+
+  const confirm = (choice) => {
+    if (phase !== 'choose' || !choice) return;
+    const good = choice.points === best.points;
+    setAnswers((a) => ({ ...a, [scenario.id]: choice.id }));
+    setResults((list) => [...list, { scenario, choice, good }]);
+    audio.sfx('confirm');
+    window.setTimeout(() => {
+      audio.sfx(good ? 'correct' : 'wrong');
+      buzz(good ? 40 : [30, 60, 30]);
+    }, 180);
+    const nextStreak = good ? streak + 1 : 0;
+    setStreak(nextStreak);
+    if (good && nextStreak >= 2) window.setTimeout(() => audio.sfx('streak'), 700);
+    // Meters and XP pops: visual only (the server scores the decision ids).
+    const d = meterDelta(choice.points);
+    setMeters((m) => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, Math.max(5, Math.min(100, v + d[k]))])));
+    setXpPop({ key: Date.now(), xp: Math.round((xpPer * choice.points) / 100) });
+    window.setTimeout(() => audio.sfx('xp'), 900);
+    setSelected(null);
+    setBubble(0);
+    setPhase('outcome');
+  };
+
+  const choose = (choice, pos) => {
+    if (phase !== 'choose') return;
+    setFocusPos(pos);
+    if (selected === choice.id) confirm(choice);
+    else {
+      setSelected(choice.id);
+      audio.sfx('select');
+    }
+  };
+
+  const nextScenario = () => {
+    audio.stopVoice();
+    if (index < scenarios.length - 1) {
+      audio.sfx('transition');
+      setIndex((i) => i + 1);
+      setBubble(0);
+      setXpPop(null);
+      setPhase('dialogue');
+    } else {
+      setPhase('final');
+      audio.sfx('complete');
+    }
+  };
+
+  const finish = () => {
+    if (sent.current) return;
+    sent.current = true;
+    audio.sfx('click');
+    onComplete({ choices: answers });
+    window.setTimeout(() => {
+      sent.current = false;
+    }, 5000);
+  };
+
+  // Keyboard: Enter/Space advance the story; 1–3 pick a card, arrows move between cards, Enter confirms.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.target?.closest?.('.sg-audio__panel, input, textarea, select')) return;
+      if (phase === 'choose') {
+        const n = Number(e.key);
+        if (n >= 1 && n <= order.length) {
+          e.preventDefault();
+          choose(order[n - 1], n - 1);
+          cardRefs.current[n - 1]?.focus({ preventScroll: true });
+        } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const p = (focusPos + (e.key === 'ArrowRight' ? 1 : -1) + order.length) % order.length;
+          setFocusPos(p);
+          cardRefs.current[p]?.focus({ preventScroll: true });
+          audio.sfx('hover');
+        }
+      } else if (phase === 'dialogue' && (e.key === 'Enter' || e.key === ' ') && !(e.target instanceof HTMLButtonElement)) {
+        e.preventDefault();
+        advance();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  if (!scenario && phase !== 'final') return <p className="text-muted">This mission has no scenarios.</p>;
+
+  const outcomeMood = phase === 'outcome' ? (isGood ? 'good' : 'bad') : phase === 'final' ? 'good' : null;
+  const speakerId = phase === 'outcome' ? 'mila' : sc?.speaker;
+  // The guide stands on the left; the scenario's villager on the right.
+  const villager = sc ? (sc.speaker === 'mila' ? sc.listener : sc.speaker) : null;
+  const speakerExpr = phase === 'outcome' ? (isGood ? 'happy' : 'thinking') : sc?.mood ?? 'neutral';
+  const otherExpr = phase === 'outcome' ? (isGood ? 'happy' : 'worried') : 'thinking';
+  const goodCount = results.filter((x) => x.good).length;
+
+  return (
+    <div
+      ref={rootRef}
+      className={`sg sg--${phase} ${calm ? 'is-calm' : ''} ${hidden ? 'is-hidden' : ''}`}
+      style={fit ? { '--sg-fit': `${fit}px` } : undefined}
+    >
+      <Scene sceneId={phase === 'final' ? 'harvest-festival' : sc.scene} variant={phase === 'final' ? 'day' : sc.variant} outcome={outcomeMood} label={phase === 'final' ? SCENES['harvest-festival'].title : sceneDef.title} />
+
+      {/* HUD: progress, streak, the (visual) meters, sound settings */}
+      <header className="sg-hud">
+        <div className="sg-hud__progress" aria-label={`Scenario ${Math.min(index + 1, scenarios.length)} of ${scenarios.length}`}>
+          {scenarios.map((s, i) => (
+            <span key={s.id} className={`sg-dot ${i < results.length ? (results[i].good ? 'is-good' : 'is-miss') : i === index ? 'is-now' : ''}`} />
+          ))}
+          <span className="sg-hud__count">{Math.min(index + 1, scenarios.length)}/{scenarios.length}</span>
+          {streak >= 2 && <span className="sg-streak" key={streak}><Icon name="flame" size={14} /> {streak}</span>}
+        </div>
+        <div className="sg-meters" aria-label="Village meters (for fun; not your score)">
+          {METERS.map((m) => (
+            <div key={m.id} className="sg-meter" title={`${m.label} ${meters[m.id]}%`}>
+              <Icon name={m.icon} size={14} />
+              <span className="sg-meter__bar"><span style={{ width: `${meters[m.id]}%` }} /></span>
+              <span className="sr-only">{m.label} {meters[m.id]}%</span>
+            </div>
+          ))}
+        </div>
+        <AudioSettings settings={settings} update={update} muted={muted} setMuted={setMuted} />
+      </header>
+
+      {phase !== 'final' && (
+        <>
+          {/* The cast */}
+          <div className="sg-cast" aria-hidden="true">
+            <div className={`sg-actor is-left ${speakerId === 'mila' ? 'is-speaking' : ''}`}>
+              <Character id="mila" expression={speakerId === 'mila' ? speakerExpr : otherExpr} talking={talking && speakerId === 'mila'} />
+            </div>
+            {villager && villager !== 'mila' && (
+              <div className={`sg-actor is-right ${speakerId === villager ? 'is-speaking' : ''}`}>
+                <Character id={villager} expression={speakerId === villager ? speakerExpr : otherExpr} talking={talking && speakerId === villager} />
+              </div>
+            )}
+          </div>
+
+          {/* The speech bubble (visual-novel style), always on screen as captions */}
+          {(phase === 'dialogue' || phase === 'outcome') && line && (
+            <section
+              className={`sg-bubble ${phase === 'outcome' ? (isGood ? 'is-good' : 'is-bad') : ''}`}
+              onClick={phase === 'dialogue' ? advance : undefined}
+              data-own-sound
+            >
+              <div className="sg-bubble__tag">
+                <CharacterBadge id={line.who} expression={line.who === speakerId ? speakerExpr : 'neutral'} talking={talking} />
+                <span><strong>{CHARACTERS[line.who]?.name}</strong> <small>{CHARACTERS[line.who]?.role}</small></span>
+                {scenario.dataVisual && phase === 'dialogue' && (
+                  <span className={`sg-data is-${scenario.dataVisual.trend}`}>
+                    <Icon name={scenario.dataVisual.trend === 'down' ? 'trend-down' : 'trend-up'} size={14} /> {scenario.dataVisual.value} <small>{scenario.dataVisual.label}</small>
+                  </span>
+                )}
+                <button
+                  type="button"
+                  className="sg-iconbtn sg-replay"
+                  data-own-sound
+                  aria-label="Replay this line"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setTyped(0);
+                    voiceRun.current += 1;
+                    const h = audio.playVoice(line.key) ?? (settings.readAloud ? audio.speak(lineText, CHARACTERS[line.who]?.speech) : null);
+                    setTalking(true);
+                    h?.ended.then(() => setTalking(false));
+                  }}
+                >
+                  <Icon name="refresh" size={16} />
+                </button>
+              </div>
+              <p className="sg-bubble__text" aria-hidden="true">{lineText.slice(0, typed)}<span className="sg-caret" /></p>
+              <p className="sr-only" aria-live="polite">{CHARACTERS[line.who]?.name}: {lineText}</p>
+
+              {phase === 'dialogue' && (
+                <button type="button" className="sg-next" data-own-sound onClick={(e) => { e.stopPropagation(); advance(); }}>
+                  {!lineDone ? 'Skip' : bubble < bubbles.length - 1 ? 'Next' : 'Show my choices'} <Icon name="chevron-right" size={18} />
+                </button>
+              )}
+              {phase === 'outcome' && lineDone && (
+                <div className="sg-why">
+                  <p><strong>Why?</strong> {scenario.explanation}</p>
+                  {!isGood && best && <p className="sg-tip"><Icon name="lightbulb" size={16} /> Next time, try: <strong>{best.title}</strong>.</p>}
+                  <button type="button" className="sg-next is-primary" data-own-sound onClick={nextScenario}>
+                    {index < scenarios.length - 1 ? 'Next situation' : 'See my summary'} <Icon name="arrow-right" size={18} />
+                  </button>
+                </div>
+              )}
+              {phase === 'outcome' && !lineDone && (
+                <button type="button" className="sg-next" data-own-sound onClick={finishTyping}>Skip <Icon name="chevron-right" size={18} /></button>
+              )}
+              {xpPop && phase === 'outcome' && <span key={xpPop.key} className="sg-xp" aria-hidden="true">+{xpPop.xp} XP</span>}
+            </section>
+          )}
+
+          {/* While choosing, the situation stays readable as a short caption. */}
+          {(phase === 'deal' || phase === 'choose') && (
+            <section className="sg-recap" aria-label="The situation">
+              <CharacterBadge id={sc.speaker} expression={sc.mood} />
+              <p>{scenario.prompt}</p>
+            </section>
+          )}
+
+          {/* The hand of decision cards */}
+          {(phase === 'deal' || phase === 'choose' || phase === 'outcome') && (
+            <div className={`sg-hand ${selected ? 'has-selected' : ''}`} role="group" aria-label="Your choices">
+              {phase === 'choose' && (
+                <p className="sg-hand__help" id="sg-hand-help">{selected ? 'Tap the card again (or press Enter) to confirm.' : 'Pick a card: tap it, or press 1, 2 or 3.'}</p>
+              )}
+              {order.map((choice, pos) => {
+                const isChosen = chosen?.id === choice.id;
+                if (phase === 'outcome' && !isChosen) return null;
+                const faceUp = phase !== 'deal' || dealt > pos;
+                return (
+                  <button
+                    key={choice.id}
+                    ref={(el) => { cardRefs.current[pos] = el; }}
+                    type="button"
+                    data-own-sound
+                    className={`dc ${faceUp ? 'is-up' : ''} ${dealt > pos || phase !== 'deal' ? 'is-dealt' : ''} ${selected === choice.id ? 'is-selected' : ''} ${isChosen ? 'is-chosen' : ''}`}
+                    style={{ '--rot': `${(pos - (order.length - 1) / 2) * 6}deg`, '--lift': `${Math.abs(pos - (order.length - 1) / 2) * 10}px` }}
+                    onClick={() => choose(choice, pos)}
+                    onPointerEnter={() => phase === 'choose' && audio.sfx('hover')}
+                    disabled={phase !== 'choose'}
+                    tabIndex={phase === 'choose' ? (focusPos === pos ? 0 : -1) : -1}
+                    aria-pressed={selected === choice.id}
+                    aria-describedby={phase === 'choose' ? 'sg-hand-help' : undefined}
+                    aria-label={`Card ${pos + 1}: ${choice.title}. ${choice.description}${selected === choice.id ? '. Selected: press again to confirm.' : ''}`}
+                  >
+                    <span className="dc__inner">
+                      <CardFace choice={choice} palette={palettes[pos]} number={pos + 1} />
+                      <CardBack />
+                    </span>
+                  </button>
+                );
+              })}
+              {phase === 'choose' && selected && (
+                <button type="button" className="sg-confirm" data-own-sound onClick={() => confirm(order.find((c) => c.id === selected))}>
+                  <Icon name="check" size={18} /> Confirm
+                </button>
+              )}
+            </div>
+          )}
+        </>
+      )}
+
+      {phase === 'final' && (
+        <section className="sg-final" aria-labelledby="sg-final-title">
+          <div className="sg-confetti" aria-hidden="true">
+            {Array.from({ length: 24 }, (_, i) => <span key={i} style={{ '--x': `${(i * 41) % 100}%`, '--d': `${(i % 8) * 90}ms`, '--r': `${(i % 5) * 60 - 120}deg` }} />)}
+          </div>
+          <div className="sg-final__card">
+            <Character id="mila" expression="happy" className="sg-final__guide" />
+            <h2 id="sg-final-title">{goodCount === scenarios.length ? 'Amazing work!' : goodCount > 0 ? 'Good job!' : 'Nice try!'}</h2>
+            <p>You made the best choice in <strong>{goodCount} of {scenarios.length}</strong> situations.</p>
+            <ol className="sg-summary">
+              {results.map(({ scenario: s, choice, good }) => (
+                <li key={s.id} className={good ? 'is-good' : 'is-miss'}>
+                  <Icon name={good ? 'check-circle' : 'refresh'} size={18} />
+                  <span><strong>{choice.title}</strong> · {SCENES[sceneFor(level, s).scene]?.title}</span>
+                </li>
+              ))}
+            </ol>
+            <button type="button" className="sg-next is-primary" data-own-sound onClick={finish}><Icon name="trophy" size={18} /> See my results</button>
+            <p className="sg-final__note">Your real score is worked out by AgriCore when you see your results.</p>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

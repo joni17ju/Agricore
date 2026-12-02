@@ -22,6 +22,8 @@ import PopulationGame from '../../components/missions/population/PopulationGame.
 // The farm game (canvas engine) is its own chunk, loaded only when a farm mission starts.
 const IpmFarmGame = lazy(() => import('../../components/missions/ipmfarm/IpmFarmGame.jsx'));
 const PhotoLabellingGame = lazy(() => import('../../components/missions/labelling/PhotoLabellingGame.jsx'));
+// Module 1: the animated cartoon scenario game (2D, no three.js), for its decision levels.
+const ScenarioGame = lazy(() => import('../../components/missions/scenario/ScenarioGame.jsx'));
 import { hasWebGL, prefersReducedMotion } from '../../components/missions3d/capability.js';
 import { MissionSoundControl, MissionSoundProvider, useMissionSound } from '../../components/missions/sound/MissionSound.jsx';
 
@@ -269,7 +271,9 @@ function MissionPlayScreen() {
   const { mission, module, lesson, totalLevels, totalXP, bestScore, moduleMission } = data;
   const mapPath = moduleMission?.path ?? `/student/modules/${module._id}`;
   const gameType = missionGameType(module, mission);
-  const Game = GAMES[gameType];
+  const scenarioGame = gameType === GAME_TYPES.DECISION_MAKING && module.moduleNumber === 1;
+  const Game = scenarioGame ? ScenarioGame : GAMES[gameType];
+  const use3D = Boolean(GAMES_3D[gameType]) && !scenarioGame;
   const intro = buildIntro({ gameType, mission, lesson, totalLevels, moduleMission });
   const autosaves = AUTOSAVE_GAMES.includes(gameType);
   const savedRun = autosaves && phase === 'intro' ? readRun(runKey) : null;
@@ -434,7 +438,7 @@ function MissionPlayScreen() {
 
         {(phase === 'playing' || phase === 'submitting') && (
           <div className={`mission-stage ${phase === 'submitting' ? 'is-submitting' : ''}`}>
-            {GAMES_3D[gameType] && webgl ? (
+            {use3D && webgl ? (
               <Fallback2D key={attemptKey} fallback={<Game key={attemptKey} mission={mission} module={module} totalLevels={totalLevels} onComplete={handleComplete} seed={seed} />}>
                 <Suspense fallback={<Loading3D />}>
                   {(() => {
@@ -445,7 +449,7 @@ function MissionPlayScreen() {
               </Fallback2D>
             ) : (
               <>
-                {GAMES_3D[gameType] && <SimpleViewNote reason="no-webgl" />}
+                {use3D && <SimpleViewNote reason="no-webgl" />}
                 {/* The inspection and farm games are their own canvas games, with no 3D version. */}
                 <Suspense fallback={<LoadingState label="Loading the farm…" />}>
                   <Game

@@ -1,0 +1,276 @@
+{
+  "note": "Voice lines of the Module 1 scenario game, made from the scenario text by the same splitting as the game. Used by docs/audio-guide.md and npm run check:audio. If the scenarios are edited, regenerate (see the guide).",
+  "scenes": {
+    "village-market": {
+      "title": "A crowded village market",
+      "music": "curious",
+      "ambience": "crowd"
+    },
+    "rice-pests": {
+      "title": "Pests swarming a rice field",
+      "music": "tense",
+      "ambience": "insects"
+    },
+    "tomato-disease": {
+      "title": "Leaf spots spreading in a tomato field",
+      "music": "curious",
+      "ambience": "birds"
+    },
+    "storehouse": {
+      "title": "Moldy corn in a humid storehouse",
+      "music": "tense",
+      "ambience": "rain"
+    },
+    "eggplant-garden": {
+      "title": "Lady beetles on eggplant leaves",
+      "music": "calm",
+      "ambience": "birds"
+    },
+    "snail-paddy": {
+      "title": "Golden apple snails in a flooded paddy",
+      "music": "tense",
+      "ambience": "water"
+    },
+    "banana-lab": {
+      "title": "A field school beside a wilting banana farm",
+      "music": "curious",
+      "ambience": "wind"
+    },
+    "farmers-meeting": {
+      "title": "A farmers’ meeting in the village plaza",
+      "music": "calm",
+      "ambience": "crowd"
+    },
+    "corn-field": {
+      "title": "Weeds choking a corn field",
+      "music": "calm",
+      "ambience": "wind"
+    },
+    "harvest-festival": {
+      "title": "A full granary at harvest time",
+      "music": "victory",
+      "ambience": "birds"
+    }
+  },
+  "lines": [
+    {
+      "key": "l1-s1",
+      "level": 1,
+      "scenarioId": "s1",
+      "scene": "village-market",
+      "speaker": "mila",
+      "bubbles": [
+        "World population is rapidly growing, creating a massive food shortage crisis.",
+        "How should farmers respond to ensure everyone has enough to eat?"
+      ],
+      "outcomes": [
+        {
+          "decisionId": "c1",
+          "title": "Raise Food Production",
+          "text": "Harvests grow and more families are fed. Protecting those crops keeps the gains."
+        },
+        {
+          "decisionId": "c2",
+          "title": "Maintain Current Output",
+          "text": "Supply stays flat while demand keeps rising — the shortage gets worse."
+        },
+        {
+          "decisionId": "c3",
+          "title": "Halt Farm Expansion",
+          "text": "Land is conserved, but nothing is done to close the food gap."
+        }
+      ]
+    },
+    {
+      "key": "l1-s2",
+      "level": 1,
+      "scenarioId": "s2",
+      "scene": "rice-pests",
+      "speaker": "ramon",
+      "bubbles": [
+        "A province loses about 30% of its rice harvest to pests and diseases every season.",
+        "Before clearing any new land, what is the most effective first step?"
+      ],
+      "outcomes": [
+        {
+          "decisionId": "c1",
+          "title": "Clear New Farmland",
+          "text": "More land is planted, but the same losses continue and forests are lost."
+        },
+        {
+          "decisionId": "c2",
+          "title": "Reduce Crop Losses",
+          "text": "Recovering even part of the lost 30% adds food without clearing land."
+        },
+        {
+          "decisionId": "c3",
+          "title": "Rely on Imports",
+          "text": "Shortages ease for now, but costs rise and local farmers do not benefit."
+        }
+      ]
+    },
+    {
+      "key": "l2-s1",
+      "level": 2,
+      "scenarioId": "s1",
+      "scene": "tomato-disease",
+      "speaker": "jun",
+      "bubbles": [
+        "Two weeks before harvest, a tomato farmer sees leaf spots spreading across the field.",
+        "The buyer has warned that blemished fruit will be rejected."
+      ],
+      "outcomes": [
+        {
+          "decisionId": "c1",
+          "title": "Ignore It",
+          "text": "The disease spreads to the fruit and much of the harvest is rejected."
+        },
+        {
+          "decisionId": "c2",
+          "title": "Monitor and Protect",
+          "text": "The spread slows, fruit quality is kept and the buyer accepts the harvest."
+        },
+        {
+          "decisionId": "c3",
+          "title": "Harvest Everything Now",
+          "text": "Unripe fruit sells poorly and the yield potential is lost."
+        }
+      ]
+    },
+    {
+      "key": "l2-s2",
+      "level": 2,
+      "scenarioId": "s2",
+      "scene": "storehouse",
+      "speaker": "nena",
+      "bubbles": [
+        "Harvested corn stored in a humid warehouse has started to grow mold."
+      ],
+      "outcomes": [
+        {
+          "decisionId": "c1",
+          "title": "Dry and Ventilate",
+          "text": "Mold growth stops and the grain stays safe to eat."
+        },
+        {
+          "decisionId": "c2",
+          "title": "Sell It Quickly",
+          "text": "Moldy grain can carry mycotoxins that harm people and animals."
+        },
+        {
+          "decisionId": "c3",
+          "title": "Blend With Clean Grain",
+          "text": "The contamination spreads to the clean grain."
+        }
+      ]
+    },
+    {
+      "key": "l3-s1",
+      "level": 3,
+      "scenarioId": "s1",
+      "scene": "eggplant-garden",
+      "speaker": "jun",
+      "bubbles": [
+        "A farmer finds several lady beetles on eggplant leaves and wants to spray right away."
+      ],
+      "outcomes": [
+        {
+          "decisionId": "c1",
+          "title": "Spray Immediately",
+          "text": "The spray kills beneficial insects that were eating aphids."
+        },
+        {
+          "decisionId": "c2",
+          "title": "Identify First",
+          "text": "Lady beetles are natural enemies — keeping them helps control aphids."
+        },
+        {
+          "decisionId": "c3",
+          "title": "Remove by Hand",
+          "text": "Time is wasted removing helpful predators."
+        }
+      ]
+    },
+    {
+      "key": "l3-s2",
+      "level": 3,
+      "scenarioId": "s2",
+      "scene": "snail-paddy",
+      "speaker": "ramon",
+      "bubbles": [
+        "Golden apple snails are eating newly transplanted rice seedlings in a paddy."
+      ],
+      "outcomes": [
+        {
+          "decisionId": "c1",
+          "title": "They Are Pests",
+          "text": "Correct — mollusks that injure crops are pests and need management."
+        },
+        {
+          "decisionId": "c2",
+          "title": "Not Pests",
+          "text": "Pests include mollusks, vertebrates, weeds and pathogens — not only insects."
+        },
+        {
+          "decisionId": "c3",
+          "title": "Only if Diseased",
+          "text": "Direct feeding damage is already enough to make them pests."
+        }
+      ]
+    },
+    {
+      "key": "l5-s1",
+      "level": 5,
+      "scenarioId": "s1",
+      "scene": "banana-lab",
+      "speaker": "ramon",
+      "bubbles": [
+        "Banana plants are wilting. Older leaves turn yellow and the inside of the pseudostem shows brown streaks."
+      ],
+      "outcomes": [
+        {
+          "decisionId": "c1",
+          "title": "Plant Pathologist",
+          "text": "Vascular discoloration and wilting point to a disease — the right expert."
+        },
+        {
+          "decisionId": "c2",
+          "title": "Entomologist",
+          "text": "Borers can be checked, but the symptoms point mainly to a disease."
+        },
+        {
+          "decisionId": "c3",
+          "title": "Agricultural Economist",
+          "text": "Useful later for decisions, but cannot diagnose the problem."
+        }
+      ]
+    },
+    {
+      "key": "l5-s2",
+      "level": 5,
+      "scenarioId": "s2",
+      "scene": "farmers-meeting",
+      "speaker": "nena",
+      "bubbles": [
+        "Farmers in a village spray pesticides every week whether or not pests are present."
+      ],
+      "outcomes": [
+        {
+          "decisionId": "c1",
+          "title": "Extension Worker",
+          "text": "Farmers learn to monitor and spray only when needed."
+        },
+        {
+          "decisionId": "c2",
+          "title": "Pesticide Chemist",
+          "text": "Stronger chemicals do not fix the habit of unnecessary spraying."
+        },
+        {
+          "decisionId": "c3",
+          "title": "Plant Breeder",
+          "text": "Helpful in the long term, but the spraying habit remains."
+        }
+      ]
+    }
+  ]
+}
