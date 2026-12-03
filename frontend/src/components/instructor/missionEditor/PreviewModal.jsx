@@ -27,6 +27,7 @@ const GAMES = {
   'photo-labelling': LabellingGame,
   // Module 2: the Plant Clinic, with its tool clues worked out locally on the draft.
   'plant-clinic': lazy(() => import('../../missions/clinic/ClinicPreview.jsx')),
+  'pest-identification': lazy(() => import('../../missions/pest/PestPreview.jsx')),
 };
 
 /**

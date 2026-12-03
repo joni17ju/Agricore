@@ -11,7 +11,10 @@
     "seed": "node scripts/generateMockActivity.mjs",
     "check:labelling": "node scripts/check-labelling.mjs",
     "check:audio": "node scripts/check-audio.mjs",
-    "check:plant-clinic-layout": "node scripts/check-plant-clinic-layout.mjs"
+    "check:plant-clinic-layout": "node scripts/check-plant-clinic-layout.mjs",
+    "check:pest-id-layout": "node scripts/check-pest-id-layout.mjs",
+    "check:entomology-photos": "node scripts/check-entomology-photos.mjs",
+    "fetch:entomology-photos": "node ../backend/scripts/fetch-entomology-photos.js"
   },
   "dependencies": {
     "@react-spring/three": "^10.1.2",

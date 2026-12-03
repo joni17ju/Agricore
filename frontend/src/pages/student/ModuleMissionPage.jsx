@@ -1,6 +1,6 @@
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { GAME_TYPE_INFO, missionGameType } from '../../constants/gameTypes.js';
+import { GAME_TYPES, GAME_TYPE_INFO, missionGameType } from '../../constants/gameTypes.js';
 import { LESSON_STATE } from '../../constants/rules.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
@@ -71,8 +71,11 @@ export default function ModuleMissionPage() {
   if (entry.state === LESSON_STATE.LOCKED) {
     return <ErrorState error={{ status: 403, message: `Clear Module ${module.moduleNumber - 1} to unlock this module and its mission.` }} backTo="/student/missions" />;
   }
-  const info = GAME_TYPE_INFO[mission.mainGameType];
   const main = mission.levels.filter((level) => level.kind === 'main');
+  // Module 3's main levels are the photo Pest Identification game: name it (and offer the Pest Dex).
+  const pestGame = main.some((level) => missionGameType(module, level.mission) === GAME_TYPES.PEST_ID);
+  const shownType = pestGame ? GAME_TYPES.PEST_ID : mission.mainGameType;
+  const info = GAME_TYPE_INFO[shownType];
   const review = mission.levels.filter((level) => level.kind === 'review');
   const next = mission.levels.find((level) => !level.isPassed && level.state !== LESSON_STATE.LOCKED);
   const unfinished = entry.lessons.filter((lesson) => lesson.state !== LESSON_STATE.COMPLETED);
@@ -99,7 +102,7 @@ export default function ModuleMissionPage() {
       <section className="module-hero mission-hero anim-fade-up">
         <div className="module-hero__row">
           <div>
-            <span className="mission-hero__kicker"><Icon name={gameIcon(mission.mainGameType)} size={14} /> {info?.label} game</span>
+            <span className="mission-hero__kicker"><Icon name={gameIcon(shownType)} size={14} /> {info?.label} game</span>
             <h1>{mission.title}</h1>
             <p>{mission.passedLevels} of {mission.totalLevels} levels passed</p>
           </div>
@@ -107,11 +110,14 @@ export default function ModuleMissionPage() {
         </div>
         <ProgressBar value={mission.progressPercent} size="md" label={`${mission.passedLevels} of ${mission.totalLevels} levels passed`} />
         <p>{info?.shortDescription}</p>
-        {next && (
+        {(next || pestGame) && (
           <div className="mission-hero__actions">
-            <Button size="lg" icon="play" to={`/student/missions/${next.mission._id}/play`}>
-              {mission.passedLevels ? 'Continue' : 'Start'}: Level {next.position}
-            </Button>
+            {next && (
+              <Button size="lg" icon="play" to={`/student/missions/${next.mission._id}/play`}>
+                {mission.passedLevels ? 'Continue' : 'Start'}: Level {next.position}
+              </Button>
+            )}
+            {pestGame && <Button variant="secondary" icon="book" to="/student/pest-dex">Pest Dex</Button>}
           </div>
         )}
       </section>
@@ -142,7 +148,7 @@ export default function ModuleMissionPage() {
       ) : (
         <>
           <section className="level-map" aria-label={`${mission.title}: levels`}>
-            <h2 className="level-map__title"><Icon name={gameIcon(mission.mainGameType)} size={18} /> {info?.label} levels</h2>
+            <h2 className="level-map__title"><Icon name={gameIcon(shownType)} size={18} /> {info?.label} levels</h2>
             <ol className="level-map__path">
               {main.map((level, i) => <LevelStop key={level.mission._id} level={level} module={module} index={i} />)}
             </ol>

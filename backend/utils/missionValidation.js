@@ -20,6 +20,7 @@
 import { validateFarmScenario } from './ipmFarm.js';
 import { validateLabellingScenario } from './photoLabelling.js';
 import { validateClinicScenario } from './plantClinic.js';
+import { validatePestScenario } from './pestId.js';
 
 /** Max XP a single mission may award. Twice the highest module tier (250). */
 export const MAX_XP_LIMIT = 500;
@@ -560,6 +561,11 @@ function plantClinic(c, data) {
   for (const w of warnings) c.warn(w.path, w.message);
 }
 
+/** Pest Identification (utils/pestId.js): specimens, photos, clues, choices and the key. */
+function pestIdentification(c, data) {
+  for (const message of validatePestScenario(data)) c.error('scenarioData', message);
+}
+
 const VALIDATORS = {
   'decision-making': decisionMaking,
   identification,
@@ -571,6 +577,7 @@ const VALIDATORS = {
   'ipm-farm': ipmFarm,
   'photo-labelling': photoLabelling,
   'plant-clinic': plantClinic,
+  'pest-identification': pestIdentification,
 };
 
 /**

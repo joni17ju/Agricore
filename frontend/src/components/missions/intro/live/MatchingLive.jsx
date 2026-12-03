@@ -4,7 +4,8 @@ import MatchingGame from '../../matching/MatchingGame.jsx';
 import { useDemo } from './liveHooks.js';
 
 /*
- * Module 3 (the matching game), in miniature, with the game's own board:
+ * The matching game (Module 3 before its Pest Identification rebuild; still
+ * used by any matching level), in miniature, with the game's own board:
  * the TARGET PEST card ("What is this pest?") and the level's three columns,
  * whose option cards flip up one column at a time. Then an EXAMPLE pair
  * that is not part of the level (a bird is not an insect) snaps together

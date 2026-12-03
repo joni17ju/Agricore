@@ -26,6 +26,8 @@ const PhotoLabellingGame = lazy(() => import('../../components/missions/labellin
 const ScenarioGame = lazy(() => import('../../components/missions/scenario/ScenarioGame.jsx'));
 // Module 2: the Plant Clinic investigation game (its own chunk).
 const PlantClinicGame = lazy(() => import('../../components/missions/clinic/PlantClinicGame.jsx'));
+// Module 3: the photo-based Pest Identification game (its own chunk).
+const PestIdGame = lazy(() => import('../../components/missions/pest/PestIdGame.jsx'));
 import { hasWebGL, prefersReducedMotion } from '../../components/missions3d/capability.js';
 import { MissionSoundControl, MissionSoundProvider, useMissionSound } from '../../components/missions/sound/MissionSound.jsx';
 import ExitDialog from '../../components/missions/exit/ExitDialog.jsx';
@@ -112,6 +114,7 @@ const GAMES = {
   [GAME_TYPES.IPM_FARM]: IpmFarmGame,
   [GAME_TYPES.PHOTO_LABELLING]: PhotoLabellingGame,
   [GAME_TYPES.PLANT_CLINIC]: PlantClinicGame,
+  [GAME_TYPES.PEST_ID]: PestIdGame,
 };
 
 /*
@@ -160,7 +163,7 @@ const ENDED_MESSAGES = {
  * save is removed once the attempt is submitted or has ended.
  */
 const LABELLING_GAMES = [GAME_TYPES.PHOTO_LABELLING, GAME_TYPES.DRAG_AND_DROP];
-const AUTOSAVE_GAMES = [GAME_TYPES.IPM_FARM, ...LABELLING_GAMES, GAME_TYPES.PLANT_CLINIC];
+const AUTOSAVE_GAMES = [GAME_TYPES.IPM_FARM, ...LABELLING_GAMES, GAME_TYPES.PLANT_CLINIC, GAME_TYPES.PEST_ID];
 const RESUME_MAX_AGE_MS = 6 * 60 * 60 * 1000;
 const autosaveKey = (userId, missionId) => `agricore.ipmRun.${userId}.${missionId}`;
 function readRun(key) {
@@ -303,7 +306,7 @@ function MissionPlayScreen() {
     attemptIdRef.current = savedRun.attemptId;
     setRunAttemptId(savedRun.attemptId);
     setSeed(savedRun.seed);
-    setResume({ log: savedRun.log, day: savedRun.day, labelling: savedRun.labelling ?? null, clinic: savedRun.clinic ?? null });
+    setResume({ log: savedRun.log, day: savedRun.day, labelling: savedRun.labelling ?? null, clinic: savedRun.clinic ?? null, pest: savedRun.pest ?? null });
     setOpenTutorial(false);
     setLabelling(savedRun.labelling?.cards ? { cards: savedRun.labelling.cards } : null);
     startedAt.current = Date.now();
@@ -430,10 +433,10 @@ function MissionPlayScreen() {
             backTo={mapPath}
             bestScore={bestScore}
             onStart={() => start()}
-            startLabel={savedRun ? (LABELLING_GAMES.includes(gameType) || gameType === GAME_TYPES.PLANT_CLINIC ? 'Start again' : 'Start a new season') : null}
+            startLabel={savedRun ? (LABELLING_GAMES.includes(gameType) || gameType === GAME_TYPES.PLANT_CLINIC || gameType === GAME_TYPES.PEST_ID ? 'Start again' : 'Start a new season') : null}
             isStarting={isStarting}
             resume={savedRun ? {
-              label: gameType === GAME_TYPES.DRAG_AND_DROP || gameType === GAME_TYPES.PLANT_CLINIC ? 'Resume level' : gameType === GAME_TYPES.PHOTO_LABELLING ? `Resume (photo ${savedRun.week ?? 1})` : `Resume season (week ${savedRun.week ?? 1})`,
+              label: gameType === GAME_TYPES.DRAG_AND_DROP || gameType === GAME_TYPES.PLANT_CLINIC || gameType === GAME_TYPES.PEST_ID ? 'Resume level' : gameType === GAME_TYPES.PHOTO_LABELLING ? `Resume (photo ${savedRun.week ?? 1})` : `Resume season (week ${savedRun.week ?? 1})`,
               onResume: resumeRun,
             } : null}
             onTutorial={intro.tutorial ? () => start({ tutorial: true }) : null}
@@ -484,7 +487,7 @@ function MissionPlayScreen() {
                     seed={seed}
                     {...(autosaves ? { resume, autosave: { key: runKey, attemptId: runAttemptId } } : {})}
                     {...(gameType === GAME_TYPES.IPM_FARM ? { openTutorial } : {})}
-                    {...(gameType === GAME_TYPES.PLANT_CLINIC ? { attempt: { id: runAttemptId }, openTutorial } : {})}
+                    {...(gameType === GAME_TYPES.PLANT_CLINIC || gameType === GAME_TYPES.PEST_ID ? { attempt: { id: runAttemptId }, openTutorial } : {})}
                     {...(LABELLING_GAMES.includes(gameType) ? {
                       attempt: { id: runAttemptId, labelling },
                       // The level's end is shown on the stage: Retry level starts a fresh attempt, See results opens the result screen.

@@ -1,6 +1,7 @@
 import { GAME_TYPES } from '../constants/gameTypes.js';
 import { isDragDropScenario, publicScenario } from './photoLabelling.js';
 import { publicClinic } from './plantClinic.js';
+import { publicPest } from './pestId.js';
 
 /**
  * Whether a mission carries a labelling answer key (by its game type or its
@@ -24,6 +25,8 @@ export function missionForStudent(mission) {
   const plain = typeof mission.toObject === 'function' ? mission.toObject() : mission;
   // Plant Clinic: the plants and requests only; diagnoses, symptoms and clues stay on the server (utils/plantClinic.js).
   if (plain.gameType === GAME_TYPES.PLANT_CLINIC) return { ...plain, scenarioData: publicClinic(plain.scenarioData) };
+  // Pest Identification: photos, clue names and choices only; answers, clue texts and the Pest Dex stay on the server (utils/pestId.js).
+  if (plain.gameType === GAME_TYPES.PEST_ID) return { ...plain, scenarioData: publicPest(plain.scenarioData) };
   if (!isLabelling(mission)) return mission;
   return { ...plain, scenarioData: publicScenario(plain.scenarioData) };
 }

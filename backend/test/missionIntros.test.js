@@ -4,7 +4,7 @@
  * - Modules 1 to 3: every kind of level gets a live preview banner of its own
  *   game (rendered on the server with React, lazy parts included): the
  *   scenario game, the classic decision game, the field simulation, the
- *   Plant Clinic and the matching game. None is missing or empty, and none
+ *   Plant Clinic, the matching game and Pest Identification. None is missing or empty, and none
  *   gives away an answer (no points, no correct option).
  * - Modules 4 and 5: their intros are exactly what they were (the text from
  *   buildIntro and the rendered picture), compared with a stored snapshot.
@@ -17,6 +17,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { after, before, describe, test } from 'node:test';
 import { publicClinic } from '../utils/plantClinic.js';
+import { publicPest } from '../utils/pestId.js';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -50,6 +51,7 @@ const matchingLevel = {
   otherPests: [{ name: 'Brown planthopper', imageKey: 'planthopper', group: 'Hemiptera', note: 'Hopperburn.' }],
 };
 const clinic = read(path.join(CONTENT, 'plant-clinic/module-2.json'));
+const pest = read(path.join(CONTENT, 'pest-id/module-3.json'));
 const population = read(path.join(CONTENT, 'population/m1-lv4-spray-or-wait.json'));
 const farms = ['m5-lv1-scout-and-diagnose', 'm5-lv2-thresholds', 'm5-lv3-tactics-pyramid', 'm5-lv4-full-season'].map((f) => read(path.join(CONTENT, `ipm-farm/${f}.json`)));
 const labelLevel = {
@@ -67,6 +69,7 @@ const M123 = [
   ...clinic.levels.map((lv, i) => ({ module: 2, level: [1, 3, 5, 7, 9][i], gameType: 'plant-clinic', data: publicClinic(lv), kind: 'clinic-live' })),
   { module: 2, level: 2, gameType: 'decision-making', data: decisionLevel(['rice-field', 'tomato-field']), kind: 'decision-live' },
   { module: 3, level: 1, gameType: 'matching', data: matchingLevel, kind: 'matching-live' },
+  ...[0, 2, 5].map((i) => ({ module: 3, level: i + 1, gameType: 'pest-identification', data: publicPest(pest.levels[i]), kind: 'pest-live' })),
   { module: 3, level: 3, gameType: 'decision-making', data: decisionLevel(['rice-paddy', 'corn-field']), kind: 'decision-live' },
 ];
 /** Modules 4–5: must stay exactly as they are. */

@@ -144,6 +144,7 @@ const LIVE = {
   'population-live': { load: lazy(() => import('./live/PopulationLive.jsx')), width: 640, height: 400 },
   'clinic-live': { load: lazy(() => import('./live/ClinicLive.jsx')), width: 640, height: 420 },
   'matching-live': { load: lazy(() => import('./live/MatchingLive.jsx')), width: 680, height: 420 },
+  'pest-live': { load: lazy(() => import('./live/PestLive.jsx')), width: 640, height: 400 },
 };
 const GENERIC_ICON = { identification: 'microscope', inspection: 'zoom-in', 'strategy-management': 'shield', matching: 'layers', 'decision-making': 'hand' };
 

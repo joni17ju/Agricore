@@ -19,6 +19,8 @@ export const GAME_TYPES = Object.freeze({
   PHOTO_LABELLING: 'photo-labelling',
   // Module 2's Plant Clinic: examine plants with tools, keep a journal, diagnose each client's plant (utils/plantClinic.js).
   PLANT_CLINIC: 'plant-clinic',
+  // Module 3's Pest Identification: identify pests and natural enemies from real photos and clues (utils/pestId.js).
+  PEST_ID: 'pest-identification',
 });
 
 export const GAME_TYPE_INFO = Object.freeze({
@@ -62,6 +64,10 @@ export const GAME_TYPE_INFO = Object.freeze({
   [GAME_TYPES.PLANT_CLINIC]: {
     label: 'Plant Clinic',
     shortDescription: 'Examine plants in a greenhouse clinic with a zoom scope and other tools, mark the symptoms, and diagnose the plant of each client in your journal.',
+  },
+  [GAME_TYPES.PEST_ID]: {
+    label: 'Pest Identification',
+    shortDescription: 'Study real photos of arthropods and vertebrate pests, unlock clues, name the group, order and species, and choose the natural enemy or tactic. Every find fills your Pest Dex.',
   },
 });
 

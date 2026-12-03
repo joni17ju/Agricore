@@ -1,0 +1,36 @@
+import { GAME_TYPES } from '../constants/gameTypes.js';
+import { Lesson, Mission, MissionAttempt, Module } from '../models/index.js';
+import { PUBLISHED } from '../utils/missionView.js';
+import { dexEntries } from '../utils/pestId.js';
+
+/**
+ * GET /api/pestDex
+ *
+ * The signed-in student's Pest Dex: every card of the published Pest
+ * Identification levels, in level order. A card is filled in (names, order,
+ * key clues, damage, natural enemies, tactics, photo) once the student has
+ * identified that specimen correctly in a submitted attempt; until then it
+ * is a silhouette with only its level and kind. Progress is the server's
+ * record of the student's attempts, so it follows them to any device.
+ */
+export async function getPestDex(req, res) {
+  const missions = await Mission.find({ gameType: GAME_TYPES.PEST_ID, ...PUBLISHED }).sort({ levelNumber: 1 }).lean();
+  const lessons = await Lesson.find({ _id: { $in: missions.map((m) => m.lessonId) } }).lean();
+  const modules = await Module.find({ _id: { $in: lessons.map((l) => l.moduleId) } }).lean();
+  const moduleOf = (m) => modules.find((x) => String(x._id) === String(lessons.find((l) => String(l._id) === String(m.lessonId))?.moduleId));
+  const attempts = await MissionAttempt.find({ studentId: req.user._id, missionId: { $in: missions.map((m) => m._id) } }, { discovered: 1 }).lean();
+  const found = new Set(attempts.flatMap((a) => (Array.isArray(a.discovered) ? a.discovered : [])));
+  const seen = new Set();
+  const cards = [];
+  missions.forEach((m, i) => {
+    for (const entry of dexEntries(m.scenarioData)) {
+      if (seen.has(entry.id)) continue;
+      seen.add(entry.id);
+      const kind = entry.illustration?.kind ?? (/rodent|rat|mouse/i.test(entry.group) ? 'rodent' : /bird|aves/i.test(entry.group) ? 'bird' : 'insect');
+      cards.push(found.has(entry.id)
+        ? { ...entry, discovered: true, level: i + 1, missionId: m._id }
+        : { id: entry.id, discovered: false, level: i + 1, missionId: m._id, role: entry.role, kind });
+    }
+  });
+  res.json({ moduleNumber: moduleOf(missions[0] ?? {})?.moduleNumber ?? null, total: cards.length, discovered: cards.filter((c) => c.discovered).length, cards });
+}

@@ -58,6 +58,8 @@ const missionSessionSchema = new Schema(
     labelling: { type: Schema.Types.Mixed, default: undefined },
     /** Plant Clinic only: the tool uses, plants examined and hints of this play (utils/plantClinic.js). */
     clinic: { type: Schema.Types.Mixed, default: undefined },
+    /** Pest Identification only: the clues unlocked, each specimen's checks, and the hints of this play (utils/pestId.js). */
+    pest: { type: Schema.Types.Mixed, default: undefined },
   },
   { collection: 'missionSessions', timestamps: true },
 );

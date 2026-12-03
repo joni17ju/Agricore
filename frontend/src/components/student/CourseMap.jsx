@@ -16,6 +16,7 @@ const GAME_ICONS = {
   'decision-making': 'scale',
   identification: 'microscope',
   matching: 'bug',
+  'pest-identification': 'bug',
   'drag-and-drop': 'leaf',
   'strategy-management': 'target',
   inspection: 'zoom-in',

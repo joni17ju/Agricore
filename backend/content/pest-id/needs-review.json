@@ -1,0 +1,317 @@
+[
+  {
+    "specimen": "l1-wolf-spider",
+    "text": "Fangs that bite and hold its prey.",
+    "level": 1
+  },
+  {
+    "specimen": "l1-wolf-spider",
+    "text": "Hunts on the ground and at the base of rice plants.",
+    "level": 1
+  },
+  {
+    "specimen": "l1-millipede",
+    "text": "One pair of short antennae.",
+    "level": 1
+  },
+  {
+    "specimen": "l1-millipede",
+    "text": "Damp soil and leaf litter.",
+    "level": 1
+  },
+  {
+    "specimen": "l1-centipede",
+    "text": "One pair of long antennae.",
+    "level": 1
+  },
+  {
+    "specimen": "l1-centipede",
+    "text": "Hides under stones, logs and leaf litter.",
+    "level": 1
+  },
+  {
+    "specimen": "l1-pill-bug",
+    "text": "Chewing: it feeds mostly on decaying plant matter.",
+    "level": 1
+  },
+  {
+    "specimen": "l1-pill-bug",
+    "text": "Many legs (seven pairs); it can roll into a ball.",
+    "level": 1
+  },
+  {
+    "specimen": "l1-pill-bug",
+    "text": "Damp places under pots, stones and mulch.",
+    "level": 1
+  },
+  {
+    "specimen": "l2-weevil",
+    "text": "Chewing mouthparts at the tip of a long snout.",
+    "level": 2
+  },
+  {
+    "specimen": "l2-weevil",
+    "text": "Elbowed antennae on the snout.",
+    "level": 2
+  },
+  {
+    "specimen": "l2-diamondback",
+    "text": "Long, thin antennae.",
+    "level": 2
+  },
+  {
+    "specimen": "l2-diamondback",
+    "text": "Its caterpillars chew holes in cabbage and other crucifer leaves.",
+    "level": 2
+  },
+  {
+    "specimen": "l2-thrips",
+    "text": "An extremely small insect, smaller than a grain of rice.",
+    "level": 2
+  },
+  {
+    "specimen": "l2-termite",
+    "text": "Short, bead-like antennae.",
+    "level": 2
+  },
+  {
+    "specimen": "l2-earwig",
+    "text": "Hides in soil, leaf litter and in the whorls of corn plants.",
+    "level": 2
+  },
+  {
+    "specimen": "l2-rice-bug",
+    "text": "Long antennae.",
+    "level": 2
+  },
+  {
+    "specimen": "l2-rice-bug",
+    "text": "Sucks the milky sap of developing rice grains, leaving empty or spotted grains.",
+    "level": 2
+  },
+  {
+    "specimen": "l3-bph",
+    "text": "Very short antennae.",
+    "level": 3
+  },
+  {
+    "specimen": "l3-faw",
+    "text": "Three pairs of true legs, plus fleshy prolegs on the abdomen.",
+    "level": 3
+  },
+  {
+    "specimen": "l3-crb",
+    "text": "Short, clubbed antennae.",
+    "level": 3
+  },
+  {
+    "specimen": "l3-crb",
+    "text": "Strong, spiny legs and a horn on the head.",
+    "level": 3
+  },
+  {
+    "specimen": "l3-bph",
+    "text": "Very short antennae.",
+    "level": 3
+  },
+  {
+    "specimen": "l3-glh",
+    "text": "On rice leaves.",
+    "level": 3
+  },
+  {
+    "specimen": "l3-aphid",
+    "text": "Most are wingless; winged forms appear as the colony grows.",
+    "level": 3
+  },
+  {
+    "specimen": "l3-aphid",
+    "text": "Leaf bases and the stem of banana plants.",
+    "level": 3
+  },
+  {
+    "specimen": "l4-crb-grub",
+    "text": "Three pairs of short legs near the head.",
+    "level": 4
+  },
+  {
+    "specimen": "l2-thrips",
+    "text": "An extremely small insect, smaller than a grain of rice.",
+    "level": 2
+  },
+  {
+    "specimen": "l4-thrips",
+    "text": "Hides inside flowers and young leaves.",
+    "level": 4
+  },
+  {
+    "specimen": "l5-house-rat",
+    "text": "Gnawing front teeth (incisors) that keep growing.",
+    "level": 5
+  },
+  {
+    "specimen": "l5-house-rat",
+    "text": "Four legs, fur and a long, scaly tail.",
+    "level": 5
+  },
+  {
+    "specimen": "l5-house-rat",
+    "text": "Gnawing front teeth (incisors) that keep growing.",
+    "level": 5
+  },
+  {
+    "specimen": "l5-house-rat",
+    "text": "Four legs, fur and a long, scaly tail.",
+    "level": 5
+  },
+  {
+    "specimen": "l5-polynesian-rat",
+    "text": "A small rat of fields and villages.",
+    "level": 5
+  },
+  {
+    "specimen": "l5-house-rat",
+    "text": "Gnawing front teeth (incisors) that keep growing.",
+    "level": 5
+  },
+  {
+    "specimen": "l5-house-rat",
+    "text": "Four legs, fur and a long, scaly tail.",
+    "level": 5
+  },
+  {
+    "specimen": "l5-mouse",
+    "text": "Four legs, fur and a long tail; much smaller than a rat.",
+    "level": 5
+  },
+  {
+    "specimen": "l5-house-rat",
+    "text": "Gnawing front teeth (incisors) that keep growing.",
+    "level": 5
+  },
+  {
+    "specimen": "l5-house-rat",
+    "text": "Four legs, fur and a long, scaly tail.",
+    "level": 5
+  },
+  {
+    "specimen": "l5-mouse",
+    "text": "The house mouse damages stored grain: keeping harvested grain in rodent-proof storage protects it.",
+    "level": 5
+  },
+  {
+    "specimen": "l5-tree-sparrow",
+    "text": "Two legs; feathered body; a dark spot on each cheek.",
+    "level": 5
+  },
+  {
+    "specimen": "l5-tree-sparrow",
+    "text": "A short, thick, cone-shaped beak for cracking seeds.",
+    "level": 5
+  },
+  {
+    "specimen": "l5-munia",
+    "text": "Two legs; feathers with a scaly pattern on the breast.",
+    "level": 5
+  },
+  {
+    "specimen": "l5-tree-sparrow",
+    "text": "A short, thick, cone-shaped beak for cracking seeds.",
+    "level": 5
+  },
+  {
+    "specimen": "l5-java-sparrow",
+    "text": "Two legs; a large, thick beak and a large cheek patch.",
+    "level": 5
+  },
+  {
+    "specimen": "l5-tree-sparrow",
+    "text": "A short, thick, cone-shaped beak for cracking seeds.",
+    "level": 5
+  },
+  {
+    "specimen": "l6-lady-beetle",
+    "text": "Six short legs under a rounded, dome-shaped body.",
+    "level": 6
+  },
+  {
+    "specimen": "l6-lady-beetle",
+    "text": "None to crops: adults and larvae eat aphids and other small insects.",
+    "level": 6
+  },
+  {
+    "specimen": "l2-diamondback",
+    "text": "Long, thin antennae.",
+    "level": 2
+  },
+  {
+    "specimen": "l2-rice-bug",
+    "text": "Long antennae.",
+    "level": 2
+  },
+  {
+    "specimen": "l1-wolf-spider",
+    "text": "Fangs that bite and hold its prey.",
+    "level": 1
+  },
+  {
+    "specimen": "l6-lynx-spider",
+    "text": "Hunts on rice and other crop leaves.",
+    "level": 6
+  },
+  {
+    "specimen": "l6-trichogramma",
+    "text": "Short, elbowed antennae.",
+    "level": 6
+  },
+  {
+    "specimen": "l6-trichogramma",
+    "text": "Its young develop inside the egg of another insect.",
+    "level": 6
+  },
+  {
+    "specimen": "l6-metarhizium",
+    "text": "No mouthparts: the fungus grows through the body of the insect.",
+    "level": 6
+  },
+  {
+    "specimen": "l6-metarhizium",
+    "text": "Powdery spores cover the dead insect (green muscardine).",
+    "level": 6
+  },
+  {
+    "specimen": "l6-metarhizium",
+    "text": "Spreads by spores to new hosts.",
+    "level": 6
+  },
+  {
+    "specimen": "l6-dragonfly",
+    "text": "Flies over rice paddies and ponds.",
+    "level": 6
+  },
+  {
+    "specimen": "l6-barn-owl",
+    "text": "A hooked beak for tearing prey.",
+    "level": 6
+  },
+  {
+    "specimen": "l6-barn-owl",
+    "text": "Two legs with sharp talons.",
+    "level": 6
+  },
+  {
+    "specimen": "l6-barn-owl",
+    "text": "None to crops: it hunts rats and mice at night.",
+    "level": 6
+  },
+  {
+    "specimen": "l6-barn-owl",
+    "text": "Roosts in barns, trees and buildings near fields.",
+    "level": 6
+  },
+  {
+    "specimen": "l6-barn-owl",
+    "text": "A bird of prey with talons that hunts at night: the barn owl, a natural enemy of rats (a vertebrate predator).",
+    "level": 6
+  }
+]

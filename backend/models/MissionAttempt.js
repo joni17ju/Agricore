@@ -28,6 +28,8 @@ const missionAttemptSchema = new Schema(
     // Absent on every other attempt and on farm attempts recorded before challenges existed.
     challenges: { type: [String], default: undefined },
     stars: { type: Number, min: 0, default: undefined },
+    // Pest Identification only: the Pest Dex cards this attempt identified correctly (checked by the server).
+    discovered: { type: [String], default: undefined },
   },
   { collection: 'missionAttempts', timestamps: true },
 );

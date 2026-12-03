@@ -35,6 +35,7 @@ const MissionPlayPage = lazy(() => import('../pages/student/MissionPlayPage.jsx'
 const LeaderboardPage = lazy(() => import('../pages/student/LeaderboardPage.jsx'));
 const ProfilePage = lazy(() => import('../pages/student/ProfilePage.jsx'));
 const AchievementsPage = lazy(() => import('../pages/student/AchievementsPage.jsx'));
+const PestDexPage = lazy(() => import('../pages/student/PestDexPage.jsx'));
 
 const InstructorLayout = lazy(() => import('../layouts/InstructorLayout.jsx'));
 const InstructorDashboard = lazy(() => import('../pages/instructor/InstructorDashboard.jsx'));
@@ -84,6 +85,7 @@ export default function AppRouter() {
               <Route path="modules" element={<ModulesPage />} />
               <Route path="modules/:moduleId" element={<ModuleDetailPage />} />
               <Route path="modules/:moduleId/mission" element={<ModuleMissionPage />} />
+              <Route path="pest-dex" element={<PestDexPage />} />
               <Route path="lessons/:lessonId" element={<LessonViewerPage />} />
               <Route path="missions" element={<MissionsPage />} />
               <Route path="leaderboard" element={<LeaderboardPage />} />

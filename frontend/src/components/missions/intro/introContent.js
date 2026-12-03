@@ -336,6 +336,38 @@ function clinic(d, ctx) {
   };
 }
 
+function pestId(d, ctx) {
+  const specimens = Array.isArray(d.specimens) ? d.specimens : [];
+  const steps = Array.isArray(d.steps) ? d.steps.length : Number(d.stepCount) || 2;
+  const action = String(d.actionLabel ?? 'natural enemy or tactic').toLowerCase();
+  return {
+    title: String(d.title ?? '').replace(/^Pest Identification:\s*/i, ''),
+    goal: `Identify ${plural(specimens.length || 1, 'specimen')} from real photos and clues${steps >= 4 ? `, then choose the ${action}` : ''}.`,
+    facts: [
+      { icon: 'image', text: plural(specimens.length, 'photo') },
+      { icon: 'list', text: `${steps} answer steps` },
+      { icon: 'refresh', text: `${plural(Number(d.triesPerSpecimen) || 3, 'try', 'tries')} each` },
+    ],
+    steps: [
+      { icon: 'image', title: 'Look at the specimen', text: 'Tap a photo card to study it up close.' },
+      { icon: 'search', title: 'Unlock clues', text: `Wings, mouthparts, legs and more${Number(d.cluePenalty) > 0 ? `: the first ${d.freeClues ?? 2} are free` : ''}.` },
+      { icon: 'bug', title: 'Choose the order and pest', text: steps >= 3 ? 'Pick the group, the order and the species.' : 'Pick the group, then the order or kind.' },
+      ...(steps >= 4 ? [{ icon: 'shield', title: 'Pick the natural enemy or tactic', text: `Choose the ${action}, then press Check.` }] : [{ icon: 'check-circle', title: 'Check', text: 'Right steps get a green check.' }]),
+    ],
+    goals: [
+      { id: 'id', chip: 'Identify every specimen', text: 'Get every step right for every specimen.' },
+      { id: 'tries', chip: 'Use few tries', text: `Each extra try costs ${d.tryPenalty ?? 4} points; answers show after the last try.` },
+      ...(Number(d.cluePenalty) > 0 ? [{ id: 'clues', chip: 'Use clues wisely', text: `Clues after the first ${d.freeClues ?? 2} cost ${d.cluePenalty} points each.` }] : []),
+      { id: 'dex', chip: 'Fill your Pest Dex', text: 'Every correct identification is added to your Pest Dex.' },
+    ],
+    keys: 'Tab moves between cards, clues and choices · Enter or Space picks one',
+    caption: 'Identify each specimen from its photo and clues',
+    picture: { live: true, kind: 'pest-live', specimens: specimens.slice(0, 4).map((s) => ({ thumb: s.photo?.thumb ?? (s.photo?.file ? `thumbs/${s.photo.file}` : null) })) },
+    primaryLabel: 'Open the bug lab',
+    tutorial: true,
+  };
+}
+
 function generic(d, ctx = {}, gameType = null) {
   return {
     goal: short(d.instructions || 'Play the level and use what you learned in the topic.'),
@@ -361,6 +393,7 @@ const BUILDERS = {
   [GAME_TYPES.PHOTO_LABELLING]: labelling,
   [GAME_TYPES.IPM_FARM]: farm,
   [GAME_TYPES.PLANT_CLINIC]: clinic,
+  [GAME_TYPES.PEST_ID]: pestId,
 };
 
 /**

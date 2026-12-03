@@ -13,6 +13,11 @@
  * Level numbers continue across the module: Arthropod Pests 1–2, Why Insects
  * Succeed 3, Recognizing Insect Orders 4, Representative Insect Pests 5–6,
  * Vertebrate Pests 7–8, Natural Enemies 9.
+ *
+ * Superseded on the live site: the Module 3 main levels are now the photo
+ * Pest Identification game (6 levels; backend/content/pest-id/module-3.json,
+ * installed by backend/scripts/install-pest-identification.js). This file
+ * is kept as the seed-time record.
  */
 
 const DECIDE = 'Read each situation, then choose the best decision card.';

@@ -27,6 +27,7 @@ import { scorePopulationSim } from './populationSim.js';
 import { scoreIpmFarm } from './ipmFarm.js';
 import { scoreLabelling } from './photoLabelling.js';
 import { scoreClinic } from './plantClinic.js';
+import { scorePest } from './pestId.js';
 
 const clampScore = (value) => Math.max(0, Math.min(100, Math.round(value)));
 
@@ -276,6 +277,8 @@ const SCORERS = {
   [GAME_TYPES.PHOTO_LABELLING]: (scenarioData, answers, context) => scoreLabelling(scenarioData, answers, context?.labelling),
   // The journal against the key; tool uses and hints from the server's record of the play (context.clinic).
   [GAME_TYPES.PLANT_CLINIC]: (scenarioData, answers, context) => scoreClinic(scenarioData, answers, context?.clinic),
+  // The final answers against the key; checks, clues and hints from the server's record of the play (context.pest).
+  [GAME_TYPES.PEST_ID]: (scenarioData, answers, context) => scorePest(scenarioData, answers, context?.pest),
 };
 
 /**

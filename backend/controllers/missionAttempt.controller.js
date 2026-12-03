@@ -16,6 +16,7 @@ import { validateActions } from '../utils/populationSim.js';
 import { validateFarmLog } from '../utils/ipmFarm.js';
 import { checkRound, dealCards, factsFor, hintFor, labellingRules, revealRound, roundsOf } from '../utils/photoLabelling.js';
 import { checkClinicAnswers, clinicRules, hintFor as clinicHintFor, applyToolUse } from '../utils/plantClinic.js';
+import { applyClue, checkPestAnswers, checkSpecimen, pestHint, pestRules } from '../utils/pestId.js';
 
 /** Games scored by replaying the student's moves with the session's seed. */
 const SEEDED_GAMES = [GAME_TYPES.POPULATION_SIM, GAME_TYPES.IPM_FARM];
@@ -24,7 +25,9 @@ const SEEDED_GAMES = [GAME_TYPES.POPULATION_SIM, GAME_TYPES.IPM_FARM];
 const LABELLING_GAMES = [GAME_TYPES.PHOTO_LABELLING, GAME_TYPES.DRAG_AND_DROP];
 // Plant Clinic: each tool use is answered (and counted) by the server; the key never leaves it (utils/plantClinic.js).
 const CLINIC_GAMES = [GAME_TYPES.PLANT_CLINIC];
-const SESSION_GAMES = [...SEEDED_GAMES, ...LABELLING_GAMES, ...CLINIC_GAMES];
+// Pest Identification: clues, checks and hints are answered (and counted) by the server (utils/pestId.js).
+const PEST_GAMES = [GAME_TYPES.PEST_ID];
+const SESSION_GAMES = [...SEEDED_GAMES, ...LABELLING_GAMES, ...CLINIC_GAMES, ...PEST_GAMES];
 import { httpError, toObjectId } from '../utils/http.js';
 import { PUBLISHED, isPublished } from '../utils/missionView.js';
 
@@ -116,6 +119,7 @@ export async function startMissionAttempt(req, res) {
         _id: sessionId, studentId, missionId, startedAt: now, seed,
         ...(dealt ? { labelling: { key: dealt.key, rounds: {} } } : {}),
         ...(CLINIC_GAMES.includes(gameType) ? { clinic: { v: 0, uses: {}, seen: {}, hints: 0, hinted: [] } } : {}),
+        ...(PEST_GAMES.includes(gameType) ? { pest: { v: 0, clues: {}, checks: {}, hints: 0, hinted: [] } } : {}),
       });
       return res.status(201).json({
         attemptId: session._id,
@@ -238,6 +242,10 @@ export async function createMissionAttempt(req, res) {
     const checked = checkClinicAnswers(mission.scenarioData, answers);
     if (!checked.ok) throw sessionError(400, checked.code ?? 'answers_invalid', checked.error);
   }
+  if (PEST_GAMES.includes(gameType)) {
+    const checked = checkPestAnswers(mission.scenarioData, answers);
+    if (!checked.ok) throw sessionError(400, checked.code ?? 'answers_invalid', checked.error);
+  }
   if (SEEDED_GAMES.includes(gameType)) {
     const checked = gameType === GAME_TYPES.IPM_FARM
       ? validateFarmLog(mission.scenarioData, answers.log)
@@ -258,6 +266,9 @@ export async function createMissionAttempt(req, res) {
 
   try {
     if (LABELLING_GAMES.includes(gameType) && !session?.labelling?.key) {
+      throw sessionError(409, 'attempt_invalid', 'This try was started before an update. Please restart the mission.');
+    }
+    if (PEST_GAMES.includes(gameType) && !session?.pest) {
       throw sessionError(409, 'attempt_invalid', 'This try was started before an update. Please restart the mission.');
     }
     if (CLINIC_GAMES.includes(gameType) && !session?.clinic) {
@@ -302,7 +313,7 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
     gameType,
     scenarioData: mission.scenarioData,
     answers,
-    context: { seed: session?.seed ?? null, labelling: session?.labelling ?? null, clinic: session?.clinic ?? null },
+    context: { seed: session?.seed ?? null, labelling: session?.labelling ?? null, clinic: session?.clinic ?? null, pest: session?.pest ?? null },
   });
   // A replay that fails (an action the season did not allow) records nothing.
   if (breakdown?.invalid) throw httpError(400, `These moves could not be checked: ${breakdown.error}`);
@@ -335,6 +346,8 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
     ...(Array.isArray(breakdown?.challenges)
       ? { challenges: breakdown.challenges.filter((c) => c.done).map((c) => c.id), stars: breakdown.stars ?? 0 }
       : {}),
+    // Pest Identification: the Pest Dex cards identified correctly (the server's scoring, never the browser).
+    ...(PEST_GAMES.includes(gameType) && Array.isArray(breakdown?.discovered) ? { discovered: breakdown.discovered } : {}),
   });
 
   if (session) {
@@ -619,5 +632,74 @@ export async function clinicHintRoute(req, res) {
   const hint = clinicHintFor(mission.scenarioData, session.clinic);
   if (!hint) throw httpError(409, 'There is nothing left to hint at.');
   await saveClinic(session, { ...session.clinic, hints: hints + 1, hinted: [...(session.clinic.hinted ?? []), hint.plantId] });
+  res.json({ ...hint, hintsLeft: rules.hintsPerLevel - hints - 1, penalty: rules.hintPenalty });
+}
+
+/** The student's own in-progress Pest Identification session, with its mission. */
+async function pestSession(req) {
+  const attemptId = req.params.attemptId;
+  if (!mongoose.isValidObjectId(attemptId)) throw sessionError(400, 'attempt_invalid', 'Invalid attempt id.');
+  const session = await MissionSession.findById(attemptId).lean();
+  if (!session) throw sessionError(404, 'attempt_invalid', 'This mission attempt was not found. Please start the mission again.');
+  if (String(session.studentId) !== String(req.user._id)) throw sessionError(403, 'attempt_forbidden', 'This mission attempt belongs to another account.');
+  if (session.status === SESSION_STATUS.REPLACED) throw sessionError(409, 'attempt_replaced', 'This mission was opened in another tab. Please continue there or restart.');
+  if (session.status !== SESSION_STATUS.IN_PROGRESS) throw sessionError(409, 'attempt_already_submitted', 'This attempt has already been submitted.');
+  if (Date.now() - new Date(session.startedAt).getTime() > SESSION_MAX_AGE_MS) throw sessionError(409, 'attempt_expired', 'This mission was started too long ago. Please restart it.');
+  if (!session.pest) throw httpError(400, 'This attempt is not a Pest Identification level.');
+  const mission = await Mission.findById(session.missionId).lean();
+  if (!mission) throw httpError(404, 'Mission not found.');
+  return { session, mission };
+}
+
+/* Saves the record only if it is still the one that was read (two requests at once cannot both count). */
+async function savePest(session, next) {
+  const updated = await MissionSession.findOneAndUpdate(
+    { _id: session._id, status: SESSION_STATUS.IN_PROGRESS, 'pest.v': session.pest.v ?? 0 },
+    { $set: { pest: { ...next, v: (session.pest.v ?? 0) + 1 } } },
+    { returnDocument: 'after' },
+  );
+  if (!updated) throw httpError(409, 'Another action was in progress. Please try again.');
+}
+
+/**
+ * POST /api/missionAttempts/:attemptId/pest/clue  { specimenId, clue }
+ * The clue's text, from the key on the server. The first clues of a specimen
+ * are free; the others are counted (they cost a few points in later levels).
+ */
+export async function pestClueRoute(req, res) {
+  const { session, mission } = await pestSession(req);
+  const result = applyClue(mission.scenarioData, session.pest, String(req.body?.specimenId ?? ''), String(req.body?.clue ?? ''));
+  if (!result.ok) throw sessionError(400, result.code ?? 'clue_invalid', result.error);
+  if (result.record !== session.pest && JSON.stringify(result.record.clues) !== JSON.stringify(session.pest.clues ?? {})) await savePest(session, result.record);
+  res.json({ specimenId: req.body.specimenId, ...result.clue });
+}
+
+/**
+ * POST /api/missionAttempts/:attemptId/pest/check  { specimenId, answers: { group, order, species?, action? } }
+ * Grades one specimen: right or wrong per step; the answers, the Why? and
+ * the Pest Dex card only once it is right or out of tries.
+ */
+export async function pestCheckRoute(req, res) {
+  const { session, mission } = await pestSession(req);
+  const specimenId = String(req.body?.specimenId ?? '');
+  const result = checkSpecimen(mission.scenarioData, session.pest, specimenId, req.body?.answers);
+  if (!result.ok) throw sessionError(result.code === 'specimen_done' ? 409 : 400, result.code ?? 'answers_invalid', result.error);
+  await savePest(session, result.record);
+  const { record, ok, ...shown } = result;
+  res.json({ specimenId, ...shown });
+}
+
+/**
+ * POST /api/missionAttempts/:attemptId/pest/hint  { specimenId }
+ * Removes two wrong choices from one step of that specimen (it lowers the score a little).
+ */
+export async function pestHintRoute(req, res) {
+  const { session, mission } = await pestSession(req);
+  const rules = pestRules(mission.scenarioData);
+  const hints = session.pest.hints ?? 0;
+  if (hints >= rules.hintsPerLevel) throw httpError(409, 'No hints left in this level.');
+  const hint = pestHint(mission.scenarioData, session.pest, String(req.body?.specimenId ?? ''));
+  if (!hint) throw httpError(409, 'There is nothing to hint at for this specimen.');
+  await savePest(session, { ...session.pest, hints: hints + 1, hinted: [...(session.pest.hinted ?? []), { specimenId: hint.specimenId, step: hint.step }] });
   res.json({ ...hint, hintsLeft: rules.hintsPerLevel - hints - 1, penalty: rules.hintPenalty });
 }

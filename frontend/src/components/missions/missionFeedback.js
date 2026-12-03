@@ -201,6 +201,14 @@ function clinicFeedback(scenarioData, breakdown) {
   });
 }
 
+function pestFeedback(breakdown) {
+  return (breakdown?.review ?? []).map((r, i) => ({
+    ok: r.correct,
+    title: `Specimen ${i + 1}${r.dex?.common ? `: ${r.dex.common}` : ''}, ${r.correct ? 'identified' : 'not fully right'}`,
+    detail: Object.entries(r.labels ?? {}).map(([step, label]) => `${r.results?.[step] ? '✓' : '✗'} ${label}`).join(' · '),
+  }));
+}
+
 export function describeFeedback({ gameType, scenarioData, breakdown, answers }) {
   switch (gameType) {
     case GAME_TYPES.DECISION_MAKING:
@@ -224,6 +232,8 @@ export function describeFeedback({ gameType, scenarioData, breakdown, answers })
       return ipmFarmFeedback(scenarioData, breakdown);
     case GAME_TYPES.PLANT_CLINIC:
       return clinicFeedback(scenarioData, breakdown);
+    case GAME_TYPES.PEST_ID:
+      return pestFeedback(breakdown);
     default:
       return [];
   }
