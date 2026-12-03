@@ -93,30 +93,32 @@ export default function ZoomScope({ plant, marks, onMarks, onZoom, disabled = fa
   const markR = Math.max(0.5, 4 / zoom);
   return (
     <div className="pc-scope" data-tour="scope">
-      <div
-        ref={boxRef}
-        className="pc-scope__lens"
-        role="application"
-        tabIndex={0}
-        aria-label={`Zoom scope at ${zoom} times. Drag or use the arrow keys to move, plus and minus to zoom, Enter to mark the centre. ${marks.length} marks.`}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={() => (drag.current = null)}
-        onKeyDown={onKeyDown}
-        data-own-sound
-      >
+      <div className="pc-scope__cell">
         <div
-          className="pc-scope__content"
-          style={{ width: size, height: size, transform: `translate(${50 / zoom - center.x}%, ${50 / zoom - center.y}%)`, '--zoom': zoom }}
+          ref={boxRef}
+          className="pc-scope__lens"
+          role="application"
+          tabIndex={0}
+          aria-label={`Zoom scope at ${zoom} times. Drag or use the arrow keys to move, plus and minus to zoom, Enter to mark the centre. ${marks.length} marks.`}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={() => (drag.current = null)}
+          onKeyDown={onKeyDown}
+          data-own-sound
         >
-          <LeafSpecimen crop={plant.crop} look={plant.art.look} spots={plant.art.spots} zoom={zoom} photo={photoOk ? plant.photo : null} />
-          <svg className="pc-scope__marks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            {marks.map((m, i) => <circle key={i} cx={m.x} cy={m.y} r={markR} className="pc-mark" strokeWidth={Math.max(0.12, 0.7 / zoom)} />)}
-          </svg>
+          <div
+            className="pc-scope__content"
+            style={{ width: size, height: size, transform: `translate(${50 / zoom - center.x}%, ${50 / zoom - center.y}%)`, '--zoom': zoom }}
+          >
+            <LeafSpecimen crop={plant.crop} look={plant.art.look} spots={plant.art.spots} zoom={zoom} photo={photoOk ? plant.photo : null} />
+            <svg className="pc-scope__marks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              {marks.map((m, i) => <circle key={i} cx={m.x} cy={m.y} r={markR} className="pc-mark" strokeWidth={Math.max(0.12, 0.7 / zoom)} />)}
+            </svg>
+          </div>
+          <span className="pc-scope__cross" aria-hidden="true" />
+          <span className="pc-scope__zoom" aria-hidden="true">{zoom}×</span>
         </div>
-        <span className="pc-scope__cross" aria-hidden="true" />
-        <span className="pc-scope__zoom" aria-hidden="true">{zoom}×</span>
       </div>
       <div className="pc-scope__bar" role="group" aria-label="Magnification">
         <button type="button" className="pc-iconbtn" onClick={() => setZoomIndex(zi - 1)} disabled={zi === 0} aria-label="Zoom out"><Icon name="minus" size={18} /></button>

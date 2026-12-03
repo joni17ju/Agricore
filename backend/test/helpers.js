@@ -11,7 +11,7 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 process.env.JWT_SECRET = 'test-only-secret';
 delete process.env.MONGODB_URI;
 
-export async function startTestServer() {
+export async function startTestServer({ corsOrigins = 'http://localhost:5173' } = {}) {
   const mongo = await MongoMemoryServer.create();
   const uri = mongo.getUri('agricore-test');
   if (!/^mongodb:\/\/(127\.0\.0\.1|localhost)/.test(uri)) throw new Error(`Refusing to test against ${uri}`);
@@ -23,7 +23,7 @@ export async function startTestServer() {
 
   const { createApp } = await import('../app.js');
   const { issueToken } = await import('../middleware/auth.js');
-  const app = createApp({ corsOrigins: 'http://localhost:5173' });
+  const app = createApp({ corsOrigins });
   const server = await new Promise((resolve) => {
     const s = app.listen(0, () => resolve(s));
   });
@@ -48,7 +48,7 @@ export async function startTestServer() {
     await mongo.stop();
   }
 
-  return { call, stop, models, issueToken };
+  return { call, stop, models, issueToken, base };
 }
 
 /** Two sections, two students in each, one instructor per section, and one decision mission. */

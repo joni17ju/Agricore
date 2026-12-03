@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Icon from '../../common/Icon.jsx';
 import { CharacterBadge } from '../scenario/Characters.jsx';
 import { LeafSpecimen, PottedPlant } from './clinicArt.jsx';
@@ -8,9 +9,9 @@ const TOOL_LABEL = { scope: 'Closer Inspection', underside: 'Underside', stem: '
 export const pageDone = (page) => Boolean(page?.status && page?.cause && page?.disease);
 const pageComplete = (page) => page?.status === 'healthy' || pageDone(page);
 
-/** The pages of the book, in order: the summary, then each examined plant (two pages, or one at a time on phones). */
-export function bookPages(order, single) {
-  return ['summary', ...order.flatMap((id) => (single ? [`${id}:L`, `${id}:R`] : [id]))];
+/** The pages of the book, in order: the summary, then one page per examined plant. */
+export function bookPages(order) {
+  return ['summary', ...order];
 }
 
 function Sprout() {
@@ -140,70 +141,87 @@ function SummaryPage({ data, plants, pages, order, statusOf, onPage }) {
   );
 }
 
+
+/** The closed book: a cover with the AgriCore sprout and shield and the page count. */
+export function ClosedBook({ count, onOpen }) {
+  return (
+    <button type="button" className="pc-book-closed" onClick={onOpen} data-tour="book" aria-label={`Open the journal book (${count} plant page${count === 1 ? '' : 's'})`}>
+      <span className="pc-book-closed__cover"><Sprout /></span>
+      <span className="pc-book-closed__count">{count}</span>
+      <span className="pc-book-closed__label">Journal</span>
+      <Icon name="chevron-up" size={18} className="pc-book-closed__chev" />
+    </button>
+  );
+}
+
 /**
- * The journal as a book: closed, a small book with a page counter; open, a
- * two-page spread per examined plant (one page at a time on phones), ribbon
- * bookmarks for each plant, arrows that flip the pages, and Submit diagnosis
- * on the last page once every client has a finished page.
+ * The journal as a book: ribbon bookmarks for each plant, then ONE scrolling
+ * page area, then a footer pinned at the bottom (what is still to answer, the
+ * page arrows and Submit diagnosis). The notes page and the diagnosis page sit
+ * side by side only when the book is wide enough (a container query); in a
+ * narrow column they are stacked on one page. Nothing scrolls sideways.
  */
-export default function Book({ data, plants, pages, order, page, onPage, onChange, open, onOpen, submitted, onSubmit, canSubmit, missing, statusOf, single, flipKey }) {
-  const list = bookPages(order, single);
+export default function Book({ data, plants, pages, order, page, onPage, onChange, onClose, submitted, onSubmit, canSubmit, missing, statusOf, flipKey }) {
+  const [todoOpen, setTodoOpen] = useState(false);
+  const list = bookPages(order);
   const at = Math.max(0, list.indexOf(page));
   const key = list[at] ?? 'summary';
-  const [plantId, side] = key.includes(':') ? key.split(':') : [key, null];
-  const plant = plants.find((p) => p.id === plantId) ?? null;
+  const plant = key === 'summary' ? null : plants.find((p) => p.id === key) ?? null;
   const pg = plant ? pages[plant.id] ?? {} : null;
   const set = (patch) => onChange(plant.id, { ...pg, ...patch });
   const last = at === list.length - 1;
+  // Phones: a focused field is scrolled into view inside the page, never by moving the layout.
+  const keepInView = (e) => {
+    const el = e.target;
+    if (el?.matches?.('input, select, textarea')) window.setTimeout(() => el.scrollIntoView?.({ block: 'nearest' }), 250);
+  };
 
-  if (!open) {
-    return (
-      <button type="button" className="pc-book-closed" onClick={() => onOpen(true)} data-tour="book" aria-label={`Open the journal book (${order.length} plant page${order.length === 1 ? '' : 's'})`}>
-        <span className="pc-book-closed__cover"><Sprout /></span>
-        <span className="pc-book-closed__count">{order.length}</span>
-        <span className="pc-book-closed__label">Journal</span>
-      </button>
-    );
-  }
   return (
-    <section className={`pc-book ${single ? 'is-single' : ''}`} aria-label="Journal book" data-tour="book">
+    <section className="pc-book" aria-label="Journal book" data-tour="book">
       <div className="pc-book__bar">
         <Sprout />
         <strong>Journal</strong>
-        <button type="button" className="pc-iconbtn pc-book__close" onClick={() => onOpen(false)} aria-label="Close the book"><Icon name="chevron-down" size={18} /></button>
+        <span className="pc-book__count">Page {at + 1} of {list.length}</span>
+        {onClose && <button type="button" className="pc-iconbtn pc-book__close" onClick={onClose} aria-label="Close the book"><Icon name="chevron-down" size={18} /></button>}
       </div>
       <nav className="pc-book__tabs" aria-label="Bookmarks">
-        <button type="button" className={`pc-ribbon ${plantId === 'summary' ? 'is-on' : ''}`} onClick={() => onPage('summary')} aria-current={plantId === 'summary' ? 'page' : undefined}>
+        <button type="button" className={`pc-ribbon ${key === 'summary' ? 'is-on' : ''}`} onClick={() => onPage('summary')} aria-current={key === 'summary' ? 'page' : undefined} title="Summary">
           <Icon name="list" size={14} /><span className="sr-only">Summary</span>
         </button>
         {order.map((id) => {
           const p = plants.find((x) => x.id === id);
           return (
-            <button key={id} type="button" className={`pc-ribbon ${plantId === id ? 'is-on' : ''} ${pageComplete(pages[id]) ? 'is-done' : ''}`} onClick={() => onPage(single ? `${id}:L` : id)} aria-current={plantId === id ? 'page' : undefined} aria-label={`${p?.tag}${pageComplete(pages[id]) ? ', complete' : ''}`}>
+            <button key={id} type="button" className={`pc-ribbon ${key === id ? 'is-on' : ''} ${pageComplete(pages[id]) ? 'is-done' : ''}`} onClick={() => onPage(id)} aria-current={key === id ? 'page' : undefined} aria-label={`${p?.tag}${pageComplete(pages[id]) ? ', complete' : ''}`} title={p?.tag}>
               <PottedPlant crop={p?.crop} look={p?.art.look} className="pc-ribbon__pic" />
               {pageComplete(pages[id]) && <Icon name="check" size={12} className="pc-ribbon__check" />}
             </button>
           );
         })}
       </nav>
-      <div className="pc-book__spread" key={`${key}-${flipKey}`}>
+      <div className={`pc-book__spread ${plant ? 'is-plant' : 'is-summary'}`} key={`${key}-${flipKey}`} onFocusCapture={keepInView}>
         <span className="pc-book__spine" aria-hidden="true" />
         <span className="pc-book__ribbon" aria-hidden="true" />
-        {!plant && <SummaryPage data={data} plants={plants} pages={pages} order={order} statusOf={statusOf} onPage={(id) => onPage(single ? `${id}:L` : id)} />}
-        {plant && (!single || side === 'L') && <NotesPage plant={plant} page={pg} />}
-        {plant && (!single || side === 'R') && <FormPage data={data} plant={plant} page={pg} pages={pages} set={set} submitted={submitted} />}
+        {!plant && <SummaryPage data={data} plants={plants} pages={pages} order={order} statusOf={statusOf} onPage={onPage} />}
+        {plant && <NotesPage plant={plant} page={pg} />}
+        {plant && <FormPage data={data} plant={plant} page={pg} pages={pages} set={set} submitted={submitted} />}
       </div>
-      <div className="pc-book__nav">
-        <button type="button" className="pc-iconbtn" onClick={() => onPage(list[at - 1])} disabled={at === 0} aria-label="Previous page"><Icon name="chevron-left" size={20} /></button>
-        <span className="pc-book__count">Page {at + 1} of {list.length}</span>
-        <button type="button" className="pc-iconbtn" onClick={() => onPage(list[at + 1])} disabled={last} aria-label="Next page"><Icon name="chevron-right" size={20} /></button>
-      </div>
-      {!submitted && (last || key === 'summary') && (
-        <div className="pc-book__submit" data-tour="journal-foot">
-          <p className="pc-muted" aria-live="polite">{canSubmit ? 'Every client has a finished page. Ready to submit!' : missing}</p>
-          <button type="button" className="pc-submit" onClick={onSubmit} disabled={!canSubmit}><Icon name="check" size={18} /> Submit diagnosis</button>
+      <div className="pc-book__foot" data-tour="journal-foot">
+        {!submitted && (
+          canSubmit ? (
+            <p className="pc-book__todo is-ready" aria-live="polite"><Icon name="check-circle" size={14} /> Every client has a finished page. Ready to submit!</p>
+          ) : (
+            <button type="button" className={`pc-book__todo ${todoOpen ? 'is-open' : ''}`} onClick={() => setTodoOpen((o) => !o)} aria-expanded={todoOpen} aria-live="polite">
+              <span className="pc-book__todo-text">{missing}</span>
+              <Icon name={todoOpen ? 'chevron-up' : 'chevron-down'} size={14} />
+            </button>
+          )
+        )}
+        <div className="pc-book__nav">
+          <button type="button" className="pc-iconbtn" onClick={() => onPage(list[at - 1])} disabled={at === 0} aria-label="Previous page"><Icon name="chevron-left" size={20} /></button>
+          <button type="button" className="pc-iconbtn" onClick={() => onPage(list[at + 1])} disabled={last} aria-label="Next page"><Icon name="chevron-right" size={20} /></button>
+          {!submitted && <button type="button" className="pc-submit" onClick={onSubmit} disabled={!canSubmit}><Icon name="check" size={18} /> Submit diagnosis</button>}
         </div>
-      )}
+      </div>
     </section>
   );
 }

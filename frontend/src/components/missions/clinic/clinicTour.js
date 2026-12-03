@@ -91,6 +91,12 @@ export function rememberClinicTour(userId, { full, level }) {
 }
 
 const has = (data, tool) => (data?.tools ?? []).includes(tool);
+/** A target inside a scrolling panel (the journal page), scrolled into view there first. */
+const inView = (selector) => {
+  const el = document.querySelector(selector);
+  el?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  return el;
+};
 
 /**
  * Every step, in order. `mode` 'full' gives all the steps that exist in the
@@ -101,7 +107,7 @@ export function buildClinicTour({ level, data, mode }) {
   const all = [
     { id: 'goal', target: null, title: 'Welcome to the Plant Clinic!', text: "I'm Ma'am Mila. Farmers bring us their worries about sick plants. Your job: find the plant like theirs, examine it, and diagnose what is wrong. Let's practise on a plant that does not count." },
     {
-      id: 'requests', target: (c) => document.querySelector(c.phone ? '[data-tour="bell"]' : '[data-tour="notifications"]'), title: 'Client requests',
+      id: 'requests', target: (c) => document.querySelector(c.compact ? '[data-tour="requests-btn"]' : '[data-tour="notifications"]'), title: 'Client requests',
       text: 'Requests arrive like notifications. The bell shows how many are still open; tap it to show or hide them. Tap a card to read the whole request and the field history, then "Diagnose this".',
     },
     {
@@ -135,12 +141,13 @@ export function buildClinicTour({ level, data, mode }) {
       wait: { prompt: 'Open the book.', done: (c) => c.bookOpen, showMe: (c) => c.openBook() },
     },
     {
-      id: 'journal', target: 'journal-status', title: 'The diagnosis page', before: (c) => c.openBook(PRACTICE_ID, 'R'),
+      // The form sits lower on the page: scroll it into view inside the journal first.
+      id: 'journal', target: () => inView('[data-tour="journal-status"]'), title: 'The diagnosis page', before: (c) => c.openBook(PRACTICE_ID),
       text: 'On the right page decide: healthy or sick? Then tick the symptoms, choose the likely cause (fungus, bacterium, virus, nematode or abiotic), pick the disease and match the page to a client. When every client has a finished page, press Submit diagnosis on the last page.',
       wait: { prompt: 'Pick Sick for the practice tomato.', done: (c) => c.status(PRACTICE_ID) === 'sick', showMe: (c) => c.setStatus(PRACTICE_ID, 'sick') },
     },
-    { id: 'hint', target: 'tool-hint', before: (c) => c.closeBook(), title: 'Hints', text: `Stuck? A hint highlights a plant worth examining. Each hint costs ${data?.hintPenalty ?? 5} points.` },
-    { id: 'score', target: null, title: 'How you pass', text: 'Your score is out of 100: the right plant, cause and disease for each client, the symptoms you circled and ticked, healthy or sick calls, and using tools wisely. Score 70% or more to pass. The practice plant now leaves the shelf. Good luck!' },
+    { id: 'hint', target: 'tool-hint', before: (c) => { c.closeBook(); if (c.menu) c.openMenu(); }, title: 'Hints', text: `Stuck? A hint highlights a plant worth examining. Each hint costs ${data?.hintPenalty ?? 5} points.` },
+    { id: 'score', target: null, before: (c) => c.closeMenu?.(), title: 'How you pass', text: 'Your score is out of 100: the right plant, cause and disease for each client, the symptoms you circled and ticked, healthy or sick calls, and using tools wisely. Score 70% or more to pass. The practice plant now leaves the shelf. Good luck!' },
   ].filter((s) => !s.when || s.when());
   if (mode === 'full') return all;
   const fresh = all.filter((s) => s.since === level);

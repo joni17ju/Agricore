@@ -1,75 +1,70 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import Icon from '../../common/Icon.jsx';
 import { CharacterBadge } from '../scenario/Characters.jsx';
 
-const COLLAPSE_AFTER_MS = 6000;
 const STATUS = { open: 'Open', diagnosing: 'Diagnosing', answered: 'Answered' };
 
-/**
- * The client requests as notification cards (top right): avatar, name, a
- * short message and a status chip. A bell with the number of open requests
- * collapses and expands the stack; new requests slide in, then fold away to
- * the bell after a few seconds unless pinned. A card opens to the full
- * request, the field history and "Diagnose this".
- */
-export default function Notifications({ requests, statusOf, onDiagnose, sheet = false, onClose }) {
-  const [open, setOpen] = useState(true);
-  const [pinned, setPinned] = useState(false);
-  const [expanded, setExpanded] = useState(null);
-  const touched = useRef(false);
-  const openCount = requests.filter((q) => statusOf(q.id) !== 'answered').length;
-
-  // New requests show, then fold away to the bell (unless pinned or being read).
-  useEffect(() => {
-    if (sheet) return undefined;
-    const t = window.setTimeout(() => {
-      if (!touched.current) setOpen(false);
-    }, COLLAPSE_AFTER_MS);
-    return () => window.clearTimeout(t);
-  }, [sheet]);
-
-  const shown = sheet || open || pinned;
+/** One client request as a notification card: avatar, name, status chip, the message, and (opened) the field history and "Diagnose this". */
+export function RequestCard({ q, status, expanded, onToggle, onDiagnose, clamp = true, index = 0 }) {
   return (
-    <section className={`pc-notes ${sheet ? 'is-sheet' : ''} ${shown ? 'is-open' : 'is-folded'}`} aria-label="Client requests" data-tour="notifications" onPointerDown={() => { touched.current = true; }}>
-      <header className="pc-notes__head">
-        <button type="button" className="pc-bell" onClick={() => (sheet ? onClose?.() : setOpen((o) => !o))} aria-expanded={shown} aria-label={`Client requests: ${openCount} open. ${shown ? 'Hide' : 'Show'} the requests.`}>
-          <Icon name="bell" size={20} />
-          {openCount > 0 && <span className="pc-bell__badge" aria-hidden="true">{openCount}</span>}
-        </button>
-        <strong className="pc-notes__title">Requests</strong>
-        {!sheet && (
-          <button type="button" className={`pc-pinbtn ${pinned ? 'is-on' : ''}`} onClick={() => setPinned((p) => !p)} aria-pressed={pinned} aria-label={pinned ? 'Unpin the requests' : 'Keep the requests open'}>
-            <Icon name="target" size={16} />
+    <li className={`pc-note-card is-${status} ${expanded ? 'is-expanded' : ''} ${clamp ? 'is-clamped' : ''}`} style={{ '--i': index }}>
+      <button type="button" className="pc-note-card__main" onClick={onToggle} aria-expanded={expanded}>
+        <CharacterBadge id={q.avatar || 'ramon'} expression={status === 'answered' ? 'happy' : 'thinking'} />
+        <span className="pc-note-card__body">
+          <span className="pc-note-card__who"><strong>{q.from}</strong><span className={`pc-chip is-${status}`}>{STATUS[status]}</span></span>
+          <span className="pc-note-card__msg">{q.text}</span>
+        </span>
+      </button>
+      {expanded && (
+        <div className="pc-note-card__more">
+          {q.role && <p className="pc-muted">{q.role}</p>}
+          {q.history && <p><strong>Field history:</strong> {q.history}</p>}
+          <button type="button" className="pc-diagnose" onClick={() => onDiagnose(q)}>
+            <Icon name="book" size={16} /> Diagnose this
           </button>
-        )}
-        {sheet && <button type="button" className="pc-pinbtn" onClick={onClose} aria-label="Close the requests"><Icon name="x" size={18} /></button>}
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** Every request, each card opening to its full text (inside the popover or the sheet, which do the scrolling). */
+export function RequestList({ requests, statusOf, onDiagnose, initial = null }) {
+  const [expanded, setExpanded] = useState(initial);
+  return (
+    <ol className="pc-notes__list">
+      {requests.map((q, i) => (
+        <RequestCard key={q.id} q={q} index={i} status={statusOf(q.id)} expanded={expanded === q.id} clamp={expanded !== q.id}
+          onToggle={() => setExpanded((e) => (e === q.id ? null : q.id))} onDiagnose={onDiagnose} />
+      ))}
+    </ol>
+  );
+}
+
+/**
+ * The requests region of the side column: a compact bar (the bell with the
+ * number of open requests, "Requests" and "See all (n)") over ONE card, the
+ * selected or latest open request. Tapping the card or "See all" opens the
+ * full list in a popover above the layout; nothing here scrolls.
+ */
+export default function RequestsBar({ requests, statusOf, featured, onSeeAll }) {
+  const openCount = requests.filter((q) => statusOf(q.id) !== 'answered').length;
+  const q = featured ?? requests[0];
+  return (
+    <section className="pc-notes" aria-label="Client requests" data-tour="notifications">
+      <header className="pc-notes__head">
+        <span className="pc-bell" aria-hidden="true">
+          <Icon name="bell" size={20} />
+          {openCount > 0 && <span className="pc-bell__badge">{openCount}</span>}
+        </span>
+        <strong className="pc-notes__title">Requests <span className="sr-only">({openCount} open)</span></strong>
+        <button type="button" className="pc-seeall" onClick={() => onSeeAll(null)} aria-haspopup="dialog">
+          See all ({requests.length})
+        </button>
       </header>
-      {shown && (
-        <ol className="pc-notes__list">
-          {requests.map((q, i) => {
-            const st = statusOf(q.id);
-            const isOpen = expanded === q.id;
-            return (
-              <li key={q.id} className={`pc-note-card is-${st} ${isOpen ? 'is-expanded' : ''}`} style={{ '--i': i }}>
-                <button type="button" className="pc-note-card__main" onClick={() => setExpanded(isOpen ? null : q.id)} aria-expanded={isOpen}>
-                  <CharacterBadge id={q.avatar || 'ramon'} expression={st === 'answered' ? 'happy' : 'thinking'} />
-                  <span className="pc-note-card__body">
-                    <span className="pc-note-card__who"><strong>{q.from}</strong><span className={`pc-chip is-${st}`}>{STATUS[st]}</span></span>
-                    <span className="pc-note-card__msg">{q.text}</span>
-                  </span>
-                </button>
-                {isOpen && (
-                  <div className="pc-note-card__more">
-                    {q.role && <p className="pc-muted">{q.role}</p>}
-                    {q.history && <p><strong>Field history:</strong> {q.history}</p>}
-                    <button type="button" className="pc-diagnose" onClick={() => onDiagnose(q)}>
-                      <Icon name="book" size={16} /> Diagnose this
-                    </button>
-                  </div>
-                )}
-              </li>
-            );
-          })}
+      {q && (
+        <ol className="pc-notes__one">
+          <RequestCard key={q.id} q={q} status={statusOf(q.id)} expanded={false} onToggle={() => onSeeAll(q.id)} onDiagnose={() => {}} />
         </ol>
       )}
     </section>

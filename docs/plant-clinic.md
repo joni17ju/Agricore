@@ -34,13 +34,41 @@ Lesson 2 keeps its decision-making review level ("Is It Really a Disease?"), whi
 
 ## The screen
 
-- **Left:** the five tools, each with dots for its remaining uses. On phones they are a bar at the bottom.
-- **Middle:** the greenhouse shelves and the examination table. A small sticky note shows the last clue, with **Add to journal**.
-- **Right:**
-  - **Client requests** as notification cards: avatar, name, a one- or two-line message and a status chip (Open, Diagnosing, Answered). A bell with a badge counts the open requests and folds or unfolds the stack. A new card slides in and folds after a few seconds unless it is pinned. An open card shows the whole message, the field history and **Diagnose this** (which opens the journal).
-  - **The clinic journal**, a book that opens and closes: a cover with the AgriCore sprout and shield, a spine and ribbon, a summary page at the front, then a two-page spread per plant (notes and sketch on the left, the diagnosis form on the right), bookmark tabs with ticks for finished pages, Prev/Next with a page-flip sound, handwritten-style entries, a DONE or SENT stamp, and **Submit diagnosis** on the last page.
-- **Top bar:** the level name, progress, **Hint**, **?** (tutorial) and sound.
-- **Phones:** portrait shows the shelves as a strip, the tools at the bottom, the bell opening the requests as a bottom sheet, and the book as a bottom sheet with one page at a time. Landscape shows the book as a right-hand sheet. The layout works from 320 px to 1920 px with no sideways scrolling and 44 px tap targets.
+The game is one fixed grid that fills the window under the mission top bar; the page itself never scrolls and no panel overlaps another. The layout is chosen in one place, `components/missions/clinic/clinicLayout.js`, which writes `data-layout` on the game; `clinic.css` arranges the screen from that attribute only.
+
+| Layout | When | Arrangement |
+|---|---|---|
+| desktop | 1024 px wide and more | Tools (88 px) \| shelves (about 40% of the height) over the stage \| requests over the journal (`clamp(340px, 30vw, 460px)`) |
+| tablet | 768 to 1023 px wide | One column: shelves, stage, the tools as a row, then a dock with **Requests** and **Journal** |
+| phone | under 768 px wide | Shelves as a strip that scrolls sideways, stage, tools bar, dock |
+| landscape | a phone held sideways (height 520 px or less) | Tools strip \| shelves strip over the stage \| **Requests** and **Journal** buttons |
+
+- **Top bar:** the level name (shortened with "…" when needed), progress, **Hint** and **?** (tutorial). Below 1280 px, and on every layout but desktop, Hint, the tutorial and sound go into one **More** menu, so the bar never runs off the screen.
+- **Shelves:** every plant fits the shelf box (the number per row and their size are worked out from the box); name tags wrap to two lines and show the full name as a tooltip.
+- **Stage:** the round table (or the zoom scope) is scaled to fit its box. The observation note (the last clue, with **Add to journal**) sits beside it on a wide stage and under it on a narrow one; a long clue scrolls inside the note.
+- **Requests:** a compact bar (bell with the number of open requests, **Requests**, **See all (n)**) over one card: the request matched to the plant on the table, or the first one still open. **See all** or the card opens every request in a popover over the side column (desktop) or a sheet (tablet and phone), with a backdrop, a close button, Escape to close and focus kept inside. An open card shows the whole message, the field history and **Diagnose this** (which opens the journal on that client's page).
+- **Journal:** a book with a cover (the AgriCore sprout and shield), ribbon bookmarks with ticks for finished pages, a summary page, then one page per examined plant: the notes and sketch, then the diagnosis form, with handwritten-style answers and a DONE or SENT stamp. The page area is the only part that scrolls. The two pages sit side by side only when the book is at least 640 px wide (a tablet sheet); otherwise they are stacked. The footer stays at the bottom: a one-line "Still to answer" that opens to the full list, the page arrows (with a page-flip sound) and **Submit diagnosis**. On desktop the book closes to a bar, and the side column narrows to give the stage more room.
+- **Sheets** (tablet and phone): slide up from the bottom (80% of the height; from the right on a phone held sideways), with a drag handle, a close button and a backdrop. Only one is open at a time.
+- Tap targets are at least 44 px; the screen uses `dvh`, safe-area insets and `overscroll-behavior` so the address bar, notches and pull-to-refresh do not move it.
+
+### Checking the layout
+
+```sh
+cd frontend
+npm run check:plant-clinic-layout                   # every size below, levels 1 and 5
+npm run check:plant-clinic-layout -- --sizes 1366x768,390x844 --shots ../tmp-shots
+```
+
+The check is self-contained: it starts the backend on an in-memory database (with a throwaway student and the five levels from `module-2.json`) and Vite, then drives headless Chrome (`puppeteer-core`; set `CHROME_PATH` if Chrome is not found). It never touches the live site. At 1920×1080, 1680×1050, 1536×864, 1440×900, 1366×768, 1280×720, 1024×768, 820×1180, 768×1024, 412×915, 390×844, 360×740, 320×568, 844×390 and 740×360 it examines a plant, opens the journal on its page, opens the requests and the More menu, and checks that:
+
+- the page and the panels have no sideways scrollbar (the phone shelves strip excepted) and the page does not scroll;
+- every panel and control is inside the window and at least 44 px;
+- no panels overlap, and the note is never over the plant;
+- the top bar fits and nothing is cut in its buttons or in a name tag;
+- the journal has one scrolling area and its Submit button is visible;
+- the popover and sheets stay inside the window, the popover at most 70% high, with focus inside.
+
+It exits with code 1 if anything fails.
 
 ## The tools
 
@@ -68,7 +96,7 @@ The game uses the same guided spotlight tutorial component as Module 5 (`compone
 - **Practice plant:** the tutorial adds a built-in *practice tomato* to the shelf. Its clues are worked out in the browser from `DEMO_DATA`, so nothing in the tutorial calls the server, spends a tool use or a hint, or reaches the submitted journal. The server also refuses the practice plant if it is ever sent. The practice plant and its page are removed when the tutorial ends.
 - **Steps (15 on Level 1; 16 where the level has the microscope):**
   1. The goal.
-  2. The client requests (the bell on phones).
+  2. The client requests (the **Requests** button of the dock on tablets and phones).
   3. The shelves: **tap the practice tomato**.
   4. The examination table.
   5. The tools and their remaining uses.
@@ -81,7 +109,7 @@ The game uses the same guided spotlight tutorial component as Module 5 (`compone
   12. The sticky note: **Add to journal**.
   13. The journal book: **open it**.
   14. The diagnosis page: **pick Sick**.
-  15. Hints and their penalty.
+  15. Hints and their penalty (where the top bar is compact, the **More** menu opens to show the Hint).
   16. How scoring and passing (70%) work.
 
   Hands-on steps (in bold) wait for the action, tick when done, and offer **Show me** after 4 seconds.
