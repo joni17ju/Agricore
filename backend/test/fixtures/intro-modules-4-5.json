@@ -1,0 +1,2132 @@
+{
+ "m4-l1-drag-and-drop": {
+  "intro": {
+   "kicker": "Level 1 of 5 · Sample topic",
+   "title": "Goosegrass Morphology",
+   "goal": "Put each label on the right part of the Goosegrass drawing.",
+   "facts": [
+    {
+     "icon": "list",
+     "text": "3 labels"
+    },
+    {
+     "icon": "refresh",
+     "text": "3 tries"
+    }
+   ],
+   "steps": [
+    {
+     "icon": "hand",
+     "title": "Drag a card",
+     "text": "Drag a word card onto its box."
+    },
+    {
+     "icon": "check",
+     "title": "Check",
+     "text": "Right boxes turn green."
+    },
+    {
+     "icon": "refresh",
+     "title": "Fix the red ones",
+     "text": "Try again: red cards go back."
+    },
+    {
+     "icon": "lightbulb",
+     "title": "Use a hint",
+     "text": "2 hints, each costs a few points."
+    }
+   ],
+   "goals": [
+    {
+     "id": "all",
+     "chip": "Label every part",
+     "text": "Put every label on the right part."
+    },
+    {
+     "id": "tries",
+     "chip": "Use few tries",
+     "text": "Each extra try lowers the score a little."
+    },
+    {
+     "id": "hints",
+     "chip": "Use few hints",
+     "text": "Each hint lowers the score a little."
+    }
+   ],
+   "challenges": [],
+   "keys": "Tab to a card, Enter to pick it up · Tab to a box, Enter to place",
+   "picture": {
+    "kind": "labelling",
+    "art": "goosegrass",
+    "image": null,
+    "boxes": [
+     {
+      "id": "a",
+      "x": 30,
+      "y": 25,
+      "side": "left"
+     },
+     {
+      "id": "b",
+      "x": 70,
+      "y": 50,
+      "side": "right"
+     },
+     {
+      "id": "c",
+      "x": 40,
+      "y": 80,
+      "side": "left"
+     }
+    ]
+   },
+   "tutorial": false,
+   "skippable": true,
+   "primaryLabel": "Let's go!",
+   "instructions": null,
+   "farm": null
+  },
+  "art": "<div class=\"mi-art__frame\" role=\"img\" aria-label=\"Picture\"><div class=\"mi-art mi-art--label\"><svg class=\"mi-art__fill\" viewBox=\"0 0 300 200\" preserveAspectRatio=\"xMidYMax slice\" aria-hidden=\"true\"><rect width=\"300\" height=\"200\" fill=\"#dff2fb\"></rect><circle cx=\"262\" cy=\"30\" r=\"16\" fill=\"#ffe38a\"></circle><path d=\"M0 150 Q60 128 120 146 T240 140 T300 142 V200 H0 Z\" fill=\"#c8e7b0\"></path><path d=\"M0 170 Q80 156 160 168 T300 166 V200 H0 Z\" fill=\"#a9d88d\"></path></svg><div class=\"mi-art__photo\"><svg class=\"weed-specimen \" viewBox=\"0 0 400 400\" role=\"img\" aria-label=\"Weed specimen\"><defs><radialGradient id=\"weed-bg\" cx=\"0.5\" cy=\"0.45\" r=\"0.75\"><stop offset=\"0\" stop-color=\"#fbfaf4\"></stop><stop offset=\"1\" stop-color=\"#e6e1cf\"></stop></radialGradient></defs><rect width=\"400\" height=\"400\" fill=\"url(#weed-bg)\"></rect><g><path d=\"M165 318 Q140 345 95 380\" stroke=\"#c9b48a\" stroke-width=\"2.5\" fill=\"none\"></path><path d=\"M165 318 Q132 353 107 368\" stroke=\"#c9b48a\" stroke-width=\"2.5\" fill=\"none\"></path><path d=\"M165 318 Q124 361 119 380\" stroke=\"#c9b48a\" stroke-width=\"2.5\" fill=\"none\"></path><path d=\"M165 318 Q116 345 131 368\" stroke=\"#c9b48a\" stroke-width=\"2.5\" fill=\"none\"></path><path d=\"M165 318 Q108 353 143 380\" stroke=\"#c9b48a\" stroke-width=\"2.5\" fill=\"none\"></path><path d=\"M165 318 Q100 361 155 368\" stroke=\"#c9b48a\" stroke-width=\"2.5\" fill=\"none\"></path><path d=\"M165 318 Q92 345 167 380\" stroke=\"#c9b48a\" stroke-width=\"2.5\" fill=\"none\"></path><path d=\"M165 318 Q84 353 179 368\" stroke=\"#c9b48a\" stroke-width=\"2.5\" fill=\"none\"></path><path d=\"M165 318 Q76 361 191 380\" stroke=\"#c9b48a\" stroke-width=\"2.5\" fill=\"none\"></path><path d=\"M150 320 Q170 280 178 250 Q182 232 188 220\" stroke=\"#6f9a3e\" stroke-width=\"14\" fill=\"none\" stroke-linecap=\"round\"></path><path d=\"M166 300 L186 244\" stroke=\"#9cc46a\" stroke-width=\"4\"></path><ellipse cx=\"188\" cy=\"220\" rx=\"11\" ry=\"5\" fill=\"#f1f0dc\" stroke=\"#cfd0a8\"></ellipse><path d=\"M190 218 Q240 160 280 112 Q310 76 345 52\" stroke=\"#5f9e3a\" stroke-width=\"12\" fill=\"none\" stroke-linecap=\"round\"></path><path d=\"M190 218 Q240 160 280 112 Q310 76 345 52\" stroke=\"#86bd5b\" stroke-width=\"2\" fill=\"none\"></path><path d=\"M186 222 Q130 170 90 150\" stroke=\"#5f9e3a\" stroke-width=\"10\" fill=\"none\" stroke-linecap=\"round\"></path><path d=\"M184 226 Q150 140 160 60\" stroke=\"#6ba845\" stroke-width=\"9\" fill=\"none\" stroke-linecap=\"round\"></path><path d=\"M160 60 l-6 -30 M160 60 l8 -28 M160 60 l0 -34\" stroke=\"#789a4a\" stroke-width=\"4\" stroke-linecap=\"round\"></path></g></svg></div><svg class=\"mi-art__arrows\" viewBox=\"0 0 300 200\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><line x1=\"64\" y1=\"34\" x2=\"132\" y2=\"52\"></line><line x1=\"236\" y1=\"70\" x2=\"168\" y2=\"82\"></line><line x1=\"64\" y1=\"106\" x2=\"141\" y2=\"118\"></line></svg><span class=\"mi-art__box is-left\" style=\"top:17%\" aria-hidden=\"true\"></span><span class=\"mi-art__box is-right\" style=\"top:35%\" aria-hidden=\"true\"></span><span class=\"mi-art__box is-left\" style=\"top:53%\" aria-hidden=\"true\"></span><div class=\"mi-art__tray\" aria-hidden=\"true\"><i></i><i></i><i></i></div></div></div>"
+ },
+ "m4-l4-decision-making": {
+  "intro": {
+   "kicker": "Level 4 of 5 · Sample topic",
+   "title": "Sample decisions",
+   "goal": "Choose the best action in 2 farm situations about sample topic.",
+   "facts": [
+    {
+     "icon": "layers",
+     "text": "2 situations"
+    },
+    {
+     "icon": "hand",
+     "text": "3 choices each"
+    }
+   ],
+   "steps": [
+    {
+     "icon": "book",
+     "title": "Read",
+     "text": "Read the situation and its numbers."
+    },
+    {
+     "icon": "hand",
+     "title": "Choose",
+     "text": "Tap the card you think is best."
+    },
+    {
+     "icon": "lightbulb",
+     "title": "Learn why",
+     "text": "See what happens, and why."
+    },
+    {
+     "icon": "arrow-right",
+     "title": "Next",
+     "text": "Go on to the next situation."
+    }
+   ],
+   "goals": [
+    {
+     "id": "best",
+     "chip": "Pick the best action",
+     "text": "Pick the best action in each situation."
+    },
+    {
+     "id": "why",
+     "chip": "Learn from each outcome",
+     "text": "Read each outcome to see why it works."
+    },
+    {
+     "id": "all",
+     "chip": "Finish all 2",
+     "text": "Finish all 2 situations."
+    }
+   ],
+   "challenges": [],
+   "keys": "Tab moves between choices · Enter or Space picks one",
+   "picture": {
+    "kind": "decision",
+    "sceneKey": "rice-field"
+   },
+   "tutorial": false,
+   "skippable": false,
+   "primaryLabel": null,
+   "instructions": "Pick the best action.",
+   "farm": null
+  },
+  "art": "<div class=\"mi-art__frame\" role=\"img\" aria-label=\"Picture\"><div class=\"mi-art mi-art--decision\"><svg class=\"farm-scene mi-art__fill\" viewBox=\"0 0 800 400\" preserveAspectRatio=\"xMidYMid slice\" role=\"img\" aria-label=\"Farm scene\"><defs><linearGradient id=\"sky\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8fd0f0\"></stop><stop offset=\"1\" stop-color=\"#dff3fb\"></stop></linearGradient><linearGradient id=\"field\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#9bcf5c\"></stop><stop offset=\"1\" stop-color=\"#6f9f3a\"></stop></linearGradient></defs><rect width=\"800\" height=\"400\" fill=\"url(#sky)\"></rect><circle cx=\"690\" cy=\"70\" r=\"36\" fill=\"#fff3b0\" opacity=\"0.9\"></circle><g fill=\"#fff\" opacity=\"0.85\"><ellipse cx=\"160\" cy=\"70\" rx=\"46\" ry=\"16\"></ellipse><ellipse cx=\"195\" cy=\"60\" rx=\"30\" ry=\"14\"></ellipse><ellipse cx=\"520\" cy=\"50\" rx=\"38\" ry=\"12\"></ellipse></g><path d=\"M0 220 Q160 150 330 205 T800 190 V400 H0 Z\" fill=\"#b9dc8a\"></path><path d=\"M0 250 Q220 200 460 245 T800 235 V400 H0 Z\" fill=\"url(#field)\"></path><g transform=\"translate(560 150)\"><path d=\"M0 45 L45 10 L90 45 V100 H0 Z\" fill=\"#b7372b\"></path><path d=\"M-6 48 L45 4 L96 48\" stroke=\"#7d241c\" stroke-width=\"8\" fill=\"none\"></path><rect x=\"30\" y=\"60\" width=\"30\" height=\"40\" fill=\"#f4e7d0\"></rect><path d=\"M30 60 L60 100 M60 60 L30 100\" stroke=\"#b7372b\" stroke-width=\"3\"></path></g><rect x=\"0\" y=\"265\" width=\"800\" height=\"135\" fill=\"#7fb8c9\" opacity=\"0.55\"></rect><g transform=\"translate(10 275)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(72 275)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(134 275)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(196 275)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(258 275)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(320 275)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(382 275)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(444 275)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(506 275)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(568 275)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(630 275)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(692 275)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(754 275)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(40 330)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(102 330)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(164 330)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(226 330)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(288 330)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(350 330)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(412 330)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(474 330)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(536 330)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(598 330)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(660 330)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(722 330)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g><g transform=\"translate(784 330)\"><path d=\"M16 60 Q6 20 -4 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q11 20 6 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q16 20 16 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q21 20 26 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path><path d=\"M16 60 Q26 20 36 0\" stroke=\"#5a9e3a\" stroke-width=\"3\" fill=\"none\"></path></g></svg><div class=\"mi-art__guide\"><svg class=\"guide-character \" width=\"120\" height=\"150\" viewBox=\"0 0 120 150\" role=\"img\" aria-label=\"Guide character\"><path d=\"M30 150 Q28 100 60 94 Q92 100 90 150 Z\" fill=\"#2f7d3b\"></path><path d=\"M48 104 L60 126 L72 104\" fill=\"#f2b33d\"></path><path d=\"M36 150 Q40 122 60 118 Q80 122 84 150\" fill=\"#27682f\" opacity=\"0.6\"></path><path d=\"M60 8 Q100 20 100 62 Q100 98 60 100 Q20 98 20 62 Q20 20 60 8 Z\" fill=\"#3f9b45\"></path><path d=\"M60 8 Q66 -2 80 2 Q72 8 66 16\" fill=\"#5cbf5a\"></path><path d=\"M60 14 V40\" stroke=\"#2c7a34\" stroke-width=\"2\"></path><ellipse cx=\"60\" cy=\"64\" rx=\"28\" ry=\"27\" fill=\"#f6d6b4\"></ellipse><path d=\"M34 54 Q60 30 86 54 Q74 44 60 44 Q46 44 34 54 Z\" fill=\"#3f9b45\"></path><ellipse cx=\"50\" cy=\"62\" rx=\"4\" ry=\"5\" fill=\"#243a2a\"></ellipse><ellipse cx=\"70\" cy=\"62\" rx=\"4\" ry=\"5\" fill=\"#243a2a\"></ellipse><circle cx=\"51.5\" cy=\"60\" r=\"1.4\" fill=\"#fff\"></circle><circle cx=\"71.5\" cy=\"60\" r=\"1.4\" fill=\"#fff\"></circle><ellipse cx=\"43\" cy=\"72\" rx=\"4\" ry=\"2.4\" fill=\"#f0a58f\" opacity=\"0.7\"></ellipse><ellipse cx=\"77\" cy=\"72\" rx=\"4\" ry=\"2.4\" fill=\"#f0a58f\" opacity=\"0.7\"></ellipse><path d=\"M52 70 Q60 80 68 70\" stroke=\"#8a4a36\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"></path><path d=\"M88 118 Q104 108 108 94\" stroke=\"#2f7d3b\" stroke-width=\"8\" stroke-linecap=\"round\" fill=\"none\"></path><path d=\"M108 94 Q98 80 110 70 Q120 84 108 94 Z\" fill=\"#7cd36e\"></path></svg></div><div class=\"mi-art__cards\" aria-hidden=\"true\"><span class=\"mi-art__card\" style=\"--i:0\"><b>A</b><i></i><i></i><i></i></span><span class=\"mi-art__card\" style=\"--i:1\"><b>B</b><i></i><i></i><i></i></span><span class=\"mi-art__card\" style=\"--i:2\"><b>C</b><i></i><i></i><i></i></span></div></div></div>"
+ },
+ "m5-l1-ipm-farm": {
+  "intro": {
+   "kicker": "Level 1 of 5 · Sample topic",
+   "title": "Scout and Diagnose",
+   "goal": "Run the farm for 5 weeks and protect your crops without wasting money or hurting helpful insects.",
+   "facts": [
+    {
+     "icon": "clock",
+     "text": "5 weeks"
+    },
+    {
+     "icon": "sprout",
+     "text": "3 plots"
+    },
+    {
+     "icon": "coins",
+     "text": "₱8,000"
+    }
+   ],
+   "steps": [
+    {
+     "icon": "search",
+     "title": "Scout",
+     "text": "Check a plot for pests."
+    },
+    {
+     "icon": "bug",
+     "title": "Name",
+     "text": "Identify each pest from its signs."
+    },
+    {
+     "icon": "target",
+     "title": "Act at the ET",
+     "text": "Control only when counts reach the threshold."
+    },
+    {
+     "icon": "basket",
+     "title": "Harvest",
+     "text": "End the season and submit."
+    }
+   ],
+   "goals": [
+    {
+     "id": "scoutAll",
+     "chip": "Scout every plot",
+     "text": "Scout every plot at least once."
+    },
+    {
+     "id": "diagnoseAll",
+     "chip": "Name every pest",
+     "text": "Name every pest you find, from its signs."
+    },
+    {
+     "id": "scoutWeekly",
+     "chip": "Scout every week",
+     "text": "Scout each plot about once a week."
+    },
+    {
+     "id": "thresholdOnly",
+     "chip": "Spray only at the ET",
+     "text": "Spray only when a count reaches the ET (action threshold)."
+    },
+    {
+     "id": "health",
+     "chip": "Healthy crops",
+     "text": "Harvest with average crop health of 85% or more."
+    }
+   ],
+   "challenges": [
+    {
+     "id": "sharpEyes",
+     "name": "Sharp Eyes",
+     "stars": 1,
+     "icon": "eye",
+     "text": "Name every pest right: no wrong names, no hints."
+    },
+    {
+     "id": "scoutFirst",
+     "name": "Scout Before You Act",
+     "stars": 1,
+     "icon": "search",
+     "text": "Scout every plot before your first control."
+    },
+    {
+     "id": "fullHarvest",
+     "name": "Full Harvest",
+     "stars": 1,
+     "icon": "basket",
+     "text": "Harvest with crop health above 90%."
+    },
+    {
+     "id": "zeroSpray",
+     "name": "Zero Spray",
+     "stars": 2,
+     "icon": "ban",
+     "text": "No chemical spray, and crop health of 85% or more."
+    },
+    {
+     "id": "perfectIpm",
+     "name": "Perfect IPM",
+     "stars": 3,
+     "icon": "award",
+     "text": "Sharp Eyes, Scout First, Threshold Master, Bee Friendly and Full Harvest together. No broad-spectrum spray."
+    }
+   ],
+   "keys": "1–6 tools · arrows and Enter on the map · Space pause · N next day · G guide · H hint",
+   "picture": {
+    "kind": "farm",
+    "params": {
+     "weeks": 5,
+     "days": 35,
+     "budget": 8000,
+     "currency": "₱",
+     "tutorial": true,
+     "seasonPlan": false,
+     "tools": [
+      "scout",
+      "practice",
+      "trap",
+      "bio",
+      "spray",
+      "clear"
+     ],
+     "options": [
+      "sanitation",
+      "handpick",
+      "pheromoneTrap",
+      "trichogramma",
+      "releasePredators",
+      "bt",
+      "rogue",
+      "clearWeeds"
+     ],
+     "products": [
+      "diamide",
+      "cypermethrin"
+     ],
+     "plots": [
+      {
+       "id": "rice-a",
+       "index": 0,
+       "name": "Rice paddy A",
+       "crop": "rice",
+       "rect": [
+        6,
+        2,
+        5,
+        5
+       ],
+       "edge": false,
+       "pests": [
+        {
+         "id": "stemBorer",
+         "initial": 2.7,
+         "arrives": 0
+        }
+       ]
+      },
+      {
+       "id": "corn-b",
+       "index": 1,
+       "name": "Corn field B",
+       "crop": "corn",
+       "rect": [
+        12,
+        2,
+        5,
+        5
+       ],
+       "edge": true,
+       "pests": [
+        {
+         "id": "armyworm",
+         "initial": 3,
+         "arrives": 3
+        }
+       ]
+      },
+      {
+       "id": "eggplant-d",
+       "index": 2,
+       "name": "Eggplant bed D",
+       "crop": "eggplant",
+       "rect": [
+        6,
+        9,
+        5,
+        5
+       ],
+       "edge": false,
+       "pests": [
+        {
+         "id": "efsb",
+         "initial": 4.5,
+         "arrives": 2
+        }
+       ]
+      }
+     ],
+     "enemies": {
+      "start": 5,
+      "cap": 8
+     },
+     "events": {
+      "rain": false,
+      "outbreaks": 2,
+      "drift": false,
+      "market": false,
+      "inspection": false,
+      "pollinatorVisit": false
+     },
+     "objectives": [
+      "scoutAll",
+      "diagnoseAll",
+      "scoutWeekly",
+      "thresholdOnly",
+      "health"
+     ],
+     "challenges": [
+      {
+       "id": "sharpEyes",
+       "pct": 40
+      },
+      {
+       "id": "scoutFirst",
+       "pct": 40
+      },
+      {
+       "id": "fullHarvest",
+       "pct": 40
+      },
+      {
+       "id": "zeroSpray",
+       "pct": 40
+      },
+      {
+       "id": "perfectIpm",
+       "pct": 40
+      }
+     ]
+    },
+    "label": "Picture of this level's farm: 3 plots of 3 crops, with a house, a pond, some pests and helpful insects."
+   },
+   "tutorial": true,
+   "skippable": false,
+   "primaryLabel": "Start the season",
+   "instructions": "Run a small farm for 5 weeks. Scout each plot, name every pest from its symptoms and signs, and only then choose a control. Keep the crops healthy without wasting money.",
+   "farm": {
+    "weeks": 5,
+    "days": 35,
+    "budget": 8000,
+    "currency": "₱",
+    "tutorial": true,
+    "seasonPlan": false,
+    "tools": [
+     "scout",
+     "practice",
+     "trap",
+     "bio",
+     "spray",
+     "clear"
+    ],
+    "options": [
+     "sanitation",
+     "handpick",
+     "pheromoneTrap",
+     "trichogramma",
+     "releasePredators",
+     "bt",
+     "rogue",
+     "clearWeeds"
+    ],
+    "products": [
+     "diamide",
+     "cypermethrin"
+    ],
+    "plots": [
+     {
+      "id": "rice-a",
+      "index": 0,
+      "name": "Rice paddy A",
+      "crop": "rice",
+      "rect": [
+       6,
+       2,
+       5,
+       5
+      ],
+      "edge": false,
+      "pests": [
+       {
+        "id": "stemBorer",
+        "initial": 2.7,
+        "arrives": 0
+       }
+      ]
+     },
+     {
+      "id": "corn-b",
+      "index": 1,
+      "name": "Corn field B",
+      "crop": "corn",
+      "rect": [
+       12,
+       2,
+       5,
+       5
+      ],
+      "edge": true,
+      "pests": [
+       {
+        "id": "armyworm",
+        "initial": 3,
+        "arrives": 3
+       }
+      ]
+     },
+     {
+      "id": "eggplant-d",
+      "index": 2,
+      "name": "Eggplant bed D",
+      "crop": "eggplant",
+      "rect": [
+       6,
+       9,
+       5,
+       5
+      ],
+      "edge": false,
+      "pests": [
+       {
+        "id": "efsb",
+        "initial": 4.5,
+        "arrives": 2
+       }
+      ]
+     }
+    ],
+    "enemies": {
+     "start": 5,
+     "cap": 8
+    },
+    "events": {
+     "rain": false,
+     "outbreaks": 2,
+     "drift": false,
+     "market": false,
+     "inspection": false,
+     "pollinatorVisit": false
+    },
+    "objectives": [
+     "scoutAll",
+     "diagnoseAll",
+     "scoutWeekly",
+     "thresholdOnly",
+     "health"
+    ],
+    "challenges": [
+     {
+      "id": "sharpEyes",
+      "pct": 40
+     },
+     {
+      "id": "scoutFirst",
+      "pct": 40
+     },
+     {
+      "id": "fullHarvest",
+      "pct": 40
+     },
+     {
+      "id": "zeroSpray",
+      "pct": 40
+     },
+     {
+      "id": "perfectIpm",
+      "pct": 40
+     }
+    ]
+   }
+  },
+  "art": "<canvas class=\"mi__map\" role=\"img\" aria-label=\"Picture of this level&#x27;s farm: 3 plots of 3 crops, with a house, a pond, some pests and helpful insects.\" width=\"384\" height=\"256\"></canvas>"
+ },
+ "m5-l2-ipm-farm": {
+  "intro": {
+   "kicker": "Level 2 of 5 · Sample topic",
+   "title": "Thresholds and Resurgence",
+   "goal": "Run the farm for 7 weeks and protect your crops without wasting money or hurting helpful insects.",
+   "facts": [
+    {
+     "icon": "clock",
+     "text": "7 weeks"
+    },
+    {
+     "icon": "sprout",
+     "text": "4 plots"
+    },
+    {
+     "icon": "coins",
+     "text": "₱14,000"
+    }
+   ],
+   "steps": [
+    {
+     "icon": "search",
+     "title": "Scout",
+     "text": "Check a plot for pests."
+    },
+    {
+     "icon": "bug",
+     "title": "Name",
+     "text": "Identify each pest from its signs."
+    },
+    {
+     "icon": "target",
+     "title": "Act at the ET",
+     "text": "Control only when counts reach the threshold."
+    },
+    {
+     "icon": "basket",
+     "title": "Harvest",
+     "text": "End the season and submit."
+    }
+   ],
+   "goals": [
+    {
+     "id": "scoutWeekly",
+     "chip": "Scout every week",
+     "text": "Scout each plot about once a week."
+    },
+    {
+     "id": "diagnoseAll",
+     "chip": "Name every pest",
+     "text": "Name every pest you find, from its signs."
+    },
+    {
+     "id": "thresholdOnly",
+     "chip": "Spray only at the ET",
+     "text": "Spray only when a count reaches the ET (action threshold)."
+    },
+    {
+     "id": "noResurgence",
+     "chip": "No broad sprays on rice",
+     "text": "No broad-spectrum spray on rice (it kills helpful insects too)."
+    },
+    {
+     "id": "rotate",
+     "chip": "Rotate sprays",
+     "text": "Switch spray types (modes of action) so no pest resists."
+    },
+    {
+     "id": "beneficials",
+     "chip": "Protect helpful insects",
+     "text": "Keep helpful insects at 60% or more on average."
+    }
+   ],
+   "challenges": [
+    {
+     "id": "thresholdMaster",
+     "name": "Threshold Master",
+     "stars": 2,
+     "icon": "target",
+     "text": "Act only when a count reaches the ET, never below."
+    },
+    {
+     "id": "beeFriendly",
+     "name": "Bee Friendly",
+     "stars": 2,
+     "icon": "bug",
+     "text": "Helpful insects and bees at 60%+ all season; health 85%+."
+    },
+    {
+     "id": "rotationPro",
+     "name": "Rotation Pro",
+     "stars": 2,
+     "icon": "refresh",
+     "text": "Use 2+ spray types; never the same one twice in a row."
+    },
+    {
+     "id": "recordKeeper",
+     "name": "Record Keeper",
+     "stars": 2,
+     "icon": "clipboard",
+     "text": "Scout every plot every week."
+    },
+    {
+     "id": "perfectIpm",
+     "name": "Perfect IPM",
+     "stars": 3,
+     "icon": "award",
+     "text": "Sharp Eyes, Scout First, Threshold Master, Bee Friendly and Full Harvest together. No broad-spectrum spray."
+    }
+   ],
+   "keys": "1–6 tools · arrows and Enter on the map · Space pause · N next day · G guide · H hint",
+   "picture": {
+    "kind": "farm",
+    "params": {
+     "weeks": 7,
+     "days": 49,
+     "budget": 14000,
+     "currency": "₱",
+     "tutorial": false,
+     "seasonPlan": false,
+     "tools": [
+      "scout",
+      "practice",
+      "trap",
+      "bio",
+      "spray",
+      "clear"
+     ],
+     "options": [
+      "sanitation",
+      "waterManagement",
+      "handpick",
+      "pheromoneTrap",
+      "stickyTrap",
+      "trichogramma",
+      "releasePredators",
+      "bt",
+      "metarhizium",
+      "rogue",
+      "clearWeeds"
+     ],
+     "products": [
+      "diamide",
+      "spinetoram",
+      "pymetrozine",
+      "flonicamid",
+      "cypermethrin",
+      "chlorpyrifos"
+     ],
+     "plots": [
+      {
+       "id": "rice-a",
+       "index": 0,
+       "name": "Rice paddy A",
+       "crop": "rice",
+       "rect": [
+        6,
+        2,
+        5,
+        5
+       ],
+       "edge": false,
+       "pests": [
+        {
+         "id": "planthopper",
+         "initial": 4.5,
+         "arrives": 0
+        },
+        {
+         "id": "stemBorer",
+         "initial": 1.5,
+         "arrives": 9
+        }
+       ]
+      },
+      {
+       "id": "rice-b",
+       "index": 1,
+       "name": "Rice paddy B",
+       "crop": "rice",
+       "rect": [
+        12,
+        2,
+        5,
+        5
+       ],
+       "edge": false,
+       "pests": [
+        {
+         "id": "planthopper",
+         "initial": 4,
+         "arrives": 0
+        }
+       ]
+      },
+      {
+       "id": "corn-c",
+       "index": 2,
+       "name": "Corn field C",
+       "crop": "corn",
+       "rect": [
+        18,
+        2,
+        5,
+        5
+       ],
+       "edge": true,
+       "pests": [
+        {
+         "id": "armyworm",
+         "initial": 1.7999999999999998,
+         "arrives": 5
+        }
+       ]
+      },
+      {
+       "id": "tomato-e",
+       "index": 3,
+       "name": "Tomato bed E",
+       "crop": "tomato",
+       "rect": [
+        12,
+        9,
+        5,
+        5
+       ],
+       "edge": false,
+       "pests": [
+        {
+         "id": "aphid",
+         "initial": 8,
+         "arrives": 0
+        }
+       ]
+      }
+     ],
+     "enemies": {
+      "start": 5,
+      "cap": 8
+     },
+     "events": {
+      "rain": true,
+      "outbreaks": 2,
+      "drift": false,
+      "market": false,
+      "inspection": false,
+      "pollinatorVisit": false
+     },
+     "objectives": [
+      "scoutWeekly",
+      "diagnoseAll",
+      "thresholdOnly",
+      "noResurgence",
+      "rotate",
+      "beneficials"
+     ],
+     "challenges": [
+      {
+       "id": "thresholdMaster",
+       "pct": 40
+      },
+      {
+       "id": "beeFriendly",
+       "pct": 40
+      },
+      {
+       "id": "rotationPro",
+       "pct": 40
+      },
+      {
+       "id": "recordKeeper",
+       "pct": 40
+      },
+      {
+       "id": "perfectIpm",
+       "pct": 40
+      }
+     ]
+    },
+    "label": "Picture of this level's farm: 4 plots of 3 crops, with a house, a pond, some pests and helpful insects."
+   },
+   "tutorial": true,
+   "skippable": false,
+   "primaryLabel": "Start the season",
+   "instructions": "Seven weeks of rice, corn and tomato. Monitor every week, act only when a pest passes its action threshold (ET), and see what broad-spectrum sprays do to the natural enemies.",
+   "farm": {
+    "weeks": 7,
+    "days": 49,
+    "budget": 14000,
+    "currency": "₱",
+    "tutorial": false,
+    "seasonPlan": false,
+    "tools": [
+     "scout",
+     "practice",
+     "trap",
+     "bio",
+     "spray",
+     "clear"
+    ],
+    "options": [
+     "sanitation",
+     "waterManagement",
+     "handpick",
+     "pheromoneTrap",
+     "stickyTrap",
+     "trichogramma",
+     "releasePredators",
+     "bt",
+     "metarhizium",
+     "rogue",
+     "clearWeeds"
+    ],
+    "products": [
+     "diamide",
+     "spinetoram",
+     "pymetrozine",
+     "flonicamid",
+     "cypermethrin",
+     "chlorpyrifos"
+    ],
+    "plots": [
+     {
+      "id": "rice-a",
+      "index": 0,
+      "name": "Rice paddy A",
+      "crop": "rice",
+      "rect": [
+       6,
+       2,
+       5,
+       5
+      ],
+      "edge": false,
+      "pests": [
+       {
+        "id": "planthopper",
+        "initial": 4.5,
+        "arrives": 0
+       },
+       {
+        "id": "stemBorer",
+        "initial": 1.5,
+        "arrives": 9
+       }
+      ]
+     },
+     {
+      "id": "rice-b",
+      "index": 1,
+      "name": "Rice paddy B",
+      "crop": "rice",
+      "rect": [
+       12,
+       2,
+       5,
+       5
+      ],
+      "edge": false,
+      "pests": [
+       {
+        "id": "planthopper",
+        "initial": 4,
+        "arrives": 0
+       }
+      ]
+     },
+     {
+      "id": "corn-c",
+      "index": 2,
+      "name": "Corn field C",
+      "crop": "corn",
+      "rect": [
+       18,
+       2,
+       5,
+       5
+      ],
+      "edge": true,
+      "pests": [
+       {
+        "id": "armyworm",
+        "initial": 1.7999999999999998,
+        "arrives": 5
+       }
+      ]
+     },
+     {
+      "id": "tomato-e",
+      "index": 3,
+      "name": "Tomato bed E",
+      "crop": "tomato",
+      "rect": [
+       12,
+       9,
+       5,
+       5
+      ],
+      "edge": false,
+      "pests": [
+       {
+        "id": "aphid",
+        "initial": 8,
+        "arrives": 0
+       }
+      ]
+     }
+    ],
+    "enemies": {
+     "start": 5,
+     "cap": 8
+    },
+    "events": {
+     "rain": true,
+     "outbreaks": 2,
+     "drift": false,
+     "market": false,
+     "inspection": false,
+     "pollinatorVisit": false
+    },
+    "objectives": [
+     "scoutWeekly",
+     "diagnoseAll",
+     "thresholdOnly",
+     "noResurgence",
+     "rotate",
+     "beneficials"
+    ],
+    "challenges": [
+     {
+      "id": "thresholdMaster",
+      "pct": 40
+     },
+     {
+      "id": "beeFriendly",
+      "pct": 40
+     },
+     {
+      "id": "rotationPro",
+      "pct": 40
+     },
+     {
+      "id": "recordKeeper",
+      "pct": 40
+     },
+     {
+      "id": "perfectIpm",
+      "pct": 40
+     }
+    ]
+   }
+  },
+  "art": "<canvas class=\"mi__map\" role=\"img\" aria-label=\"Picture of this level&#x27;s farm: 4 plots of 3 crops, with a house, a pond, some pests and helpful insects.\" width=\"384\" height=\"256\"></canvas>"
+ },
+ "m5-l3-ipm-farm": {
+  "intro": {
+   "kicker": "Level 3 of 5 · Sample topic",
+   "title": "The Tactics Pyramid",
+   "goal": "Plan the season, then run the farm for 9 weeks without wasting money.",
+   "facts": [
+    {
+     "icon": "clock",
+     "text": "9 weeks"
+    },
+    {
+     "icon": "sprout",
+     "text": "5 plots"
+    },
+    {
+     "icon": "coins",
+     "text": "₱20,000"
+    }
+   ],
+   "steps": [
+    {
+     "icon": "clipboard",
+     "title": "Plan the season",
+     "text": "Choose prevention before day one ends."
+    },
+    {
+     "icon": "search",
+     "title": "Scout",
+     "text": "Check a plot for pests."
+    },
+    {
+     "icon": "bug",
+     "title": "Name",
+     "text": "Identify each pest from its signs."
+    },
+    {
+     "icon": "target",
+     "title": "Act at the ET",
+     "text": "Control only when counts reach the threshold."
+    },
+    {
+     "icon": "basket",
+     "title": "Harvest",
+     "text": "End the season and submit."
+    }
+   ],
+   "goals": [
+    {
+     "id": "prevention",
+     "chip": "Plan prevention",
+     "text": "Choose at least 3 prevention practices before the season."
+    },
+    {
+     "id": "diagnoseAll",
+     "chip": "Name every pest",
+     "text": "Name every pest you find, from its signs."
+    },
+    {
+     "id": "nonChemical",
+     "chip": "Use non-chemical controls",
+     "text": "Use cultural, mechanical and biological (natural enemy) controls."
+    },
+    {
+     "id": "chemicalLast",
+     "chip": "Pesticide last",
+     "text": "Spray only after a non-chemical control, or in an emergency."
+    },
+    {
+     "id": "beneficials",
+     "chip": "Protect helpful insects",
+     "text": "Keep helpful insects at 60% or more on average."
+    },
+    {
+     "id": "health",
+     "chip": "Healthy crops",
+     "text": "Harvest with average crop health of 85% or more."
+    }
+   ],
+   "challenges": [
+    {
+     "id": "scoutFirst",
+     "name": "Scout Before You Act",
+     "stars": 1,
+     "icon": "search",
+     "text": "Scout every plot before your first control."
+    },
+    {
+     "id": "zeroSpray",
+     "name": "Zero Spray",
+     "stars": 2,
+     "icon": "ban",
+     "text": "No chemical spray, and crop health of 85% or more."
+    },
+    {
+     "id": "beeFriendly",
+     "name": "Bee Friendly",
+     "stars": 2,
+     "icon": "bug",
+     "text": "Helpful insects and bees at 60%+ all season; health 85%+."
+    },
+    {
+     "id": "thrifty",
+     "name": "Thrifty Farmer",
+     "stars": 2,
+     "icon": "coins",
+     "text": "Keep 20% of your budget; crop health 85% or more."
+    },
+    {
+     "id": "perfectIpm",
+     "name": "Perfect IPM",
+     "stars": 3,
+     "icon": "award",
+     "text": "Sharp Eyes, Scout First, Threshold Master, Bee Friendly and Full Harvest together. No broad-spectrum spray."
+    }
+   ],
+   "keys": "1–6 tools · arrows and Enter on the map · Space pause · N next day · G guide · H hint",
+   "picture": {
+    "kind": "farm",
+    "params": {
+     "weeks": 9,
+     "days": 63,
+     "budget": 20000,
+     "currency": "₱",
+     "tutorial": false,
+     "seasonPlan": true,
+     "tools": [
+      "scout",
+      "practice",
+      "trap",
+      "bio",
+      "spray",
+      "clear"
+     ],
+     "options": [
+      "resistantVariety",
+      "rotation",
+      "spacing",
+      "balancedFertilizer",
+      "certifiedSeed",
+      "recordBook",
+      "sanitation",
+      "waterManagement",
+      "flowerStrip",
+      "handpick",
+      "pheromoneTrap",
+      "stickyTrap",
+      "lightTrap",
+      "insectNet",
+      "trichogramma",
+      "releasePredators",
+      "ducks",
+      "bt",
+      "metarhizium",
+      "rogue",
+      "clearWeeds"
+     ],
+     "products": [
+      "diamide",
+      "spinetoram",
+      "pymetrozine",
+      "flonicamid",
+      "cypermethrin",
+      "chlorpyrifos",
+      "niclosamide"
+     ],
+     "plots": [
+      {
+       "id": "rice-a",
+       "index": 0,
+       "name": "Rice paddy A",
+       "crop": "rice",
+       "rect": [
+        6,
+        2,
+        5,
+        5
+       ],
+       "edge": false,
+       "pests": [
+        {
+         "id": "snail",
+         "initial": 1.2,
+         "arrives": 0
+        },
+        {
+         "id": "planthopper",
+         "initial": 4,
+         "arrives": 12
+        }
+       ]
+      },
+      {
+       "id": "rice-b",
+       "index": 1,
+       "name": "Rice paddy B",
+       "crop": "rice",
+       "rect": [
+        12,
+        2,
+        5,
+        5
+       ],
+       "edge": false,
+       "pests": [
+        {
+         "id": "stemBorer",
+         "initial": 1.5,
+         "arrives": 0
+        },
+        {
+         "id": "snail",
+         "initial": 1,
+         "arrives": 0
+        }
+       ]
+      },
+      {
+       "id": "corn-c",
+       "index": 2,
+       "name": "Corn field C",
+       "crop": "corn",
+       "rect": [
+        18,
+        2,
+        5,
+        5
+       ],
+       "edge": true,
+       "pests": [
+        {
+         "id": "armyworm",
+         "initial": 1.7999999999999998,
+         "arrives": 6
+        }
+       ]
+      },
+      {
+       "id": "eggplant-d",
+       "index": 3,
+       "name": "Eggplant bed D",
+       "crop": "eggplant",
+       "rect": [
+        6,
+        9,
+        5,
+        5
+       ],
+       "edge": false,
+       "pests": [
+        {
+         "id": "efsb",
+         "initial": 2.5,
+         "arrives": 0
+        },
+        {
+         "id": "aphid",
+         "initial": 7,
+         "arrives": 10
+        }
+       ]
+      },
+      {
+       "id": "tomato-e",
+       "index": 4,
+       "name": "Tomato bed E",
+       "crop": "tomato",
+       "rect": [
+        12,
+        9,
+        5,
+        5
+       ],
+       "edge": false,
+       "pests": [
+        {
+         "id": "aphid",
+         "initial": 8,
+         "arrives": 0
+        }
+       ]
+      }
+     ],
+     "enemies": {
+      "start": 5,
+      "cap": 8
+     },
+     "events": {
+      "rain": true,
+      "outbreaks": 2,
+      "drift": false,
+      "market": false,
+      "inspection": false,
+      "pollinatorVisit": true
+     },
+     "objectives": [
+      "prevention",
+      "diagnoseAll",
+      "nonChemical",
+      "chemicalLast",
+      "beneficials",
+      "health"
+     ],
+     "challenges": [
+      {
+       "id": "scoutFirst",
+       "pct": 40
+      },
+      {
+       "id": "zeroSpray",
+       "pct": 40
+      },
+      {
+       "id": "beeFriendly",
+       "pct": 40
+      },
+      {
+       "id": "thrifty",
+       "pct": 20
+      },
+      {
+       "id": "perfectIpm",
+       "pct": 40
+      }
+     ]
+    },
+    "label": "Picture of this level's farm: 5 plots of 4 crops, with a house, a pond, some pests and helpful insects."
+   },
+   "tutorial": true,
+   "skippable": false,
+   "primaryLabel": "Start the season",
+   "instructions": "Plan the season first, then manage five plots for 9 weeks. Use prevention, then cultural, mechanical and biological controls, and keep chemicals as the last resort.",
+   "farm": {
+    "weeks": 9,
+    "days": 63,
+    "budget": 20000,
+    "currency": "₱",
+    "tutorial": false,
+    "seasonPlan": true,
+    "tools": [
+     "scout",
+     "practice",
+     "trap",
+     "bio",
+     "spray",
+     "clear"
+    ],
+    "options": [
+     "resistantVariety",
+     "rotation",
+     "spacing",
+     "balancedFertilizer",
+     "certifiedSeed",
+     "recordBook",
+     "sanitation",
+     "waterManagement",
+     "flowerStrip",
+     "handpick",
+     "pheromoneTrap",
+     "stickyTrap",
+     "lightTrap",
+     "insectNet",
+     "trichogramma",
+     "releasePredators",
+     "ducks",
+     "bt",
+     "metarhizium",
+     "rogue",
+     "clearWeeds"
+    ],
+    "products": [
+     "diamide",
+     "spinetoram",
+     "pymetrozine",
+     "flonicamid",
+     "cypermethrin",
+     "chlorpyrifos",
+     "niclosamide"
+    ],
+    "plots": [
+     {
+      "id": "rice-a",
+      "index": 0,
+      "name": "Rice paddy A",
+      "crop": "rice",
+      "rect": [
+       6,
+       2,
+       5,
+       5
+      ],
+      "edge": false,
+      "pests": [
+       {
+        "id": "snail",
+        "initial": 1.2,
+        "arrives": 0
+       },
+       {
+        "id": "planthopper",
+        "initial": 4,
+        "arrives": 12
+       }
+      ]
+     },
+     {
+      "id": "rice-b",
+      "index": 1,
+      "name": "Rice paddy B",
+      "crop": "rice",
+      "rect": [
+       12,
+       2,
+       5,
+       5
+      ],
+      "edge": false,
+      "pests": [
+       {
+        "id": "stemBorer",
+        "initial": 1.5,
+        "arrives": 0
+       },
+       {
+        "id": "snail",
+        "initial": 1,
+        "arrives": 0
+       }
+      ]
+     },
+     {
+      "id": "corn-c",
+      "index": 2,
+      "name": "Corn field C",
+      "crop": "corn",
+      "rect": [
+       18,
+       2,
+       5,
+       5
+      ],
+      "edge": true,
+      "pests": [
+       {
+        "id": "armyworm",
+        "initial": 1.7999999999999998,
+        "arrives": 6
+       }
+      ]
+     },
+     {
+      "id": "eggplant-d",
+      "index": 3,
+      "name": "Eggplant bed D",
+      "crop": "eggplant",
+      "rect": [
+       6,
+       9,
+       5,
+       5
+      ],
+      "edge": false,
+      "pests": [
+       {
+        "id": "efsb",
+        "initial": 2.5,
+        "arrives": 0
+       },
+       {
+        "id": "aphid",
+        "initial": 7,
+        "arrives": 10
+       }
+      ]
+     },
+     {
+      "id": "tomato-e",
+      "index": 4,
+      "name": "Tomato bed E",
+      "crop": "tomato",
+      "rect": [
+       12,
+       9,
+       5,
+       5
+      ],
+      "edge": false,
+      "pests": [
+       {
+        "id": "aphid",
+        "initial": 8,
+        "arrives": 0
+       }
+      ]
+     }
+    ],
+    "enemies": {
+     "start": 5,
+     "cap": 8
+    },
+    "events": {
+     "rain": true,
+     "outbreaks": 2,
+     "drift": false,
+     "market": false,
+     "inspection": false,
+     "pollinatorVisit": true
+    },
+    "objectives": [
+     "prevention",
+     "diagnoseAll",
+     "nonChemical",
+     "chemicalLast",
+     "beneficials",
+     "health"
+    ],
+    "challenges": [
+     {
+      "id": "scoutFirst",
+      "pct": 40
+     },
+     {
+      "id": "zeroSpray",
+      "pct": 40
+     },
+     {
+      "id": "beeFriendly",
+      "pct": 40
+     },
+     {
+      "id": "thrifty",
+      "pct": 20
+     },
+     {
+      "id": "perfectIpm",
+      "pct": 40
+     }
+    ]
+   }
+  },
+  "art": "<canvas class=\"mi__map\" role=\"img\" aria-label=\"Picture of this level&#x27;s farm: 5 plots of 4 crops, with a house, a pond, some pests and helpful insects.\" width=\"384\" height=\"256\"></canvas>"
+ },
+ "m5-l4-ipm-farm": {
+  "intro": {
+   "kicker": "Level 4 of 5 · Sample topic",
+   "title": "The Full Season",
+   "goal": "Plan the season, then run the farm for 14 weeks without wasting money.",
+   "facts": [
+    {
+     "icon": "clock",
+     "text": "14 weeks"
+    },
+    {
+     "icon": "sprout",
+     "text": "6 plots"
+    },
+    {
+     "icon": "coins",
+     "text": "₱30,000"
+    }
+   ],
+   "steps": [
+    {
+     "icon": "clipboard",
+     "title": "Plan the season",
+     "text": "Choose prevention before day one ends."
+    },
+    {
+     "icon": "search",
+     "title": "Scout",
+     "text": "Check a plot for pests."
+    },
+    {
+     "icon": "bug",
+     "title": "Name",
+     "text": "Identify each pest from its signs."
+    },
+    {
+     "icon": "target",
+     "title": "Act at the ET",
+     "text": "Control only when counts reach the threshold."
+    },
+    {
+     "icon": "basket",
+     "title": "Harvest",
+     "text": "End the season and submit."
+    }
+   ],
+   "goals": [
+    {
+     "id": "prevention",
+     "chip": "Plan prevention",
+     "text": "Choose at least 3 prevention practices before the season."
+    },
+    {
+     "id": "records",
+     "chip": "Keep records",
+     "text": "Keep a field record book."
+    },
+    {
+     "id": "scoutWeekly",
+     "chip": "Scout every week",
+     "text": "Scout each plot about once a week."
+    },
+    {
+     "id": "chemicalLast",
+     "chip": "Pesticide last",
+     "text": "Spray only after a non-chemical control, or in an emergency."
+    },
+    {
+     "id": "rotate",
+     "chip": "Rotate sprays",
+     "text": "Switch spray types (modes of action) so no pest resists."
+    },
+    {
+     "id": "phi",
+     "chip": "Wait before harvest",
+     "text": "Wait the safe days after spraying before harvest (PHI)."
+    },
+    {
+     "id": "ppe",
+     "chip": "Wear PPE",
+     "text": "Wear full protective gear (PPE) for every spray."
+    },
+    {
+     "id": "profit",
+     "chip": "Make a profit",
+     "text": "Earn at least 75% of the possible harvest value."
+    }
+   ],
+   "challenges": [
+    {
+     "id": "safeOperator",
+     "name": "Safe Operator",
+     "stars": 1,
+     "icon": "shield",
+     "text": "Spray at least once, always with PPE and the label dose."
+    },
+    {
+     "id": "recordKeeper",
+     "name": "Record Keeper",
+     "stars": 2,
+     "icon": "clipboard",
+     "text": "Scout every plot every week."
+    },
+    {
+     "id": "thrifty",
+     "name": "Thrifty Farmer",
+     "stars": 2,
+     "icon": "coins",
+     "text": "Keep 25% of your budget; crop health 85% or more."
+    },
+    {
+     "id": "speedRun",
+     "name": "Speed Run",
+     "stars": 2,
+     "icon": "fast-forward",
+     "text": "No actions in the last week, and health above 90%."
+    },
+    {
+     "id": "perfectIpm",
+     "name": "Perfect IPM",
+     "stars": 3,
+     "icon": "award",
+     "text": "Sharp Eyes, Scout First, Threshold Master, Bee Friendly and Full Harvest together. No broad-spectrum spray."
+    }
+   ],
+   "keys": "1–6 tools · arrows and Enter on the map · Space pause · N next day · G guide · H hint",
+   "picture": {
+    "kind": "farm",
+    "params": {
+     "weeks": 14,
+     "days": 98,
+     "budget": 30000,
+     "currency": "₱",
+     "tutorial": false,
+     "seasonPlan": true,
+     "tools": [
+      "scout",
+      "practice",
+      "trap",
+      "bio",
+      "spray",
+      "clear"
+     ],
+     "options": [
+      "resistantVariety",
+      "rotation",
+      "spacing",
+      "balancedFertilizer",
+      "certifiedSeed",
+      "recordBook",
+      "sanitation",
+      "waterManagement",
+      "flowerStrip",
+      "handpick",
+      "pheromoneTrap",
+      "stickyTrap",
+      "lightTrap",
+      "insectNet",
+      "trichogramma",
+      "releasePredators",
+      "ducks",
+      "bt",
+      "metarhizium",
+      "rogue",
+      "clearWeeds"
+     ],
+     "products": [
+      "diamide",
+      "spinetoram",
+      "pymetrozine",
+      "flonicamid",
+      "cypermethrin",
+      "chlorpyrifos",
+      "niclosamide"
+     ],
+     "plots": [
+      {
+       "id": "rice-a",
+       "index": 0,
+       "name": "Rice paddy A",
+       "crop": "rice",
+       "rect": [
+        6,
+        2,
+        5,
+        5
+       ],
+       "edge": false,
+       "pests": [
+        {
+         "id": "snail",
+         "initial": 1,
+         "arrives": 0
+        },
+        {
+         "id": "planthopper",
+         "initial": 3.5,
+         "arrives": 14
+        }
+       ]
+      },
+      {
+       "id": "rice-b",
+       "index": 1,
+       "name": "Rice paddy B",
+       "crop": "rice",
+       "rect": [
+        12,
+        2,
+        5,
+        5
+       ],
+       "edge": false,
+       "pests": [
+        {
+         "id": "stemBorer",
+         "initial": 1.35,
+         "arrives": 0
+        },
+        {
+         "id": "planthopper",
+         "initial": 3,
+         "arrives": 21
+        }
+       ]
+      },
+      {
+       "id": "corn-c",
+       "index": 2,
+       "name": "Corn field C",
+       "crop": "corn",
+       "rect": [
+        18,
+        2,
+        5,
+        5
+       ],
+       "edge": true,
+       "pests": [
+        {
+         "id": "armyworm",
+         "initial": 1.5,
+         "arrives": 7
+        }
+       ]
+      },
+      {
+       "id": "eggplant-d",
+       "index": 3,
+       "name": "Eggplant bed D",
+       "crop": "eggplant",
+       "rect": [
+        6,
+        9,
+        5,
+        5
+       ],
+       "edge": false,
+       "pests": [
+        {
+         "id": "efsb",
+         "initial": 2.25,
+         "arrives": 5
+        },
+        {
+         "id": "aphid",
+         "initial": 6,
+         "arrives": 20
+        }
+       ]
+      },
+      {
+       "id": "tomato-e",
+       "index": 4,
+       "name": "Tomato bed E",
+       "crop": "tomato",
+       "rect": [
+        12,
+        9,
+        5,
+        5
+       ],
+       "edge": false,
+       "pests": [
+        {
+         "id": "aphid",
+         "initial": 7,
+         "arrives": 3
+        }
+       ]
+      },
+      {
+       "id": "corn-f",
+       "index": 5,
+       "name": "Corn field F",
+       "crop": "corn",
+       "rect": [
+        18,
+        9,
+        5,
+        5
+       ],
+       "edge": true,
+       "pests": [
+        {
+         "id": "armyworm",
+         "initial": 1.35,
+         "arrives": 28
+        }
+       ]
+      }
+     ],
+     "enemies": {
+      "start": 5,
+      "cap": 8
+     },
+     "events": {
+      "rain": true,
+      "outbreaks": 3,
+      "drift": true,
+      "market": true,
+      "inspection": true,
+      "pollinatorVisit": true
+     },
+     "objectives": [
+      "prevention",
+      "records",
+      "scoutWeekly",
+      "chemicalLast",
+      "rotate",
+      "phi",
+      "ppe",
+      "profit"
+     ],
+     "challenges": [
+      {
+       "id": "safeOperator",
+       "pct": 40
+      },
+      {
+       "id": "recordKeeper",
+       "pct": 40
+      },
+      {
+       "id": "thrifty",
+       "pct": 25
+      },
+      {
+       "id": "speedRun",
+       "pct": 40
+      },
+      {
+       "id": "perfectIpm",
+       "pct": 40
+      }
+     ]
+    },
+    "label": "Picture of this level's farm: 6 plots of 4 crops, with a house, a pond, some pests and helpful insects."
+   },
+   "tutorial": true,
+   "skippable": false,
+   "primaryLabel": "Start the season",
+   "instructions": "Plan and run the whole farm for 14 weeks. Balance the four considerations of a pest management program: the consumer, the environment, the operator's safety and the farm's profit.",
+   "farm": {
+    "weeks": 14,
+    "days": 98,
+    "budget": 30000,
+    "currency": "₱",
+    "tutorial": false,
+    "seasonPlan": true,
+    "tools": [
+     "scout",
+     "practice",
+     "trap",
+     "bio",
+     "spray",
+     "clear"
+    ],
+    "options": [
+     "resistantVariety",
+     "rotation",
+     "spacing",
+     "balancedFertilizer",
+     "certifiedSeed",
+     "recordBook",
+     "sanitation",
+     "waterManagement",
+     "flowerStrip",
+     "handpick",
+     "pheromoneTrap",
+     "stickyTrap",
+     "lightTrap",
+     "insectNet",
+     "trichogramma",
+     "releasePredators",
+     "ducks",
+     "bt",
+     "metarhizium",
+     "rogue",
+     "clearWeeds"
+    ],
+    "products": [
+     "diamide",
+     "spinetoram",
+     "pymetrozine",
+     "flonicamid",
+     "cypermethrin",
+     "chlorpyrifos",
+     "niclosamide"
+    ],
+    "plots": [
+     {
+      "id": "rice-a",
+      "index": 0,
+      "name": "Rice paddy A",
+      "crop": "rice",
+      "rect": [
+       6,
+       2,
+       5,
+       5
+      ],
+      "edge": false,
+      "pests": [
+       {
+        "id": "snail",
+        "initial": 1,
+        "arrives": 0
+       },
+       {
+        "id": "planthopper",
+        "initial": 3.5,
+        "arrives": 14
+       }
+      ]
+     },
+     {
+      "id": "rice-b",
+      "index": 1,
+      "name": "Rice paddy B",
+      "crop": "rice",
+      "rect": [
+       12,
+       2,
+       5,
+       5
+      ],
+      "edge": false,
+      "pests": [
+       {
+        "id": "stemBorer",
+        "initial": 1.35,
+        "arrives": 0
+       },
+       {
+        "id": "planthopper",
+        "initial": 3,
+        "arrives": 21
+       }
+      ]
+     },
+     {
+      "id": "corn-c",
+      "index": 2,
+      "name": "Corn field C",
+      "crop": "corn",
+      "rect": [
+       18,
+       2,
+       5,
+       5
+      ],
+      "edge": true,
+      "pests": [
+       {
+        "id": "armyworm",
+        "initial": 1.5,
+        "arrives": 7
+       }
+      ]
+     },
+     {
+      "id": "eggplant-d",
+      "index": 3,
+      "name": "Eggplant bed D",
+      "crop": "eggplant",
+      "rect": [
+       6,
+       9,
+       5,
+       5
+      ],
+      "edge": false,
+      "pests": [
+       {
+        "id": "efsb",
+        "initial": 2.25,
+        "arrives": 5
+       },
+       {
+        "id": "aphid",
+        "initial": 6,
+        "arrives": 20
+       }
+      ]
+     },
+     {
+      "id": "tomato-e",
+      "index": 4,
+      "name": "Tomato bed E",
+      "crop": "tomato",
+      "rect": [
+       12,
+       9,
+       5,
+       5
+      ],
+      "edge": false,
+      "pests": [
+       {
+        "id": "aphid",
+        "initial": 7,
+        "arrives": 3
+       }
+      ]
+     },
+     {
+      "id": "corn-f",
+      "index": 5,
+      "name": "Corn field F",
+      "crop": "corn",
+      "rect": [
+       18,
+       9,
+       5,
+       5
+      ],
+      "edge": true,
+      "pests": [
+       {
+        "id": "armyworm",
+        "initial": 1.35,
+        "arrives": 28
+       }
+      ]
+     }
+    ],
+    "enemies": {
+     "start": 5,
+     "cap": 8
+    },
+    "events": {
+     "rain": true,
+     "outbreaks": 3,
+     "drift": true,
+     "market": true,
+     "inspection": true,
+     "pollinatorVisit": true
+    },
+    "objectives": [
+     "prevention",
+     "records",
+     "scoutWeekly",
+     "chemicalLast",
+     "rotate",
+     "phi",
+     "ppe",
+     "profit"
+    ],
+    "challenges": [
+     {
+      "id": "safeOperator",
+      "pct": 40
+     },
+     {
+      "id": "recordKeeper",
+      "pct": 40
+     },
+     {
+      "id": "thrifty",
+      "pct": 25
+     },
+     {
+      "id": "speedRun",
+      "pct": 40
+     },
+     {
+      "id": "perfectIpm",
+      "pct": 40
+     }
+    ]
+   }
+  },
+  "art": "<canvas class=\"mi__map\" role=\"img\" aria-label=\"Picture of this level&#x27;s farm: 6 plots of 4 crops, with a house, a pond, some pests and helpful insects.\" width=\"384\" height=\"256\"></canvas>"
+ }
+}

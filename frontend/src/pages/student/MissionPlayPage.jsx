@@ -293,7 +293,7 @@ function MissionPlayScreen() {
   const scenarioGame = gameType === GAME_TYPES.DECISION_MAKING && module.moduleNumber === 1;
   const Game = scenarioGame ? ScenarioGame : GAMES[gameType];
   const use3D = Boolean(GAMES_3D[gameType]) && !scenarioGame;
-  const intro = buildIntro({ gameType, mission, lesson, totalLevels, moduleMission });
+  const intro = buildIntro({ gameType, mission, lesson, totalLevels, moduleMission, moduleNumber: module.moduleNumber });
   const autosaves = AUTOSAVE_GAMES.includes(gameType);
   const savedRun = autosaves && phase === 'intro' ? readRun(runKey) : null;
 

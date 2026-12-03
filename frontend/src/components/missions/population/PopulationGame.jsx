@@ -6,7 +6,7 @@ import { howToPlay, previewSeed, usePopulationGame, usePopulationKeys } from './
 import './population.css';
 
 /** A small drawn field: plants coloured by crop health, bugs that follow the density. */
-function FieldSketch({ game }) {
+export function FieldSketch({ game }) {
   const { today, params: p } = game;
   const bugs = Math.min(60, Math.round(today.density * 2.5));
   const enemies = p.enemies.enabled ? Math.min(14, Math.round(today.enemies * 3)) : 0;

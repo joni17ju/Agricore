@@ -167,3 +167,150 @@
 .mi-clinic__scope .pc-leaf, .mi-clinic__marks { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mi-clinic__scope .pc-spot { opacity: 1; }
 .mi-clinic__marks circle { fill: none; stroke: #e0402f; stroke-width: 1.6; }
+
+/* ═════════ Live game previews (Modules 1 to 3) ═════════
+ * A miniature of the level's own game, drawn at a fixed design size inside
+ * .mi-live__stage and scaled by LiveFrame to cover the frame (cropped, never
+ * stretched). Motion is transform and opacity only; it pauses off screen or
+ * in a hidden tab, and reduced motion shows one still frame.
+ */
+.mi__fig { display: grid; gap: 6px; min-width: 0; margin: 0; }
+.mi__pic.is-live { background: #cfe8f5; box-shadow: 0 10px 24px rgba(30, 50, 35, 0.16), 0 4px 0 rgba(59, 42, 28, 0.25); }
+.mi__caption { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; margin: 0; color: #3d4a40; font-size: 0.88rem; font-weight: 700; text-align: center; }
+.mi__chip { padding: 1px 8px; border-radius: 99px; background: #eef6ea; color: #1e5a2c; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.mi-live { position: absolute; inset: 0; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mi-live__stage { position: absolute; left: 50%; top: 50%; transform-origin: center; contain: layout paint; pointer-events: none; }
+.mi-live.is-paused *, .mi-live.is-paused *::before, .mi-live.is-paused *::after { animation-play-state: paused !important; }
+.mi-live.is-still *, .mi-live.is-still *::before, .mi-live.is-still *::after { animation: none !important; transition: none !important; }
+/* The first frame while a game's art loads: its colours, nothing else. */
+.mi-live__first { position: absolute; inset: 0; background: linear-gradient(#bfe6f8 0 52%, #9fd27f 52% 100%); }
+.mi-live__first--clinic-live { background: linear-gradient(#e9fbf2 0 45%, #f6e3b9 45% 100%); }
+.mi-live__first--matching-live { background: #f4f8ef; }
+.mi-live__first--population-live { background: #eef6ea; }
+@keyframes mi-caret { 50% { opacity: 0; } }
+@keyframes mi-spark { 0% { transform: scale(0.3); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+/* A small burst of light dots (neutral: never a right-or-wrong colour). */
+.mi-sg__spark, .mi-mg__spark { position: absolute; width: 90px; height: 90px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 8%, transparent 9%), radial-gradient(circle at 20% 30%, #fff3b0 0 5%, transparent 6%), radial-gradient(circle at 80% 25%, #fff3b0 0 5%, transparent 6%), radial-gradient(circle at 25% 80%, #fff3b0 0 5%, transparent 6%), radial-gradient(circle at 78% 78%, #fff3b0 0 5%, transparent 6%); animation: mi-spark 900ms ease-out both; }
+
+/* Module 1: the scenario game (scene, cast, speech bubble, the hand of cards). 640 × 360. */
+.mi-sg { position: absolute; inset: 0; overflow: hidden; background: #7ec8ef; --sg-ink: #2a1f17; --sg-gold: #ffd23f; color: #2a1f17; }
+.mi-sg__cast { position: absolute; inset: 0; pointer-events: none; }
+.mi-sg__actor { position: absolute; bottom: -10px; width: 128px; }
+.mi-sg__actor.is-left { left: 4px; }
+.mi-sg__actor.is-right { right: 4px; }
+.mi-sg__actor .ch { display: block; width: 100%; height: auto; filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.2)); }
+.mi-sg__actor.is-right .ch { transform: scaleX(-1); }
+.mi-sg__bubble { position: absolute; top: 14px; left: 50%; z-index: 2; width: 400px; padding: 8px 12px 10px; border: 3px solid var(--sg-ink); border-radius: 18px; background: #fff; box-shadow: 0 5px 0 rgba(42, 31, 23, 0.25); transform: translateX(-50%); }
+.mi-sg__tag { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.mi-sg__tag .ch-badge { width: 32px; height: 32px; border-width: 2px; }
+.mi-sg__bubble p { margin: 5px 0 0; min-height: 2.7em; font-size: 16px; font-weight: 600; line-height: 1.35; }
+.mi-sg__caret { display: inline-block; width: 2px; height: 1em; margin-left: 2px; background: currentColor; vertical-align: -2px; animation: mi-caret 1s steps(1) infinite; }
+.mi-sg__hand { position: absolute; left: 50%; bottom: 12px; z-index: 3; display: flex; align-items: flex-end; gap: 10px; transform: translateX(-50%); }
+.mi-sg__hand .dc { width: 112px; cursor: default; }
+.mi-sg__hand .dc__tab { font-size: 12px; }
+.mi-sg__hand .dc__text { font-size: 9.5px; padding: 3px 5px; }
+.mi-sg__hand .dc__num { width: 20px; height: 20px; font-size: 11px; }
+.mi-sg__hand .dc.is-lift { z-index: 2; transform: translateY(-22px) rotate(0) scale(1.06); }
+.mi-sg__hand .dc.is-lift .dc__face { box-shadow: 0 0 0 4px #fff3b0, 0 0 24px 8px rgba(255, 214, 90, 0.75); }
+.mi-sg__hand .mi-sg__spark { left: 50%; top: -40px; margin-left: -45px; }
+
+/* Modules 2 and 3: the classic decision game (farm scene, guide, decision cards). 640 × 420. */
+.mi-dg { position: absolute; inset: 0; display: grid; grid-template-rows: 258px minmax(0, 1fr); gap: 10px; padding: 10px; background: #f6f3e8; }
+.mi-dg .decision-stage.mi-dg__stage { min-height: 0; height: 100%; animation: none; }
+.mi-dg__guide { position: absolute; left: 14px; bottom: 0; display: flex; align-items: flex-end; gap: 10px; }
+.mi-dg__guide > svg { flex: none; }
+.mi-dg__bubble.speech-bubble { width: 340px; min-height: 76px; margin-bottom: 64px; padding: 10px 14px; font-size: 15px; animation: none; }
+.mi-dg__cards.decision-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; perspective: none; }
+.mi-dg__card.decision-card { display: block; min-height: 0; height: 100%; opacity: 0; transform: translateY(26px); transition: transform 380ms cubic-bezier(.2, 1.2, .4, 1), opacity 300ms ease; }
+.mi-dg__card.is-in { opacity: 1; transform: none; }
+.mi-dg__card.is-lift { transform: translateY(-8px); }
+.mi-dg__card .decision-card__inner { display: block; }
+.mi-dg__card .decision-card__front { align-items: center; justify-content: center; gap: 4px; padding: 10px; text-align: center; }
+.mi-dg__card.is-lift .decision-card__front { border-color: #e8b923; box-shadow: 0 0 0 4px #fff3b0, 0 0 18px 4px rgba(255, 214, 90, 0.7); }
+.mi-dg__card .decision-card__icon { width: 48px; height: 48px; margin: 0; }
+.mi-dg__card strong { font-size: 15px; line-height: 1.2; }
+
+/* Module 1: the field simulation (field sketch and the pest chart). 640 × 400. */
+.mi-pop { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; background: #eef6ea; }
+.mi-pop__field { position: relative; display: grid; align-content: center; overflow: hidden; border-radius: 14px; background: #fff; }
+.mi-pop__spray { position: absolute; top: 28%; left: 44%; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #fff3c4; color: #1f6a2b; opacity: 0; transform: scale(0.6); transition: transform 300ms ease, opacity 300ms ease; }
+.mi-pop__spray.is-on { opacity: 1; transform: scale(1); }
+.mi-pop__chart { display: grid; align-content: center; padding: 8px; border-radius: 14px; background: #fff; }
+.mi-pop__chart .pop-chart svg { max-height: none; }
+
+/* Module 2: the Plant Clinic (tools, greenhouse shelf, stage and scope, a request, the journal). 640 × 420. */
+.pc.mi-pc { position: absolute; inset: 0; display: grid; grid-template-columns: 70px minmax(0, 1fr) 200px; grid-template-rows: 158px minmax(0, 1fr); grid-template-areas: "tools house side" "tools stage side"; gap: 10px; height: auto; padding: 10px; overflow: hidden; background: #fbf6e6; }
+.mi-pc__tools { grid-area: tools; display: flex; flex-direction: column; gap: 6px; }
+.mi-pc__tools .pc-tool { flex: 1 1 0; min-height: 0; padding: 3px; border-radius: 14px; cursor: default; transition: background-color 300ms ease; }
+.mi-pc__tools .pc-tool__icon { width: 30px; height: 30px; }
+.mi-pc__tools .pc-tool__label { font-size: 10px; }
+.mi-pc__house.pc-house { grid-area: house; }
+.mi-pc__shelf { position: absolute; left: 8px; right: 8px; bottom: 4px; display: flex; justify-content: space-around; align-items: flex-end; padding-bottom: 2px; border-bottom: 9px solid #c48f58; }
+.mi-pc__shelf .pc-shelfplant { --plant: 48px; display: grid; justify-items: center; width: 70px; padding: 0; border: 0; transition: transform 500ms ease, opacity 400ms ease; }
+.mi-pc__shelf .pc-shelfplant::before { display: none; }
+.mi-pc__shelf .pc-plant { width: 48px; height: 60px; }
+.mi-pc__shelf .pc-tag { margin-top: -4px; font-size: 9px; }
+.mi-pc__shelf .pc-shelfplant.is-picked { opacity: 0.3; transform: translateY(-8px); }
+.mi-pc__stage.pc-stage { grid-area: stage; position: relative; padding: 0; }
+.mi-pc__table { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 150px; height: 150px; border: 4px solid #2f3a2a; border-radius: 50%; background: radial-gradient(circle, #fff 0 58%, #e6f3e0 59% 100%); opacity: 0; transform: translate(-50%, -50%) scale(0.5); transition: transform 600ms cubic-bezier(.2, 1.2, .4, 1), opacity 400ms ease; }
+.mi-pc__table.is-on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.mi-pc__table.is-scope { transform: translate(-118%, -50%) scale(0.78); }
+.mi-pc__table .pc-plant { width: 68%; height: auto; }
+.mi-pc__lens { position: absolute; right: 20px; top: 50%; width: 156px; height: 156px; overflow: hidden; border: 6px solid #20303a; border-radius: 50%; background: #e9fbf2; box-shadow: 0 0 0 3px #fff, 0 8px 18px rgba(0, 0, 0, 0.25); opacity: 0; transform: translate(60px, -50%) scale(0.5); transition: transform 700ms cubic-bezier(.2, 1.1, .4, 1), opacity 400ms ease; }
+.mi-pc__lens.is-on { opacity: 1; transform: translate(0, -50%) scale(1); }
+.mi-pc__leaf { position: absolute; inset: 0; transform-origin: 62% 42%; transition: transform 1000ms ease; }
+.mi-pc__leaf .pc-leaf { width: 100%; height: 100%; }
+.mi-pc__lens.is-zoomed .mi-pc__leaf { transform: translate(-12%, 8%) scale(2.2); }
+.mi-pc__mark { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform: scale(1.6); transition: transform 400ms cubic-bezier(.2, 1.4, .4, 1), opacity 300ms ease; }
+.mi-pc__mark.is-on { opacity: 1; transform: scale(1); }
+.mi-pc__mark circle { fill: none; stroke: #e0402f; stroke-width: 3.5; }
+.mi-pc__zoom { position: absolute; right: 22%; bottom: 10%; padding: 0 7px; border-radius: 8px; background: rgba(32, 48, 58, 0.82); color: #fff; font-size: 13px; font-weight: 900; }
+.mi-pc__side { grid-area: side; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.mi-pc__note.pc-note-card { animation: none; opacity: 0; transform: translateX(110%); transition: transform 500ms cubic-bezier(.2, 1.2, .4, 1), opacity 300ms ease; }
+.mi-pc__note.is-in { opacity: 1; transform: none; }
+.mi-pc__note .pc-note-card__main { padding: 8px; cursor: default; }
+.mi-pc__note .pc-note-card__msg { font-size: 12px; }
+.mi-pc__note .pc-chip { font-size: 10px; }
+.mi-pc__book { position: relative; display: flex; align-items: center; gap: 10px; margin-top: auto; padding: 8px 10px; border: 2px solid #2f3a2a; border-radius: 14px; background: #fff; box-shadow: 0 3px 0 rgba(47, 58, 42, 0.2); perspective: 400px; }
+.mi-pc__book .pc-book-closed__cover { flex: none; }
+.mi-pc__page { position: absolute; left: 18px; top: 12px; width: 26px; height: 36px; border: 1px solid #c9b98a; border-radius: 2px 4px 4px 2px; background: #fffaf0; opacity: 0; transform-origin: left center; }
+.mi-pc__book.is-flip .mi-pc__page { animation: mi-flip 1000ms ease both; }
+@keyframes mi-flip { 0% { opacity: 1; transform: rotateY(0); } 100% { opacity: 0; transform: rotateY(-170deg); } }
+
+/* Module 3: the matching game (target pest, the three columns, an example pair). 680 × 420. */
+.mi-mg { position: absolute; inset: 0; display: grid; grid-template-columns: 186px repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) 64px; gap: 10px; padding: 12px; background: #f4f8ef; font-size: 13px; }
+.mi-mg__target.match-target { gap: 8px; min-width: 0; padding: 10px; box-shadow: none; }
+.mi-mg__target .match-target__label { padding: 3px 10px; font-size: 10px; }
+.mi-mg__target .match-target__image { padding: 6px; }
+.mi-mg__target .pest-illustration { width: 120px; height: auto; }
+.mi-mg__q { font-size: 15px; text-align: center; }
+.mi-mg__col.match-column { gap: 8px; min-width: 0; padding: 8px; }
+.mi-mg__col .match-column__header h3 { font-size: 12px; line-height: 1.15; }
+.mi-mg__col .match-column__number { width: 22px; height: 22px; font-size: 11px; }
+.mi-mg__options { display: grid; gap: 6px; }
+.mi-mg__card { position: relative; display: block; height: 58px; perspective: 600px; }
+.mi-mg__face, .mi-mg__back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform 500ms ease; transition-delay: calc(var(--j) * 110ms); }
+.mi-mg__face.match-option { gap: 6px; padding: 5px 6px; overflow: hidden; transform: rotateY(180deg); }
+.mi-mg__face .match-option__icon { width: 28px; height: 28px; }
+.mi-mg__face .match-option__text strong { font-size: 11px; line-height: 1.15; }
+.mi-mg__back { border: 2px solid #e8dfc4; border-radius: 10px; background: repeating-linear-gradient(45deg, #2f5538 0 8px, #3c6a46 8px 16px); }
+.mi-mg__card.is-up .mi-mg__face { transform: rotateY(0); }
+.mi-mg__card.is-up .mi-mg__back { transform: rotateY(-180deg); }
+.mi-mg__example { grid-column: 1 / -1; position: relative; display: flex; align-items: center; gap: 12px; padding: 6px 14px; border: 2px dashed #b9cfa9; border-radius: 14px; background: #fff; opacity: 0; transform: translateY(14px); transition: transform 400ms ease, opacity 300ms ease; }
+.mi-mg__example.is-in { opacity: 1; transform: none; }
+.mi-mg__tag { padding: 2px 8px; border-radius: 99px; background: #eef6ea; color: #1e5a2c; font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.mi-mg__pest { display: flex; align-items: center; gap: 6px; font-weight: 800; }
+.mi-mg__line { flex: 1 1 auto; height: 10px; transform: scaleX(0); transform-origin: left center; transition: transform 500ms ease; }
+.mi-mg__line path { fill: none; stroke: #e8b923; stroke-width: 3; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+.mi-mg__answer { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border: 2px solid #cfe0c4; border-radius: 10px; background: #fff; font-weight: 800; opacity: 0.5; transform: translateX(30px); transition: transform 500ms cubic-bezier(.2, 1.3, .4, 1), opacity 300ms ease; }
+.mi-mg__example.is-paired .mi-mg__line { transform: scaleX(1); }
+.mi-mg__example.is-paired .mi-mg__answer { border-color: #2f9c55; opacity: 1; transform: none; }
+.mi-mg__example .mi-mg__spark { right: 40px; top: -14px; }
+
+/* Any other game type in Modules 1 to 3: a clean banner with the game's icon. */
+.mi-gen { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, #f4fbef, #cfe8c3 70%); color: #2f5538; }
+.mi-gen__ring { position: absolute; width: 190px; height: 190px; border: 4px solid rgba(47, 85, 56, 0.25); border-radius: 50%; animation: mi-ring 3.2s ease-in-out infinite; }
+.mi-gen__icon { position: relative; display: grid; place-items: center; width: 140px; height: 140px; border-radius: 50%; background: #fffdf6; box-shadow: 0 6px 0 rgba(59, 42, 28, 0.18); }
+.mi-gen__dot { position: absolute; left: calc(18% + var(--i) * 16%); top: 70%; width: 12px; height: 12px; border-radius: 50%; background: #f3c84b; opacity: 0.7; animation: mi-float 4s ease-in-out infinite; animation-delay: calc(var(--i) * -0.8s); }
+@keyframes mi-ring { 50% { transform: scale(1.12); opacity: 0.5; } }
+@keyframes mi-float { 50% { transform: translateY(-40px); opacity: 0.2; } }

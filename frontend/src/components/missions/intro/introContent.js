@@ -56,10 +56,46 @@ const FARM_CHALLENGE_TEXT = {
 
 const KEYS_BUTTONS = 'Tab moves between choices · Enter or Space picks one';
 
+/** Modules 1 to 3 show a live preview of the level's own game (Modules 4 and 5 keep their pictures). */
+const livePreview = (ctx) => ctx.moduleNumber >= 1 && ctx.moduleNumber <= 3;
+/** A short sample line from a situation: its first sentence, at most about 110 characters. */
+function sampleLine(text, max = 110) {
+  const t = String(text ?? '').trim();
+  const first = (t.match(/^[^.!?]+[.!?]+/) ?? [t])[0].trim();
+  if (first.length <= max) return first;
+  const cut = first.slice(0, max).replace(/\s+\S*$/, '');
+  return `${cut}…`;
+}
+/** The cards as the game shows them (title, icon, description): never their points. */
+const cardFaces = (choices = []) => choices.slice(0, 3).map((c, i) => ({ id: c.id ?? `c${i}`, title: c.title ?? '', icon: c.icon ?? null, description: c.description ?? '' }));
+
 function decision(d, ctx) {
   const scenarios = Array.isArray(d.scenarios) ? d.scenarios : [];
   const n = scenarios.length || 1;
   const choices = scenarios[0]?.choices?.length ?? 3;
+  const first = scenarios[0];
+  // Module 1 plays the animated scenario game: its own steps and a miniature of it.
+  if (ctx.moduleNumber === 1 && first) {
+    return {
+      goal: `Choose the best action in ${plural(n, 'farm situation')} about ${lower(ctx.lesson)}.`,
+      facts: [{ icon: 'layers', text: plural(n, 'situation') }, { icon: 'hand', text: `${choices} cards each` }],
+      steps: [
+        { icon: 'book', title: 'Read the situation', text: 'Listen to the farmers in the speech bubbles.' },
+        { icon: 'layers', title: 'Compare the cards', text: 'Three decision cards are dealt: read each one.' },
+        { icon: 'hand', title: 'Pick and confirm', text: 'Tap a card, then press Confirm.' },
+        { icon: 'lightbulb', title: 'See what happens', text: 'Watch the result in the village, and learn why.' },
+      ],
+      goals: [
+        { id: 'best', chip: 'Pick the best action', text: 'Pick the best action in each situation.' },
+        { id: 'why', chip: 'Learn from each outcome', text: 'Read each outcome to see why it works.' },
+        { id: 'all', chip: `Finish all ${n}`, text: `Finish all ${plural(n, 'situation')}.` },
+      ],
+      keys: '1, 2 or 3 picks a card · Enter confirms · Space skips the typing',
+      caption: 'Choose the best action for each situation',
+      picture: { live: true, kind: 'scenario', level: ctx.level, scenario: { id: first.id, sceneKey: first.sceneKey ?? null, choices: cardFaces(first.choices) }, line: sampleLine(first.prompt) },
+    };
+  }
+  const live = livePreview(ctx) && first;
   return {
     goal: `Choose the best action in ${plural(n, 'farm situation')} about ${lower(ctx.lesson)}.`,
     facts: [{ icon: 'layers', text: plural(n, 'situation') }, { icon: 'hand', text: `${choices} choices each` }],
@@ -75,11 +111,14 @@ function decision(d, ctx) {
       { id: 'all', chip: `Finish all ${n}`, text: `Finish all ${plural(n, 'situation')}.` },
     ],
     keys: KEYS_BUTTONS,
-    picture: { kind: 'decision', sceneKey: scenarios[0]?.sceneKey },
+    ...(live ? {
+      caption: 'Choose the best decision for each farm problem',
+      picture: { live: true, kind: 'decision-live', sceneKey: first.sceneKey ?? null, choices: cardFaces(first.choices), line: sampleLine(first.prompt) },
+    } : { picture: { kind: 'decision', sceneKey: scenarios[0]?.sceneKey } }),
   };
 }
 
-function population(d) {
+function population(d, ctx) {
   const sim = d.sim ?? {};
   const days = num(sim.days) ?? 30;
   const crop = lower(d.field?.crop ?? sim.crop ?? 'crop');
@@ -99,7 +138,10 @@ function population(d) {
       { id: 'money', chip: 'Do not waste money', text: 'Do not spray or scout more than you need.' },
     ],
     keys: KEYS_BUTTONS,
-    picture: { kind: 'decision', sceneKey: d.field?.scene },
+    ...(livePreview(ctx) ? {
+      caption: 'Scout the field and act only at the threshold',
+      picture: { live: true, kind: 'population-live', days, et: num(sim.et) ?? 10, eil: num(sim.eil) ?? (num(sim.et) ?? 10) * 1.6, unit: d.field?.unit ?? sim.unit ?? 'pests per plant', crop: d.field?.crop ?? 'Crop', pest: d.field?.pest ?? 'pest' },
+    } : { picture: { kind: 'decision', sceneKey: d.field?.scene } }),
   };
 }
 
@@ -136,11 +178,22 @@ function identification(d, ctx, gameType) {
       { id: 'cause', chip: 'Name the right cause', text: 'Pick the pathogen or cause that fits.' },
     ],
     keys: 'Arrows move the scope · + and − zoom · Enter marks',
-    picture: { kind: 'leaf', specimenKey: d.specimenKey, spots: spots.slice(0, 4) },
+    ...(livePreview(ctx) ? {
+      caption: 'Zoom in, mark the symptoms and name the cause',
+      picture: { live: true, kind: 'generic-live', gameType },
+    } : { picture: { kind: 'leaf', specimenKey: d.specimenKey, spots: spots.slice(0, 4) } }),
   };
 }
 
-function matching(d) {
+/** An example pair for the matching preview that no level uses as an answer (a bird or a rodent is not an insect). */
+function examplePair(d) {
+  const used = new Set([d.target?.imageKey, ...(Array.isArray(d.otherPests) ? d.otherPests.map((x) => x.imageKey) : [])]);
+  return used.has('sparrow')
+    ? { imageKey: 'field-mouse', name: 'Field mouse', match: 'A rodent, not an insect' }
+    : { imageKey: 'sparrow', name: 'Sparrow', match: 'A bird, not an insect' };
+}
+
+function matching(d, ctx) {
   const cols = Array.isArray(d.columns) ? d.columns : [];
   const time = num(d.timeLimitSeconds);
   // "Order / Classification" → "classification"; "Appropriate Management Tactic" → "management tactic".
@@ -159,7 +212,17 @@ function matching(d) {
       ...(time ? [{ id: 'time', chip: 'Finish in time', text: `Finish within ${formatClock(time)} (time left adds a bonus).` }] : []),
     ],
     keys: KEYS_BUTTONS,
-    picture: { kind: 'matching', pests: [d.target?.imageKey, ...(Array.isArray(d.otherPests) ? d.otherPests.map((x) => x.imageKey) : [])].filter(Boolean).slice(0, 3) },
+    ...(livePreview(ctx) ? {
+      caption: 'Name the pest, then match it in each column',
+      picture: {
+        live: true,
+        kind: 'matching-live',
+        target: d.target?.imageKey ?? 'stem-borer',
+        // The columns and their options as the board shows them: never which one is right.
+        columns: cols.map((c) => ({ title: c.title ?? '', options: (Array.isArray(c.options) ? c.options : []).map((o) => ({ label: o.label ?? '', imageKey: o.imageKey ?? null })) })),
+        example: examplePair(d),
+      },
+    } : { picture: { kind: 'matching', pests: [d.target?.imageKey, ...(Array.isArray(d.otherPests) ? d.otherPests.map((x) => x.imageKey) : [])].filter(Boolean).slice(0, 3) } }),
   };
 }
 
@@ -233,7 +296,7 @@ function farm(d) {
   };
 }
 
-function clinic(d) {
+function clinic(d, ctx) {
   const plants = Array.isArray(d.plants) ? d.plants : [];
   const requests = Array.isArray(d.requests) ? d.requests : [];
   const tools = Array.isArray(d.tools) ? d.tools : [];
@@ -247,9 +310,9 @@ function clinic(d) {
     ],
     steps: [
       { icon: 'hand', title: 'Pick a plant', text: 'Tap a plant on the shelf.' },
-      { icon: 'zoom-in', title: 'Use your tools', text: 'Zoom in, turn the leaf, cut the stem, look closer.' },
-      { icon: 'book', title: 'Note your clues', text: 'Pin clues and fill its journal page.' },
-      { icon: 'check-circle', title: 'Submit your diagnosis', text: 'Match each client, then submit.' },
+      { icon: 'zoom-in', title: 'Use your tools', text: tools.includes('microscope') ? 'Zoom, Underside, Stem & Roots, Microscope, Field Notes.' : 'Zoom, Underside, Stem & Roots, Field Notes.' },
+      { icon: 'book', title: 'Note your clues', text: 'Add each clue to the plant\'s journal page.' },
+      { icon: 'check-circle', title: 'Submit your diagnosis', text: 'Answer every client request, then submit.' },
     ],
     goals: [
       { id: 'match', chip: 'Match every client', text: 'Find the plant each client describes.' },
@@ -258,13 +321,22 @@ function clinic(d) {
       { id: 'tools', chip: 'Use tools wisely', text: 'Tools have limited uses: think before you use one.' },
     ],
     keys: 'Tab moves between plants and tools · Enter picks · in the scope: arrows move, + and − zoom, Enter marks',
-    picture: { kind: 'clinic', plants: plants.slice(0, 5).map((p) => ({ crop: p.crop, look: p.art?.look })) },
+    ...(livePreview(ctx) ? {
+      caption: 'Examine the plants and diagnose them for your clients',
+      picture: {
+        live: true,
+        kind: 'clinic-live',
+        plants: plants.slice(0, 6).map((p) => ({ crop: p.crop, look: p.art?.look ?? 'healthy', tag: p.tag ?? '' })),
+        tools: ['scope', 'underside', 'stem', 'microscope', 'notes'].filter((t) => tools.includes(t)),
+        request: requests[0] ? { from: requests[0].from, avatar: requests[0].avatar ?? null, text: requests[0].text } : null,
+      },
+    } : { picture: { kind: 'clinic', plants: plants.slice(0, 5).map((p) => ({ crop: p.crop, look: p.art?.look })) } }),
     primaryLabel: 'Open the clinic',
     tutorial: true,
   };
 }
 
-function generic(d) {
+function generic(d, ctx = {}, gameType = null) {
   return {
     goal: short(d.instructions || 'Play the level and use what you learned in the topic.'),
     facts: [],
@@ -275,7 +347,7 @@ function generic(d) {
     ],
     goals: [],
     keys: KEYS_BUTTONS,
-    picture: { kind: 'decision' },
+    ...(livePreview(ctx) ? { caption: 'Play the level and use what you learned', picture: { live: true, kind: 'generic-live', gameType } } : { picture: { kind: 'decision' } }),
   };
 }
 
@@ -296,16 +368,16 @@ const BUILDERS = {
  * title, instructions (shown in "See all goals"), and the level data the
  * numbers come from; anything missing falls back to generated text.
  */
-export function buildIntro({ gameType, mission, lesson, totalLevels, moduleMission = null }) {
+export function buildIntro({ gameType, mission, lesson, totalLevels, moduleMission = null, moduleNumber = null }) {
   const d = mission?.scenarioData ?? {};
-  const ctx = { lesson: lesson?.title ?? d.lesson ?? 'this topic' };
+  const ctx = { lesson: lesson?.title ?? d.lesson ?? 'this topic', moduleNumber: Number(moduleNumber) || null, level: mission?.levelNumber ?? 1 };
   let part = null;
   try {
     part = (BUILDERS[gameType] ?? generic)(d, ctx, gameType);
   } catch {
     part = null;
   }
-  if (!part) part = generic(d);
+  if (!part) part = generic(d, ctx, gameType);
   const level = mission?.levelNumber ?? 1;
   return {
     kicker: `Level ${level}${totalLevels ? ` of ${totalLevels}` : ''}${moduleMission?.kind === 'review' ? ' · Review' : ''} · ${ctx.lesson}`,
@@ -317,6 +389,7 @@ export function buildIntro({ gameType, mission, lesson, totalLevels, moduleMissi
     challenges: part.challenges ?? [],
     keys: part.keys ?? null,
     picture: part.picture ?? { kind: 'decision' },
+    ...(part.caption ? { caption: part.caption } : {}),
     tutorial: Boolean(part.tutorial),
     skippable: Boolean(part.skippable),
     primaryLabel: part.primaryLabel ?? null,

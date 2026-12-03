@@ -50,9 +50,19 @@ export default function MissionIntro({
     <div className="mi">
       <section className="mi__card" aria-labelledby={`${uid}-title`}>
         <div className="mi__banner">
-          <div className="mi__pic">
-            <IntroArt picture={intro.picture} label={`Picture of the game: ${intro.title}`} />
-          </div>
+          {intro.picture?.live ? (
+            // Modules 1–3: a live miniature of the game (decorative); the caption is its text.
+            <figure className="mi__fig">
+              <div className="mi__pic is-live">
+                <IntroArt picture={intro.picture} label={`Picture of the game: ${intro.title}`} />
+              </div>
+              <figcaption className="mi__caption"><span className="mi__chip">Preview</span><span className="sr-only"> of the game: </span>{intro.caption}</figcaption>
+            </figure>
+          ) : (
+            <div className="mi__pic">
+              <IntroArt picture={intro.picture} label={`Picture of the game: ${intro.title}`} />
+            </div>
+          )}
           <header className="mi__head">
             <span className="mi__kicker">{lessonTo ? <Link to={lessonTo}>{intro.kicker}</Link> : intro.kicker}</span>
             <h2 id={`${uid}-title`}>{intro.title}</h2>

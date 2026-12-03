@@ -14,7 +14,7 @@ export function bookPages(order) {
   return ['summary', ...order];
 }
 
-function Sprout() {
+export function Sprout() {
   return (
     <svg className="pc-book__logo" viewBox="0 0 40 40" aria-hidden="true">
       <path d="M20 4 L34 10 V20 C34 29 27 35 20 37 C13 35 6 29 6 20 V10 Z" fill="#e9f7e6" stroke="#1f5a2c" strokeWidth="2.5" strokeLinejoin="round" />

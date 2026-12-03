@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import FarmScene from '../../illustrations/FarmScene.jsx';
 import GuideCharacter from '../../illustrations/GuideCharacter.jsx';
 import LeafSpecimen from '../../illustrations/LeafSpecimen.jsx';
@@ -5,6 +6,8 @@ import PestIllustration from '../../illustrations/PestIllustration.jsx';
 import WeedSpecimen from '../../illustrations/WeedSpecimen.jsx';
 import FarmPreview from '../ipmfarm/FarmPreview.jsx';
 import { Greenhouse, LeafSpecimen as ClinicLeaf, PottedPlant } from '../clinic/clinicArt.jsx';
+import Icon from '../../common/Icon.jsx';
+import LiveFrame from './live/LiveFrame.jsx';
 
 /*
  * The picture at the top of a mission intro, drawn from each game's own
@@ -130,7 +133,47 @@ function ClinicArt({ plants = [] }) {
   );
 }
 
+/*
+ * Modules 1 to 3: a live miniature of the level's own game, drawn with that
+ * game's art. Each is loaded on its own (lazy), so the intro shows at once
+ * with a plain first frame in the game's colours while the art arrives.
+ */
+const LIVE = {
+  scenario: { load: lazy(() => import('./live/ScenarioLive.jsx')), width: 640, height: 360 },
+  'decision-live': { load: lazy(() => import('./live/DecisionLive.jsx')), width: 640, height: 420 },
+  'population-live': { load: lazy(() => import('./live/PopulationLive.jsx')), width: 640, height: 400 },
+  'clinic-live': { load: lazy(() => import('./live/ClinicLive.jsx')), width: 640, height: 420 },
+  'matching-live': { load: lazy(() => import('./live/MatchingLive.jsx')), width: 680, height: 420 },
+};
+const GENERIC_ICON = { identification: 'microscope', inspection: 'zoom-in', 'strategy-management': 'shield', matching: 'layers', 'decision-making': 'hand' };
+
+/** A clean banner for a level whose game has no miniature of its own. */
+function GenericLive({ picture }) {
+  return (
+    <div className="mi-gen">
+      <span className="mi-gen__ring" />
+      <span className="mi-gen__icon"><Icon name={GENERIC_ICON[picture.gameType] ?? 'sprout'} size={64} /></span>
+      {[0, 1, 2, 3, 4].map((i) => <span key={i} className="mi-gen__dot" style={{ '--i': i }} />)}
+    </div>
+  );
+}
+
+function LiveArt({ picture }) {
+  const live = LIVE[picture.kind];
+  const Mini = live?.load;
+  return (
+    <LiveFrame kind={picture.kind} width={live?.width ?? 640} height={live?.height ?? 400}>
+      {(state) => (Mini ? (
+        <Suspense fallback={<div className={`mi-live__first mi-live__first--${picture.kind}`} />}>
+          <Mini picture={picture} {...state} />
+        </Suspense>
+      ) : <GenericLive picture={picture} />)}
+    </LiveFrame>
+  );
+}
+
 export default function IntroArt({ picture, label }) {
+  if (picture?.live) return <LiveArt picture={picture} />;
   const p = picture ?? { kind: 'decision' };
   let art;
   if (p.kind === 'farm' && p.params) art = <FarmPreview params={p.params} label={p.label ?? label} />;
