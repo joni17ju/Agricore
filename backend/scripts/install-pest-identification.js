@@ -97,7 +97,7 @@ try {
       const file = path.join(dir, `module3-before-pest-identification-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
       fs.writeFileSync(file, JSON.stringify({ module, lessons: lessons.map((l) => ({ _id: l._id, title: l.title, lessonNumber: l.lessonNumber })), missions }, null, 2));
       console.log(`Backed up ${missions.length} Module ${moduleNumber} missions to ${file}`);
-      for (const d of await applyPestInstall(Mission, plan)) console.log(`Level ${d.position}: ${d.result} (${d.missionId})`);
+      for (const d of await applyPestInstall(Mission, plan)) console.log(`${d.position == null ? 'Extra level' : `Level ${d.position}`}: ${d.result} (${d.missionId})`);
     }
   }
 } finally {
