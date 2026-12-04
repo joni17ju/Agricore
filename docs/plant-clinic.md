@@ -27,7 +27,25 @@ When the level completes the server returns, for the first time, each page's ver
 
 ### The result panel
 
-A large panel in the game's style (a full-screen sheet on phones), with one scroll area and the buttons in a bar below the content:
+A big panel in the game's style: up to min(1180 px, 94% of the width) and 92% of the height on laptops and desktops, nearly the whole screen on tablets, and a full-screen sheet on phones (in landscape too). It opens on a **one-screen summary**; the details of each diagnosis are one tap away. The end buttons sit in a sticky bar at the bottom.
+
+**The summary** (no scrolling from 1366×768 up):
+
+- *Left:* the score ring (180 px; 130 to 150 px on laptop-height windows), Passed or Not yet with the pass mark, stars, XP earned, best score, the feedback line, and why there is no new XP when there is none. The score and totals count up gently (instantly under reduced motion).
+- *Right:* three big tiles (Correct, Wrong, Guesses) and one card per diagnosis: the plant, its name, "for <client>", the "x of 5 correct" badge, "points · XP", and a small check or cross for each part. Each card is a button ("Peanut A, 2 of 5 correct, 19 of 45 points, open details").
+- *Under them:* the whole-level line (tool use, hints, score), the clients as small crossed-out names with "Solved correctly" or "Needs another look" (only where there is room), and one short "What to improve" line.
+- *Buttons:* Retry level, Review my journal, Next level (or Finish module and Continue), Back to module missions. The primary one is highlighted: Next level or Finish module when passed, Retry level when not.
+- *Phones:* the ring beside its facts, the three tiles, the cards as a one-column list (the ring, the totals and the first two diagnoses fit on a 390×844 screen), and a two-by-two button bar.
+
+**The details** (a drawer inside the panel; a full page with a back arrow on phones):
+
+- The points part by part, with a check, a cross, or an amber mark when partly right.
+- Each hidden symptom (found or missed) and any circles on healthy tissue.
+- Your answer beside the correct one, only for the wrong fields.
+- Guess or Lucky guess, the leaf with the missed symptoms dashed, Why?, the XP share and the full tips.
+- Previous and next arrows, and **Back to summary**. Escape closes the details first, then the panel.
+
+The full content of each part:
 
 - **Header:** "Level complete", the level name, the score as a ring, Passed or Not yet (pass mark 70%), stars (one for passing, two from 85%, three from 95%), the XP earned and the best score.
 - **Summary strip:** "Correct: x, Wrong: y, Guesses: z" and a message based on the result.

@@ -25,29 +25,29 @@ export default function LevelActions({ result, onRetry, isRetrying = false, onSe
     <div className={`lab-actions ${className}`}>
       <div className="lab-actions__row">
         {onReviewJournal && (
-          <button type="button" className="lab-act" onClick={onReviewJournal}>
+          <button type="button" className="lab-act lab-act--review" onClick={onReviewJournal}>
             <Icon name="book" size={18} /> Review my journal
           </button>
         )}
         {end.continueModule && (
-          <button type="button" className="lab-act is-primary" onClick={() => navigate(end.continueModule.to)}>
+          <button type="button" className="lab-act lab-act--continue is-primary" onClick={() => navigate(end.continueModule.to)}>
             {end.continueModule.label} <Icon name="arrow-right" size={18} />
           </button>
         )}
         {end.finish && (
-          <button type="button" className={`lab-act ${end.continueModule ? '' : 'is-primary'}`} onClick={() => navigate(end.finish.to, { state: end.finish.state })}>
+          <button type="button" className={`lab-act lab-act--finish ${end.continueModule ? '' : 'is-primary'}`} onClick={() => navigate(end.finish.to, { state: end.finish.state })}>
             <Icon name="trophy" size={18} /> {end.finish.label}
           </button>
         )}
         {end.backToModules && (
-          <button type="button" className="lab-act" onClick={() => navigate(end.backToModules.to)} aria-describedby={reasonId}>
+          <button type="button" className="lab-act lab-act--modules" onClick={() => navigate(end.backToModules.to)} aria-describedby={reasonId}>
             <Icon name="layers" size={18} /> {end.backToModules.label}
           </button>
         )}
         {!end.finish && next && (
           <button
             type="button"
-            className={`lab-act ${end.primary === 'next' && next.enabled ? 'is-primary' : ''}`}
+            className={`lab-act lab-act--next ${end.primary === 'next' && next.enabled ? 'is-primary' : ''}`}
             onClick={() => next.enabled && navigate(next.to)}
             disabled={!next.enabled}
             aria-describedby={reason ? reasonId : undefined}
@@ -55,7 +55,7 @@ export default function LevelActions({ result, onRetry, isRetrying = false, onSe
             {next.label} <Icon name="arrow-right" size={18} />
           </button>
         )}
-        <button type="button" className={`lab-act ${end.primary === 'retry' ? 'is-primary' : ''}`} style={end.primary === 'retry' ? { order: -1 } : undefined} onClick={onRetry} disabled={isRetrying} aria-busy={isRetrying || undefined}>
+        <button type="button" className={`lab-act lab-act--retry ${end.primary === 'retry' ? 'is-primary' : ''}`} style={end.primary === 'retry' ? { order: -1 } : undefined} onClick={onRetry} disabled={isRetrying} aria-busy={isRetrying || undefined}>
           <Icon name="refresh" size={18} /> {isRetrying ? 'Starting…' : 'Retry level'}
         </button>
         {onSeeResults && (
@@ -63,7 +63,7 @@ export default function LevelActions({ result, onRetry, isRetrying = false, onSe
             <Icon name="chart" size={18} /> See results
           </button>
         )}
-        <button type="button" className="lab-act" onClick={() => navigate(end.secondary.to)} aria-label={end.secondary.label}>
+        <button type="button" className="lab-act lab-act--back" onClick={() => navigate(end.secondary.to)} aria-label={end.secondary.label}>
           <Icon name="arrow-left" size={18} /> <span className="lab-act__long">{end.secondary.label}</span><span className="lab-act__short" aria-hidden="true">Missions</span>
         </button>
       </div>

@@ -210,7 +210,11 @@ function measure(state) {
   return { state, layout: document.querySelector('.pc')?.dataset.layout, outside, overlaps, noteOverArt, offscreen, small, pageScroll, scrollX, barOverflow, clippedButtons, cutTags, journal, overlay: overlayInfo, results };
 }
 
-/** The result panel, in the page: a dialog inside the window, one scroll area, the buttons below the content. */
+/**
+ * The result panel, in the page: a dialog inside the window, one scroll area,
+ * the buttons below the content; whether the summary fits with no scrolling;
+ * and nothing overlapping (cards, tiles, columns, the parts of each row).
+ */
 function measurePanel() {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
@@ -220,13 +224,14 @@ function measurePanel() {
   const inside = (b) => b.left >= -1 && b.top >= -1 && b.right <= vw + 1 && b.bottom <= vh + 1;
   const ov = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
   const vis = (e) => e.offsetParent !== null && box(e).width > 0;
-  const body = p.querySelector('.pcp__body');
+  const body = p.querySelector('.pcp__main');
+  const drawer = p.querySelector('.pcp-drawer__body');
   const foot = p.querySelector('.pcp__foot');
   const scrollers = [p, ...p.querySelectorAll('*')].filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 1);
   const buttons = [...p.querySelectorAll('button')].filter(vis);
-  const scrolledAway = (e) => body.contains(e);
+  const scrolledAway = (e) => body.contains(e) || Boolean(drawer?.contains(e));
   const rowOverlaps = [];
-  for (const row of p.querySelectorAll('.pcp-dx__head, .pcp-points__list li, .pcp-sum li, .pc-symlines li')) {
+  for (const row of p.querySelectorAll('.pcp-grid, .pcp-tiles, .pcp-cards, .pcp-card__btn, .pcp-card__main, .pcp-tile, .pcp-scorebox, .pcp-points__list li, .pc-symlines li, .pcp-drawer__bar, .pcp-drawer__head, .pcp-fix li, .pcp__top')) {
     const parts = [...row.children].filter(vis);
     for (let i = 0; i < parts.length; i += 1) for (let j = i + 1; j < parts.length; j += 1) if (ov(box(parts[i]), box(parts[j]))) rowOverlaps.push(`${parts[i].className.split(' ')[0]} × ${parts[j].className.split(' ')[0]}`);
   }
@@ -243,6 +248,9 @@ function measurePanel() {
     panels: document.querySelectorAll('[data-result-panel]').length,
     rows: document.querySelectorAll('.lab-actions__row').length,
     rowOverlaps,
+    fits: body.scrollHeight <= body.clientHeight + 1,
+    detail: Boolean(drawer),
+    drawerInside: drawer ? inside(box(p.querySelector('.pcp-drawer'))) : null,
     squeezed: [...p.querySelectorAll('li, span, p, td')].filter(vis).filter((e) => e.children.length === 0 && e.textContent.trim().length > 8 && box(e).width < 44).map((e) => e.textContent.trim().slice(0, 20)),
   };
 }
@@ -417,15 +425,25 @@ async function main() {
         check(`${tag} result panel: one scroll area (${panel.scrollers}), no sideways scroll, the button bar below the content`, panel.scrollers <= 1 && !panel.scrollX && panel.footClear && !panel.pageScroll, JSON.stringify(panel));
         check(`${tag} result panel: buttons at least 44 px, none off screen`, !panel.small.length && !panel.offscreen.length, [...panel.small, ...panel.offscreen].join('; '));
         check(`${tag} result panel: one panel and one row of end buttons`, panel.panels === 1 && panel.rows === 1);
-        check(`${tag} result panel: nothing overlaps inside the rows (badge, marks, names)`, !panel.rowOverlaps.length, panel.rowOverlaps.join('; '));
+        check(`${tag} result panel: nothing overlaps (columns, tiles, cards and their parts), no squeezed text`, !panel.rowOverlaps.length && !panel.squeezed.length, [...panel.rowOverlaps, ...panel.squeezed].join('; '));
+        // The summary is one screen on laptops and desktops: no vertical scrolling at all.
+        if ((w === 1366 && h === 768) || (w === 1440 && h === 900) || (w === 1536 && h === 864) || (w === 1920 && h === 1080)) {
+          check(`${tag} result panel: the summary fits with no scrolling`, panel.fits && panel.scrollers === 0, JSON.stringify({ scrollers: panel.scrollers }));
+        }
         await shot('6-panel');
-        await page.evaluate(() => document.querySelector('.pcp-dx__head')?.click());
-        await sleep(300);
+        // Details one tap away: a drawer (a full page on phones) with the same panel, one scroll area.
+        await page.evaluate(() => document.querySelector('.pcp-card__btn')?.click());
+        await sleep(400);
         const opened = await page.evaluate(measurePanel);
-        check(`${tag} result panel, a diagnosis open (points, symptoms): one scroll area, no sideways scroll, nothing overlapping`, opened.scrollers <= 1 && !opened.scrollX && !opened.rowOverlaps.length && !opened.squeezed.length, JSON.stringify(opened));
-        await page.evaluate(() => document.querySelector('.pcp__body')?.scrollTo(0, 99999));
+        check(`${tag} result panel, details open: inside the window, one scroll area, no sideways scroll, nothing overlapping or squeezed`, opened.detail && opened.drawerInside && opened.scrollers <= 1 && !opened.scrollX && !opened.rowOverlaps.length && !opened.squeezed.length && !opened.small.length, JSON.stringify(opened));
+        await shot('6b-details');
+        await page.evaluate(() => document.querySelector('.pcp-drawer__body')?.scrollTo(0, 99999));
         await sleep(200);
-        await shot('6b-panel-bottom');
+        await shot('6c-details-bottom');
+        await page.keyboard.press('Escape');
+        await sleep(300);
+        const back = await page.evaluate(measurePanel);
+        check(`${tag} result panel: Escape closes the details first, the panel stays`, back.dialog && !back.detail);
         // Review my journal: the book on its summary page with every page's result.
         await page.evaluate(() => [...document.querySelectorAll('.lab-act')].find((b) => /Review my journal/.test(b.textContent))?.click());
         await page.waitForSelector('.pc-finished.is-pass, .pc-finished.is-fail', { timeout: 30000 });
