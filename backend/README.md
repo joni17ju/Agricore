@@ -284,6 +284,10 @@ instructor analytics screens still have the same lag.
 
 ## Deployment notes
 
+To check which commit the live API runs, or why it did not update after a push,
+see [docs/deploy-troubleshooting.md](../docs/deploy-troubleshooting.md)
+(`npm run check:live-version`, `npm run check:imports`).
+
 Everything that changes once the app is deployed is an environment variable —
 no code edit is needed:
 
