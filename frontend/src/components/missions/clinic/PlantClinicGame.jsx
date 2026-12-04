@@ -7,7 +7,7 @@ import { useMissionSound } from '../sound/MissionSound.jsx';
 import { CharacterBadge } from '../scenario/Characters.jsx';
 import { clinicHint, clinicPageSubmit, clinicState, clinicToolUse, getClinicResult } from '../../../services/missionService.js';
 import ClinicResultPanel from './ClinicResultPanel.jsx';
-import { NO_REQUEST, pageMissing } from '../../../utils/plantClinic.js';
+import { NO_REQUEST, clinicProgress, legacyUnmatched, pageMissing } from '../../../utils/plantClinic.js';
 import { Greenhouse, MicroscopeView, PottedPlant, RootsView, UndersideView } from './clinicArt.jsx';
 import Book, { ClosedBook } from './Book.jsx';
 import RequestsBar, { Bell, RequestList, byStatus } from './Notifications.jsx';
@@ -43,7 +43,7 @@ const pagePayload = (pg) => ({
   symptoms: pg.status === 'sick' ? pg.symptoms ?? [] : [],
   cause: pg.status === 'sick' ? pg.cause ?? null : null,
   disease: pg.status === 'healthy' ? 'none' : pg.disease ?? null,
-  ...(pg.status === 'sick' ? { request: pg.request ?? NO_REQUEST } : {}),
+  request: pg.request ?? NO_REQUEST,
   marks: pg.marks ?? [],
   pinned: [...new Set((pg.clues ?? []).map((c) => c.tool))],
 });
@@ -382,7 +382,14 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
   };
 
   const changePage = (id, next) => {
-    if (pages[id]?.locked || submitted) return;
+    if (submitted) return;
+    // A locked page changes only when it is an older Healthy page getting its client match.
+    if (pages[id]?.locked) {
+      if (!pages[id]?.amendable) return;
+      setPages((p) => ({ ...p, [id]: { ...p[id], request: next.request } }));
+      sound.scribble();
+      return;
+    }
     setPages((p) => {
       if (p[id]?.locked) return p;
       const out = { ...p, [id]: next };
@@ -411,11 +418,19 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
   // The client requests (with the practice client while the tutorial runs).
   const requests = useMemo(() => (tour ? [PRACTICE_REQUEST, ...data.requests] : data.requests), [tour, data.requests]);
   /** The plant whose SUBMITTED page answers a request (a request is "answered" only then). */
-  const lockedRequest = (reqId) => Object.keys(pages).find((k) => pages[k]?.locked && pages[k]?.request === reqId) ?? null;
+  /*
+   * The one rule (utils/plantClinic.js clinicProgress, used by the server too):
+   * a request is answered when one SUBMITTED page is matched to it, whatever
+   * that page says. Counter, bell, strike-through and completion all read it.
+   */
+  const lockedPages = Object.fromEntries(Object.entries(pages).filter(([, pg]) => pg?.locked));
+  const progress = clinicProgress({ requests }, lockedPages);
+  const realProgress = clinicProgress(data, lockedPages);
+  const lockedRequest = (reqId) => progress.answered[reqId] ?? null;
   const statusOf = (reqId) => (lockedRequest(reqId) ? 'answered' : Object.values(pages).some((x) => x?.request === reqId) ? 'diagnosing' : 'open');
-  const openRequests = requests.filter((q) => statusOf(q.id) !== 'answered').length;
-  const answeredCount = data.requests.filter((q) => statusOf(q.id) === 'answered').length;
-  const requestsDone = data.requests.every((q) => statusOf(q.id) === 'answered');
+  const openRequests = progress.total - progress.count;
+  const answeredCount = realProgress.count;
+  const requestsDone = realProgress.done;
   // The request shown on the compact bar: the one matched to the plant on the table, else the first still open.
   const featured = requests.find((q) => selected && pages[selected]?.request === q.id)
     ?? byStatus(requests, statusOf)[0];
@@ -470,6 +485,25 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
       say(err.message || 'The diagnosis could not be sent. Try again.', 'error');
       // Locked elsewhere (another tab): take the server's version.
       if (err.code === 'page_locked' || err.code === 'request_taken') syncFromServer();
+    } finally {
+      setSending(false);
+    }
+  };
+
+  /** An older Healthy page: send its client match (the server accepts only that change). */
+  const amendPage = async (id) => {
+    const pg = pages[id];
+    if (!pg?.amendable || !pg.request || pg.request === NO_REQUEST) return;
+    setSending(true);
+    try {
+      await api.page(id, pagePayload(pg));
+      setPages((p) => ({ ...p, [id]: { ...p[id], amendable: false } }));
+      const q = requests.find((x) => x.id === pg.request);
+      sound.stamp();
+      say(`Diagnosis submitted for ${q?.from ?? 'the client'}: ${q?.from ?? 'their'}'s request is answered.`);
+      setPulse((n) => n + 1);
+    } catch (err) {
+      say(err.message || 'The client match could not be saved. Try again.', 'error');
     } finally {
       setSending(false);
     }
@@ -608,9 +642,11 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
             symptoms: pg.symptoms ?? [],
             cause: pg.cause ?? undefined,
             disease: pg.disease ?? undefined,
-            request: pg.status === 'sick' ? pg.request ?? NO_REQUEST : undefined,
+            request: pg.request ?? NO_REQUEST,
             marks: pg.marks ?? p[id]?.marks ?? [],
             locked: true,
+            // Submitted before Healthy pages could answer a client: its client may still be chosen once.
+            amendable: legacyUnmatched(pg),
           };
         }
         return out;
@@ -729,7 +765,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
   const bookProps = {
     data: tour ? { ...data, requests } : data, plants, pages, order, page: bookPage, onPage: goPage, onChange: changePage, statusOf, flipKey,
     onSubmitPage: askSubmit, canFinish: requestsDone && !tour, onFinish: askFinish, finishing, results, done: submitted,
-    onShowResult: results ? () => setPanelOpen(true) : null, lockedRequest,
+    onShowResult: results ? () => setPanelOpen(true) : null, lockedRequest, onAmend: amendPage, sending,
   };
   const rootClass = ['pc', 'pc5', calm && 'is-calm', !compact && !bookOpen && 'is-book-closed'].filter(Boolean).join(' ');
 

@@ -203,7 +203,10 @@ function measure(state) {
   const badgeOverTag = Boolean(tag && badge && vis(badge) && ov(box(tag), box(badge)));
   const list = one('.pc-sheet .pc-notes__list, .pc-popover .pc-notes__list');
   const cardsOut = list ? [...list.querySelectorAll('.pc-note-card')].filter((c) => box(c).l < box(list).l - 1 || box(c).r > box(list).r + 1).length : 0;
-  const results = { sideways, badgeOverTag, cardsOut, crossed: document.querySelectorAll('.pc-note-card.is-answered').length };
+  // Text squeezed into a sliver (a long label wrapping letter by letter).
+  const squeezed = [...document.querySelectorAll('.pc-book__spread li, .pc-book__spread span, .pc-book__spread p, [data-result-panel] li, [data-result-panel] span')]
+    .filter(vis).filter((e) => e.children.length === 0 && e.textContent.trim().length > 8 && box(e).w < 44).map((e) => e.textContent.trim().slice(0, 20));
+  const results = { sideways, badgeOverTag, cardsOut, squeezed, crossed: document.querySelectorAll('.pc-note-card.is-answered').length };
   return { state, layout: document.querySelector('.pc')?.dataset.layout, outside, overlaps, noteOverArt, offscreen, small, pageScroll, scrollX, barOverflow, clippedButtons, cutTags, journal, overlay: overlayInfo, results };
 }
 
@@ -223,7 +226,7 @@ function measurePanel() {
   const buttons = [...p.querySelectorAll('button')].filter(vis);
   const scrolledAway = (e) => body.contains(e);
   const rowOverlaps = [];
-  for (const row of p.querySelectorAll('.pcp-dx__head')) {
+  for (const row of p.querySelectorAll('.pcp-dx__head, .pcp-points__list li, .pcp-sum li, .pc-symlines li')) {
     const parts = [...row.children].filter(vis);
     for (let i = 0; i < parts.length; i += 1) for (let j = i + 1; j < parts.length; j += 1) if (ov(box(parts[i]), box(parts[j]))) rowOverlaps.push(`${parts[i].className.split(' ')[0]} × ${parts[j].className.split(' ')[0]}`);
   }
@@ -240,6 +243,7 @@ function measurePanel() {
     panels: document.querySelectorAll('[data-result-panel]').length,
     rows: document.querySelectorAll('.lab-actions__row').length,
     rowOverlaps,
+    squeezed: [...p.querySelectorAll('li, span, p, td')].filter(vis).filter((e) => e.children.length === 0 && e.textContent.trim().length > 8 && box(e).width < 44).map((e) => e.textContent.trim().slice(0, 20)),
   };
 }
 
@@ -297,7 +301,7 @@ async function main() {
           check(`${tag} ${m.state}: the top bar fits, no text cut in its buttons; no name tag cut`, !m.barOverflow && !m.clippedButtons.length && !m.cutTags.length, [...m.clippedButtons, ...m.cutTags].join('; '));
           if (m.journal) check(`${tag} ${m.state}: the journal has one scroll area (${m.journal.scrollers.length}), none sideways, Submit visible`, !m.journal.nested && !m.journal.hScroll.length && m.journal.submitOk && m.journal.inside, `${m.journal.scrollers.join(', ')} ${m.journal.hScroll.join(', ')} submit ${m.journal.submitOk}`);
           if (m.overlay) check(`${tag} ${m.state}: the overlay is inside the window, ≤70% high (popover), focus inside`, m.overlay.inside && m.overlay.tall && m.overlay.focusIn, JSON.stringify(m.overlay));
-          check(`${tag} ${m.state}: badges, marks and tags inside the page, the badge not over the name tag, cards inside the list`, !m.results.sideways.length && !m.results.badgeOverTag && !m.results.cardsOut, JSON.stringify(m.results));
+          check(`${tag} ${m.state}: badges, marks and tags inside the page, the badge not over the name tag, cards inside the list`, !m.results.sideways.length && !m.results.badgeOverTag && !m.results.cardsOut && !m.results.squeezed.length, JSON.stringify(m.results));
         };
 
         // 1. Examine a plant: zoom, pin the clue.
@@ -418,7 +422,7 @@ async function main() {
         await page.evaluate(() => document.querySelector('.pcp-dx__head')?.click());
         await sleep(300);
         const opened = await page.evaluate(measurePanel);
-        check(`${tag} result panel, a diagnosis open: still one scroll area, no sideways scroll`, opened.scrollers <= 1 && !opened.scrollX, JSON.stringify(opened));
+        check(`${tag} result panel, a diagnosis open (points, symptoms): one scroll area, no sideways scroll, nothing overlapping`, opened.scrollers <= 1 && !opened.scrollX && !opened.rowOverlaps.length && !opened.squeezed.length, JSON.stringify(opened));
         await page.evaluate(() => document.querySelector('.pcp__body')?.scrollTo(0, 99999));
         await sleep(200);
         await shot('6b-panel-bottom');

@@ -4,7 +4,8 @@ import { ProgressRing } from '../../common/Progress.jsx';
 import { CharacterBadge } from '../scenario/Characters.jsx';
 import LevelActions from '../labelling/LevelActions.jsx';
 import { LeafSpecimen, PottedPlant } from './clinicArt.jsx';
-import { ResultBadge } from './Book.jsx';
+import { Pts, ResultBadge, SymptomLines } from './Book.jsx';
+import { xpShares } from '../../../utils/plantClinic.js';
 import { useDialog } from './clinicLayout.js';
 
 const PASS_MARK = 70;
@@ -49,8 +50,27 @@ function Field({ f }) {
   );
 }
 
-/** One submitted plant: thumbnail, name, client, badge and a mark per field; opens to the details. */
-function DiagnosisRow({ r, plant, page, client, open, onToggle }) {
+/** The points of one diagnosis, part by part (the server's numbers), as stacked rows. */
+function PointsTable({ pts }) {
+  if (!pts) return null;
+  return (
+    <div className="pcp-points">
+      <ul className="pcp-points__list">
+        {pts.items.map((it) => (
+          <li key={it.id} className={it.right ? 'is-right' : 'is-wrong'}>
+            <span className={`pc-vmark ${it.right ? 'is-right' : 'is-wrong'}`}><Icon name={it.right ? 'check' : 'x'} size={12} /><span className="sr-only">{it.right ? 'Right' : 'Wrong'}</span></span>
+            <span className="pcp-points__label">{it.label}</span>
+            <Pts pt={it} />
+          </li>
+        ))}
+      </ul>
+      <SymptomLines pts={pts} />
+    </div>
+  );
+}
+
+/** One submitted plant: thumbnail, name, client, badge, points and XP, and a mark per field; opens to the details. */
+function DiagnosisRow({ r, plant, page, client, open, onToggle, pts = null, xp = 0 }) {
   const id = useId();
   const marks = page?.marks ?? [];
   const missed = r.symptoms.filter((s) => !s.found);
@@ -59,7 +79,8 @@ function DiagnosisRow({ r, plant, page, client, open, onToggle }) {
       <button type="button" className="pcp-dx__head" onClick={onToggle} aria-expanded={open} aria-controls={id}>
         {plant && <PottedPlant crop={plant.crop} look={plant.art.look} spots={plant.art.spots} className="pcp-dx__pic" />}
         <span className="pcp-dx__main">
-          <span className="pcp-dx__name"><strong>{r.tag}</strong> <span className="pc-muted">{client ? `for ${client}` : 'no client'}</span></span>
+          <span className="pcp-dx__name"><strong>{r.tag}</strong> <span className="pc-muted">{client ? `for ${client}` : 'no client (extra practice)'}</span></span>
+          {pts && <span className="pcp-dx__pts"><strong>{pts.earned}</strong> of {pts.possible} pts · <strong>+{xp}</strong> XP</span>}
           <span className="pcp-dx__fields" aria-label="Fields">
             {r.fields.map((f) => (
               <span key={f.id} className={`pcp-fchip ${f.right ? 'is-right' : 'is-wrong'}`}>
@@ -73,6 +94,9 @@ function DiagnosisRow({ r, plant, page, client, open, onToggle }) {
       </button>
       {open && (
         <div className="pcp-dx__more" id={id}>
+          <h4 className="pcp-sub">Points</h4>
+          <PointsTable pts={pts} />
+          <h4 className="pcp-sub">Your answers</h4>
           <table className="pcp-table">
             <thead><tr><th scope="col"><span className="sr-only">Field</span></th><th scope="col">Your answer</th><th scope="col">Correct answer</th></tr></thead>
             <tbody>{r.fields.map((f) => <Field key={f.id} f={f} />)}</tbody>
@@ -143,6 +167,22 @@ export default function ClinicResultPanel({ result, data, pages, levelTitle, bes
     return data.requests.find((q) => q.id === req)?.from ?? null;
   };
   const tips = clinicTips(breakdown);
+  const points = breakdown.points ?? null;
+  const ptsOf = (plantId) => points?.rows?.find((x) => x.plantId === plantId) ?? null;
+  const xp = Math.max(0, result.xpEarned ?? 0);
+  const shares = xpShares(points, xp);
+  const missedRows = (points?.rows ?? []).filter((x) => !review.some((r) => r.plantId === x.plantId) && x.possible > 0);
+  // The feedback at the top: what went well, or what to do next.
+  const hiddenAll = (marks.required ?? 0) > 0 && !missedSymptoms;
+  const feedback = passed
+    ? (hiddenAll ? 'Great diagnosing! You found the hidden symptoms.' : 'Good diagnosing! Zoom in further next time to catch every hidden symptom.')
+    : 'Good start. Use Closer Inspection and the Microscope to catch hidden signs, then try again.';
+  const previousBest = result.previousBest ?? null;
+  const xpNote = xp > 0
+    ? null
+    : passed
+      ? `No new XP this time: beat your best score of ${previousBest ?? best}% to earn more.`
+      : 'No XP this time: score 70% or more to earn XP.';
 
   return (
     <>
@@ -153,6 +193,7 @@ export default function ClinicResultPanel({ result, data, pages, levelTitle, bes
           <header className="pcp__head">
             <p className="pcp__kicker">Level complete</p>
             <h2 id={titleId} tabIndex={-1} data-autofocus>{levelTitle}</h2>
+            <p className={`pcp__feedback ${passed ? 'is-pass' : 'is-fail'}`}>{feedback}</p>
             <div className="pcp__score">
               <ProgressRing value={score} size={112} stroke={11} tone={passed ? 'green' : 'amber'} label={`Score ${score}%`}>
                 <strong className="pcp__pct">{score}%</strong>
@@ -162,7 +203,7 @@ export default function ClinicResultPanel({ result, data, pages, levelTitle, bes
                 <span className="pcp__stars" aria-label={`${stars} of 3 stars`}>
                   {[1, 2, 3].map((n) => <Icon key={n} name="star" size={22} className={n <= stars ? 'is-on' : ''} />)}
                 </span>
-                <span className="pcp__xp"><Icon name="star" size={14} /> +{result.xpEarned ?? 0} XP</span>
+                <span className="pcp__xp"><Icon name="star" size={14} /> XP earned: +{xp}</span>
                 <span className="pcp__best">Best score: {best}%</span>
               </div>
             </div>
@@ -181,9 +222,35 @@ export default function ClinicResultPanel({ result, data, pages, levelTitle, bes
             <h3 id={`${titleId}-dx`}>Your diagnoses</h3>
             <ol className="pcp__list">
               {review.map((r) => (
-                <DiagnosisRow key={r.plantId} r={r} plant={data.plants.find((p) => p.id === r.plantId)} page={pages?.[r.plantId]} client={clientOf(r.plantId)} open={open.has(r.plantId)} onToggle={() => toggle(r.plantId)} />
+                <DiagnosisRow key={r.plantId} r={r} plant={data.plants.find((p) => p.id === r.plantId)} page={pages?.[r.plantId]} client={clientOf(r.plantId)} open={open.has(r.plantId)} onToggle={() => toggle(r.plantId)} pts={ptsOf(r.plantId)} xp={shares[r.plantId] ?? 0} />
               ))}
             </ol>
+          </section>
+
+          <section className="pcp__pxp" aria-labelledby={`${titleId}-pxp`}>
+            <h3 id={`${titleId}-pxp`}><Icon name="star" size={18} /> Points and XP</h3>
+            <ul className="pcp-sum">
+              {review.map((r) => {
+                const p = ptsOf(r.plantId);
+                return p ? <li key={r.plantId}><span>{r.tag}</span><span className="pc-pts">{p.earned} of {p.possible} pts</span><span className="pcp-sum__xp">+{shares[r.plantId] ?? 0} XP</span></li> : null;
+              })}
+              {missedRows.map((p) => {
+                const name = data.plants.find((x) => x.id === p.plantId)?.tag ?? p.plantId;
+                return <li key={p.plantId} className="is-missed"><span>{name} (a client&apos;s plant, not diagnosed)</span><span className="pc-pts">{p.earned} of {p.possible} pts</span><span className="pcp-sum__xp">+{shares[p.plantId] ?? 0} XP</span></li>;
+              })}
+              {points && (
+                <>
+                  <li><span>Efficient tool use ({points.level.tools.uses} uses, {points.level.tools.par} or fewer is best)</span><span className="pc-pts">{points.level.tools.earned} of {points.level.tools.possible} pts</span><span className="pcp-sum__xp" /></li>
+                  {points.level.marksFlat > 0 && <li><span>Symptoms circled</span><span className="pc-pts">{points.level.marksFlat} pts</span><span className="pcp-sum__xp" /></li>}
+                  {points.level.hints.count > 0 && <li className="is-penalty"><span>{points.level.hints.count} hint{points.level.hints.count === 1 ? '' : 's'}</span><span className="pc-pts">−{points.level.hints.penalty} pts</span><span className="pcp-sum__xp" /></li>}
+                  <li className="is-total"><span>Score</span><span className="pc-pts">{score} of 100</span><span className="pcp-sum__xp">+{xp} XP</span></li>
+                </>
+              )}
+            </ul>
+            {points?.floored && <p className="pc-muted">The penalties were larger than the points: the score cannot go below 0.</p>}
+            {xpNote && <p className="pcp__xpnote"><Icon name="info" size={16} /> {xpNote}</p>}
+            {result.levelXP != null && <p className="pc-muted">XP earned on this level so far: {result.levelXP}.</p>}
+            <p className="pc-muted">Each diagnosis&apos;s XP is its share of this attempt&apos;s XP, in proportion to its points.</p>
           </section>
 
           <section aria-labelledby={`${titleId}-cl`}>

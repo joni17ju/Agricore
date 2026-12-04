@@ -43,22 +43,52 @@ export function ResultBadge({ r, className = '' }) {
   );
 }
 
-/** Beside a form field after the level: right or wrong, the correct answer when wrong, and a Guess tag. */
-function Verdict({ f }) {
+/** Points of one part, "+7 of 8" (the same numbers as the result panel). */
+export function Pts({ pt }) {
+  if (!pt) return null;
+  return <span className={`pc-pts ${pt.earned > 0 ? 'is-earned' : ''}`}>{pt.earned > 0 ? '+' : ''}{pt.earned} of {pt.possible} pts</span>;
+}
+
+/** Beside a form field after the level: right or wrong, its points, the correct answer when wrong, and a Guess tag. */
+function Verdict({ f, pt = null }) {
   if (!f) return null;
   return (
     <span className="pc-verdict" data-field={f.id}>
       <span className={`pc-vmark ${f.right ? 'is-right' : 'is-wrong'}`}>
         <Icon name={f.right ? 'check' : 'x'} size={13} /><span className="sr-only">{f.right ? 'Right' : 'Wrong'}</span>
       </span>
+      <Pts pt={pt} />
       {!f.right && <span className="pc-answer-tag"><span className="sr-only">Correct answer: </span>{f.correct}</span>}
       {f.guess && <span className={`pc-guess ${f.right ? 'is-lucky' : ''}`}>{f.right ? 'Lucky guess' : 'Guess'}</span>}
     </span>
   );
 }
 
+/** After the level: each hidden symptom (found, with its points, or missed) and the circles on healthy tissue. */
+export function SymptomLines({ pts, className = '' }) {
+  if (!pts || (!pts.symptoms.length && !pts.wrongMarks?.count)) return null;
+  return (
+    <ul className={`pc-symlines ${className}`}>
+      {pts.symptoms.map((s) => (
+        <li key={s.spot} className={s.found ? 'is-found' : 'is-missed'}>
+          <Icon name={s.found ? 'check-circle' : 'x-circle'} size={14} />
+          <span className="pc-symlines__name">{s.name}{s.found ? ' found' : ' missed'}</span>
+          <span className="pc-pts">{s.found ? `+${s.earned}` : '0'} of {s.possible} pts</span>
+        </li>
+      ))}
+      {pts.wrongMarks?.count > 0 && (
+        <li className="is-penalty">
+          <Icon name="alert" size={14} />
+          <span className="pc-symlines__name">{pts.wrongMarks.count} circle{pts.wrongMarks.count === 1 ? '' : 's'} on healthy tissue</span>
+          <span className="pc-pts">−{pts.wrongMarks.penalty} pts</span>
+        </li>
+      )}
+    </ul>
+  );
+}
+
 /** The left page: the plant, its pinned clues and the red circles found with Closer Inspection (after the level: the symptoms missed, dashed). */
-function NotesPage({ plant, page, result }) {
+function NotesPage({ plant, page, result, pts = null }) {
   const marks = page.marks ?? [];
   const symptoms = result?.symptoms ?? [];
   const showLeaf = marks.length > 0 || symptoms.length > 0;
@@ -93,6 +123,7 @@ function NotesPage({ plant, page, result }) {
           </figcaption>
         </figure>
       )}
+      {result && <SymptomLines pts={pts} className="pc-symlines--page" />}
     </div>
   );
 }
@@ -102,16 +133,19 @@ function NotesPage({ plant, page, result }) {
  * look hand-marked). Locked once submitted; after the level, each field shows
  * its verdict.
  */
-function FormPage({ data, plant, page, pages, set, locked, result, lockedRequest }) {
+function FormPage({ data, plant, page, pages, set, locked, result, lockedRequest, pts = null }) {
   const draftTaken = (reqId) => Object.entries(pages).some(([id, pg]) => id !== plant.id && !pg?.locked && pg?.request === reqId);
   const f = (id) => result?.fields?.find((x) => x.id === id) ?? null;
+  const p = (id) => pts?.items?.find((x) => x.id === id) ?? null;
   // After the level: fields the page needed but the form did not show (a sick plant called healthy).
-  const hidden = result ? result.fields.filter((x) => x.id !== 'status' && page.status !== 'sick') : [];
+  const hidden = result ? result.fields.filter((x) => x.id !== 'status' && x.id !== 'match' && page.status !== 'sick') : [];
+  // A Healthy page submitted before Healthy pages could answer a client: only its client may still be chosen.
+  const matchOpen = !locked || Boolean(page.amendable);
   return (
     <div className="pc-page pc-page--right">
       {locked && !result && <span className="pc-stamp is-sent" aria-hidden="true">SUBMITTED</span>}
       <fieldset className="pc-field" disabled={locked} data-tour="journal-status">
-        <legend>Healthy or sick? <Verdict f={f('status')} /></legend>
+        <legend>Healthy or sick? <Verdict f={f('status')} pt={p('status')} /></legend>
         <div className="pc-seg" role="radiogroup">
           {['healthy', 'sick'].map((v) => (
             <label key={v} className={`pc-seg__opt ${page.status === v ? 'is-on' : ''}`}>
@@ -124,7 +158,7 @@ function FormPage({ data, plant, page, pages, set, locked, result, lockedRequest
       {page.status === 'sick' && (
         <>
           <fieldset className="pc-field" disabled={locked} data-tour="journal-symptoms">
-            <legend>Symptoms and signs <Verdict f={f('symptoms')} /></legend>
+            <legend>Symptoms and signs <Verdict f={f('symptoms')} pt={p('symptoms')} /></legend>
             <div className="pc-checks">
               {data.symptomOptions.map((o) => {
                 const on = (page.symptoms ?? []).includes(o.id);
@@ -138,45 +172,48 @@ function FormPage({ data, plant, page, pages, set, locked, result, lockedRequest
             </div>
           </fieldset>
           <label className="pc-select">
-            <span>Likely cause <Verdict f={f('cause')} /></span>
+            <span>Likely cause <Verdict f={f('cause')} pt={p('cause')} /></span>
             <select value={page.cause ?? ''} onChange={(e) => set({ cause: e.target.value || undefined })} disabled={locked}>
               <option value="">Choose…</option>
               {data.causes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </label>
           <label className="pc-select">
-            <span>Disease or problem <Verdict f={f('disease')} /></span>
+            <span>Disease or problem <Verdict f={f('disease')} pt={p('disease')} /></span>
             <select value={page.disease ?? ''} onChange={(e) => set({ disease: e.target.value || undefined })} disabled={locked}>
               <option value="">Choose…</option>
               {data.diseaseOptions.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
             </select>
           </label>
-          <fieldset className="pc-field" disabled={locked} data-tour="journal-match">
-            <legend>Match to a client request <Verdict f={f('match')} /></legend>
-            <div className="pc-reqpick">
-              <label className={`pc-reqopt ${page.request === NO_REQUEST ? 'is-on' : ''}`}>
-                <input type="radio" name={`rq-${plant.id}`} checked={page.request === NO_REQUEST} onChange={() => set({ request: NO_REQUEST })} /> <span>None</span>
-              </label>
-              {data.requests.map((q) => {
-                const answered = lockedRequest(q.id) && lockedRequest(q.id) !== plant.id;
-                return (
-                  <label key={q.id} className={`pc-reqopt ${page.request === q.id ? 'is-on' : ''} ${answered ? 'is-answered' : ''}`}>
-                    <input type="radio" name={`rq-${plant.id}`} checked={page.request === q.id} onChange={() => set({ request: q.id })} disabled={answered} />
-                    <CharacterBadge id={q.avatar || 'ramon'} expression="neutral" />
-                    <span className="pc-hand">{q.from}</span>
-                    {answered && <span className="pc-chip is-answered"><Icon name="check" size={11} /> Answered</span>}
-                    {!answered && draftTaken(q.id) && <small className="pc-muted">(moves here)</small>}
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
         </>
+      )}
+      {page.status && (
+      <fieldset className={`pc-field ${page.amendable ? 'is-amend' : ''}`} disabled={!matchOpen} data-tour="journal-match">
+        <legend>Match to a client request <Verdict f={f('match')} pt={p('match')} /></legend>
+        {page.amendable && <p className="pc-amend-note">This page was submitted before Healthy pages could answer a client. If it answers a client, choose them and press Save the client match.</p>}
+        <div className="pc-reqpick">
+          <label className={`pc-reqopt ${page.request === NO_REQUEST ? 'is-on' : ''}`}>
+            <input type="radio" name={`rq-${plant.id}`} checked={page.request === NO_REQUEST} onChange={() => set({ request: NO_REQUEST })} /> <span>None</span>
+          </label>
+          {data.requests.map((q) => {
+            const answered = lockedRequest(q.id) && lockedRequest(q.id) !== plant.id;
+            return (
+              <label key={q.id} className={`pc-reqopt ${page.request === q.id ? 'is-on' : ''} ${answered ? 'is-answered' : ''}`}>
+                <input type="radio" name={`rq-${plant.id}`} checked={page.request === q.id} onChange={() => set({ request: q.id })} disabled={answered} />
+                <CharacterBadge id={q.avatar || 'ramon'} expression="neutral" />
+                <span className="pc-hand">{q.from}</span>
+                {answered && <span className="pc-chip is-answered"><Icon name="check" size={11} /> Answered</span>}
+                {!answered && draftTaken(q.id) && <small className="pc-muted">(moves here)</small>}
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
       )}
       {hidden.length > 0 && (
         <div className="pc-needed">
           <h4>What this page needed</h4>
-          <ul>{hidden.map((x) => <li key={x.id}><strong>{x.label}</strong> <Verdict f={x} /></li>)}</ul>
+          <ul>{hidden.map((x) => <li key={x.id}><strong>{x.label}</strong> <Verdict f={x} pt={p(x.id)} /></li>)}</ul>
         </div>
       )}
       {result && result.fields.some((x) => !x.right) && result.why && <p className="pc-why"><strong>Why?</strong> {result.why}</p>}
@@ -201,6 +238,7 @@ function SummaryPage({ data, plants, pages, order, statusOf, onPage, canFinish, 
       {results ? (
         <div className={`pc-finished ${results.isPassed ? 'is-pass' : 'is-fail'}`} role="status">
           <strong>{results.isPassed ? `Level passed: ${results.score}%` : `Not passed yet: ${results.score}%`}</strong>
+          <p className="pc-totals"><span className="pc-total">Points: {results.breakdown?.points?.total ?? results.score} of 100</span><span className="pc-total">XP earned: +{results.xpEarned ?? 0}</span></p>
           {totals && (
             <p className="pc-totals">
               <span className="pc-total"><span className="pc-vmark is-right"><Icon name="check" size={13} /></span> Correct: {totals.correct}</span>
@@ -271,7 +309,7 @@ export function ClosedBook({ count, onOpen }) {
  */
 export default function Book({
   data, plants, pages, order, page, onPage, onChange, onClose, statusOf, flipKey,
-  onSubmitPage, canFinish, onFinish, finishing = false, results = null, onShowResult = null, lockedRequest, done = false,
+  onSubmitPage, canFinish, onFinish, finishing = false, results = null, onShowResult = null, lockedRequest, done = false, onAmend = null, sending = false,
 }) {
   const [todoOpen, setTodoOpen] = useState(false);
   const list = bookPages(order);
@@ -280,7 +318,9 @@ export default function Book({
   const plant = key === 'summary' ? null : plants.find((p) => p.id === key) ?? null;
   const pg = plant ? pages[plant.id] ?? {} : null;
   const locked = Boolean(pg?.locked) || done;
-  const set = (patch) => !locked && onChange(plant.id, { ...pg, ...patch });
+  // A locked page takes no change, except the client match of an older Healthy page.
+  const set = (patch) => (!locked || (pg?.amendable && !done && 'request' in patch)) && onChange(plant.id, { ...pg, ...patch });
+  const pts = plant && results ? results.breakdown?.points?.rows?.find((r) => r.plantId === plant.id) ?? null : null;
   const last = at === list.length - 1;
   const result = plant && results ? results.breakdown?.review?.find((r) => r.plantId === plant.id) ?? { submitted: false, fields: [] } : null;
   const missing = plant ? pageMissing(pg) : [];
@@ -338,14 +378,19 @@ export default function Book({
         <span className="pc-book__spine" aria-hidden="true" />
         <span className="pc-book__ribbon" aria-hidden="true" />
         {!plant && <SummaryPage data={data} plants={plants} pages={pages} order={order} statusOf={statusOf} onPage={onPage} canFinish={canFinish} onFinish={onFinish} finishing={finishing} results={results} onShowResult={onShowResult} />}
-        {plant && <NotesPage plant={plant} page={pg} result={result} />}
-        {plant && <FormPage data={data} plant={plant} page={pg} pages={pages} set={set} locked={locked} result={result} lockedRequest={lockedRequest} />}
+        {plant && <NotesPage plant={plant} page={pg} result={result} pts={pts} />}
+        {plant && <FormPage data={data} plant={plant} page={pg} pages={pages} set={set} locked={locked} result={result} lockedRequest={lockedRequest} pts={pts} />}
       </div>
       <div className="pc-book__foot" data-tour="journal-foot">
         {footNote}
         <div className="pc-book__nav">
           <button type="button" className="pc-iconbtn" onClick={() => onPage(list[at - 1])} disabled={at === 0} aria-label="Previous page"><Icon name="chevron-left" size={20} /></button>
           <button type="button" className="pc-iconbtn" onClick={() => onPage(list[at + 1])} disabled={last} aria-label="Next page"><Icon name="chevron-right" size={20} /></button>
+          {plant && pg?.locked && pg?.amendable && !results && !done && onAmend && (
+            <button type="button" className="pc-submit" onClick={() => onAmend(plant.id)} disabled={sending || !pg.request || pg.request === NO_REQUEST}>
+              <Icon name="check" size={18} /> Save the client match
+            </button>
+          )}
           {plant && !pg?.locked && !results && !done && (
             <button type="button" className="pc-submit" onClick={() => onSubmitPage(plant.id)} disabled={missing.length > 0} data-tour="journal-submit" aria-describedby={undefined}>
               <Icon name="check" size={18} /> Submit diagnosis

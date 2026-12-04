@@ -54,11 +54,11 @@ after(async () => {
   await vite?.close();
 });
 
-async function render({ wrong }) {
+async function render({ wrong, xp = 12, previousBest = null, levelXP = 12 }) {
   const pages = journal({ wrong });
   const scored = scoreClinic(L1, { pages }, record(pages));
   const passed = scored.score >= 70;
-  const result = { score: scored.score, isPassed: passed, xpEarned: 12, breakdown: scored.breakdown, levelEnd: levelEnd(passed) };
+  const result = { score: scored.score, isPassed: passed, xpEarned: passed ? xp : 0, previousBest, levelXP, breakdown: scored.breakdown, levelEnd: levelEnd(passed) };
   const h = mods.react.createElement;
   const element = h(mods.router.MemoryRouter, null, h(mods.panel.default, {
     result, data: publicClinic(L1), pages, levelTitle: L1.title, bestScore: 40, onClose() {}, onReviewJournal() {}, onRetry() {},
@@ -81,7 +81,12 @@ describe('Plant Clinic result panel', () => {
     assert.match(html, new RegExp(`>${scored.score}%<`));
     assert.match(html, /Passed/);
     assert.match(html, /pass mark 70%/);
-    assert.match(html, /\+12 XP/);
+    assert.match(html, /XP earned: \+12/);
+    assert.match(html, /Points and XP/);
+    assert.ok(html.includes(`>Score</span><span class="pc-pts">${scored.score} of 100</span><span class="pcp-sum__xp">+12 XP<`), 'the total row: the score and the XP earned');
+    const shares = [...html.matchAll(/class="pcp-sum__xp">\+(\d+) XP</g)].map((m) => Number(m[1]));
+    assert.equal(shares.slice(0, -1).reduce((a, b) => a + b, 0), 12, "the diagnoses' XP shares add up to the XP earned");
+    assert.ok(/Great diagnosing|Good diagnosing/.test(html), 'feedback for a passed level');
     assert.match(html, new RegExp(`Best score: ${scored.score}%`), 'the best of this score and the earlier best (40)');
     const t = scored.breakdown.fields;
     for (const s of [`Correct: ${t.correct}`, `Wrong: ${t.wrong}`, `Guesses: ${t.guesses}`]) assert.ok(html.includes(s), s);
@@ -108,5 +113,17 @@ describe('Plant Clinic result panel', () => {
     assert.match(html, /<button[^>]*disabled=""[^>]*>Next level/s, 'Next level is disabled');
     assert.ok(html.includes('Score 70 or more to unlock level 2.'));
     assert.equal(count(html, /class="lab-actions__row"/g), 1);
+    assert.ok(html.includes('No XP this time: score 70% or more to earn XP.'));
+    assert.ok(html.includes('Good start. Use Closer Inspection and the Microscope to catch hidden signs, then try again.'));
+  });
+
+  test('a replay that does not beat the best score: 0 XP, the reason, the points still shown', async () => {
+    const { html, scored } = await render({ wrong: false, xp: 0, previousBest: 84, levelXP: 126 });
+    assert.match(html, /XP earned: \+0/);
+    assert.ok(html.includes('No new XP this time: beat your best score of 84% to earn more.'));
+    assert.ok(html.includes('XP earned on this level so far: 126.'));
+    assert.ok(html.includes(`${scored.score} of 100`), 'the points are still shown');
+    const shares = [...html.matchAll(/class="pcp-sum__xp">\+(\d+) XP</g)].map((m) => Number(m[1]));
+    assert.ok(shares.length > 1 && shares.every((x) => x === 0));
   });
 });

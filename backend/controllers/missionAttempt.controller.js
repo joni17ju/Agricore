@@ -15,7 +15,7 @@ import { scoreMission } from '../utils/scoring.js';
 import { validateActions } from '../utils/populationSim.js';
 import { validateFarmLog } from '../utils/ipmFarm.js';
 import { checkRound, dealCards, factsFor, hintFor, labellingRules, revealRound, roundsOf } from '../utils/photoLabelling.js';
-import { checkClinicAnswers, clinicReady, clinicRules, hintFor as clinicHintFor, applyToolUse, submitClinicPage, submittedPages } from '../utils/plantClinic.js';
+import { checkClinicAnswers, clinicProgress, clinicReady, clinicRules, hintFor as clinicHintFor, applyToolUse, submitClinicPage, submittedPages } from '../utils/plantClinic.js';
 import { applyClue, checkPestAnswers, checkSpecimen, pestHint, pestRules } from '../utils/pestId.js';
 
 /** Games scored by replaying the student's moves with the session's seed. */
@@ -461,6 +461,9 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
   return res.status(201).json({
     attempt,
     bestScore: Math.max(score, ...previousAttempts.map((a) => a.score ?? 0)),
+    // For the result panel's XP line: the best score before this attempt, and all XP earned on this level so far.
+    previousBest: previousAttempts.length ? Math.max(...previousAttempts.map((a) => a.score ?? 0)) : null,
+    levelXP: previousAttempts.reduce((s, a) => s + (a.xpEarned ?? 0), 0) + xpEarned,
     score,
     isPassed,
     xpEarned,
@@ -685,8 +688,19 @@ async function completedClinicResult(session, mission) {
   const pages = submittedPages(session.clinic);
   if (!attempt || !Object.keys(pages).length) return null;
   const { breakdown } = scoreMission({ gameType: GAME_TYPES.PLANT_CLINIC, scenarioData: mission.scenarioData, answers: { pages }, context: { clinic: session.clinic } });
-  const all = await MissionAttempt.find({ studentId: attempt.studentId, missionId: attempt.missionId }).select('score').lean();
-  return { attempt, score: attempt.score, isPassed: attempt.isPassed, xpEarned: attempt.xpEarned, breakdown, bestScore: Math.max(0, ...all.map((a) => a.score ?? 0)), repeat: true };
+  const all = await MissionAttempt.find({ studentId: attempt.studentId, missionId: attempt.missionId }).select('score xpEarned attemptedAt').lean();
+  const before = all.filter((a) => String(a._id) !== String(attempt._id) && new Date(a.attemptedAt) <= new Date(attempt.attemptedAt));
+  return {
+    attempt,
+    score: attempt.score,
+    isPassed: attempt.isPassed,
+    xpEarned: attempt.xpEarned,
+    breakdown,
+    bestScore: Math.max(0, ...all.map((a) => a.score ?? 0)),
+    previousBest: before.length ? Math.max(...before.map((a) => a.score ?? 0)) : null,
+    levelXP: all.reduce((s, a) => s + (a.xpEarned ?? 0), 0),
+    repeat: true,
+  };
 }
 
 /**
@@ -731,9 +745,10 @@ export async function clinicPageRoute(req, res) {
   const plantId = String(req.body?.plantId ?? '');
   const result = submitClinicPage(mission.scenarioData, session.clinic, plantId, req.body?.page);
   if (!result.ok) throw sessionError(result.code === 'page_locked' || result.code === 'request_taken' ? 409 : 400, result.code, result.error);
-  if (!result.repeat) await saveClinic(session, result.record);
+  if (!result.repeat) await saveClinic(session, result.record); // (also a client match added to an older Healthy page)
   const record = result.repeat ? session.clinic : result.record;
-  res.json({ plantId, submitted: true, repeat: result.repeat, page: result.page, pages: Object.keys(submittedPages(record)), ready: clinicReady(mission.scenarioData, record) });
+  const progress = clinicProgress(mission.scenarioData, submittedPages(record));
+  res.json({ plantId, submitted: true, repeat: result.repeat, amended: Boolean(result.amended), page: result.page, pages: Object.keys(submittedPages(record)), answered: progress.count, total: progress.total, ready: progress.done });
 }
 
 /**

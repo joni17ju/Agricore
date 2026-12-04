@@ -821,6 +821,41 @@ button.pc-book__todo { min-height: 44px; }
   .pcp__foot .lab-act { min-height: 44px; padding-block: 4px; }
 }
 
+/* ═════════ Points, symptoms and XP (after the level) ═════════ */
+.pc-pts { display: inline-flex; align-items: center; padding: 1px 7px; border: 1.5px solid #b9b29a; border-radius: 99px; background: #fff; color: #5d6b55; font-size: 0.72rem; font-weight: 900; white-space: nowrap; }
+.pc-pts.is-earned { border-color: #1f6a2b; color: #1f6a2b; background: #eaf8ec; }
+.pc-symlines { display: grid; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 0.82rem; font-weight: 700; }
+.pc-symlines li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+.pc-symlines__name { min-width: 0; overflow-wrap: anywhere; }
+.pc-symlines .is-found { color: #1f6a2b; }
+.pc-symlines .is-missed { color: #8a4b00; }
+.pc-symlines .is-penalty { color: #b42318; }
+.pc-amend-note { margin: 0 0 6px; padding: 6px 8px; border-radius: 8px; background: #fff3c4; font-size: 0.82rem; line-height: 1.35; }
+.pc-field.is-amend { border-color: #c79a12; }
+.pcp__feedback { max-width: 42rem; margin: 2px 0 0; padding: 6px 12px; border-radius: 12px; font-weight: 800; line-height: 1.35; }
+.pcp__feedback.is-pass { background: #e3f7e6; color: #1f5a2c; }
+.pcp__feedback.is-fail { background: #fff1d6; color: #6b3d00; }
+.pcp-dx__pts { font-size: 0.8rem; color: #4a5745; }
+.pcp-sub { margin: 4px 0 0; font-size: 0.9rem; }
+.pcp-points { display: grid; gap: 6px; padding: 8px 10px; border: 2px solid #e3dcc0; border-radius: 12px; background: #fffdf6; }
+.pcp-points__list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.pcp-points__list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px; font-size: 0.86rem; font-weight: 700; }
+.pcp-points__label { min-width: 0; overflow-wrap: anywhere; }
+.pcp__pxp { padding: 12px 14px; border: 2px solid var(--pc-ink); border-radius: 14px; background: #fffaf0; }
+.pcp-sum { display: grid; gap: 4px; margin: 0 0 8px; padding: 0; list-style: none; }
+.pcp-sum li { display: grid; grid-template-columns: minmax(0, 1fr) auto 64px; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px dashed #e3dcc0; font-size: 0.88rem; font-weight: 700; }
+.pcp-sum li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.pcp-sum li.is-total { border-bottom: 0; border-top: 2px solid var(--pc-ink); font-size: 1rem; font-weight: 900; }
+.pcp-sum li.is-penalty, .pcp-sum li.is-missed { color: #8a4b00; }
+.pcp-sum__xp { justify-self: end; color: #1f6a2b; font-weight: 900; white-space: nowrap; }
+.pcp__xpnote { display: flex; gap: 6px; align-items: flex-start; margin: 0 0 6px; padding: 8px 10px; border-radius: 10px; background: #fff3c4; font-weight: 800; line-height: 1.35; }
+.pcp__pxp p { margin: 4px 0 0; }
+@media (max-width: 420px) {
+  .pcp-sum li { grid-template-columns: minmax(0, 1fr) auto; }
+  .pcp-sum__xp { grid-column: 2; }
+  .pcp-sum li > .pc-pts { grid-column: 2; justify-self: end; }
+}
+
 /* Reduced motion: everything still, no flips or sways. */
 @media (prefers-reduced-motion: reduce) {
   .pc *, .pc *::before, .pc *::after, .pc-sheet, .pc-popover, .pc-backdrop, .pc-confirm, .pc-toast, .pc-topfinish { animation: none !important; transition: none !important; }

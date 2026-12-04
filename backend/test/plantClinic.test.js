@@ -357,7 +357,7 @@ describe('Plant Clinic: one journal page at a time', () => {
     c3.call('POST', '/missionAttempts', { token, body: { attemptId: id, studentId, missionId: m3._id, answers, timeSpentSeconds: 60 } });
   const recorded = () => c3.models.MissionAttempt.countDocuments({ missionId: m3._id });
   /** The perfect pages, each with the scope clue pinned (the scope is used on every page's plant first). */
-  const withPins = (pages) => Object.fromEntries(Object.entries(pages).map(([id, pg]) => [id, { ...pg, request: pg.status === 'sick' ? pg.request : undefined, pinned: ['scope'] }]));
+  const withPins = (pages) => Object.fromEntries(Object.entries(pages).map(([id, pg]) => [id, { ...pg, request: pg.request ?? 'none', pinned: ['scope'] }]));
   const SECRETS = ['"diagnosis"', '"findings"', '"right"', '"correct"', '"fields"', 'Cercospora arachidicola', 'rusty powder rubs off'];
 
   test('a page is recorded and locked; the same page again is harmless; a change is refused; no verdict before the end', async () => {
@@ -410,7 +410,8 @@ describe('Plant Clinic: one journal page at a time', () => {
     assert.equal((await send(id, 'p4', { ...pages.p4, pinned: ['hammer'] })).body.code, 'page_invalid', 'an unknown tool');
     assert.equal((await send(id, 'p4', { ...pages.p4, pinned: ['stem'] })).body.code, 'page_tampered', 'a pinned clue from a tool never used on this plant');
     assert.equal((await send(id, 'p4', pages.p4, f3.tokens.ben)).status, 403, 'another account');
-    assert.equal((await send(id, 'p2', { status: 'healthy', pinned: [] })).status, 200, 'a healthy page needs no client');
+    assert.equal((await send(id, 'p2', { status: 'healthy', pinned: [] })).status, 400, 'every page needs a client match (a client, or None)');
+    assert.equal((await send(id, 'p2', { status: 'healthy', request: 'none', pinned: [] })).status, 200, 'a healthy page for no client: extra practice');
   });
 
   test('the level finishes only when every client has a submitted page; the locked pages are scored, not the browser\'s', async () => {
@@ -431,7 +432,7 @@ describe('Plant Clinic: one journal page at a time', () => {
     const done = await finish(id, { pages: perfectPages(L1) });
     assert.equal(done.status, 201, JSON.stringify(done.body));
     assert.equal(done.body.score, 100 - CLINIC_POINTS.disease / 2, 'the locked (wrong) page counts, not what the browser sent');
-    assert.equal((await send(id, 'p2', { status: 'healthy', pinned: [] })).status, 409, 'no page after the end');
+    assert.equal((await send(id, 'p2', { status: 'healthy', request: 'none', pinned: [] })).status, 409, 'no page after the end');
   });
 
   test('after the end: a verdict for every field, totals, and Guess tags that never change the score', async () => {
