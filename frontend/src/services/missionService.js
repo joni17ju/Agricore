@@ -338,3 +338,28 @@ export async function clinicPageSubmit(attemptId, plantId, page) {
 export async function clinicState(attemptId) {
   return api.get(`/missionAttempts/${attemptId}/clinic`);
 }
+
+/**
+ * Plant Clinic: the result of a completed attempt, again (Resume after a
+ * refresh opens the result panel). The same server data as at completion,
+ * with this student's end-of-level buttons as they are now.
+ */
+export async function getClinicResult({ studentId, missionId, attemptId }) {
+  const [course, mission, result] = await Promise.all([
+    getCourse(),
+    requireMission(missionId),
+    api.get(`/missionAttempts/${attemptId}/clinic/result`),
+  ]);
+  const { module } = getMissionContext(mission, course);
+  const after = await getStudentActivity(studentId);
+  const curriculum = buildStudentCurriculum({ ...course, ...after });
+  const totalXP = calculateTotalXP(after.attempts);
+  return {
+    ...result,
+    totalXP,
+    level: calculateLevel(totalXP),
+    newBadges: [],
+    levelNav: levelNavigation(curriculum, module._id, missionId),
+    levelEnd: levelEndActions(curriculum, module._id, missionId, result.isPassed),
+  };
+}

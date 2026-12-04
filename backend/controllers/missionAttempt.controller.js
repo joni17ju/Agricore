@@ -238,6 +238,16 @@ export async function createMissionAttempt(req, res) {
       ? 'AgriCore has been updated. Please reload the page and start the level again.'
       : 'These labels could not be checked: the rounds are missing.');
   }
+  if (CLINIC_GAMES.includes(gameType) && attemptId) {
+    /*
+     * Completing is idempotent: when this attempt was already completed (the
+     * first reply was lost, or Retry was pressed), the same result comes back
+     * and nothing new is recorded.
+     */
+    const done = await finishedClinicSession(attemptId, req.user._id, student._id, mission._id);
+    const repeat = done ? await completedClinicResult(done, mission) : null;
+    if (repeat) return res.status(200).json({ ...repeat, lessonId: lesson._id, moduleId: module._id, newBadges: [] });
+  }
   if (CLINIC_GAMES.includes(gameType)) {
     /*
      * Pages submitted one by one are locked in the session record: they are
@@ -294,8 +304,14 @@ export async function createMissionAttempt(req, res) {
     }
     return await recordAttempt(res, { student, mission, lesson, module, gameType, session, answers, timeSpentSeconds });
   } catch (error) {
-    // Free the claim, so the student can simply start again.
-    if (session) {
+    // Plant Clinic: the attempt stays open with its locked pages, so the completion can simply be retried.
+    if (session && CLINIC_GAMES.includes(gameType)) {
+      await MissionSession.updateOne(
+        { _id: session._id, status: SESSION_STATUS.SUBMITTING },
+        { $set: { status: SESSION_STATUS.IN_PROGRESS }, $unset: { submittingAt: 1 } },
+      ).catch(() => {});
+    } else if (session) {
+      // Free the claim, so the student can simply start again.
       await MissionSession.updateOne(
         { _id: session._id, status: SESSION_STATUS.SUBMITTING },
         { $set: { status: SESSION_STATUS.FAILED, isActive: false, endedAt: new Date() } },
@@ -444,6 +460,7 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
 
   return res.status(201).json({
     attempt,
+    bestScore: Math.max(score, ...previousAttempts.map((a) => a.score ?? 0)),
     score,
     isPassed,
     xpEarned,
@@ -647,6 +664,48 @@ export async function clinicHintRoute(req, res) {
   if (!hint) throw httpError(409, 'There is nothing left to hint at.');
   await saveClinic(session, { ...session.clinic, hints: hints + 1, hinted: [...(session.clinic.hinted ?? []), hint.plantId] });
   res.json({ ...hint, hintsLeft: rules.hintsPerLevel - hints - 1, penalty: rules.hintPenalty });
+}
+
+/** This student's Plant Clinic attempt, if it was already completed (submitted, with its recorded attempt). */
+async function finishedClinicSession(attemptId, userId, studentId, missionId) {
+  if (!mongoose.isValidObjectId(attemptId)) return null;
+  const session = await MissionSession.findById(attemptId).lean();
+  if (!session || String(session.studentId) !== String(userId) || String(session.studentId) !== String(studentId)) return null;
+  if (String(session.missionId) !== String(missionId) || session.status !== SESSION_STATUS.SUBMITTED || !session.attemptId || !session.clinic) return null;
+  return session;
+}
+
+/**
+ * The result of a completed Plant Clinic attempt, again: the recorded score,
+ * pass and XP, and the page-by-page verdicts worked out from the locked pages
+ * (the same scoring, so the same numbers), with the best score so far.
+ */
+async function completedClinicResult(session, mission) {
+  const attempt = await MissionAttempt.findById(session.attemptId).lean();
+  const pages = submittedPages(session.clinic);
+  if (!attempt || !Object.keys(pages).length) return null;
+  const { breakdown } = scoreMission({ gameType: GAME_TYPES.PLANT_CLINIC, scenarioData: mission.scenarioData, answers: { pages }, context: { clinic: session.clinic } });
+  const all = await MissionAttempt.find({ studentId: attempt.studentId, missionId: attempt.missionId }).select('score').lean();
+  return { attempt, score: attempt.score, isPassed: attempt.isPassed, xpEarned: attempt.xpEarned, breakdown, bestScore: Math.max(0, ...all.map((a) => a.score ?? 0)), repeat: true };
+}
+
+/**
+ * GET /api/missionAttempts/:attemptId/clinic/result
+ * The result of the student's own completed Plant Clinic attempt (to reopen
+ * the result panel after a refresh). Only after completion: the answer key
+ * is part of it.
+ */
+export async function clinicResultRoute(req, res) {
+  const attemptId = req.params.attemptId;
+  if (!mongoose.isValidObjectId(attemptId)) throw sessionError(400, 'attempt_invalid', 'Invalid attempt id.');
+  const session = await MissionSession.findById(attemptId).lean();
+  if (!session) throw sessionError(404, 'attempt_invalid', 'This mission attempt was not found.');
+  if (String(session.studentId) !== String(req.user._id)) throw sessionError(403, 'attempt_forbidden', 'This mission attempt belongs to another account.');
+  if (session.status !== SESSION_STATUS.SUBMITTED || !session.attemptId || !session.clinic) throw sessionError(409, 'not_completed', 'This level is not completed yet.');
+  const mission = await Mission.findById(session.missionId).lean();
+  const result = mission ? await completedClinicResult(session, mission) : null;
+  if (!result) throw httpError(404, 'No result for this attempt.');
+  res.json(result);
 }
 
 /** The pages a student locked one by one in this (own) Plant Clinic attempt, or null when there are none. */

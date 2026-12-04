@@ -11,9 +11,10 @@ import './levelActions.css';
  *   - not passed: "Retry level" (primary); "Next level" disabled with the reason;
  *   - passed, last level: "Finish module", then "Continue to Module N" when the
  *     next module is open, or "Back to modules" with what is still needed;
- *   - always: "Retry level", "See results" (when given) and "Back to module missions".
+ *   - always: "Retry level", "See results" (when given) and "Back to module missions";
+ *   - "Review my journal" first, when given (the Plant Clinic result panel).
  */
-export default function LevelActions({ result, onRetry, isRetrying = false, onSeeResults = null, className = '' }) {
+export default function LevelActions({ result, onRetry, isRetrying = false, onSeeResults = null, onReviewJournal = null, className = '' }) {
   const navigate = useNavigate();
   const reasonId = useId();
   const end = result?.levelEnd ?? null;
@@ -23,6 +24,11 @@ export default function LevelActions({ result, onRetry, isRetrying = false, onSe
   return (
     <div className={`lab-actions ${className}`}>
       <div className="lab-actions__row">
+        {onReviewJournal && (
+          <button type="button" className="lab-act" onClick={onReviewJournal}>
+            <Icon name="book" size={18} /> Review my journal
+          </button>
+        )}
         {end.continueModule && (
           <button type="button" className="lab-act is-primary" onClick={() => navigate(end.continueModule.to)}>
             {end.continueModule.label} <Icon name="arrow-right" size={18} />

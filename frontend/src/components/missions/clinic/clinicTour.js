@@ -184,8 +184,8 @@ export function buildClinicTour({ level, data, mode }) {
       text: 'The request you answered is crossed out and marked Answered, and the bell counts one request fewer. It only means you answered it: whether you were right shows at the end.',
     },
     {
-      id: 'finish', target: null, title: 'Finish the level',
-      text: 'When every client is crossed out, Finish level appears on the front page of the journal and at the top of the screen. Then every page shows its result: a badge like "4 of 5 correct", a check or a cross beside each answer, the correct answers, and a Guess tag where no clue was pinned.',
+      id: 'finish', target: null, title: 'Your results',
+      text: 'When the last client is crossed out, the level finishes by itself and your results appear: your score, a badge like "4 of 5 correct" for every plant, a check or a cross beside each answer with the correct answers, a Guess tag where no clue was pinned, and tips to improve. Close them any time and reopen them from Results at the top.',
     },
     { id: 'hint', target: 'tool-hint', before: (c) => { c.closeBook(); if (c.menu) c.openMenu(); }, title: 'Hints', text: `Stuck? A hint highlights a plant worth examining. Each hint costs ${data?.hintPenalty ?? 5} points.` },
     { id: 'score', target: null, before: (c) => c.closeMenu?.(), title: 'How you pass', text: 'Your score is out of 100: the right plant, cause and disease for each client, the symptoms you circled and ticked, healthy or sick calls, and using tools wisely. Score 70% or more to pass. The practice plant and the practice client now leave. Good luck!' },

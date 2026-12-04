@@ -5,7 +5,8 @@ import Icon from '../../common/Icon.jsx';
 import CoachTour from '../ipmfarm/CoachTour.jsx';
 import { useMissionSound } from '../sound/MissionSound.jsx';
 import { CharacterBadge } from '../scenario/Characters.jsx';
-import { clinicHint, clinicPageSubmit, clinicState, clinicToolUse } from '../../../services/missionService.js';
+import { clinicHint, clinicPageSubmit, clinicState, clinicToolUse, getClinicResult } from '../../../services/missionService.js';
+import ClinicResultPanel from './ClinicResultPanel.jsx';
 import { NO_REQUEST, pageMissing } from '../../../utils/plantClinic.js';
 import { Greenhouse, MicroscopeView, PottedPlant, RootsView, UndersideView } from './clinicArt.jsx';
 import Book, { ClosedBook } from './Book.jsx';
@@ -28,7 +29,8 @@ const AUTOSAVE_VERSION = 2;
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** The server's answers (a real play) or the instructor preview's local ones. */
-const serverApi = (attemptId) => ({
+const serverApi = (attemptId, missionId, studentId) => ({
+  result: () => getClinicResult({ studentId, missionId, attemptId }),
   tool: (plantId, tool) => clinicToolUse(attemptId, plantId, tool),
   hint: () => clinicHint(attemptId),
   page: (plantId, page) => clinicPageSubmit(attemptId, plantId, page),
@@ -47,7 +49,7 @@ const pagePayload = (pg) => ({
 });
 
 /** A small confirmation (above everything, the tutorial too): "Review" goes back, the other button confirms. */
-function ConfirmDialog({ title, text, confirmLabel, onCancel, onConfirm, busy }) {
+function ConfirmDialog({ title, text, confirmLabel, cancelLabel = 'Review', onCancel, onConfirm, busy }) {
   const ref = useRef(null);
   useDialog(ref, true, onCancel);
   return (
@@ -57,7 +59,7 @@ function ConfirmDialog({ title, text, confirmLabel, onCancel, onConfirm, busy })
         <h3 id="pc-confirm-title">{title}</h3>
         <p id="pc-confirm-text">{text}</p>
         <div className="pc-confirm__row">
-          <button type="button" className="pc-confirm__btn is-secondary" onClick={onCancel} data-autofocus>Review</button>
+          <button type="button" className="pc-confirm__btn is-secondary" onClick={onCancel} data-autofocus>{cancelLabel}</button>
           <button type="button" className="pc-confirm__btn" onClick={onConfirm} disabled={busy} data-confirm>{busy ? 'Sending…' : confirmLabel}</button>
         </div>
       </div>
@@ -199,13 +201,13 @@ function TopMenu({ open, setOpen, hint, hintDisabled, hintsLeft, penalty, onTuto
  *
  * The screen is one fixed grid (see clinicLayout.js for the layouts).
  */
-export default function PlantClinicGame({ mission, onComplete, attempt, resume, autosave, seed, api: givenApi, openTutorial = false, onShowResult = null }) {
+export default function PlantClinicGame({ mission, onComplete, attempt, resume, autosave, seed, api: givenApi, openTutorial = false, onRetry = null, isRetrying = false, bestScore = 0 }) {
   const data = mission.scenarioData;
   const level = mission.levelNumber ?? 1;
   const { user } = useAuth();
   const userId = user?._id ?? 'guest';
   const sound = useMissionSound();
-  const api = useMemo(() => givenApi ?? serverApi(attempt?.id ?? autosave?.attemptId), [givenApi, attempt?.id, autosave?.attemptId]);
+  const api = useMemo(() => givenApi ?? serverApi(attempt?.id ?? autosave?.attemptId, mission._id, user?._id), [givenApi, attempt?.id, autosave?.attemptId, mission._id, user?._id]);
   const calm = useMemo(reducedMotion, []);
   const { layout, compact, menu } = useClinicLayout();
   const saved = resume?.clinic ?? null;
@@ -233,7 +235,12 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
   const [confirm, setConfirm] = useState(null); // { kind: 'page', plantId } | { kind: 'finish' }
   const [sending, setSending] = useState(false);
   const [finishing, setFinishing] = useState(false);
-  const [results, setResults] = useState(null); // after the level: { breakdown, score, isPassed } from the server
+  const [results, setResults] = useState(null); // after the level: the server's result (score, breakdown, levelEnd…)
+  const [cheer, setCheer] = useState(false); // the "All clients helped!" celebration
+  const [cheerTimeUp, setCheerTimeUp] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [completeError, setCompleteError] = useState(null);
+  const completedRun = Boolean(saved?.completed);
   const [toast, setToast] = useState(null);
   const [pulse, setPulse] = useState(0);
   const sideRef = useRef(null);
@@ -468,36 +475,123 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
     }
   };
 
-  /** Finish level: the server scores the submitted pages and returns every page's result. */
+  /** Remembers in this browser that the run is completed, so a refresh reopens the result panel instead of the game. */
+  const rememberCompleted = (res) => {
+    if (!autosave?.key) return;
+    try {
+      const clean = stripPractice({ pages, order, clues });
+      window.localStorage.setItem(autosave.key, JSON.stringify({
+        v: AUTOSAVE_VERSION,
+        attemptId: autosave.attemptId,
+        seed: Number.isInteger(seed) ? seed : 1,
+        log: [],
+        week: clean.order.length,
+        savedAt: Date.now(),
+        clinic: { ...clean, selected: null, left, hintsLeft, hinted, completed: { attemptId: autosave.attemptId, score: res?.score ?? null } },
+      }));
+    } catch {
+      // Storage blocked: the panel cannot be reopened after a refresh, nothing else changes.
+    }
+  };
+
+  /**
+   * Completing the level: the server scores the submitted pages (idempotent:
+   * a retry returns the same result, never a second attempt) and returns every
+   * page's result, which opens the result panel.
+   */
   const finishLevel = async () => {
     if (!requestsDone || submitted || finishing || tour) return;
     setFinishing(true);
+    setCompleteError(null);
     const locked = Object.fromEntries(Object.entries(stripPractice({ pages, order, clues }).pages).filter(([, pg]) => pg?.locked).map(([id, pg]) => [id, pagePayload(pg)]));
     try {
       const res = await onComplete({ pages: locked }, undefined, { stay: true });
+      if (!res) {
+        // The instructor preview shows its own result; an ended attempt is shown by the page.
+        setCheer(false);
+        return;
+      }
       setSubmitted(true);
       setSelected(null);
       setTool(null);
       setClue(null);
       setPopover(null);
-      if (res?.breakdown) {
-        setResults({ breakdown: res.breakdown, score: res.score, isPassed: res.isPassed });
-        sound.jingle();
-        setBookPage('summary');
-        setFlipKey((k) => k + 1);
-        if (compact) setSheet('journal');
-        else setBookOpen(true);
-      }
-    } catch (err) {
-      say(err.message || 'The level could not be finished. Try again.', 'error');
+      setSheet(null);
+      setResults(res);
+      rememberCompleted(res);
+      setBookPage('summary');
+      setFlipKey((k) => k + 1);
+    } catch {
+      // Shown once the celebration is over (the submitted pages stay locked on the server).
+      setCompleteError('We could not load your results. Try again.');
     } finally {
       setFinishing(false);
     }
   };
-  const askFinish = () => {
-    const drafts = order.filter((id) => id !== PRACTICE_ID && pages[id]?.status && !pages[id]?.locked);
-    if (drafts.length) setConfirm({ kind: 'finish', drafts: drafts.length });
-    else finishLevel();
+  const askFinish = () => finishLevel();
+
+  // The last client crossed out: a short celebration, and the level completes by itself.
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!requestsDone || submitted || tour || completedRun || autoStarted.current) return;
+    autoStarted.current = true;
+    setCheer(true);
+    setCheerTimeUp(false);
+    sound.jingle();
+    window.setTimeout(() => setCheerTimeUp(true), 1500);
+    finishLevel();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requestsDone, submitted, tour, completedRun]);
+  // The panel opens once the result is in and the celebration is over (or skipped).
+  const panelShown = useRef(false);
+  useEffect(() => {
+    if (!results || panelShown.current) return;
+    if (cheer && !cheerTimeUp) return;
+    panelShown.current = true;
+    setCheer(false);
+    setToast(null);
+    setPanelOpen(true);
+  }, [results, cheer, cheerTimeUp]);
+  // A failed completion: the celebration ends, then the Retry message shows.
+  useEffect(() => {
+    if (completeError && cheer && cheerTimeUp) setCheer(false);
+  }, [completeError, cheer, cheerTimeUp]);
+  // Skip the celebration with a tap or any key.
+  useEffect(() => {
+    if (!cheer) return undefined;
+    const skip = () => setCheerTimeUp(true);
+    window.addEventListener('keydown', skip);
+    return () => window.removeEventListener('keydown', skip);
+  }, [cheer]);
+
+  // A refresh after completion: the level is not playable again; the result panel opens from the server's result.
+  const loadedCompleted = useRef(false);
+  const loadCompleted = useCallback(() => {
+    if (!api.result) return;
+    setCompleteError(null);
+    api.result().then((res) => {
+      setResults(res);
+    }).catch(() => setCompleteError('We could not load your results. Try again.'));
+  }, [api]);
+  useEffect(() => {
+    if (!completedRun || loadedCompleted.current) return;
+    loadedCompleted.current = true;
+    setSubmitted(true);
+    loadCompleted();
+  }, [completedRun, loadCompleted]);
+
+  /** Closes the panel; focus goes back to the top bar's Results button. */
+  const closePanel = () => {
+    setPanelOpen(false);
+    window.setTimeout(() => document.querySelector('[data-results-btn]')?.focus({ preventScroll: true }), 30);
+  };
+  const reviewJournal = () => {
+    setPanelOpen(false);
+    setBookPage('summary');
+    setFlipKey((k) => k + 1);
+    if (compact) setSheet('journal');
+    else setBookOpen(true);
+    sound.flip();
   };
 
   /** Resume (on any browser): the server's locked pages and tool counts win over the saved copy. */
@@ -530,10 +624,10 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
   }, [api]);
   const synced = useRef(false);
   useEffect(() => {
-    if (synced.current || !resume) return;
+    if (synced.current || !resume || completedRun) return;
     synced.current = true;
     syncFromServer();
-  }, [resume, syncFromServer]);
+  }, [resume, syncFromServer, completedRun]);
 
   // ── The tutorial (Module 5's spotlight component, on a practice plant) ──
   const startTour = useCallback((mode) => {
@@ -635,7 +729,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
   const bookProps = {
     data: tour ? { ...data, requests } : data, plants, pages, order, page: bookPage, onPage: goPage, onChange: changePage, statusOf, flipKey,
     onSubmitPage: askSubmit, canFinish: requestsDone && !tour, onFinish: askFinish, finishing, results, done: submitted,
-    onShowResult: onShowResult ? () => onShowResult() : null, lockedRequest,
+    onShowResult: results ? () => setPanelOpen(true) : null, lockedRequest,
   };
   const rootClass = ['pc', 'pc5', calm && 'is-calm', !compact && !bookOpen && 'is-book-closed'].filter(Boolean).join(' ');
 
@@ -786,14 +880,39 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
           onConfirm={async () => { const id = confirm.plantId; await submitPage(id); setConfirm(null); }}
         />
       )}
-      {confirm?.kind === 'finish' && (
+      {cheer && (
+        <div className="pc-cheer" role="status" aria-live="polite" onClick={() => setCheerTimeUp(true)}>
+          <div className="pc-cheer__confetti" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--i': i }} />)}</div>
+          <div className="pc-cheer__card">
+            <span className="pc-cheer__stamp" aria-hidden="true">DONE!</span>
+            <strong>All clients helped!</strong>
+            <span className="pc-muted">{cheerTimeUp && !results ? 'Getting your results…' : 'Every request is answered. Your results are on the way.'}</span>
+            <small className="pc-muted">Tap or press any key to skip.</small>
+          </div>
+        </div>
+      )}
+      {completeError && !panelOpen && !cheer && (
         <ConfirmDialog
-          title="Finish the level?"
-          text={`${confirm.drafts} page${confirm.drafts === 1 ? ' is' : 's are'} not submitted and will not count. Every client is answered, so you can finish now.`}
-          confirmLabel="Finish level"
+          title="We could not load your results."
+          text="Try again. Your submitted pages are saved, so nothing is lost."
+          confirmLabel="Retry"
+          cancelLabel="Close"
           busy={finishing}
-          onCancel={() => setConfirm(null)}
-          onConfirm={() => { setConfirm(null); finishLevel(); }}
+          onCancel={() => setCompleteError(null)}
+          onConfirm={() => (completedRun ? loadCompleted() : finishLevel())}
+        />
+      )}
+      {panelOpen && results && (
+        <ClinicResultPanel
+          result={results}
+          data={data}
+          pages={pages}
+          levelTitle={data.title ?? `Level ${level}`}
+          bestScore={bestScore}
+          onClose={closePanel}
+          onReviewJournal={reviewJournal}
+          onRetry={onRetry ?? (() => {})}
+          isRetrying={isRetrying}
         />
       )}
       {toast && (
@@ -815,8 +934,8 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
       {/* The top bar: progress, then Hint and "?" (or one "More" menu with Hint, tutorial and sound) */}
       {slot && submitted && results && createPortal(
         <span className={`pc-topbar ${menu ? 'is-compact' : ''}`}>
-          <button type="button" className="pc-topfinish is-done" onClick={() => (onShowResult ? onShowResult() : null)} disabled={!onShowResult} aria-label={`${results.isPassed ? 'Passed' : 'Finished'}: see the level results`}>
-            <Icon name="chart" size={16} /> <span>{menu ? 'Results' : `${results.isPassed ? 'Passed' : 'Finished'} · See results`}</span>
+          <button type="button" className="pc-topfinish is-done" onClick={() => setPanelOpen(true)} data-results-btn aria-haspopup="dialog" aria-label={`Results: ${results.score}%, ${results.isPassed ? 'passed' : 'not passed yet'}`}>
+            <Icon name="chart" size={16} /> <span>Results</span>
           </button>
         </span>,
         slot,

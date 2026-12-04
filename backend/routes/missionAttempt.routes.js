@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { checkLabellingRound, clinicHintRoute, clinicPageRoute, clinicStateRoute, createMissionAttempt, hintLabellingRound, listMissionAttempts, startMissionAttempt, clinicToolRoute, pestCheckRoute, pestClueRoute, pestHintRoute } from '../controllers/missionAttempt.controller.js';
+import { checkLabellingRound, clinicHintRoute, clinicPageRoute, clinicResultRoute, clinicStateRoute, createMissionAttempt, hintLabellingRound, listMissionAttempts, startMissionAttempt, clinicToolRoute, pestCheckRoute, pestClueRoute, pestHintRoute } from '../controllers/missionAttempt.controller.js';
 import { requireAuth, requireSelfOrStaff } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 
@@ -23,6 +23,7 @@ router.post('/missionAttempts/:attemptId/clinic/tool', requireAuth, checkLimit, 
 router.post('/missionAttempts/:attemptId/clinic/hint', requireAuth, checkLimit, clinicHintRoute);
 router.post('/missionAttempts/:attemptId/clinic/page', requireAuth, checkLimit, clinicPageRoute);
 router.get('/missionAttempts/:attemptId/clinic', requireAuth, checkLimit, clinicStateRoute);
+router.get('/missionAttempts/:attemptId/clinic/result', requireAuth, checkLimit, clinicResultRoute);
 // Pest Identification: each clue, check and hint is answered and counted by the server.
 router.post('/missionAttempts/:attemptId/pest/clue', requireAuth, checkLimit, pestClueRoute);
 router.post('/missionAttempts/:attemptId/pest/check', requireAuth, checkLimit, pestCheckRoute);

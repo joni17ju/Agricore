@@ -433,10 +433,10 @@ function MissionPlayScreen() {
             backTo={mapPath}
             bestScore={bestScore}
             onStart={() => start()}
-            startLabel={savedRun ? (LABELLING_GAMES.includes(gameType) || gameType === GAME_TYPES.PLANT_CLINIC || gameType === GAME_TYPES.PEST_ID ? 'Start again' : 'Start a new season') : null}
+            startLabel={savedRun?.clinic?.completed ? 'Retry level' : savedRun ? (LABELLING_GAMES.includes(gameType) || gameType === GAME_TYPES.PLANT_CLINIC || gameType === GAME_TYPES.PEST_ID ? 'Start again' : 'Start a new season') : null}
             isStarting={isStarting}
             resume={savedRun ? {
-              label: gameType === GAME_TYPES.DRAG_AND_DROP || gameType === GAME_TYPES.PLANT_CLINIC || gameType === GAME_TYPES.PEST_ID ? 'Resume level' : gameType === GAME_TYPES.PHOTO_LABELLING ? `Resume (photo ${savedRun.week ?? 1})` : `Resume season (week ${savedRun.week ?? 1})`,
+              label: savedRun.clinic?.completed ? 'See my results' : gameType === GAME_TYPES.DRAG_AND_DROP || gameType === GAME_TYPES.PLANT_CLINIC || gameType === GAME_TYPES.PEST_ID ? 'Resume level' : gameType === GAME_TYPES.PHOTO_LABELLING ? `Resume (photo ${savedRun.week ?? 1})` : `Resume season (week ${savedRun.week ?? 1})`,
               onResume: resumeRun,
             } : null}
             onTutorial={intro.tutorial ? () => start({ tutorial: true }) : null}
@@ -489,8 +489,11 @@ function MissionPlayScreen() {
                     {...(gameType === GAME_TYPES.IPM_FARM ? { openTutorial } : {})}
                     {...(gameType === GAME_TYPES.PLANT_CLINIC || gameType === GAME_TYPES.PEST_ID ? { attempt: { id: runAttemptId }, openTutorial } : {})}
                     {...(gameType === GAME_TYPES.PLANT_CLINIC ? {
-                      // The journal shows every page's result after Finish level; "See results" opens the result screen.
-                      onShowResult: () => { setPhase('result'); window.scrollTo({ top: 0, behavior: 'smooth' }); },
+                      // The level completes by itself and shows its own result panel (no second result screen):
+                      // its end buttons include Retry level, which starts a fresh attempt.
+                      onRetry: start,
+                      isRetrying: isStarting,
+                      bestScore,
                     } : {})}
                     {...(LABELLING_GAMES.includes(gameType) ? {
                       attempt: { id: runAttemptId, labelling },

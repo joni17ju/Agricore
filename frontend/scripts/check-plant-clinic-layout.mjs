@@ -17,9 +17,12 @@
  * puts a plant under the zoom scope, pins its clue, opens the journal on its
  * page and picks "Sick", fills the page and submits it (the confirmation),
  * opens the requests with that client crossed out (popover or sheet), then
- * submits the other clients' pages, finishes the level and looks at the
- * results (the summary and a page with its badge, marks and tags), and
- * checks:
+ * submits the other clients' pages; the level completes by itself and the
+ * RESULT PANEL opens (a dialog inside the window, one scroll area, the end
+ * buttons in a bar below the content, 44 px buttons, nothing overlapping in
+ * its rows, one panel and one button row); then "Review my journal" opens
+ * the results in the book (the summary and a page with its badge, marks and
+ * tags), and checks:
  *   - no horizontal scrollbar on the page or on any game panel (the phone
  *     shelves strip scrolls sideways on purpose), and no page scroll;
  *   - the top bar, tools, shelves, stage, observation note, requests,
@@ -204,6 +207,42 @@ function measure(state) {
   return { state, layout: document.querySelector('.pc')?.dataset.layout, outside, overlaps, noteOverArt, offscreen, small, pageScroll, scrollX, barOverflow, clippedButtons, cutTags, journal, overlay: overlayInfo, results };
 }
 
+/** The result panel, in the page: a dialog inside the window, one scroll area, the buttons below the content. */
+function measurePanel() {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const p = document.querySelector('[data-result-panel]');
+  if (!p) return { dialog: false };
+  const box = (e) => e.getBoundingClientRect();
+  const inside = (b) => b.left >= -1 && b.top >= -1 && b.right <= vw + 1 && b.bottom <= vh + 1;
+  const ov = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+  const vis = (e) => e.offsetParent !== null && box(e).width > 0;
+  const body = p.querySelector('.pcp__body');
+  const foot = p.querySelector('.pcp__foot');
+  const scrollers = [p, ...p.querySelectorAll('*')].filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 1);
+  const buttons = [...p.querySelectorAll('button')].filter(vis);
+  const scrolledAway = (e) => body.contains(e);
+  const rowOverlaps = [];
+  for (const row of p.querySelectorAll('.pcp-dx__head')) {
+    const parts = [...row.children].filter(vis);
+    for (let i = 0; i < parts.length; i += 1) for (let j = i + 1; j < parts.length; j += 1) if (ov(box(parts[i]), box(parts[j]))) rowOverlaps.push(`${parts[i].className.split(' ')[0]} × ${parts[j].className.split(' ')[0]}`);
+  }
+  return {
+    dialog: p.getAttribute('role') === 'dialog' && p.getAttribute('aria-modal') === 'true',
+    focusIn: p.contains(document.activeElement),
+    inside: inside(box(p)),
+    scrollers: scrollers.length,
+    scrollX: [p, ...p.querySelectorAll('*')].some((e) => /auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 1) || document.documentElement.scrollWidth > vw + 1,
+    pageScroll: document.documentElement.scrollHeight > vh + 1,
+    footClear: box(foot).top >= box(body).bottom - 1 && inside(box(foot)),
+    small: buttons.filter((b) => box(b).width < 43.5 || box(b).height < 43.5).map((b) => `${b.className.split(' ')[0]} ${Math.round(box(b).width)}×${Math.round(box(b).height)}`),
+    offscreen: buttons.filter((b) => !scrolledAway(b) && !inside(box(b))).map((b) => b.className.split(' ')[0]),
+    panels: document.querySelectorAll('[data-result-panel]').length,
+    rows: document.querySelectorAll('.lab-actions__row').length,
+    rowOverlaps,
+  };
+}
+
 async function main() {
   const executablePath = chromePath();
   if (!executablePath) {
@@ -364,15 +403,31 @@ async function main() {
         await page.waitForSelector('.mi__start', { timeout: 60000 });
         await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /^Resume/.test(b.textContent.trim()))?.click());
         await page.waitForSelector('.pc5', { timeout: 60000 });
-        await page.waitForSelector('.pc-topfinish', { timeout: 20000 });
-        await sleep(500);
-        report(await page.evaluate(measure, 'ready to finish'));
-        await shot('5-ready');
-        await page.click('.pc-topfinish');
+        // Every client is answered: the level completes by itself and the result panel opens.
+        await page.waitForSelector('.pc-cheer', { timeout: 20000 }).catch(() => {});
+        await shot('5-cheer');
+        await page.waitForSelector('[data-result-panel]', { timeout: 30000 });
+        await sleep(700);
+        const panel = await page.evaluate(measurePanel);
+        check(`${tag} result panel: a dialog with the focus inside, inside the window`, panel.dialog && panel.focusIn && panel.inside, JSON.stringify(panel));
+        check(`${tag} result panel: one scroll area (${panel.scrollers}), no sideways scroll, the button bar below the content`, panel.scrollers <= 1 && !panel.scrollX && panel.footClear && !panel.pageScroll, JSON.stringify(panel));
+        check(`${tag} result panel: buttons at least 44 px, none off screen`, !panel.small.length && !panel.offscreen.length, [...panel.small, ...panel.offscreen].join('; '));
+        check(`${tag} result panel: one panel and one row of end buttons`, panel.panels === 1 && panel.rows === 1);
+        check(`${tag} result panel: nothing overlaps inside the rows (badge, marks, names)`, !panel.rowOverlaps.length, panel.rowOverlaps.join('; '));
+        await shot('6-panel');
+        await page.evaluate(() => document.querySelector('.pcp-dx__head')?.click());
+        await sleep(300);
+        const opened = await page.evaluate(measurePanel);
+        check(`${tag} result panel, a diagnosis open: still one scroll area, no sideways scroll`, opened.scrollers <= 1 && !opened.scrollX, JSON.stringify(opened));
+        await page.evaluate(() => document.querySelector('.pcp__body')?.scrollTo(0, 99999));
+        await sleep(200);
+        await shot('6b-panel-bottom');
+        // Review my journal: the book on its summary page with every page's result.
+        await page.evaluate(() => [...document.querySelectorAll('.lab-act')].find((b) => /Review my journal/.test(b.textContent))?.click());
         await page.waitForSelector('.pc-finished.is-pass, .pc-finished.is-fail', { timeout: 30000 });
-        await sleep(900);
+        await sleep(700);
         report(await page.evaluate(measure, 'results'));
-        await shot('6-results');
+        await shot('6c-results');
         await page.evaluate(() => [...document.querySelectorAll('.pc-ribbon')][1]?.click());
         await sleep(500);
         const resPage = await page.evaluate(measure, 'result page');

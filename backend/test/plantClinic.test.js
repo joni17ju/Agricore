@@ -462,6 +462,68 @@ describe('Plant Clinic: one journal page at a time', () => {
     assert.equal(scoreClinic(L1, { pages: unpinned }, record).score, r.body.score);
   });
 
+  /** Every client's page submitted (the perfect journal), ready to complete. */
+  const submitAll = async (id) => {
+    const pages = withPins(perfectPages(L1));
+    for (const p of Object.keys(pages)) await use(id, p, 'scope');
+    for (const [p, pg] of Object.entries(pages)) assert.equal((await send(id, p, pg)).status, 200);
+  };
+
+  test('completing is idempotent: a repeated completion returns the same result and records nothing new', async () => {
+    const id = await begin();
+    await submitAll(id);
+    const first = await finish(id);
+    assert.equal(first.status, 201, JSON.stringify(first.body));
+    assert.equal(first.body.bestScore, first.body.score);
+    const again = await finish(id);
+    assert.equal(again.status, 200, JSON.stringify(again.body));
+    assert.equal(again.body.repeat, true);
+    assert.equal(String(again.body.attempt._id), String(first.body.attempt._id), 'the same attempt');
+    assert.equal(again.body.score, first.body.score);
+    assert.equal(again.body.xpEarned, first.body.xpEarned, 'no XP awarded twice');
+    assert.deepEqual(again.body.breakdown.fields, first.body.breakdown.fields, 'the same verdicts');
+    assert.equal(await recorded(), 1);
+    // Another account cannot read or repeat it.
+    const ben = await finish(id, { pages: perfectPages(L1) }, f3.tokens.ben, f3.ben._id);
+    assert.equal(ben.status, 403);
+    assert.ok(!ben.body.breakdown, 'no result for another account');
+  });
+
+  test('the result of a completed level can be read again (Resume), never before completion', async () => {
+    const id = await begin();
+    await submitAll(id);
+    const early = await c3.call('GET', `/missionAttempts/${id}/clinic/result`, { token: f3.tokens.ana });
+    assert.equal(early.status, 409, 'no result (and no key) before completion');
+    assert.ok(!JSON.stringify(early.body).includes('"fields"'));
+    const done = await finish(id);
+    const got = await c3.call('GET', `/missionAttempts/${id}/clinic/result`, { token: f3.tokens.ana });
+    assert.equal(got.status, 200);
+    assert.equal(got.body.score, done.body.score);
+    assert.deepEqual(got.body.breakdown.review.map((r) => r.rightCount), done.body.breakdown.review.map((r) => r.rightCount));
+    assert.equal((await c3.call('GET', `/missionAttempts/${id}/clinic/result`, { token: f3.tokens.ben })).status, 403);
+  });
+
+  test('a server error while completing keeps the attempt open: Retry completes it once', async () => {
+    const id = await begin();
+    await submitAll(id);
+    const { MissionAttempt } = c3.models;
+    const create = MissionAttempt.create;
+    MissionAttempt.create = async () => { throw new Error('database hiccup'); };
+    let failed;
+    try {
+      failed = await finish(id);
+    } finally {
+      MissionAttempt.create = create;
+    }
+    assert.equal(failed.status, 500);
+    const session = await c3.models.MissionSession.findById(id).lean();
+    assert.equal(session.status, 'in_progress', 'still open, the locked pages kept');
+    assert.ok(Object.keys(session.clinic.pages).length >= 2);
+    const retry = await finish(id);
+    assert.equal(retry.status, 201, JSON.stringify(retry.body));
+    assert.equal(await recorded(), 1, 'one attempt');
+  });
+
   test('the score is the same as the single-submit journal for the same answers', async () => {
     const pages = withPins(perfectPages(L1));
     pages.p4 = { ...pages.p4, cause: 'virus', symptoms: pages.p4.symptoms.slice(0, 1) };

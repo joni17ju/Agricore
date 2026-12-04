@@ -7,7 +7,7 @@ The Module 2 mission is a plant-clinic investigation game set in a sunny greenho
 3. Circles symptoms with the zoom scope.
 4. Fills in a page of the **clinic journal** (a book) per plant, matching each client to their plant, and **submits each page on its own**.
 
-A submitted page is locked and its client's request is crossed out. When every client is crossed out, **Finish level** ends the level, and every journal page then shows its result.
+A submitted page is locked and its client's request is crossed out. When the last client is crossed out, the level **completes by itself**: a short "All clients helped!" celebration, then the **result panel**.
 
 ## Submitting page by page
 
@@ -15,17 +15,34 @@ A submitted page is locked and its client's request is crossed out. When every c
 - Pressing it opens a confirmation ("Submit this diagnosis? You cannot change it after you submit.", **Review** or **Submit**). On Submit, the page goes to the server and is **locked**: the form is read-only, a SUBMITTED stamp lands on the page, the bookmark gets a check, and the plant on the shelf gets a **Diagnosed** badge. Nothing says yet whether it was right.
 - A client can be matched to only one submitted page: in the selector, clients already answered are disabled and marked **Answered**. A healthy page needs no client.
 - **Crossing out:** the matched request turns gray, a line is drawn across its message (instantly under reduced motion), its chip reads **Answered** with a check, and it moves to the bottom of the list. The bell count and the top bar progress ("1/2 diagnosed") go down and up; the bell rings once and a toast says "Diagnosis submitted for Jun". The line only means the client was answered, not that the answer was right.
-- **Finish level** appears on the summary page of the book and in the top bar once every client is answered. If some draft pages were never submitted, it asks first (they do not count). The level stays playable until then.
+- **Completing the level:** submitting the last client's page plays a short "All clients helped!" celebration (about 1.5 seconds, a stamp and soft confetti; a tap or any key skips it; still under reduced motion) while the server completes the level, then the result panel opens. No click is needed. Draft pages that were never submitted do not count.
+- **If completing fails** (no network, a server error), the message "We could not load your results. Try again." offers **Retry**, and **Finish level** stays in the top bar and on the summary page as a fallback. The submitted pages stay locked on the server, and completing is idempotent: a retry after a lost reply returns the same result and never records a second attempt; a server error leaves the attempt open so the retry can complete it.
 - Locked pages stay locked after a refresh or Resume. On Resume the game also asks the server for the locked pages (`GET /api/missionAttempts/:attemptId/clinic`), so they come back even when the browser's saved copy is gone.
 
 ## Results on every journal page
 
-After **Finish level** the server returns, for the first time, each page's verdicts and the correct answers. The book opens on its summary page:
+When the level completes the server returns, for the first time, each page's verdicts and the correct answers.
+
+### The result panel
+
+A large panel in the game's style (a full-screen sheet on phones), with one scroll area and the buttons in a bar below the content:
+
+- **Header:** "Level complete", the level name, the score as a ring, Passed or Not yet (pass mark 70%), stars (one for passing, two from 85%, three from 95%), the XP earned and the best score.
+- **Summary strip:** "Correct: x, Wrong: y, Guesses: z" and a message based on the result.
+- **Your diagnoses:** a row per submitted plant: thumbnail, name, the client it answered, its badge ("4 of 5 correct") and a check or cross per field. A row opens to your answer beside the correct answer, the Guess or Lucky guess tags, the "Why?" and the leaf with the missed symptoms dashed.
+- **Your clients:** each request, still crossed out, with "Solved correctly" (right plant, cause and disease) or "Needs another look".
+- **What to improve:** two or three tips from what went wrong (circling symptoms, matching clients, telling causes apart, guesses, tool use) and the lesson's management tips.
+- **Buttons** (the shared end-of-level row, once): **Review my journal** (closes the panel and opens the book on its summary page), **Retry level** (a fresh attempt; the best score is kept), **Next level** when passed and another level is open (otherwise disabled with "Score 70 or more to unlock level N."), **Finish module** and **Continue to Module 3** only after the last level when unlocked, and **Back to module missions**. When not passed, Retry level is the main button.
+- Closing it (the close button or Escape) gives focus to **Results** in the top bar, which reopens it. After a refresh, the intro offers **See my results**, which opens the panel from the server's result (`GET /api/missionAttempts/:attemptId/clinic/result`); a completed level cannot be played again except with Retry level. The exit dialog does not show once the level is completed, and the shell's separate result screen is not used for this game.
+
+### The journal after completion
+
+The book's pages show the same server data:
 
 - **Each page:** a badge in the corner ("4 of 5 correct", green when all are right, amber for half or more, red below), a check or a cross beside each field (Healthy or sick, Symptoms, Likely cause, Disease, Client match), the correct answer in a green tag beside each wrong field, a "Why?" line from the lesson, and on the leaf the symptoms that were missed as dashed circles beside the student's red circles.
 - **Guess:** a field answered on a page with **no clue pinned from any tool for that plant** (so also when no tool was used). A right guess is a **Lucky guess**, with the tip "Use the tools to be sure". Guess tags are for learning only and do not change the score.
 - **Symptoms field:** marked right only when the ticks are exactly the plant's symptoms. The score still gives partial credit for them, as before.
-- **The summary page:** every plant with its badge, the totals "Correct: x, Wrong: y, Guesses: z", a message, and **See level results**, which opens the result screen. The result screen shows the same badges, marks and totals (they come from the same server data), with its page-by-page review and tips, and the usual row of end buttons.
+- **The summary page:** every plant with its badge, the totals "Correct: x, Wrong: y, Guesses: z", a message, and **See level results**, which reopens the result panel.
 
 This document explains the level data, how to add plants, symptoms, tool clues and photos, and how the game is scored and kept secure.
 
@@ -77,7 +94,7 @@ npm run check:plant-clinic-layout                   # every size below, levels 1
 npm run check:plant-clinic-layout -- --sizes 1366x768,390x844 --shots ../tmp-shots
 ```
 
-The check is self-contained: it starts the backend on an in-memory database (with a throwaway student and the five levels from `module-2.json`) and Vite, then drives headless Chrome (`puppeteer-core`; set `CHROME_PATH` if Chrome is not found). It never touches the live site. At 1920×1080, 1680×1050, 1536×864, 1440×900, 1366×768, 1280×720, 1024×768, 820×1180, 768×1024, 412×915, 390×844, 360×740, 320×568, 844×390 and 740×360 it examines a plant, opens the journal on its page, fills and submits it (the confirmation), opens the requests (with that client crossed out) and the More menu, then submits the other clients' pages, finishes the level and looks at the results, and checks that:
+The check is self-contained: it starts the backend on an in-memory database (with a throwaway student and the five levels from `module-2.json`) and Vite, then drives headless Chrome (`puppeteer-core`; set `CHROME_PATH` if Chrome is not found). It never touches the live site. At 1920×1080, 1680×1050, 1536×864, 1440×900, 1366×768, 1280×720, 1024×768, 820×1180, 768×1024, 412×915, 390×844, 360×740, 320×568, 844×390 and 740×360 it examines a plant, opens the journal on its page, fills and submits it (the confirmation), opens the requests (with that client crossed out) and the More menu, then submits the other clients' pages (the level completes by itself), checks the result panel, opens the results in the book, and checks that:
 
 - the page and the panels have no sideways scrollbar (the phone shelves strip excepted) and the page does not scroll;
 - every panel and control is inside the window and at least 44 px;
@@ -85,6 +102,7 @@ The check is self-contained: it starts the backend on an in-memory database (wit
 - the top bar fits and nothing is cut in its buttons or in a name tag;
 - the journal has one scrolling area and its Submit button is visible;
 - the result badge, field marks and answer tags stay inside the page and never cover the plant's name tag;
+- the result panel is a dialog inside the window with one scroll area, its buttons in a bar below the content, 44 px buttons, and one panel and one button row;
 - the popover and sheets stay inside the window, the popover at most 70% high, with focus inside.
 
 It exits with code 1 if anything fails.
@@ -132,7 +150,7 @@ The game uses the same guided spotlight tutorial component as Module 5 (`compone
   15. Fill the page: **tick a symptom, choose the cause and disease, match the Practice client**.
   16. **Submit diagnosis**, then **Submit** in the confirmation (a demo: nothing is sent or scored).
   17. The Practice client is crossed out and the bell counts one fewer.
-  18. Where Finish level appears, and what the result badges and Guess tags show.
+  18. The results: they appear by themselves once every client is done, and reopen from Results at the top.
   19. Hints and their penalty (where the top bar is compact, the **More** menu opens to show the Hint).
   20. How scoring and passing (70%) work.
 
@@ -241,7 +259,7 @@ The answer key stays on the server:
 - **Tool clues:** come from `POST /api/missionAttempts/:attemptId/clinic/tool`, one use at a time. The server counts uses in the attempt's session and enforces the limits, safely when two requests arrive at once.
 - **Hints:** come from `POST /api/missionAttempts/:attemptId/clinic/hint`.
 - **Submitting a page:** `POST /api/missionAttempts/:attemptId/clinic/page` with `{ plantId, page }` (`submitClinicPage()` in `utils/plantClinic.js`). The page is stored, locked, in the attempt's session record. Sending the same page again changes nothing; a different page for a locked plant (`page_locked`), a second page for the same client (`request_taken`), unfinished or unknown answers, a clue "pinned" from a tool the server never answered for that plant (`page_tampered`), another account's attempt and an ended attempt are refused. The reply says only that it was recorded: no verdict.
-- **Finishing:** `POST /api/missionAttempts`. When pages were submitted one by one, the server scores **its own locked pages** and ignores what the browser sends; it refuses to finish until every client has a submitted page, and an unfinished level is never saved. (A play with no page submitted that way is an older single-submit journal and is checked as before: unfinished journals, unknown ids, a client answered twice, a second submission, another account's attempt and submissions without a started attempt are refused.)
+- **Finishing:** `POST /api/missionAttempts` (sent automatically after the last page; a repeat for a completed attempt returns the same result with `repeat: true`). When pages were submitted one by one, the server scores **its own locked pages** and ignores what the browser sends; it refuses to finish until every client has a submitted page, and an unfinished level is never saved. (A play with no page submitted that way is an older single-submit journal and is checked as before: unfinished journals, unknown ids, a client answered twice, a second submission, another account's attempt and submissions without a started attempt are refused.)
 - **Results:** the verdicts, the correct answers and the totals are part of the scored result (`breakdown.review` and `breakdown.fields`), sent only with it.
 
 A level's score (0 to 100, pass mark 70) is made of:
