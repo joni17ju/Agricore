@@ -15,7 +15,7 @@
 import { startAmbience, startMusic } from '../scenario/audio/synth.js';
 
 const MAX_VOICES = 6;
-const RESULT_SOUNDS = new Set(['correct', 'wrong', 'victory', 'fail', 'badge', 'start', 'combo', 'harvest', 'alert', 'jingle', 'stamp', 'whir', 'sniff', 'squish', 'flip', 'scribble', 'lift', 'cut']);
+const RESULT_SOUNDS = new Set(['correct', 'wrong', 'chime', 'buzz', 'victory', 'fail', 'badge', 'start', 'combo', 'harvest', 'alert', 'jingle', 'stamp', 'whir', 'sniff', 'squish', 'flip', 'scribble', 'lift', 'cut']);
 
 const NOTE = { C4: 261.63, E4: 329.63, G4: 392.0, C5: 523.25, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, E6: 1318.5, G6: 1568 };
 
@@ -157,6 +157,15 @@ export function createMissionSoundEngine() {
     harvest: () => {
       [NOTE.C5, NOTE.E5, NOTE.G5, NOTE.C6].forEach((f, i) => tone({ freq: f, type: 'triangle', start: i * 0.1, duration: 0.18, gain: 0.18 }));
       tone({ freq: NOTE.E6, type: 'sine', start: 0.42, duration: 0.7, gain: 0.08 });
+    },
+    // IPM Farm: a soft chime for a good effect on the land, a gentle low buzz for harm.
+    chime: () => {
+      tone({ freq: NOTE.G5, type: 'sine', duration: 0.22, gain: 0.12 });
+      tone({ freq: NOTE.C6, type: 'sine', start: 0.08, duration: 0.35, gain: 0.1 });
+    },
+    buzz: () => {
+      tone({ freq: 130, slideTo: 110, type: 'sawtooth', duration: 0.32, gain: 0.06, filter: 420 });
+      tone({ freq: 98, type: 'sine', start: 0.05, duration: 0.3, gain: 0.08 });
     },
     // A warning (pests near the EIL): two short falling beeps.
     alert: () => {

@@ -21,37 +21,20 @@ const short = (text, max = 20) => {
   return words.length <= max ? text : `${words.slice(0, max).join(' ').replace(/[,;:]$/, '')}…`;
 };
 
-/* Farm goals and challenges in plain words (the rules stay in utils/ipmFarm.js). */
-const FARM_GOALS = {
-  scoutAll: { chip: 'Scout every plot', text: 'Scout every plot at least once.' },
-  diagnoseAll: { chip: 'Name every pest', text: 'Name every pest you find, from its signs.' },
-  scoutWeekly: { chip: 'Scout every week', text: 'Scout each plot about once a week.' },
-  thresholdOnly: { chip: 'Spray only at the ET', text: 'Spray only when a count reaches the ET (action threshold).' },
-  noResurgence: { chip: 'No broad sprays on rice', text: 'No broad-spectrum spray on rice (it kills helpful insects too).' },
-  beneficials: { chip: 'Protect helpful insects', text: 'Keep helpful insects at 60% or more on average.' },
-  prevention: { chip: 'Plan prevention', text: 'Choose at least 3 prevention practices before the season.' },
-  nonChemical: { chip: 'Use non-chemical controls', text: 'Use cultural, mechanical and biological (natural enemy) controls.' },
-  chemicalLast: { chip: 'Pesticide last', text: 'Spray only after a non-chemical control, or in an emergency.' },
-  rotate: { chip: 'Rotate sprays', text: 'Switch spray types (modes of action) so no pest resists.' },
-  records: { chip: 'Keep records', text: 'Keep a field record book.' },
-  phi: { chip: 'Wait before harvest', text: 'Wait the safe days after spraying before harvest (PHI).' },
-  ppe: { chip: 'Wear PPE', text: 'Wear full protective gear (PPE) for every spray.' },
-  health: { chip: 'Healthy crops', text: 'Harvest with average crop health of 85% or more.' },
-  profit: { chip: 'Make a profit', text: 'Earn at least 75% of the possible harvest value.' },
-};
+/* Farm goals and challenges in plain words (the rules and the titles stay in utils/ipmFarm.js). */
 const FARM_CHALLENGE_TEXT = {
-  sharpEyes: () => 'Name every pest right: no wrong names, no hints.',
+  soloFarmer: () => 'No hint all season, and crop health of 85% or more.',
   scoutFirst: () => 'Scout every plot before your first control.',
   fullHarvest: () => 'Harvest with crop health above 90%.',
-  safeOperator: () => 'Spray at least once, always with PPE and the label dose.',
+  safeOperator: () => 'Spray at least once, always with full gear and the label dose.',
   zeroSpray: () => 'No chemical spray, and crop health of 85% or more.',
-  beeFriendly: () => 'Helpful insects and bees at 60%+ all season; health 85%+.',
-  thresholdMaster: () => 'Act only when a count reaches the ET, never below.',
+  beeFriendly: () => 'Helpers and bees at 60%+ all season; health 85%+.',
+  thresholdMaster: () => 'Act only when a count reaches the action line, never below.',
   thrifty: (c) => `Keep ${c.pct ?? 'some'}% of your budget; crop health 85% or more.`,
   rotationPro: () => 'Use 2+ spray types; never the same one twice in a row.',
   recordKeeper: () => 'Scout every plot every week.',
   speedRun: () => 'No actions in the last week, and health above 90%.',
-  perfectIpm: () => 'Sharp Eyes, Scout First, Threshold Master, Bee Friendly and Full Harvest together. No broad-spectrum spray.',
+  perfectIpm: () => 'Scout First, Action Line Master, Bee Friendly and Full Harvest together. No strong spray, no hint.',
 };
 
 const KEYS_BUTTONS = 'Tab moves between choices · Enter or Space picks one';
@@ -267,7 +250,7 @@ function farm(d) {
   } catch {
     return null;
   }
-  const goals = p.objectives.map((id) => ({ id, chip: FARM_GOALS[id]?.chip ?? FARM_OBJECTIVES[id], text: FARM_GOALS[id]?.text ?? FARM_OBJECTIVES[id] }));
+  const goals = p.objectives.map((id) => ({ id, chip: FARM_OBJECTIVES[id]?.title ?? id, text: FARM_OBJECTIVES[id]?.hint ?? '' }));
   const challenges = p.challenges.map((c) => {
     const def = FARM_CHALLENGES[c.id] ?? {};
     return { id: c.id, name: def.name ?? c.id, stars: def.stars ?? 1, icon: def.icon ?? 'star', text: FARM_CHALLENGE_TEXT[c.id]?.(c) ?? String(def.text ?? '').replace('{pct}', String(c.pct)) };
@@ -281,9 +264,9 @@ function farm(d) {
     facts: [{ icon: 'clock', text: `${p.weeks} weeks` }, { icon: 'sprout', text: `${p.plots.length} plots` }, { icon: 'coins', text: money(p.currency, p.budget) }],
     steps: [
       ...(p.seasonPlan ? [{ icon: 'clipboard', title: 'Plan the season', text: 'Choose prevention before day one ends.' }] : []),
-      { icon: 'search', title: 'Scout', text: 'Check a plot for pests.' },
-      { icon: 'bug', title: 'Name', text: 'Identify each pest from its signs.' },
-      { icon: 'target', title: 'Act at the ET', text: 'Control only when counts reach the threshold.' },
+      { icon: 'search', title: 'Scout', text: 'See which pests are on a plot, and how many.' },
+      { icon: 'target', title: 'Decide', text: 'Act only when a count reaches the action line (ET).' },
+      { icon: 'shield', title: 'Act', text: 'Try prevention, traps or helpers before any spray.' },
       { icon: 'basket', title: 'Harvest', text: 'End the season and submit.' },
     ],
     goals,

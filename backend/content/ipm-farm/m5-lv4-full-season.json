@@ -20,7 +20,7 @@
     ],
     "enemies": { "start": 5, "cap": 8 },
     "events": { "rain": true, "outbreaks": 3, "drift": true, "market": true, "inspection": true, "pollinatorVisit": true },
-    "objectives": ["prevention", "records", "scoutWeekly", "chemicalLast", "rotate", "phi", "ppe", "profit"],
+    "objectives": ["planSet", "keepRecord", "ppe", "healthyProfit"],
     "challenges": ["safeOperator", "recordKeeper", { "id": "thrifty", "pct": 25 }, "speedRun", "perfectIpm"]
   },
   "hint": "A sound program satisfies the consumer (PHI, residues), the environment (beneficials, water, bees), the operator (PPE, label dose) and profit (spend only where it saves more crop than it costs).",

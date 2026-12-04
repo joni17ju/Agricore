@@ -119,16 +119,17 @@ describe('ipm-farm engine', () => {
     assert.ok(b.tips.length >= 2 && b.tips.length <= 3);
   });
 
-  test('hints and wrong diagnoses cost points', () => {
+  test('hints cost points; naming a pest is no longer a task and costs nothing', () => {
     const { data } = LEVELS[0];
     const farm = server.createFarm(data, 3);
     farm.apply({ action: 'hint' });
     farm.apply({ action: 'scout', plot: 'rice-a' });
-    farm.apply({ action: 'diagnose', plot: 'rice-a', option: 'snail' });
+    assert.deepEqual(farm.apply({ action: 'diagnose', plot: 'rice-a', option: 'snail' }), { ok: true, ignored: true });
     while (!farm.state.done) farm.advance();
     const { breakdown } = server.evaluateFarm(farm);
     assert.equal(breakdown.parts.hintPenalty, 2);
-    assert.equal(breakdown.parts.misdiagnosisPenalty, 2);
+    assert.equal(breakdown.parts.misdiagnosisPenalty, undefined);
+    assert.equal(farm.log.some((a) => a.action === 'diagnose'), false, 'an ignored naming entry is not logged');
   });
 });
 
@@ -169,17 +170,17 @@ describe('ipm-farm challenges', () => {
     const { data } = LEVELS[0];
     const farm = server.createFarm(data, 4);
     farm.apply({ action: 'scout', plot: 'rice-a' });
-    farm.apply({ action: 'diagnose', plot: 'rice-a', option: 'snail' });
+    farm.apply({ action: 'hint' });
     farm.apply({ action: 'spray', plot: 'rice-a', option: 'cypermethrin', dose: 'label', ppe: true });
     const live = Object.fromEntries(server.evaluateChallenges(farm).map((c) => [c.id, c]));
-    assert.equal(live.sharpEyes.failed, true);
+    assert.equal(live.soloFarmer.failed, true, 'a hint was used');
     assert.equal(live.zeroSpray.failed, true);
     assert.equal(live.scoutFirst.failed, true, 'only one of three plots was scouted before the spray');
     assert.equal(live.fullHarvest.failed, false);
     assert.ok(Object.values(live).every((c) => c.done === false), 'nothing is done before harvest');
   });
 
-  test('Zero Spray and Sharp Eyes are achievable on level 1 without chemicals', () => {
+  test('Zero Spray and On Your Own are achievable on level 1 without chemicals', () => {
     const { data } = LEVELS[0];
     const noChem = (farm, m) => {
       const apply = farm.apply;
@@ -189,7 +190,7 @@ describe('ipm-farm challenges', () => {
     };
     const c = Object.fromEntries(server.evaluateFarm(server.playFarm(data, 3001, noChem)).breakdown.challenges.map((x) => [x.id, x.done]));
     assert.equal(c.zeroSpray, true);
-    assert.equal(c.sharpEyes, true);
+    assert.equal(c.soloFarmer, true);
   });
 
   test('a tampered challenge claim is refused; a correct one is accepted', () => {

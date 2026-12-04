@@ -156,8 +156,9 @@ export default function IpmSeasonReport({ breakdown: b }) {
       </dl>
       <dl className="ipm-season__parts">
         {parts.map(([label, v, max]) => <div key={label}><dt>{label}</dt><dd>{v} <small>/ {max}</small></dd></div>)}
+        {/* Seasons scored before version 2 may also hold a penalty for wrong pest names. */}
         {(b.parts.hintPenalty > 0 || b.parts.misdiagnosisPenalty > 0) && (
-          <div><dt>Hints and wrong names</dt><dd>−{b.parts.hintPenalty + b.parts.misdiagnosisPenalty}</dd></div>
+          <div><dt>{b.parts.misdiagnosisPenalty > 0 ? 'Hints and wrong names (older rules)' : 'Hints'}</dt><dd>−{(b.parts.hintPenalty ?? 0) + (b.parts.misdiagnosisPenalty ?? 0)}</dd></div>
         )}
       </dl>
       {Array.isArray(b.challenges) && b.challenges.length > 0 && <ChallengeSummary breakdown={b} />}

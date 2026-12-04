@@ -20,7 +20,7 @@
     ],
     "enemies": { "start": 5, "cap": 8 },
     "events": { "rain": true, "outbreaks": 2, "drift": false, "market": false, "inspection": false, "pollinatorVisit": false },
-    "objectives": ["scoutWeekly", "diagnoseAll", "thresholdOnly", "noResurgence", "rotate", "beneficials"],
+    "objectives": ["scoutMost", "actAtLine", "healthy", "helpersAlive"],
     "challenges": ["thresholdMaster", "beeFriendly", "rotationPro", "recordKeeper", "perfectIpm"]
   },
   "hint": "Below the ET, control costs more than it saves. Broad-spectrum sprays on rice kill the spiders that keep planthoppers down, and the hoppers come back stronger (resurgence).",

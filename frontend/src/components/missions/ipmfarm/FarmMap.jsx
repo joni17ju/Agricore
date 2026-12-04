@@ -2,6 +2,34 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useSta
 import { FARM_GRID, PESTS } from '../../../utils/ipmFarm.js';
 import Icon from '../../common/Icon.jsx';
 import { MAP_H, MAP_W, PEST_SPRITE, TILE, drawBackground, drawFarm, drawRain, plotAt } from './farmArt.js';
+import { landState } from './landEffects.js';
+import PixelIcon from './PixelIcon.jsx';
+import { MAP_KEY } from './ipmText.js';
+
+/** Whether the student asked for less motion (read once, then kept up to date). */
+function useReducedMotion() {
+  const ref = useRef(typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!mq) return undefined;
+    const on = () => { ref.current = mq.matches; };
+    mq.addEventListener?.('change', on);
+    return () => mq.removeEventListener?.('change', on);
+  }, []);
+  return ref;
+}
+
+export function MapKey() {
+  return (
+    <details className="ipm-mapkey" data-tour="legend">
+      <summary><PixelIcon name="guide" size={16} /> Map key: what the land shows</summary>
+      <ul>
+        {MAP_KEY.map((k) => <li key={k.icon}><PixelIcon name={k.icon} size={20} /> <span>{k.text}</span></li>)}
+        <li className="ipm-mapkey__words"><span className="ipm-float-sample is-good">Green words</span> good effects · <span className="ipm-float-sample is-bad">Red words</span> harm</li>
+      </ul>
+    </details>
+  );
+}
 
 const ZOOMS = [1, 1.5, 2, 3];
 const MAX_SCALE = 8;
@@ -83,6 +111,7 @@ const FarmMap = forwardRef(function FarmMap({ game, selected, onPick, highlightP
   const [focused, setFocused] = useState(false);
   const gameRef = useRef(game);
   const ui = useRef({ selected, cursor, focused, highlightPlot });
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     gameRef.current = game;
@@ -143,16 +172,19 @@ const FarmMap = forwardRef(function FarmMap({ game, selected, onPick, highlightP
       const u = ui.current;
       drawFarm(ctx, {
         ...view,
+        land: landState(g.farm),
+        still: reduced.current,
+        rate: Math.max(1, g.speed),
         selected: u.selected ?? u.highlightPlot,
         cursor: u.focused ? u.cursor : null,
         effects: g.effects.current,
         flash: g.flash.current,
       }, t);
-      if (g.farm.isRainy()) drawRain(ctx, t);
+      if (g.farm.isRainy()) drawRain(ctx, reduced.current ? 0 : t);
     };
     raf = window.requestAnimationFrame(draw);
     return () => window.cancelAnimationFrame(raf);
-  }, []);
+  }, [reduced]);
 
   const pickAt = useCallback((clientX, clientY) => {
     const rect = canvasRef.current.getBoundingClientRect();

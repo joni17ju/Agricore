@@ -28,15 +28,21 @@
  *      migrants arrive; natural enemies recover;
  *   5. the farm's water, soil and pollinators move toward their normal level.
  * The season ends at harvest (weeks × 7 days), when every plot is sold.
+ *
+ * Version 2 removed naming pests as a task: a scouted plot shows every pest
+ * with its name and count. Old logs may still hold "diagnose" entries; they
+ * are accepted and ignored, so a season started before the change still
+ * loads, finishes and replays.
  */
 
-export const IPM_FARM_VERSION = 1;
+export const IPM_FARM_VERSION = 2;
 export const FARM_GRID = Object.freeze({ cols: 24, rows: 16 });
 export const IPM_LIMITS = Object.freeze({ minWeeks: 2, maxWeeks: 16, maxPlots: 8, maxPestsPerPlot: 3, maxActionsPerDay: 12, maxLog: 2500, maxHints: 5 });
 
 export const ACTIONS = Object.freeze({
   PLAN: 'plan',
   SCOUT: 'scout',
+  /** Legacy (version 1 logs): naming a pest. Accepted and ignored. */
   DIAGNOSE: 'diagnose',
   PRACTICE: 'practice',
   TRAP: 'trap',
@@ -224,7 +230,7 @@ export const PRODUCTS = Object.freeze({
     targets: ['snail'], kill: 0.8, enemyKill: 0.25, pollinators: 0, water: 14 },
 });
 
-/** Score weights (they add up to 100) and penalties. */
+/** Score weights (they add up to 100) and the hint penalty. */
 export const IPM_SCORING = Object.freeze({
   yield: 25,
   profit: 20,
@@ -232,27 +238,48 @@ export const IPM_SCORING = Object.freeze({
   decisions: 25,
   records: 10,
   hintPenalty: 2,
-  misdiagnosisPenalty: 2,
-  misdiagnosisMax: 8,
 });
 
-/** Guided objectives a level can list (checked from the farm, shown in the checklist). */
+/** The lenient targets the guided objectives use. */
+export const OBJECTIVE_TARGETS = Object.freeze({
+  health: 0.6,
+  helpers: 0.4,
+  profit: 0.25,
+  planPractices: 2,
+  weeksShare: 0.6,
+  lineGood: 0.6,
+  lineEarly: 0.4,
+});
+
+/**
+ * Guided objectives a level can list: a short title and a one-line hint, in
+ * easy words. checkObjectives decides them from the farm, live during play
+ * and finally at harvest. The first ten are the ones the four levels use;
+ * the rest are older, stricter goals an instructor may still choose.
+ */
 export const OBJECTIVES = Object.freeze({
-  scoutAll: 'Scout every plot at least once.',
-  diagnoseAll: 'Name every pest that appears, from its symptoms and signs.',
-  scoutWeekly: 'Scout each plot at least once a week (most weeks).',
-  thresholdOnly: 'Spray only when a pest is at or above its action threshold (ET).',
-  noResurgence: 'Avoid resurgence: no broad-spectrum spray on the rice.',
-  beneficials: 'Keep natural enemies at 60% or more on average.',
-  prevention: 'Plan at least 3 preventive practices before the season.',
-  nonChemical: 'Use cultural, mechanical and biological controls.',
-  chemicalLast: 'Use a pesticide only after a non-chemical control, or in an emergency.',
-  rotate: 'Rotate modes of action: no pest becomes resistant.',
-  records: 'Keep a field record book.',
-  phi: 'Respect every pre-harvest interval (no residue at harvest).',
-  ppe: 'Wear full PPE for every spray.',
-  health: 'Harvest with average crop health of 85% or more.',
-  profit: 'Finish with a profit of at least 75% of the potential harvest value.',
+  scoutAll: { title: 'Scout every plot', hint: 'Pick Scout, then tap each plot once.' },
+  scoutMost: { title: 'Scout most weeks', hint: 'In most weeks, scout at least half of your plots.' },
+  keepRecord: { title: 'Keep a record by scouting', hint: 'Scout some plots in most weeks. Each trip goes in your record.' },
+  actAtLine: { title: 'Act at the action line', hint: 'Use a control when a count reaches the action line (ET), not long before.' },
+  planSet: { title: 'Set the Season Plan', hint: 'Before day 1 ends, add 2 practices in the Season Plan.' },
+  nonChemFirst: { title: 'Try a non-chemical control first', hint: 'Use a practice, trap or helper before your first spray.' },
+  ppe: { title: 'Wear full protective gear', hint: 'Keep "Wear full protective gear" ticked every time you spray.' },
+  healthy: { title: 'Finish with healthy crops', hint: 'Keep crop health at 60% or more until harvest.' },
+  helpersAlive: { title: 'Keep some helpers alive', hint: 'Finish with helpful insects at 40% or more. Avoid strong sprays.' },
+  healthyProfit: { title: 'Healthy crops and a profit', hint: 'Finish with crop health 60% or more and a fair profit.' },
+  scoutWeekly: { title: 'Scout every week', hint: 'Scout each plot about once a week.' },
+  thresholdOnly: { title: 'Spray only at the action line', hint: 'Spray only when a count is at the action line (ET).' },
+  noResurgence: { title: 'No strong sprays on rice', hint: 'Strong (broad-spectrum) sprays make hoppers come back stronger.' },
+  beneficials: { title: 'Protect helpful insects', hint: 'Keep helpful insects at 60% or more on average.' },
+  prevention: { title: 'Plan 3 prevention practices', hint: 'Add at least 3 practices in the Season Plan.' },
+  nonChemical: { title: 'Use all three non-chemical kinds', hint: 'Use a practice, a trap and a helper.' },
+  chemicalLast: { title: 'Spray last', hint: 'Spray only after a non-chemical control, or in an emergency.' },
+  rotate: { title: 'Change spray types', hint: 'Switch spray type (mode of action) so pests do not stop dying.' },
+  records: { title: 'Keep a record book', hint: 'Add the field record book in the Season Plan.' },
+  phi: { title: 'Wait before harvest', hint: 'Wait the safe days after a spray before harvest (PHI).' },
+  health: { title: 'Very healthy crops', hint: 'Harvest with crop health of 85% or more.' },
+  profit: { title: 'Big profit', hint: 'Earn at least 75% of the possible harvest value.' },
 });
 
 /**
@@ -263,18 +290,18 @@ export const OBJECTIVES = Object.freeze({
  * ids or { id, pct } (Thrifty Farmer's share of the budget to keep).
  */
 export const CHALLENGES = Object.freeze({
-  sharpEyes: { name: 'Sharp Eyes', stars: 1, icon: 'eye', text: 'Name every pest correctly: no wrong names and no hints.' },
-  scoutFirst: { name: 'Scout Before You Act', stars: 1, icon: 'search', text: 'Scout every plot before your first control action.' },
+  soloFarmer: { name: 'On Your Own', stars: 1, icon: 'lightbulb', text: 'Finish without using a hint, with crop health of 85% or more.' },
+  scoutFirst: { name: 'Scout Before You Act', stars: 1, icon: 'search', text: 'Scout every plot before your first control.' },
   fullHarvest: { name: 'Full Harvest', stars: 1, icon: 'basket', text: 'Harvest with crop health above 90%.' },
-  safeOperator: { name: 'Safe Operator', stars: 1, icon: 'shield', text: 'Spray at least once, always with full PPE and at the label dose.' },
-  zeroSpray: { name: 'Zero Spray', stars: 2, icon: 'ban', text: 'Finish with no chemical spray and crop health of 85% or more.' },
-  beeFriendly: { name: 'Bee Friendly', stars: 2, icon: 'bug', text: 'Keep natural enemies and bees at 60% or more all season, and harvest with crop health of 85% or more.' },
-  thresholdMaster: { name: 'Threshold Master', stars: 2, icon: 'target', text: 'Act only when a count has reached the ET, never below it.' },
-  thrifty: { name: 'Thrifty Farmer', stars: 2, icon: 'coins', text: 'Keep at least {pct}% of the budget and harvest with crop health of 85% or more.' },
-  rotationPro: { name: 'Rotation Pro', stars: 2, icon: 'refresh', text: 'Use at least two modes of action, never the same one twice in a row on a pest.' },
+  safeOperator: { name: 'Safe Sprayer', stars: 1, icon: 'shield', text: 'Spray at least once, always with full gear and the label dose.' },
+  zeroSpray: { name: 'Zero Spray', stars: 2, icon: 'ban', text: 'No chemical spray at all, and crop health of 85% or more.' },
+  beeFriendly: { name: 'Bee Friendly', stars: 2, icon: 'bug', text: 'Keep helpful insects and bees at 60% or more all season, and crop health at 85% or more.' },
+  thresholdMaster: { name: 'Action Line Master', stars: 2, icon: 'target', text: 'Act only when a count has reached the action line (ET), never below it.' },
+  thrifty: { name: 'Thrifty Farmer', stars: 2, icon: 'coins', text: 'Keep at least {pct}% of your budget, with crop health of 85% or more.' },
+  rotationPro: { name: 'Spray Switcher', stars: 2, icon: 'refresh', text: 'Use 2 or more spray types, never the same type twice in a row on a pest.' },
   recordKeeper: { name: 'Record Keeper', stars: 2, icon: 'clipboard', text: 'Scout every plot every week.' },
-  speedRun: { name: 'Speed Run', stars: 2, icon: 'fast-forward', text: 'Take no action in the last week (let the farm run itself) and still harvest above 90% health.' },
-  perfectIpm: { name: 'Perfect IPM', stars: 3, icon: 'award', text: 'Sharp Eyes, Scout Before You Act, Threshold Master, Bee Friendly and Full Harvest together, with no broad-spectrum spray.' },
+  speedRun: { name: 'Hands Off', stars: 2, icon: 'fast-forward', text: 'Take no action in the last week and still harvest above 90% health.' },
+  perfectIpm: { name: 'Perfect IPM', stars: 3, icon: 'award', text: 'Scout Before You Act, Action Line Master, Bee Friendly and Full Harvest together, with no strong (broad-spectrum) spray and no hint.' },
 });
 
 // ── Small helpers ──
@@ -491,8 +518,6 @@ export function createFarm(scenarioData, seedValue) {
     lightTrap: false,
     recordBook: false,
     planned: [],
-    identified: [],
-    misdiagnoses: 0,
     resistance: {},
     chemStreak: {},
     priceFactor: {},
@@ -544,8 +569,6 @@ export function createFarm(scenarioData, seedValue) {
     s.money -= amount;
     s.spent += amount;
   };
-  const isIdentified = (pestId) => s.identified.includes(pestId);
-  const presentPests = (plot) => Object.keys(plot.pests).filter((id) => s.day >= plot.arrives[id]);
   const countToday = (cat) => {
     const h = history[history.length - 1];
     if (h && h.day === s.day && h.acts[cat] !== undefined) h.acts[cat] += 1;
@@ -569,6 +592,8 @@ export function createFarm(scenarioData, seedValue) {
   function whyNot(a) {
     if (s.done) return 'The season is over.';
     if (!isObj(a) || !ACTION_SET.has(a.action)) return 'Unknown action.';
+    // Legacy naming entries (version 1 logs) are accepted and ignored.
+    if (a.action === ACTIONS.DIAGNOSE) return null;
     if (s.actionsToday >= IPM_LIMITS.maxActionsPerDay) return `That is enough work for one day (${IPM_LIMITS.maxActionsPerDay} jobs). Move to the next day.`;
     const plot = a.plot && a.plot !== 'farm' ? plotById[a.plot] : null;
     if (a.plot && a.plot !== 'farm' && !plot) return 'That plot does not exist.';
@@ -581,13 +606,6 @@ export function createFarm(scenarioData, seedValue) {
         if (plot.lastScout === s.day) return 'You already scouted this plot today.';
         if (s.money < SCOUT_COST) return 'Not enough money left to scout.';
         return null;
-      case ACTIONS.DIAGNOSE: {
-        if (!plot) return 'Choose the plot you scouted.';
-        if (!PESTS[a.option]) return 'Unknown pest.';
-        if (isIdentified(a.option)) return 'You have already identified this pest.';
-        if (s.day - plot.lastScout > WEEK) return 'Scout the plot first, then name the pest from what you found.';
-        return null;
-      }
       case ACTIONS.PLAN: {
         const o = OPTIONS[a.option];
         if (!p.seasonPlan) return 'This level has no season plan.';
@@ -650,12 +668,10 @@ export function createFarm(scenarioData, seedValue) {
     if (preventive) timing = 1;
     else if (category === 'chemical') timing = ratio >= 0.8 ? (ratio > 3 ? 0.5 : 1) : ratio >= 0.5 ? 0.4 : 0;
     else timing = ratio >= 0.5 ? 1 : ratio >= 0.25 ? 0.6 : 0.2;
-    // Acting on a pest that is not there, or that was never identified, is guessing (Lesson 1).
-    const named = present.some((t) => isIdentified(t));
-    const target = preventive ? 1 : present.length === 0 ? 0 : named ? 1 : 0.3;
+    // Acting on a pest that is not there is guessing (Lesson 1).
+    const target = preventive ? 1 : present.length === 0 ? 0 : 1;
     let method = 1;
     const notes = [];
-    if (!preventive && present.length > 0 && !named) notes.push('notDiagnosed');
     if (category === 'chemical') {
       const pr = PRODUCTS[a.option];
       const triedFirst = present.some((t) => (plot.nonChemOn[t] ?? -99) >= s.day - 14);
@@ -686,6 +702,8 @@ export function createFarm(scenarioData, seedValue) {
     };
     const reason = whyNot(a);
     if (reason) return { ok: false, reason };
+    // A legacy naming entry changes nothing and is not logged again.
+    if (a.action === ACTIONS.DIAGNOSE) return { ok: true, ignored: true };
     const plot = a.plot && a.plot !== 'farm' ? plotById[a.plot] : null;
     s.actionsToday += 1;
     let result = { ok: true };
@@ -705,18 +723,6 @@ export function createFarm(scenarioData, seedValue) {
         plot.lastScoutCounts = { day: s.day, counts, enemies: round1(plot.enemies), health: round3(plot.health) };
         countToday('monitoring');
         result = { ok: true, counts, enemies: round1(plot.enemies) };
-        break;
-      }
-      case ACTIONS.DIAGNOSE: {
-        const right = plot.pests[a.option] !== undefined && s.day >= plot.arrives[a.option];
-        if (right) {
-          s.identified.push(a.option);
-          say(`Correct: ${PESTS[a.option].name}. Its counts now show in the Scouting Report.`, 'ok', { kind: 'diagnose' });
-        } else {
-          s.misdiagnoses += 1;
-          say(`Not ${PESTS[a.option].name}: the symptoms and signs on this plot do not match. Look again at the feeding damage.`, 'warn', { kind: 'misdiagnose' });
-        }
-        result = { ok: true, correct: right };
         break;
       }
       case ACTIONS.PLAN: {
@@ -962,7 +968,7 @@ export function createFarm(scenarioData, seedValue) {
     seed,
     plan: { events: plan.events.map((e) => ({ ...e })), rainDays: plan.rain.map((r, d) => (r ? d : -1)).filter((d) => d >= 0) },
     get state() {
-      return { ...s, identified: s.identified.slice(), planned: s.planned.slice() };
+      return { ...s, planned: s.planned.slice() };
     },
     plots,
     plotDef: (id) => defById[id],
@@ -1012,7 +1018,9 @@ export function validateFarmLog(scenarioData, log) {
       if (!DOSES[a.dose]) return { ok: false, error: `${at} has an unknown dose.` };
       if (typeof a.ppe !== 'boolean') return { ok: false, error: `${at} does not say whether PPE was worn.` };
     } else if (a.action === ACTIONS.DIAGNOSE) {
+      // Version 1 naming entry: still readable, but it no longer does anything, so the replay skips it.
       if (!PESTS[a.option]) return { ok: false, error: `${at} names an unknown pest.` };
+      continue;
     } else if (a.action !== ACTIONS.SCOUT && a.action !== ACTIONS.HINT && !OPTIONS[a.option]) {
       return { ok: false, error: `${at} names an unknown option.` };
     }
@@ -1064,42 +1072,120 @@ export function playFarm(scenarioData, seed, policy) {
   return farm;
 }
 
-/** Objective checks, from the farm as it stands (live in the checklist, final in the report). */
+/**
+ * Objective checks, from the farm as it stands: live in the checklist during
+ * play, final in the season report. Each objective returns
+ *   { id, title, text, hint, done, failed, status, progress }
+ *   status    'done' | 'failed' | 'track' (on track, decided at harvest) | 'risk' | 'todo'
+ *   progress  a short line such as "2 of 3 plots scouted", or null
+ * `text` repeats the title (older reports read it). `done` is final for
+ * goals reached during play (scout every plot...) and decided at harvest for
+ * goals about the end of the season (healthy crops, profit...).
+ */
 export function checkObjectives(farm) {
   const p = farm.params;
   const s = farm.state;
   const h = farm.history;
   const d = farm.decisions;
+  const T = OBJECTIVE_TARGETS;
+  const final = s.done;
   const chem = d.filter((x) => x.category === 'chemical');
-  const presentPests = new Set();
-  farm.plots.forEach((x) => Object.keys(x.pests).forEach((id) => s.day >= x.arrives[id] && presentPests.add(id)));
   const weeksSoFar = Math.max(1, Math.ceil(s.day / WEEK));
   const scoutedWeeks = scoutingShare(farm);
   const avgEnemies = h.reduce((sum, x) => sum + x.enemies, 0) / h.length;
   const cats = new Set(d.map((x) => x.category));
   const prevention = s.planned.filter((k) => !k.startsWith('recordBook')).length;
-  const health = h[h.length - 1].health;
+  const health = farm.plots.length ? farm.plots.reduce((sum, x) => sum + x.health, 0) / farm.plots.length : 1;
+  const enemiesNow = farm.enemiesShare();
   const harvestValue = farm.harvest();
   const potential = harvestValue.reduce((sum, x) => sum + x.potential, 0);
   const profit = harvestValue.reduce((sum, x) => sum + x.value, 0) - s.spent;
-  const checks = {
-    scoutAll: farm.plots.every((x) => x.lastScout >= 0),
-    diagnoseAll: presentPests.size > 0 && [...presentPests].every((id) => s.identified.includes(id)),
-    scoutWeekly: weeksSoFar >= 1 && scoutedWeeks >= 0.7,
-    thresholdOnly: chem.every((x) => x.ratio >= 0.8),
-    noResurgence: s.resurgences === 0,
-    beneficials: avgEnemies >= 0.6,
-    prevention: prevention >= 3,
-    nonChemical: ['cultural', 'mechanical', 'biological'].every((c) => cats.has(c)),
-    chemicalLast: chem.every((x) => !x.notes.includes('notLast')),
-    rotate: s.resistanceEvents === 0,
-    records: s.recordBook,
-    phi: harvestValue.every((x) => !x.residue),
-    ppe: s.noPpe === 0,
-    health: health >= 0.85,
-    profit: potential > 0 && profit >= 0.75 * potential,
+  const pct = (v) => `${Math.round(v * 100)}%`;
+
+  // Weeks with scouting: per week, how many different plots were scouted.
+  const perWeek = new Array(p.weeks).fill(null).map(() => new Set());
+  for (const a of farm.log) if (a.action === ACTIONS.SCOUT) perWeek[Math.min(p.weeks - 1, Math.floor(a.day / WEEK))].add(a.plot);
+  const currentWeek = Math.min(p.weeks - 1, Math.floor(s.day / WEEK));
+  const weeksNeeded = Math.ceil(p.weeks * T.weeksShare);
+  const weekGoal = (enough) => {
+    const count = perWeek.filter((set) => enough(set.size)).length;
+    // Weeks that can still count: the later ones, and this one if it does not count yet.
+    const canStillCount = final ? 0 : p.weeks - currentWeek - 1 + (enough(perWeek[currentWeek].size) ? 0 : 1);
+    return { count, done: count >= weeksNeeded, failed: count + canStillCount < weeksNeeded };
   };
-  return p.objectives.map((id) => ({ id, text: OBJECTIVES[id], done: Boolean(checks[id]) }));
+  const halfPlots = Math.max(1, Math.ceil(farm.plots.length / 2));
+
+  // Controls aimed at pests (not prevention): how many at the action line, how many far too early.
+  const curative = d.filter((x) => x.category !== 'monitoring' && !OPTIONS[x.option]?.preventive);
+  const atLine = curative.filter((x) => x.ratio >= T.lineGood).length;
+  const early = curative.filter((x) => x.ratio < T.lineEarly).length;
+  const everAtLine = h.some((x) => x.worst >= 1);
+
+  // The order of the first non-chemical control and the first spray.
+  const firstNonChem = farm.log.findIndex((a) => CONTROL_ACTIONS.has(a.action) && a.action !== ACTIONS.SPRAY);
+  const firstSpray = farm.log.findIndex((a) => a.action === ACTIONS.SPRAY);
+  const planned = s.planned.length;
+  const endGoal = (ok, now) => ({ done: final && ok, failed: final && !ok, status: final ? (ok ? 'done' : 'failed') : ok ? 'track' : 'risk', progress: now });
+
+  const rules = {
+    scoutAll: () => {
+      const n = farm.plots.filter((x) => x.lastScout >= 0).length;
+      const ok = n === farm.plots.length;
+      return { done: ok, failed: final && !ok, progress: `${n} of ${farm.plots.length} plots scouted` };
+    },
+    scoutMost: () => {
+      const g = weekGoal((n) => n >= halfPlots);
+      return { done: g.done, failed: !g.done && g.failed, progress: `${g.count} of ${weeksNeeded} weeks` };
+    },
+    keepRecord: () => {
+      const g = weekGoal((n) => n >= 1);
+      return { done: g.done, failed: !g.done && g.failed, progress: `${g.count} of ${weeksNeeded} weeks with scouting` };
+    },
+    actAtLine: () => {
+      const ok = early <= 1 && (atLine >= 1 || (final && curative.length === 0 && !everAtLine));
+      const failed = early >= 2 || (final && !ok);
+      return { done: ok && !failed, failed, progress: curative.length ? `${atLine} at the line${early ? `, ${early} too early` : ''}` : 'No control used yet' };
+    },
+    planSet: () => {
+      const ok = planned >= T.planPractices;
+      return { done: ok, failed: !ok && s.started, progress: `${Math.min(planned, T.planPractices)} of ${T.planPractices} practices` };
+    },
+    nonChemFirst: () => {
+      const ok = firstNonChem >= 0 && (firstSpray < 0 || firstNonChem < firstSpray);
+      const failed = !ok && (firstSpray >= 0 || final);
+      return { done: ok, failed, progress: ok ? 'Done before any spray' : firstSpray >= 0 ? 'A spray came first' : 'Not yet' };
+    },
+    ppe: () => {
+      const bad = s.noPpe > 0;
+      return { done: final && !bad, failed: bad, status: bad ? 'failed' : final ? 'done' : 'track', progress: chem.length ? `${chem.length - s.noPpe} of ${chem.length} sprays with gear` : 'No spray yet' };
+    },
+    healthy: () => endGoal(health >= T.health, `Crop health ${pct(health)} now`),
+    helpersAlive: () => endGoal(enemiesNow >= T.helpers, `Helpful insects ${pct(enemiesNow)} now`),
+    healthyProfit: () => {
+      const share = potential > 0 ? profit / potential : 0;
+      return endGoal(health >= T.health && share >= T.profit, `Health ${pct(health)}, profit ${pct(Math.max(0, share))} of the best harvest`);
+    },
+    // Older, stricter goals.
+    scoutWeekly: () => ({ done: weeksSoFar >= 1 && scoutedWeeks >= 0.7 }),
+    thresholdOnly: () => ({ done: chem.every((x) => x.ratio >= 0.8) }),
+    noResurgence: () => ({ done: s.resurgences === 0 }),
+    beneficials: () => ({ done: avgEnemies >= 0.6 }),
+    prevention: () => ({ done: prevention >= 3 }),
+    nonChemical: () => ({ done: ['cultural', 'mechanical', 'biological'].every((c) => cats.has(c)) }),
+    chemicalLast: () => ({ done: chem.every((x) => !x.notes.includes('notLast')) }),
+    rotate: () => ({ done: s.resistanceEvents === 0 }),
+    records: () => ({ done: s.recordBook }),
+    phi: () => ({ done: harvestValue.every((x) => !x.residue) }),
+    health: () => ({ done: health >= 0.85 }),
+    profit: () => ({ done: potential > 0 && profit >= 0.75 * potential }),
+  };
+  return p.objectives.map((id) => {
+    const r = rules[id]();
+    const done = Boolean(r.done);
+    const failed = !done && Boolean(r.failed);
+    const status = r.status ?? (done ? 'done' : failed ? 'failed' : 'todo');
+    return { id, title: OBJECTIVES[id].title, text: OBJECTIVES[id].title, hint: OBJECTIVES[id].hint, done, failed, status, progress: r.progress ?? null };
+  });
 }
 
 const CONTROL_ACTIONS = new Set([ACTIONS.PRACTICE, ACTIONS.TRAP, ACTIONS.BIO, ACTIONS.SPRAY, ACTIONS.CLEAR]);
@@ -1118,8 +1204,6 @@ export function evaluateChallenges(farm, { final = farm.state.done } = {}) {
   const health = hist[hist.length - 1].health;
   const chem = d.filter((x) => x.category === 'chemical');
   const curative = d.filter((x) => !OPTIONS[x.option]?.preventive);
-  const present = new Set();
-  farm.plots.forEach((x) => Object.keys(x.pests).forEach((id) => s.day >= x.arrives[id] && present.add(id)));
   const broad = chem.some((x) => !PRODUCTS[x.option]?.selective);
 
   // Scout Before You Act: every plot scouted before the first control in the log.
@@ -1140,7 +1224,7 @@ export function evaluateChallenges(farm, { final = farm.state.done } = {}) {
 
   const results = {};
   const rule = (id, done, failed) => { results[id] = { done: Boolean(final && done && !failed), failed: Boolean(failed) }; };
-  rule('sharpEyes', present.size > 0 && [...present].every((id) => s.identified.includes(id)), s.misdiagnoses > 0 || s.hints > 0);
+  rule('soloFarmer', health >= 0.85, s.hints > 0);
   rule('scoutFirst', scoutedFirst === true, scoutedFirst === false);
   rule('fullHarvest', health > 0.9, health < 0.88);
   rule('safeOperator', chem.length > 0, chem.some((x) => x.notes.includes('noPpe') || x.notes.includes('dose')));
@@ -1151,7 +1235,7 @@ export function evaluateChallenges(farm, { final = farm.state.done } = {}) {
   rule('rotationPro', new Set(moas).size >= 2, chem.some((x) => x.notes.includes('notRotated')));
   rule('recordKeeper', true, weekMissed);
   rule('speedRun', health > 0.9, log.some((a) => a.day >= p.days - WEEK && a.action !== ACTIONS.HINT));
-  const parts = ['sharpEyes', 'scoutFirst', 'thresholdMaster', 'beeFriendly', 'fullHarvest'];
+  const parts = ['soloFarmer', 'scoutFirst', 'thresholdMaster', 'beeFriendly', 'fullHarvest'];
   rule('perfectIpm', parts.every((id) => results[id].done), broad || parts.some((id) => results[id].failed));
 
   return p.challenges.map((c) => {
@@ -1192,8 +1276,11 @@ export function liveRating(farm) {
  *                    non-chemical first, rotated, label dose, PPE); minus
  *                    days that plots spent above the EIL
  *   records      10  scouting every plot every week, the season plan and the
- *                    record book (or correct diagnoses, without a plan)
- *   minus 2 per hint and 2 per wrong diagnosis (at most 8).
+ *                    record book (scouting alone, in a level without a plan)
+ *   minus 2 per hint.
+ * (Version 1 also took points for wrong pest names and gave part of records
+ * for naming pests; naming is no longer a task, and that share of records
+ * now comes from scouting.)
  */
 export function evaluateFarm(farm) {
   const p = farm.params;
@@ -1227,16 +1314,12 @@ export function evaluateFarm(farm) {
   decisionShare = clamp(decisionShare * lateFactor, 0, 1);
 
   const scouting = scoutingShare(farm);
-  const presentPests = new Set();
-  farm.plots.forEach((x) => Object.keys(x.pests).forEach((id) => p.days > x.arrives[id] && presentPests.add(id)));
-  const diagnosed = presentPests.size ? [...presentPests].filter((id) => s.identified.includes(id)).length / presentPests.size : 1;
   const prevention = s.planned.filter((key) => !key.startsWith('recordBook')).length;
   const recordsShare = p.seasonPlan
     ? 0.5 * scouting + 0.3 * Math.min(1, prevention / 3) + 0.2 * (s.recordBook ? 1 : 0)
-    : 0.7 * scouting + 0.3 * diagnosed;
+    : scouting;
 
   const hintPenalty = s.hints * k.hintPenalty;
-  const misdiagnosisPenalty = Math.min(k.misdiagnosisMax, s.misdiagnoses * k.misdiagnosisPenalty);
   const parts = {
     yield: round1(yieldShare * k.yield),
     profit: round1(profitShare * k.profit),
@@ -1244,9 +1327,8 @@ export function evaluateFarm(farm) {
     decisions: round1(decisionShare * k.decisions),
     records: round1(recordsShare * k.records),
     hintPenalty,
-    misdiagnosisPenalty,
   };
-  const raw = parts.yield + parts.profit + parts.environment + parts.decisions + parts.records - hintPenalty - misdiagnosisPenalty;
+  const raw = parts.yield + parts.profit + parts.environment + parts.decisions + parts.records - hintPenalty;
   const score = clamp(Math.round(raw), 0, 100);
 
   // Weekly chart: pest pressure (share of ET, plot average and worst) against the actions taken.
@@ -1281,7 +1363,6 @@ export function evaluateFarm(farm) {
     phi: harvest.every((x) => !x.residue),
     ppe: s.noPpe === 0,
     dose: chem.every((x) => !x.notes.includes('dose')),
-    diagnosis: s.misdiagnoses === 0 && diagnosed >= 0.99,
     onTime: plotDaysAboveEil <= farm.plots.length * 3,
     yield: health >= 0.85,
     profit: profitShare >= 0.6,
@@ -1298,7 +1379,6 @@ export function evaluateFarm(farm) {
     phi: ['Every pre-harvest interval was respected: no residue at harvest.', 'A plot was sprayed too close to harvest: residue above the MRL halved its price.'],
     ppe: ['PPE was worn for every spray.', 'Spraying without PPE put the operator at risk.'],
     dose: ['Every spray was at the label rate.', 'Some sprays were below or above the label rate.'],
-    diagnosis: ['Every pest was named correctly before control.', 'Some pests were misnamed or never identified.'],
     onTime: ['Pests were kept below the economic injury level (EIL).', 'Plots spent many days above the EIL: control came too late.'],
     yield: ['The harvest was healthy (85% or more of the potential).', 'Pest damage cut the harvest well below its potential.'],
     profit: ['The farm made a good profit after pest management costs.', 'Profit was low: too much spent, or too much crop lost.'],
@@ -1309,8 +1389,7 @@ export function evaluateFarm(farm) {
   const report = Object.entries(flags).filter(([key]) => applies(key)).map(([key, ok]) => ({ key, ok, text: LINES[key][ok ? 0 : 1] }));
   if (chem.length === 0 && controls.length > 0) report.push({ key: 'noChemical', ok: true, text: 'You managed the pests without any pesticide.' });
   const TIPS = [
-    ['diagnosis', 'Lesson 1 (Pest Problem Diagnosis): look at the feeding damage and the signs (frass, eggs, the insect itself) before naming the pest. A wrong diagnosis means the wrong control.'],
-    ['scouting', 'Lesson 2 (the IPM decision cycle): monitor first. Scout every plot at least once a week and compare the counts with the ET in the Scouting Report.'],
+    ['scouting', 'Lessons 1 and 2: look first. Scout every plot about once a week, read the signs in the Scouting Report, and compare each count with the action line (ET).'],
     ['threshold', 'Lesson 2 (thresholds): act at the action threshold (ET), not at the first pest. Below the ET, control costs more than the damage it prevents.'],
     ['onTime', 'Lesson 2 (ET and EIL): the ET sits below the EIL because control needs time to work. Scout more often when counts approach the ET, so you act before the EIL.'],
     ['selective', 'Lesson 2 (resurgence and secondary pests): broad-spectrum products kill spiders, lady beetles and wasps, and pests rebound. Choose a selective product.'],
@@ -1359,11 +1438,9 @@ export function evaluateFarm(farm) {
         resistance: s.resistanceEvents,
         resurgences: s.resurgences,
         hints: s.hints,
-        misdiagnoses: s.misdiagnoses,
         plotDaysAboveEil,
         fines: s.fines,
         inspection: s.inspection,
-        identified: s.identified,
         planned: s.planned,
       },
       harvest,
@@ -1390,7 +1467,10 @@ export function scoreIpmFarm(scenarioData, answers, seed) {
   const played = replayFarm(scenarioData, seed, answers?.log ?? []);
   if (!played.ok) return { score: 0, breakdown: { invalid: true, error: played.error } };
   const result = evaluateFarm(played.farm);
-  const claimed = answers?.claimed;
+  // A season played on an older page (its log still names pests) was previewed under the
+  // version 1 rules: its claim is not compared, and the replay alone decides the score.
+  const legacy = Array.isArray(answers?.log) && answers.log.some((a) => a?.action === ACTIONS.DIAGNOSE);
+  const claimed = legacy ? undefined : answers?.claimed;
   if (isObj(claimed) && claimed.score !== undefined && claimed.score !== result.score) {
     return { score: 0, breakdown: { invalid: true, error: `The season replays to ${result.score}, not the ${claimed.score} that was sent.` } };
   }
@@ -1479,6 +1559,7 @@ export function validateFarmScenario(data) {
     });
   }
   if (f.events !== undefined && !isObj(f.events)) err('farm.events', 'The events section is not readable.');
-  if (Array.isArray(f.tools) && !f.tools.includes('scout')) warnings.push({ path: 'farm.tools', message: 'Without the Scout tool, students cannot see pest counts or name pests.' });
+  if (Array.isArray(f.tools) && !f.tools.includes('scout')) warnings.push({ path: 'farm.tools', message: 'Without the Scout tool, students cannot see pest counts.' });
+  if (Array.isArray(f.objectives) && (f.objectives.length < 3 || f.objectives.length > 4)) warnings.push({ path: 'farm.objectives', message: 'A level reads best with 3 or 4 objectives.' });
   return { errors, warnings };
 }

@@ -1,6 +1,6 @@
 {
   "title": "IPM Farm Manager: Scout and Diagnose",
-  "instructions": "Run a small farm for 5 weeks. Scout each plot, name every pest from its symptoms and signs, and only then choose a control. Keep the crops healthy without wasting money.",
+  "instructions": "Run a small farm for 5 weeks. Scout each plot, read which pests you find and their signs, and act only when a count reaches the action line (ET). Keep the crops healthy without wasting money.",
   "lesson": "Pest Problem Diagnosis",
   "farm": {
     "version": 1,
@@ -19,9 +19,9 @@
     ],
     "enemies": { "start": 5, "cap": 8 },
     "events": { "rain": false, "outbreaks": 2, "drift": false, "market": false, "inspection": false, "pollinatorVisit": false },
-    "objectives": ["scoutAll", "diagnoseAll", "scoutWeekly", "thresholdOnly", "health"],
-    "challenges": ["sharpEyes", "scoutFirst", "fullHarvest", "zeroSpray", "perfectIpm"]
+    "objectives": ["scoutAll", "actAtLine", "healthy"],
+    "challenges": ["soloFarmer", "scoutFirst", "fullHarvest", "zeroSpray", "perfectIpm"]
   },
-  "hint": "Scout first. In the Scouting Report, read the symptoms and signs and name the pest. Act only when the count reaches the ET.",
-  "explanation": "Correct diagnosis comes before any control (Lesson 1): the feeding damage (boring, chewing, sucking) and the signs point to the pest, and the right control depends on it."
+  "hint": "Scout first. The Scouting Report shows each pest with its picture, its count and the action line (ET). Act only when a count reaches the line.",
+  "explanation": "Know the pest before any control (Lesson 1): the feeding damage (boring, chewing, sucking) and the signs point to the pest, and the right control depends on it. The Scouting Report shows what to look for."
 }

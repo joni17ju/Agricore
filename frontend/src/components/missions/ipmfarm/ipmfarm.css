@@ -194,6 +194,7 @@
   align-items: flex-start;
   gap: 6px;
   pointer-events: none;
+  z-index: 4;
 }
 .ipm-checklist {
   pointer-events: auto;
@@ -457,7 +458,7 @@
 .ipm-report { display: flex; flex-direction: column; gap: 10px; }
 .ipm-report__focus { display: flex; flex-direction: column; gap: 8px; }
 .ipm-report__meta { margin: 0; font-size: 0.8rem; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.ipm-pest-row { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; align-items: flex-start; padding: 8px; border-radius: 10px; background: #fff; }
+.ipm-pest-row { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 8px; align-items: flex-start; padding: 8px; border-radius: 10px; background: #fff; }
 .ipm-sprite { image-rendering: pixelated; image-rendering: crisp-edges; display: inline-block; vertical-align: middle; }
 .ipm-count { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; font-size: 0.82rem; }
 .ipm-count__line { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -471,18 +472,15 @@
 .ipm-count__mark--eil { background: var(--ipm-bad); }
 .ipm-count__mark em { position: absolute; top: 17px; left: 50%; transform: translateX(-50%); font-size: 0.64rem; font-style: normal; font-weight: 800; white-space: nowrap; color: #6d5a2a; }
 .ipm-count__mark--eil em { color: var(--ipm-bad); }
-.ipm-unknown { padding: 9px; border-radius: 10px; background: #fff7e0; border: 2px dashed #e0c27a; font-size: 0.82rem; display: flex; flex-direction: column; gap: 4px; }
-.ipm-unknown p { margin: 0; line-height: 1.4; }
 .ipm-label { font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ipm-wood); margin-right: 4px; }
-.ipm-diagnose { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
-.ipm-diagnose label { flex: 1 1 180px; min-width: 0; }
-.ipm-diagnose select { width: 100%; min-height: 44px; padding: 4px 8px; border-radius: 8px; border: 2px solid #d9cba6; font: inherit; font-size: 0.86rem; background: #fff; }
+.ipm-scoutall { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; white-space: normal; }
 
 /* Season plan */
 .ipm-plan { display: flex; flex-direction: column; gap: 8px; }
 .ipm-plan__item { padding: 9px; border-radius: 10px; background: #fff; font-size: 0.82rem; }
-.ipm-plan__item header { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.ipm-plan__item header { display: flex; gap: 8px; align-items: flex-start; }
 .ipm-plan__item p { margin: 4px 0 6px; line-height: 1.4; }
+.ipm-plan__item .ipm-three { margin: 6px 0 8px; }
 .ipm-plan__targets { display: flex; flex-wrap: wrap; gap: 5px; }
 .ipm-plan__btn { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 10px; border-radius: 8px; border: 2px solid #1e5f2a; background: #effae9; color: #1e5f2a; font: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
 .ipm-plan__btn.is-done { background: #2e9a3e; color: #fff; }
@@ -612,7 +610,7 @@
   .ipm-chipsbar { top: 10px; left: 10px; right: 62px; }
   .ipm-checklist { font-size: 0.76rem; max-width: 100%; }
   .ipm-checklist__toggle { min-height: 44px; padding: 6px 9px; }
-  .ipm-checklist ul { max-height: 46vh; max-height: 46dvh; }
+  .ipm-checklist ul { max-height: 46vh; max-height: max(150px, calc(100dvh - 590px - var(--ipm-safe-bottom))); }
   .ipm-map__zoom { top: 6px; right: 6px; }
   .ipm-toasts { position: fixed; top: calc(var(--ipm-safe-top) + 64px); left: 10px; right: 10px; max-width: none; z-index: 55; }
 
@@ -696,7 +694,7 @@
   .ipm-game.has-panel .ipm-stage { grid-template-columns: minmax(0, 1fr); }
   .ipm-map__viewport { max-height: calc(100vh - 150px); max-height: max(180px, calc(100dvh - 150px)); }
   .ipm-chipsbar { top: 8px; left: 8px; right: 60px; }
-  .ipm-checklist ul { max-height: 50vh; max-height: 50dvh; }
+  .ipm-checklist ul { max-height: 50vh; max-height: max(120px, calc(100dvh - 190px)); }
   .ipm-toolbar {
     position: fixed;
     top: 0;
@@ -765,3 +763,139 @@
 .ipm-challenge-list li.is-done { opacity: 1; background: #fffbe9; border-color: #f0dc9a; }
 .ipm-challenge-list li .icon { flex: 0 0 auto; margin-top: 2px; }
 .ipm-challenge-list li.is-done .icon { color: #c99a12; }
+
+/* ── Easy words, icons, badges (Module 5 update) ── */
+.ipm-pixicon { display: inline-block; flex: none; vertical-align: middle; image-rendering: pixelated; }
+.ipm-tool .ipm-pixicon { width: 26px; height: 26px; }
+.ipm-chip .ipm-pixicon { margin-left: -4px; }
+
+/* The kind of control: a coloured badge with an icon and a word. */
+.ipm-kind { display: inline-flex; align-items: center; gap: 3px; width: fit-content; padding: 1px 7px 1px 4px; border-radius: 99px; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.5; border: 1px solid transparent; }
+.ipm-kind--prevent { background: #e1f1d9; color: #22531f; border-color: #b7d9a8; }
+.ipm-kind--trap { background: #fff1c2; color: #6b4b00; border-color: #e8cf7a; }
+.ipm-kind--helpers { background: #dceafa; color: #1f4b7a; border-color: #a9c6e8; }
+.ipm-kind--chemical { background: #fbe1da; color: #8f2a1d; border-color: #eab1a3; }
+/* Safety for helpers and nature: Good (leaf), Careful (warning), Risky (X). */
+.ipm-safety { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border-radius: 8px; font-size: 0.74rem; font-weight: 800; line-height: 1.35; }
+.ipm-safety--good { background: #def3dc; color: #1f6a2b; }
+.ipm-safety--careful { background: #fff0c6; color: #7a5300; }
+.ipm-safety--risky { background: #fde0da; color: #8f2216; }
+.ipm-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* An option: icon, badge, name, cost and targets. */
+.ipm-opt { display: flex; gap: 8px; align-items: flex-start; }
+.ipm-opt__icon { width: 32px; height: 32px; padding: 2px; border-radius: 8px; background: #f5edd6; box-sizing: content-box; }
+.ipm-opt__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ipm-opt__text strong { font-size: 0.86rem; line-height: 1.25; }
+.ipm-opt__text small { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); line-height: 1.3; }
+/* What it does / Good for / Watch out. */
+.ipm-three { display: grid; gap: 3px; margin: 0; font-size: 0.78rem; line-height: 1.35; }
+.ipm-three div { display: grid; grid-template-columns: minmax(78px, auto) minmax(0, 1fr); gap: 6px; }
+.ipm-three dt { font-size: 0.64rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ipm-wood); padding-top: 2px; }
+.ipm-three dd { margin: 0; }
+.ipm-three--pest { margin-top: 6px; }
+.ipm-table--options .ipm-effect { min-width: 200px; }
+.ipm-table--options td.ipm-effect::before { content: none !important; }
+.ipm-fieldcol { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+.ipm-table--options thead th { text-transform: none; letter-spacing: 0; font-size: 0.7rem; }
+@container (max-width: 640px) {
+  .ipm-table--options tr { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ipm-three div { grid-template-columns: minmax(72px, auto) minmax(0, 1fr); }
+  .ipm-table--options td::before { text-transform: none; letter-spacing: 0; font-size: 0.68rem; }
+}
+
+/* Guide lists with icons. */
+.ipm-easyrules { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; line-height: 1.4; }
+.ipm-easyrules li { display: flex; gap: 8px; align-items: flex-start; }
+.ipm-guide__badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+.ipm-guide__item summary .ipm-kind, .ipm-guide__item summary .ipm-safety { font-size: 0.62rem; }
+
+/* Toolbar tooltips: on hover or keyboard focus, on screens with a mouse. */
+.ipm-tool > .ipm-tool__tip { display: none; max-width: 240px; }
+@media (hover: hover) and (min-width: 701px) {
+  .ipm-tool__tip {
+    position: absolute; bottom: calc(100% + 8px); left: 0; z-index: 20;
+    display: block; width: max-content; max-width: 220px; padding: 6px 9px; border-radius: 8px;
+    background: #2b2118; color: #fbf6e6; font-size: 0.76rem; font-weight: 600; line-height: 1.35; text-align: left;
+    opacity: 0; transform: translateY(4px); pointer-events: none; transition: opacity 120ms ease, transform 120ms ease;
+  }
+  .ipm-tool > .ipm-tool__tip { display: block; }
+  .ipm-tool:hover .ipm-tool__tip, .ipm-tool:focus-visible .ipm-tool__tip { opacity: 1; transform: none; }
+}
+
+/* Objectives: title, hint, progress, state; a short celebration when one ticks. */
+.ipm-objlist li { position: relative; padding: 5px 6px; border-radius: 8px; }
+.ipm-objlist li > span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ipm-objlist strong { font-size: 0.84rem; }
+.ipm-objlist__hint { color: #cfe2c6; font-size: 0.74rem; line-height: 1.35; }
+.ipm-objlist__progress { color: #ffe08a; font-size: 0.74rem; font-weight: 700; }
+.ipm-objlist__state { font-style: normal; font-size: 0.7rem; color: #cfe2c6; }
+.ipm-checklist .ipm-objlist li.is-done > span { text-decoration: none; }
+.ipm-objlist li.is-done { background: rgba(111, 210, 122, 0.16); }
+.ipm-objlist li.is-done .ipm-objlist__state { color: #9ef0a6; font-weight: 800; }
+.ipm-objlist li.is-risk .icon { color: #ffd166; }
+.ipm-objlist li.is-risk .ipm-objlist__state { color: #ffd166; }
+.ipm-objlist li.is-failed { opacity: 0.75; }
+.ipm-objlist li.is-party { animation: ipm-obj-pop 700ms cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes ipm-obj-pop { 0% { transform: scale(0.92); background: rgba(243, 200, 75, 0.5); } 60% { transform: scale(1.04); } 100% { transform: none; } }
+.ipm-confetti { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.ipm-confetti i { position: absolute; left: 20px; top: 12px; width: 5px; height: 5px; border-radius: 1px; background: hsl(calc(var(--i) * 45deg), 85%, 62%); animation: ipm-confetti 900ms ease-out both; animation-delay: calc(var(--i) * 25ms); }
+@keyframes ipm-confetti { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(calc((var(--i) - 3.5) * 14px), calc(-18px - (var(--i) * 3px))) rotate(200deg); opacity: 0; } }
+
+/* Scouting bar over the map while the Scout tool is on. */
+.ipm-scoutbar { position: absolute; left: 16px; right: 72px; bottom: 16px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 6px 8px 6px 10px; border-radius: 10px; background: rgba(24, 42, 29, 0.93); color: var(--ipm-cream); border: 2px solid #11231a; font-size: 0.8rem; font-weight: 700; }
+.ipm-scoutbar > span { display: inline-flex; align-items: center; gap: 6px; }
+.ipm-scoutbar .ipm-apply { white-space: normal; }
+
+/* The map key under the map. */
+.ipm-mapkey { margin-top: 6px; border-radius: 10px; background: rgba(24, 42, 29, 0.9); color: var(--ipm-cream); font-size: 0.8rem; }
+.ipm-mapkey summary { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; font-weight: 800; cursor: pointer; }
+.ipm-mapkey ul { list-style: none; margin: 0; padding: 0 10px 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 6px 12px; }
+.ipm-mapkey li { display: flex; gap: 8px; align-items: center; line-height: 1.35; }
+.ipm-mapkey .ipm-pixicon { border-radius: 4px; background: rgba(255, 255, 255, 0.1); padding: 2px; box-sizing: content-box; }
+.ipm-float-sample { font-weight: 800; padding: 0 4px; border-radius: 4px; background: #1b140c; }
+.ipm-float-sample.is-good { color: #beffaa; }
+.ipm-float-sample.is-bad { color: #ffbeb2; }
+.ipm-mapkey__words { grid-column: 1 / -1; }
+
+/* HUD boxes flash when their number changes (green up, red down for money and health). */
+.ipm-box.is-up { animation: ipm-box-up 1.1s ease both; }
+.ipm-box.is-down { animation: ipm-box-down 1.1s ease both; }
+@keyframes ipm-box-up { 0%, 60% { box-shadow: inset 0 0 0 2px #6fd27a, 0 0 12px rgba(111, 210, 122, 0.7); } 100% { box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.07); } }
+@keyframes ipm-box-down { 0%, 60% { box-shadow: inset 0 0 0 2px #ff7a66, 0 0 12px rgba(255, 122, 102, 0.7); } 100% { box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.07); } }
+.ipm-quiet { font-size: 0.72rem; font-weight: 700; color: #cfe2c6; }
+
+@media (max-width: 700px) {
+  .ipm-scoutbar { left: 8px; right: 58px; bottom: 8px; font-size: 0.74rem; }
+  .ipm-scoutbar .ipm-apply { min-height: 44px; padding: 4px 10px; font-size: 0.76rem; }
+  .ipm-tool .ipm-pixicon { width: 22px; height: 22px; }
+  .ipm-quiet { display: none; }
+}
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 1000px) {
+  .ipm-tool .ipm-pixicon { width: 20px; height: 20px; }
+  .ipm-scoutbar { left: 8px; right: 58px; bottom: 8px; }
+  .ipm-quiet { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ipm-objlist li.is-party, .ipm-box.is-up, .ipm-box.is-down { animation: none !important; }
+  .ipm-objlist li.is-party { background: rgba(243, 200, 75, 0.35); }
+  .ipm-box.is-up { box-shadow: inset 0 0 0 2px #6fd27a; }
+  .ipm-box.is-down { box-shadow: inset 0 0 0 2px #ff7a66; }
+  .ipm-confetti { display: none; }
+  .ipm-tool__tip { transition: none; }
+}
+
+/* The effect words of the last action, as chips over the bottom of the map (icon + words, never colour alone). */
+.ipm-effectbar { position: absolute; left: 16px; right: 72px; bottom: 16px; z-index: 3; display: flex; flex-wrap: wrap; gap: 5px; pointer-events: none; animation: ipm-pop 200ms ease both; }
+.ipm-effectchip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 5px; border-radius: 99px; font-size: 0.78rem; font-weight: 800; box-shadow: var(--shadow-sm); border: 2px solid transparent; }
+.ipm-effectchip.is-good { background: #e3f6dd; color: #1f5f27; border-color: #8fd28a; }
+.ipm-effectchip.is-bad { background: #fde3dc; color: #8f2216; border-color: #f09a88; }
+.ipm-effectchip.is-info { background: #fff6da; color: #6b4b00; border-color: #e8cf7a; }
+/* With the scouting bar showing, the chips sit just above it. */
+.ipm-scoutbar ~ .ipm-effectbar, .ipm-effectbar:has(~ .ipm-scoutbar) { bottom: 74px; }
+@media (max-width: 700px) { .ipm-effectbar { left: 8px; right: 58px; bottom: 8px; } .ipm-effectbar:has(~ .ipm-scoutbar) { bottom: 70px; } .ipm-effectchip { font-size: 0.72rem; } }
+@media (prefers-reduced-motion: reduce) { .ipm-effectbar { animation: none; } }
+/* Phones: while one list is open over the map, the other chip steps aside. */
+@media (max-width: 700px), (max-height: 520px) and (orientation: landscape) and (max-width: 1000px) {
+  .ipm-chipsbar:has(.ipm-checklist:not(.is-closed)) .ipm-checklist.is-closed { display: none; }
+}

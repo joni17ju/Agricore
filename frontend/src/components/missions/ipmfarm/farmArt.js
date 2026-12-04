@@ -38,6 +38,10 @@ const SPRITES = {
   duck: [['...ww...', '..wwnw..', '..wwwoo.', 'wwwwww..', 'wwwwwww.', '.cccccc.'], ['...ww...', '..wwnw..', '..wwwoo.', 'wwwwww..', 'wwwwwww.', 'cccccccc']],
   bee: [['.c.c.', 'ccncc', 'ynyny', '.yny.', '..k..'], ['c...c', '.cnc.', 'ynyny', '.yny.', '..k..']],
   coin: [['.yyy.', 'yYyYy', 'yyYyy', 'yYyYy', '.yyy.']],
+  warn: [['...k...', '..krk..', '..kwk..', '.krwrk.', '.krrrk.', 'krrwrrk', 'kkkkkkk'], ['...k...', '..kyk..', '..kwk..', '.kywyk.', '.kyyyk.', 'kyywyyk', 'kkkkkkk']],
+  fish: [['..oo...', '.oooo.o', 'oonooo.', '.oooo.o', '..oo...'], ['..oo...', '.oooo..', 'oonoooo', '.oooo..', '..oo...']],
+  fishSick: [['...ss..', 's.ssss.', '.ssskss', 's.ssss.', '...ss..']],
+  sparkle: [['..l..', '..w..', 'lwwwl', '..w..', '..l..'], ['.....', '..l..', '.lwl.', '..l..', '.....']],
 };
 
 const cache = new Map();
@@ -286,10 +290,21 @@ function plant(ctx, crop, x, y, stage, health, sway) {
  */
 export function drawFarm(ctx, view, t) {
   const { plots, stage, selected, cursor, effects, flash } = view;
-  const frame = Math.floor(t / 280);
+  const land = view.land ?? { pollution: 0, soilFade: 0, plots: {} };
+  const still = Boolean(view.still);
+  const frame = still ? 0 : Math.floor(t / 280);
+  // With reduced motion, pests and helpers stand still (their places come from a fixed time).
+  const tm = still ? 0 : t;
+  drawPond(ctx, land.pollution, t, still);
   for (const plot of plots) {
     soil(ctx, plot, plot.crop);
     const [x, y, w, h] = plot.rect;
+    const mark = land.plots[plot.id] ?? {};
+    // Tired soil loses its colour (the farm's soil score).
+    if (land.soilFade > 0) {
+      ctx.fillStyle = `rgba(168,160,140,${0.45 * land.soilFade})`;
+      ctx.fillRect(x * TILE, y * TILE, w * TILE, h * TILE);
+    }
     // Damage tiles: patches of brown, dead plants where health was lost.
     const dead = Math.round((1 - plot.health) * w * h * 1.6);
     for (let ty = 0; ty < h; ty += 1) {
@@ -312,20 +327,34 @@ export function drawFarm(ctx, view, t) {
     plot.pestSprites.forEach((sp, i) => {
       const img = sprite(sp.sprite, frame + i);
       if (!img) return;
-      const drift = (t / (900 + (i % 5) * 140) + i * 1.7) % 1;
+      const drift = (tm / (900 + (i % 5) * 140) + i * 1.7) % 1;
       const px = box.X + Math.floor((hash(i, plot.index, 3) * box.W + drift * 12) % box.W);
-      const py = box.Y + Math.floor((hash(i, plot.index, 5) * box.H + Math.sin(t / 700 + i) * 2 + box.H) % box.H);
+      const py = box.Y + Math.floor((hash(i, plot.index, 5) * box.H + Math.sin(tm / 700 + i) * 2 + box.H) % box.H);
       ctx.drawImage(img, px, py);
     });
     // Beneficials.
     plot.friendSprites.forEach((sp, i) => {
       const img = sprite(sp.sprite, frame + i);
       if (!img) return;
-      const a = t / (1600 + i * 300) + i * 2.1;
+      const a = tm / (1600 + i * 300) + i * 2.1;
       const px = box.X + Math.floor(box.W / 2 + Math.cos(a) * (box.W / 2 - 2));
       const py = box.Y + Math.floor(box.H / 2 + Math.sin(a * 1.3) * (box.H / 2 - 2));
       ctx.drawImage(img, px, py);
     });
+    // Weak crops look pale; healthy ones get a few green sparkles.
+    if (mark.pale > 0) {
+      ctx.fillStyle = `rgba(246,238,204,${0.42 * mark.pale})`;
+      ctx.fillRect(x * TILE, y * TILE, w * TILE, h * TILE);
+    }
+    if (mark.lush) {
+      for (let i = 0; i < 4; i += 1) {
+        if (!still && (frame + i * 3) % 7 > 2) continue;
+        const img = sprite('sparkle', frame + i);
+        ctx.drawImage(img, Math.floor(x * TILE + 3 + hash(i, plot.index, 21) * (w * TILE - 9)), Math.floor(y * TILE + 3 + hash(i, plot.index, 22) * (h * TILE - 9)));
+      }
+    }
+    // A pest resists the last spray type used on it: a red warning until the type is changed.
+    if (mark.resistant) ctx.drawImage(sprite('warn', still ? 0 : Math.floor(t / 500)), (x + w) * TILE - 9, y * TILE + 2);
     // Damage flash.
     const f = flash[plot.id];
     if (f && t - f < 700) {
@@ -358,65 +387,184 @@ export function drawFarm(ctx, view, t) {
   view.farmSprites.forEach((sp, i) => {
     const img = sprite(sp.sprite, frame + i);
     if (!img) return;
-    const a = t / (1800 + i * 250) + i;
-    ctx.drawImage(img, Math.floor(sp.x + Math.cos(a) * sp.r), Math.floor(sp.y + Math.sin(a * 1.4) * sp.r * 0.6));
+    const a = tm / (1800 + i * 250) + i;
+    const m = still ? 0 : 1;
+    ctx.drawImage(img, Math.floor(sp.x + Math.cos(a) * sp.r * m), Math.floor(sp.y + Math.sin(a * 1.4) * sp.r * 0.6 * m));
   });
-  drawEffects(ctx, effects, t);
+  drawEffects(ctx, effects, t, { still, rate: view.rate ?? 1 });
 }
 
-/** Spray clouds, trap catches, releases, coin pops: short animations over a plot. */
-function drawEffects(ctx, effects, t) {
+/** Where the pond's water is, in tiles (drawBackground puts it there). */
+export const POND_RECT = [1, 10, 3, 4];
+
+/** The pond's lasting look: darker and murky while polluted, with a fish that is well or sick. */
+function drawPond(ctx, pollution, t, still) {
+  const X = POND_RECT[0] * TILE + 4;
+  const Y = POND_RECT[1] * TILE + 4;
+  const W = POND_RECT[2] * TILE - 8;
+  const H = POND_RECT[3] * TILE - 8;
+  if (pollution > 0.02) {
+    ctx.fillStyle = `rgba(74,62,40,${0.6 * pollution})`;
+    ctx.fillRect(X, Y, W, H);
+    ctx.fillStyle = `rgba(40,34,24,${0.5 * pollution})`;
+    for (let i = 0; i < 8; i += 1) ctx.fillRect(X + 2 + Math.floor(hash(i, 1, 31) * (W - 6)), Y + 2 + Math.floor(hash(i, 2, 31) * (H - 4)), 3, 1);
+  }
+  const sick = pollution > 0.35;
+  const swim = still ? 0 : Math.sin(t / 900) * 6;
+  const img = sprite(sick ? 'fishSick' : 'fish', still ? 0 : Math.floor(t / 400));
+  if (img) ctx.drawImage(img, Math.floor(X + W / 2 - 3 + (sick ? 0 : swim)), Math.floor(Y + H * 0.62));
+}
+
+const TONE_RGB = { good: '111,210,122', bad: '226,72,56', info: '255,255,255' };
+const TEXT_RGB = { good: '190,255,170', bad: '255,190,178', info: '255,255,240' };
+/** The most particles all effects together may draw in one frame (low-end phones stay smooth). */
+export const MAX_PARTICLES = 160;
+
+/**
+ * Short animations over a plot: spray mist, catches, releases, coins, and the
+ * good and bad effects of actions (helpers arriving or falling, pests fading,
+ * polluted water, swarms...). `rate` speeds them up with the game clock;
+ * `still` (reduced motion) keeps every picture in place and only changes
+ * colour and opacity. A shared budget caps the particles drawn per frame.
+ */
+function drawEffects(ctx, effects, t, { still = false, rate = 1 } = {}) {
+  let budget = MAX_PARTICLES;
+  const draw = (img, px, py, alpha = 1) => {
+    if (!img || budget <= 0) return;
+    budget -= 1;
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.drawImage(img, Math.floor(px), Math.floor(py));
+    ctx.globalAlpha = 1;
+  };
+  const dot = (color, px, py, s = 2) => {
+    if (budget <= 0) return;
+    budget -= 1;
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.floor(px), Math.floor(py), s, s);
+  };
   for (const e of effects) {
-    const age = t - e.start;
+    const age = (t - e.start) * rate;
     if (age < 0 || age > e.life) continue;
     const k = age / e.life;
+    const mv = still ? 0 : k;
+    const fade = 1 - k;
     const [x, y, w, h] = e.rect;
     const cx = (x + w / 2) * TILE;
     const cy = (y + h / 2) * TILE;
-    if (e.type === 'spray') {
-      for (let i = 0; i < 26; i += 1) {
+    const X = x * TILE;
+    const Y = y * TILE;
+    const W = w * TILE;
+    const H = h * TILE;
+    const sprites = e.sprites?.length ? e.sprites : ['ladybug'];
+    if (e.type === 'float' && e.text) {
+      ctx.font = 'bold 8px monospace';
+      ctx.textAlign = 'center';
+      // From the plot's middle downwards, so the words stay clear of the chips over the map's top.
+      const ty = cy + 2 + (e.row ?? 0) * 10 - mv * 8;
+      const a = k < 0.15 ? k / 0.15 : fade * 1.4;
+      ctx.fillStyle = `rgba(20,16,10,${Math.min(1, a) * 0.85})`;
+      for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) ctx.fillText(e.text, cx + ox, ty + oy);
+      ctx.fillStyle = `rgba(${TEXT_RGB[e.tone] ?? TEXT_RGB.info},${Math.min(1, a)})`;
+      ctx.fillText(e.text, cx, ty);
+    } else if (e.type === 'pulse' || e.type === 'soilGlow' || e.type === 'soilFade') {
+      const rgb = e.type === 'soilGlow' ? '240,200,90' : e.type === 'soilFade' ? '150,140,120' : TONE_RGB[e.tone] ?? TONE_RGB.info;
+      const beat = still ? 0.6 : 0.5 + 0.5 * Math.sin(k * Math.PI * 3);
+      ctx.fillStyle = `rgba(${rgb},${0.4 * fade * beat})`;
+      ctx.fillRect(X, Y, W, H);
+    } else if (e.type === 'sparkle') {
+      for (let i = 0; i < 10; i += 1) draw(sprite('sparkle', i + Math.floor(age / 150)), X + 2 + hash(i, 3, 41) * (W - 7), Y + 2 + hash(i, 4, 41) * (H - 7) - mv * 6, fade);
+      ctx.fillStyle = `rgba(111,210,122,${0.22 * fade})`;
+      ctx.fillRect(X, Y, W, H);
+    } else if (e.type === 'pestsDown') {
+      for (let i = 0; i < 8; i += 1) draw(sprite(sprites[i % sprites.length], i), X + 4 + hash(i, 5, 43) * (W - 12), Y + 4 + hash(i, 6, 43) * (H - 14) + mv * 8, fade);
+    } else if (e.type === 'helpersUp') {
+      for (let i = 0; i < 6; i += 1) {
+        const sx = X + (i % 2 ? W + 6 : -8);
+        const sy = Y + hash(i, 7, 47) * H;
+        const tx = X + 6 + hash(i, 8, 47) * (W - 14);
+        const ty = Y + 6 + hash(i, 9, 47) * (H - 14);
+        const p = still ? 1 : Math.min(1, k * 1.6);
+        draw(sprite(sprites[i % sprites.length], Math.floor(age / 140) + i), sx + (tx - sx) * p, sy + (ty - sy) * p, still ? fade + 0.3 : 1 - Math.max(0, k - 0.8) * 5);
+      }
+    } else if (e.type === 'helpersDown' || e.type === 'ducksHurt' || e.type === 'beesHurt') {
+      const list = e.type === 'ducksHurt' ? ['duck'] : e.type === 'beesHurt' ? ['bee'] : sprites;
+      for (let i = 0; i < 6; i += 1) draw(sprite(list[i % list.length], 0), X + 4 + hash(i, 10, 53) * (W - 12), Y + 2 + hash(i, 11, 53) * (H * 0.5) + mv * H * 0.45, fade);
+      ctx.fillStyle = `rgba(110,110,110,${0.2 * fade})`;
+      ctx.fillRect(X, Y, W, H);
+    } else if (e.type === 'waterPolluted' || e.type === 'waterClean') {
+      const bad = e.type === 'waterPolluted';
+      for (let r = 0; r < 3; r += 1) {
+        const rr = still ? 6 + r * 6 : 4 + ((k * 22 + r * 7) % 22);
+        ctx.strokeStyle = bad ? `rgba(60,48,28,${0.8 * fade})` : `rgba(220,245,255,${0.9 * fade})`;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(Math.floor(cx - rr), Math.floor(cy - rr * 0.6), Math.floor(rr * 2), Math.floor(rr * 1.2));
+      }
+      if (bad) draw(sprite('fishSick'), cx - 3, cy - 2 - mv * 4, fade);
+    } else if (e.type === 'swarm') {
+      for (let i = 0; i < 14; i += 1) {
+        const a = hash(i, 12, 59) * Math.PI * 2;
+        const r0 = 30 + hash(i, 13, 59) * 20;
+        const r = still ? r0 * 0.35 : r0 * (1 - Math.min(1, k * 1.3));
+        draw(sprite('hopper', i + Math.floor(age / 120)), cx + Math.cos(a) * r - 3, cy + Math.sin(a) * r * 0.7 - 2, fade + 0.2);
+      }
+    } else if (e.type === 'resistGlow') {
+      for (let i = 0; i < 5; i += 1) {
+        const px = X + 6 + hash(i, 14, 61) * (W - 14);
+        const py = Y + 6 + hash(i, 15, 61) * (H - 14);
+        const rr = still ? 4 : 3 + Math.sin(age / 120 + i) * 2;
+        ctx.strokeStyle = `rgba(255,70,50,${0.9 * fade})`;
+        ctx.strokeRect(Math.floor(px - rr), Math.floor(py - rr), Math.floor(rr * 2), Math.floor(rr * 2));
+        draw(sprite(sprites[i % sprites.length], i), px - 3, py - 2, fade);
+      }
+    } else if (e.type === 'money' || e.type === 'coinsUp') {
+      const away = e.type === 'money';
+      for (let i = 0; i < 6; i += 1) {
+        const px = cx - 10 + hash(i, 16, 67) * 20 + (away ? mv * (10 + i * 4) : 0);
+        const py = cy - mv * (away ? 26 + i * 3 : 14 + i * 2);
+        draw(sprite('coin'), px, py, away ? fade : 1 - Math.max(0, k - 0.6) * 2.5);
+      }
+    } else if (e.type === 'spray' || e.type === 'mist') {
+      const n = e.drift ? 34 : 26;
+      for (let i = 0; i < n; i += 1) {
         const a = i * 2.39996;
-        const r = (6 + k * w * 7) * (0.4 + hash(i, 1, 7) * 0.6);
-        ctx.fillStyle = `rgba(${e.broad ? '226,232,240' : '200,240,210'},${0.75 * (1 - k)})`;
+        const r = (6 + (still ? 0.5 : k) * w * 7) * (0.4 + hash(i, 1, 7) * 0.6);
+        const driftX = e.drift && i % 2 ? -mv * (W * 0.9 + 20) : 0;
+        const driftY = e.drift && i % 2 ? mv * 18 : 0;
         const s = 2 + Math.floor(hash(i, 2, 7) * 3);
-        ctx.fillRect(Math.floor(cx + Math.cos(a) * r), Math.floor(cy + Math.sin(a) * r * 0.8 - k * 6), s, s);
+        dot(`rgba(${e.broad ? '226,232,240' : '200,240,210'},${0.75 * fade})`, cx + Math.cos(a) * r + driftX, cy + Math.sin(a) * r * 0.8 - mv * 6 + driftY, s);
       }
     } else if (e.type === 'catch') {
       for (let i = 0; i < 8; i += 1) {
         const a = (i / 8) * Math.PI * 2;
-        const r = 4 + k * 14;
-        ctx.fillStyle = `rgba(255,236,140,${1 - k})`;
-        ctx.fillRect(Math.floor(cx + Math.cos(a) * r), Math.floor(cy + Math.sin(a) * r), 2, 2);
+        const r = still ? 10 : 4 + k * 14;
+        dot(`rgba(255,236,140,${fade})`, cx + Math.cos(a) * r, cy + Math.sin(a) * r);
       }
     } else if (e.type === 'release') {
       for (let i = 0; i < 10; i += 1) {
-        const px = x * TILE + 4 + hash(i, 3, 9) * (w * TILE - 8);
-        const py = (y + h) * TILE - 4 - k * (h * TILE) * (0.5 + hash(i, 4, 9) * 0.5);
-        ctx.fillStyle = `rgba(120,220,120,${1 - k})`;
-        ctx.fillRect(Math.floor(px), Math.floor(py), 2, 2);
-        ctx.fillStyle = `rgba(255,255,255,${0.8 * (1 - k)})`;
-        ctx.fillRect(Math.floor(px) + 1, Math.floor(py) - 1, 1, 1);
+        const px = X + 4 + hash(i, 3, 9) * (W - 8);
+        const py = Y + H - 4 - mv * H * (0.5 + hash(i, 4, 9) * 0.5);
+        dot(`rgba(120,220,120,${fade})`, px, py);
       }
     } else if (e.type === 'scout') {
-      const r = 6 + k * 18;
-      ctx.strokeStyle = `rgba(255,255,255,${1 - k})`;
+      const r = still ? 14 : 6 + k * 18;
+      ctx.strokeStyle = `rgba(255,255,255,${fade})`;
       ctx.lineWidth = 1;
       ctx.strokeRect(Math.floor(cx - r), Math.floor(cy - r * 0.7), Math.floor(r * 2), Math.floor(r * 1.4));
     } else if (e.type === 'coin' && e.text) {
-      ctx.font = 'bold 9px monospace';
+      // The cost of an action: a small coin and the amount, rising away.
+      const ty = cy + 10 - mv * 10;
+      ctx.font = 'bold 7px monospace';
       ctx.textAlign = 'center';
-      ctx.fillStyle = `rgba(0,0,0,${0.6 * (1 - k)})`;
-      ctx.fillText(e.text, cx + 1, cy - 4 - k * 14 + 1);
-      ctx.fillStyle = e.good ? `rgba(160,255,150,${1 - k})` : `rgba(255,226,120,${1 - k})`;
-      ctx.fillText(e.text, cx, cy - 4 - k * 14);
-      const img = sprite('coin');
-      if (img) ctx.drawImage(img, Math.floor(cx - ctx.measureText(e.text).width / 2 - 7), Math.floor(cy - 11 - k * 14));
+      ctx.fillStyle = `rgba(0,0,0,${0.6 * fade})`;
+      ctx.fillText(e.text, cx + 1, ty + 1);
+      ctx.fillStyle = `rgba(255,226,120,${fade})`;
+      ctx.fillText(e.text, cx, ty);
+      draw(sprite('coin'), cx - ctx.measureText(e.text).width / 2 - 7, ty - 6, fade);
     } else if (e.type === 'drift') {
       for (let i = 0; i < 30; i += 1) {
-        const px = (x + w) * TILE + 8 - k * (w * TILE + 12) - hash(i, 5, 3) * 20;
+        const px = (x + w) * TILE + 8 - mv * (w * TILE + 12) - hash(i, 5, 3) * 20;
         const py = y * TILE + hash(i, 6, 3) * h * TILE;
-        ctx.fillStyle = `rgba(190,200,170,${0.7 * (1 - k)})`;
-        ctx.fillRect(Math.floor(px), Math.floor(py), 3, 2);
+        dot(`rgba(190,200,170,${0.7 * (1 - k)})`, px, py, 3);
       }
     }
   }

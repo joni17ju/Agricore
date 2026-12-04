@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CROPS, OPTIONS, PESTS, PRODUCTS, createFarm, evaluateFarm, evaluateChallenges, liveRating, checkObjectives } from '../../../utils/ipmFarm.js';
+import { CROPS, OPTIONS, PESTS, createFarm, evaluateFarm, evaluateChallenges, liveRating, checkObjectives } from '../../../utils/ipmFarm.js';
 import { useMissionPaused } from '../exit/missionPause.js';
 import { useMissionSound } from '../sound/MissionSound.jsx';
+import { POND_RECT, PEST_SPRITE } from './farmArt.js';
+import { actionEffects, dayEffects, messageEffects, snapFarm } from './landEffects.js';
 
 /**
  * The live season of the IPM Farm Manager.
@@ -18,9 +20,22 @@ import { useMissionSound } from '../sound/MissionSound.jsx';
  *
  * Autosave: after every change the real farm's log and day are kept in
  * localStorage under `autosave.key`, so a refresh can resume the same attempt.
+ *
+ * Pacing: a farm day takes DAY_MS at normal speed (half at 2×, a quarter at
+ * 4×). Quiet days (no event, nothing scouted near the action line this week)
+ * run twice as fast by themselves, so the season does not drag.
+ *
+ * Effects: every action and every day is compared before and after
+ * (landEffects.js); the pictures, floating words and sounds come only from
+ * what really changed.
  */
 export const SPEEDS = [0, 1, 2, 4];
-const DAY_MS = 1400;
+const DAY_MS = 1000;
+/** How long each effect picture lasts (ms at normal speed; faster with the clock). */
+const LIFE = { float: 1700, mist: 1600, helpersUp: 1600, swarm: 1800, waterPolluted: 2000, waterClean: 1800, money: 1500, coinsUp: 1400 };
+const MAX_EFFECTS = 48;
+/** Helper sprites by the option that brought them. */
+const HELPER_SPRITES = { trichogramma: ['wasp'], ducks: ['duck'], releasePredators: ['ladybug', 'spider'], flowerStrip: ['bee', 'ladybug', 'wasp'] };
 const AUTOSAVE_VERSION = 1;
 const PRACTICE_SEED = 424242;
 const PRACTICE_DAYS = 3;
@@ -57,21 +72,25 @@ function buildPractice(scenarioData) {
   return farm;
 }
 
-/** Latest scouting counts the student may see on a plot (named pests only). */
+/** The latest scouting counts on a plot: every pest found, with its count against the action line. */
 export function visibleCounts(farm, plot) {
   const scout = plot.lastScoutCounts;
   if (!scout) return null;
-  const identified = farm.state.identified;
-  const pests = Object.entries(scout.counts).map(([id, count]) => ({
-    id,
-    named: identified.includes(id),
-    count,
-    ratio: count / PESTS[id].et,
-  }));
+  const pests = Object.entries(scout.counts).map(([id, count]) => ({ id, count, ratio: count / PESTS[id].et }));
   return { day: scout.day, pests, enemies: scout.enemies, health: scout.health };
 }
 
-/** HUD pest pressure: the worst named pest against its ET, from scouting in the last 7 days. */
+/** Whether the season can run faster by itself: no plot scouted near the action line this week. */
+export function isQuiet(farm) {
+  const day = farm.state.day;
+  if (day < 7 || farm.messages.some((m) => m.day >= day - 1)) return false;
+  return farm.plots.every((x) => {
+    const seen = visibleCounts(farm, x);
+    return !seen || day - seen.day > 7 || seen.pests.every((q) => q.ratio < 0.6);
+  });
+}
+
+/** HUD pest pressure: the worst pest against its action line, from scouting in the last 7 days. */
 export function scoutedPressure(farm) {
   const day = farm.state.day;
   let worst = null;
@@ -80,7 +99,7 @@ export function scoutedPressure(farm) {
     const seen = visibleCounts(farm, plot);
     if (!seen || day - seen.day > 7) continue;
     fresh += 1;
-    for (const x of seen.pests) if (x.named && (worst === null || x.ratio > worst)) worst = x.ratio;
+    for (const x of seen.pests) if (worst === null || x.ratio > worst) worst = x.ratio;
   }
   return { ratio: worst, fresh, total: farm.plots.length };
 }
@@ -91,31 +110,24 @@ export function nextHint(farm) {
   const p = farm.params;
   const name = (id) => farm.plotDef(id).name;
   if (p.seasonPlan && !s.started && s.planned.length < 3) {
-    return 'Start with prevention: open the Season Plan and add resistant varieties, rotation, clean seed or balanced fertilizer before the first day ends. They cost little and work all season.';
+    return 'Start with prevention: open the Season Plan and add 2 practices, like clean seed or a strong variety, before day 1 ends. They work all season.';
   }
   const stale = farm.plots.filter((x) => s.day - x.lastScout > 7);
   if (stale.length) {
     const x = stale[0];
-    return `${name(x.id)} has ${x.lastScout < 0 ? 'never been scouted' : `not been scouted for ${s.day - x.lastScout} days`}. Choose Scout, then tap it: you cannot decide without counts.`;
+    return `${name(x.id)} has ${x.lastScout < 0 ? 'never been scouted' : `not been scouted for ${s.day - x.lastScout} days`}. Choose Scout, then tap it. You need counts to decide.`;
   }
   for (const x of farm.plots) {
     const seen = visibleCounts(farm, x);
-    const unknown = seen?.pests.find((q) => !q.named && q.count > 0);
-    if (unknown) {
-      return `Something is feeding on ${name(x.id)}: "${PESTS[unknown.id].symptoms}" Open its Scouting Report and name the pest. Think about the feeding type.`;
-    }
-  }
-  for (const x of farm.plots) {
-    const seen = visibleCounts(farm, x);
-    const high = seen?.pests.filter((q) => q.named && q.ratio >= 1).sort((a, b) => b.ratio - a.ratio)[0];
+    const high = seen?.pests.filter((q) => q.ratio >= 1).sort((a, b) => b.ratio - a.ratio)[0];
     if (high) {
       const option = Object.entries(OPTIONS).find(([id, o]) => p.options.includes(id) && o.tool !== 'plan' && o.targets.includes(high.id) && (!o.crops || o.crops.includes(x.crop)));
-      return `${PESTS[high.id].name} on ${name(x.id)} is at ${Math.round(high.ratio * 100)}% of the ET: time to act. Try a non-chemical control first${option ? `, for example "${option[1].name}"` : ''}; keep a selective spray for when that is not enough.`;
+      return `${PESTS[high.id].name} on ${name(x.id)} has reached the action line (ET). Time to act. Try a non-chemical control first${option ? `, like "${option[1].name}"` : ''}. Keep a gentle spray for when that is not enough.`;
     }
   }
   const streak = Object.entries(s.chemStreak ?? {}).find(([, v]) => v.count >= 1);
-  if (streak) return `Your last spray against ${PESTS[streak[0]].name} used mode of action group ${streak[1].moa}. If you must spray again, choose a different group.`;
-  return 'Every count is below the action threshold. Keep scouting each plot weekly and let the natural enemies work: doing nothing is right only while counts stay below the ET.';
+  if (streak) return `Your last spray on ${PESTS[streak[0]].name} was spray type ${streak[1].moa}. If you spray again, pick a different type.`;
+  return 'Every count is below the action line (ET). Keep scouting and let the helpers work. Doing nothing is right while counts stay low.';
 }
 
 /**
@@ -133,10 +145,15 @@ export function useIpmFarm({ scenarioData, seed, resume, autosave, started, prac
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
   const [speed, setSpeedState] = useState(0);
   const [toasts, setToasts] = useState([]);
+  const [celebrate, setCelebrate] = useState(null);
+  const [effectWords, setEffectWords] = useState('');
+  const [effectChips, setEffectChips] = useState({ id: 0, list: [] });
+  const chipTimer = useRef(0);
   const effects = useRef([]);
   const flash = useRef({});
   const seenMessages = useRef({ farm: null, count: 0 });
   const lostChallenges = useRef(new Set());
+  const doneObjectives = useRef({ farm: null, ids: new Set() });
   const toastId = useRef(0);
 
   const ended = !isPractice && built.farm.state.done;
@@ -148,13 +165,59 @@ export function useIpmFarm({ scenarioData, seed, resume, autosave, started, prac
     window.setTimeout(() => setToasts((list) => list.filter((x) => x.id !== id)), tone === 'error' ? 9000 : 6500);
   }, []);
 
-  const effect = useCallback((type, plotId, extra = {}) => {
+  /** Where an effect plays: a plot, the pond, or the middle of the farm. */
+  const rectOf = useCallback((plotId, anim) => {
+    if (anim === 'waterPolluted' || anim === 'waterClean') return POND_RECT;
     const def = plotId && plotId !== 'farm' ? farm.plotDef(plotId) : null;
-    const rects = def ? [def.rect] : farm.params.plots.map((x) => x.rect);
-    const now = performance.now();
-    for (const rect of rects) effects.current.push({ type, rect, start: now, life: type === 'coin' ? 1300 : type === 'drift' ? 1800 : 1100, ...extra });
-    effects.current = effects.current.filter((e) => now - e.start < e.life + 200).slice(-40);
+    return def ? def.rect : [9, 6, 6, 4];
   }, [farm]);
+
+  const pushEffects = useCallback((list) => {
+    const now = performance.now();
+    effects.current = [...effects.current.filter((e) => now - e.start < e.life + 400), ...list].slice(-MAX_EFFECTS);
+  }, []);
+
+  /** A low-level picture (scouting ring, cost coin...) on a plot. */
+  const effect = useCallback((type, plotId, extra = {}) => {
+    pushEffects([{ type, rect: rectOf(plotId, type), start: performance.now(), life: type === 'coin' ? 1300 : type === 'drift' ? 1800 : 1100, ...extra }]);
+  }, [pushEffects, rectOf]);
+
+  /** Plays a list of land effects (landEffects.js): each picture, then up to 3 floating words per place. */
+  const showEffects = useCallback((list, context = {}) => {
+    if (!list.length) return;
+    const now = performance.now();
+    const rows = new Map();
+    const out = [];
+    // Bad news first, so it is never hidden behind good news.
+    const sorted = [...list].sort((a, b) => (a.tone === 'bad' ? 0 : 1) - (b.tone === 'bad' ? 0 : 1));
+    for (const e of sorted) {
+      const live = e.plot && e.plot !== 'farm' ? farm.plots.find((x) => x.id === e.plot) : null;
+      const pestSprites = live ? Object.keys(live.pests).filter((id) => live.pests[id] > 0).map((id) => PEST_SPRITE[id]) : [];
+      const sprites = e.anim === 'helpersUp' ? HELPER_SPRITES[context.option] ?? ['ladybug', 'spider']
+        : e.anim === 'pestsDown' || e.anim === 'resistGlow' ? (e.pests ?? []).map((id) => PEST_SPRITE[id]).concat(pestSprites)
+          : e.anim === 'helpersDown' ? ['ladybug', 'spider', 'wasp'] : [];
+      out.push({ type: e.anim, rect: rectOf(e.plot, e.anim), start: now, life: LIFE[e.anim] ?? 1300, tone: e.tone, broad: e.broad, drift: e.drift, sprites });
+      if (e.text) {
+        const key = e.plot ?? 'farm';
+        const row = rows.get(key) ?? 0;
+        if (row < 3) {
+          out.push({ type: 'float', rect: rectOf(e.plot, 'float'), start: now + row * 260, life: LIFE.float, tone: e.tone, text: e.text, row });
+          rows.set(key, row + 1);
+        }
+      }
+    }
+    pushEffects(out);
+    // Screen readers hear the same words the land shows.
+    const words = [...new Set(sorted.filter((e) => e.text).map((e) => e.text))];
+    if (words.length) {
+      setEffectWords(`${words.join('. ')}.`);
+      // The same words as chips under the map, readable even where the map is covered.
+      const list = sorted.filter((e) => e.text).filter((e, i, all) => all.findIndex((x) => x.text === e.text) === i).slice(0, 4).map((e) => ({ text: e.text, tone: e.tone }));
+      setEffectChips((c) => ({ id: c.id + 1, list }));
+      window.clearTimeout(chipTimer.current);
+      chipTimer.current = window.setTimeout(() => setEffectChips((c) => ({ ...c, list: [] })), 3200);
+    }
+  }, [farm, pushEffects, rectOf]);
 
   const save = useCallback(() => {
     if (!autosave?.key || isPractice) return;
@@ -178,23 +241,37 @@ export function useIpmFarm({ scenarioData, seed, resume, autosave, started, prac
     if (started && !isPractice) save();
   }, [started, isPractice, save]);
 
-  /** New engine messages (events, diagnoses, poisoning...) become toasts, sounds and effects. */
+  /** An objective ticked during play: a toast, a sound and a short highlight (once each). */
+  const checkCelebrations = useCallback(() => {
+    if (doneObjectives.current.farm !== farm) doneObjectives.current = { farm, ids: new Set(checkObjectives(farm).filter((o) => o.done).map((o) => o.id)) };
+    for (const o of checkObjectives(farm)) {
+      if (!o.done || doneObjectives.current.ids.has(o.id)) continue;
+      doneObjectives.current.ids.add(o.id);
+      if (isPractice) continue;
+      toast(`Objective done: ${o.title}!`, 'ok');
+      sound.badge();
+      setCelebrate(o.id);
+      window.setTimeout(() => setCelebrate((id) => (id === o.id ? null : id)), 2500);
+    }
+  }, [farm, isPractice, toast, sound]);
+
+  /** New engine messages (events, poisoning...) become toasts, sounds and effects. */
   const readMessages = useCallback(() => {
     if (seenMessages.current.farm !== farm) seenMessages.current = { farm, count: farm.messages.length };
     const fresh = farm.messages.slice(seenMessages.current.count);
     seenMessages.current.count = farm.messages.length;
     for (const m of fresh) {
       toast(m.text, m.tone);
+      showEffects(messageEffects(m));
       if (m.kind === 'drift') {
         for (const id of m.plots ?? []) effect('drift', id);
-        sound.alert?.();
+        sound.buzz?.();
       } else if (m.kind === 'outbreak') {
         flash.current[m.plot] = performance.now();
         sound.alert?.();
       } else if (m.kind === 'resistance' || m.kind === 'poison' || m.kind === 'ducks') sound.wrong();
       else if (m.kind === 'inspection') (m.tone === 'ok' ? sound.correct : sound.wrong)();
-      else if (m.kind === 'diagnose') sound.correct();
-      else if (m.kind === 'misdiagnose') sound.wrong();
+      else if (m.kind === 'pollinators' || m.kind === 'market') (m.tone === 'ok' || /up/.test(m.text) ? sound.chime : sound.buzz)?.();
       else if (m.kind === 'harvest') sound.harvest?.();
     }
     // A challenge that can no longer be met is announced once (real season only).
@@ -206,33 +283,47 @@ export function useIpmFarm({ scenarioData, seed, resume, autosave, started, prac
         }
       }
     }
-  }, [farm, isPractice, toast, effect, sound]);
+    checkCelebrations();
+  }, [farm, isPractice, toast, effect, showEffects, sound, checkCelebrations]);
 
   // Messages already on a resumed farm are not replayed as toasts; challenges already lost are not re-announced.
   useEffect(() => {
     seenMessages.current = { farm, count: farm.messages.length };
+    doneObjectives.current = { farm, ids: new Set(checkObjectives(farm).filter((o) => o.done).map((o) => o.id)) };
     if (!isPractice) for (const c of evaluateChallenges(farm)) if (c.failed) lostChallenges.current.add(c.id);
   }, [farm, isPractice]);
 
   const step = useCallback(() => {
     if (farm.state.done || isPractice) return;
-    const before = Object.fromEntries(farm.plots.map((x) => [x.id, x.health]));
+    const before = snapFarm(farm);
     farm.advance();
+    const after = snapFarm(farm);
     const now = performance.now();
-    for (const x of farm.plots) if (before[x.id] - x.health > 0.006) flash.current[x.id] = now;
+    for (const x of farm.plots) if (before.plots[x.id].health - x.health > 0.006) flash.current[x.id] = now;
+    showEffects(dayEffects(farm, before, after));
     readMessages();
     if (farm.state.done) setSpeedState(0);
     save();
     refresh();
-  }, [farm, isPractice, readMessages, save, refresh]);
+  }, [farm, isPractice, readMessages, showEffects, save, refresh]);
 
-  // The season clock: a fixed tick per farm day; never during practice, nor while the exit dialog is open.
+  // The season clock: one farm day per tick (quiet days twice as fast); never during practice, nor while the exit dialog is open.
   const exitOpen = useMissionPaused();
+  const [quietDay, setQuiet] = useState(false);
+  const running = started && !ended && !isPractice && speed > 0 && !exitOpen;
+  const quiet = running && quietDay;
   useEffect(() => {
-    if (!started || ended || isPractice || speed === 0 || exitOpen) return undefined;
-    const id = window.setInterval(step, DAY_MS / speed);
-    return () => window.clearInterval(id);
-  }, [started, ended, isPractice, speed, step, exitOpen]);
+    if (!running) return undefined;
+    let timer = 0;
+    const tick = () => {
+      step();
+      const calm = isQuiet(farm);
+      setQuiet(calm);
+      timer = window.setTimeout(tick, DAY_MS / speed / (calm ? 2 : 1));
+    };
+    timer = window.setTimeout(tick, DAY_MS / speed / (isQuiet(farm) ? 2 : 1));
+    return () => window.clearTimeout(timer);
+  }, [running, speed, step, farm]);
 
   // Pause while the tab is hidden or the page goes to the background, and when practice starts.
   useEffect(() => {
@@ -251,40 +342,52 @@ export function useIpmFarm({ scenarioData, seed, resume, autosave, started, prac
     if (isPractice) setSpeedState(0);
   }, [isPractice]);
 
-  /** Takes one action; returns the engine's answer. */
-  const act = useCallback((action) => {
+  /** Takes one action; returns the engine's answer. `quietly` skips the sound (Scout all plays one). */
+  const act = useCallback((action, { quietly = false } = {}) => {
+    const before = snapFarm(farm);
     const r = farm.apply(action);
     if (!r.ok) {
       sound.wrong();
       toast(r.reason, 'warn');
       return r;
     }
+    const after = snapFarm(farm);
     const plot = action.plot;
-    const cost = action.action === 'spray'
-      ? farm.sprayCost(action.option, action.dose, action.ppe)
-      : action.action === 'scout' ? 50 : OPTIONS[action.option]?.cost ?? 0;
-    if (action.action === 'scout') {
-      effect('scout', plot);
-      sound.pickup();
-    } else if (action.action === 'spray') {
-      effect('spray', plot, { broad: !PRODUCTS[action.option].selective });
-      sound.spray?.();
-    } else if (action.action === 'bio') {
-      effect('release', plot);
-      sound.correct();
-    } else if (action.action === 'trap' || action.action === 'clear') {
-      effect('catch', plot);
-      sound.drop();
-    } else if (action.action === 'practice' || action.action === 'plan') {
-      effect('release', plot);
-      sound.drop();
-    } else sound.click();
-    if (cost > 0) effect('coin', plot, { text: `-${farm.params.currency}${cost.toLocaleString()}` });
+    const cost = before.money - after.money;
+    const list = actionEffects(farm, before, after, action, r);
+    if (action.action === 'scout') effect('scout', plot);
+    else if (action.action === 'trap' || action.action === 'clear') effect('catch', plot);
+    else if (action.action === 'bio' || action.action === 'practice' || action.action === 'plan') effect('release', plot);
+    showEffects(list, { option: action.option });
+    const bad = list.some((e) => e.tone === 'bad');
+    const good = list.some((e) => e.tone === 'good');
+    if (!quietly) {
+      if (action.action === 'scout') sound.pickup();
+      else if (action.action === 'spray') {
+        sound.spray?.();
+        window.setTimeout(() => (bad ? sound.buzz : good ? sound.chime : () => {})?.(), 450);
+      } else if (bad) sound.buzz?.();
+      else if (good) sound.chime?.();
+      else sound.drop();
+    }
+    if (cost > 0) effect('coin', plot, { text: `-${farm.params.currency}${Math.round(cost).toLocaleString()}` });
     readMessages();
     save();
     refresh();
     return r;
-  }, [farm, sound, toast, effect, readMessages, save, refresh]);
+  }, [farm, sound, toast, effect, showEffects, readMessages, save, refresh]);
+
+  /** Scouts every plot not scouted today, in one tap (one scouting trip per plot, each logged and paid). */
+  const scoutAll = useCallback(() => {
+    const todo = farm.plots.filter((x) => x.lastScout !== farm.state.day);
+    let n = 0;
+    for (const x of todo) {
+      if (farm.whyNot({ action: 'scout', plot: x.id }) !== null) break;
+      if (act({ action: 'scout', plot: x.id }, { quietly: true }).ok) n += 1;
+    }
+    if (n) sound.pickup();
+    return n;
+  }, [farm, act, sound]);
 
   const setSpeed = useCallback((value) => {
     setSpeedState(isPractice ? 0 : SPEEDS.includes(value) ? value : 0);
@@ -335,6 +438,11 @@ export function useIpmFarm({ scenarioData, seed, resume, autosave, started, prac
     step,
     act,
     finishSeason,
+    scoutAll,
+    quiet,
+    celebrate,
+    effectWords,
+    effectChips,
     ended,
     preview,
     answers,

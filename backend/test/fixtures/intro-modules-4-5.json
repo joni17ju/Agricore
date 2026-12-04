@@ -179,17 +179,17 @@
     {
      "icon": "search",
      "title": "Scout",
-     "text": "Check a plot for pests."
-    },
-    {
-     "icon": "bug",
-     "title": "Name",
-     "text": "Identify each pest from its signs."
+     "text": "See which pests are on a plot, and how many."
     },
     {
      "icon": "target",
-     "title": "Act at the ET",
-     "text": "Control only when counts reach the threshold."
+     "title": "Decide",
+     "text": "Act only when a count reaches the action line (ET)."
+    },
+    {
+     "icon": "shield",
+     "title": "Act",
+     "text": "Try prevention, traps or helpers before any spray."
     },
     {
      "icon": "basket",
@@ -201,36 +201,26 @@
     {
      "id": "scoutAll",
      "chip": "Scout every plot",
-     "text": "Scout every plot at least once."
+     "text": "Pick Scout, then tap each plot once."
     },
     {
-     "id": "diagnoseAll",
-     "chip": "Name every pest",
-     "text": "Name every pest you find, from its signs."
+     "id": "actAtLine",
+     "chip": "Act at the action line",
+     "text": "Use a control when a count reaches the action line (ET), not long before."
     },
     {
-     "id": "scoutWeekly",
-     "chip": "Scout every week",
-     "text": "Scout each plot about once a week."
-    },
-    {
-     "id": "thresholdOnly",
-     "chip": "Spray only at the ET",
-     "text": "Spray only when a count reaches the ET (action threshold)."
-    },
-    {
-     "id": "health",
-     "chip": "Healthy crops",
-     "text": "Harvest with average crop health of 85% or more."
+     "id": "healthy",
+     "chip": "Finish with healthy crops",
+     "text": "Keep crop health at 60% or more until harvest."
     }
    ],
    "challenges": [
     {
-     "id": "sharpEyes",
-     "name": "Sharp Eyes",
+     "id": "soloFarmer",
+     "name": "On Your Own",
      "stars": 1,
-     "icon": "eye",
-     "text": "Name every pest right: no wrong names, no hints."
+     "icon": "lightbulb",
+     "text": "No hint all season, and crop health of 85% or more."
     },
     {
      "id": "scoutFirst",
@@ -258,7 +248,7 @@
      "name": "Perfect IPM",
      "stars": 3,
      "icon": "award",
-     "text": "Sharp Eyes, Scout First, Threshold Master, Bee Friendly and Full Harvest together. No broad-spectrum spray."
+     "text": "Scout First, Action Line Master, Bee Friendly and Full Harvest together. No strong spray, no hint."
     }
    ],
    "keys": "1–6 tools · arrows and Enter on the map · Space pause · N next day · G guide · H hint",
@@ -369,14 +359,12 @@
      },
      "objectives": [
       "scoutAll",
-      "diagnoseAll",
-      "scoutWeekly",
-      "thresholdOnly",
-      "health"
+      "actAtLine",
+      "healthy"
      ],
      "challenges": [
       {
-       "id": "sharpEyes",
+       "id": "soloFarmer",
        "pct": 40
       },
       {
@@ -402,7 +390,7 @@
    "tutorial": true,
    "skippable": false,
    "primaryLabel": "Start the season",
-   "instructions": "Run a small farm for 5 weeks. Scout each plot, name every pest from its symptoms and signs, and only then choose a control. Keep the crops healthy without wasting money.",
+   "instructions": "Run a small farm for 5 weeks. Scout each plot, read which pests you find and their signs, and act only when a count reaches the action line (ET). Keep the crops healthy without wasting money.",
    "farm": {
     "weeks": 5,
     "days": 35,
@@ -508,14 +496,12 @@
     },
     "objectives": [
      "scoutAll",
-     "diagnoseAll",
-     "scoutWeekly",
-     "thresholdOnly",
-     "health"
+     "actAtLine",
+     "healthy"
     ],
     "challenges": [
      {
-      "id": "sharpEyes",
+      "id": "soloFarmer",
       "pct": 40
      },
      {
@@ -562,17 +548,17 @@
     {
      "icon": "search",
      "title": "Scout",
-     "text": "Check a plot for pests."
-    },
-    {
-     "icon": "bug",
-     "title": "Name",
-     "text": "Identify each pest from its signs."
+     "text": "See which pests are on a plot, and how many."
     },
     {
      "icon": "target",
-     "title": "Act at the ET",
-     "text": "Control only when counts reach the threshold."
+     "title": "Decide",
+     "text": "Act only when a count reaches the action line (ET)."
+    },
+    {
+     "icon": "shield",
+     "title": "Act",
+     "text": "Try prevention, traps or helpers before any spray."
     },
     {
      "icon": "basket",
@@ -582,54 +568,44 @@
    ],
    "goals": [
     {
-     "id": "scoutWeekly",
-     "chip": "Scout every week",
-     "text": "Scout each plot about once a week."
+     "id": "scoutMost",
+     "chip": "Scout most weeks",
+     "text": "In most weeks, scout at least half of your plots."
     },
     {
-     "id": "diagnoseAll",
-     "chip": "Name every pest",
-     "text": "Name every pest you find, from its signs."
+     "id": "actAtLine",
+     "chip": "Act at the action line",
+     "text": "Use a control when a count reaches the action line (ET), not long before."
     },
     {
-     "id": "thresholdOnly",
-     "chip": "Spray only at the ET",
-     "text": "Spray only when a count reaches the ET (action threshold)."
+     "id": "healthy",
+     "chip": "Finish with healthy crops",
+     "text": "Keep crop health at 60% or more until harvest."
     },
     {
-     "id": "noResurgence",
-     "chip": "No broad sprays on rice",
-     "text": "No broad-spectrum spray on rice (it kills helpful insects too)."
-    },
-    {
-     "id": "rotate",
-     "chip": "Rotate sprays",
-     "text": "Switch spray types (modes of action) so no pest resists."
-    },
-    {
-     "id": "beneficials",
-     "chip": "Protect helpful insects",
-     "text": "Keep helpful insects at 60% or more on average."
+     "id": "helpersAlive",
+     "chip": "Keep some helpers alive",
+     "text": "Finish with helpful insects at 40% or more. Avoid strong sprays."
     }
    ],
    "challenges": [
     {
      "id": "thresholdMaster",
-     "name": "Threshold Master",
+     "name": "Action Line Master",
      "stars": 2,
      "icon": "target",
-     "text": "Act only when a count reaches the ET, never below."
+     "text": "Act only when a count reaches the action line, never below."
     },
     {
      "id": "beeFriendly",
      "name": "Bee Friendly",
      "stars": 2,
      "icon": "bug",
-     "text": "Helpful insects and bees at 60%+ all season; health 85%+."
+     "text": "Helpers and bees at 60%+ all season; health 85%+."
     },
     {
      "id": "rotationPro",
-     "name": "Rotation Pro",
+     "name": "Spray Switcher",
      "stars": 2,
      "icon": "refresh",
      "text": "Use 2+ spray types; never the same one twice in a row."
@@ -646,7 +622,7 @@
      "name": "Perfect IPM",
      "stars": 3,
      "icon": "award",
-     "text": "Sharp Eyes, Scout First, Threshold Master, Bee Friendly and Full Harvest together. No broad-spectrum spray."
+     "text": "Scout First, Action Line Master, Bee Friendly and Full Harvest together. No strong spray, no hint."
     }
    ],
    "keys": "1–6 tools · arrows and Enter on the map · Space pause · N next day · G guide · H hint",
@@ -788,12 +764,10 @@
       "pollinatorVisit": false
      },
      "objectives": [
-      "scoutWeekly",
-      "diagnoseAll",
-      "thresholdOnly",
-      "noResurgence",
-      "rotate",
-      "beneficials"
+      "scoutMost",
+      "actAtLine",
+      "healthy",
+      "helpersAlive"
      ],
      "challenges": [
       {
@@ -960,12 +934,10 @@
      "pollinatorVisit": false
     },
     "objectives": [
-     "scoutWeekly",
-     "diagnoseAll",
-     "thresholdOnly",
-     "noResurgence",
-     "rotate",
-     "beneficials"
+     "scoutMost",
+     "actAtLine",
+     "healthy",
+     "helpersAlive"
     ],
     "challenges": [
      {
@@ -1021,17 +993,17 @@
     {
      "icon": "search",
      "title": "Scout",
-     "text": "Check a plot for pests."
-    },
-    {
-     "icon": "bug",
-     "title": "Name",
-     "text": "Identify each pest from its signs."
+     "text": "See which pests are on a plot, and how many."
     },
     {
      "icon": "target",
-     "title": "Act at the ET",
-     "text": "Control only when counts reach the threshold."
+     "title": "Decide",
+     "text": "Act only when a count reaches the action line (ET)."
+    },
+    {
+     "icon": "shield",
+     "title": "Act",
+     "text": "Try prevention, traps or helpers before any spray."
     },
     {
      "icon": "basket",
@@ -1041,34 +1013,19 @@
    ],
    "goals": [
     {
-     "id": "prevention",
-     "chip": "Plan prevention",
-     "text": "Choose at least 3 prevention practices before the season."
+     "id": "planSet",
+     "chip": "Set the Season Plan",
+     "text": "Before day 1 ends, add 2 practices in the Season Plan."
     },
     {
-     "id": "diagnoseAll",
-     "chip": "Name every pest",
-     "text": "Name every pest you find, from its signs."
+     "id": "nonChemFirst",
+     "chip": "Try a non-chemical control first",
+     "text": "Use a practice, trap or helper before your first spray."
     },
     {
-     "id": "nonChemical",
-     "chip": "Use non-chemical controls",
-     "text": "Use cultural, mechanical and biological (natural enemy) controls."
-    },
-    {
-     "id": "chemicalLast",
-     "chip": "Pesticide last",
-     "text": "Spray only after a non-chemical control, or in an emergency."
-    },
-    {
-     "id": "beneficials",
-     "chip": "Protect helpful insects",
-     "text": "Keep helpful insects at 60% or more on average."
-    },
-    {
-     "id": "health",
-     "chip": "Healthy crops",
-     "text": "Harvest with average crop health of 85% or more."
+     "id": "healthy",
+     "chip": "Finish with healthy crops",
+     "text": "Keep crop health at 60% or more until harvest."
     }
    ],
    "challenges": [
@@ -1091,7 +1048,7 @@
      "name": "Bee Friendly",
      "stars": 2,
      "icon": "bug",
-     "text": "Helpful insects and bees at 60%+ all season; health 85%+."
+     "text": "Helpers and bees at 60%+ all season; health 85%+."
     },
     {
      "id": "thrifty",
@@ -1105,7 +1062,7 @@
      "name": "Perfect IPM",
      "stars": 3,
      "icon": "award",
-     "text": "Sharp Eyes, Scout First, Threshold Master, Bee Friendly and Full Harvest together. No broad-spectrum spray."
+     "text": "Scout First, Action Line Master, Bee Friendly and Full Harvest together. No strong spray, no hint."
     }
    ],
    "keys": "1–6 tools · arrows and Enter on the map · Space pause · N next day · G guide · H hint",
@@ -1288,12 +1245,9 @@
       "pollinatorVisit": true
      },
      "objectives": [
-      "prevention",
-      "diagnoseAll",
-      "nonChemical",
-      "chemicalLast",
-      "beneficials",
-      "health"
+      "planSet",
+      "nonChemFirst",
+      "healthy"
      ],
      "challenges": [
       {
@@ -1501,12 +1455,9 @@
      "pollinatorVisit": true
     },
     "objectives": [
-     "prevention",
-     "diagnoseAll",
-     "nonChemical",
-     "chemicalLast",
-     "beneficials",
-     "health"
+     "planSet",
+     "nonChemFirst",
+     "healthy"
     ],
     "challenges": [
      {
@@ -1562,17 +1513,17 @@
     {
      "icon": "search",
      "title": "Scout",
-     "text": "Check a plot for pests."
-    },
-    {
-     "icon": "bug",
-     "title": "Name",
-     "text": "Identify each pest from its signs."
+     "text": "See which pests are on a plot, and how many."
     },
     {
      "icon": "target",
-     "title": "Act at the ET",
-     "text": "Control only when counts reach the threshold."
+     "title": "Decide",
+     "text": "Act only when a count reaches the action line (ET)."
+    },
+    {
+     "icon": "shield",
+     "title": "Act",
+     "text": "Try prevention, traps or helpers before any spray."
     },
     {
      "icon": "basket",
@@ -1582,53 +1533,33 @@
    ],
    "goals": [
     {
-     "id": "prevention",
-     "chip": "Plan prevention",
-     "text": "Choose at least 3 prevention practices before the season."
+     "id": "planSet",
+     "chip": "Set the Season Plan",
+     "text": "Before day 1 ends, add 2 practices in the Season Plan."
     },
     {
-     "id": "records",
-     "chip": "Keep records",
-     "text": "Keep a field record book."
-    },
-    {
-     "id": "scoutWeekly",
-     "chip": "Scout every week",
-     "text": "Scout each plot about once a week."
-    },
-    {
-     "id": "chemicalLast",
-     "chip": "Pesticide last",
-     "text": "Spray only after a non-chemical control, or in an emergency."
-    },
-    {
-     "id": "rotate",
-     "chip": "Rotate sprays",
-     "text": "Switch spray types (modes of action) so no pest resists."
-    },
-    {
-     "id": "phi",
-     "chip": "Wait before harvest",
-     "text": "Wait the safe days after spraying before harvest (PHI)."
+     "id": "keepRecord",
+     "chip": "Keep a record by scouting",
+     "text": "Scout some plots in most weeks. Each trip goes in your record."
     },
     {
      "id": "ppe",
-     "chip": "Wear PPE",
-     "text": "Wear full protective gear (PPE) for every spray."
+     "chip": "Wear full protective gear",
+     "text": "Keep \"Wear full protective gear\" ticked every time you spray."
     },
     {
-     "id": "profit",
-     "chip": "Make a profit",
-     "text": "Earn at least 75% of the possible harvest value."
+     "id": "healthyProfit",
+     "chip": "Healthy crops and a profit",
+     "text": "Finish with crop health 60% or more and a fair profit."
     }
    ],
    "challenges": [
     {
      "id": "safeOperator",
-     "name": "Safe Operator",
+     "name": "Safe Sprayer",
      "stars": 1,
      "icon": "shield",
-     "text": "Spray at least once, always with PPE and the label dose."
+     "text": "Spray at least once, always with full gear and the label dose."
     },
     {
      "id": "recordKeeper",
@@ -1646,7 +1577,7 @@
     },
     {
      "id": "speedRun",
-     "name": "Speed Run",
+     "name": "Hands Off",
      "stars": 2,
      "icon": "fast-forward",
      "text": "No actions in the last week, and health above 90%."
@@ -1656,7 +1587,7 @@
      "name": "Perfect IPM",
      "stars": 3,
      "icon": "award",
-     "text": "Sharp Eyes, Scout First, Threshold Master, Bee Friendly and Full Harvest together. No broad-spectrum spray."
+     "text": "Scout First, Action Line Master, Bee Friendly and Full Harvest together. No strong spray, no hint."
     }
    ],
    "keys": "1–6 tools · arrows and Enter on the map · Space pause · N next day · G guide · H hint",
@@ -1859,14 +1790,10 @@
       "pollinatorVisit": true
      },
      "objectives": [
-      "prevention",
-      "records",
-      "scoutWeekly",
-      "chemicalLast",
-      "rotate",
-      "phi",
+      "planSet",
+      "keepRecord",
       "ppe",
-      "profit"
+      "healthyProfit"
      ],
      "challenges": [
       {
@@ -2094,14 +2021,10 @@
      "pollinatorVisit": true
     },
     "objectives": [
-     "prevention",
-     "records",
-     "scoutWeekly",
-     "chemicalLast",
-     "rotate",
-     "phi",
+     "planSet",
+     "keepRecord",
      "ppe",
-     "profit"
+     "healthyProfit"
     ],
     "challenges": [
      {

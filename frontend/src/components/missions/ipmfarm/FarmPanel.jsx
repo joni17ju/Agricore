@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { BENEFICIALS, CROPS, DOSES, OPTIONS, PESTS, PPE_COST, PRODUCTS, TOOL_INFO, controlOptions } from '../../../utils/ipmFarm.js';
+import { CROPS, DOSES, OPTIONS, PESTS, PPE_COST, PRODUCTS, SCOUT_COST, controlOptions } from '../../../utils/ipmFarm.js';
 import Icon from '../../common/Icon.jsx';
 import { sprite } from './farmArt.js';
-import { CATEGORY_LABEL, FEEDING_NOTES, IPM_RULES, PEST_LIST, controlsFor, diagnosisChoices } from './ipmGuide.js';
+import { PEST_LIST, controlsFor } from './ipmGuide.js';
+import PixelIcon from './PixelIcon.jsx';
+import { CONTROL_TEXT, EASY_RULES, HEADINGS, HELPER_TEXT, KIND, PEST_TEXT, SAFETY, TOOL_TEXT, controlInfo } from './ipmText.js';
 import { visibleCounts } from './useIpmFarm.js';
 
 const money = (c, v) => `${c}${Math.round(v).toLocaleString()}`;
@@ -21,35 +23,43 @@ export function SpriteIcon({ name, size = 28, label }) {
   return <canvas ref={ref} className="ipm-sprite" style={{ width: size, height: size }} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'} />;
 }
 
-const harmLabel = (row) => {
-  if (row.kind === 'product') {
-    const k = row.product.enemyKill;
-    return k >= 0.5 ? { text: 'Kills most', tone: 'bad' } : k >= 0.1 ? { text: 'Some harm', tone: 'warn' } : { text: 'Spares them', tone: 'good' };
-  }
-  const o = row.option;
-  if (o.enemies || o.wasps || o.habitat || o.ducks) return { text: 'Adds or helps', tone: 'good' };
-  if (o.enemyLoss) return { text: 'Slight harm', tone: 'warn' };
-  return { text: 'Safe', tone: 'good' };
-};
+/** The kind of control as a coloured badge with an icon and a word (never colour alone). */
+export function KindBadge({ kind }) {
+  const k = KIND[kind] ?? KIND.prevent;
+  return <span className={`ipm-kind ipm-kind--${kind}`}><PixelIcon name={k.icon} size={14} /> {k.label}</span>;
+}
+
+/** Good, Careful or Risky for helpful insects and the environment: an icon, a word and a colour. */
+export function SafetyBadge({ safety, long = false }) {
+  const v = SAFETY[safety] ?? SAFETY.good;
+  return (
+    <span className={`ipm-safety ipm-safety--${safety}`} title={v.long}>
+      <PixelIcon name={safety === 'good' ? 'leaf' : safety === 'careful' ? 'careful' : 'risky'} size={14} /> {long ? `${v.label}: ${v.long}` : v.label}
+    </span>
+  );
+}
+
+/** The three easy lines of a control: what it does, good for, watch out. */
+export function ThreeLines({ info }) {
+  return (
+    <dl className="ipm-three">
+      <div><dt>What it does</dt><dd>{info.does}</dd></div>
+      {info.goodFor && <div><dt>Good for</dt><dd>{info.goodFor}</dd></div>}
+      {info.watch && <div><dt>Watch out</dt><dd>{info.watch}</dd></div>}
+    </dl>
+  );
+}
 
 function resistanceLabel(farm, row) {
-  if (row.kind !== 'product') return { text: 'None', tone: 'good' };
+  if (row.kind !== 'product') return { text: 'No', tone: 'good' };
   const pr = row.product;
   const s = farm.state;
-  if (row.targets.some((t) => s.resistance[`${t}:${pr.moa}`])) return { text: 'Resistant now', tone: 'bad' };
-  if (row.targets.some((t) => s.chemStreak[t]?.moa === pr.moa)) return { text: `High: group ${pr.moa} again`, tone: 'bad' };
-  return { text: pr.selective ? `Low (group ${pr.moa})` : `Medium (group ${pr.moa})`, tone: pr.selective ? 'good' : 'warn' };
+  if (row.targets.some((t) => s.resistance[`${t}:${pr.moa}`])) return { text: 'Yes: pests resist it now', tone: 'bad' };
+  if (row.targets.some((t) => s.chemStreak[t]?.moa === pr.moa)) return { text: `High: type ${pr.moa} again`, tone: 'bad' };
+  return { text: pr.selective ? `Low (type ${pr.moa})` : `Medium (type ${pr.moa})`, tone: pr.selective ? 'good' : 'warn' };
 }
 
-function effectText(row) {
-  if (row.kind === 'product') {
-    const p = row.product;
-    return `Kills about ${Math.round(p.kill * 100)}% of its target pests now${p.selective ? '; selective' : '; broad-spectrum'}. Pre-harvest interval ${p.phi} days. Hazard: ${p.hazard}.`;
-  }
-  return row.option.text;
-}
-
-/** Control Options: one row per option for the selected plot and tool, with a green Apply button. */
+/** Control Options: one card or row per option for the selected plot and tool, with an Apply button. */
 function ControlOptions({ game, plotId, tool, setTool, onApply }) {
   const { farm } = game;
   const [dose, setDose] = useState('label');
@@ -59,7 +69,6 @@ function ControlOptions({ game, plotId, tool, setTool, onApply }) {
   const tools = ['practice', 'trap', 'bio', 'spray', 'clear'].filter((t) => farm.params.tools.includes(t));
   const shown = tools.includes(tool) ? [tool] : tools;
   const c = farm.params.currency;
-  const pestName = (id) => (farm.state.identified.includes(id) ? PESTS[id].name : 'Unknown pest (name it first)');
   // The tutorial points at the first row and its button.
   let firstRow = true;
 
@@ -68,12 +77,12 @@ function ControlOptions({ game, plotId, tool, setTool, onApply }) {
       <div className="ipm-chips" role="group" aria-label="Kind of control">
         <button type="button" className={`ipm-chip ${shown.length > 1 ? 'is-on' : ''}`} onClick={() => setTool(null)} aria-pressed={shown.length > 1}>All</button>
         {tools.map((t) => (
-          <button key={t} type="button" className={`ipm-chip ${shown.length === 1 && shown[0] === t ? 'is-on' : ''}`} onClick={() => setTool(t)} aria-pressed={shown.length === 1 && shown[0] === t}>
-            <Icon name={TOOL_INFO[t].icon} size={14} /> {TOOL_INFO[t].label}
+          <button key={t} type="button" className={`ipm-chip ${shown.length === 1 && shown[0] === t ? 'is-on' : ''}`} onClick={() => setTool(t)} aria-pressed={shown.length === 1 && shown[0] === t} title={TOOL_TEXT[t].tip}>
+            <PixelIcon name={TOOL_TEXT[t].icon} size={18} /> {TOOL_TEXT[t].label}
           </button>
         ))}
       </div>
-      {!plotId && <p className="ipm-note"><Icon name="info" size={14} /> Choose a plot on the map (or in the list) to see what applies to it.</p>}
+      {!plotId && <p className="ipm-note"><Icon name="info" size={14} /> Choose a plot on the map (or in the list) to see what works on it.</p>}
       {shown.includes('spray') && (
         <div className="ipm-spray-settings">
           <fieldset>
@@ -81,53 +90,64 @@ function ControlOptions({ game, plotId, tool, setTool, onApply }) {
             {Object.entries(DOSES).map(([id, d]) => (
               <label key={id} className={`ipm-seg ${dose === id ? 'is-on' : ''}`}>
                 <input type="radio" name="ipm-dose" value={id} checked={dose === id} onChange={() => setDose(id)} />
-                {d.label}
+                {{ low: 'Less than the label', label: 'Label dose (right)', high: 'More than the label' }[id] ?? d.label}
               </label>
             ))}
           </fieldset>
           <label className="ipm-check">
             <input type="checkbox" checked={ppe} onChange={(e) => setPpe(e.target.checked)} />
-            Wear full PPE (+{money(c, PPE_COST)})
+            <PixelIcon name="ppe" size={20} /> Wear full protective gear (PPE) (+{money(c, PPE_COST)})
           </label>
-          <p className="ipm-note ipm-note--warn"><Icon name="alert" size={14} /> Chemicals are the last resort: try a cultural, mechanical or biological control first.</p>
+          <p className="ipm-note ipm-note--warn"><Icon name="alert" size={14} /> Spray last. Try a practice, trap or helper first.</p>
         </div>
       )}
       {shown.map((t) => {
         const rows = controlOptions(farm, plotId, t);
         if (!rows.length) return null;
         return (
-          <section key={t} className="ipm-table-wrap" aria-label={TOOL_INFO[t].label}>
-            {shown.length > 1 && <h4 className="ipm-table-title"><Icon name={TOOL_INFO[t].icon} size={15} /> {TOOL_INFO[t].label}</h4>}
-            <table className="ipm-table">
+          <section key={t} className="ipm-table-wrap" aria-label={TOOL_TEXT[t].label}>
+            {shown.length > 1 && <h4 className="ipm-table-title"><PixelIcon name={TOOL_TEXT[t].icon} size={18} /> {TOOL_TEXT[t].label}</h4>}
+            <table className="ipm-table ipm-table--options">
               <thead>
-                <tr><th scope="col">Option</th><th scope="col">Targets</th><th scope="col">Cost</th><th scope="col">Expected effect</th><th scope="col">Beneficials</th><th scope="col">Resistance risk</th><th scope="col"><span className="visually-hidden">Apply</span></th></tr>
+                <tr>
+                  <th scope="col">{HEADINGS.option}</th>
+                  <th scope="col">Details</th>
+                  <th scope="col">{HEADINGS.helpers}</th>
+                  <th scope="col">{HEADINGS.resistance}</th>
+                  <th scope="col"><span className="visually-hidden">Apply</span></th>
+                </tr>
               </thead>
               <tbody>
                 {rows.map((row) => {
+                  const info = controlInfo(row);
                   const scope = row.kind === 'option' && row.option.scope === 'farm' ? 'farm' : plotId;
                   const action = row.kind === 'product'
                     ? { action: 'spray', plot: plotId, option: row.id, dose, ppe }
                     : { action: row.option.tool, plot: scope, option: row.id };
                   const reason = !scope ? 'Choose a plot first.' : farm.whyNot(action);
                   const cost = row.kind === 'product' ? farm.sprayCost(row.id, dose, ppe) : row.cost;
-                  const harm = harmLabel(row);
                   const risk = resistanceLabel(farm, row);
                   const targets = row.kind === 'option' && row.option.scope === 'farm'
                     ? (row.option.targets.length ? row.option.targets.map((x) => PESTS[x].name).join(', ') : 'Whole farm')
-                    : row.targets.length ? row.targets.map(pestName).join(', ') : `None on this ${def ? CROPS[def.crop].name.toLowerCase() : 'plot'}`;
+                    : row.targets.length ? row.targets.map((x) => PESTS[x].name).join(', ') : `No pest of this ${def ? CROPS[def.crop].name.toLowerCase() : 'plot'}`;
                   const tour = firstRow;
                   firstRow = false;
                   return (
                     <tr key={row.id} className={reason ? 'is-off' : ''} data-tour={tour ? 'option-row' : undefined}>
                       <th scope="row">
-                        <span className={`ipm-cat ipm-cat--${row.kind === 'product' ? 'chemical' : row.option.category}`}>{CATEGORY_LABEL[row.kind === 'product' ? 'chemical' : row.option.category]}</span>
-                        {row.name}
+                        <span className="ipm-opt">
+                          <PixelIcon name={info.icon} size={32} className="ipm-opt__icon" />
+                          <span className="ipm-opt__text">
+                            <KindBadge kind={info.kind} />
+                            <strong>{info.name}</strong>
+                            <small>{money(c, cost ?? 0)} · {HEADINGS.targets}: {targets}</small>
+                            {info.group && <small>{info.group}</small>}
+                          </span>
+                        </span>
                       </th>
-                      <td data-label="Targets">{targets}</td>
-                      <td data-label="Cost">{money(c, cost ?? 0)}</td>
-                      <td data-label="Effect" className="ipm-effect">{effectText(row)}</td>
-                      <td data-label="Beneficials"><span className={`ipm-tag ipm-tag--${harm.tone}`}>{harm.text}</span></td>
-                      <td data-label="Resistance"><span className={`ipm-tag ipm-tag--${risk.tone}`}>{risk.text}</span></td>
+                      <td data-label={HEADINGS.what} className="ipm-effect"><ThreeLines info={info} /></td>
+                      <td data-label={HEADINGS.helpers}><SafetyBadge safety={info.safety} /></td>
+                      <td data-label={HEADINGS.resistance}><span className={`ipm-tag ipm-tag--${risk.tone}`}>{risk.text}</span></td>
                       <td className="ipm-apply-cell">
                         <button
                           type="button"
@@ -136,6 +156,7 @@ function ControlOptions({ game, plotId, tool, setTool, onApply }) {
                           disabled={Boolean(reason)}
                           onClick={() => onApply(action)}
                           aria-describedby={reason ? `why-${row.id}` : undefined}
+                          aria-label={`${row.kind === 'product' ? 'Spray' : 'Apply'} ${info.name}`}
                         >
                           {row.kind === 'product' ? 'Spray' : 'Apply'}
                         </button>
@@ -150,7 +171,7 @@ function ControlOptions({ game, plotId, tool, setTool, onApply }) {
         );
       })}
       {plot && plot.effects.some((e) => e.until >= farm.state.day) && (
-        <p className="ipm-note"><Icon name="check" size={14} /> Working on this plot now: {[...new Set(plot.effects.filter((e) => e.until >= farm.state.day).map((e) => OPTIONS[e.source]?.name))].join(', ')}.</p>
+        <p className="ipm-note"><Icon name="check" size={14} /> Working on this plot now: {[...new Set(plot.effects.filter((e) => e.until >= farm.state.day).map((e) => CONTROL_TEXT[e.source]?.name ?? OPTIONS[e.source]?.name))].join(', ')}.</p>
       )}
     </div>
   );
@@ -160,99 +181,89 @@ function CountBar({ ratio, et, eil, unit, count }) {
   const max = Math.max(2.2, ratio * 1.1);
   const eilAt = eil / et;
   const pct = (v) => `${Math.min(100, (v / max) * 100)}%`;
-  const status = ratio >= eilAt ? { text: 'Above the EIL: losing money', tone: 'bad' } : ratio >= 1 ? { text: 'At the ET: act now', tone: 'warn' } : ratio >= 0.6 ? { text: 'Rising: scout again soon', tone: 'info' } : { text: 'Below the ET: no action', tone: 'good' };
+  const status = ratio >= eilAt ? { text: 'Past the money-loss line: losing money', tone: 'bad' } : ratio >= 1 ? { text: 'At the action line: act now', tone: 'warn' } : ratio >= 0.6 ? { text: 'Rising: scout again soon', tone: 'info' } : { text: 'Below the action line: no need to act', tone: 'good' };
   return (
     <div className="ipm-count">
       <div className="ipm-count__line">
         <strong>{count}</strong> {unit} <span className={`ipm-tag ipm-tag--${status.tone}`}>{status.text}</span>
       </div>
-      <div className="ipm-count__bar" role="img" aria-label={`${count} ${unit}; ET ${et}, EIL ${eil}.`}>
+      <div className="ipm-count__bar" role="img" aria-label={`${count} ${unit}; action line (ET) ${et}, money-loss line (EIL) ${eil}.`}>
         <span className={`ipm-count__fill ipm-count__fill--${status.tone}`} style={{ width: pct(ratio) }} />
-        <span className="ipm-count__mark" style={{ left: pct(1) }} title={`ET ${et}`}><em>ET {et}</em></span>
-        <span className="ipm-count__mark ipm-count__mark--eil" style={{ left: pct(eilAt) }} title={`EIL ${eil}`}><em>EIL {eil}</em></span>
+        <span className="ipm-count__mark" style={{ left: pct(1) }} title={`Action line (ET) ${et}`}><em>ET {et}</em></span>
+        <span className="ipm-count__mark ipm-count__mark--eil" style={{ left: pct(eilAt) }} title={`Money-loss line (EIL) ${eil}`}><em>EIL {eil}</em></span>
       </div>
     </div>
   );
 }
 
-function Diagnose({ game, plotId, pestId, onApply }) {
-  const def = game.farm.plotDef(plotId);
-  const pest = PESTS[pestId];
-  const [choice, setChoice] = useState('');
+/** One pest found by scouting: its picture, name, count against the lines, and what to look for. */
+function PestFound({ id, count, ratio }) {
+  const pest = PESTS[id];
+  const t = PEST_TEXT[id];
   return (
-    <div className="ipm-unknown" data-tour="diagnose">
-      <p><strong>Unknown pest found.</strong> Feeding: {FEEDING_NOTES[pest.feeding] ?? pest.feeding}</p>
-      <p><span className="ipm-label">Symptoms</span> {pest.symptoms}</p>
-      <p><span className="ipm-label">Signs</span> {pest.signs}</p>
-      <div className="ipm-diagnose">
-        <label>
-          <span className="visually-hidden">Name the pest</span>
-          <select value={choice} onChange={(e) => setChoice(e.target.value)}>
-            <option value="">Name the pest…</option>
-            {diagnosisChoices(def.crop).filter((x) => !game.state.identified.includes(x.id)).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-          </select>
-        </label>
-        <button type="button" className="ipm-apply" disabled={!choice} onClick={() => onApply({ action: 'diagnose', plot: plotId, option: choice })}>Name it</button>
+    <div className="ipm-pest-row">
+      <SpriteIcon name={pest.sprite} size={34} label={pest.name} />
+      <div>
+        <strong>{pest.name}</strong> <em className="text-muted">{pest.sci}</em>
+        <CountBar ratio={ratio} et={pest.et} eil={pest.eil} unit={pest.unit} count={count} />
+        {t && (
+          <dl className="ipm-three ipm-three--pest">
+            <div><dt>What it is</dt><dd>{t.what}</dd></div>
+            <div><dt>What it eats</dt><dd>{t.eats}</dd></div>
+            <div><dt>Signs</dt><dd>{t.signs}</dd></div>
+          </dl>
+        )}
       </div>
-      <small className="text-muted">A wrong name costs 2 points. Counts appear once the pest is named.</small>
     </div>
   );
 }
 
-/** Scouting Report: counts per plot against the ET and EIL, and naming unknown pests. */
-function ScoutingReport({ game, plotId, onSelectPlot, onApply }) {
+/** Scouting Report: every pest found on a plot, with its count against the action line (ET). */
+function ScoutingReport({ game, plotId, onSelectPlot }) {
   const { farm } = game;
   const day = farm.state.day;
   const plots = farm.params.plots;
   const focus = plotId ? farm.plots.find((x) => x.id === plotId) : null;
   const seen = focus ? visibleCounts(farm, focus) : null;
+  const c = farm.params.currency;
+  const left = farm.plots.filter((x) => x.lastScout !== day).length;
   return (
     <div className="ipm-report">
+      {!game.ended && (
+        <button type="button" className="ipm-apply ipm-scoutall" onClick={() => game.scoutAll()} disabled={left === 0}>
+          <PixelIcon name="scout" size={18} /> Scout all plots ({c}{SCOUT_COST} each){left === 0 ? ': done today' : ''}
+        </button>
+      )}
       {focus && (
         <section className="ipm-report__focus" data-tour="report">
           {!seen ? (
-            <p className="ipm-note"><Icon name="search" size={14} /> Not scouted yet. Choose <strong>Scout</strong> and tap this plot (₱50).</p>
+            <p className="ipm-note"><Icon name="search" size={14} /> Not scouted yet. Choose <strong>Scout</strong> and tap this plot ({c}{SCOUT_COST}).</p>
           ) : (
             <>
               <p className="ipm-report__meta">
                 Scouted day {seen.day + 1}{day - seen.day > 7 ? <span className="ipm-tag ipm-tag--warn">Old: scout again</span> : null} ·
-                crop health {Math.round(seen.health * 100)}% · natural enemies about {seen.enemies}
+                crop health {Math.round(seen.health * 100)}% · helpful insects about {seen.enemies}
               </p>
-              {seen.pests.filter((x) => x.count > 0 || x.named).length === 0 && <p className="ipm-note"><Icon name="check" size={14} /> No pests found.</p>}
-              {seen.pests.map((x) => {
-                const pest = PESTS[x.id];
-                if (!x.named) return x.count > 0 ? <Diagnose key={x.id} game={game} plotId={plotId} pestId={x.id} onApply={onApply} /> : null;
-                return (
-                  <div key={x.id} className="ipm-pest-row">
-                    <SpriteIcon name={pest.sprite} />
-                    <div>
-                      <strong>{pest.name}</strong> <em className="text-muted">{pest.sci}</em>
-                      <CountBar ratio={x.ratio} et={pest.et} eil={pest.eil} unit={pest.unit} count={x.count} />
-                    </div>
-                  </div>
-                );
-              })}
+              {seen.pests.filter((x) => x.count > 0).length === 0 && <p className="ipm-note"><Icon name="check" size={14} /> No pests found.</p>}
+              {seen.pests.filter((x) => x.count > 0).map((x) => <PestFound key={x.id} {...x} />)}
             </>
           )}
         </section>
       )}
       <table className="ipm-table ipm-table--compact">
         <caption className="visually-hidden">Every plot</caption>
-        <thead><tr><th scope="col">Plot</th><th scope="col">Last scouted</th><th scope="col">Highest count / ET</th></tr></thead>
+        <thead><tr><th scope="col">Plot</th><th scope="col">Last scouted</th><th scope="col">Highest count / action line</th></tr></thead>
         <tbody>
-          {plots.map((def) => {
-            const live = farm.plots[def.index];
+          {plots.map((d) => {
+            const live = farm.plots[d.index];
             const v = visibleCounts(farm, live);
-            const named = v?.pests.filter((x) => x.named) ?? [];
-            const worst = named.sort((a, b) => b.ratio - a.ratio)[0];
-            const unknown = v?.pests.some((x) => !x.named && x.count > 0);
+            const worst = (v?.pests ?? []).filter((x) => x.count > 0).sort((p1, p2) => p2.ratio - p1.ratio)[0];
             return (
-              <tr key={def.id} className={def.id === plotId ? 'is-selected' : ''}>
-                <th scope="row"><button type="button" className="ipm-linkbtn" onClick={() => onSelectPlot(def.id)}>{def.name}</button></th>
+              <tr key={d.id} className={d.id === plotId ? 'is-selected' : ''}>
+                <th scope="row"><button type="button" className="ipm-linkbtn" onClick={() => onSelectPlot(d.id)}>{d.name}</button></th>
                 <td data-label="Last scouted">{v ? `Day ${v.day + 1}${day - v.day > 7 ? ' (old)' : ''}` : 'Never'}</td>
-                <td data-label="Highest / ET">
-                  {worst ? <span className={`ipm-tag ipm-tag--${worst.ratio >= PESTS[worst.id].eil / PESTS[worst.id].et ? 'bad' : worst.ratio >= 1 ? 'warn' : 'good'}`}>{PESTS[worst.id].name}: {Math.round(worst.ratio * 100)}%</span> : v ? '—' : ''}
-                  {unknown && <span className="ipm-tag ipm-tag--info">Unknown pest</span>}
+                <td data-label="Highest / line">
+                  {worst ? <span className={`ipm-tag ipm-tag--${worst.ratio >= PESTS[worst.id].eil / PESTS[worst.id].et ? 'bad' : worst.ratio >= 1 ? 'warn' : 'good'}`}>{PESTS[worst.id].name}: {Math.round(worst.ratio * 100)}%</span> : v ? 'No pests' : ''}
                 </td>
               </tr>
             );
@@ -263,7 +274,7 @@ function ScoutingReport({ game, plotId, onSelectPlot, onApply }) {
   );
 }
 
-/** Season Plan: preventive practices, set before the first day ends. */
+/** Season Plan: prevention, set before the first day ends. */
 function SeasonPlan({ game, onApply }) {
   const { farm } = game;
   const s = farm.state;
@@ -273,19 +284,23 @@ function SeasonPlan({ game, onApply }) {
   return (
     <div className="ipm-plan">
       <p className="ipm-note">
-        <Icon name="shield" size={14} /> Prevention first (Lesson 3).{' '}
-        {locked ? 'The plan was locked when the season started.' : 'Add practices now: the plan locks at the end of day 1.'}
+        <PixelIcon name="plan" size={18} /> Prevention first (Lesson 3).{' '}
+        {locked ? 'The plan was locked when the season started.' : 'Add practices now. The plan locks at the end of day 1.'}
       </p>
       {options.map((id) => {
         const o = OPTIONS[id];
+        const info = CONTROL_TEXT[id] ?? { icon: 'practice', kind: 'prevent', safety: 'good', name: o.name, does: o.text };
         const targets = o.scope === 'farm' ? [{ id: 'farm', name: 'Whole farm' }] : farm.params.plots.filter((x) => !o.crops || o.crops.includes(x.crop));
         return (
           <article key={id} className="ipm-plan__item">
             <header>
-              <span className={`ipm-cat ipm-cat--${o.category}`}>{CATEGORY_LABEL[o.category]}</span>
-              <strong>{o.name}</strong> <span className="text-muted">{money(c, o.cost)}{o.scope === 'plot' ? ' per plot' : ''}</span>
+              <PixelIcon name={info.icon} size={32} className="ipm-opt__icon" />
+              <span className="ipm-opt__text">
+                <span className="ipm-badges"><KindBadge kind={info.kind} /> <SafetyBadge safety={info.safety} /></span>
+                <strong>{info.name}</strong> <span className="text-muted">{money(c, o.cost)}{o.scope === 'plot' ? ' per plot' : ''}</span>
+              </span>
             </header>
-            <p>{o.text}</p>
+            <ThreeLines info={info} />
             <div className="ipm-plan__targets">
               {targets.map((x) => {
                 const key = `${id}:${x.id}`;
@@ -306,47 +321,70 @@ function SeasonPlan({ game, onApply }) {
   );
 }
 
-/** The in-game encyclopedia, from the lessons. */
+/** The in-game guide, in easy words: the rules, the tools, every control, the pests and the helpers. */
 function Guide() {
   return (
     <div className="ipm-guide">
       <section>
-        <h4>IPM rules in this game</h4>
-        <ul className="ipm-rules">{IPM_RULES.map((r) => <li key={r.title}><strong>{r.title}.</strong> {r.text}</li>)}</ul>
+        <h4>The IPM rules in this game</h4>
+        <ul className="ipm-easyrules">{EASY_RULES.map((r) => <li key={r.title}><PixelIcon name={r.icon} size={22} /> <span><strong>{r.title}.</strong> {r.text}</span></li>)}</ul>
       </section>
       <section>
-        <h4>Pests</h4>
-        {PEST_LIST.map((p) => {
-          const ctl = controlsFor(p.id);
+        <h4>Tools</h4>
+        <ul className="ipm-easyrules">
+          {['scout', 'practice', 'trap', 'bio', 'spray', 'clear', 'plan'].map((t) => <li key={t}><PixelIcon name={TOOL_TEXT[t].icon} size={22} /> <span><strong>{TOOL_TEXT[t].label}.</strong> {TOOL_TEXT[t].tip}</span></li>)}
+        </ul>
+      </section>
+      <section>
+        <h4>Badges</h4>
+        <p className="ipm-guide__badges">
+          <KindBadge kind="prevent" /> <KindBadge kind="trap" /> <KindBadge kind="helpers" /> <KindBadge kind="chemical" />
+        </p>
+        <ul className="ipm-easyrules">
+          <li><SafetyBadge safety="good" long /></li>
+          <li><SafetyBadge safety="careful" long /></li>
+          <li><SafetyBadge safety="risky" long /></li>
+        </ul>
+      </section>
+      <section>
+        <h4>Every control</h4>
+        {[...Object.keys(CONTROL_TEXT).map((id) => ({ id, kind: 'option', option: OPTIONS[id] })), ...Object.keys(PRODUCTS).map((id) => ({ id, kind: 'product', product: PRODUCTS[id] }))].map((row) => {
+          const info = controlInfo(row);
           return (
-            <details key={p.id} className="ipm-guide__item">
-              <summary><SpriteIcon name={p.sprite} /> <strong>{p.name}</strong> <em className="text-muted">{p.sci}</em></summary>
-              <p><span className="ipm-label">Crops</span> {p.crops.map((x) => CROPS[x].name).join(', ')} · <span className="ipm-label">Feeding</span> {p.feeding}</p>
-              <p><span className="ipm-label">Symptoms</span> {p.symptoms}</p>
-              <p><span className="ipm-label">Signs</span> {p.signs}</p>
-              <p><span className="ipm-label">Thresholds</span> ET {p.et}, EIL {p.eil} {p.unit} (teaching values: real thresholds come from local recommendations).</p>
-              <p><span className="ipm-label">Non-chemical</span> {ctl.options.map((o) => o.name).join('; ')}.</p>
-              <p><span className="ipm-label">Pesticides</span> {ctl.products.map((o) => `${o.name}${o.selective ? ' (selective)' : ' (broad-spectrum)'}`).join('; ')}.</p>
+            <details key={row.id} className="ipm-guide__item">
+              <summary><PixelIcon name={info.icon} size={24} /> <strong>{info.name}</strong> <KindBadge kind={info.kind} /> <SafetyBadge safety={info.safety} /></summary>
+              <ThreeLines info={info} />
             </details>
           );
         })}
       </section>
       <section>
-        <h4>Beneficials</h4>
-        {Object.entries(BENEFICIALS).map(([id, b]) => (
-          <p key={id} className="ipm-guide__friend">
-            <SpriteIcon name={{ spiders: 'spider', wasps: 'wasp', ducks: 'duck', frogs: 'frog', pollinators: 'bee' }[id]} />
-            <span><strong>{b.name}.</strong> {b.role}</span>
-          </p>
-        ))}
+        <h4>Pests</h4>
+        {PEST_LIST.map((p) => {
+          const ctl = controlsFor(p.id);
+          const t = PEST_TEXT[p.id];
+          return (
+            <details key={p.id} className="ipm-guide__item">
+              <summary><SpriteIcon name={p.sprite} /> <strong>{p.name}</strong> <em className="text-muted">{p.sci}</em></summary>
+              <p><span className="ipm-label">Crops</span> {p.crops.map((x) => CROPS[x].name).join(', ')}</p>
+              {t && <p><span className="ipm-label">What it is</span> {t.what}</p>}
+              {t && <p><span className="ipm-label">What it eats</span> {t.eats}</p>}
+              {t && <p><span className="ipm-label">Signs</span> {t.signs}</p>}
+              <p><span className="ipm-label">Action line (ET)</span> {p.et} {p.unit}. <span className="ipm-label">Money-loss line (EIL)</span> {p.eil}. (Teaching numbers: real ones come from local advice.)</p>
+              <p><span className="ipm-label">Non-chemical</span> {ctl.options.map((o) => CONTROL_TEXT[o.id]?.name ?? o.name).join('; ')}.</p>
+              <p><span className="ipm-label">Sprays</span> {ctl.products.map((o) => `${PRODUCTS[o.id].name}${o.selective ? ' (gentle)' : ' (strong)'}`).join('; ')}.</p>
+            </details>
+          );
+        })}
       </section>
       <section>
-        <h4>Pesticides and modes of action</h4>
-        <ul className="ipm-rules">
-          {Object.values(PRODUCTS).map((p) => (
-            <li key={p.name}><strong>{p.name}</strong>: {p.group}, IRAC group {p.moa}; {p.selective ? 'selective' : 'broad-spectrum'}; hazard {p.hazard}; PHI {p.phi} days.</li>
-          ))}
-        </ul>
+        <h4>Helpers (beneficials)</h4>
+        {Object.entries(HELPER_TEXT).map(([id, b]) => (
+          <p key={id} className="ipm-guide__friend">
+            <SpriteIcon name={b.sprite} />
+            <span><strong>{b.name}.</strong> {b.text}</span>
+          </p>
+        ))}
       </section>
     </div>
   );
@@ -443,7 +481,7 @@ export default function FarmPanel({ game, open, tab, setTab, plotId, tool, setTo
       </div>
       <div className="ipm-panel__body" role="tabpanel" id="ipm-tabpanel" aria-labelledby={`ipm-tab-${tab}`}>
         {tab === 'options' && <ControlOptions game={game} plotId={plotId} tool={tool} setTool={setTool} onApply={onApply} />}
-        {tab === 'report' && <ScoutingReport game={game} plotId={plotId} onSelectPlot={onSelectPlot} onApply={onApply} />}
+        {tab === 'report' && <ScoutingReport game={game} plotId={plotId} onSelectPlot={onSelectPlot} />}
         {tab === 'plan' && <SeasonPlan game={game} onApply={onApply} />}
         {tab === 'guide' && <Guide />}
       </div>
