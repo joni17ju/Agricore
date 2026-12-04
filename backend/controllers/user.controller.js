@@ -3,12 +3,11 @@ import { User } from '../models/index.js';
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { SCHOOL_ID_FORMAT, isValidStudentId, normalizeSchoolId } from '../utils/identifiers.js';
 import { notifyAccountApproved } from '../utils/notify.js';
+import { assertGoodPassword, temporaryPassword } from '../utils/passwordCheck.js';
 
 /** Never send the password hash to a client. */
 const PUBLIC_FIELDS = '-passwordHash';
 
-/** Starting password given to accounts an instructor creates directly. */
-const DEFAULT_NEW_USER_PASSWORD = 'agricore123';
 
 /** GET /api/users?role=&sectionId=&status=&search= */
 export async function listUsers(req, res) {
@@ -181,7 +180,7 @@ export async function deleteUser(req, res) {
  * the database, so this route cannot be used to grant management permissions.
  */
 export async function createUser(req, res) {
-  const { role = 'student', firstName, lastName, email, schoolId = null, sectionId = null, status = 'active' } = req.body ?? {};
+  const { role = 'student', firstName, lastName, email, schoolId = null, sectionId = null, status = 'active', password = null } = req.body ?? {};
   if (role !== 'student') throw httpError(403, 'Only student accounts can be created here.');
   if (!firstName?.trim() || !lastName?.trim()) throw httpError(400, 'First and last name are required.');
   if (!email?.trim()) throw httpError(400, 'Email is required.');
@@ -198,17 +197,29 @@ export async function createUser(req, res) {
     if (await User.findOne({ schoolId: normalisedSchoolId })) throw httpError(409, 'That school ID number is already registered.');
   }
 
+  /*
+   * The starting password: the one the instructor typed (it must meet the
+   * same rules as any other), or else a random one that does, returned once
+   * so the instructor can pass it on. There is no shared default any more.
+   */
+  const context = { firstName, lastName, email: normalised, schoolId: normalisedSchoolId };
+  const typed = typeof password === 'string' && password !== '';
+  if (typed) assertGoodPassword(password, context);
+  const startingPassword = typed ? password : temporaryPassword(context);
+
   const user = await User.create({
     role,
     firstName: firstName.trim(),
     lastName: lastName.trim(),
     email: normalised,
-    passwordHash: await bcrypt.hash(DEFAULT_NEW_USER_PASSWORD, 10),
+    passwordHash: await bcrypt.hash(startingPassword, 10),
     schoolId: normalisedSchoolId,
     sectionId: role === 'student' ? sectionId : null,
     assignedSectionIds: [],
     status,
     earnedBadges: [],
   });
-  res.status(201).json(await User.findById(user._id).select(PUBLIC_FIELDS));
+  const created = (await User.findById(user._id).select(PUBLIC_FIELDS)).toObject();
+  // Shown once to the instructor who added the student (only when the server chose it).
+  res.status(201).json(typed ? created : { ...created, temporaryPassword: startingPassword });
 }

@@ -16,6 +16,12 @@ const userSchema = new Schema(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     // Replaced with a real bcrypt hash in Phase 4; seeded rows carry a placeholder.
     passwordHash: { type: String, required: true },
+    /**
+     * Whether the password (checked at the last successful sign-in, the only
+     * time it is known) would fail today's password rules. Only used to show
+     * a friendly "make your password stronger" tip; nobody is forced to change.
+     */
+    passwordIsWeak: { type: Boolean, default: undefined },
     schoolId: { type: String, default: null },
     // Students belong to one section; instructors are assigned many.
     sectionId: { type: Schema.Types.ObjectId, ref: 'Section', default: null },

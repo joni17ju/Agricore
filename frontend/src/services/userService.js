@@ -7,6 +7,7 @@
  * touches only their own record through PATCH /users/:id.
  */
 import { ROLES, USER_STATUS } from '../constants/roles.js';
+import { passwordMessage, validatePassword } from '../utils/passwordPolicy.js';
 import { MAX_MOCK_UPLOAD_BYTES } from '../constants/rules.js';
 import { isBlank, isValidEmail, normalizeEmail } from '../utils/validation.js';
 import { api } from './apiClient.js';
@@ -51,11 +52,20 @@ export function getUser(userId) {
  * Students only — instructor accounts come from the seed or the database, and
  * the server refuses anything else here. An account made this way is active
  * straight away: an instructor creating it is the approval.
+ *
+ * The starting password is the one the instructor chose (it follows the same
+ * password rules as any other), or, when none is given, one the server makes
+ * and returns once as `temporaryPassword`.
  */
-export async function createStudent({ firstName, lastName, email, schoolId, sectionId }) {
+export async function createStudent({ firstName, lastName, email, schoolId, sectionId, password }) {
   if (isBlank(firstName) || isBlank(lastName)) throw new ServiceError('First and last name are required.');
   if (isBlank(sectionId)) throw new ServiceError('Choose a section.');
+  if (!isBlank(password)) {
+    const result = validatePassword(String(password), { firstName, lastName, email, schoolId });
+    if (!result.ok) throw new ServiceError(passwordMessage(result), 400, 'weak_password', result.problems.map((p) => p.message));
+  }
   return api.post('/users', {
+    ...(isBlank(password) ? {} : { password: String(password) }),
     role: ROLES.STUDENT,
     firstName: String(firstName).trim(),
     lastName: String(lastName).trim(),

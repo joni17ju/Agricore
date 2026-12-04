@@ -218,7 +218,7 @@ async function request(path, { method = 'GET', body } = {}) {
       if (hadToken) window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT, { detail: { message: data?.message } }));
     }
     const message = (data && typeof data === 'object' && data.message) || 'Something went wrong.';
-    throw new ServiceError(message, response.status, data?.code);
+    throw new ServiceError(message, response.status, data?.code, Array.isArray(data?.problems) ? data.problems : undefined);
   }
 
   return data;

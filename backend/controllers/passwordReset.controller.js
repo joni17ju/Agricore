@@ -3,7 +3,8 @@ import { User } from '../models/index.js';
 import { issueResetToken, readResetToken } from '../middleware/auth.js';
 import { httpError } from '../utils/http.js';
 import { buildIdentifierQuery } from '../utils/identifiers.js';
-import { MIN_PASSWORD_LENGTH, SALT_ROUNDS } from '../constants/auth.js';
+import { SALT_ROUNDS } from '../constants/auth.js';
+import { assertGoodPassword, passwordContext } from '../utils/passwordCheck.js';
 import { isEmailConfigured, sendEmail } from '../mail/send.js';
 import { resetCodeHtml, resetCodeSubject, resetCodeText } from '../mail/resetCodeEmail.js';
 import {
@@ -183,9 +184,8 @@ export async function verifyResetCode(req, res) {
  */
 export async function resetPassword(req, res) {
   const { resetToken, newPassword } = req.body ?? {};
-  if (!newPassword || String(newPassword).length < MIN_PASSWORD_LENGTH) {
-    throw httpError(400, `New password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
-  }
+  // A quick check first (nothing personal yet); the full rules once the account is known.
+  assertGoodPassword(newPassword, {});
 
   const expired = httpError(401, 'This reset session has expired. Start again to get a new code.');
   const userId = readResetToken(resetToken);
@@ -198,8 +198,10 @@ export async function resetPassword(req, res) {
   // state, which is what makes the reset single-use once it is consumed below.
   const reset = user.passwordReset;
   if (!reset?.verifiedAt || isExpired(reset.expiresAt)) throw expired;
+  assertGoodPassword(newPassword, passwordContext(user));
 
   user.passwordHash = await bcrypt.hash(String(newPassword), SALT_ROUNDS);
+  user.passwordIsWeak = false;
   // Clearing this consumes the reset: the same token cannot be used twice, and
   // any code still outstanding for this account dies with it.
   user.passwordReset = null;

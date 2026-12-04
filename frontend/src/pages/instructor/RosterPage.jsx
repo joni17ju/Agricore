@@ -38,6 +38,7 @@ export default function RosterPage() {
   const [removing, setRemoving] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [isAdding, setIsAdding] = useState(false);
+  const [added, setAdded] = useState(null);
   const [bulkOpen, setBulkOpen] = useState(false);
 
   const roster = useAsync(() => listRoster(user._id, { sectionId: sectionId || undefined }), [user._id, sectionId]);
@@ -86,9 +87,11 @@ export default function RosterPage() {
   };
 
   const addStudent = async (form) => {
-    await createStudent(form);
+    const created = await createStudent(form);
     toast.success(`${form.firstName} ${form.lastName} was added and can sign in straight away.`);
     setIsAdding(false);
+    // Shown once, so the instructor can pass it on (the server only keeps a hash).
+    setAdded({ name: `${form.firstName} ${form.lastName}`, email: form.email, password: created?.temporaryPassword ?? form.password });
     refresh();
   };
 
@@ -248,6 +251,28 @@ export default function RosterPage() {
           refresh();
         }}
       />
+      <Modal
+        isOpen={Boolean(added)}
+        onClose={() => setAdded(null)}
+        title="Student added"
+        description={added ? `Give ${added.name} this starting password. They can change it in their settings.` : ''}
+        size="sm"
+        footer={<Button onClick={() => setAdded(null)}>Done</Button>}
+      >
+        {added && (
+          <div className="stack">
+            <ReadOnlyInput label="Sign-in email" value={added.email} />
+            <ReadOnlyInput label="Starting password" value={added.password} hint="Shown only now: write it down or copy it before closing." />
+            <Button
+              variant="secondary"
+              icon="copy"
+              onClick={() => navigator.clipboard?.writeText(added.password).then(() => toast.success('Password copied.'), () => toast.error('Copy did not work: select the password and copy it.'))}
+            >
+              Copy password
+            </Button>
+          </div>
+        )}
+      </Modal>
       <StudentFormModal
         isOpen={isAdding}
         student={null}

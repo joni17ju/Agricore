@@ -15,6 +15,7 @@ import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { User } from '../models/index.js';
+import { validatePassword } from '../utils/passwordPolicy.js';
 
 const PLACEHOLDER_HASH = 'DEV_SEED_PLACEHOLDER_HASH_NOT_REAL';
 const DEFAULT_PASSWORD = 'agricore123';
@@ -33,6 +34,9 @@ if (String(password).length < 8) {
   console.error('Password must be at least 8 characters.');
   process.exit(1);
 }
+// A maintenance tool for demo accounts: it warns, but does not refuse, a password the app's rules would refuse.
+const check = validatePassword(String(password));
+if (!check.ok) console.warn(`Warning: this password does not meet the app's password rules (${check.problems.map((p) => p.message).join(' ')}). Students cannot choose it themselves; consider --password with a stronger one.`);
 
 await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
 

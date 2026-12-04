@@ -11,16 +11,21 @@ import Button from '../common/Button.jsx';
 import { ReadOnlyInput, SelectInput, TextInput } from '../common/Form.jsx';
 import Icon from '../common/Icon.jsx';
 import Modal from '../common/Modal.jsx';
+import PasswordFeedback, { passwordReady } from '../common/PasswordFeedback.jsx';
+import { suggestPassword } from '../../utils/passwordSuggest.js';
 
 
 function useFormState(isOpen, initial) {
   const [form, setForm] = useState(initial);
   const [error, setError] = useState('');
+  // The API's reason when it sent one (a weak password shows under its field, not as a banner).
+  const [errorCode, setErrorCode] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   useEffect(() => {
     if (isOpen) {
       setForm(initial);
       setError('');
+      setErrorCode('');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
@@ -28,16 +33,18 @@ function useFormState(isOpen, initial) {
   const submit = async (action) => {
     setIsSaving(true);
     setError('');
+    setErrorCode('');
     try {
       await action();
     } catch (err) {
-      setError(err.message);
+      setError(err.code === 'weak_password' ? (err.problems ?? [err.message]).join(' ') : err.message);
+      setErrorCode(err.code ?? '');
     } finally {
       setIsSaving(false);
     }
   };
 
-  return { form, setForm, error, isSaving, submit, update: (field) => (event) => setForm((f) => ({ ...f, [field]: event.target.value })) };
+  return { form, setForm, error, errorCode, isSaving, submit, update: (field) => (event) => setForm((f) => ({ ...f, [field]: event.target.value })) };
 }
 
 /** Edits never send the school ID: it cannot be changed once the account exists. */
@@ -48,13 +55,18 @@ const ErrorBanner = ({ error }) => (error ? <div className="form-error"><Icon na
 /** Add a student, or edit an existing one's details. */
 export function StudentFormModal({ isOpen, student, sections, onClose, onSubmit }) {
   const isEdit = Boolean(student);
-  const { form, error, isSaving, submit, update } = useFormState(isOpen, {
+  const { form, setForm, error, errorCode, isSaving, submit, update } = useFormState(isOpen, {
     firstName: student?.firstName ?? '',
     lastName: student?.lastName ?? '',
     email: student?.email ?? '',
     schoolId: student?.schoolId ?? '',
     sectionId: student?.sectionId ?? sections[0]?._id ?? '',
+    // Adding: a starting password the student can change later (a suggestion, which the instructor may replace).
+    ...(student ? {} : { password: suggestPassword() }),
   });
+  const person = { firstName: form.firstName, lastName: form.lastName, email: form.email, schoolId: form.schoolId };
+  const passwordProblem = errorCode === 'weak_password' ? error : '';
+  const canAdd = isEdit || passwordReady(form.password, undefined, person);
 
   return (
     <Modal
@@ -69,14 +81,14 @@ export function StudentFormModal({ isOpen, student, sections, onClose, onSubmit 
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button icon={isEdit ? 'save' : 'user-plus'} isLoading={isSaving} onClick={() => submit(() => onSubmit(isEdit ? withoutSchoolId(form) : form))}>
+          <Button icon={isEdit ? 'save' : 'user-plus'} isLoading={isSaving} disabled={!canAdd} onClick={() => submit(() => onSubmit(isEdit ? withoutSchoolId(form) : form))}>
             {isEdit ? 'Save changes' : 'Add student'}
           </Button>
         </>
       }
     >
       <div className="stack">
-        <ErrorBanner error={error} />
+        <ErrorBanner error={passwordProblem ? '' : error} />
         <div className="form-grid">
           <TextInput label="First name" value={form.firstName} onChange={update('firstName')} required />
           <TextInput label="Last name" value={form.lastName} onChange={update('lastName')} required />
@@ -92,6 +104,25 @@ export function StudentFormModal({ isOpen, student, sections, onClose, onSubmit 
             onChange={update('sectionId')}
             options={sections.map((section) => ({ value: section._id, label: section.sectionName }))}
           />
+          {!isEdit && (
+            <div className="span-2">
+              <TextInput
+                label="Starting password"
+                type="password"
+                autoComplete="new-password"
+                value={form.password}
+                onChange={update('password')}
+                aria-describedby="add-student-password-help"
+                aria-invalid={Boolean(passwordProblem)}
+                required
+              />
+              <div className="pw-temp">
+                <Button variant="secondary" size="sm" icon="refresh" onClick={() => setForm((f) => ({ ...f, password: suggestPassword(person) }))}>Suggest another</Button>
+                <span className="text-muted text-sm">Give it to the student; they can change it in their settings.</span>
+              </div>
+              <PasswordFeedback id="add-student-password-help" password={form.password} context={person} serverError={passwordProblem} />
+            </div>
+          )}
         </div>
       </div>
     </Modal>

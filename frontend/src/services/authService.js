@@ -11,7 +11,14 @@
  * stale prototype session cannot linger.
  */
 import { ROLES, USER_STATUS } from '../constants/roles.js';
-import { isBlank, isValidEmail, isValidStudentId, MIN_PASSWORD_LENGTH, normalizeEmail, SCHOOL_ID_FORMAT } from '../utils/validation.js';
+import { isBlank, isValidEmail, isValidStudentId, normalizeEmail, SCHOOL_ID_FORMAT } from '../utils/validation.js';
+import { passwordMessage, validatePassword } from '../utils/passwordPolicy.js';
+
+/** The same password rules as the server (utils/passwordPolicy.js): every problem at once, as the server sends them. */
+function checkNewPassword(password, context) {
+  const result = validatePassword(typeof password === 'string' ? password : '', context);
+  if (!result.ok) throw new ServiceError(passwordMessage(result), 400, 'weak_password', result.problems.map((p) => p.message));
+}
 import { api, setToken, getToken } from './apiClient.js';
 import { ServiceError } from './serviceError.js';
 
@@ -90,9 +97,7 @@ export async function register({ role, firstName, lastName, email, password, con
   if (![ROLES.STUDENT, ROLES.INSTRUCTOR].includes(role)) throw new ServiceError('Choose Student or Instructor.');
   if (isBlank(firstName) || isBlank(lastName)) throw new ServiceError('Enter your first and last name.');
   if (!isValidEmail(email)) throw new ServiceError('Enter a valid email address.');
-  if (String(password ?? '').length < MIN_PASSWORD_LENGTH) {
-    throw new ServiceError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
-  }
+  checkNewPassword(password, { firstName, lastName, email, schoolId });
   if (password !== confirmPassword) throw new ServiceError('Passwords do not match.');
   if (role === ROLES.STUDENT && isBlank(sectionId)) throw new ServiceError('Select your section.');
   if (role === ROLES.STUDENT) {
@@ -151,11 +156,9 @@ export function logout() {
  * The server always verifies `currentPassword` against the stored bcrypt hash,
  * so a wrong current password is rejected there, not merely here.
  */
-export async function changePassword({ currentPassword, newPassword, confirmPassword }) {
+export async function changePassword({ currentPassword, newPassword, confirmPassword, context = {} }) {
   if (isBlank(currentPassword)) throw new ServiceError('Enter your current password.');
-  if (String(newPassword ?? '').length < MIN_PASSWORD_LENGTH) {
-    throw new ServiceError(`New password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
-  }
+  checkNewPassword(newPassword, context);
   if (newPassword !== confirmPassword) throw new ServiceError('New passwords do not match.');
   if (newPassword === currentPassword) throw new ServiceError('Choose a password different from your current one.');
 
@@ -197,10 +200,9 @@ export async function verifyResetCode({ identifier, code }) {
 }
 
 /** Step 3: set the new password using the token from step 2. */
-export async function resetPassword({ resetToken, newPassword, confirmPassword }) {
-  if (String(newPassword ?? '').length < MIN_PASSWORD_LENGTH) {
-    throw new ServiceError(`New password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
-  }
+export async function resetPassword({ resetToken, newPassword, confirmPassword, context = {} }) {
+  // The server also checks the account's name and school ID, which this page does not know.
+  checkNewPassword(newPassword, context);
   if (newPassword !== confirmPassword) throw new ServiceError('New passwords do not match.');
 
   await api.post('/auth/reset-password', { resetToken, newPassword });

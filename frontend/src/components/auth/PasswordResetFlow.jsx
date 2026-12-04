@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Button from '../common/Button.jsx';
+import PasswordFeedback, { PasswordMatch, passwordReady } from '../common/PasswordFeedback.jsx';
 import { TextInput } from '../common/Form.jsx';
 import Icon from '../common/Icon.jsx';
 import {
@@ -45,6 +46,11 @@ export default function PasswordResetFlow({ onTitleChange, onCancel, onSignIn })
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [isBusy, setIsBusy] = useState(false);
+  // A password problem from the server (it also checks the account's name), shown under the field.
+  const [passwordError, setPasswordError] = useState('');
+  // What this page knows about the person: the email or school ID typed in step one.
+  const person = form.identifier.includes('@') ? { email: form.identifier } : { schoolId: form.identifier };
+  const passwordOk = passwordReady(form.newPassword, form.confirmPassword, person);
 
   // The modal header belongs to the parent, so tell it which step we are on.
   useEffect(() => {
@@ -83,11 +89,18 @@ export default function PasswordResetFlow({ onTitleChange, onCancel, onSignIn })
 
   const savePassword = () =>
     run(async () => {
-      await resetPassword({
-        resetToken: form.resetToken,
-        newPassword: form.newPassword,
-        confirmPassword: form.confirmPassword,
-      });
+      try {
+        await resetPassword({
+          resetToken: form.resetToken,
+          newPassword: form.newPassword,
+          confirmPassword: form.confirmPassword,
+          context: person,
+        });
+      } catch (err) {
+        if (err.code !== 'weak_password') throw err;
+        setPasswordError((err.problems ?? [err.message]).join(' '));
+        return;
+      }
       setStep(RESET_STEPS.DONE);
     });
 
@@ -115,7 +128,7 @@ export default function PasswordResetFlow({ onTitleChange, onCancel, onSignIn })
     [RESET_STEPS.PASSWORD]: (
       <>
         <Button variant="secondary" onClick={onCancel} disabled={isBusy}>Cancel</Button>
-        <Button type="submit" isLoading={isBusy}>Save password</Button>
+        <Button type="submit" isLoading={isBusy} disabled={!passwordOk}>Save password</Button>
       </>
     ),
     [RESET_STEPS.DONE]: <Button type="submit">Back to sign in</Button>,
@@ -125,7 +138,8 @@ export default function PasswordResetFlow({ onTitleChange, onCancel, onSignIn })
   const submitStep = { [RESET_STEPS.REQUEST]: sendCode, [RESET_STEPS.CODE]: checkCode, [RESET_STEPS.PASSWORD]: savePassword, [RESET_STEPS.DONE]: onSignIn };
   const onSubmit = (event) => {
     event.preventDefault();
-    if (!isBusy) submitStep[step]?.();
+    if (isBusy || (step === RESET_STEPS.PASSWORD && !passwordOk)) return;
+    submitStep[step]?.();
   };
 
   return (
@@ -187,22 +201,30 @@ export default function PasswordResetFlow({ onTitleChange, onCancel, onSignIn })
           <p className="text-muted reset-step__intro">
             Code accepted. Choose a new password for your account.
           </p>
-          <TextInput
-            label="New password"
-            type="password"
-            autoComplete="new-password"
-            value={form.newPassword}
-            onChange={(event) => set({ newPassword: event.target.value })}
-            required
-          />
-          <TextInput
-            label="Confirm new password"
-            type="password"
-            autoComplete="new-password"
-            value={form.confirmPassword}
-            onChange={(event) => set({ confirmPassword: event.target.value })}
-            required
-          />
+          <div>
+            <TextInput
+              label="New password"
+              type="password"
+              autoComplete="new-password"
+              value={form.newPassword}
+              onChange={(event) => { set({ newPassword: event.target.value }); setPasswordError(''); }}
+              aria-describedby="reset-password-help"
+              aria-invalid={Boolean(passwordError)}
+              required
+            />
+            <PasswordFeedback id="reset-password-help" password={form.newPassword} context={person} serverError={passwordError} />
+          </div>
+          <div>
+            <TextInput
+              label="Confirm new password"
+              type="password"
+              autoComplete="new-password"
+              value={form.confirmPassword}
+              onChange={(event) => set({ confirmPassword: event.target.value })}
+              required
+            />
+            <PasswordMatch password={form.newPassword} confirm={form.confirmPassword} />
+          </div>
         </>
       )}
 

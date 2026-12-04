@@ -3,7 +3,10 @@ import { Section, User } from '../models/index.js';
 import { issueToken } from '../middleware/auth.js';
 import { httpError, toObjectId } from '../utils/http.js';
 import { SCHOOL_ID_FORMAT, buildIdentifierQuery, isValidStudentId, normalizeSchoolId } from '../utils/identifiers.js';
-import { MIN_PASSWORD_LENGTH, PLACEHOLDER_HASH, SALT_ROUNDS } from '../constants/auth.js';
+import { PLACEHOLDER_HASH, SALT_ROUNDS } from '../constants/auth.js';
+import { assertGoodPassword, passwordContext } from '../utils/passwordCheck.js';
+import { validatePassword } from '../utils/passwordPolicy.js';
+import { TOO_MANY_ATTEMPTS, accountKeyOf, loginGuard } from '../utils/loginGuard.js';
 import { notifyAccountRequest } from '../utils/notify.js';
 
 const isBlankValue = (value) => value === undefined || value === null || String(value).trim() === '';
@@ -27,17 +30,45 @@ export async function login(req, res) {
     throw httpError(400, 'Email or school ID and password are required.');
   }
 
+  // Failed sign-ins are counted per account and per address (utils/loginGuard.js); while paused, nothing is checked.
+  const accountKey = accountKeyOf(signIn);
+  const wait = loginGuard.blockedFor(accountKey, req.ip);
+  if (wait > 0) {
+    res.set('Retry-After', String(wait));
+    const error = httpError(429, TOO_MANY_ATTEMPTS);
+    error.code = 'too_many_attempts';
+    throw error;
+  }
+
   const query = buildIdentifierQuery(signIn);
   const user = query ? await User.findOne(query) : null;
   // One message for an unknown identifier and a wrong password alike, so this
   // cannot be used to discover which emails or IDs exist.
   const invalid = httpError(401, 'Incorrect email/school ID or password.');
-  if (!user) throw invalid;
+  if (!user) {
+    loginGuard.failed(accountKey, req.ip);
+    throw invalid;
+  }
 
   if (user.passwordHash === PLACEHOLDER_HASH) {
     throw httpError(403, 'This account has no password yet. Run scripts/set-passwords.js to set one.');
   }
-  if (!(await bcrypt.compare(password, user.passwordHash))) throw invalid;
+  if (!(await bcrypt.compare(String(password), user.passwordHash))) {
+    loginGuard.failed(accountKey, req.ip);
+    throw invalid;
+  }
+  loginGuard.succeeded(accountKey);
+  /*
+   * The password is known to be right here, the only moment it is in memory:
+   * remember whether it would fail today's rules, only to show a friendly
+   * "make your password stronger" tip in the settings. Nobody is forced to
+   * change it.
+   */
+  const weak = !validatePassword(String(password), passwordContext(user)).ok;
+  if (Boolean(user.passwordIsWeak) !== weak) {
+    user.passwordIsWeak = weak;
+    await User.updateOne({ _id: user._id }, { $set: { passwordIsWeak: weak } });
+  }
   /*
    * Correct credentials but not usable yet. Pending and deactivated are
    * different situations and get different wording — "waiting for approval"
@@ -78,9 +109,7 @@ export async function register(req, res) {
 
   if (!firstName?.trim() || !lastName?.trim()) throw httpError(400, 'First and last name are required.');
   if (!email?.trim()) throw httpError(400, 'Email is required.');
-  if (!password || String(password).length < MIN_PASSWORD_LENGTH) {
-    throw httpError(400, `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
-  }
+  assertGoodPassword(password, { firstName, lastName, email, schoolId });
   /*
    * Only students self-register. The role is still read from the body so a
    * request asking for anything else gets a clear refusal instead of silently
@@ -167,20 +196,18 @@ export async function me(req, res) {
 export async function changePassword(req, res) {
   const { currentPassword, newPassword } = req.body ?? {};
   if (!currentPassword) throw httpError(400, 'Enter your current password.');
-  if (!newPassword || String(newPassword).length < MIN_PASSWORD_LENGTH) {
-    throw httpError(400, `New password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
-  }
+  const user = await User.findById(req.user._id);
+  if (!user) throw httpError(404, 'Account not found.');
+  assertGoodPassword(newPassword, passwordContext(user));
   if (String(newPassword) === String(currentPassword)) {
     throw httpError(400, 'Choose a password different from your current one.');
   }
-
-  const user = await User.findById(req.user._id);
-  if (!user) throw httpError(404, 'Account not found.');
   if (!(await bcrypt.compare(String(currentPassword), user.passwordHash))) {
     throw httpError(401, 'Current password is incorrect.');
   }
 
   user.passwordHash = await bcrypt.hash(String(newPassword), SALT_ROUNDS);
+  user.passwordIsWeak = false;
   await user.save();
   res.json({ updated: true });
 }

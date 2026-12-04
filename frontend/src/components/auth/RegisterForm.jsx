@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Button from '../common/Button.jsx';
 import { SelectInput, TextInput } from '../common/Form.jsx';
 import Icon from '../common/Icon.jsx';
+import PasswordFeedback, { PasswordMatch, passwordReady } from '../common/PasswordFeedback.jsx';
 import { ROLES } from '../../constants/roles.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
@@ -38,11 +39,19 @@ export default function RegisterForm({ onSuccess, onPendingApproval }) {
   const sections = useAsync(listSectionOptions, []);
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState('');
+  // A password problem from the server, shown under the password field.
+  const [passwordError, setPasswordError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   // Required, and never pre-ticked: agreeing has to be the student's own act.
   const [agreed, setAgreed] = useState(false);
 
-  const update = (field) => (event) => setForm({ ...form, [field]: event.target.value });
+  const update = (field) => (event) => {
+    setForm({ ...form, [field]: event.target.value });
+    if (field === 'password') setPasswordError('');
+  };
+  // The person, for the "not your name or school ID" rule.
+  const person = { firstName: form.firstName, lastName: form.lastName, email: form.email, schoolId: form.schoolId };
+  const canSubmit = agreed && !isSubmitting && passwordReady(form.password, form.confirmPassword, person);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -58,7 +67,8 @@ export default function RegisterForm({ onSuccess, onPendingApproval }) {
       if (result.requiresApproval) onPendingApproval();
       else onSuccess();
     } catch (err) {
-      setError(err.message);
+      if (err.code === 'weak_password') setPasswordError((err.problems ?? [err.message]).join(' '));
+      else setError(err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -121,30 +131,34 @@ export default function RegisterForm({ onSuccess, onPendingApproval }) {
       />
       </div>
 
-      <div className="login-row login-field">
+      <div className="login-field">
         <TextInput
           label="Password"
           type="password"
           autoComplete="new-password"
           value={form.password}
           onChange={update('password')}
-          placeholder="••••••••"
+          aria-describedby="register-password-help"
+          aria-invalid={Boolean(passwordError)}
           required
         />
+        <PasswordFeedback id="register-password-help" password={form.password} context={person} serverError={passwordError} />
+      </div>
+      <div className="login-field">
         <TextInput
           label="Confirm password"
           type="password"
           autoComplete="new-password"
           value={form.confirmPassword}
           onChange={update('confirmPassword')}
-          placeholder="••••••••"
           required
         />
+        <PasswordMatch password={form.password} confirm={form.confirmPassword} />
       </div>
 
       <p className="register-hint">
         <Icon name="info" size={14} />
-        Use at least 8 characters. Your instructor approves new accounts before you can sign in.
+        Your instructor approves new accounts before you can sign in.
       </p>
 
       <label className="terms-check">
@@ -162,7 +176,7 @@ export default function RegisterForm({ onSuccess, onPendingApproval }) {
       </label>
 
       <div className="login-actions login-actions--single">
-        <Button type="submit" size="lg" isLoading={isSubmitting} disabled={!agreed || isSubmitting}>Create account</Button>
+        <Button type="submit" size="lg" isLoading={isSubmitting} disabled={!canSubmit}>Create account</Button>
       </div>
     </form>
   );
