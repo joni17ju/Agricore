@@ -46,7 +46,7 @@ npm run check:live-version              # is the live API on the latest origin/m
 npm run check:live-version -- --wait 15 # check every minute for up to 15 minutes (after a push)
 ```
 
-It prints the live commit, the latest commit on `origin/main`, and **UP TO DATE** or **BEHIND** (exit code 0 or 1). A server older than the `version` field is recognised by which routes it has (a route that exists answers 401 without login; a missing one answers 404).
+It prints the live commit, the latest commit on `origin/main`, and **UP TO DATE** or **BEHIND** (exit code 0 or 1). The live server counts as up to date when it includes the latest commit that changed `backend/`: with the Root Directory set to `backend`, Render does not rebuild the API for commits that only touch the web app or the docs (or for an empty commit). A server older than the `version` field is recognised by which routes it has (a route that exists answers 401 without login; a missing one answers 404).
 
 A low `uptimeSeconds` alone does not prove a deploy: the free plan stops the service after a while without traffic and starts it again on the next request (the "Keep API awake" GitHub Action pings it every 10 minutes). Compare the **commit**.
 
@@ -74,6 +74,11 @@ npm test
   - A suspended service.
   - A build that failed on Render's side (for example its Node version), with the old instance kept running.
   - The empty commit could not have helped in any case: when the Root Directory is `backend`, Render skips commits that change nothing inside it.
+- **Outcome:** the next push, `0df9db3` (the changes below, inside `backend/`), was live about a minute later. It runs Node v24.23.0 and `/api/health` reports the commit. Every route answers again, and `npm run check:live-version` says UP TO DATE.
+- **What it suggests (not proven, because Render's own logs are not visible from the repository):**
+  - Either Render did not start a deploy for `853cc36` (a missed GitHub event), or a build on Render failed and the old instance kept running.
+  - One candidate for a failed build: `engines.node` `>=20` let Render choose the newest Node, which is 26 since 30 November. The Node 26 Linux binary needs the system library `libatomic`. It could not start on a test Linux machine without it, while Node 20 and 24 worked.
+  - Pinning Node 24 removes that risk either way. Render's **Events** page for 4 December would show which of the two happened.
 - **Changes made so deploys can be checked and repeated:**
   - The running commit in `/api/health`.
   - `npm run check:live-version`.

@@ -5,8 +5,9 @@
  *   npm run check:live-version -- --wait 15    poll every minute for up to 15 minutes
  *   LIVE_API_URL=https://other.onrender.com/api npm run check:live-version
  *
- * Read-only: it calls the live GET /api/health (no login) and asks GitHub
- * which commit origin/main points to (git ls-remote). The health endpoint
+ * Read-only: it calls the live GET /api/health (no login), fetches origin/main
+ * and compares with the latest commit that changed backend/ (Render rebuilds
+ * the API only for those when its Root Directory is backend). The health endpoint
  * reports the commit Render built (RENDER_GIT_COMMIT). A server older than
  * that field is recognised by which routes answer (401 = the route exists,
  * 404 = it does not): see ROUTE_MARKERS.
@@ -31,11 +32,13 @@ const ROUTE_MARKERS = [
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const short = (sha) => (sha ? String(sha).slice(0, 7) : '—');
 
+/** The newest commit on origin/<branch> that changed backend/ (what the API should run), and the branch head. */
 function latestCommit() {
-  const out = execFileSync('git', ['ls-remote', 'origin', `refs/heads/${BRANCH}`], { encoding: 'utf8' }).trim();
-  const sha = out.split(/\s+/)[0];
-  if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error(`git ls-remote gave no commit for ${BRANCH}`);
-  return sha;
+  execFileSync('git', ['fetch', '--quiet', 'origin', BRANCH], { stdio: 'ignore' });
+  const head = execFileSync('git', ['rev-parse', `origin/${BRANCH}`], { encoding: 'utf8' }).trim();
+  const backend = execFileSync('git', ['log', '-1', '--format=%H', `origin/${BRANCH}`, '--', ':/backend'], { encoding: 'utf8' }).trim();
+  if (!/^[0-9a-f]{40}$/.test(head)) throw new Error(`no commit for origin/${BRANCH}`);
+  return { head, backend: /^[0-9a-f]{40}$/.test(backend) ? backend : head };
 }
 
 /** Whether `older` is an ancestor of `newer` in the local clone (null when the local clone does not know them). */
@@ -64,15 +67,16 @@ async function checkOnce(latest) {
   const v = health.body?.version ?? null;
   console.log(`Live API:      ${API}`);
   console.log(`Health:        HTTP ${health.status}, ${health.body?.status ?? '?'}, database ${health.body?.database ?? '?'}, up ${health.body?.uptimeSeconds ?? '?'} s`);
-  console.log(`origin/${BRANCH}:   ${short(latest)}`);
+  console.log(`origin/${BRANCH}:   ${short(latest.head)}${latest.backend !== latest.head ? ` (latest backend change: ${short(latest.backend)})` : ''}`);
   if (v?.commit) {
     console.log(`Live commit:   ${short(v.commit)}${v.branch ? ` (${v.branch})` : ''}, Node ${v.node}, started ${v.startedAt}`);
-    if (v.commit === latest || latest.startsWith(v.commit)) {
-      console.log('Result:        UP TO DATE: the live server runs the latest commit.');
+    // Up to date when it runs the branch head, or anything that already includes the latest backend change.
+    if (v.commit === latest.head || isAncestor(latest.backend, v.commit) === true) {
+      console.log(`Result:        UP TO DATE: the live server runs ${v.commit === latest.head ? 'the latest commit' : 'the latest backend change'}.`);
       return 0;
     }
-    const behind = isAncestor(v.commit, latest);
-    console.log(`Result:        BEHIND: the live server runs ${short(v.commit)}, origin/${BRANCH} is ${short(latest)}${behind === false ? ' (not an ancestor: another branch?)' : ''}.`);
+    const behind = isAncestor(v.commit, latest.head);
+    console.log(`Result:        BEHIND: the live server runs ${short(v.commit)}, the latest backend change is ${short(latest.backend)}${behind === false ? ' (not an ancestor: another branch?)' : ''}.`);
     return 1;
   }
   console.log('Live commit:   not reported (this server is older than the version field in /api/health).');
