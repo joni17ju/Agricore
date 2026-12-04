@@ -4,15 +4,35 @@ import { CharacterBadge } from '../scenario/Characters.jsx';
 
 const STATUS = { open: 'Open', diagnosing: 'Diagnosing', answered: 'Answered' };
 
-/** One client request as a notification card: avatar, name, status chip, the message, and (opened) the field history and "Diagnose this". */
+/** Open and in-progress requests first; answered ones (crossed out) at the bottom, each group in the level's order. */
+export const byStatus = (requests, statusOf) => [
+  ...requests.filter((q) => statusOf(q.id) !== 'answered'),
+  ...requests.filter((q) => statusOf(q.id) === 'answered'),
+];
+
+/**
+ * One client request as a notification card: avatar, name, status chip, the
+ * message, and (opened) the field history and "Diagnose this". Once a page
+ * answering it is submitted, the card turns gray, a line is drawn across the
+ * message (instantly under reduced motion) and the chip reads "Answered" with
+ * a check. The line only means the student answered, not that the answer
+ * was right.
+ */
 export function RequestCard({ q, status, expanded, onToggle, onDiagnose, clamp = true, index = 0 }) {
+  const answered = status === 'answered';
   return (
-    <li className={`pc-note-card is-${status} ${expanded ? 'is-expanded' : ''} ${clamp ? 'is-clamped' : ''}`} style={{ '--i': index }}>
+    <li className={`pc-note-card is-${status} ${expanded ? 'is-expanded' : ''} ${clamp ? 'is-clamped' : ''}`} style={{ '--i': index }} data-request={q.id}>
       <button type="button" className="pc-note-card__main" onClick={onToggle} aria-expanded={expanded}>
-        <CharacterBadge id={q.avatar || 'ramon'} expression={status === 'answered' ? 'happy' : 'thinking'} />
+        <CharacterBadge id={q.avatar || 'ramon'} expression={answered ? 'happy' : 'thinking'} />
         <span className="pc-note-card__body">
-          <span className="pc-note-card__who"><strong>{q.from}</strong><span className={`pc-chip is-${status}`}>{STATUS[status]}</span></span>
-          <span className="pc-note-card__msg">{q.text}</span>
+          <span className="pc-note-card__who">
+            <strong>{q.from}</strong>
+            <span className={`pc-chip is-${status}`}>{answered && <Icon name="check" size={12} />} {STATUS[status]}</span>
+          </span>
+          <span className="pc-note-card__msg">
+            {answered && <span className="sr-only">Answered: </span>}
+            {answered ? <s>{q.text}</s> : q.text}
+          </span>
         </span>
       </button>
       {expanded && (
@@ -20,7 +40,7 @@ export function RequestCard({ q, status, expanded, onToggle, onDiagnose, clamp =
           {q.role && <p className="pc-muted">{q.role}</p>}
           {q.history && <p><strong>Field history:</strong> {q.history}</p>}
           <button type="button" className="pc-diagnose" onClick={() => onDiagnose(q)}>
-            <Icon name="book" size={16} /> Diagnose this
+            <Icon name="book" size={16} /> {answered ? 'See the page' : 'Diagnose this'}
           </button>
         </div>
       )}
@@ -33,11 +53,21 @@ export function RequestList({ requests, statusOf, onDiagnose, initial = null }) 
   const [expanded, setExpanded] = useState(initial);
   return (
     <ol className="pc-notes__list">
-      {requests.map((q, i) => (
+      {byStatus(requests, statusOf).map((q, i) => (
         <RequestCard key={q.id} q={q} index={i} status={statusOf(q.id)} expanded={expanded === q.id} clamp={expanded !== q.id}
           onToggle={() => setExpanded((e) => (e === q.id ? null : q.id))} onDiagnose={onDiagnose} />
       ))}
     </ol>
+  );
+}
+
+/** The bell with the number of open requests; `pulse` changes when a request was just answered, to draw the eye. */
+export function Bell({ count, pulse = 0, size = 20 }) {
+  return (
+    <span className={`pc-bell ${pulse ? 'is-pulse' : ''}`} key={pulse} aria-hidden="true">
+      <Icon name="bell" size={size} />
+      {count > 0 && <span className="pc-bell__badge">{count}</span>}
+    </span>
   );
 }
 
@@ -47,16 +77,13 @@ export function RequestList({ requests, statusOf, onDiagnose, initial = null }) 
  * selected or latest open request. Tapping the card or "See all" opens the
  * full list in a popover above the layout; nothing here scrolls.
  */
-export default function RequestsBar({ requests, statusOf, featured, onSeeAll }) {
+export default function RequestsBar({ requests, statusOf, featured, onSeeAll, pulse = 0 }) {
   const openCount = requests.filter((q) => statusOf(q.id) !== 'answered').length;
   const q = featured ?? requests[0];
   return (
     <section className="pc-notes" aria-label="Client requests" data-tour="notifications">
       <header className="pc-notes__head">
-        <span className="pc-bell" aria-hidden="true">
-          <Icon name="bell" size={20} />
-          {openCount > 0 && <span className="pc-bell__badge">{openCount}</span>}
-        </span>
+        <Bell count={openCount} pulse={pulse} />
         <strong className="pc-notes__title">Requests <span className="sr-only">({openCount} open)</span></strong>
         <button type="button" className="pc-seeall" onClick={() => onSeeAll(null)} aria-haspopup="dialog">
           See all ({requests.length})

@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react';
-import { applyToolUse, clinicRules, hintFor, publicClinic } from '../../../utils/plantClinic.js';
+import { applyToolUse, clinicRules, hintFor, publicClinic, submitClinicPage, submittedPages } from '../../../utils/plantClinic.js';
 import PlantClinicGame from './PlantClinicGame.jsx';
 
 /**
@@ -10,12 +10,12 @@ import PlantClinicGame from './PlantClinicGame.jsx';
  */
 export default function ClinicPreview({ mission, onComplete, ...rest }) {
   const draft = mission.scenarioData;
-  const record = useRef({ uses: {}, seen: {}, hints: 0, hinted: [] });
+  const record = useRef({ uses: {}, seen: {}, hints: 0, hinted: [], pages: {} });
   const api = useMemo(() => ({
     tool: async (plantId, tool) => {
       const r = applyToolUse(draft, record.current, plantId, tool);
       if (!r.ok) throw Object.assign(new Error(r.error), { code: r.code });
-      record.current = r.record;
+      record.current = { ...record.current, ...r.record };
       return { ...r.clue, left: r.left };
     },
     hint: async () => {
@@ -26,7 +26,13 @@ export default function ClinicPreview({ mission, onComplete, ...rest }) {
       record.current = { ...record.current, hints: record.current.hints + 1, hinted: [...record.current.hinted, h.plantId] };
       return { ...h, hintsLeft: rules.hintsPerLevel - record.current.hints };
     },
+    page: async (plantId, page) => {
+      const r = submitClinicPage(draft, record.current, plantId, page);
+      if (!r.ok) throw Object.assign(new Error(r.error), { code: r.code });
+      record.current = r.record;
+      return { plantId, submitted: true };
+    },
   }), [draft]);
   const shown = useMemo(() => ({ ...mission, scenarioData: publicClinic(draft) }), [mission, draft]);
-  return <PlantClinicGame {...rest} mission={shown} api={api} onComplete={(answers) => onComplete(answers, { clinic: record.current })} />;
+  return <PlantClinicGame {...rest} mission={shown} api={api} onComplete={() => onComplete({ pages: submittedPages(record.current) }, { clinic: record.current })} />;
 }

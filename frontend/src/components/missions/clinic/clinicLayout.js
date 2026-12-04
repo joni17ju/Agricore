@@ -93,7 +93,10 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
 /**
  * A modal popover or sheet: moves focus into it when it opens, keeps Tab
  * inside it, closes on Escape, and gives focus back to what opened it.
+ * Only the topmost open one listens (a confirmation over the journal sheet
+ * closes alone).
  */
+const openDialogs = [];
 export function useDialog(ref, open, onClose) {
   const closeRef = useRef(onClose);
   useEffect(() => {
@@ -105,7 +108,9 @@ export function useDialog(ref, open, onClose) {
     const el = ref.current;
     const first = el?.querySelector('[data-autofocus]') ?? el?.querySelector(FOCUSABLE);
     first?.focus({ preventScroll: true });
+    openDialogs.push(el);
     const onKey = (e) => {
+      if (openDialogs[openDialogs.length - 1] !== el) return;
       if (e.key === 'Escape') {
         // The tutorial handles its own Escape (skip); leave it alone while it runs.
         if (document.querySelector('.ipm-coach')) return;
@@ -128,6 +133,8 @@ export function useDialog(ref, open, onClose) {
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
+      const at = openDialogs.lastIndexOf(el);
+      if (at > -1) openDialogs.splice(at, 1);
       if (back && document.contains(back) && typeof back.focus === 'function') back.focus({ preventScroll: true });
     };
   }, [ref, open]);

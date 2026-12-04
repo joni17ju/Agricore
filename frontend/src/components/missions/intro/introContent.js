@@ -312,7 +312,8 @@ function clinic(d, ctx) {
       { icon: 'hand', title: 'Pick a plant', text: 'Tap a plant on the shelf.' },
       { icon: 'zoom-in', title: 'Use your tools', text: tools.includes('microscope') ? 'Zoom, Underside, Stem & Roots, Microscope, Field Notes.' : 'Zoom, Underside, Stem & Roots, Field Notes.' },
       { icon: 'book', title: 'Note your clues', text: 'Add each clue to the plant\'s journal page.' },
-      { icon: 'check-circle', title: 'Submit your diagnosis', text: 'Answer every client request, then submit.' },
+      { icon: 'check-circle', title: 'Submit each page', text: 'Fill a plant\'s page and press Submit diagnosis: its client is crossed out.' },
+      { icon: 'trophy', title: 'Finish the level', text: 'When every client is crossed out, finish and see each page\'s result.' },
     ],
     goals: [
       { id: 'match', chip: 'Match every client', text: 'Find the plant each client describes.' },
@@ -322,7 +323,7 @@ function clinic(d, ctx) {
     ],
     keys: 'Tab moves between plants and tools · Enter picks · in the scope: arrows move, + and − zoom, Enter marks',
     ...(livePreview(ctx) ? {
-      caption: 'Examine the plants and diagnose them for your clients',
+      caption: 'Examine the plants, submit each diagnosis, then see the result of every page',
       picture: {
         live: true,
         kind: 'clinic-live',

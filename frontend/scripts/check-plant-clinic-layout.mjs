@@ -15,8 +15,11 @@
  *
  * For each size it plays Level 5 (the most plants and requests) and Level 1,
  * puts a plant under the zoom scope, pins its clue, opens the journal on its
- * page and picks "Sick", opens and closes the requests (popover or sheet),
- * and checks:
+ * page and picks "Sick", fills the page and submits it (the confirmation),
+ * opens the requests with that client crossed out (popover or sheet), then
+ * submits the other clients' pages, finishes the level and looks at the
+ * results (the summary and a page with its badge, marks and tags), and
+ * checks:
  *   - no horizontal scrollbar on the page or on any game panel (the phone
  *     shelves strip scrolls sideways on purpose), and no page scroll;
  *   - the top bar, tools, shelves, stage, observation note, requests,
@@ -27,7 +30,9 @@
  *     cut sideways;
  *   - the journal has one scrolling area, never nested scrollbars, and its
  *     Submit diagnosis button is visible and not covered;
- *   - tap targets are at least 44 px.
+ *   - tap targets are at least 44 px;
+ *   - the result badge, the field marks and the answer tags stay inside the
+ *     page and never cover each other or the plant's name tag.
  * Exit code 1 if anything fails.
  */
 import fs from 'node:fs';
@@ -119,7 +124,7 @@ function measure(state) {
   const ov = (a, b) => a && b && a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
   const name = (e) => `${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]}`;
   const one = (sel) => [...document.querySelectorAll(sel)].find(vis) ?? null;
-  const overlay = one('.pc-sheet, .pc-popover');
+  const overlay = one('.pc-confirm') ?? one('.pc-sheet, .pc-popover');
 
   // Panels: inside the window; no overlaps between them.
   const panels = { topbar: '.mission-topbar', tools: '.pc-tools', shelves: '.pc-house', stage: '.pc-stage', note: '.pc-note', requests: '.pc-side .pc-notes', journal: '.pc-side .pc-book, .pc-side .pc-book-closed', dock: '.pc-dock' };
@@ -135,12 +140,12 @@ function measure(state) {
   const noteOverArt = Boolean(art && boxes.note && ov(box(art), boxes.note));
 
   // Controls: inside the window (or inside the open overlay), and 44 px tap targets.
-  const controls = [...document.querySelectorAll('.mission-topbar a, .mission-topbar button, .pc-tool, .pc-shelfplant, .pc-zbtn, .pc-iconbtn, .pc-pin, .pc-seeall, .pc-dockbtn, .pc-book-closed, .pc-ribbon, .pc-seg__opt, .pc-submit, .pc-topbtn, .pc-diagnose, .pc-more__item, .pc-note-card__main')]
+  const controls = [...document.querySelectorAll('.mission-topbar a, .mission-topbar button, .pc-tool, .pc-shelfplant, .pc-zbtn, .pc-iconbtn, .pc-pin, .pc-seeall, .pc-dockbtn, .pc-book-closed, .pc-ribbon, .pc-seg__opt, .pc-submit, .pc-topbtn, .pc-diagnose, .pc-more__item, .pc-note-card__main, .pc-finish, .pc-confirm__btn, .pc-reqopt')]
     .filter(vis)
     .filter((e) => !overlay || overlay.contains(e) || e.closest('.mission-topbar'));
   const strip = one('.pc[data-layout="phone"] .pc-shelves, .pc[data-layout="landscape"] .pc-shelves');
   // A control scrolled out of view inside its own scrolling area (the shelves strip, the journal page, a sheet) is fine.
-  const scrolledAway = (e) => (strip && strip.contains(e)) || e.closest('.pc-book__spread, .pc-sheet__body, .pc-popover__body, .pc-note__body');
+  const scrolledAway = (e) => (strip && strip.contains(e)) || e.closest('.pc-book__spread, .pc-sheet__body, .pc-popover__body, .pc-note__body, .pc-confirm');
   const offscreen = controls.filter((e) => !scrolledAway(e) && !inside(box(e))).map(name);
   const small = controls.filter((e) => box(e).w < 43.5 || box(e).h < 43.5).map((e) => `${name(e)} ${Math.round(box(e).w)}×${Math.round(box(e).h)}`);
 
@@ -183,9 +188,20 @@ function measure(state) {
   if (overlay) {
     const b = box(overlay);
     const focusIn = overlay.contains(document.activeElement);
-    overlayInfo = { inside: inside(b), tall: overlay.classList.contains('pc-popover') ? b.h <= vh * 0.7 + 2 : true, focusIn };
+    overlayInfo = { inside: inside(b), tall: overlay.classList.contains('pc-popover') ? b.h <= vh * 0.7 + 2 : true, focusIn, confirm: overlay.classList.contains('pc-confirm') };
   }
-  return { state, layout: document.querySelector('.pc')?.dataset.layout, outside, overlaps, noteOverArt, offscreen, small, pageScroll, scrollX, barOverflow, clippedButtons, cutTags, journal, overlay: overlayInfo };
+  // Results and badges: inside the page, never over each other or the name tag; crossed-out cards inside the list.
+  const page = one('.pc-book__spread');
+  const pageBox = page ? box(page) : null;
+  const marks = page ? [...page.querySelectorAll('.pc-result, .pc-verdict, .pc-answer-tag, .pc-guess, .pc-stamp, .pc-page__tag, .pc-finished, .pc-totals')].filter(vis) : [];
+  const sideways = pageBox ? marks.filter((e) => box(e).l < pageBox.l - 1 || box(e).r > pageBox.r + 1).map(name) : [];
+  const tag = page?.querySelector('.pc-page__tag');
+  const badge = page?.querySelector('.pc-page__result');
+  const badgeOverTag = Boolean(tag && badge && vis(badge) && ov(box(tag), box(badge)));
+  const list = one('.pc-sheet .pc-notes__list, .pc-popover .pc-notes__list');
+  const cardsOut = list ? [...list.querySelectorAll('.pc-note-card')].filter((c) => box(c).l < box(list).l - 1 || box(c).r > box(list).r + 1).length : 0;
+  const results = { sideways, badgeOverTag, cardsOut, crossed: document.querySelectorAll('.pc-note-card.is-answered').length };
+  return { state, layout: document.querySelector('.pc')?.dataset.layout, outside, overlaps, noteOverArt, offscreen, small, pageScroll, scrollX, barOverflow, clippedButtons, cutTags, journal, overlay: overlayInfo, results };
 }
 
 async function main() {
@@ -242,6 +258,7 @@ async function main() {
           check(`${tag} ${m.state}: the top bar fits, no text cut in its buttons; no name tag cut`, !m.barOverflow && !m.clippedButtons.length && !m.cutTags.length, [...m.clippedButtons, ...m.cutTags].join('; '));
           if (m.journal) check(`${tag} ${m.state}: the journal has one scroll area (${m.journal.scrollers.length}), none sideways, Submit visible`, !m.journal.nested && !m.journal.hScroll.length && m.journal.submitOk && m.journal.inside, `${m.journal.scrollers.join(', ')} ${m.journal.hScroll.join(', ')} submit ${m.journal.submitOk}`);
           if (m.overlay) check(`${tag} ${m.state}: the overlay is inside the window, ≤70% high (popover), focus inside`, m.overlay.inside && m.overlay.tall && m.overlay.focusIn, JSON.stringify(m.overlay));
+          check(`${tag} ${m.state}: badges, marks and tags inside the page, the badge not over the name tag, cards inside the list`, !m.results.sideways.length && !m.results.badgeOverTag && !m.results.cardsOut, JSON.stringify(m.results));
         };
 
         // 1. Examine a plant: zoom, pin the clue.
@@ -278,13 +295,47 @@ async function main() {
           check(`${tag}: Escape closes the journal sheet`, !(await page.$('.pc-sheet')));
         }
 
+        // 2b. Fill the page for its client and submit it: the confirmation, then the locked page.
+        const examined = fx.content.levels[levelNo - 1];
+        const p1 = examined.plants[0];
+        const q1 = examined.requests.find((q) => q.answer.plantId === p1.id);
+        if (compact) await page.evaluate(() => document.querySelector('.pc-dock [data-tour="book"]')?.click());
+        await sleep(400);
+        await page.evaluate(() => [...document.querySelectorAll('.pc-ribbon')][1]?.click());
+        await sleep(400);
+        await page.evaluate((a, labels, reqIndex) => {
+          const setSel = (el, v) => { Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('change', { bubbles: true })); };
+          for (const l of labels) [...document.querySelectorAll('.pc-book .pc-check')].find((x) => x.textContent.trim() === l)?.querySelector('input')?.click();
+          const sels = document.querySelectorAll('.pc-book .pc-select select');
+          setSel(sels[0], a.cause);
+          setSel(sels[1], a.disease);
+          document.querySelectorAll('.pc-book .pc-reqopt input')[reqIndex]?.click();
+        }, p1.diagnosis, p1.diagnosis.symptoms.map((id) => examined.symptomOptions.find((o) => o.id === id)?.label), examined.requests.indexOf(q1) + 1);
+        await sleep(350);
+        report(await page.evaluate(measure, 'page filled'));
+        await page.evaluate(() => document.querySelector('.pc-submit:not(:disabled)')?.click());
+        await sleep(400);
+        check(`${tag}: Submit diagnosis asks for confirmation`, Boolean(await page.$('.pc-confirm')));
+        report(await page.evaluate(measure, 'confirm'));
+        await shot('2b-confirm');
+        await page.evaluate(() => document.querySelector('.pc-confirm [data-confirm]')?.click());
+        await sleep(900);
+        report(await page.evaluate(measure, 'submitted'));
+        await shot('2c-submitted');
+        if (compact) {
+          await page.keyboard.press('Escape');
+          await sleep(300);
+        }
+
         // 3. The requests: the popover (desktop) or the sheet; Escape closes it.
         if (compact) await page.evaluate(() => document.querySelector('[data-tour="requests-btn"]')?.click());
         else await page.evaluate(() => document.querySelector('.pc-seeall')?.click());
         await sleep(450);
         await page.evaluate(() => document.querySelector('.pc-sheet .pc-note-card__main, .pc-popover .pc-note-card__main')?.click());
         await sleep(250);
-        report(await page.evaluate(measure, 'requests'));
+        const reqState = await page.evaluate(measure, 'requests');
+        report(reqState);
+        check(`${tag}: the answered client is crossed out in the list`, reqState.results.crossed >= 1);
         await shot('3-requests');
         const cards = await page.$$eval('.pc-sheet .pc-note-card, .pc-popover .pc-note-card', (e) => e.length);
         check(`${tag}: every request is in the list (${cards})`, cards === (await page.evaluate(() => document.querySelectorAll('.pc-sheet .pc-note-card, .pc-popover .pc-note-card').length)) && cards >= 2);
@@ -300,6 +351,39 @@ async function main() {
           await page.keyboard.press('Escape');
           await sleep(150);
         }
+        // 5. The other clients' pages (sent through the API, as another tab would), Resume, Finish level, the results.
+        const runKey = await page.evaluate(() => Object.keys(localStorage).find((k) => k.startsWith('agricore.ipmRun.')));
+        const attemptId = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).attemptId, runKey);
+        for (const q of examined.requests.filter((x) => x !== q1)) {
+          const p = examined.plants.find((x) => x.id === q.answer.plantId);
+          await ctx.call('POST', `/missionAttempts/${attemptId}/clinic/tool`, { token: fx.token, body: { plantId: p.id, tool: 'scope' } });
+          const r = await ctx.call('POST', `/missionAttempts/${attemptId}/clinic/page`, { token: fx.token, body: { plantId: p.id, page: { status: 'sick', symptoms: p.diagnosis.symptoms, cause: p.diagnosis.cause, disease: p.diagnosis.disease, request: q.id, marks: [], pinned: ['scope'] } } });
+          if (r.status !== 200) throw new Error(`page submit ${r.status} ${JSON.stringify(r.body)}`);
+        }
+        await page.reload({ waitUntil: 'networkidle2' });
+        await page.waitForSelector('.mi__start', { timeout: 60000 });
+        await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /^Resume/.test(b.textContent.trim()))?.click());
+        await page.waitForSelector('.pc5', { timeout: 60000 });
+        await page.waitForSelector('.pc-topfinish', { timeout: 20000 });
+        await sleep(500);
+        report(await page.evaluate(measure, 'ready to finish'));
+        await shot('5-ready');
+        await page.click('.pc-topfinish');
+        await page.waitForSelector('.pc-finished.is-pass, .pc-finished.is-fail', { timeout: 30000 });
+        await sleep(900);
+        report(await page.evaluate(measure, 'results'));
+        await shot('6-results');
+        await page.evaluate(() => [...document.querySelectorAll('.pc-ribbon')][1]?.click());
+        await sleep(500);
+        const resPage = await page.evaluate(measure, 'result page');
+        report(resPage);
+        check(`${tag}: the result page shows its badge`, await page.evaluate(() => Boolean(document.querySelector('.pc-page__result'))));
+        await shot('7-result-page');
+        // The bottom of the page: the field marks and tags, scrolled into view.
+        await page.evaluate(() => document.querySelector('.pc-book .pc-page--right')?.scrollIntoView({ block: 'end' }));
+        await sleep(300);
+        report(await page.evaluate(measure, 'result marks'));
+        await shot('8-result-marks');
         check(`${tag}: no page errors`, !errors.length, errors.join(' | '));
         await page.close();
       }

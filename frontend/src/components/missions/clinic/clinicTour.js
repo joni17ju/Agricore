@@ -6,7 +6,9 @@
  * The tutorial runs on a built-in PRACTICE PLANT that is not part of any
  * level: its tool clues come from DEMO_DATA here, in the browser, so nothing
  * in the tutorial reaches the server's record, spends a tool use or a hint,
- * or appears in the submitted journal (stripPractice).
+ * or appears in the submitted journal (stripPractice). It also has a
+ * PRACTICE CLIENT, whose request is crossed out when the practice page is
+ * submitted: that submission is a demo, worked out here, never sent.
  *
  * Steps are { id, title, text, target, since?, when?, before?, wait? }:
  *   target  a data-tour name, or null (a centred card)
@@ -45,6 +47,27 @@ export const DEMO_DATA = {
   }],
 };
 export const PRACTICE_PLANT = publicClinic(DEMO_DATA).plants[0];
+
+/** The practice client (shown only during the tutorial). */
+export const PRACTICE_REQUEST = Object.freeze({
+  id: 'practice-request',
+  from: 'Practice client',
+  avatar: 'mila',
+  role: 'Tutorial only',
+  text: 'My tomato has a round brown spot with a yellow ring. What is wrong with it? (Practice request: it does not count.)',
+  history: 'Rainy week. (Practice.)',
+});
+
+/** A finished practice page, written with the level's own answer lists (any choice will do: it is never scored). */
+export function practiceAnswers(data) {
+  return {
+    status: 'sick',
+    symptoms: [data?.symptomOptions?.[0]?.id].filter(Boolean),
+    cause: 'fungus',
+    disease: data?.diseaseOptions?.[0]?.id,
+    request: PRACTICE_REQUEST.id,
+  };
+}
 
 /** Tool clues for the practice plant: worked out here, never counted (unlimited, no server). */
 export function practiceTool(tool) {
@@ -143,11 +166,29 @@ export function buildClinicTour({ level, data, mode }) {
     {
       // The form sits lower on the page: scroll it into view inside the journal first.
       id: 'journal', target: () => inView('[data-tour="journal-status"]'), title: 'The diagnosis page', before: (c) => c.openBook(PRACTICE_ID),
-      text: 'On the right page decide: healthy or sick? Then tick the symptoms, choose the likely cause (fungus, bacterium, virus, nematode or abiotic), pick the disease and match the page to a client. When every client has a finished page, press Submit diagnosis on the last page.',
+      text: 'On the right page decide: healthy or sick? For a sick plant you then tick the symptoms, choose the likely cause (fungus, bacterium, virus, nematode or abiotic), pick the disease and match the page to a client.',
       wait: { prompt: 'Pick Sick for the practice tomato.', done: (c) => c.status(PRACTICE_ID) === 'sick', showMe: (c) => c.setStatus(PRACTICE_ID, 'sick') },
     },
+    {
+      id: 'fill', target: () => inView('[data-tour="journal-match"]'), title: 'Fill the page', before: (c) => c.openBook(PRACTICE_ID),
+      text: 'Tick a symptom, choose the cause and the disease, and match the page to the Practice client. The footer of the page says what is still needed.',
+      wait: { prompt: 'Finish the practice page.', done: (c) => c.ready(PRACTICE_ID), showMe: (c) => c.fillPractice() },
+    },
+    {
+      id: 'submit', target: () => inView('[data-tour="journal-submit"]'), title: 'Submit diagnosis', before: (c) => c.openBook(PRACTICE_ID),
+      text: 'Each page has its own Submit diagnosis button. A small box asks you to confirm: after you submit, the page is locked and cannot be changed. (This one is only practice: nothing is sent or scored.)',
+      wait: { prompt: 'Press Submit diagnosis, then Submit.', done: (c) => c.locked(PRACTICE_ID), showMe: (c) => c.submitPractice() },
+    },
+    {
+      id: 'crossed', target: (c) => document.querySelector(c.compact ? '[data-tour="requests-btn"]' : '[data-tour="notifications"]'), title: 'The client is crossed out', before: (c) => { if (c.compact) c.closeBook(); },
+      text: 'The request you answered is crossed out and marked Answered, and the bell counts one request fewer. It only means you answered it: whether you were right shows at the end.',
+    },
+    {
+      id: 'finish', target: null, title: 'Finish the level',
+      text: 'When every client is crossed out, Finish level appears on the front page of the journal and at the top of the screen. Then every page shows its result: a badge like "4 of 5 correct", a check or a cross beside each answer, the correct answers, and a Guess tag where no clue was pinned.',
+    },
     { id: 'hint', target: 'tool-hint', before: (c) => { c.closeBook(); if (c.menu) c.openMenu(); }, title: 'Hints', text: `Stuck? A hint highlights a plant worth examining. Each hint costs ${data?.hintPenalty ?? 5} points.` },
-    { id: 'score', target: null, before: (c) => c.closeMenu?.(), title: 'How you pass', text: 'Your score is out of 100: the right plant, cause and disease for each client, the symptoms you circled and ticked, healthy or sick calls, and using tools wisely. Score 70% or more to pass. The practice plant now leaves the shelf. Good luck!' },
+    { id: 'score', target: null, before: (c) => c.closeMenu?.(), title: 'How you pass', text: 'Your score is out of 100: the right plant, cause and disease for each client, the symptoms you circled and ticked, healthy or sick calls, and using tools wisely. Score 70% or more to pass. The practice plant and the practice client now leave. Good luck!' },
   ].filter((s) => !s.when || s.when());
   if (mode === 'full') return all;
   const fresh = all.filter((s) => s.since === level);

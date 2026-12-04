@@ -15,7 +15,7 @@ import { scoreMission } from '../utils/scoring.js';
 import { validateActions } from '../utils/populationSim.js';
 import { validateFarmLog } from '../utils/ipmFarm.js';
 import { checkRound, dealCards, factsFor, hintFor, labellingRules, revealRound, roundsOf } from '../utils/photoLabelling.js';
-import { checkClinicAnswers, clinicRules, hintFor as clinicHintFor, applyToolUse } from '../utils/plantClinic.js';
+import { checkClinicAnswers, clinicReady, clinicRules, hintFor as clinicHintFor, applyToolUse, submitClinicPage, submittedPages } from '../utils/plantClinic.js';
 import { applyClue, checkPestAnswers, checkSpecimen, pestHint, pestRules } from '../utils/pestId.js';
 
 /** Games scored by replaying the student's moves with the session's seed. */
@@ -209,7 +209,8 @@ async function claimSession({ attemptId, studentId, missionId }) {
  * wasn't earned. score, xpEarned and isPassed in the request body are ignored.
  */
 export async function createMissionAttempt(req, res) {
-  const { attemptId, studentId, missionId, answers, timeSpentSeconds = 0 } = req.body ?? {};
+  const { attemptId, studentId, missionId, timeSpentSeconds = 0 } = req.body ?? {};
+  let { answers } = req.body ?? {};
   if (!answers || typeof answers !== 'object') throw httpError(400, 'answers is required.');
 
   const student = await User.findById(toObjectId(studentId, 'studentId'));
@@ -238,6 +239,14 @@ export async function createMissionAttempt(req, res) {
       : 'These labels could not be checked: the rounds are missing.');
   }
   if (CLINIC_GAMES.includes(gameType)) {
+    /*
+     * Pages submitted one by one are locked in the session record: they are
+     * the journal that is scored, whatever the browser sends now. (A play
+     * with no page submitted that way is the single-submit journal of an
+     * older page, checked as before.)
+     */
+    const pages = await lockedClinicPages(attemptId, req.user._id);
+    if (pages) answers = { pages };
     // Unfinished, malformed or tampered journals are refused before anything is recorded.
     const checked = checkClinicAnswers(mission.scenarioData, answers);
     if (!checked.ok) throw sessionError(400, checked.code ?? 'answers_invalid', checked.error);
@@ -273,6 +282,11 @@ export async function createMissionAttempt(req, res) {
     }
     if (CLINIC_GAMES.includes(gameType) && !session?.clinic) {
       throw sessionError(409, 'attempt_invalid', 'This try was started before an update. Please restart the mission.');
+    }
+    // The claimed record is the final word on the locked pages (pages can only have been added since the check).
+    if (CLINIC_GAMES.includes(gameType) && Object.keys(submittedPages(session.clinic)).length) {
+      if (!clinicReady(mission.scenarioData, session.clinic)) throw sessionError(400, 'unfinished', 'Submit a diagnosis for every client request first.');
+      answers = { pages: submittedPages(session.clinic) };
     }
     if (SEEDED_GAMES.includes(gameType) && !Number.isInteger(session?.seed)) {
       // Started before seeds existed: this play cannot be replayed.
@@ -615,8 +629,8 @@ export async function clinicToolRoute(req, res) {
   const tool = String(req.body?.tool ?? '');
   const result = applyToolUse(mission.scenarioData, session.clinic, plantId, tool);
   if (!result.ok) throw sessionError(result.code === 'tool_limit' ? 409 : 400, result.code ?? 'tool_invalid', result.error);
-  // Only a new tool use (not seen on this plant before) changes the record.
-  if (JSON.stringify(result.record.seen) !== JSON.stringify(session.clinic.seen ?? {})) await saveClinic(session, result.record);
+  // Only a new tool use (not seen on this plant before) changes the record (its submitted pages are kept).
+  if (JSON.stringify(result.record.seen) !== JSON.stringify(session.clinic.seen ?? {})) await saveClinic(session, { ...session.clinic, ...result.record });
   res.json({ plantId, tool, ...result.clue, left: result.left });
 }
 
@@ -633,6 +647,51 @@ export async function clinicHintRoute(req, res) {
   if (!hint) throw httpError(409, 'There is nothing left to hint at.');
   await saveClinic(session, { ...session.clinic, hints: hints + 1, hinted: [...(session.clinic.hinted ?? []), hint.plantId] });
   res.json({ ...hint, hintsLeft: rules.hintsPerLevel - hints - 1, penalty: rules.hintPenalty });
+}
+
+/** The pages a student locked one by one in this (own) Plant Clinic attempt, or null when there are none. */
+async function lockedClinicPages(attemptId, userId) {
+  if (!attemptId || !mongoose.isValidObjectId(attemptId)) return null;
+  const session = await MissionSession.findById(attemptId).select('studentId clinic').lean();
+  if (!session || String(session.studentId) !== String(userId)) return null;
+  const pages = submittedPages(session.clinic);
+  return Object.keys(pages).length ? pages : null;
+}
+
+/**
+ * POST /api/missionAttempts/:attemptId/clinic/page  { plantId, page }
+ *
+ * Submits one journal page and locks it. The answer is checked for form
+ * (finished, known ids, one page per client, pinned clues only from tools
+ * the server answered for that plant) but never for correctness: the reply
+ * says only that it was recorded. Sending the same page again is harmless;
+ * changing a locked page is refused.
+ */
+export async function clinicPageRoute(req, res) {
+  const { session, mission } = await clinicSession(req);
+  const plantId = String(req.body?.plantId ?? '');
+  const result = submitClinicPage(mission.scenarioData, session.clinic, plantId, req.body?.page);
+  if (!result.ok) throw sessionError(result.code === 'page_locked' || result.code === 'request_taken' ? 409 : 400, result.code, result.error);
+  if (!result.repeat) await saveClinic(session, result.record);
+  const record = result.repeat ? session.clinic : result.record;
+  res.json({ plantId, submitted: true, repeat: result.repeat, page: result.page, pages: Object.keys(submittedPages(record)), ready: clinicReady(mission.scenarioData, record) });
+}
+
+/**
+ * GET /api/missionAttempts/:attemptId/clinic
+ * The student's own locked pages and tool counts, to restore them on Resume
+ * (on any browser). No answer key.
+ */
+export async function clinicStateRoute(req, res) {
+  const { session, mission } = await clinicSession(req);
+  const rules = clinicRules(mission.scenarioData);
+  const uses = session.clinic.uses ?? {};
+  res.json({
+    pages: submittedPages(session.clinic),
+    left: Object.fromEntries(Object.entries(rules.limits).map(([t, n]) => [t, Math.max(0, n - (uses[t] ?? 0))])),
+    hintsLeft: Math.max(0, rules.hintsPerLevel - (session.clinic.hints ?? 0)),
+    ready: clinicReady(mission.scenarioData, session.clinic),
+  });
 }
 
 /** The student's own in-progress Pest Identification session, with its mission. */

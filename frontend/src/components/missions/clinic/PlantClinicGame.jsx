@@ -5,13 +5,14 @@ import Icon from '../../common/Icon.jsx';
 import CoachTour from '../ipmfarm/CoachTour.jsx';
 import { useMissionSound } from '../sound/MissionSound.jsx';
 import { CharacterBadge } from '../scenario/Characters.jsx';
-import { clinicHint, clinicToolUse } from '../../../services/missionService.js';
+import { clinicHint, clinicPageSubmit, clinicState, clinicToolUse } from '../../../services/missionService.js';
+import { NO_REQUEST, pageMissing } from '../../../utils/plantClinic.js';
 import { Greenhouse, MicroscopeView, PottedPlant, RootsView, UndersideView } from './clinicArt.jsx';
-import Book, { ClosedBook, pageDone } from './Book.jsx';
-import RequestsBar, { RequestList } from './Notifications.jsx';
+import Book, { ClosedBook } from './Book.jsx';
+import RequestsBar, { Bell, RequestList, byStatus } from './Notifications.jsx';
 import ZoomScope from './ZoomScope.jsx';
 import { useClinicLayout, useDialog, useShelfFit } from './clinicLayout.js';
-import { PRACTICE_ID, PRACTICE_PLANT, buildClinicTour, practiceTool, readClinicTour, rememberClinicTour, stripPractice } from './clinicTour.js';
+import { PRACTICE_ID, PRACTICE_PLANT, PRACTICE_REQUEST, buildClinicTour, practiceAnswers, practiceTool, readClinicTour, rememberClinicTour, stripPractice } from './clinicTour.js';
 import './clinic.css';
 import './coachTour.css';
 
@@ -30,7 +31,39 @@ const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.
 const serverApi = (attemptId) => ({
   tool: (plantId, tool) => clinicToolUse(attemptId, plantId, tool),
   hint: () => clinicHint(attemptId),
+  page: (plantId, page) => clinicPageSubmit(attemptId, plantId, page),
+  state: () => clinicState(attemptId),
 });
+
+/** What a page sends when it is submitted (and what the level's end sends): only the answers of its status, and the tools whose clue it pinned. */
+const pagePayload = (pg) => ({
+  status: pg.status,
+  symptoms: pg.status === 'sick' ? pg.symptoms ?? [] : [],
+  cause: pg.status === 'sick' ? pg.cause ?? null : null,
+  disease: pg.status === 'healthy' ? 'none' : pg.disease ?? null,
+  ...(pg.status === 'sick' ? { request: pg.request ?? NO_REQUEST } : {}),
+  marks: pg.marks ?? [],
+  pinned: [...new Set((pg.clues ?? []).map((c) => c.tool))],
+});
+
+/** A small confirmation (above everything, the tutorial too): "Review" goes back, the other button confirms. */
+function ConfirmDialog({ title, text, confirmLabel, onCancel, onConfirm, busy }) {
+  const ref = useRef(null);
+  useDialog(ref, true, onCancel);
+  return (
+    <>
+      <div className="pc-backdrop is-confirm" onClick={onCancel} aria-hidden="true" />
+      <div ref={ref} className="pc-confirm" role="alertdialog" aria-modal="true" aria-labelledby="pc-confirm-title" aria-describedby="pc-confirm-text">
+        <h3 id="pc-confirm-title">{title}</h3>
+        <p id="pc-confirm-text">{text}</p>
+        <div className="pc-confirm__row">
+          <button type="button" className="pc-confirm__btn is-secondary" onClick={onCancel} data-autofocus>Review</button>
+          <button type="button" className="pc-confirm__btn" onClick={onConfirm} disabled={busy} data-confirm>{busy ? 'Sending…' : confirmLabel}</button>
+        </div>
+      </div>
+    </>
+  );
+}
 
 /** A sheet (tablets and phones): slides up from the bottom, or in from the right on a phone held sideways. */
 function ClinicSheet({ side, title, label, onClose, children }) {
@@ -166,7 +199,7 @@ function TopMenu({ open, setOpen, hint, hintDisabled, hintsLeft, penalty, onTuto
  *
  * The screen is one fixed grid (see clinicLayout.js for the layouts).
  */
-export default function PlantClinicGame({ mission, onComplete, attempt, resume, autosave, seed, api: givenApi, openTutorial = false }) {
+export default function PlantClinicGame({ mission, onComplete, attempt, resume, autosave, seed, api: givenApi, openTutorial = false, onShowResult = null }) {
   const data = mission.scenarioData;
   const level = mission.levelNumber ?? 1;
   const { user } = useAuth();
@@ -197,6 +230,12 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
   const [menuOpen, setMenuOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [tour, setTour] = useState(null);
+  const [confirm, setConfirm] = useState(null); // { kind: 'page', plantId } | { kind: 'finish' }
+  const [sending, setSending] = useState(false);
+  const [finishing, setFinishing] = useState(false);
+  const [results, setResults] = useState(null); // after the level: { breakdown, score, isPassed } from the server
+  const [toast, setToast] = useState(null);
+  const [pulse, setPulse] = useState(0);
   const sideRef = useRef(null);
   const shelvesRef = useRef(null);
 
@@ -313,6 +352,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
   };
   const runToolRef = useRef(null);
   runToolRef.current = runTool;
+  const lockPageRef = useRef(null);
 
   const pinClue = () => {
     if (!clue || !plant) return;
@@ -335,14 +375,15 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
   };
 
   const changePage = (id, next) => {
+    if (pages[id]?.locked || submitted) return;
     setPages((p) => {
+      if (p[id]?.locked) return p;
       const out = { ...p, [id]: next };
-      // One page per client: choosing a client here takes it off any other page.
-      if (next.request) for (const k of Object.keys(out)) if (k !== id && out[k]?.request === next.request) out[k] = { ...out[k], request: undefined };
+      // One page per client: choosing a client here takes it off any other draft (never off a submitted page).
+      if (next.request && next.request !== NO_REQUEST) for (const k of Object.keys(out)) if (k !== id && !out[k]?.locked && out[k]?.request === next.request) out[k] = { ...out[k], request: undefined };
       return out;
     });
-    if (pageDone(next) && !pageDone(pages[id])) sound.stamp();
-    else sound.scribble();
+    sound.scribble();
   };
 
   const askHint = async () => {
@@ -360,25 +401,20 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
     }
   };
 
-  const real = order.filter((id) => id !== PRACTICE_ID);
-  const statusOf = (reqId) => {
-    const pg = Object.values(pages).find((x) => x?.request === reqId);
-    return pg && pageDone(pg) ? 'answered' : pg ? 'diagnosing' : 'open';
-  };
-  const openRequests = data.requests.filter((q) => statusOf(q.id) !== 'answered').length;
-  const requestsDone = openRequests === 0;
-  const missing = (() => {
-    const open = data.requests.filter((q) => statusOf(q.id) !== 'answered');
-    return open.length ? `Still to answer: ${open.map((q) => q.from).join(', ')} (a sick page with a cause and disease, matched to them).` : '';
-  })();
-  const diagnosed = real.filter((id) => pages[id]?.status).length;
+  // The client requests (with the practice client while the tutorial runs).
+  const requests = useMemo(() => (tour ? [PRACTICE_REQUEST, ...data.requests] : data.requests), [tour, data.requests]);
+  /** The plant whose SUBMITTED page answers a request (a request is "answered" only then). */
+  const lockedRequest = (reqId) => Object.keys(pages).find((k) => pages[k]?.locked && pages[k]?.request === reqId) ?? null;
+  const statusOf = (reqId) => (lockedRequest(reqId) ? 'answered' : Object.values(pages).some((x) => x?.request === reqId) ? 'diagnosing' : 'open');
+  const openRequests = requests.filter((q) => statusOf(q.id) !== 'answered').length;
+  const answeredCount = data.requests.filter((q) => statusOf(q.id) === 'answered').length;
+  const requestsDone = data.requests.every((q) => statusOf(q.id) === 'answered');
   // The request shown on the compact bar: the one matched to the plant on the table, else the first still open.
-  const featured = data.requests.find((q) => selected && pages[selected]?.request === q.id)
-    ?? data.requests.find((q) => statusOf(q.id) !== 'answered')
-    ?? data.requests[0];
+  const featured = requests.find((q) => selected && pages[selected]?.request === q.id)
+    ?? byStatus(requests, statusOf)[0];
 
   const diagnose = (q) => {
-    const id = Object.keys(pages).find((k) => pages[k]?.request === q.id);
+    const id = lockedRequest(q.id) ?? Object.keys(pages).find((k) => pages[k]?.request === q.id);
     setPopover(null);
     if (compact) setSheet('journal');
     else setBookOpen(true);
@@ -386,27 +422,118 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
     if (!id) setError(`Find the plant that looks like ${q.from}'s, examine it, then match its page to ${q.from}.`);
   };
 
-  const submit = () => {
-    if (!requestsDone || submitted) return;
-    const clean = Object.fromEntries(Object.entries(stripPractice({ pages, order, clues }).pages).map(([id, pg]) => [id, {
-      status: pg.status ?? null,
-      symptoms: pg.status === 'sick' ? pg.symptoms ?? [] : [],
-      cause: pg.status === 'sick' ? pg.cause ?? null : null,
-      disease: pg.status === 'healthy' ? 'none' : pg.disease ?? null,
-      request: pg.status === 'sick' ? pg.request ?? null : null,
-      marks: pg.marks ?? [],
-    }]));
-    setSubmitted(true);
-    setSheet(null);
-    sound.stamp();
-    window.setTimeout(() => sound.jingle(), 350);
-    try {
-      if (autosave?.key) window.localStorage.removeItem(autosave.key);
-    } catch {
-      // Nothing to clear.
-    }
-    window.setTimeout(() => onComplete({ pages: clean }), calm ? 200 : 900);
+  const say = (text, tone = 'ok') => {
+    setToast({ text, tone, key: Date.now() });
   };
+  useEffect(() => {
+    if (!toast) return undefined;
+    const t = window.setTimeout(() => setToast(null), toast.tone === 'error' ? 5000 : 2800);
+    return () => window.clearTimeout(t);
+  }, [toast]);
+
+  /** Locks a page in the browser once it is recorded: the stamp, the check on its bookmark, the request crossed out. */
+  const lockPage = (id) => {
+    const pg = pages[id] ?? {};
+    setPages((p) => ({ ...p, [id]: { ...(p[id] ?? {}), locked: true } }));
+    sound.stamp();
+    const q = requests.find((x) => x.id === pg.request);
+    const name = q?.from ?? plants.find((p) => p.id === id)?.tag ?? 'this plant';
+    say(`Diagnosis submitted for ${name}${q ? `: ${q.from}'s request is answered.` : '.'}`);
+    if (q) setPulse((n) => n + 1);
+  };
+
+  /** "Submit diagnosis" on a page: a confirmation first (the page cannot be changed afterwards). */
+  const askSubmit = (id) => {
+    if (submitted || pages[id]?.locked || pageMissing(pages[id]).length) return;
+    setConfirm({ kind: 'page', plantId: id });
+  };
+  const submitPage = async (id) => {
+    const pg = pages[id];
+    if (!pg || pg.locked || pageMissing(pg).length) return;
+    // The tutorial's practice page: a demo, worked out here, never sent.
+    if (id === PRACTICE_ID) {
+      lockPage(id);
+      return;
+    }
+    setSending(true);
+    try {
+      await api.page(id, pagePayload(pg));
+      lockPage(id);
+    } catch (err) {
+      say(err.message || 'The diagnosis could not be sent. Try again.', 'error');
+      // Locked elsewhere (another tab): take the server's version.
+      if (err.code === 'page_locked' || err.code === 'request_taken') syncFromServer();
+    } finally {
+      setSending(false);
+    }
+  };
+
+  /** Finish level: the server scores the submitted pages and returns every page's result. */
+  const finishLevel = async () => {
+    if (!requestsDone || submitted || finishing || tour) return;
+    setFinishing(true);
+    const locked = Object.fromEntries(Object.entries(stripPractice({ pages, order, clues }).pages).filter(([, pg]) => pg?.locked).map(([id, pg]) => [id, pagePayload(pg)]));
+    try {
+      const res = await onComplete({ pages: locked }, undefined, { stay: true });
+      setSubmitted(true);
+      setSelected(null);
+      setTool(null);
+      setClue(null);
+      setPopover(null);
+      if (res?.breakdown) {
+        setResults({ breakdown: res.breakdown, score: res.score, isPassed: res.isPassed });
+        sound.jingle();
+        setBookPage('summary');
+        setFlipKey((k) => k + 1);
+        if (compact) setSheet('journal');
+        else setBookOpen(true);
+      }
+    } catch (err) {
+      say(err.message || 'The level could not be finished. Try again.', 'error');
+    } finally {
+      setFinishing(false);
+    }
+  };
+  const askFinish = () => {
+    const drafts = order.filter((id) => id !== PRACTICE_ID && pages[id]?.status && !pages[id]?.locked);
+    if (drafts.length) setConfirm({ kind: 'finish', drafts: drafts.length });
+    else finishLevel();
+  };
+
+  /** Resume (on any browser): the server's locked pages and tool counts win over the saved copy. */
+  const syncFromServer = useCallback(() => {
+    if (!api.state) return;
+    api.state().then((st) => {
+      const locked = st?.pages ?? {};
+      setPages((p) => {
+        const out = { ...p };
+        for (const [id, pg] of Object.entries(locked)) {
+          out[id] = {
+            ...(p[id] ?? { clues: [], marks: [] }),
+            status: pg.status,
+            symptoms: pg.symptoms ?? [],
+            cause: pg.cause ?? undefined,
+            disease: pg.disease ?? undefined,
+            request: pg.status === 'sick' ? pg.request ?? NO_REQUEST : undefined,
+            marks: pg.marks ?? p[id]?.marks ?? [],
+            locked: true,
+          };
+        }
+        return out;
+      });
+      setOrder((o) => [...o, ...Object.keys(locked).filter((id) => !o.includes(id))]);
+      if (st?.left) setLeft(st.left);
+      if (typeof st?.hintsLeft === 'number') setHintsLeft(st.hintsLeft);
+    }).catch(() => {
+      // Offline: the saved copy stands; the server still refuses changes to locked pages.
+    });
+  }, [api]);
+  const synced = useRef(false);
+  useEffect(() => {
+    if (synced.current || !resume) return;
+    synced.current = true;
+    syncFromServer();
+  }, [resume, syncFromServer]);
 
   // ── The tutorial (Module 5's spotlight component, on a practice plant) ──
   const startTour = useCallback((mode) => {
@@ -481,6 +608,15 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
     closeBook: () => closeJournal(),
     status: (id) => pages[id]?.status ?? null,
     setStatus: (id, status) => changePage(id, { ...(pages[id] ?? {}), status }),
+    ready: (id) => Boolean(pages[id]) && pageMissing(pages[id]).length === 0,
+    locked: (id) => Boolean(pages[id]?.locked),
+    fillPractice: () => changePage(PRACTICE_ID, { ...(pages[PRACTICE_ID] ?? { clues: [], marks: [] }), ...practiceAnswers(data) }),
+    submitPractice: () => {
+      if (!pages[PRACTICE_ID]) return;
+      setConfirm(null);
+      if (pageMissing(pages[PRACTICE_ID]).length) changePage(PRACTICE_ID, { ...pages[PRACTICE_ID], ...practiceAnswers(data) });
+      window.setTimeout(() => lockPageRef.current?.(PRACTICE_ID), 30);
+    },
     closeRequests: () => {
       setSheet((s) => (s === 'requests' ? null : s));
       setPopover(null);
@@ -488,15 +624,18 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
     openMenu: () => setMenuOpen(true),
     closeMenu: () => setMenuOpen(false),
   };
+  lockPageRef.current = lockPage;
   const slot = typeof document !== 'undefined' ? document.getElementById('mission-topbar-slot') : null;
 
-  const stateOf = (id) => (pages[id]?.status ? 'diagnosed' : order.includes(id) ? 'examined' : null);
+  // Shelf badges: "Diagnosed" once the page is submitted, "Examined" before.
+  const stateOf = (id) => (pages[id]?.locked ? 'diagnosed' : order.includes(id) ? 'examined' : null);
   const marks = plant ? pages[plant.id]?.marks ?? [] : [];
   const inBook = clue && (pages[clue.plantId]?.clues ?? []).some((c) => c.tool === clue.tool);
   const toggleSheet = (name) => setSheet((s) => (s === name ? null : name));
   const bookProps = {
-    data, plants, pages, order, page: bookPage, onPage: goPage, onChange: changePage, submitted, onSubmit: submit,
-    canSubmit: requestsDone, missing, statusOf, flipKey,
+    data: tour ? { ...data, requests } : data, plants, pages, order, page: bookPage, onPage: goPage, onChange: changePage, statusOf, flipKey,
+    onSubmitPage: askSubmit, canFinish: requestsDone && !tour, onFinish: askFinish, finishing, results, done: submitted,
+    onShowResult: onShowResult ? () => onShowResult() : null, lockedRequest,
   };
   const rootClass = ['pc', 'pc5', calm && 'is-calm', !compact && !bookOpen && 'is-book-closed'].filter(Boolean).join(' ');
 
@@ -539,7 +678,8 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
               >
                 <PottedPlant crop={p.crop} look={p.art.look} spots={p.art.spots} />
                 <span className="pc-tag">{p.tag}</span>
-                {stateOf(p.id) && <span className={`pc-badge is-${stateOf(p.id)}`} aria-hidden="true"><Icon name={stateOf(p.id) === 'diagnosed' ? 'check' : 'search'} size={12} /></span>}
+                {stateOf(p.id) === 'diagnosed' && <span className="pc-badge is-diagnosed" aria-hidden="true"><Icon name="check" size={12} /><span className="pc-badge__text">Diagnosed</span></span>}
+                {stateOf(p.id) === 'examined' && <span className="pc-badge is-examined" aria-hidden="true"><Icon name="search" size={12} /></span>}
               </button>
             ))}
           </div>
@@ -551,12 +691,14 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
               {!plant && (
                 <div className="pc-stage__empty" data-tour="stage">
                   <CharacterBadge id="mila" expression="happy" />
-                  <p><strong>Ma&apos;am Mila:</strong> Welcome to the clinic! Read the requests, then tap a plant on the shelf to put it on the examination table.</p>
+                  {submitted
+                    ? <p><strong>Ma&apos;am Mila:</strong> Level finished! Open the journal: every page now shows its result, with the correct answers and why.</p>
+                    : <p><strong>Ma&apos;am Mila:</strong> Welcome to the clinic! Read the requests, then tap a plant on the shelf to put it on the examination table.</p>}
                 </div>
               )}
               {plant && tool === 'scope' && (
                 <div className="pc-table is-scope" key={`${plant.id}-scope-${anim}`} data-tour="stage">
-                  <ZoomScope plant={plant} marks={marks} onMarks={setMarks} disabled={submitted} />
+                  <ZoomScope plant={plant} marks={marks} onMarks={setMarks} disabled={submitted || Boolean(pages[plant.id]?.locked)} />
                 </div>
               )}
               {plant && tool !== 'scope' && (
@@ -585,7 +727,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
                 {!error && clue?.tool === 'scope' && <p className="pc-muted pc-note__tip">Tap the leaf to put a red circle on each symptom. Zoom in: some only show up close.</p>}
               </div>
               {!error && clue && (
-                <button type="button" className="pc-pin" onClick={pinClue} disabled={submitted || inBook} data-own-sound>
+                <button type="button" className="pc-pin" onClick={pinClue} disabled={submitted || inBook || Boolean(pages[clue.plantId]?.locked)} data-own-sound>
                   <Icon name={inBook ? 'check' : 'plus'} size={16} /> {inBook ? 'In the journal' : 'Add to journal'}
                 </button>
               )}
@@ -597,7 +739,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
       {/* Desktop: the requests over the journal, in the side column */}
       {!compact && (
         <aside className="pc-side" ref={sideRef}>
-          <RequestsBar requests={data.requests} statusOf={statusOf} featured={featured} onSeeAll={(focus) => setPopover({ focus })} />
+          <RequestsBar requests={requests} statusOf={statusOf} featured={featured} onSeeAll={(focus) => setPopover({ focus })} pulse={pulse} />
           {bookOpen
             ? <Book {...bookProps} onClose={() => { setBookOpen(false); sound.flip(); }} />
             : <ClosedBook count={order.length} onOpen={() => { setBookOpen(true); sound.flip(); }} />}
@@ -608,7 +750,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
       {compact && (
         <nav className="pc-dock" aria-label="Requests and journal">
           <button type="button" className={`pc-dockbtn ${sheet === 'requests' ? 'is-on' : ''}`} onClick={() => toggleSheet('requests')} aria-haspopup="dialog" aria-expanded={sheet === 'requests'} data-tour="requests-btn" aria-label={`Client requests: ${openRequests} open`}>
-            <span className="pc-dockbtn__icon"><Icon name="bell" size={20} />{openRequests > 0 && <span className="pc-bell__badge" aria-hidden="true">{openRequests}</span>}</span>
+            <span className="pc-dockbtn__icon"><Bell count={openRequests} pulse={pulse} /></span>
             <span className="pc-dockbtn__label">Requests</span>
           </button>
           <button type="button" className={`pc-dockbtn ${sheet === 'journal' ? 'is-on' : ''}`} onClick={() => { toggleSheet('journal'); sound.flip(); }} aria-haspopup="dialog" aria-expanded={sheet === 'journal'} data-tour="book" aria-label={`Journal: ${order.length} plant page${order.length === 1 ? '' : 's'}`}>
@@ -620,7 +762,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
 
       {compact && sheet === 'requests' && (
         <ClinicSheet side={layout === 'landscape' ? 'right' : 'bottom'} title="Requests" label="Client requests" onClose={() => setSheet(null)}>
-          <RequestList requests={data.requests} statusOf={statusOf} onDiagnose={diagnose} />
+          <RequestList requests={requests} statusOf={statusOf} onDiagnose={diagnose} />
         </ClinicSheet>
       )}
       {compact && sheet === 'journal' && (
@@ -630,8 +772,34 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
       )}
       {!compact && popover && (
         <RequestsPopover anchor={sideRef} onClose={() => setPopover(null)}>
-          <RequestList requests={data.requests} statusOf={statusOf} onDiagnose={diagnose} initial={popover.focus} />
+          <RequestList requests={requests} statusOf={statusOf} onDiagnose={diagnose} initial={popover.focus} />
         </RequestsPopover>
+      )}
+
+      {confirm?.kind === 'page' && (
+        <ConfirmDialog
+          title="Submit this diagnosis?"
+          text={`You cannot change it after you submit.${confirm.plantId === PRACTICE_ID ? ' (Practice: nothing is sent or scored.)' : ''}`}
+          confirmLabel="Submit"
+          busy={sending}
+          onCancel={() => setConfirm(null)}
+          onConfirm={async () => { const id = confirm.plantId; await submitPage(id); setConfirm(null); }}
+        />
+      )}
+      {confirm?.kind === 'finish' && (
+        <ConfirmDialog
+          title="Finish the level?"
+          text={`${confirm.drafts} page${confirm.drafts === 1 ? ' is' : 's are'} not submitted and will not count. Every client is answered, so you can finish now.`}
+          confirmLabel="Finish level"
+          busy={finishing}
+          onCancel={() => setConfirm(null)}
+          onConfirm={() => { setConfirm(null); finishLevel(); }}
+        />
+      )}
+      {toast && (
+        <p className={`pc-toast is-${toast.tone}`} key={toast.key} role={toast.tone === 'error' ? 'alert' : 'status'}>
+          <Icon name={toast.tone === 'error' ? 'alert' : 'check-circle'} size={16} /> {toast.text}
+        </p>
       )}
 
       {tour && (
@@ -645,9 +813,23 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
       )}
 
       {/* The top bar: progress, then Hint and "?" (or one "More" menu with Hint, tutorial and sound) */}
+      {slot && submitted && results && createPortal(
+        <span className={`pc-topbar ${menu ? 'is-compact' : ''}`}>
+          <button type="button" className="pc-topfinish is-done" onClick={() => (onShowResult ? onShowResult() : null)} disabled={!onShowResult} aria-label={`${results.isPassed ? 'Passed' : 'Finished'}: see the level results`}>
+            <Icon name="chart" size={16} /> <span>{menu ? 'Results' : `${results.isPassed ? 'Passed' : 'Finished'} · See results`}</span>
+          </button>
+        </span>,
+        slot,
+      )}
       {slot && !submitted && createPortal(
         <span className={`pc-topbar ${menu ? 'is-compact' : ''}`}>
-          <span className="pc-progress" aria-label={`${diagnosed} of ${data.plants.length} plants diagnosed`}><Icon name="check-circle" size={14} /> {diagnosed}/{data.plants.length}</span>
+          {requestsDone && !tour ? (
+            <button type="button" className="pc-topfinish" onClick={askFinish} disabled={finishing} data-tour="finish-top">
+              <Icon name="trophy" size={16} /> <span>{finishing ? 'Scoring…' : 'Finish level'}</span>
+            </button>
+          ) : (
+            <span className="pc-progress" aria-label={`${answeredCount} of ${data.requests.length} diagnosed`}><Icon name="check-circle" size={14} /> {answeredCount}/{data.requests.length}<span className="pc-progress__word"> diagnosed</span></span>
+          )}
           {menu ? (
             <TopMenu open={menuOpen} setOpen={setMenuOpen} hint={askHint} hintDisabled={busy || hintsLeft <= 0 || Boolean(tour)} hintsLeft={hintsLeft} penalty={data.hintPenalty} onTutorial={() => (tour ? null : startTour('full'))} sound={sound} />
           ) : (

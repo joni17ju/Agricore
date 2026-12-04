@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import Icon from '../../common/Icon.jsx';
 import { CharacterBadge } from '../scenario/Characters.jsx';
+import { NO_REQUEST, pageMissing } from '../../../utils/plantClinic.js';
 import { LeafSpecimen, PottedPlant } from './clinicArt.jsx';
 
 const TOOL_LABEL = { scope: 'Closer Inspection', underside: 'Underside', stem: 'Stem & Roots', microscope: 'Microscope', notes: 'Field Notes' };
 
-/** Whether a page that answers a client is complete (what the server also requires). */
-export const pageDone = (page) => Boolean(page?.status && page?.cause && page?.disease);
-const pageComplete = (page) => page?.status === 'healthy' || pageDone(page);
+/** Whether a page has every answer it needs to be submitted (the server checks the same rule). */
+export const pageReady = (page) => pageMissing(page).length === 0;
+/** Kept for older callers: a page that answers a client is ready. */
+export const pageDone = pageReady;
 
 /** The pages of the book, in order: the summary, then one page per examined plant. */
 export function bookPages(order) {
@@ -24,37 +26,92 @@ export function Sprout() {
   );
 }
 
-/** The left page: the plant, its pinned clues and the red circles found with Closer Inspection. */
-function NotesPage({ plant, page }) {
+/** A page's result: "4 of 5 correct", green (all), amber (half or more) or red. */
+export function resultTone(r) {
+  if (!r?.submitted) return 'none';
+  const n = r.fields.length;
+  return r.rightCount === n ? 'good' : r.rightCount * 2 >= n ? 'mid' : 'bad';
+}
+export function ResultBadge({ r, className = '' }) {
+  const tone = resultTone(r);
+  if (tone === 'none') return <span className={`pc-result is-none ${className}`}><Icon name="info" size={14} /> Not submitted</span>;
+  return (
+    <span className={`pc-result is-${tone} ${className}`}>
+      <Icon name={tone === 'good' ? 'check-circle' : tone === 'mid' ? 'alert' : 'x-circle'} size={14} />
+      {r.rightCount} of {r.fields.length} correct
+    </span>
+  );
+}
+
+/** Beside a form field after the level: right or wrong, the correct answer when wrong, and a Guess tag. */
+function Verdict({ f }) {
+  if (!f) return null;
+  return (
+    <span className="pc-verdict" data-field={f.id}>
+      <span className={`pc-vmark ${f.right ? 'is-right' : 'is-wrong'}`}>
+        <Icon name={f.right ? 'check' : 'x'} size={13} /><span className="sr-only">{f.right ? 'Right' : 'Wrong'}</span>
+      </span>
+      {!f.right && <span className="pc-answer-tag"><span className="sr-only">Correct answer: </span>{f.correct}</span>}
+      {f.guess && <span className={`pc-guess ${f.right ? 'is-lucky' : ''}`}>{f.right ? 'Lucky guess' : 'Guess'}</span>}
+    </span>
+  );
+}
+
+/** The left page: the plant, its pinned clues and the red circles found with Closer Inspection (after the level: the symptoms missed, dashed). */
+function NotesPage({ plant, page, result }) {
   const marks = page.marks ?? [];
+  const symptoms = result?.symptoms ?? [];
+  const showLeaf = marks.length > 0 || symptoms.length > 0;
   return (
     <div className="pc-page pc-page--left">
-      <div className="pc-page__tag"><strong>{plant.tag}</strong></div>
+      <div className="pc-page__head">
+        <div className="pc-page__tag"><strong>{plant.tag}</strong></div>
+        {result && <ResultBadge r={result} className="pc-page__result" />}
+      </div>
       <PottedPlant crop={plant.crop} look={plant.art.look} spots={plant.art.spots} className="pc-page__sketch" />
       <h4>Clues</h4>
       {(page.clues ?? []).length ? (
         <ul className="pc-clues">{page.clues.map((c, i) => <li key={i}><span className="pc-clues__tool">{TOOL_LABEL[c.tool] ?? c.tool}</span> {c.text}</li>)}</ul>
       ) : <p className="pc-muted">Use a tool, then “Add to journal” to pin its clue here.</p>}
-      {marks.length > 0 && (
+      {showLeaf && (
         <figure className="pc-thumb">
           <div className="pc-thumb__leaf">
-            <LeafSpecimen crop={plant.crop} look={plant.art.look} spots={plant.art.spots} zoom={20} review={marks.map((m, i) => <circle key={i} cx={m.x} cy={m.y} r="4" fill="none" stroke="#e0402f" strokeWidth="1.4" />)} />
+            <LeafSpecimen
+              crop={plant.crop}
+              look={plant.art.look}
+              spots={plant.art.spots}
+              zoom={20}
+              review={[
+                ...marks.map((m, i) => <circle key={`m${i}`} cx={m.x} cy={m.y} r="4" fill="none" stroke="#e0402f" strokeWidth="1.4" />),
+                ...(result ? symptoms.filter((s) => !s.found).map((s) => <circle key={s.spot} className="pc-missed" cx={s.x} cy={s.y} r={s.r + 3} fill="none" stroke="#7a5a00" strokeWidth="1.2" strokeDasharray="2 1.5" />) : []),
+              ]}
+            />
           </div>
-          <figcaption>{marks.length} red circle{marks.length === 1 ? '' : 's'} from Closer Inspection</figcaption>
+          <figcaption>
+            {marks.length} red circle{marks.length === 1 ? '' : 's'} from Closer Inspection
+            {result && symptoms.length > 0 && <> · found {symptoms.filter((s) => s.found).length} of {symptoms.length} symptoms{symptoms.some((s) => !s.found) ? ' (missed ones dashed)' : ''}</>}
+          </figcaption>
         </figure>
       )}
     </div>
   );
 }
 
-/** The right page: the diagnosis form (real inputs with labels; the choices look hand-marked). */
-function FormPage({ data, plant, page, pages, set, submitted }) {
-  const taken = (reqId) => Object.entries(pages).some(([id, pg]) => id !== plant.id && pg?.request === reqId);
+/**
+ * The right page: the diagnosis form (real inputs with labels; the choices
+ * look hand-marked). Locked once submitted; after the level, each field shows
+ * its verdict.
+ */
+function FormPage({ data, plant, page, pages, set, locked, result, lockedRequest }) {
+  const draftTaken = (reqId) => Object.entries(pages).some(([id, pg]) => id !== plant.id && !pg?.locked && pg?.request === reqId);
+  const f = (id) => result?.fields?.find((x) => x.id === id) ?? null;
+  // After the level: fields the page needed but the form did not show (a sick plant called healthy).
+  const hidden = result ? result.fields.filter((x) => x.id !== 'status' && page.status !== 'sick') : [];
   return (
     <div className="pc-page pc-page--right">
-      {pageComplete(page) && <span className={`pc-stamp ${submitted ? 'is-sent' : ''}`} aria-hidden="true">{submitted ? 'SENT' : 'DONE'}</span>}
-      <fieldset className="pc-field" disabled={submitted} data-tour="journal-status">
-        <legend>Healthy or sick?</legend>
+      {locked && !result && <span className="pc-stamp is-sent" aria-hidden="true">SUBMITTED</span>}
+      <fieldset className="pc-field" disabled={locked} data-tour="journal-status">
+        <legend>Healthy or sick? <Verdict f={f('status')} /></legend>
         <div className="pc-seg" role="radiogroup">
           {['healthy', 'sick'].map((v) => (
             <label key={v} className={`pc-seg__opt ${page.status === v ? 'is-on' : ''}`}>
@@ -66,8 +123,8 @@ function FormPage({ data, plant, page, pages, set, submitted }) {
       </fieldset>
       {page.status === 'sick' && (
         <>
-          <fieldset className="pc-field" disabled={submitted}>
-            <legend>Symptoms and signs</legend>
+          <fieldset className="pc-field" disabled={locked} data-tour="journal-symptoms">
+            <legend>Symptoms and signs <Verdict f={f('symptoms')} /></legend>
             <div className="pc-checks">
               {data.symptomOptions.map((o) => {
                 const on = (page.symptoms ?? []).includes(o.id);
@@ -81,61 +138,111 @@ function FormPage({ data, plant, page, pages, set, submitted }) {
             </div>
           </fieldset>
           <label className="pc-select">
-            <span>Likely cause</span>
-            <select value={page.cause ?? ''} onChange={(e) => set({ cause: e.target.value || undefined })} disabled={submitted}>
+            <span>Likely cause <Verdict f={f('cause')} /></span>
+            <select value={page.cause ?? ''} onChange={(e) => set({ cause: e.target.value || undefined })} disabled={locked}>
               <option value="">Choose…</option>
               {data.causes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </label>
           <label className="pc-select">
-            <span>Disease or problem</span>
-            <select value={page.disease ?? ''} onChange={(e) => set({ disease: e.target.value || undefined })} disabled={submitted}>
+            <span>Disease or problem <Verdict f={f('disease')} /></span>
+            <select value={page.disease ?? ''} onChange={(e) => set({ disease: e.target.value || undefined })} disabled={locked}>
               <option value="">Choose…</option>
               {data.diseaseOptions.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
             </select>
           </label>
-          <fieldset className="pc-field" disabled={submitted}>
-            <legend>Match to a client request</legend>
+          <fieldset className="pc-field" disabled={locked} data-tour="journal-match">
+            <legend>Match to a client request <Verdict f={f('match')} /></legend>
             <div className="pc-reqpick">
-              <label className={`pc-reqopt ${!page.request ? 'is-on' : ''}`}>
-                <input type="radio" name={`rq-${plant.id}`} checked={!page.request} onChange={() => set({ request: undefined })} /> <span>None</span>
+              <label className={`pc-reqopt ${page.request === NO_REQUEST ? 'is-on' : ''}`}>
+                <input type="radio" name={`rq-${plant.id}`} checked={page.request === NO_REQUEST} onChange={() => set({ request: NO_REQUEST })} /> <span>None</span>
               </label>
-              {data.requests.map((q) => (
-                <label key={q.id} className={`pc-reqopt ${page.request === q.id ? 'is-on' : ''}`}>
-                  <input type="radio" name={`rq-${plant.id}`} checked={page.request === q.id} onChange={() => set({ request: q.id })} />
-                  <CharacterBadge id={q.avatar || 'ramon'} expression="neutral" />
-                  <span className="pc-hand">{q.from}{taken(q.id) ? ' (moves here)' : ''}</span>
-                </label>
-              ))}
+              {data.requests.map((q) => {
+                const answered = lockedRequest(q.id) && lockedRequest(q.id) !== plant.id;
+                return (
+                  <label key={q.id} className={`pc-reqopt ${page.request === q.id ? 'is-on' : ''} ${answered ? 'is-answered' : ''}`}>
+                    <input type="radio" name={`rq-${plant.id}`} checked={page.request === q.id} onChange={() => set({ request: q.id })} disabled={answered} />
+                    <CharacterBadge id={q.avatar || 'ramon'} expression="neutral" />
+                    <span className="pc-hand">{q.from}</span>
+                    {answered && <span className="pc-chip is-answered"><Icon name="check" size={11} /> Answered</span>}
+                    {!answered && draftTaken(q.id) && <small className="pc-muted">(moves here)</small>}
+                  </label>
+                );
+              })}
             </div>
           </fieldset>
         </>
+      )}
+      {hidden.length > 0 && (
+        <div className="pc-needed">
+          <h4>What this page needed</h4>
+          <ul>{hidden.map((x) => <li key={x.id}><strong>{x.label}</strong> <Verdict f={x} /></li>)}</ul>
+        </div>
+      )}
+      {result && result.fields.some((x) => !x.right) && result.why && <p className="pc-why"><strong>Why?</strong> {result.why}</p>}
+      {result?.guess && (
+        <p className="pc-guess-note">
+          <span className={`pc-guess ${result.fields.some((x) => x.right) ? 'is-lucky' : ''}`}>Guess</span>
+          {' '}No clue was pinned from any tool for this plant, so these answers count as guesses{result.fields.some((x) => x.right) ? ' (the right ones are lucky guesses)' : ''}. Use the tools to be sure. Guesses do not change the score.
+        </p>
       )}
     </div>
   );
 }
 
-/** The summary at the front of the book: every plant examined, and every client. */
-function SummaryPage({ data, plants, pages, order, statusOf, onPage }) {
+/** The summary at the front of the book: every plant and every client; Finish level; after the level, every page's result and the totals. */
+function SummaryPage({ data, plants, pages, order, statusOf, onPage, canFinish, onFinish, finishing, results, onShowResult }) {
+  const answered = data.requests.filter((q) => statusOf(q.id) === 'answered').length;
+  const review = results?.breakdown?.review ?? [];
+  const totals = results?.breakdown?.fields ?? null;
+  const rowOf = (id) => review.find((r) => r.plantId === id) ?? null;
   return (
     <div className="pc-page pc-page--summary">
+      {results ? (
+        <div className={`pc-finished ${results.isPassed ? 'is-pass' : 'is-fail'}`} role="status">
+          <strong>{results.isPassed ? `Level passed: ${results.score}%` : `Not passed yet: ${results.score}%`}</strong>
+          {totals && (
+            <p className="pc-totals">
+              <span className="pc-total"><span className="pc-vmark is-right"><Icon name="check" size={13} /></span> Correct: {totals.correct}</span>
+              <span className="pc-total"><span className="pc-vmark is-wrong"><Icon name="x" size={13} /></span> Wrong: {totals.wrong}</span>
+              <span className="pc-total"><span className="pc-guess">Guess</span> Guesses: {totals.guesses}</span>
+            </p>
+          )}
+          <p className="pc-muted">
+            {results.isPassed
+              ? (totals?.guesses ? 'Well done! Some answers were guesses: pin a clue from a tool next time to be sure.' : 'Well done! Every page is backed by your clues.')
+              : 'Open each page to see what was right, the correct answers and why. Score 70% or more to pass.'}
+          </p>
+          {onShowResult && <button type="button" className="pc-finish" onClick={onShowResult}><Icon name="chart" size={18} /> See level results</button>}
+        </div>
+      ) : canFinish ? (
+        <div className="pc-finished is-ready">
+          <strong>Every client is answered.</strong>
+          <p className="pc-muted">Finish the level to see the result of every page. You can still examine and submit other plants first.</p>
+          <button type="button" className="pc-finish" onClick={onFinish} disabled={finishing} data-tour="finish"><Icon name="trophy" size={18} /> {finishing ? 'Scoring…' : 'Finish level'}</button>
+        </div>
+      ) : (
+        <p className="pc-progressline"><strong>{answered} of {data.requests.length}</strong> clients answered. Submit a diagnosis for each client to finish the level.</p>
+      )}
       <h4>Clinic journal</h4>
       <ol className="pc-summary">
         {order.length === 0 && <li className="pc-muted">No plants examined yet.</li>}
         {order.map((id) => {
           const p = plants.find((x) => x.id === id);
-          const done = pageComplete(pages[id]);
+          const pg = pages[id];
           return (
             <li key={id}>
               <button type="button" className="pc-linkbtn" onClick={() => onPage(id)}>{p?.tag ?? id}</button>
-              <span className={`pc-chip is-${done ? 'answered' : pages[id]?.status ? 'diagnosing' : 'open'}`}>{done ? 'Complete' : pages[id]?.status ? 'In progress' : 'Not started'}</span>
+              {results
+                ? <ResultBadge r={rowOf(id) ?? { submitted: false }} />
+                : <span className={`pc-chip is-${pg?.locked ? 'answered' : pg?.status ? 'diagnosing' : 'open'}`}>{pg?.locked ? 'Submitted' : pg?.status ? 'Draft' : 'Not started'}</span>}
             </li>
           );
         })}
       </ol>
       <h4>Clients</h4>
       <ul className="pc-summary">
-        {data.requests.map((q) => <li key={q.id}><span>{q.from}</span><span className={`pc-chip is-${statusOf(q.id)}`}>{{ open: 'Open', diagnosing: 'Diagnosing', answered: 'Answered' }[statusOf(q.id)]}</span></li>)}
+        {data.requests.map((q) => <li key={q.id}><span>{q.from}</span><span className={`pc-chip is-${statusOf(q.id)}`}>{statusOf(q.id) === 'answered' && <Icon name="check" size={11} />} {{ open: 'Open', diagnosing: 'Diagnosing', answered: 'Answered' }[statusOf(q.id)]}</span></li>)}
       </ul>
     </div>
   );
@@ -156,25 +263,51 @@ export function ClosedBook({ count, onOpen }) {
 
 /**
  * The journal as a book: ribbon bookmarks for each plant, then ONE scrolling
- * page area, then a footer pinned at the bottom (what is still to answer, the
- * page arrows and Submit diagnosis). The notes page and the diagnosis page sit
- * side by side only when the book is wide enough (a container query); in a
- * narrow column they are stacked on one page. Nothing scrolls sideways.
+ * page area, then a footer pinned at the bottom (what the page still needs,
+ * the page arrows and that page's own Submit diagnosis). The notes page and
+ * the diagnosis page sit side by side only when the book is wide enough (a
+ * container query); in a narrow column they are stacked on one page. Nothing
+ * scrolls sideways.
  */
-export default function Book({ data, plants, pages, order, page, onPage, onChange, onClose, submitted, onSubmit, canSubmit, missing, statusOf, flipKey }) {
+export default function Book({
+  data, plants, pages, order, page, onPage, onChange, onClose, statusOf, flipKey,
+  onSubmitPage, canFinish, onFinish, finishing = false, results = null, onShowResult = null, lockedRequest, done = false,
+}) {
   const [todoOpen, setTodoOpen] = useState(false);
   const list = bookPages(order);
   const at = Math.max(0, list.indexOf(page));
   const key = list[at] ?? 'summary';
   const plant = key === 'summary' ? null : plants.find((p) => p.id === key) ?? null;
   const pg = plant ? pages[plant.id] ?? {} : null;
-  const set = (patch) => onChange(plant.id, { ...pg, ...patch });
+  const locked = Boolean(pg?.locked) || done;
+  const set = (patch) => !locked && onChange(plant.id, { ...pg, ...patch });
   const last = at === list.length - 1;
+  const result = plant && results ? results.breakdown?.review?.find((r) => r.plantId === plant.id) ?? { submitted: false, fields: [] } : null;
+  const missing = plant ? pageMissing(pg) : [];
+  const answered = data.requests.filter((q) => statusOf(q.id) === 'answered').length;
   // Phones: a focused field is scrolled into view inside the page, never by moving the layout.
   const keepInView = (e) => {
     const el = e.target;
     if (el?.matches?.('input, select, textarea')) window.setTimeout(() => el.scrollIntoView?.({ block: 'nearest' }), 250);
   };
+
+  let footNote = null;
+  if (results) {
+    footNote = <p className="pc-book__todo is-ready"><Icon name="check-circle" size={14} /> Level finished: {plant ? 'this page shows its result.' : 'open any page to see its result.'}</p>;
+  } else if (plant && pg?.locked) {
+    footNote = <p className="pc-book__todo is-locked"><Icon name="lock" size={14} /> Submitted: this page is locked. Results appear when you finish the level.</p>;
+  } else if (plant) {
+    footNote = missing.length ? (
+      <button type="button" className={`pc-book__todo ${todoOpen ? 'is-open' : ''}`} onClick={() => setTodoOpen((o) => !o)} aria-expanded={todoOpen} aria-live="polite">
+        <span className="pc-book__todo-text">Still needed: {missing.join(', ')}.</span>
+        <Icon name={todoOpen ? 'chevron-up' : 'chevron-down'} size={14} />
+      </button>
+    ) : <p className="pc-book__todo is-ready" aria-live="polite"><Icon name="check-circle" size={14} /> This page is ready to submit.</p>;
+  } else {
+    footNote = canFinish
+      ? <p className="pc-book__todo is-ready" aria-live="polite"><Icon name="check-circle" size={14} /> Every client is answered. Finish the level above.</p>
+      : <p className="pc-book__todo" aria-live="polite"><span className="pc-book__todo-text">{answered} of {data.requests.length} clients answered.</span></p>;
+  }
 
   return (
     <section className="pc-book" aria-label="Journal book" data-tour="book">
@@ -190,36 +323,34 @@ export default function Book({ data, plants, pages, order, page, onPage, onChang
         </button>
         {order.map((id) => {
           const p = plants.find((x) => x.id === id);
+          const sent = Boolean(pages[id]?.locked);
+          const r = results?.breakdown?.review?.find((x) => x.plantId === id);
+          const tone = results ? resultTone(r) : null;
           return (
-            <button key={id} type="button" className={`pc-ribbon ${key === id ? 'is-on' : ''} ${pageComplete(pages[id]) ? 'is-done' : ''}`} onClick={() => onPage(id)} aria-current={key === id ? 'page' : undefined} aria-label={`${p?.tag}${pageComplete(pages[id]) ? ', complete' : ''}`} title={p?.tag}>
+            <button key={id} type="button" className={`pc-ribbon ${key === id ? 'is-on' : ''} ${sent ? 'is-done' : ''} ${tone ? `is-${tone}` : ''}`} onClick={() => onPage(id)} aria-current={key === id ? 'page' : undefined} aria-label={`${p?.tag}${sent ? ', submitted' : ''}${r?.submitted ? `, ${r.rightCount} of ${r.fields.length} correct` : ''}`} title={p?.tag}>
               <PottedPlant crop={p?.crop} look={p?.art.look} className="pc-ribbon__pic" />
-              {pageComplete(pages[id]) && <Icon name="check" size={12} className="pc-ribbon__check" />}
+              {sent && <Icon name="check" size={12} className="pc-ribbon__check" />}
             </button>
           );
         })}
       </nav>
-      <div className={`pc-book__spread ${plant ? 'is-plant' : 'is-summary'}`} key={`${key}-${flipKey}`} onFocusCapture={keepInView}>
+      <div className={`pc-book__spread ${plant ? 'is-plant' : 'is-summary'} ${pg?.locked ? 'is-locked' : ''}`} key={`${key}-${flipKey}`} onFocusCapture={keepInView}>
         <span className="pc-book__spine" aria-hidden="true" />
         <span className="pc-book__ribbon" aria-hidden="true" />
-        {!plant && <SummaryPage data={data} plants={plants} pages={pages} order={order} statusOf={statusOf} onPage={onPage} />}
-        {plant && <NotesPage plant={plant} page={pg} />}
-        {plant && <FormPage data={data} plant={plant} page={pg} pages={pages} set={set} submitted={submitted} />}
+        {!plant && <SummaryPage data={data} plants={plants} pages={pages} order={order} statusOf={statusOf} onPage={onPage} canFinish={canFinish} onFinish={onFinish} finishing={finishing} results={results} onShowResult={onShowResult} />}
+        {plant && <NotesPage plant={plant} page={pg} result={result} />}
+        {plant && <FormPage data={data} plant={plant} page={pg} pages={pages} set={set} locked={locked} result={result} lockedRequest={lockedRequest} />}
       </div>
       <div className="pc-book__foot" data-tour="journal-foot">
-        {!submitted && (
-          canSubmit ? (
-            <p className="pc-book__todo is-ready" aria-live="polite"><Icon name="check-circle" size={14} /> Every client has a finished page. Ready to submit!</p>
-          ) : (
-            <button type="button" className={`pc-book__todo ${todoOpen ? 'is-open' : ''}`} onClick={() => setTodoOpen((o) => !o)} aria-expanded={todoOpen} aria-live="polite">
-              <span className="pc-book__todo-text">{missing}</span>
-              <Icon name={todoOpen ? 'chevron-up' : 'chevron-down'} size={14} />
-            </button>
-          )
-        )}
+        {footNote}
         <div className="pc-book__nav">
           <button type="button" className="pc-iconbtn" onClick={() => onPage(list[at - 1])} disabled={at === 0} aria-label="Previous page"><Icon name="chevron-left" size={20} /></button>
           <button type="button" className="pc-iconbtn" onClick={() => onPage(list[at + 1])} disabled={last} aria-label="Next page"><Icon name="chevron-right" size={20} /></button>
-          {!submitted && <button type="button" className="pc-submit" onClick={onSubmit} disabled={!canSubmit}><Icon name="check" size={18} /> Submit diagnosis</button>}
+          {plant && !pg?.locked && !results && !done && (
+            <button type="button" className="pc-submit" onClick={() => onSubmitPage(plant.id)} disabled={missing.length > 0} data-tour="journal-submit" aria-describedby={undefined}>
+              <Icon name="check" size={18} /> Submit diagnosis
+            </button>
+          )}
         </div>
       </div>
     </section>

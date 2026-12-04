@@ -328,3 +328,13 @@ export async function pestHint(attemptId, specimenId) {
 export async function getPestDex() {
   return api.get('/pestDex');
 }
+
+/** Plant Clinic: submits one journal page and locks it (no verdict comes back before the level ends). */
+export async function clinicPageSubmit(attemptId, plantId, page) {
+  return api.post(`/missionAttempts/${attemptId}/clinic/page`, { plantId, page });
+}
+
+/** Plant Clinic: the student's own locked pages and tool counts, to restore them on Resume. */
+export async function clinicState(attemptId) {
+  return api.get(`/missionAttempts/${attemptId}/clinic`);
+}

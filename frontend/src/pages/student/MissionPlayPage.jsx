@@ -488,6 +488,10 @@ function MissionPlayScreen() {
                     {...(autosaves ? { resume, autosave: { key: runKey, attemptId: runAttemptId } } : {})}
                     {...(gameType === GAME_TYPES.IPM_FARM ? { openTutorial } : {})}
                     {...(gameType === GAME_TYPES.PLANT_CLINIC || gameType === GAME_TYPES.PEST_ID ? { attempt: { id: runAttemptId }, openTutorial } : {})}
+                    {...(gameType === GAME_TYPES.PLANT_CLINIC ? {
+                      // The journal shows every page's result after Finish level; "See results" opens the result screen.
+                      onShowResult: () => { setPhase('result'); window.scrollTo({ top: 0, behavior: 'smooth' }); },
+                    } : {})}
                     {...(LABELLING_GAMES.includes(gameType) ? {
                       attempt: { id: runAttemptId, labelling },
                       // The level's end is shown on the stage: Retry level starts a fresh attempt, See results opens the result screen.

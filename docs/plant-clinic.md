@@ -5,9 +5,27 @@ The Module 2 mission is a plant-clinic investigation game set in a sunny greenho
 1. Picks plants off the greenhouse shelves.
 2. Examines them with five tools.
 3. Circles symptoms with the zoom scope.
-4. Fills in a page of the **clinic journal** (a book) per plant, matching each client to their plant.
+4. Fills in a page of the **clinic journal** (a book) per plant, matching each client to their plant, and **submits each page on its own**.
 
-Submitting the journal ends the level.
+A submitted page is locked and its client's request is crossed out. When every client is crossed out, **Finish level** ends the level, and every journal page then shows its result.
+
+## Submitting page by page
+
+- **Submit diagnosis** sits in the footer of each plant's page. It is enabled when the page is complete: Healthy or Sick, and for a sick plant the symptoms, the likely cause, the disease and a choice in **Match to client request** (a client, or None). The footer says what is still needed.
+- Pressing it opens a confirmation ("Submit this diagnosis? You cannot change it after you submit.", **Review** or **Submit**). On Submit, the page goes to the server and is **locked**: the form is read-only, a SUBMITTED stamp lands on the page, the bookmark gets a check, and the plant on the shelf gets a **Diagnosed** badge. Nothing says yet whether it was right.
+- A client can be matched to only one submitted page: in the selector, clients already answered are disabled and marked **Answered**. A healthy page needs no client.
+- **Crossing out:** the matched request turns gray, a line is drawn across its message (instantly under reduced motion), its chip reads **Answered** with a check, and it moves to the bottom of the list. The bell count and the top bar progress ("1/2 diagnosed") go down and up; the bell rings once and a toast says "Diagnosis submitted for Jun". The line only means the client was answered, not that the answer was right.
+- **Finish level** appears on the summary page of the book and in the top bar once every client is answered. If some draft pages were never submitted, it asks first (they do not count). The level stays playable until then.
+- Locked pages stay locked after a refresh or Resume. On Resume the game also asks the server for the locked pages (`GET /api/missionAttempts/:attemptId/clinic`), so they come back even when the browser's saved copy is gone.
+
+## Results on every journal page
+
+After **Finish level** the server returns, for the first time, each page's verdicts and the correct answers. The book opens on its summary page:
+
+- **Each page:** a badge in the corner ("4 of 5 correct", green when all are right, amber for half or more, red below), a check or a cross beside each field (Healthy or sick, Symptoms, Likely cause, Disease, Client match), the correct answer in a green tag beside each wrong field, a "Why?" line from the lesson, and on the leaf the symptoms that were missed as dashed circles beside the student's red circles.
+- **Guess:** a field answered on a page with **no clue pinned from any tool for that plant** (so also when no tool was used). A right guess is a **Lucky guess**, with the tip "Use the tools to be sure". Guess tags are for learning only and do not change the score.
+- **Symptoms field:** marked right only when the ticks are exactly the plant's symptoms. The score still gives partial credit for them, as before.
+- **The summary page:** every plant with its badge, the totals "Correct: x, Wrong: y, Guesses: z", a message, and **See level results**, which opens the result screen. The result screen shows the same badges, marks and totals (they come from the same server data), with its page-by-page review and tips, and the usual row of end buttons.
 
 This document explains the level data, how to add plants, symptoms, tool clues and photos, and how the game is scored and kept secure.
 
@@ -47,7 +65,7 @@ The game is one fixed grid that fills the window under the mission top bar; the 
 - **Shelves:** every plant fits the shelf box (the number per row and their size are worked out from the box); name tags wrap to two lines and show the full name as a tooltip.
 - **Stage:** the round table (or the zoom scope) is scaled to fit its box. The observation note (the last clue, with **Add to journal**) sits beside it on a wide stage and under it on a narrow one; a long clue scrolls inside the note.
 - **Requests:** a compact bar (bell with the number of open requests, **Requests**, **See all (n)**) over one card: the request matched to the plant on the table, or the first one still open. **See all** or the card opens every request in a popover over the side column (desktop) or a sheet (tablet and phone), with a backdrop, a close button, Escape to close and focus kept inside. An open card shows the whole message, the field history and **Diagnose this** (which opens the journal on that client's page).
-- **Journal:** a book with a cover (the AgriCore sprout and shield), ribbon bookmarks with ticks for finished pages, a summary page, then one page per examined plant: the notes and sketch, then the diagnosis form, with handwritten-style answers and a DONE or SENT stamp. The page area is the only part that scrolls. The two pages sit side by side only when the book is at least 640 px wide (a tablet sheet); otherwise they are stacked. The footer stays at the bottom: a one-line "Still to answer" that opens to the full list, the page arrows (with a page-flip sound) and **Submit diagnosis**. On desktop the book closes to a bar, and the side column narrows to give the stage more room.
+- **Journal:** a book with a cover (the AgriCore sprout and shield), ribbon bookmarks with ticks for finished pages, a summary page, then one page per examined plant: the notes and sketch, then the diagnosis form, with handwritten-style answers and a SUBMITTED stamp once the page is submitted. The page area is the only part that scrolls. The two pages sit side by side only when the book is at least 640 px wide (a tablet sheet); otherwise they are stacked. The footer stays at the bottom: a one-line "Still needed" for that page (or how many clients are answered, on the summary), the page arrows (with a page-flip sound) and that page's own **Submit diagnosis**. On desktop the book closes to a bar, and the side column narrows to give the stage more room.
 - **Sheets** (tablet and phone): slide up from the bottom (80% of the height; from the right on a phone held sideways), with a drag handle, a close button and a backdrop. Only one is open at a time.
 - Tap targets are at least 44 px; the screen uses `dvh`, safe-area insets and `overscroll-behavior` so the address bar, notches and pull-to-refresh do not move it.
 
@@ -59,13 +77,14 @@ npm run check:plant-clinic-layout                   # every size below, levels 1
 npm run check:plant-clinic-layout -- --sizes 1366x768,390x844 --shots ../tmp-shots
 ```
 
-The check is self-contained: it starts the backend on an in-memory database (with a throwaway student and the five levels from `module-2.json`) and Vite, then drives headless Chrome (`puppeteer-core`; set `CHROME_PATH` if Chrome is not found). It never touches the live site. At 1920×1080, 1680×1050, 1536×864, 1440×900, 1366×768, 1280×720, 1024×768, 820×1180, 768×1024, 412×915, 390×844, 360×740, 320×568, 844×390 and 740×360 it examines a plant, opens the journal on its page, opens the requests and the More menu, and checks that:
+The check is self-contained: it starts the backend on an in-memory database (with a throwaway student and the five levels from `module-2.json`) and Vite, then drives headless Chrome (`puppeteer-core`; set `CHROME_PATH` if Chrome is not found). It never touches the live site. At 1920×1080, 1680×1050, 1536×864, 1440×900, 1366×768, 1280×720, 1024×768, 820×1180, 768×1024, 412×915, 390×844, 360×740, 320×568, 844×390 and 740×360 it examines a plant, opens the journal on its page, fills and submits it (the confirmation), opens the requests (with that client crossed out) and the More menu, then submits the other clients' pages, finishes the level and looks at the results, and checks that:
 
 - the page and the panels have no sideways scrollbar (the phone shelves strip excepted) and the page does not scroll;
 - every panel and control is inside the window and at least 44 px;
 - no panels overlap, and the note is never over the plant;
 - the top bar fits and nothing is cut in its buttons or in a name tag;
 - the journal has one scrolling area and its Submit button is visible;
+- the result badge, field marks and answer tags stay inside the page and never cover the plant's name tag;
 - the popover and sheets stay inside the window, the popover at most 70% high, with focus inside.
 
 It exits with code 1 if anything fails.
@@ -94,7 +113,8 @@ How tools behave:
 The game uses the same guided spotlight tutorial component as Module 5 (`components/missions/ipmfarm/CoachTour.jsx`). Its steps are in `components/missions/clinic/clinicTour.js`.
 
 - **Practice plant:** the tutorial adds a built-in *practice tomato* to the shelf. Its clues are worked out in the browser from `DEMO_DATA`, so nothing in the tutorial calls the server, spends a tool use or a hint, or reaches the submitted journal. The server also refuses the practice plant if it is ever sent. The practice plant and its page are removed when the tutorial ends.
-- **Steps (15 on Level 1; 16 where the level has the microscope):**
+- **Practice client:** while the tutorial runs, a *Practice client* request is added to the list; the practice page answers it, and submitting it only locks the page in the browser.
+- **Steps (19 on Level 1; 20 where the level has the microscope):**
   1. The goal.
   2. The client requests (the **Requests** button of the dock on tablets and phones).
   3. The shelves: **tap the practice tomato**.
@@ -109,8 +129,12 @@ The game uses the same guided spotlight tutorial component as Module 5 (`compone
   12. The sticky note: **Add to journal**.
   13. The journal book: **open it**.
   14. The diagnosis page: **pick Sick**.
-  15. Hints and their penalty (where the top bar is compact, the **More** menu opens to show the Hint).
-  16. How scoring and passing (70%) work.
+  15. Fill the page: **tick a symptom, choose the cause and disease, match the Practice client**.
+  16. **Submit diagnosis**, then **Submit** in the confirmation (a demo: nothing is sent or scored).
+  17. The Practice client is crossed out and the bell counts one fewer.
+  18. Where Finish level appears, and what the result badges and Guess tags show.
+  19. Hints and their penalty (where the top bar is compact, the **More** menu opens to show the Hint).
+  20. How scoring and passing (70%) work.
 
   Hands-on steps (in bold) wait for the action, tick when done, and offer **Show me** after 4 seconds.
 - **Keys and buttons:** Enter or → go to the next step, ← goes back, Escape skips. **Skip tutorial** is always shown.
@@ -216,7 +240,9 @@ The answer key stays on the server:
 - **What students receive:** `publicClinic()`. This is the plants, spots, requests and the answer lists, with no diagnosis, no list of which spots are symptoms, and no clues.
 - **Tool clues:** come from `POST /api/missionAttempts/:attemptId/clinic/tool`, one use at a time. The server counts uses in the attempt's session and enforces the limits, safely when two requests arrive at once.
 - **Hints:** come from `POST /api/missionAttempts/:attemptId/clinic/hint`.
-- **Submitting:** `POST /api/missionAttempts` with `{ pages }`. The server refuses unfinished journals, unknown plants, causes, diseases or symptoms, a client answered twice, a second submission, another account's attempt, and submissions without a started attempt.
+- **Submitting a page:** `POST /api/missionAttempts/:attemptId/clinic/page` with `{ plantId, page }` (`submitClinicPage()` in `utils/plantClinic.js`). The page is stored, locked, in the attempt's session record. Sending the same page again changes nothing; a different page for a locked plant (`page_locked`), a second page for the same client (`request_taken`), unfinished or unknown answers, a clue "pinned" from a tool the server never answered for that plant (`page_tampered`), another account's attempt and an ended attempt are refused. The reply says only that it was recorded: no verdict.
+- **Finishing:** `POST /api/missionAttempts`. When pages were submitted one by one, the server scores **its own locked pages** and ignores what the browser sends; it refuses to finish until every client has a submitted page, and an unfinished level is never saved. (A play with no page submitted that way is an older single-submit journal and is checked as before: unfinished journals, unknown ids, a client answered twice, a second submission, another account's attempt and submissions without a started attempt are refused.)
+- **Results:** the verdicts, the correct answers and the totals are part of the scored result (`breakdown.review` and `breakdown.fields`), sent only with it.
 
 A level's score (0 to 100, pass mark 70) is made of:
 
@@ -240,7 +266,9 @@ What lowers the score:
 
 XP follows the usual rule: only improvements earn XP.
 
-The result screen reviews every page: what was right, the correct diagnosis and pathogen, the symptoms circled on the leaf (with the magnification each one needed), and the "Why?" and management tip.
+The scoring did not change with page-by-page submission: the same answers give the same score as the single submission did (a test checks this).
+
+The result screen reviews every page: its badge, each field right or wrong with the correct answer and any Guess tag, the correct diagnosis and pathogen, the symptoms circled on the leaf (with the magnification each one needed), and the "Why?" and management tip.
 
 ## Installing
 

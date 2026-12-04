@@ -18,6 +18,8 @@
  *     clue for that plant (or "Nothing unusual."), and the server counts the
  *     uses, so the limits cannot be skipped;
  *   - hintFor() picks a plant worth examining (the server records the hint);
+ *   - submitClinicPage() checks and locks one journal page at a time (no
+ *     verdict is returned before the level is finished);
  *   - checkClinicAnswers() refuses unfinished or malformed journals;
  *   - scoreClinic() scores the journal against the key and the server's own
  *     record of tool uses and hints; reviewClinic() explains it afterwards.
@@ -26,8 +28,10 @@
  * unsaved draft (the instructor already sees the key there).
  *
  * Answers: { pages: { [plantId]: { status: 'healthy' | 'sick', symptoms: [id],
- *   cause, disease, request, marks: [{ x, y, zoom }] } } }
- * Record (server): { uses: { [tool]: n }, seen: { [plantId:tool]: true }, hints, hinted: [plantId] }
+ *   cause, disease, request, marks: [{ x, y, zoom }], pinned: [tool] } } }
+ *   (request 'none' = the student chose None; pinned = the tools whose clue is on the page)
+ * Record (server): { uses: { [tool]: n }, seen: { [plantId:tool]: true }, hints, hinted: [plantId],
+ *   pages: { [plantId]: page } }  (the pages submitted one by one, locked; see submitClinicPage)
  *
  * The five tools: scope (Closer Inspection, the zoom scope, unlimited),
  * underside, stem (Stem & Roots), microscope (opt-in per level), and notes
@@ -231,6 +235,87 @@ export function checkClinicAnswers(data, answers) {
   return { ok: true };
 }
 
+/** The value a page holds when the student chose "None" in "Match to client request". */
+export const NO_REQUEST = 'none';
+
+/**
+ * What a journal page still needs before it can be submitted ([] when it is
+ * ready): Healthy or Sick, and for a sick plant the symptoms, the likely
+ * cause, the disease and a choice in "Match to client request" (a client or
+ * None).
+ */
+export function pageMissing(page) {
+  if (page?.status !== 'healthy' && page?.status !== 'sick') return ['Healthy or Sick'];
+  if (page.status === 'healthy') return [];
+  const missing = [];
+  if (!arr(page.symptoms).length) missing.push('the symptoms');
+  if (!page.cause) missing.push('the likely cause');
+  if (!page.disease || page.disease === 'none') missing.push('the disease');
+  if (typeof page.request !== 'string' || !page.request) missing.push('the client match');
+  return missing;
+}
+
+/** A page as the server stores and scores it: only the fields of its status, and the tools whose clue was pinned. */
+export function cleanPage(page) {
+  const sick = page?.status === 'sick';
+  return {
+    status: page?.status,
+    symptoms: sick ? [...new Set(arr(page.symptoms).map(String))] : [],
+    cause: sick ? str(page.cause) || null : null,
+    disease: sick ? str(page.disease) || null : 'none',
+    request: sick && page.request && page.request !== NO_REQUEST ? str(page.request) : null,
+    marks: cleanMarks(page?.marks),
+    pinned: [...new Set(arr(page?.pinned).map(String))].filter((t) => CLINIC_TOOLS.includes(t)),
+  };
+}
+
+/** The submitted (locked) pages in a server record. */
+export const submittedPages = (record) => (isObj(record?.pages) ? record.pages : {});
+
+/**
+ * One journal page submitted and locked (POST …/clinic/page), checked against
+ * the level and the server's record. Submitting the same page again changes
+ * nothing; a different page for a locked plant, a second page for the same
+ * client, unknown ids, or a clue "pinned" from a tool never used on that plant
+ * are refused. Nothing about correctness is returned.
+ * Returns { ok, record, page, repeat } or { ok: false, error, code }.
+ */
+export function submitClinicPage(data, record, plantId, page) {
+  const fail = (error, code = 'page_invalid') => ({ ok: false, error, code });
+  if (!plantById(data, plantId)) return fail('A journal page is about a plant that is not in this level.');
+  if (!isObj(page)) return fail('The journal page is not readable.');
+  if (page.status !== 'healthy' && page.status !== 'sick') return fail('Choose Healthy or Sick first.', 'page_unfinished');
+  const missing = pageMissing(page);
+  if (missing.length) return fail(`Finish the page first: ${missing.join(', ')}.`, 'page_unfinished');
+  if (page.status === 'sick') {
+    if (!CLINIC_CAUSES.some((c) => c.id === page.cause)) return fail('Unknown cause.');
+    if (!arr(data?.diseaseOptions).some((o) => o?.id === page.disease)) return fail('Unknown disease.');
+    const symptoms = new Set(arr(data?.symptomOptions).map((o) => o?.id));
+    if (!Array.isArray(page.symptoms) || page.symptoms.some((s) => !symptoms.has(s))) return fail('Unknown symptom.');
+    if (page.request !== NO_REQUEST && !arr(data?.requests).some((q) => q?.id === page.request)) return fail('Unknown client request.');
+  }
+  if (page.marks !== undefined && !Array.isArray(page.marks)) return fail('The marks are not readable.');
+  if (page.pinned !== undefined && (!Array.isArray(page.pinned) || page.pinned.some((t) => !CLINIC_TOOLS.includes(t)))) return fail('Unknown tool.');
+  // Evidence must be real: a pinned clue comes from a tool the server answered for this plant.
+  const seen = isObj(record?.seen) ? record.seen : {};
+  if (arr(page.pinned).some((t) => !seen[`${plantId}:${t}`])) return fail('A clue was pinned from a tool that was not used on this plant.', 'page_tampered');
+  const clean = cleanPage(page);
+  const done = submittedPages(record);
+  if (done[plantId]) {
+    const same = JSON.stringify(done[plantId]) === JSON.stringify(clean);
+    return same ? { ok: true, repeat: true, record, page: done[plantId] } : fail('This page was already submitted and cannot be changed.', 'page_locked');
+  }
+  if (clean.request && Object.values(done).some((pg) => pg?.request === clean.request)) return fail('That client already has a submitted diagnosis.', 'request_taken');
+  if (Object.keys(done).length >= CLINIC_DEFAULTS.maxPages) return fail('Too many journal pages.');
+  return { ok: true, repeat: false, page: clean, record: { ...record, pages: { ...done, [plantId]: clean } } };
+}
+
+/** Whether every client request has a submitted page (the level can be finished). */
+export function clinicReady(data, record) {
+  const done = Object.values(submittedPages(record));
+  return arr(data?.requests).every((q) => done.some((pg) => pg?.request === q?.id));
+}
+
 /** Which real symptoms of a plant the marks found (inside the spot, at or above its magnification). */
 function markedFindings(plant, marks) {
   const real = findingsOf(plant);
@@ -315,6 +400,7 @@ export function scoreClinic(data, answers, record) {
 
   const raw = requestPoints + statusPoints + symptomPoints + markPoints + toolPoints - wrongPenalty - hintPenalty;
   const score = clamp(Math.round(raw), 0, 100);
+  const review = reviewClinic(data, answers, marksByPlant);
   return {
     score,
     breakdown: {
@@ -333,8 +419,25 @@ export function scoreClinic(data, answers, record) {
       toolUses,
       toolPar: rules.toolPar,
       hints,
-      review: reviewClinic(data, answers, marksByPlant),
+      review,
+      fields: fieldTotals(review),
     },
+  };
+}
+
+/**
+ * The journal's totals over the submitted pages (they do not change the
+ * score): fields right and wrong, and guesses (fields answered on a page with
+ * no clue pinned from any tool).
+ */
+export function fieldTotals(review) {
+  const fields = arr(review).filter((r) => r.submitted).flatMap((r) => r.fields);
+  return {
+    correct: fields.filter((f) => f.right).length,
+    wrong: fields.filter((f) => !f.right).length,
+    guesses: fields.filter((f) => f.guess).length,
+    luckyGuesses: fields.filter((f) => f.guess && f.right).length,
+    pages: arr(review).filter((r) => r.submitted).length,
   };
 }
 
@@ -345,16 +448,45 @@ export function reviewClinic(data, answers, marksByPlant = {}) {
   const diseaseName = (id) => (id === 'none' ? 'None (healthy)' : arr(data?.diseaseOptions).find((o) => o?.id === id)?.name ?? '—');
   const symptomName = (id) => arr(data?.symptomOptions).find((o) => o?.id === id)?.label ?? id;
   const ids = new Set([...Object.keys(pages), ...arr(data?.requests).map((q) => q?.answer?.plantId)]);
+  const clientName = (id) => arr(data?.requests).find((q) => q?.id === id)?.from || 'a client';
   return plantsOf(data).filter((p) => ids.has(p.id)).map((p) => {
     const pg = isObj(pages[p.id]) ? pages[p.id] : {};
     const d = p.diagnosis ?? {};
     const spots = spotsOf(p);
     const m = marksByPlant[p.id] ?? { found: [] };
+    const sickTruth = d.status === 'sick';
+    const wanted = arr(data?.requests).find((q) => q?.answer?.plantId === p.id)?.id ?? null;
+    const picked = pg.request && pg.request !== NO_REQUEST ? pg.request : null;
+    const ticked = arr(pg.symptoms);
+    const truthSymptoms = sickTruth ? arr(d.symptoms) : [];
+    /*
+     * The fields of the diagnosis form, each right or wrong. The symptoms are
+     * right when the ticks are exactly the plant's symptoms (the score gives
+     * partial credit for them; this mark does not change it). A "guess" is a
+     * field answered on a page with no clue pinned from any tool for this
+     * plant; it is for learning only and does not change the score.
+     */
+    const guess = Array.isArray(pg.pinned) && pg.pinned.length === 0;
+    const field = (id, label, answered, correct, right) => ({ id, label, answered, correct, right, guess: guess && answered !== null });
+    const fields = [field('status', 'Healthy or sick', pg.status ?? null, d.status ?? 'healthy', pg.status === (d.status ?? 'healthy'))];
+    if (pg.status === 'sick' || sickTruth) {
+      fields.push(
+        field('symptoms', 'Symptoms', pg.status === 'sick' ? ticked.map(symptomName).join(', ') || null : null, truthSymptoms.map(symptomName).join(', ') || 'None',
+          ticked.length === truthSymptoms.length && ticked.every((s) => truthSymptoms.includes(s))),
+        field('cause', 'Likely cause', pg.cause ? causeName(pg.cause) : null, sickTruth ? causeName(d.cause) : 'None (healthy)', sickTruth ? pg.cause === d.cause : !pg.cause),
+        field('disease', 'Disease', pg.disease && pg.disease !== 'none' ? diseaseName(pg.disease) : null, sickTruth ? diseaseName(d.disease) : 'None (healthy)', sickTruth ? pg.disease === d.disease : (!pg.disease || pg.disease === 'none')),
+        field('match', 'Client match', pg.status === 'sick' ? (picked ? clientName(picked) : 'None') : null, wanted ? clientName(wanted) : 'None', picked === wanted),
+      );
+    }
     return {
       plantId: p.id,
       tag: str(p.tag),
       crop: str(p.crop),
-      request: arr(data?.requests).find((q) => q?.answer?.plantId === p.id)?.id ?? null,
+      submitted: Boolean(pages[p.id] && (pg.status === 'healthy' || pg.status === 'sick')),
+      fields,
+      rightCount: fields.filter((f) => f.right).length,
+      guess,
+      request: wanted,
       answered: { status: pg.status ?? null, cause: pg.cause ? causeName(pg.cause) : null, disease: pg.disease ? diseaseName(pg.disease) : null },
       correct: {
         status: d.status ?? 'healthy',

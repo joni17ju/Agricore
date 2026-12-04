@@ -312,17 +312,172 @@ describe('Plant Clinic tutorial', async () => {
   test('every feature, in order; the microscope only where it exists; the "new in this level" tour', () => {
     const ids = (steps) => steps.map((s) => s.id);
     const full1 = tour.buildClinicTour({ level: 1, data: publicClinic(CONTENT.levels[0]), mode: 'full' });
-    assert.deepEqual(ids(full1), ['goal', 'requests', 'shelf', 'stage', 'tools', 'scope', 'mark', 'underside', 'stem', 'notes', 'note', 'book', 'journal', 'hint', 'score']);
+    assert.deepEqual(ids(full1), ['goal', 'requests', 'shelf', 'stage', 'tools', 'scope', 'mark', 'underside', 'stem', 'notes', 'note', 'book', 'journal', 'fill', 'submit', 'crossed', 'finish', 'hint', 'score']);
     const full3 = tour.buildClinicTour({ level: 3, data: publicClinic(CONTENT.levels[2]), mode: 'full' });
     assert.ok(ids(full3).includes('microscope'));
     assert.deepEqual(ids(tour.buildClinicTour({ level: 3, data: publicClinic(CONTENT.levels[2]), mode: 'new' })), ['new-intro', 'microscope']);
     assert.deepEqual(tour.buildClinicTour({ level: 2, data: publicClinic(CONTENT.levels[1]), mode: 'new' }), []);
     const handsOn = full1.filter((s) => s.wait).map((s) => s.id);
-    assert.deepEqual(handsOn, ['shelf', 'scope', 'mark', 'stem', 'note', 'book', 'journal']);
+    assert.deepEqual(handsOn, ['shelf', 'scope', 'mark', 'stem', 'note', 'book', 'journal', 'fill', 'submit']);
+    // The practice page answers the practice client, with the level's own lists; it never reaches the server.
+    const practice = tour.practiceAnswers(publicClinic(CONTENT.levels[0]));
+    assert.equal(practice.request, tour.PRACTICE_REQUEST.id);
+    assert.ok(!CONTENT.levels.some((l) => l.requests.some((q) => q.id === tour.PRACTICE_REQUEST.id)));
     for (const s of full1) {
       assert.ok(s.title && s.text, s.id);
       if (s.wait) assert.ok(s.wait.prompt && typeof s.wait.done === 'function' && typeof s.wait.showMe === 'function', s.id);
     }
+  });
+});
+
+describe('Plant Clinic: one journal page at a time', () => {
+  let c3;
+  let f3;
+  let m3;
+  before(async () => {
+    c3 = await startTestServer();
+  });
+  after(async () => {
+    await c3?.stop();
+  });
+  beforeEach(async () => {
+    await Promise.all(Object.values(c3.models).filter((m) => m?.deleteMany).map((m) => m.deleteMany({})));
+    f3 = await seedFixture(c3);
+    m3 = await c3.models.Mission.create({ lessonId: f3.lesson._id, levelNumber: 2, maxXP: 150, gameType: 'plant-clinic', scenarioData: L1 });
+  });
+  const begin = async (token = f3.tokens.ana) => {
+    const r = await c3.call('POST', '/missionAttempts/start', { token, body: { missionId: m3._id } });
+    assert.equal(r.status, 201);
+    await ageSession(c3.models, r.body.attemptId);
+    return r.body.attemptId;
+  };
+  const use = (id, plantId, t, token = f3.tokens.ana) => c3.call('POST', `/missionAttempts/${id}/clinic/tool`, { token, body: { plantId, tool: t } });
+  const send = (id, plantId, page, token = f3.tokens.ana) => c3.call('POST', `/missionAttempts/${id}/clinic/page`, { token, body: { plantId, page } });
+  const finish = (id, answers = { pages: {} }, token = f3.tokens.ana, studentId = f3.ana._id) =>
+    c3.call('POST', '/missionAttempts', { token, body: { attemptId: id, studentId, missionId: m3._id, answers, timeSpentSeconds: 60 } });
+  const recorded = () => c3.models.MissionAttempt.countDocuments({ missionId: m3._id });
+  /** The perfect pages, each with the scope clue pinned (the scope is used on every page's plant first). */
+  const withPins = (pages) => Object.fromEntries(Object.entries(pages).map(([id, pg]) => [id, { ...pg, request: pg.status === 'sick' ? pg.request : undefined, pinned: ['scope'] }]));
+  const SECRETS = ['"diagnosis"', '"findings"', '"right"', '"correct"', '"fields"', 'Cercospora arachidicola', 'rusty powder rubs off'];
+
+  test('a page is recorded and locked; the same page again is harmless; a change is refused; no verdict before the end', async () => {
+    const id = await begin();
+    const pages = withPins(perfectPages(L1));
+    await use(id, 'p1', 'scope');
+    const first = await send(id, 'p1', pages.p1);
+    assert.equal(first.status, 200, JSON.stringify(first.body));
+    assert.equal(first.body.repeat, false);
+    for (const s of SECRETS) assert.ok(!JSON.stringify(first.body).includes(s), `leaked ${s}`);
+    const again = await send(id, 'p1', pages.p1);
+    assert.equal(again.status, 200);
+    assert.equal(again.body.repeat, true, 'idempotent');
+    const changed = await send(id, 'p1', { ...pages.p1, disease: 'bean-rust' });
+    assert.equal(changed.status, 409);
+    assert.equal(changed.body.code, 'page_locked');
+    const state = await c3.call('GET', `/missionAttempts/${id}/clinic`, { token: f3.tokens.ana });
+    assert.equal(state.status, 200);
+    assert.deepEqual(Object.keys(state.body.pages), ['p1'], 'the locked page comes back on Resume');
+    assert.equal(state.body.pages.p1.disease, 'peanut-leaf-spot');
+    for (const s of SECRETS) assert.ok(!JSON.stringify(state.body).includes(s), `leaked ${s} on resume`);
+    // A tool use afterwards keeps the locked pages.
+    assert.equal((await use(id, 'p4', 'underside')).status, 200);
+    const session = await c3.models.MissionSession.findById(id).lean();
+    assert.ok(session.clinic.pages.p1, 'a tool use does not drop the submitted pages');
+  });
+
+  test('one submitted page per client; unfinished, tampered and other-account pages are refused', async () => {
+    const id = await begin();
+    const pages = withPins(perfectPages(L1));
+    await use(id, 'p1', 'scope');
+    await use(id, 'p2', 'scope');
+    assert.equal((await send(id, 'p1', pages.p1)).status, 200);
+    const taken = await send(id, 'p2', { status: 'sick', symptoms: [L1.symptomOptions[0].id], cause: 'fungus', disease: 'bean-rust', request: 'q1', pinned: ['scope'] });
+    assert.equal(taken.status, 409);
+    assert.equal(taken.body.code, 'request_taken');
+    const bad = [
+      ['ghost', pages.p1],
+      ['p4', { ...pages.p4, disease: 'made-up' }],
+      ['p4', { ...pages.p4, cause: 'aliens' }],
+      ['p4', { ...pages.p4, symptoms: ['glitter'] }],
+      ['p4', { ...pages.p4, request: 'q9' }],
+      ['p4', { ...pages.p4, cause: undefined }],
+      ['p4', { ...pages.p4, request: undefined }],
+      ['p4', { ...pages.p4, symptoms: [] }],
+      ['p4', { status: 'maybe' }],
+      ['p4', { ...pages.p4, pinned: ['underside'] }],
+    ];
+    for (const [plantId, page] of bad) assert.equal((await send(id, plantId, page)).status, 400, `${plantId} ${JSON.stringify(page).slice(0, 80)}`);
+    assert.equal((await send(id, 'p4', { ...pages.p4, pinned: ['hammer'] })).body.code, 'page_invalid', 'an unknown tool');
+    assert.equal((await send(id, 'p4', { ...pages.p4, pinned: ['stem'] })).body.code, 'page_tampered', 'a pinned clue from a tool never used on this plant');
+    assert.equal((await send(id, 'p4', pages.p4, f3.tokens.ben)).status, 403, 'another account');
+    assert.equal((await send(id, 'p2', { status: 'healthy', pinned: [] })).status, 200, 'a healthy page needs no client');
+  });
+
+  test('the level finishes only when every client has a submitted page; the locked pages are scored, not the browser\'s', async () => {
+    const id = await begin();
+    const perfect = withPins(perfectPages(L1));
+    for (const p of Object.keys(perfect)) await use(id, p, 'scope');
+    await send(id, 'p1', perfect.p1);
+    const early = await finish(id, { pages: perfectPages(L1) });
+    assert.equal(early.status, 400);
+    assert.equal(early.body.code, 'unfinished');
+    assert.equal(await recorded(), 0, 'an unfinished level is not saved');
+    // p4 submitted with a wrong disease; the browser then claims a perfect journal.
+    await send(id, 'p4', { ...perfect.p4, disease: 'powdery-mildew' });
+    const healthyId = Object.keys(perfect).find((k) => perfect[k].status === 'healthy');
+    await send(id, healthyId, perfect[healthyId]);
+    const other = await finish(id, { pages: perfectPages(L1) }, f3.tokens.ben, f3.ben._id);
+    assert.equal(other.status, 403);
+    const done = await finish(id, { pages: perfectPages(L1) });
+    assert.equal(done.status, 201, JSON.stringify(done.body));
+    assert.equal(done.body.score, 100 - CLINIC_POINTS.disease / 2, 'the locked (wrong) page counts, not what the browser sent');
+    assert.equal((await send(id, 'p2', { status: 'healthy', pinned: [] })).status, 409, 'no page after the end');
+  });
+
+  test('after the end: a verdict for every field, totals, and Guess tags that never change the score', async () => {
+    const id = await begin();
+    const perfect = withPins(perfectPages(L1));
+    await use(id, 'p1', 'scope');
+    await use(id, 'p1', 'underside');
+    await send(id, 'p1', { ...perfect.p1, pinned: ['scope', 'underside'] });
+    // p4: right answers with no clue pinned: a lucky guess on each field.
+    await send(id, 'p4', { ...perfect.p4, marks: [], pinned: [] });
+    // p2 (healthy): called sick and matched to nobody, with no clue: wrong guesses.
+    await send(id, 'p2', { status: 'sick', symptoms: [L1.symptomOptions[0].id], cause: 'fungus', disease: 'bean-rust', request: 'none', pinned: [] });
+    const r = await finish(id);
+    assert.equal(r.status, 201, JSON.stringify(r.body));
+    const review = r.body.breakdown.review;
+    const page = (pid) => review.find((x) => x.plantId === pid);
+    assert.deepEqual(page('p1').fields.map((f) => [f.id, f.right, f.guess]), [['status', true, false], ['symptoms', true, false], ['cause', true, false], ['disease', true, false], ['match', true, false]]);
+    assert.equal(page('p1').rightCount, 5);
+    assert.ok(page('p4').fields.every((f) => f.right && f.guess), 'right with no clue pinned: lucky guesses');
+    const p2 = page('p2');
+    assert.deepEqual(p2.fields.map((f) => [f.id, f.right]), [['status', false], ['symptoms', false], ['cause', false], ['disease', false], ['match', true]]);
+    assert.equal(p2.fields.find((f) => f.id === 'disease').correct, 'None (healthy)');
+    assert.ok(p2.fields.every((f) => f.guess));
+    assert.deepEqual(r.body.breakdown.fields, { correct: 11, wrong: 4, guesses: 10, luckyGuesses: 6, pages: 3 });
+    // The same journal without the pins scores the same: Guess is for learning only.
+    const record = (await c3.models.MissionSession.findById(id).lean()).clinic;
+    const unpinned = Object.fromEntries(Object.entries(record.pages).map(([k, v]) => [k, { ...v, pinned: ['scope'] }]));
+    assert.equal(scoreClinic(L1, { pages: unpinned }, record).score, r.body.score);
+  });
+
+  test('the score is the same as the single-submit journal for the same answers', async () => {
+    const pages = withPins(perfectPages(L1));
+    pages.p4 = { ...pages.p4, cause: 'virus', symptoms: pages.p4.symptoms.slice(0, 1) };
+    // The old way: one submission of the whole journal.
+    const oldId = await begin();
+    for (const p of Object.keys(pages)) await use(oldId, p, 'scope');
+    const old = await finish(oldId, { pages: Object.fromEntries(Object.entries(pages).map(([k, v]) => [k, { ...v, pinned: undefined }])) });
+    assert.equal(old.status, 201, JSON.stringify(old.body));
+    // The new way: page by page, then Finish.
+    const newId = await begin();
+    for (const p of Object.keys(pages)) await use(newId, p, 'scope');
+    for (const [p, pg] of Object.entries(pages)) assert.equal((await send(newId, p, pg)).status, 200);
+    const now = await finish(newId);
+    assert.equal(now.status, 201);
+    assert.equal(now.body.score, old.body.score);
+    assert.deepEqual(now.body.breakdown.parts, old.body.breakdown.parts);
   });
 });
 

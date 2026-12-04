@@ -629,9 +629,99 @@ button.pc-book__todo { min-height: 44px; }
 .pc[data-layout="phone"] .pc-tag,
 .pc[data-layout="landscape"] .pc-tag { font-size: 0.66rem; }
 
+/* ═════════ Submitting page by page ═════════ */
+/* The shelf badge once a page is submitted. */
+.pc-badge.is-diagnosed { display: inline-flex; gap: 2px; width: auto; min-width: 22px; padding: 0 5px; border-radius: 99px; }
+.pc-badge__text { font-size: 0.6rem; font-weight: 900; line-height: 1; }
+.pc[data-layout="phone"] .pc-badge__text, .pc[data-layout="landscape"] .pc-badge__text { display: none; }
+
+/* A submitted request: gray, crossed out (a line drawn across the message), "Answered" with a check. */
+.pc-note-card.is-answered { background: #eef0ec; color: #5d6b55; box-shadow: none; }
+.pc-note-card.is-answered .ch-badge { filter: grayscale(1); opacity: 0.8; }
+.pc-note-card__msg s { text-decoration: none; background: linear-gradient(#5d6b55, #5d6b55) 0 58% / 100% 2px no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; animation: pc-strike 700ms ease-out both; }
+@keyframes pc-strike { from { background-size: 0% 2px; } }
+.pc-chip { display: inline-flex; align-items: center; gap: 2px; }
+
+/* The bell rings and pings when a request is answered. */
+.pc-bell.is-pulse { animation: pc-ring 800ms ease 2; }
+.pc-bell.is-pulse::after { content: ""; position: absolute; inset: -4px; border: 3px solid var(--pc-red); border-radius: 50%; opacity: 0; animation: pc-ping 800ms ease-out 2; pointer-events: none; }
+@keyframes pc-ring { 20% { transform: rotate(-14deg) scale(1.1); } 40% { transform: rotate(12deg) scale(1.1); } 60% { transform: rotate(-6deg); } }
+@keyframes pc-ping { from { transform: scale(0.8); opacity: 0.9; } to { transform: scale(1.5); opacity: 0; } }
+.pc-dockbtn .pc-bell { width: auto; height: auto; border: 0; background: none; }
+
+/* The confirmation, over everything (the tutorial too). */
+.pc-backdrop.is-confirm { z-index: 95; }
+.pc-confirm { position: fixed; z-index: 96; left: 50%; top: 50%; width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 18px; border: 3px solid var(--pc-ink); border-radius: 18px; background: var(--pc-paper); color: var(--pc-ink); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); transform: translate(-50%, -50%); animation: pc-confirm-in 200ms ease both; }
+@keyframes pc-confirm-in { from { opacity: 0; transform: translate(-50%, -46%) scale(0.96); } }
+.pc-confirm h3 { margin: 0 0 6px; font-size: 1.15rem; }
+.pc-confirm p { margin: 0 0 14px; line-height: 1.4; }
+.pc-confirm__row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.pc-confirm__btn { min-width: 110px; min-height: 48px; padding: 6px 18px; border: 3px solid var(--pc-ink); border-radius: 14px; background: #2f8f4e; color: #fff; font: inherit; font-weight: 900; cursor: pointer; box-shadow: var(--pc-shadow); }
+.pc-confirm__btn.is-secondary { background: #fff; color: var(--pc-ink); }
+.pc-confirm__btn:focus-visible { outline: 4px solid var(--pc-gold); outline-offset: 2px; }
+.pc-confirm__btn:disabled { opacity: 0.6; cursor: wait; }
+
+/* The toast: "Diagnosis submitted for Jun". */
+.pc-toast { position: fixed; z-index: 96; left: 12px; right: 12px; top: calc(72px + var(--safe-top, 0px)); display: flex; align-items: center; gap: 8px; width: max-content; max-width: min(460px, calc(100vw - 24px)); margin: 0 auto; padding: 10px 14px; border: 2px solid var(--pc-ink); border-radius: 14px; background: #1f5a2c; color: #fff; font-weight: 800; line-height: 1.3; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25); animation: pc-toast 260ms ease both; pointer-events: none; }
+.pc-toast.is-error { background: #b42318; }
+@keyframes pc-toast { from { opacity: 0; transform: translateY(-10px); } }
+
+/* The top bar: progress, then Finish level (and See results after the level). */
+.pc-progress__word { font-weight: 700; }
+.pc-topbar.is-compact .pc-progress__word { display: none; }
+.pc-topfinish { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 12px; border: 2px solid var(--pc-ink); border-radius: 99px; background: var(--pc-gold); color: var(--pc-ink); font: inherit; font-size: 0.86rem; font-weight: 900; white-space: nowrap; cursor: pointer; box-shadow: 0 2px 0 rgba(47, 58, 42, 0.25); animation: pc-in 300ms ease both; }
+.pc-topfinish.is-done { background: #e3f7e6; }
+.pc-topfinish:focus-visible { outline: 3px solid var(--pc-green); outline-offset: 2px; }
+.pc-topfinish:disabled { cursor: default; }
+
+/* The book: a locked page, its foot note, the client options already answered. */
+.pc-book__todo.is-locked { color: #1f6a2b; }
+.pc-book__spread.is-locked .pc-page--right { padding-top: 34px; }
+.pc-reqopt { flex-wrap: wrap; }
+.pc-reqopt.is-answered { background: #eef0ec; color: #5d6b55; }
+.pc-reqopt .pc-chip { margin-left: auto; }
+.pc-progressline { margin: 0 0 8px; padding: 8px 10px; border: 2px dashed #b9b29a; border-radius: 12px; line-height: 1.35; }
+.pc-finished { display: grid; gap: 6px; margin: 0 0 10px; padding: 10px 12px; border: 3px solid var(--pc-ink); border-radius: 14px; background: #fff7d6; }
+.pc-finished.is-pass { background: #e3f7e6; }
+.pc-finished.is-fail { background: #fff1e8; }
+.pc-finished p { margin: 0; }
+.pc-finish { justify-self: start; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 6px 16px; border: 3px solid var(--pc-ink); border-radius: 14px; background: #2f8f4e; color: #fff; font: inherit; font-weight: 900; cursor: pointer; box-shadow: var(--pc-shadow); }
+.pc-finish:disabled { opacity: 0.7; cursor: wait; }
+.pc-finish:focus-visible { outline: 4px solid var(--pc-gold); outline-offset: 2px; }
+.pc-totals { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-weight: 800; }
+.pc-total { display: inline-flex; align-items: center; gap: 4px; margin-right: 10px; white-space: nowrap; }
+
+/* After the level: each page's result. */
+.pc-result { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border: 2px solid currentColor; border-radius: 99px; font-size: 0.78rem; font-weight: 900; white-space: nowrap; }
+.pc-result.is-good { color: #1f6a2b; background: #e3f7e6; }
+.pc-result.is-mid { color: #7a5a0a; background: #fff3c4; }
+.pc-result.is-bad { color: #b42318; background: #ffe8e2; }
+.pc-result.is-none { color: #5d6b55; background: #f1efe6; }
+.pc-page__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+.pc-page__result { animation: pc-in 300ms ease both; }
+.pc-ribbon.is-good { background: #bfe8c6; }
+.pc-ribbon.is-mid { background: #ffe7a3; }
+.pc-ribbon.is-bad { background: #ffc9bf; }
+.pc-vmark { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 2px solid currentColor; border-radius: 50%; vertical-align: -4px; }
+.pc-vmark.is-right { color: #1f6a2b; background: #e3f7e6; }
+.pc-vmark.is-wrong { color: #b42318; background: #ffe8e2; }
+.pc-verdict { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; max-width: 100%; margin-left: 4px; font-size: 0.78rem; font-weight: 800; vertical-align: middle; }
+.pc-answer-tag { min-width: 0; padding: 1px 8px; border: 1.5px solid #1f6a2b; border-radius: 99px; background: #e3f7e6; color: #1f6a2b; overflow-wrap: anywhere; }
+.pc-guess { display: inline-block; padding: 1px 7px; border: 1.5px dashed #7a5a0a; border-radius: 99px; background: #fff3c4; color: #7a5a0a; font-size: 0.72rem; font-weight: 900; white-space: nowrap; }
+.pc-guess.is-lucky { border-style: solid; border-color: #6b2a7a; background: #f8e8ff; color: #6b2a7a; }
+.pc-needed { margin-top: 8px; padding: 8px 10px; border: 2px dashed #b9b29a; border-radius: 12px; }
+.pc-needed h4 { margin: 0 0 4px; }
+.pc-needed ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.pc-why { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: #eef7ff; line-height: 1.4; }
+.pc-guess-note { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: #fff9e6; font-size: 0.85rem; line-height: 1.4; }
+.pc-missed { opacity: 1; }
+.pcr-totals { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; font-weight: 700; }
+.pcr-totals span { display: inline-flex; align-items: center; gap: 4px; }
+.pcr-guessnote { margin: 0; }
+
 /* Reduced motion: everything still, no flips or sways. */
 @media (prefers-reduced-motion: reduce) {
-  .pc *, .pc *::before, .pc *::after, .pc-sheet, .pc-popover, .pc-backdrop { animation: none !important; transition: none !important; }
+  .pc *, .pc *::before, .pc *::after, .pc-sheet, .pc-popover, .pc-backdrop, .pc-confirm, .pc-toast, .pc-topfinish { animation: none !important; transition: none !important; }
 }
 .pc.is-calm *, .pc.is-calm *::before, .pc.is-calm *::after { animation: none !important; transition: none !important; }
 
