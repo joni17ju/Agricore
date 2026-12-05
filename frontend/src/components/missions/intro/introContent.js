@@ -336,11 +336,11 @@ function pestId(d) {
     steps: [
       { icon: 'zoom-in', title: 'Zoom and look', text: 'Drag the hand lens over the photo and zoom in.' },
       { icon: 'clipboard', title: 'Collect features', text: 'Tap the glowing body parts: they fill your Field Card.' },
-      { icon: 'list-ordered', title: 'Use the key', text: d.species ? 'Answer its questions, then pick the pest.' : 'Answer its questions to find the order.' },
+      { icon: 'list-ordered', title: 'Use the key', text: d.group === 'mixed' ? 'First: fur or feathers, or a hard shell? Then one question at a time.' : d.species ? 'Answer one question at a time, then pick the pest.' : 'Answer one question at a time to find the order.' },
       ...(defend ? [{ icon: 'shield', title: 'Defend the field', text: 'Drag the right natural enemy or tactic onto each pest.' }] : [{ icon: 'book', title: 'Fill your Pest Dex', text: 'Every specimen you identify is added.' }]),
     ],
     goals: [
-      { id: 'look', chip: 'Find the features', text: 'Zoom in to find the body parts each key question needs.' },
+      { id: 'look', chip: 'Find the features', text: 'Zoom in to find the parts each question needs. "Go find" shows where, free.' },
       { id: 'key', chip: 'Key out every specimen', text: `Wrong branches cost ${d.tryPenalty ?? 4} points; the answer shows after the last try.` },
       ...(Number(d.revealPenalty) > 0 ? [{ id: 'reveals', chip: 'Look carefully', text: `Reveals after the first ${d.freeReveals ?? 4} on a specimen cost ${d.revealPenalty} point${Number(d.revealPenalty) === 1 ? '' : 's'} each.` }] : []),
       ...(defend ? [{ id: 'defend', chip: 'Defend the field', text: 'Match each pest with the enemy or tactic that controls it. Some cards fit nothing.' }] : []),

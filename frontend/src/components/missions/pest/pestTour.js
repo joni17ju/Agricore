@@ -9,42 +9,45 @@
  *
  * Steps: { id, target, title, text, since?, when?, before?, wait? }.
  */
-import { applyKey, applyLook, applyReveal, publicPest } from '../../../utils/pestId.js';
+import { applyGuide, applyKey, applyLook, applyReveal, publicPest } from '../../../utils/pestId.js';
 
 export const DEMO_ID = 'practice';
 const STORAGE_PREFIX = 'agricore.pestTour.v2.';
 
-/** The practice level: one specimen and a two-question key. */
+/** The practice level: one specimen and a two-question key (arthropod or vertebrate first, as in level 1). */
 export const DEMO_DATA = {
   title: 'Practice',
+  group: 'mixed',
   freeReveals: 99,
   revealPenalty: 0,
   triesPerSpecimen: 99,
   looksPerLevel: 99,
   key: {
-    start: 'p-legs',
+    start: 'p-group',
     nodes: {
+      'p-group': {
+        q: 'Does it have fur or feathers, or a hard outer shell with jointed legs?',
+        needs: 'covering',
+        options: [
+          { id: 'backbone', label: 'Fur or feathers: it has a backbone', result: 'p-vertebrate', whyNot: 'Look again: it has a hard outer shell.', pic: 'fur-feathers' },
+          { id: 'shell', label: 'A hard outer shell and jointed legs', next: 'p-legs', whyNot: 'Look again: it has fur or feathers.', pic: 'shell' },
+        ],
+      },
       'p-legs': {
         q: 'How many legs does it have?',
         needs: 'legs',
         options: [
-          { id: 'six', label: '6 legs', next: 'p-wings', whyNot: 'Count again: insects have 6 legs.' },
-          { id: 'eight', label: '8 legs', result: 'p-spider', whyNot: 'Spiders have 8 legs. This one has 6.' },
-        ],
-      },
-      'p-wings': {
-        q: 'What are the front wings like?',
-        needs: 'wings',
-        options: [
-          { id: 'leathery', label: 'Long and leathery, over thin back wings', result: 'p-orthoptera', whyNot: 'Look at the wings again.' },
-          { id: 'hard', label: 'Hard, shell-like covers', result: 'p-coleoptera', whyNot: 'Hard covers mean beetles. These wings are leathery.' },
+          { id: 'six', label: '6 legs', result: 'p-insect', whyNot: 'Count again: insects have 6 legs.', pic: 'legs-6' },
+          { id: 'eight', label: '8 legs', result: 'p-spider', whyNot: 'Spiders have 8 legs. This one has 6.', pic: 'legs-8' },
+          { id: 'many', label: 'Many legs', result: 'p-many', whyNot: 'Millipedes have many legs. This one has 6.', pic: 'legs-many' },
         ],
       },
     },
     results: {
-      'p-orthoptera': { label: 'Orthoptera (grasshoppers and locusts)' },
-      'p-coleoptera': { label: 'Coleoptera (beetles)' },
-      'p-spider': { label: 'Spider' },
+      'p-insect': { label: 'Arthropod: insect', note: '6 legs' },
+      'p-spider': { label: 'Arthropod: spider or mite' },
+      'p-many': { label: 'Arthropod: millipede or centipede' },
+      'p-vertebrate': { label: 'Vertebrate' },
     },
   },
   specimens: [{
@@ -52,20 +55,22 @@ export const DEMO_DATA = {
     card: 'arthropod',
     photo: { file: 'migratory-locust.webp', thumb: 'thumbs/migratory-locust.webp' },
     features: [
+      { id: 'covering', cat: 'covering', title: 'Hard outer shell', text: 'A hard outer shell and legs that bend at joints. (Practice.)', hotspot: { x: 30, y: 52, r: 5, zoom: 1.5 } },
       { id: 'legs', cat: 'legs', title: 'Six legs', text: 'Six legs; the big back legs are for jumping. (Practice.)', hotspot: { x: 48, y: 60, r: 8, zoom: 1.5 } },
       { id: 'wings', cat: 'wings', title: 'Leathery wings', text: 'Long, leathery front wings over thin back wings. (Practice.)', hotspot: { x: 68, y: 53, r: 8, zoom: 2 } },
       { id: 'antennae', cat: 'antennae', title: 'Short antennae', text: 'Two short antennae on the head. (Practice.)', hotspot: { x: 17, y: 37, r: 5, zoom: 2 } },
       { id: 'mouthparts', cat: 'mouthparts', title: 'Chewing jaws', text: 'Strong jaws: it chews leaves. (Practice.)', hotspot: { x: 22, y: 57, r: 4, zoom: 2.5 } },
       { id: 'damage', cat: 'damage', title: 'Damage', text: 'Swarms can strip a field of its leaves. (Practice.)' },
     ],
-    answer: { kind: 'p-orthoptera' },
-    why: 'Six legs, leathery front wings and chewing jaws: a locust is an Orthoptera.',
+    answer: { kind: 'p-insect' },
+    why: 'A hard shell, jointed legs and six legs: a locust is an insect.',
     tip: 'Practice only: nothing here counts.',
     dex: { id: 'practice-locust', common: 'Practice locust', role: 'pest' },
   }],
 };
 export const DEMO_PUBLIC = { ...publicPest(DEMO_DATA).specimens[0], label: 'Practice specimen', demo: true };
 export const DEMO_KEY = publicPest(DEMO_DATA).key;
+export const DEMO_SLOTS = publicPest(DEMO_DATA).slots;
 
 /** The same answers the server gives, worked out in the browser for the practice specimen. */
 export function demoApi() {
@@ -82,6 +87,7 @@ export function demoApi() {
   };
   return {
     reveal: async (specimenId, feature) => run(applyReveal(DEMO_DATA, record, specimenId, feature)).feature,
+    guide: async (specimenId) => run(applyGuide(DEMO_DATA, record, specimenId)).guide,
     look: async (specimenId) => {
       const r = run(applyLook(DEMO_DATA, record, specimenId));
       return { ...r.look, looksLeft: 99, penalty: 0 };
@@ -128,19 +134,19 @@ export function buildPestTour({ level, data, mode = 'full' }) {
     },
     {
       id: 'find', since: 1, target: 'lens', title: 'Find a body part',
-      text: 'Body parts glow only when you zoom in enough with the lens over them. Move the lens over the legs, zoom to 2×, then tap the glowing ring.',
+      text: 'Body parts glow only when you zoom in with the lens over them. Move the lens over the body, then tap the glowing ring.',
       before: (c) => c.selectDemo(),
       wait: { done: (c) => c.demoFound() >= 1, showMe: (c) => c.revealDemo('h1'), prompt: 'Find a glowing ring and tap it.' },
     },
-    { id: 'fieldcard', since: 1, target: 'fieldcard', title: 'The Field Card', text: 'Every feature you find is written here: legs, wings, mouthparts and more. Facts you cannot see on a photo are chips: tap "Read it".', before: (c) => c.openSection('card') },
+    { id: 'fieldcard', since: 1, target: 'fieldcard', title: 'The Field Card', text: 'Each slot lights up when you find that part. The picture fills in. For facts not on the photo, tap "Read it".', before: (c) => c.openSection('card') },
     {
-      id: 'key', since: 1, target: 'key', title: 'The identification key',
-      text: 'The key asks one question at a time, like "How many legs?". Answer it from your Field Card. Try it now.',
+      id: 'key', since: 1, target: 'key', title: 'What is it?',
+      text: 'The key asks one question at a time. First: fur or feathers, or a hard shell? Tap the picture that fits.',
       before: (c) => c.openSection('key'),
-      wait: { done: (c) => c.demoKeySteps() >= 1, showMe: (c) => c.answerDemo('p-legs', 'six'), prompt: 'Answer the first question.' },
+      wait: { done: (c) => c.demoKeySteps() >= 1, showMe: (c) => c.answerDemo('p-group', 'shell'), prompt: 'Answer the first question.' },
     },
-    { id: 'lock', since: 1, target: 'key', title: 'Locked questions', text: 'This question is locked: it needs the wings, and you have not found them yet. Investigate first, then answer. A wrong branch shows why it is wrong; tries are limited.', before: (c) => c.openSection('key') },
-    { id: 'look', since: 1, target: 'look', title: 'Look again', text: 'Stuck? "Look again" shows where to put the lens next. It costs a point (only a few per level).', before: (c) => c.closeSheets() },
+    { id: 'lock', since: 1, target: 'lock', title: 'Locked questions', text: 'This question needs the legs. Press "Go find the legs": the lens moves there. It is free.', before: (c) => c.openSection('key') },
+    { id: 'look', since: 1, target: 'look', title: 'Show me where', text: 'Still stuck? "Show me where" puts a ring right on the part. It costs points.', before: (c) => c.closeSheets() },
     ...(data.species ? [{ id: 'species', since: 3, target: 'key', title: 'Name the pest', text: 'From level 3, after the key you pick the pest from 3 or 4 cards. Read the damage and the habitat on the Field Card to choose.', before: (c) => c.openSection('key') }] : []),
     ...(hasDefend ? [{ id: 'defend', since: 4, target: 'steps', title: 'Defend the field', text: 'When every specimen is identified, the field opens. Drag the right natural enemy or tactic onto each pest (or tap a card, then a pest). One or two cards fit nothing.', before: (c) => c.closeSheets() }] : []),
     { id: 'hint', since: 1, target: 'hint', title: 'Hint', text: `A hint removes two wrong answers from the current question. Each costs ${data.hintPenalty ?? 5} points.`, before: (c) => c.closeSheets() },

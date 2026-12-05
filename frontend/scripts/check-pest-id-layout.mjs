@@ -15,16 +15,21 @@
  * Chrome (puppeteer-core; set CHROME_PATH if Chrome is not in a usual place).
  * Nothing is sent to the live site.
  *
- * For each size it plays Level 1 (the lens, a hotspot, the Field Card and the
- * key, the Pest Dex) and Level 6 (played through the in-memory API, then
- * resumed into the field defence, with one tap-then-tap match), and checks:
+ * For each size it plays Level 1 (the first key question locked, "Go find"
+ * moving the lens to the part, the hotspot found with the keyboard, the Field
+ * Card slot lighting up, the question unlocking with picture answers, the
+ * Field Card and key sheets, the Pest Dex) and Level 6 (played through the
+ * in-memory API, then resumed into the field defence, with one tap-then-tap
+ * match), and checks:
  *   - no page scroll and no sideways scrollbar anywhere in the game;
  *   - the mission top bar, the game's top bar, the stage, the tray, the side
  *     column and the dock lie fully inside the window, and none overlap;
  *   - every control is on screen (or scrolled inside its own panel) and at
  *     least 44 px; nothing is cut off inside the top bar's buttons;
  *   - the photo stage is shown at a usable size;
- *   - an open sheet or overlay is inside the window and has the focus.
+ *   - an open sheet or overlay is inside the window and has the focus;
+ *   - the key panel's words ("What is it?", "Go find the body covering"),
+ *     Ma'am Mila's first tip, and the slot and picture answers work.
  * Exit code 1 if anything fails.
  */
 import fs from 'node:fs';
@@ -82,24 +87,34 @@ const check = (label, ok, detail = '') => {
   if (!ok || process.env.VERBOSE) console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${label}${detail ? ` — ${detail}` : ''}`);
 };
 
-/** A throwaway student who has every Module 3 topic done and levels 1–5 passed (so level 6 is open). */
+/**
+ * The six levels, and a maker of throwaway students who have every Module 3
+ * topic done and levels 1–5 passed (so level 6 is open). Each window size gets
+ * its own student: the Bug Lab's action limit (400 per 5 minutes) counts per
+ * student, and one student for every size would reach it.
+ */
 async function seed({ models, issueToken }) {
   const { User, Module, Lesson, Mission, MissionAttempt, Progress } = models;
   const content = JSON.parse(fs.readFileSync(path.join(BACKEND, 'content/pest-id/module-3.json'), 'utf8'));
   const { prepareLevels } = await import(pathToFileURL(path.join(BACKEND, 'scripts/lib/pestIdInstall.js')).href);
   const credits = JSON.parse(fs.readFileSync(path.join(PHOTOS, 'credits.json'), 'utf8'));
   const { levels } = prepareLevels(content.levels, { photoDir: PHOTOS, credits: credits.photos ?? credits });
-  const student = await User.create({ role: 'student', firstName: 'Layout', lastName: 'Check', email: 'layout.check@example.test', passwordHash: 'x', schoolId: '2024-0001' });
   const module = await Module.create({ moduleNumber: 1, title: 'Agricultural Entomology', gameType: 'pest-identification' });
   const lessons = await Lesson.create([1, 2, 3, 4, 5, 6].map((n) => ({ moduleId: module._id, lessonNumber: n, title: `Topic ${n}` })));
-  await Progress.create(lessons.map((l) => ({ studentId: student._id, lessonId: l._id, status: 'completed' })));
   const missions = [];
   for (const [i, level] of levels.entries()) {
     const lesson = lessons.find((l) => l.lessonNumber === content.lessonNumbers[i]);
     missions.push(await Mission.create({ lessonId: lesson._id, levelNumber: i + 1, maxXP: 150, gameType: 'pest-identification', scenarioData: level }));
   }
-  await MissionAttempt.create(missions.slice(0, 5).map((m) => ({ studentId: student._id, missionId: m._id, score: 90, xpEarned: 135, timeSpentSeconds: 120, isPassed: true, attemptedAt: new Date() })));
-  return { student, token: issueToken(student), missions, levels };
+  let n = 0;
+  const newStudent = async () => {
+    n += 1;
+    const student = await User.create({ role: 'student', firstName: 'Layout', lastName: `Check ${n}`, email: `layout.check${n}@example.test`, passwordHash: 'x', schoolId: `2024-${String(1000 + n)}` });
+    await Progress.create(lessons.map((l) => ({ studentId: student._id, lessonId: l._id, status: 'completed' })));
+    await MissionAttempt.create(missions.slice(0, 5).map((m) => ({ studentId: student._id, missionId: m._id, score: 90, xpEarned: 135, timeSpentSeconds: 120, isPassed: true, attemptedAt: new Date() })));
+    return { student, token: issueToken(student) };
+  };
+  return { ...(await newStudent()), newStudent, missions, levels };
 }
 
 /** Everything measured on one screen state, in the page. */
@@ -130,7 +145,7 @@ function measure(state) {
   const outside = Object.entries(boxes).filter(([, b]) => !inside(b)).map(([k, b]) => `${k} (${Math.round(b.l)},${Math.round(b.t)})–(${Math.round(b.r)},${Math.round(b.b)})`);
   const pairs = [['topbar', 'top'], ['topbar', 'stage'], ['topbar', 'side'], ['top', 'stage'], ['top', 'side'], ['top', 'dock'], ['stage', 'tray'], ['stage', 'side'], ['stage', 'dock'], ['tray', 'side'], ['tray', 'dock'], ['side', 'dock']];
   const overlaps = pairs.filter(([a, b]) => ov(boxes[a], boxes[b])).map((p) => p.join(' × '));
-  const controls = [...document.querySelectorAll('.mission-topbar a, .mission-topbar button, .pid-top button, .pid-thumb, .pid-finish, .pid-roundbtn, .pid-btn, .pid-keyopt, .pid-chipbtn, .pid-dock button, .pid-section__head, .pid-iconbtn, .pid-overlay button, .pid-hot, .pid-speciescard, .pid-traycard, .pid-plot__pest')]
+  const controls = [...document.querySelectorAll('.mission-topbar a, .mission-topbar button, .pid-top button, .pid-thumb, .pid-finish, .pid-roundbtn, .pid-btn, .pid-keyopt, .pid-chipbtn, .pid-showme, .pid-keypath summary, .pid-dock button, .pid-section__head, .pid-iconbtn, .pid-overlay button, .pid-hot, .pid-speciescard, .pid-traycard, .pid-plot__pest')]
     .filter(vis)
     .filter((e) => !overlay || overlay.contains(e) || e.closest('.mission-topbar'));
   const scrolledAway = (e) => [...document.querySelectorAll('.pid *, .pid-sheet *, .pid-overlay, .pid-overlay *')]
@@ -154,10 +169,10 @@ function measure(state) {
 
 /** Plays a whole level through the API with the answer key (the test owns the in-memory data), for the Resume into the field defence. */
 async function playThrough(ctx, token, mission, level) {
-  const { publicIds, keyPath } = await import(pathToFileURL(path.join(BACKEND, 'utils/pestId.js')).href);
+  const { LAB_VERSION, publicIds, keyPath } = await import(pathToFileURL(path.join(BACKEND, 'utils/pestId.js')).href);
   const started = await ctx.call('POST', '/missionAttempts/start', { token, body: { missionId: mission._id } });
   const { attemptId, seed } = started.body;
-  const act = (body) => ctx.call('POST', `/missionAttempts/${attemptId}/pest/act`, { token, body });
+  const act = (body) => ctx.call('POST', `/missionAttempts/${attemptId}/pest/act`, { token, body: { lab: LAB_VERSION, ...body } });
   const lab = {};
   for (const s of level.specimens) {
     const found = {};
@@ -171,7 +186,7 @@ async function playThrough(ctx, token, mission, level) {
     const sp = level.species ? (await act({ type: 'species', specimenId: s.id, pick: s.answer.species })).body : null;
     lab[s.id] = { found, key: { path: pathTo, done: true, at: null, result: last.result, resultLabel: last.resultLabel }, wrong: null, removed: {}, species: sp ? { done: true, label: sp.speciesLabel } : {}, why: (sp ?? last).why, tip: (sp ?? last).tip };
   }
-  return { v: 2, attemptId, seed, log: [], week: level.specimens.length, savedAt: Date.now(), pest: { lab: 2, selected: level.specimens[0].id, lab_: lab, defense: {}, hintsLeft: 2, looksLeft: 3, found: [], view: 'defend' } };
+  return { v: 2, attemptId, seed, log: [], week: level.specimens.length, savedAt: Date.now(), pest: { lab: LAB_VERSION, selected: level.specimens[0].id, lab_: lab, defense: {}, hintsLeft: 2, looksLeft: 3, found: [], view: 'defend' } };
 }
 
 async function main() {
@@ -196,10 +211,10 @@ async function main() {
   const puppeteer = (await import('puppeteer-core')).default;
   const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--no-sandbox'] });
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
-  const uid = String(fx.student._id);
-
   try {
     for (const [w, h] of sizes) {
+      const who = await fx.newStudent();
+      const uid = String(who.student._id);
       for (const levelNo of [1, 6]) {
         const mission = fx.missions[levelNo - 1];
         const tag = `${w}x${h} L${levelNo}`;
@@ -208,14 +223,14 @@ async function main() {
         await page.setViewport({ width: w, height: h, isMobile: touch && w < 900, hasTouch: touch });
         const errors = [];
         page.on('pageerror', (e) => errors.push(e.message));
-        const saved = levelNo === 6 ? await playThrough(ctx, fx.token, mission, fx.levels[5]) : null;
+        const saved = levelNo === 6 ? await playThrough(ctx, who.token, mission, fx.levels[5]) : null;
         await page.goto(origin, { waitUntil: 'domcontentloaded' });
         await page.evaluate((t, u, mid, run) => {
           localStorage.clear();
           localStorage.setItem('agricore.token', t);
           localStorage.setItem(`agricore.pestTour.v2.${u}`, JSON.stringify({ full: true, levels: [1, 2, 3, 4, 5, 6] }));
           if (run) localStorage.setItem(`agricore.ipmRun.${u}.${mid}`, JSON.stringify(run));
-        }, fx.token, uid, String(mission._id), saved);
+        }, who.token, uid, String(mission._id), saved);
         await page.goto(`${origin}/student/missions/${mission._id}/play`, { waitUntil: 'networkidle2', timeout: 120000 });
         await page.waitForSelector('.mi__start', { timeout: 60000 });
         await page.click('.mi__start');
@@ -236,20 +251,63 @@ async function main() {
         if (levelNo === 1) {
           report(await page.evaluate(measure, 'lab'));
           await shot('0-lab');
-          // A hotspot: the lens over the legs at 2× (keyboard path: arrows and Enter).
+          check(`${tag}: Ma'am Mila's first tip shows while the first question is locked`, await page.evaluate(() => /Zoom in on the body covering, tap it, and the question unlocks!/.test(document.querySelector('[data-mila]')?.textContent ?? '')));
+          // The first question, locked: open the key (a sheet on small screens), then "Go find".
+          if (compact) {
+            await page.click('[data-tour="dock-key"]');
+            await sleep(450);
+          }
+          const panel = await page.evaluate(() => ({
+            title: (document.querySelector('.pid-sheet__head h3') ?? document.querySelector('[data-sec="key"] .pid-section__head span'))?.textContent,
+            promise: document.querySelector('.pid-key__promise')?.textContent,
+            strip: [...document.querySelectorAll('.pid-keystrip li')].map((li) => `${li.textContent.replace(/\d/g, '').trim()}${li.classList.contains('is-now') ? '*' : ''}`).join(' '),
+            go: document.querySelector('.pid-gofind')?.textContent.trim(),
+            show: document.querySelector('.pid-showme')?.textContent.trim(),
+            q: document.querySelector('.pid-key__now h4')?.textContent,
+          }));
+          check(`${tag}: the key panel is "What is it?" with its promise line and the Look step current`, panel.title === 'What is it?' && panel.promise === 'Look closely at the photo to answer each question.' && panel.strip === 'Look* Answer Result', JSON.stringify(panel));
+          check(`${tag}: the first question is locked: "Go find the body covering" and "Show me where"`, /Does it have fur or feathers, or a hard outer shell with jointed legs\?/.test(panel.q ?? '') && panel.go === 'Go find the body covering' && /^Show me where/.test(panel.show ?? ''), JSON.stringify(panel));
+          report(await page.evaluate(measure, 'locked'));
+          await shot('1-locked');
+          const lensBefore = await page.evaluate(() => document.querySelector('.pid-lens')?.style.transform);
+          await page.click('.pid-gofind');
+          await sleep(700);
+          const guided = await page.evaluate(() => ({ lens: document.querySelector('.pid-lens')?.style.transform, mark: Boolean(document.querySelector('.pid-guidemark')), sheet: Boolean(document.querySelector('.pid-sheet')), ready: document.querySelectorAll('.pid-hot').length }));
+          check(`${tag}: "Go find" moves the lens to the part, marks the spot${compact ? ' and closes the sheet' : ''}`, guided.lens !== lensBefore && guided.mark && guided.ready >= 1 && (!compact || !guided.sheet), JSON.stringify(guided));
+          report(await page.evaluate(measure, 'guide'));
+          await shot('2-guide');
+          // The part, found with the keyboard: Enter examines what is under the lens.
           await page.focus('.pid-lens-area');
-          for (let i = 0; i < 4; i += 1) await page.keyboard.press('ArrowDown');
-          await sleep(200);
-          const hot = await page.$('.pid-hot');
-          if (hot) await hot.click();
-          await sleep(600);
+          await page.keyboard.press('Enter');
+          await sleep(700);
+          const milaGone = await page.evaluate(() => !document.querySelector('[data-mila]'));
+          if (compact) {
+            await page.click('[data-tour="dock-card"]');
+            await sleep(450);
+          }
+          const lit = await page.evaluate(() => ({ slot: document.querySelector('.pid-slot[data-slot="covering"]')?.className ?? '', mila: Boolean(document.querySelector('[data-mila]')), mark: Boolean(document.querySelector('.pid-guidemark')), milaSaved: Object.keys(localStorage).some((k) => k.startsWith('agricore.pestMila.v1.')) }));
+          check(`${tag}: the body covering slot lights up; the guide mark and Ma'am Mila's tip go away (remembered)`, /is-found/.test(lit.slot) && !lit.mark && milaGone && lit.milaSaved, JSON.stringify({ ...lit, milaGone }));
+          if (compact) {
+            await page.keyboard.press('Escape');
+            await sleep(300);
+            await page.click('[data-tour="dock-key"]');
+            await sleep(450);
+          }
+          const opts = await page.evaluate(() => ({ n: document.querySelectorAll('.pid-key__options.has-pics .pid-keyopt').length, pics: document.querySelectorAll('.pid-key__options .pid-optpic').length, strip: document.querySelector('.pid-keystrip li.is-now')?.textContent.replace(/\d/g, '').trim(), path: document.querySelector('.pid-keypath') ? document.querySelector('.pid-keypath').open : null }));
+          check(`${tag}: the question unlocks: two big picture answers, the Answer step current`, opts.n === 2 && opts.pics === 2 && opts.strip === 'Answer', JSON.stringify(opts));
+          report(await page.evaluate(measure, 'unlocked'));
+          await shot('3-unlocked');
+          if (compact) {
+            await page.keyboard.press('Escape');
+            await sleep(300);
+          }
           report(await page.evaluate(measure, 'feature'));
-          await shot('1-feature');
+          await shot('4-feature');
           for (const sec of compact ? ['dock-card', 'dock-key'] : []) {
             await page.click(`[data-tour="${sec}"]`);
             await sleep(450);
             report(await page.evaluate(measure, sec));
-            await shot(`2-${sec}`);
+            await shot(`5-${sec}`);
             await page.keyboard.press('Escape');
             await sleep(300);
             check(`${tag}: Escape closes the ${sec} sheet`, !(await page.$('.pid-sheet')));
@@ -258,7 +316,7 @@ async function main() {
           await page.waitForSelector('.pid-overlay', { timeout: 15000 }).catch(() => {});
           await sleep(600);
           report(await page.evaluate(measure, 'dex'));
-          await shot('3-dex');
+          await shot('6-dex');
           await page.keyboard.press('Escape');
           await sleep(300);
           check(`${tag}: Escape closes the Pest Dex`, !(await page.$('.pid-overlay')));
@@ -266,7 +324,7 @@ async function main() {
           const field = await page.$('.pid-defense');
           check(`${tag}: Resume opens the field defence`, Boolean(field));
           report(await page.evaluate(measure, 'defend'));
-          await shot('4-defend');
+          await shot('7-defend');
           // Tap a card, then a pest (the tap-then-tap path).
           await page.evaluate(() => document.querySelector('.pid-traycard')?.focus());
           await page.keyboard.press('Enter');
@@ -274,7 +332,7 @@ async function main() {
           await page.evaluate(() => document.querySelector('.pid-plot__pest:not(:disabled)')?.click());
           await sleep(900);
           report(await page.evaluate(measure, 'defend-match'));
-          await shot('5-defend-match');
+          await shot('8-defend-match');
         }
         check(`${tag}: no page errors`, !errors.length, errors.join(' | '));
         await page.close();

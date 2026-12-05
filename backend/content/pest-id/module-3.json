@@ -10,11 +10,12 @@
   ],
   "levels": [
     {
-      "lab": 2,
-      "title": "Pest Identification: Arthropod or Not?",
-      "topic": "Insects, spiders and other arthropods",
+      "lab": 3,
+      "title": "Pest Identification: Arthropod or Vertebrate?",
+      "topic": "Arthropod pests and vertebrate pests",
       "lesson": "Arthropod Pests",
-      "instructions": "Zoom in with the hand lens to find the legs and body of each specimen. Then use the key: count the legs to tell insects from spiders, millipedes and centipedes.",
+      "group": "mixed",
+      "instructions": "Zoom in with the hand lens. First decide: fur or feathers, or a hard shell with jointed legs? Then look at the teeth or beak, or count the legs.",
       "freeReveals": 99,
       "revealPenalty": 0,
       "looksPerLevel": 3,
@@ -25,8 +26,48 @@
       "hintPenalty": 5,
       "hintsPerLevel": 2,
       "key": {
-        "start": "legs",
+        "start": "group",
         "nodes": {
+          "group": {
+            "q": "Does it have fur or feathers, or a hard outer shell with jointed legs?",
+            "needs": "covering",
+            "options": [
+              {
+                "id": "backbone",
+                "label": "Fur or feathers: it has a backbone",
+                "next": "vert",
+                "whyNot": "Look again: it has a hard outer shell. It is an arthropod.",
+                "pic": "fur-feathers"
+              },
+              {
+                "id": "shell",
+                "label": "A hard outer shell and jointed legs",
+                "next": "legs",
+                "whyNot": "Look again: it has fur or feathers. It has a backbone.",
+                "pic": "shell"
+              }
+            ]
+          },
+          "vert": {
+            "q": "Does it have gnawing teeth and fur, or a beak and feathers?",
+            "needs": "mouthparts",
+            "options": [
+              {
+                "id": "gnaw",
+                "label": "Gnawing front teeth and fur",
+                "result": "rodent",
+                "whyNot": "Rodents have gnawing teeth. This one has a beak.",
+                "pic": "teeth"
+              },
+              {
+                "id": "beak",
+                "label": "A beak and feathers",
+                "result": "bird",
+                "whyNot": "Birds have a beak. This one has gnawing teeth.",
+                "pic": "beak"
+              }
+            ]
+          },
           "legs": {
             "q": "How many legs does it have?",
             "needs": "legs",
@@ -35,67 +76,46 @@
                 "id": "six",
                 "label": "6 legs",
                 "result": "insect",
-                "whyNot": "Insects have 6 legs. Count the legs again with the lens."
+                "whyNot": "Insects have 6 legs. Count the legs again.",
+                "pic": "legs-6"
               },
               {
                 "id": "eight",
                 "label": "8 legs",
                 "result": "spider-mite",
-                "whyNot": "Spiders and mites have 8 legs and no antennae. Count again."
+                "whyNot": "Spiders and mites have 8 legs. Count again.",
+                "pic": "legs-8"
               },
               {
                 "id": "many",
-                "label": "Many legs (more than 10)",
-                "next": "body",
-                "whyNot": "Millipedes and centipedes have many legs. This one has far fewer."
-              }
-            ]
-          },
-          "body": {
-            "q": "What is its long body like?",
-            "needs": "body",
-            "options": [
-              {
-                "id": "two-pairs",
-                "label": "Round body, 2 pairs of legs on most segments",
-                "result": "millipede",
-                "whyNot": "Millipedes are round with 2 pairs of legs on each segment. Look at the segments again."
-              },
-              {
-                "id": "one-pair",
-                "label": "Flat body, 1 pair of legs on each segment",
-                "result": "centipede",
-                "whyNot": "Centipedes are flat with 1 pair of legs on each segment. Look again."
-              },
-              {
-                "id": "plates",
-                "label": "Hard plates and 7 pairs of legs; rolls into a ball",
-                "result": "crustacean",
-                "whyNot": "Pill bugs have hard plates and only 7 pairs of legs. This one has many more."
+                "label": "Many legs",
+                "result": "myriapod",
+                "whyNot": "Millipedes and centipedes have many legs. Count again.",
+                "pic": "legs-many"
               }
             ]
           }
         },
         "results": {
+          "rodent": {
+            "label": "Vertebrate pest: rodent",
+            "note": "fur and gnawing front teeth"
+          },
+          "bird": {
+            "label": "Vertebrate pest: bird",
+            "note": "feathers and a beak"
+          },
           "insect": {
-            "label": "Insect (Insecta)",
-            "note": "6 legs, 3 body regions, antennae"
+            "label": "Arthropod: insect",
+            "note": "6 legs"
           },
           "spider-mite": {
-            "label": "Spider or mite (Arachnida)",
-            "note": "8 legs, 2 body parts, no antennae"
+            "label": "Arthropod: spider or mite",
+            "note": "8 legs, no antennae"
           },
-          "millipede": {
-            "label": "Millipede (Diplopoda)",
-            "note": "round body, 2 pairs of legs per segment"
-          },
-          "centipede": {
-            "label": "Centipede (Chilopoda)",
-            "note": "flat body, 1 pair of legs per segment"
-          },
-          "crustacean": {
-            "label": "Crustacean (pill bug)",
-            "note": "hard plates, 7 pairs of legs"
+          "myriapod": {
+            "label": "Arthropod: millipede or centipede",
+            "note": "many legs"
           }
         }
       },
@@ -108,6 +128,18 @@
             "thumb": "thumbs/grasshopper.webp"
           },
           "features": [
+            {
+              "id": "covering",
+              "cat": "covering",
+              "title": "Hard outer shell",
+              "text": "A hard outer shell (exoskeleton) and legs that bend at joints.",
+              "hotspot": {
+                "x": 55,
+                "y": 53,
+                "r": 5,
+                "zoom": 2
+              }
+            },
             {
               "id": "legs",
               "cat": "legs",
@@ -196,6 +228,93 @@
           }
         },
         {
+          "id": "l1-field-rat",
+          "card": "vertebrate",
+          "photo": {
+            "file": "rice-field-rat.webp",
+            "thumb": "thumbs/rice-field-rat.webp"
+          },
+          "features": [
+            {
+              "id": "covering",
+              "cat": "covering",
+              "title": "Fur",
+              "text": "Soft fur covers the body: an animal with a backbone.",
+              "hotspot": {
+                "x": 45,
+                "y": 30,
+                "r": 8,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "Gnawing front teeth",
+              "text": "Long front teeth that keep growing: it gnaws.",
+              "hotspot": {
+                "x": 90,
+                "y": 47,
+                "r": 4,
+                "zoom": 3
+              }
+            },
+            {
+              "id": "feet",
+              "cat": "feet",
+              "title": "Clawed feet",
+              "text": "Small feet with claws for climbing rice stems.",
+              "hotspot": {
+                "x": 77,
+                "y": 48,
+                "r": 5,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "tail",
+              "cat": "tail",
+              "title": "Long scaly tail",
+              "text": "A long, thin tail with scales.",
+              "hotspot": {
+                "x": 22,
+                "y": 62,
+                "r": 5,
+                "zoom": 2.5
+              }
+            },
+            {
+              "id": "damage",
+              "cat": "damage",
+              "title": "Damage",
+              "text": "Eats and cuts rice plants in the field."
+            }
+          ],
+          "answer": {
+            "kind": "rodent"
+          },
+          "why": "Fur and gnawing front teeth: a rodent. Rats are vertebrate pests: they have a backbone.",
+          "tip": "Rats eat and cut rice in the field and spoil stored grain.",
+          "dex": {
+            "id": "rice-field-rat",
+            "common": "Rice-field rat",
+            "scientific": "Rattus argentiventer",
+            "order": "Rodentia",
+            "keyClues": [
+              "gnawing incisors",
+              "lives in rice fields",
+              "not on Luzon"
+            ],
+            "damage": "Eats and cuts rice in the field.",
+            "tactics": [
+              "Plant within about two weeks of neighbours",
+              "Proper stubble management after harvest",
+              "Community-level action (rats re-invade from nearby fields)"
+            ],
+            "role": "pest"
+          }
+        },
+        {
           "id": "l1-wolf-spider",
           "card": "arthropod",
           "photo": {
@@ -203,6 +322,18 @@
             "thumb": "thumbs/wolf-spider.webp"
           },
           "features": [
+            {
+              "id": "covering",
+              "cat": "covering",
+              "title": "Hard shell, jointed legs",
+              "text": "Hairy legs with a hard outer shell that bends at the joints.",
+              "hotspot": {
+                "x": 22,
+                "y": 29,
+                "r": 5,
+                "zoom": 2
+              }
+            },
             {
               "id": "legs",
               "cat": "legs",
@@ -272,6 +403,91 @@
           }
         },
         {
+          "id": "l1-tree-sparrow",
+          "card": "vertebrate",
+          "photo": {
+            "file": "tree-sparrow.webp",
+            "thumb": "thumbs/tree-sparrow.webp"
+          },
+          "features": [
+            {
+              "id": "covering",
+              "cat": "covering",
+              "title": "Feathers",
+              "text": "Feathers cover the body and wings: an animal with a backbone.",
+              "hotspot": {
+                "x": 45,
+                "y": 40,
+                "r": 8,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "Cone-shaped beak",
+              "text": "A short, thick beak: it cracks seeds and grain.",
+              "hotspot": {
+                "x": 70,
+                "y": 22,
+                "r": 4,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "feet",
+              "cat": "feet",
+              "title": "Perching feet",
+              "text": "Thin feet with claws for gripping twigs.",
+              "hotspot": {
+                "x": 52,
+                "y": 79,
+                "r": 5,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "tail",
+              "cat": "tail",
+              "title": "Short tail",
+              "text": "A short, square tail.",
+              "hotspot": {
+                "x": 20,
+                "y": 68,
+                "r": 6,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "damage",
+              "cat": "damage",
+              "title": "Damage",
+              "text": "Eats rice mostly from the milky stage to early maturity of the crop."
+            }
+          ],
+          "answer": {
+            "kind": "bird"
+          },
+          "why": "Feathers and a beak: a bird. Rice-eating birds are vertebrate pests: they have a backbone.",
+          "tip": "Most birds in rice fields do not eat rice. Only a few kinds, like the maya, do.",
+          "dex": {
+            "id": "tree-sparrow",
+            "common": "Eurasian tree sparrow",
+            "scientific": "Passer montanus",
+            "order": "Aves (Passeriformes)",
+            "keyClues": [
+              "seed-eating beak",
+              "cheek spot"
+            ],
+            "damage": "Eats rice from the milky stage to early maturity.",
+            "tactics": [
+              "Vary scaring methods",
+              "Plant and harvest with neighbours; harvest early"
+            ],
+            "role": "pest"
+          }
+        },
+        {
           "id": "l1-millipede",
           "card": "arthropod",
           "photo": {
@@ -279,6 +495,18 @@
             "thumb": "thumbs/millipede.webp"
           },
           "features": [
+            {
+              "id": "covering",
+              "cat": "covering",
+              "title": "Hard shell plates",
+              "text": "Hard, shiny plates on each segment, and jointed legs.",
+              "hotspot": {
+                "x": 24,
+                "y": 56,
+                "r": 6,
+                "zoom": 1.5
+              }
+            },
             {
               "id": "legs",
               "cat": "legs",
@@ -323,7 +551,7 @@
             }
           ],
           "answer": {
-            "kind": "millipede"
+            "kind": "myriapod"
           },
           "why": "Many segments with two pairs of legs on each: a millipede (class Diplopoda).",
           "tip": "Not an insect: it has far more than six legs.",
@@ -348,6 +576,18 @@
             "thumb": "thumbs/centipede.webp"
           },
           "features": [
+            {
+              "id": "covering",
+              "cat": "covering",
+              "title": "Hard shell plates",
+              "text": "Hard, shiny plates on each segment, and jointed legs.",
+              "hotspot": {
+                "x": 30,
+                "y": 66,
+                "r": 6,
+                "zoom": 1.5
+              }
+            },
             {
               "id": "legs",
               "cat": "legs",
@@ -404,7 +644,7 @@
             }
           ],
           "answer": {
-            "kind": "centipede"
+            "kind": "myriapod"
           },
           "why": "One pair of legs per segment and venomous fangs: a centipede (class Chilopoda).",
           "tip": "Millipede or centipede? Two pairs of legs per segment, or one.",
@@ -424,10 +664,11 @@
       ]
     },
     {
-      "lab": 2,
+      "lab": 3,
       "title": "Pest Identification: Name That Order",
       "topic": "The main orders of insect pests",
       "lesson": "Arthropod Pests",
+      "group": "arthropod",
       "instructions": "Zoom in on the wings and the mouthparts. The key asks how many pairs of wings there are, what the front wings are like and how the insect feeds.",
       "freeReveals": 99,
       "revealPenalty": 0,
@@ -440,6 +681,7 @@
       "hintsPerLevel": 2,
       "key": {
         "start": "pairs",
+        "note": "These are all insects.",
         "nodes": {
           "pairs": {
             "q": "How many pairs of wings does it have?",
@@ -449,13 +691,15 @@
                 "id": "one",
                 "label": "One pair of clear wings",
                 "result": "diptera",
-                "whyNot": "True flies (Diptera) have only one pair of wings. This insect has two pairs (the front pair may be covers)."
+                "whyNot": "True flies have one pair of wings. This insect has two pairs.",
+                "pic": "wings-1"
               },
               {
                 "id": "two",
-                "label": "Two pairs (the front pair may be hard or leathery covers)",
+                "label": "Two pairs (the front pair may be hard covers)",
                 "next": "front",
-                "whyNot": "Look again: this insect has only one pair of wings, so it is a fly."
+                "whyNot": "Look again: this insect has only one pair of wings.",
+                "pic": "wings-2"
               }
             ]
           },
@@ -467,19 +711,22 @@
                 "id": "hard",
                 "label": "Hard, shell-like covers that meet in a straight line",
                 "result": "coleoptera",
-                "whyNot": "Hard wing covers mean beetles (Coleoptera). These front wings are not hard shells."
+                "whyNot": "Hard wing covers mean beetles (Coleoptera). These front wings are not hard shells.",
+                "pic": "wings-hard"
               },
               {
                 "id": "scales",
                 "label": "Covered with tiny scales, like dust",
                 "result": "lepidoptera",
-                "whyNot": "Scaly wings mean moths and butterflies (Lepidoptera). These wings have no scales."
+                "whyNot": "Scaly wings mean moths and butterflies (Lepidoptera). These wings have no scales.",
+                "pic": "wings-scales"
               },
               {
                 "id": "leathery",
                 "label": "Leathery, or half hard and half thin",
                 "next": "mouth",
-                "whyNot": "Leathery or half-hard wings belong to grasshoppers and true bugs. These wings are different."
+                "whyNot": "Leathery or half-hard wings belong to grasshoppers and bugs. These are different.",
+                "pic": "wings-leathery"
               }
             ]
           },
@@ -491,36 +738,38 @@
                 "id": "beak",
                 "label": "A long beak for piercing and sucking",
                 "result": "hemiptera",
-                "whyNot": "A sucking beak means a true bug (Hemiptera). This insect chews with jaws."
+                "whyNot": "A sucking beak means a true bug (Hemiptera). This insect chews with jaws.",
+                "pic": "mouth-beak"
               },
               {
                 "id": "jaws",
                 "label": "Strong jaws for biting and chewing",
                 "result": "orthoptera",
-                "whyNot": "Leathery wings and chewing jaws mean grasshoppers (Orthoptera). This insect sucks with a beak."
+                "whyNot": "Chewing jaws mean grasshoppers (Orthoptera). This insect sucks with a beak.",
+                "pic": "mouth-jaws"
               }
             ]
           }
         },
         "results": {
           "diptera": {
-            "label": "Diptera (true flies)",
+            "label": "Insect: true fly (Diptera)",
             "note": "one pair of wings"
           },
           "coleoptera": {
-            "label": "Coleoptera (beetles)",
+            "label": "Insect: beetle (Coleoptera)",
             "note": "hard front wings"
           },
           "lepidoptera": {
-            "label": "Lepidoptera (moths, butterflies)",
-            "note": "scaly wings; caterpillar larvae"
+            "label": "Insect: moth or butterfly (Lepidoptera)",
+            "note": "scaly wings"
           },
           "hemiptera": {
-            "label": "Hemiptera (true bugs, hoppers)",
-            "note": "piercing-sucking beak"
+            "label": "Insect: true bug or hopper (Hemiptera)",
+            "note": "a sucking beak"
           },
           "orthoptera": {
-            "label": "Orthoptera (grasshoppers)",
+            "label": "Insect: grasshopper (Orthoptera)",
             "note": "leathery wings, chewing jaws"
           }
         }
@@ -856,10 +1105,11 @@
       ]
     },
     {
-      "lab": 2,
+      "lab": 3,
       "title": "Pest Identification: Pests in the Field",
       "topic": "Representative insect pests of rice and corn",
       "lesson": "Representative Insect Pests",
+      "group": "arthropod",
       "instructions": "Use the lens and the key to find the order, then read the damage and habitat on the Field Card to pick the pest. Reveals after the first 4 on a specimen cost a point.",
       "introduces": "species",
       "species": true,
@@ -875,6 +1125,7 @@
       "hintsPerLevel": 2,
       "key": {
         "start": "winged",
+        "note": "These are all insects.",
         "nodes": {
           "winged": {
             "q": "Does it have wings?",
@@ -884,13 +1135,15 @@
                 "id": "yes",
                 "label": "Yes: it is an adult with wings",
                 "next": "pairs",
-                "whyNot": "This one has no wings yet: it is a young stage (a larva)."
+                "whyNot": "This one has no wings yet: it is a young stage (a larva).",
+                "pic": "wings-yes"
               },
               {
                 "id": "no",
                 "label": "No wings: a soft young stage (larva)",
                 "next": "larva",
-                "whyNot": "Look again: this one is an adult with wings."
+                "whyNot": "Look again: this one is an adult with wings.",
+                "pic": "larva"
               }
             ]
           },
@@ -902,13 +1155,15 @@
                 "id": "one",
                 "label": "One pair of clear wings",
                 "result": "diptera",
-                "whyNot": "True flies (Diptera) have only one pair of wings. This insect has two pairs (the front pair may be covers)."
+                "whyNot": "True flies have one pair of wings. This insect has two pairs.",
+                "pic": "wings-1"
               },
               {
                 "id": "two",
-                "label": "Two pairs (the front pair may be hard or leathery covers)",
+                "label": "Two pairs (the front pair may be hard covers)",
                 "next": "front",
-                "whyNot": "Look again: this insect has only one pair of wings, so it is a fly."
+                "whyNot": "Look again: this insect has only one pair of wings.",
+                "pic": "wings-2"
               }
             ]
           },
@@ -920,19 +1175,22 @@
                 "id": "hard",
                 "label": "Hard, shell-like covers that meet in a straight line",
                 "result": "coleoptera",
-                "whyNot": "Hard wing covers mean beetles (Coleoptera). These front wings are not hard shells."
+                "whyNot": "Hard wing covers mean beetles (Coleoptera). These front wings are not hard shells.",
+                "pic": "wings-hard"
               },
               {
                 "id": "scales",
                 "label": "Covered with tiny scales, like dust",
                 "result": "lepidoptera",
-                "whyNot": "Scaly wings mean moths and butterflies (Lepidoptera). These wings have no scales."
+                "whyNot": "Scaly wings mean moths and butterflies (Lepidoptera). These wings have no scales.",
+                "pic": "wings-scales"
               },
               {
                 "id": "leathery",
                 "label": "Clear or half-hard, held like a roof over the body",
                 "next": "mouth",
-                "whyNot": "Leathery or half-hard wings belong to grasshoppers and true bugs. These wings are different."
+                "whyNot": "Leathery or half-hard wings belong to grasshoppers and bugs. These are different.",
+                "pic": "wings-leathery"
               }
             ]
           },
@@ -944,13 +1202,15 @@
                 "id": "beak",
                 "label": "A long beak for piercing and sucking",
                 "result": "hemiptera",
-                "whyNot": "A sucking beak means a true bug (Hemiptera). This insect chews with jaws."
+                "whyNot": "A sucking beak means a true bug (Hemiptera). This insect chews with jaws.",
+                "pic": "mouth-beak"
               },
               {
                 "id": "jaws",
                 "label": "Strong jaws for biting and chewing",
                 "result": "orthoptera",
-                "whyNot": "Leathery wings and chewing jaws mean grasshoppers (Orthoptera). This insect sucks with a beak."
+                "whyNot": "Chewing jaws mean grasshoppers (Orthoptera). This insect sucks with a beak.",
+                "pic": "mouth-jaws"
               }
             ]
           },
@@ -960,46 +1220,48 @@
             "options": [
               {
                 "id": "prolegs",
-                "label": "3 pairs of true legs and fleshy false legs on the belly",
+                "label": "True legs and fleshy false legs on the belly",
                 "result": "lepidoptera-larva",
-                "whyNot": "Caterpillars (moth larvae) have false legs on the belly. This larva has only true legs."
+                "whyNot": "Caterpillars have false legs on the belly. This larva has only true legs.",
+                "pic": "larva-prolegs"
               },
               {
                 "id": "true-only",
-                "label": "Only 3 pairs of true legs and a C-shaped body",
+                "label": "Only true legs, and a C-shaped body",
                 "result": "coleoptera-larva",
-                "whyNot": "Beetle grubs have only 3 pairs of true legs and a C-shaped body. This larva has false legs too."
+                "whyNot": "Beetle grubs have only true legs. This larva has false legs too.",
+                "pic": "larva-grub"
               }
             ]
           }
         },
         "results": {
           "diptera": {
-            "label": "Diptera (true flies)",
+            "label": "Insect: true fly (Diptera)",
             "note": "one pair of wings"
           },
           "coleoptera": {
-            "label": "Coleoptera (beetles)",
+            "label": "Insect: beetle (Coleoptera)",
             "note": "hard front wings"
           },
           "lepidoptera": {
-            "label": "Lepidoptera (moths, butterflies)",
-            "note": "scaly wings; caterpillar larvae"
+            "label": "Insect: moth or butterfly (Lepidoptera)",
+            "note": "scaly wings"
           },
           "hemiptera": {
-            "label": "Hemiptera (true bugs, hoppers)",
-            "note": "piercing-sucking beak"
+            "label": "Insect: true bug or hopper (Hemiptera)",
+            "note": "a sucking beak"
           },
           "orthoptera": {
-            "label": "Orthoptera (grasshoppers)",
+            "label": "Insect: grasshopper (Orthoptera)",
             "note": "leathery wings, chewing jaws"
           },
           "lepidoptera-larva": {
-            "label": "Lepidoptera: a caterpillar (moth larva)",
-            "note": "true legs and false legs on the belly"
+            "label": "Insect: caterpillar, a moth larva (Lepidoptera)",
+            "note": "true legs and false legs"
           },
           "coleoptera-larva": {
-            "label": "Coleoptera: a grub (beetle larva)",
+            "label": "Insect: grub, a beetle larva (Coleoptera)",
             "note": "only true legs, C-shaped body"
           }
         }
@@ -1468,10 +1730,11 @@
       ]
     },
     {
-      "lab": 2,
+      "lab": 3,
       "title": "Pest Identification: Pick the Tactic",
       "topic": "Representative pests and their management",
       "lesson": "Representative Insect Pests",
+      "group": "arthropod",
       "instructions": "Identify each pest with the lens and the key, then defend the field: drag the right tactic or natural enemy onto each pest.",
       "introduces": "defend",
       "species": true,
@@ -1487,6 +1750,7 @@
       "hintsPerLevel": 2,
       "key": {
         "start": "winged",
+        "note": "These are all insects.",
         "nodes": {
           "winged": {
             "q": "Does it have wings?",
@@ -1496,13 +1760,15 @@
                 "id": "yes",
                 "label": "Yes: it is an adult with wings",
                 "next": "pairs",
-                "whyNot": "This one has no wings yet: it is a young stage (a larva)."
+                "whyNot": "This one has no wings yet: it is a young stage (a larva).",
+                "pic": "wings-yes"
               },
               {
                 "id": "no",
                 "label": "No wings: a soft young stage (larva)",
                 "next": "larva",
-                "whyNot": "Look again: this one is an adult with wings."
+                "whyNot": "Look again: this one is an adult with wings.",
+                "pic": "larva"
               }
             ]
           },
@@ -1514,13 +1780,15 @@
                 "id": "one",
                 "label": "One pair of clear wings",
                 "result": "diptera",
-                "whyNot": "True flies (Diptera) have only one pair of wings. This insect has two pairs (the front pair may be covers)."
+                "whyNot": "True flies have one pair of wings. This insect has two pairs.",
+                "pic": "wings-1"
               },
               {
                 "id": "two",
-                "label": "Two pairs (the front pair may be hard or leathery covers)",
+                "label": "Two pairs (the front pair may be hard covers)",
                 "next": "front",
-                "whyNot": "Look again: this insect has only one pair of wings, so it is a fly."
+                "whyNot": "Look again: this insect has only one pair of wings.",
+                "pic": "wings-2"
               }
             ]
           },
@@ -1532,25 +1800,29 @@
                 "id": "hard",
                 "label": "Hard, shell-like covers that meet in a straight line",
                 "result": "coleoptera",
-                "whyNot": "Hard wing covers mean beetles (Coleoptera). These front wings are not hard shells."
+                "whyNot": "Hard wing covers mean beetles (Coleoptera). These front wings are not hard shells.",
+                "pic": "wings-hard"
               },
               {
                 "id": "scales",
                 "label": "Covered with tiny scales, like dust",
                 "result": "lepidoptera",
-                "whyNot": "Scaly wings mean moths and butterflies (Lepidoptera). These wings have no scales."
+                "whyNot": "Scaly wings mean moths and butterflies (Lepidoptera). These wings have no scales.",
+                "pic": "wings-scales"
               },
               {
                 "id": "leathery",
                 "label": "Clear or half-hard, held like a roof over the body",
                 "next": "mouth",
-                "whyNot": "Leathery or half-hard wings belong to grasshoppers and true bugs. These wings are different."
+                "whyNot": "Leathery or half-hard wings belong to grasshoppers and bugs. These are different.",
+                "pic": "wings-leathery"
               },
               {
                 "id": "fringe",
                 "label": "Very narrow, with a fringe of long hairs",
                 "result": "thysanoptera",
-                "whyNot": "Narrow wings fringed with hairs mean thrips (Thysanoptera). These wings are broad."
+                "whyNot": "Narrow wings fringed with hairs mean thrips (Thysanoptera). These wings are broad.",
+                "pic": "wings-fringe"
               }
             ]
           },
@@ -1562,13 +1834,15 @@
                 "id": "beak",
                 "label": "A long beak for piercing and sucking",
                 "result": "hemiptera",
-                "whyNot": "A sucking beak means a true bug (Hemiptera). This insect chews with jaws."
+                "whyNot": "A sucking beak means a true bug (Hemiptera). This insect chews with jaws.",
+                "pic": "mouth-beak"
               },
               {
                 "id": "jaws",
                 "label": "Strong jaws for biting and chewing",
                 "result": "orthoptera",
-                "whyNot": "Leathery wings and chewing jaws mean grasshoppers (Orthoptera). This insect sucks with a beak."
+                "whyNot": "Chewing jaws mean grasshoppers (Orthoptera). This insect sucks with a beak.",
+                "pic": "mouth-jaws"
               }
             ]
           },
@@ -1578,50 +1852,52 @@
             "options": [
               {
                 "id": "prolegs",
-                "label": "3 pairs of true legs and fleshy false legs on the belly",
+                "label": "True legs and fleshy false legs on the belly",
                 "result": "lepidoptera-larva",
-                "whyNot": "Caterpillars (moth larvae) have false legs on the belly. This larva has only true legs."
+                "whyNot": "Caterpillars have false legs on the belly. This larva has only true legs.",
+                "pic": "larva-prolegs"
               },
               {
                 "id": "true-only",
-                "label": "Only 3 pairs of true legs and a C-shaped body",
+                "label": "Only true legs, and a C-shaped body",
                 "result": "coleoptera-larva",
-                "whyNot": "Beetle grubs have only 3 pairs of true legs and a C-shaped body. This larva has false legs too."
+                "whyNot": "Beetle grubs have only true legs. This larva has false legs too.",
+                "pic": "larva-grub"
               }
             ]
           }
         },
         "results": {
           "diptera": {
-            "label": "Diptera (true flies)",
+            "label": "Insect: true fly (Diptera)",
             "note": "one pair of wings"
           },
           "coleoptera": {
-            "label": "Coleoptera (beetles)",
+            "label": "Insect: beetle (Coleoptera)",
             "note": "hard front wings"
           },
           "lepidoptera": {
-            "label": "Lepidoptera (moths, butterflies)",
-            "note": "scaly wings; caterpillar larvae"
+            "label": "Insect: moth or butterfly (Lepidoptera)",
+            "note": "scaly wings"
           },
           "hemiptera": {
-            "label": "Hemiptera (true bugs, hoppers)",
-            "note": "piercing-sucking beak"
+            "label": "Insect: true bug or hopper (Hemiptera)",
+            "note": "a sucking beak"
           },
           "orthoptera": {
-            "label": "Orthoptera (grasshoppers)",
+            "label": "Insect: grasshopper (Orthoptera)",
             "note": "leathery wings, chewing jaws"
           },
           "thysanoptera": {
-            "label": "Thysanoptera (thrips)",
+            "label": "Insect: thrips (Thysanoptera)",
             "note": "narrow fringed wings"
           },
           "lepidoptera-larva": {
-            "label": "Lepidoptera: a caterpillar (moth larva)",
-            "note": "true legs and false legs on the belly"
+            "label": "Insect: caterpillar, a moth larva (Lepidoptera)",
+            "note": "true legs and false legs"
           },
           "coleoptera-larva": {
-            "label": "Coleoptera: a grub (beetle larva)",
+            "label": "Insect: grub, a beetle larva (Coleoptera)",
             "note": "only true legs, C-shaped body"
           }
         }
@@ -2226,10 +2502,11 @@
       }
     },
     {
-      "lab": 2,
+      "lab": 3,
       "title": "Pest Identification: Rats and Rice Birds",
       "topic": "Vertebrate pests",
       "lesson": "Vertebrate Pests",
+      "group": "vertebrate",
       "instructions": "Examine the fur or feathers, the teeth or beak, the tail and the feet. Use the key and the Field Card to name each animal, then defend the field.",
       "species": true,
       "freeReveals": 4,
@@ -2244,6 +2521,7 @@
       "hintsPerLevel": 2,
       "key": {
         "start": "cover",
+        "note": "These all have a backbone: vertebrates.",
         "nodes": {
           "cover": {
             "q": "What covers its body?",
@@ -2253,19 +2531,22 @@
                 "id": "fur",
                 "label": "Fur (hair)",
                 "next": "teeth",
-                "whyNot": "This animal has feathers, not fur."
+                "whyNot": "This animal has feathers, not fur.",
+                "pic": "fur"
               },
               {
                 "id": "feathers",
                 "label": "Feathers",
                 "next": "beak",
-                "whyNot": "This animal has fur, not feathers."
+                "whyNot": "This animal has fur, not feathers.",
+                "pic": "feathers"
               },
               {
                 "id": "scales",
                 "label": "Dry scales",
                 "result": "reptile",
-                "whyNot": "Reptiles have dry scales. Look at the body again."
+                "whyNot": "Reptiles have dry scales. Look at the body again.",
+                "pic": "scales"
               }
             ]
           },
@@ -2277,13 +2558,15 @@
                 "id": "gnaw",
                 "label": "Long gnawing front teeth that never stop growing",
                 "result": "rodent",
-                "whyNot": "Rodents have long gnawing front teeth. Look at the teeth again."
+                "whyNot": "Rodents have long gnawing front teeth. Look at the teeth again.",
+                "pic": "teeth"
               },
               {
                 "id": "pointed",
                 "label": "Many small pointed teeth and a long thin snout",
                 "result": "shrew",
-                "whyNot": "Shrews have many small pointed teeth and eat insects. This animal gnaws."
+                "whyNot": "Shrews have many small pointed teeth and eat insects. This animal gnaws.",
+                "pic": "teeth-pointed"
               }
             ]
           },
@@ -2295,36 +2578,38 @@
                 "id": "cone",
                 "label": "Short, thick and cone-shaped, for cracking seeds",
                 "result": "seed-bird",
-                "whyNot": "A short thick beak cracks seeds. Look at the beak again."
+                "whyNot": "A short thick beak cracks seeds. Look at the beak again.",
+                "pic": "beak"
               },
               {
                 "id": "hook",
                 "label": "Hooked, with strong curved claws",
                 "result": "bird-of-prey",
-                "whyNot": "Hooked beaks and claws belong to birds of prey like owls. This bird cracks seeds."
+                "whyNot": "Hooked beaks belong to birds of prey like owls. This bird cracks seeds.",
+                "pic": "beak-hook"
               }
             ]
           }
         },
         "results": {
           "rodent": {
-            "label": "Rodent (Rodentia)",
-            "note": "fur, gnawing front teeth"
+            "label": "Vertebrate pest: rodent",
+            "note": "fur and gnawing front teeth"
           },
           "seed-bird": {
-            "label": "Seed-eating bird",
+            "label": "Vertebrate pest: seed-eating bird",
             "note": "feathers, cone-shaped beak"
           },
           "bird-of-prey": {
-            "label": "Bird of prey",
+            "label": "Vertebrate: bird of prey",
             "note": "hooked beak, strong claws"
           },
           "shrew": {
-            "label": "Shrew (not a rodent)",
+            "label": "Vertebrate: shrew (not a rodent)",
             "note": "many small pointed teeth"
           },
           "reptile": {
-            "label": "Reptile",
+            "label": "Vertebrate: reptile",
             "note": "dry scales"
           }
         }
@@ -2925,11 +3210,12 @@
       }
     },
     {
-      "lab": 2,
+      "lab": 3,
       "title": "Pest Identification: Friends of the Farmer",
       "topic": "Natural enemies",
       "lesson": "Natural Enemies",
-      "instructions": "These are the farmer's friends. Identify each natural enemy, then defend a mixed field: drag each enemy or tactic onto the pest it controls.",
+      "group": "mixed",
+      "instructions": "These are the farmer's friends. First decide: fur or feathers, or a hard shell? Identify each natural enemy, then defend a mixed field: drag each enemy or tactic onto the pest it controls.",
       "species": true,
       "freeReveals": 4,
       "revealPenalty": 2,
@@ -2942,23 +3228,72 @@
       "hintPenalty": 5,
       "hintsPerLevel": 2,
       "key": {
-        "start": "legs",
+        "start": "group",
         "nodes": {
+          "group": {
+            "q": "Does it have fur or feathers, or a hard outer shell with jointed legs?",
+            "needs": "covering",
+            "options": [
+              {
+                "id": "backbone",
+                "label": "Fur or feathers: it has a backbone",
+                "next": "vert",
+                "whyNot": "Look again: it has a hard outer shell. It is an arthropod.",
+                "pic": "fur-feathers"
+              },
+              {
+                "id": "shell",
+                "label": "A hard outer shell and jointed legs",
+                "next": "legs",
+                "whyNot": "Look again: it has fur or feathers. It has a backbone.",
+                "pic": "shell"
+              }
+            ]
+          },
+          "vert": {
+            "q": "Does it have gnawing teeth and fur, or a beak and feathers?",
+            "needs": "mouthparts",
+            "options": [
+              {
+                "id": "gnaw",
+                "label": "Gnawing front teeth and fur",
+                "result": "rodent",
+                "whyNot": "Rodents have gnawing teeth. This one has a beak.",
+                "pic": "teeth"
+              },
+              {
+                "id": "beak",
+                "label": "A beak and feathers",
+                "result": "bird",
+                "whyNot": "Birds have a beak. This one has gnawing teeth.",
+                "pic": "beak"
+              }
+            ]
+          },
           "legs": {
             "q": "How many legs does it have?",
             "needs": "legs",
             "options": [
               {
-                "id": "eight",
-                "label": "8 legs",
-                "result": "spider",
-                "whyNot": "Spiders have 8 legs and no antennae. Count again."
-              },
-              {
                 "id": "six",
                 "label": "6 legs",
                 "next": "front",
-                "whyNot": "Look again: this one has 8 legs, so it is a spider."
+                "whyNot": "Insects have 6 legs. Count the legs again.",
+                "pic": "legs-6"
+              },
+              {
+                "id": "eight",
+                "label": "8 legs",
+                "result": "spider",
+                "whyNot": "Spiders and mites have 8 legs. Count again.",
+                "pic": "legs-8"
+              },
+              {
+                "id": "many",
+                "label": "Many legs",
+                "result": "myriapod",
+                "whyNot": "Millipedes and centipedes have many legs. Count again.",
+                "pic": "legs-many"
               }
             ]
           },
@@ -2970,19 +3305,22 @@
                 "id": "hard",
                 "label": "Hard, shell-like covers",
                 "result": "coleoptera",
-                "whyNot": "Hard covers mean beetles, like lady beetles. These wings are thin and clear."
+                "whyNot": "Hard covers mean beetles, like lady beetles. These wings are thin and clear.",
+                "pic": "wings-hard"
               },
               {
                 "id": "net",
                 "label": "Thin, clear and full of veins, like a net",
                 "next": "rest",
-                "whyNot": "Net-veined wings belong to dragonflies and lacewings. These front wings are hard covers."
+                "whyNot": "Net-veined wings belong to dragonflies and lacewings. These front wings are hard covers.",
+                "pic": "wings-net"
               },
               {
                 "id": "scales",
                 "label": "Covered with tiny scales",
                 "result": "lepidoptera",
-                "whyNot": "Scaly wings mean moths and butterflies. These wings have no scales."
+                "whyNot": "Scaly wings mean moths and butterflies. These wings have no scales.",
+                "pic": "wings-scales"
               }
             ]
           },
@@ -2994,37 +3332,51 @@
                 "id": "flat",
                 "label": "Wings held out flat; long thin abdomen; huge eyes",
                 "result": "odonata",
-                "whyNot": "Dragonflies hold their wings out flat. This one folds them like a roof."
+                "whyNot": "Dragonflies hold their wings out flat. This one folds them like a roof.",
+                "pic": "wings-flat"
               },
               {
                 "id": "roof",
                 "label": "Wings folded like a roof over a soft body; long antennae",
                 "result": "neuroptera",
-                "whyNot": "Lacewings fold their wings like a roof. This one holds them out flat."
+                "whyNot": "Lacewings fold their wings like a roof. This one holds them out flat.",
+                "pic": "wings-roof"
               }
             ]
           }
         },
         "results": {
           "spider": {
-            "label": "Spider (Araneae)",
+            "label": "Arthropod: spider",
             "note": "8 legs, no antennae"
           },
           "coleoptera": {
-            "label": "Coleoptera (beetles)",
+            "label": "Insect: beetle (Coleoptera)",
             "note": "hard front wings"
           },
           "odonata": {
-            "label": "Odonata (dragonflies)",
+            "label": "Insect: dragonfly (Odonata)",
             "note": "net-veined wings held flat"
           },
           "neuroptera": {
-            "label": "Neuroptera (lacewings)",
+            "label": "Insect: lacewing (Neuroptera)",
             "note": "lacy wings folded like a roof"
           },
           "lepidoptera": {
-            "label": "Lepidoptera (moths, butterflies)",
-            "note": "scaly wings; caterpillar larvae"
+            "label": "Insect: moth or butterfly (Lepidoptera)",
+            "note": "scaly wings"
+          },
+          "myriapod": {
+            "label": "Arthropod: millipede or centipede",
+            "note": "many legs"
+          },
+          "rodent": {
+            "label": "Vertebrate: rodent",
+            "note": "fur and gnawing front teeth"
+          },
+          "bird": {
+            "label": "Vertebrate: bird",
+            "note": "feathers and a beak"
           }
         }
       },
@@ -3090,6 +3442,18 @@
             "thumb": "thumbs/lady-beetle.webp"
           },
           "features": [
+            {
+              "id": "covering",
+              "cat": "covering",
+              "title": "Hard outer shell",
+              "text": "A hard, shiny outer shell and short jointed legs.",
+              "hotspot": {
+                "x": 49,
+                "y": 46,
+                "r": 3.5,
+                "zoom": 3
+              }
+            },
             {
               "id": "wings",
               "cat": "wings",
@@ -3174,6 +3538,18 @@
             "thumb": "thumbs/green-lacewing.webp"
           },
           "features": [
+            {
+              "id": "covering",
+              "cat": "covering",
+              "title": "Thin outer shell",
+              "text": "A thin outer shell (exoskeleton) and legs that bend at joints.",
+              "hotspot": {
+                "x": 47,
+                "y": 53,
+                "r": 4,
+                "zoom": 2.5
+              }
+            },
             {
               "id": "wings",
               "cat": "wings",
@@ -3275,6 +3651,18 @@
           },
           "features": [
             {
+              "id": "covering",
+              "cat": "covering",
+              "title": "Hard shell, jointed legs",
+              "text": "Long legs with a hard outer shell that bends at the joints.",
+              "hotspot": {
+                "x": 36,
+                "y": 71,
+                "r": 5,
+                "zoom": 2
+              }
+            },
+            {
               "id": "legs",
               "cat": "legs",
               "title": "Eight spiny legs",
@@ -3374,6 +3762,18 @@
             "thumb": "thumbs/dragonfly.webp"
           },
           "features": [
+            {
+              "id": "covering",
+              "cat": "covering",
+              "title": "Hard outer shell",
+              "text": "A hard outer shell on the thorax, and jointed legs.",
+              "hotspot": {
+                "x": 50,
+                "y": 43,
+                "r": 5,
+                "zoom": 1.5
+              }
+            },
             {
               "id": "wings",
               "cat": "wings",

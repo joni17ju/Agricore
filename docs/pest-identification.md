@@ -6,10 +6,13 @@ real photographs. Each specimen is worked in up to three steps:
 1. **Examine**: a hand lens (1–8×) moves over the photo. A body part becomes
    visible as a hotspot only when the lens is over it and zoomed in enough.
    Tapping it asks the server for the feature, which goes on the **Field Card**.
-2. **Identify**: a data-driven **identification key**. Each question is locked
-   until the feature it needs is on the Field Card. A wrong branch explains why
-   it is wrong and costs a try. The end of the key is stamped (**KEYED OUT**).
-   From level 3 the student then picks the species from 3–4 cards.
+2. **Identify**: a data-driven **identification key**, one question at a
+   time. It starts with the core Module 3 idea, arthropod pest or vertebrate
+   pest, wherever a level mixes both. Each question is locked until the
+   feature it needs is on the Field Card. A wrong branch explains why it is
+   wrong and costs a try. The end of the key is stamped **Keyed out!** with
+   the result in plain words ("Vertebrate pest: rodent", "Arthropod:
+   insect"). From level 3 the student then picks the species from 3–4 cards.
 3. **Defend** (levels 4–6): a field with a pest medallion per plot. The student
    drags a natural enemy or tactic onto each pest; tap-then-tap and the
    keyboard work too. Every tray has a decoy card that fits nothing.
@@ -21,7 +24,9 @@ Every specimen identified correctly goes into the student's **Pest Dex**.
 - Code: `frontend/src/components/missions/pest/`:
   - `PestIdGame.jsx`: the game shell, grid, dock and sheets;
   - `LensStage.jsx`: the hand lens;
-  - `LabPanels.jsx`: the Field Card and the key;
+  - `LabPanels.jsx`: the Field Card (slots and silhouette) and the key panel;
+  - `pestPics.jsx`: the slot icons, the answer pictures and the silhouettes;
+  - `labText.js`: the level group, its slots and the key panel title;
   - `DefenseField.jsx`: the defence field;
   - `GreenField.jsx`: the static background;
   - `pestTour.js`: the tutorial;
@@ -38,27 +43,75 @@ Every specimen identified correctly goes into the student's **Pest Dex**.
 
 ## Levels
 
-Each level has four specimens.
+Levels 2–6 have four specimens each. Level 1 has six: it mixes two
+vertebrates with four arthropods, and keeps every Pest Dex card it had.
 
-| Level | Title | Steps | Key starts with | Specimens | Defence (pest → card) |
-|---|---|---|---|---|---|
-| 1 | Arthropod or Not? | Examine, Identify | legs → body | grasshopper, wolf spider, millipede, centipede | |
-| 2 | Name That Order | Examine, Identify | wing pairs → front wings → mouthparts | rice bug, rice weevil, diamondback moth, oriental fruit fly | |
-| 3 | Pests in the Field | + species | wings → pairs / larva | brown planthopper, yellow stem borer, fall armyworm larva, rhinoceros beetle | |
-| 4 | Pick the Tactic | + Defend | as level 3 | rhinoceros beetle grub, fall armyworm moth, yellow stem borer, thrips | grub → sanitation; armyworm moth → pheromone trap; stem borer → Trichogramma or resistant variety; thrips → sticky trap. Decoy: spray every week |
-| 5 | Rats and Rice Birds | + Defend | body covering → teeth/beak | rice-field rat, house mouse, tree sparrow, munia | field rat → barn owl or stubble management; mouse → storage hygiene; sparrow → bird scarer; munia → plant together. Decoys: spray every week, lady beetle |
-| 6 | Friends of the Farmer | + Defend (mixed field) | legs → wings | lady beetle, green lacewing, lynx spider, dragonfly | aphids → lady beetle or lacewing; planthopper → lynx spider; rat → barn owl; armyworm → green muscardine fungus; grub → sanitation. Decoys: dragonfly, spray every week |
+| Level | Title | Group | Steps | The key | Specimens | Defence (pest → card) |
+|---|---|---|---|---|---|---|
+| 1 | Arthropod or Vertebrate? | mixed | Examine, Identify | fur or feathers, or hard shell? → teeth or beak (rodent, bird) / how many legs (insect, spider or mite, millipede or centipede) | rice-field rat, Eurasian tree sparrow, grasshopper, wolf spider, millipede, centipede | |
+| 2 | Name That Order | arthropod ("These are all insects.") | Examine, Identify | wing pairs → front wings → mouthparts | rice bug, rice weevil, diamondback moth, oriental fruit fly | |
+| 3 | Pests in the Field | arthropod ("These are all insects.") | + species | wings? → pairs / larva legs | brown planthopper, yellow stem borer, fall armyworm larva, rhinoceros beetle | |
+| 4 | Pick the Tactic | arthropod ("These are all insects.") | + Defend | as level 3, plus fringed wings | rhinoceros beetle grub, fall armyworm moth, yellow stem borer, thrips | grub → sanitation; armyworm moth → pheromone trap; stem borer → Trichogramma or resistant variety; thrips → sticky trap. Decoy: spray every week |
+| 5 | Rats and Rice Birds | vertebrate ("These all have a backbone: vertebrates.") | + Defend | body covering → teeth or beak | rice-field rat, house mouse, tree sparrow, munia | field rat → barn owl or stubble management; mouse → storage hygiene; sparrow → bird scarer; munia → plant together. Decoys: spray every week, lady beetle |
+| 6 | Friends of the Farmer | mixed | + Defend (mixed field) | fur or feathers, or hard shell? → legs → front wings → wing position | lady beetle, green lacewing, lynx spider, dragonfly | aphids → lady beetle or lacewing; planthopper → lynx spider; rat → barn owl; armyworm → green muscardine fungus; grub → sanitation. Decoys: dragonfly, spray every week |
+
+Every key question, its answers and its source (lesson passage or "standard
+fact, needs instructor confirmation") is listed in
+[instructor-review.md](instructor-review.md#identification-key-questions-and-their-sources).
 
 Lessons 2 and 3 (insect success and the three R's) keep their decision review
 levels, which are untouched. The old Level 8 ("Empty Grains at Ripening") is
 **unpublished**: it stays in the database with its attempts and is hidden from
 students.
 
+## The key panel
+
+The key panel's title depends on the level's group:
+
+| Group | Title |
+|---|---|
+| arthropod | **Who is this bug?** |
+| vertebrate | **Who is this pest?** |
+| mixed | **What is it?** |
+
+Under the title, one line: "Look closely at the photo to answer each
+question." All the words in the panel are easy, and every key sentence has at
+most 14 words; the checker enforces this.
+
+- **Look → Answer → Result:** a three-step strip shows where the student is
+  in the current question.
+- **One question at a time:** the answers are big picture buttons (at least
+  44 px; keyboard and screen reader friendly). Each picture (`option.pic`)
+  draws the *option*, such as 6 legs, 8 legs or many legs, never the
+  specimen, so it gives nothing away.
+- **Locked questions** show a card with the part's icon, "0 of 1 found", a
+  big **Go find the legs** button (free) and **Show me where**:
+  - "Go find" moves and zooms the lens to the area and pulses the spot with a
+    small arrow. On phones it closes the key sheet first. If the part is a
+    "Read it" fact, the Field Card opens with that chip highlighted.
+  - "Show me where" is the paid hint (the old "Look again"): a pulsing ring
+    right on the part, with its cost and the number left.
+  - Finding the part lights its Field Card slot (an animation and a chime),
+    and the question unlocks by itself.
+- **Your path** (collapsed by default) lists every answer so far, with the
+  result at the end ("6 legs: Arthropod: insect").
+- **The Field Card** shows only the slots the level's key asks about, each
+  with its icon (legs, wings, mouth, antennae, body covering, beak or teeth).
+  A bug, animal or mystery silhouette fills in as the slots light up. Other
+  parts found, and "Read it" facts such as damage and habitat, are under
+  "More facts".
+- **Ma'am Mila** (level 1 only): the first time a question is locked, she
+  says "Zoom in on the body covering, tap it, and the question unlocks!",
+  with an arrow to the lens. Her tip goes away once a question is unlocked
+  and is remembered per user in `agricore.pestMila.v1.<userId>`. It never
+  catches taps, and on a phone held sideways it is a small corner note.
+
 ## Content format (`scenarioData`)
 
 ```jsonc
 {
-  "lab": 2,                       // Bug Lab format
+  "lab": 3,                       // Bug Lab format (3: arthropod or vertebrate first, the free guide)
+  "group": "arthropod",           // arthropod | vertebrate | mixed (a mixed level must start with the body covering question)
   "title": "Pest Identification: Pick the Tactic",
   "topic": "…", "lesson": "…", "instructions": "…",
   "introduces": "defend",         // the step this level adds (opens a short "new in this level" tour)
@@ -71,14 +124,15 @@ students.
   "weights": { "features": 15, "kind": 20, "species": 25, "defense": 40 },  // optional
   "key": {
     "start": "winged",
+    "note": "These are all insects.",       // optional: shown above the first question
     "nodes": {
       "winged": { "q": "Does it have wings?", "needs": "wings",
         "options": [
-          { "id": "yes", "label": "…", "next": "pairs", "whyNot": "…" },
-          { "id": "no",  "label": "…", "result": "lepidoptera-larva", "whyNot": "…" }
+          { "id": "yes", "label": "…", "next": "pairs", "whyNot": "…", "pic": "wings-yes" },
+          { "id": "no",  "label": "…", "result": "lepidoptera-larva", "whyNot": "…", "pic": "larva" }
         ] }
     },
-    "results": { "diptera": { "label": "Diptera (true flies)", "note": "one pair of wings" } }
+    "results": { "diptera": { "label": "Insect: true fly (Diptera)", "note": "one pair of wings" } }
   },
   "speciesOptions": [{ "id": "brown-planthopper", "label": "…", "note": "…" }],
   "specimens": [{
@@ -106,12 +160,17 @@ students.
 }
 ```
 
-The feature categories are body, legs, antennae, wings, mouthparts, skin,
-teeth, tail, feet, lifecycle, damage and habitat. Each key question `needs`
-one of them.
+The feature categories are body, legs, antennae, wings, mouthparts,
+covering, tail, feet, lifecycle, damage and habitat. Each key question
+`needs` one of them. The answer pictures (`pic`) are named in
+`pestPics.jsx`; an option without one shows an arrow.
 
 **What the browser receives** (`publicPest`):
-- the question text and the option labels;
+- the level's group and its Field Card slots (the parts its key asks about);
+- the question text, the option labels and pictures, the key note, and the
+  order each branch ends in (as a printed key shows);
+- in a mixed level, the same card type (`mixed`) for every specimen, so
+  nothing public tells a vertebrate from an arthropod;
 - hotspot rings and caption chips, under short public ids (`h1…`, `c1…`) with
   no text;
 - the Field Card rows;
@@ -130,7 +189,10 @@ and the checker) rejects:
 - a key question whose needed feature the specimen does not have;
 - species cards that do not include the answer;
 - defence `accept` ids that are not in the tray;
-- a tray without a decoy.
+- a tray without a decoy;
+- fewer than 3 or more than 6 specimens;
+- a group other than arthropod, vertebrate or mixed, or a one-group level
+  holding the other group's specimen.
 
 ## Hotspots: calibration page and checker
 
@@ -147,9 +209,12 @@ Hotspots were placed by looking at each photo on a grid. To adjust them:
   run the checker.
 - **`npm run check:pest-lab`** (in `backend`) checks every photo and
   thumbnail, the hotspot bounds, the features each key question
-  needs, the keys, the species cards and the defence matches. It exits with
-  code 1 on a problem. Notes (for example, a feature given as a caption chip
-  because it is not visible on the photo) do not fail the check.
+  needs, the keys, the species cards and the defence matches. It also checks
+  that a mixed level starts with the body covering question and that every
+  key sentence has at most 14 words. It exits with code 1 on a problem.
+  Notes do not fail the check. They list a feature given as a caption chip
+  because it is not visible on the photo, and a hotspot whose centre lies
+  inside another (harder to tap apart).
 
 ## The actions (all on the server)
 
@@ -160,14 +225,31 @@ has its own rate limit of 400 requests per 5 minutes and takes
 | type | does |
 |---|---|
 | `reveal` | Returns one feature (by its public hotspot or chip id) and records it. Reveals beyond `freeReveals` cost `revealPenalty` each. |
-| `look` | **Look again**: shows where the next unfound needed feature is. It costs `lookPenalty`, with `looksPerLevel` per level. |
+| `guide` | **Go find** (free, not scored, not limited): where the feature the current question needs is (`x`, `y`, `r`, `zoom`, or a chip id). It never answers the question. Recorded once per question in `guided`. |
+| `look` | **Show me where** (paid): where the next unfound needed feature is. It costs `lookPenalty`, with `looksPerLevel` per level. |
 | `key` | Answers the current key question. The server refuses a question that is locked (its feature has not been found) or stale. A wrong answer returns `whyNot` and counts a try; after the last try the server returns the path, species, Why and tip, marked as **shown**. |
 | `species` | Picks a species card after the key, with the same tries rule. |
 | `defend` | Drops a card on a pest. A wrong card returns why and counts a try; after `defenseTries` wrong cards the match is shown. |
 | `hint` | Removes one or two wrong options from the current key question or from the species cards. Costs `hintPenalty`. |
 
-Each call carries the session version (`pest.v`). The server refuses a stale
-or repeated call, so two tabs cannot spend the same try twice.
+Each call carries the game version (`lab: 3`). A page loaded before an update
+sends an older one (or none). The server refuses it with 409 `lab_stale`
+("The Bug Lab was updated. Please start this level again."), and the game
+shows a **Start again** button.
+
+The session record also carries its own version (`pest.v`). The server
+refuses a stale or repeated call, so two tabs cannot spend the same try
+twice.
+
+## Updating the game: old sessions and attempts
+
+- A session record from an older version (`lab` other than 3) is never used
+  (`recOf`). The level simply starts again, nothing throws, and an
+  unfinished submit is a 400 `unfinished`, never a 500.
+- An autosave from an older version is not resumed.
+- Submitted attempts keep their score, XP and saved breakdown.
+- The Pest Dex keeps every card. All 21 dex ids of the earlier content are
+  still in a level, and a test checks this.
 
 ## Scoring (on the server)
 
@@ -242,8 +324,10 @@ npm run check:pest-id-layout                    # 15 sizes, 320×568 to 1920×10
 npm run check:pest-id-layout -- --shots DIR     # also save screenshots
 ```
 
-The check runs the real backend on an in-memory database with a throwaway
-student and plays into the defence view. It fails on:
+The check runs the real backend on an in-memory database, with a throwaway
+student for each window size. It plays level 1: the locked first question,
+"Go find", the slot lighting up, the picture answers and Ma'am Mila's tip.
+It then plays into the defence view. It fails on:
 - page scroll or sideways scroll;
 - panels outside the window or over each other;
 - controls off screen or under 44 px;
@@ -263,7 +347,7 @@ photo credits.
 ## Resume, autosave, exit
 
 The game autosaves to the browser in `agricore.ipmRun.<user>.<mission>`,
-holding `pest.lab = 2`; older saves are ignored. The intro then offers
+holding `pest.lab = 3`; older saves are ignored. The intro then offers
 **Resume level** (the same server attempt) or **Start again**. The server
 keeps every reveal, answer and match, so a resumed level can never earn a
 feature twice. The exit dialog says the progress is saved, and unfinished
@@ -272,17 +356,18 @@ levels are never submitted.
 ## Tutorial
 
 The tutorial is a spotlight tour on a **practice specimen**, a locust that is
-not part of any level. It runs in the browser, and nothing is sent or scored.
+not part of any level. Its key starts like level 1: arthropod or vertebrate,
+then how many legs. It runs in the browser, and nothing is sent or scored.
 
 Steps:
 1. goal;
 2. tray;
 3. lens;
-4. find a feature;
-5. Field Card;
-6. key;
-7. locked question;
-8. Look again;
+4. find a feature (the hard shell);
+5. Field Card (its slots);
+6. the key ("What is it?": fur or feathers, or a hard shell?);
+7. the locked legs question, with "Go find the legs";
+8. Show me where;
 9. hint;
 10. Pest Dex;
 11. finish.
@@ -327,6 +412,12 @@ npm run check:entomology-photos     # every photo, thumbnail and credit is in pl
 ## Tests
 
 `backend/test/pestId.test.js` covers:
+- the new level 1 key (a vertebrate and an arthropod both key out, in plain
+  words), the later levels' starts and notes, and the mixed-level card;
+- locked questions, the free "Go find" guide, "Show me where" costs and the
+  easy labels;
+- old-version records and pages (409 `lab_stale`, a fresh record, no 500);
+- the Pest Dex cards kept;
 - the rules and defaults;
 - reveals and free reveals;
 - locked questions;

@@ -15,6 +15,45 @@ To change a fact, edit `backend/content/pest-id/build-module-3.cjs`, run it
 script again (see `docs/pest-identification.md`). Instructors can also edit
 a level's JSON from the mission settings screen.
 
+## Identification key questions and their sources
+
+The Bug Lab keys (updated 2026-12-05) start with the core Module 3 idea:
+**arthropod pest or vertebrate pest**. Every question, and where it comes
+from:
+
+- **Lesson** means the Module 3 lesson text states it; the passage is quoted.
+- **Standard fact** means the lesson does not state it; an instructor should
+  confirm it (tick the box).
+
+| Level | Question (feature it needs) | Answers | Source |
+|---|---|---|---|
+| 1, 6 | Does it have fur or feathers, or a hard outer shell with jointed legs? (body covering) | Fur or feathers: it has a backbone · A hard outer shell and jointed legs | Arthropod side: **Lesson 1**, "All arthropods share a segmented body, paired jointed appendages and a hard exoskeleton". Vertebrate side (fur or feathers, a backbone): **standard fact** [ ] |
+| 1, 6 | Does it have gnawing teeth and fur, or a beak and feathers? (mouth, beak or teeth) | Gnawing front teeth and fur → rodent · A beak and feathers → bird | Gnawing: **Lesson 5**, "Rodents gnaw on storage buildings, sacks, wires…". Fur on rodents, beak and feathers on birds: **standard fact** [ ] |
+| 1, 6 | How many legs does it have? (legs) | 6 legs · 8 legs · Many legs | **Lesson 1**, "Count the legs: six means insect; eight means mite or spider", and the arthropod table: millipedes "2 pairs of legs per body segment", centipedes "1 pair of legs per segment" |
+| 2–4 | How many pairs of wings does it have? (wings) | One pair of clear wings · Two pairs | **Lesson 3**, "Diptera: Only one pair of wings; hind pair reduced to halteres" |
+| 2–4, 6 | What are the front wings like? (wings) | Hard covers · Tiny scales · Leathery or half hard · Narrow and fringed (level 4) · Thin, clear and net-veined (level 6) | **Lesson 3**: Coleoptera "Hard front wings (elytra) meeting in a straight line"; Lepidoptera "Four wings covered with tiny scales"; Orthoptera "Leathery narrow front wings"; Hemiptera "half-hard front wings; others: uniform wings held roof-like"; Thysanoptera "Narrow wings with fringe of hairs"; Neuroptera (lacewings) is listed. Net-veined wings of dragonflies (Odonata): **standard fact** [ ] |
+| 2–4 | What are its mouthparts like? (mouth) | A long beak for piercing and sucking · Strong jaws for chewing | **Lesson 3**: Hemiptera "Piercing-sucking beak"; Orthoptera "Chewing" |
+| 3–4 | Does it have wings? (wings) | Yes: an adult with wings · No wings: a larva | **Lesson 2**, complete metamorphosis: "the larva looks very different from the adult"; "usually only the larvae of moths and beetles damage the crop" |
+| 3–4 | What legs does the larva have? (legs) | True legs and fleshy false legs (caterpillar) · Only true legs, C-shaped body (grub) | **Standard fact** [ ] (the lesson names caterpillars and grubs but not their legs) |
+| 5 | What covers its body? (body covering) | Fur · Feathers · Dry scales | **Standard fact** [ ] (Lesson 5 names rats and birds as vertebrate pests but does not describe fur or feathers) |
+| 5 | What are its front teeth like? (beak or teeth) | Long gnawing front teeth → rodent · Many small pointed teeth → shrew | Gnawing: **Lesson 5** (rodents gnaw). Shrew teeth: **standard fact** [ ] |
+| 5 | What is its beak like? (beak or teeth) | Short, thick, cone-shaped → seed-eating bird · Hooked → bird of prey | **Lesson 5** names the rice-eating maya (sparrows, munias). Beak shapes: **standard fact** [ ] |
+| 6 | How does it hold its wings, and what is its body like? (body) | Held out flat, long thin abdomen → dragonfly · Folded like a roof → lacewing | **Standard fact** [ ] |
+
+Notes for the review:
+
+- [ ] **The first question has 14 words.** It was given word for word. Every
+      other sentence in the keys has at most 14 words; the checker
+      (`npm run check:pest-lab`) enforces this.
+- [ ] **Level 1 now mixes vertebrates and arthropods.** The specimens are the
+      rice-field rat and Eurasian tree sparrow (the same photos as level 5),
+      the grasshopper, the wolf spider, the millipede and the centipede.
+      Millipede and centipede end at one result, "Arthropod: millipede or
+      centipede". The "Why?" text still tells them apart.
+- [ ] **The new "Hard outer shell" features** on the level 1 and level 6
+      arthropods are written from Lesson 1 (exoskeleton, jointed
+      appendages).
+
 ## Teaching choices to confirm
 
 - [ ] **Level 6, barn owl:** included as a *vertebrate predator* of rats and
@@ -33,7 +72,7 @@ a level's JSON from the mission settings screen.
 
 ## Clue facts not in the lesson text
 
-### Level 1: Arthropod or Not?
+### Level 1: Arthropod or Vertebrate?
 
 **Wolf spider** (l1-wolf-spider)
 - [ ] Fangs that bite and hold its prey.
@@ -167,7 +206,7 @@ a level's JSON from the mission settings screen.
 **Rice bug** (l2-rice-bug)
 - [ ] Long antennae.
 
-### Level 1: Arthropod or Not?
+### Level 1: Arthropod or Vertebrate?
 
 **Wolf spider** (l1-wolf-spider)
 - [ ] Fangs that bite and hold its prey.

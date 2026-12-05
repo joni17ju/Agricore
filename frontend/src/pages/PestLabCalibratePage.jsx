@@ -53,7 +53,7 @@ export default function PestLabCalibratePage() {
         const out = [];
         for (const l of lessons.lessons ?? lessons.data ?? lessons) {
           const r = await api.get(`/missions?lessonId=${l._id}`);
-          for (const m of r.missions ?? r.data ?? r) if (m.gameType === 'pest-identification' && m.scenarioData?.lab === 2) out.push(m);
+          for (const m of r.missions ?? r.data ?? r) if (m.gameType === 'pest-identification' && m.scenarioData?.lab >= 2) out.push(m);
         }
         out.sort((a, b) => a.levelNumber - b.levelNumber);
         setLevels(out.map((m, i) => ({ n: i + 1, title: m.scenarioData.title, data: m.scenarioData })));

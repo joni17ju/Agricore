@@ -49,90 +49,95 @@ const TRIES = { triesPerSpecimen: 3, tryPenalty: 4, maxTryPenalty: 20, hintPenal
 
 // ── Keys (one per level; instructors may edit them: questions, the feature each needs, answers and the reason a wrong answer is wrong) ──
 const Q = (q, needs, options) => ({ q, needs, options });
-const O = (id, label, to, whyNot) => ({ id, label, ...(to.startsWith('=') ? { result: to.slice(1) } : { next: to }), whyNot });
+const O = (id, label, to, whyNot, pic) => ({ id, label, ...(to.startsWith('=') ? { result: to.slice(1) } : { next: to }), whyNot, ...(pic ? { pic } : {}) });
 
 const RESULTS = {
-  insect: { label: 'Insect (Insecta)', note: '6 legs, 3 body regions, antennae' },
-  'spider-mite': { label: 'Spider or mite (Arachnida)', note: '8 legs, 2 body parts, no antennae' },
-  millipede: { label: 'Millipede (Diplopoda)', note: 'round body, 2 pairs of legs per segment' },
-  centipede: { label: 'Centipede (Chilopoda)', note: 'flat body, 1 pair of legs per segment' },
-  crustacean: { label: 'Crustacean (pill bug)', note: 'hard plates, 7 pairs of legs' },
-  diptera: { label: 'Diptera (true flies)', note: 'one pair of wings' },
-  coleoptera: { label: 'Coleoptera (beetles)', note: 'hard front wings' },
-  lepidoptera: { label: 'Lepidoptera (moths, butterflies)', note: 'scaly wings; caterpillar larvae' },
-  'lepidoptera-larva': { label: 'Lepidoptera: a caterpillar (moth larva)', note: 'true legs and false legs on the belly' },
-  'coleoptera-larva': { label: 'Coleoptera: a grub (beetle larva)', note: 'only true legs, C-shaped body' },
-  hemiptera: { label: 'Hemiptera (true bugs, hoppers)', note: 'piercing-sucking beak' },
-  orthoptera: { label: 'Orthoptera (grasshoppers)', note: 'leathery wings, chewing jaws' },
-  thysanoptera: { label: 'Thysanoptera (thrips)', note: 'narrow fringed wings' },
-  rodent: { label: 'Rodent (Rodentia)', note: 'fur, gnawing front teeth' },
-  'seed-bird': { label: 'Seed-eating bird', note: 'feathers, cone-shaped beak' },
-  'bird-of-prey': { label: 'Bird of prey', note: 'hooked beak, strong claws' },
-  shrew: { label: 'Shrew (not a rodent)', note: 'many small pointed teeth' },
-  reptile: { label: 'Reptile', note: 'dry scales' },
-  spider: { label: 'Spider (Araneae)', note: '8 legs, no antennae' },
-  odonata: { label: 'Odonata (dragonflies)', note: 'net-veined wings held flat' },
-  neuroptera: { label: 'Neuroptera (lacewings)', note: 'lacy wings folded like a roof' },
+  insect: { label: 'Arthropod: insect', note: '6 legs' },
+  'spider-mite': { label: 'Arthropod: spider or mite', note: '8 legs, no antennae' },
+  myriapod: { label: 'Arthropod: millipede or centipede', note: 'many legs' },
+  rodent: { label: 'Vertebrate pest: rodent', note: 'fur and gnawing front teeth' },
+  bird: { label: 'Vertebrate pest: bird', note: 'feathers and a beak' },
+  diptera: { label: 'Insect: true fly (Diptera)', note: 'one pair of wings' },
+  coleoptera: { label: 'Insect: beetle (Coleoptera)', note: 'hard front wings' },
+  lepidoptera: { label: 'Insect: moth or butterfly (Lepidoptera)', note: 'scaly wings' },
+  'lepidoptera-larva': { label: 'Insect: caterpillar, a moth larva (Lepidoptera)', note: 'true legs and false legs' },
+  'coleoptera-larva': { label: 'Insect: grub, a beetle larva (Coleoptera)', note: 'only true legs, C-shaped body' },
+  hemiptera: { label: 'Insect: true bug or hopper (Hemiptera)', note: 'a sucking beak' },
+  orthoptera: { label: 'Insect: grasshopper (Orthoptera)', note: 'leathery wings, chewing jaws' },
+  thysanoptera: { label: 'Insect: thrips (Thysanoptera)', note: 'narrow fringed wings' },
+  'seed-bird': { label: 'Vertebrate pest: seed-eating bird', note: 'feathers, cone-shaped beak' },
+  'bird-of-prey': { label: 'Vertebrate: bird of prey', note: 'hooked beak, strong claws' },
+  shrew: { label: 'Vertebrate: shrew (not a rodent)', note: 'many small pointed teeth' },
+  reptile: { label: 'Vertebrate: reptile', note: 'dry scales' },
+  spider: { label: 'Arthropod: spider', note: '8 legs, no antennae' },
+  odonata: { label: 'Insect: dragonfly (Odonata)', note: 'net-veined wings held flat' },
+  neuroptera: { label: 'Insect: lacewing (Neuroptera)', note: 'lacy wings folded like a roof' },
 };
 const results = (...ids) => Object.fromEntries(ids.map((id) => [id, RESULTS[id]]));
 
+/** The first question when a level mixes vertebrates and arthropods (Lesson 1: arthropods have a hard exoskeleton and jointed legs). */
+const GROUP = (vertNext, arthNext) => Q('Does it have fur or feathers, or a hard outer shell with jointed legs?', 'covering', [
+  O('backbone', 'Fur or feathers: it has a backbone', vertNext, 'Look again: it has a hard outer shell. It is an arthropod.', 'fur-feathers'),
+  O('shell', 'A hard outer shell and jointed legs', arthNext, 'Look again: it has fur or feathers. It has a backbone.', 'shell'),
+]);
+const VERT = Q('Does it have gnawing teeth and fur, or a beak and feathers?', 'mouthparts', [
+  O('gnaw', 'Gnawing front teeth and fur', '=rodent', 'Rodents have gnawing teeth. This one has a beak.', 'teeth'),
+  O('beak', 'A beak and feathers', '=bird', 'Birds have a beak. This one has gnawing teeth.', 'beak'),
+]);
+const LEGS = (six = '=insect', eight = '=spider-mite') => Q('How many legs does it have?', 'legs', [
+  O('six', '6 legs', six, 'Insects have 6 legs. Count the legs again.', 'legs-6'),
+  O('eight', '8 legs', eight, 'Spiders and mites have 8 legs. Count again.', 'legs-8'),
+  O('many', 'Many legs', '=myriapod', 'Millipedes and centipedes have many legs. Count again.', 'legs-many'),
+]);
 const KEY_L1 = {
-  start: 'legs',
-  nodes: {
-    legs: Q('How many legs does it have?', 'legs', [
-      O('six', '6 legs', '=insect', 'Insects have 6 legs. Count the legs again with the lens.'),
-      O('eight', '8 legs', '=spider-mite', 'Spiders and mites have 8 legs and no antennae. Count again.'),
-      O('many', 'Many legs (more than 10)', 'body', 'Millipedes and centipedes have many legs. This one has far fewer.'),
-    ]),
-    body: Q('What is its long body like?', 'body', [
-      O('two-pairs', 'Round body, 2 pairs of legs on most segments', '=millipede', 'Millipedes are round with 2 pairs of legs on each segment. Look at the segments again.'),
-      O('one-pair', 'Flat body, 1 pair of legs on each segment', '=centipede', 'Centipedes are flat with 1 pair of legs on each segment. Look again.'),
-      O('plates', 'Hard plates and 7 pairs of legs; rolls into a ball', '=crustacean', 'Pill bugs have hard plates and only 7 pairs of legs. This one has many more.'),
-    ]),
-  },
-  results: results('insect', 'spider-mite', 'millipede', 'centipede', 'crustacean'),
+  start: 'group',
+  nodes: { group: GROUP('vert', 'legs'), vert: VERT, legs: LEGS() },
+  results: results('rodent', 'bird', 'insect', 'spider-mite', 'myriapod'),
 };
 
 const FRONT = (extra = [], leathery = 'mouth', leatheryLabel = 'Leathery, or half hard and half thin') => Q('What are the front wings like?', 'wings', [
-  O('hard', 'Hard, shell-like covers that meet in a straight line', '=coleoptera', 'Hard wing covers mean beetles (Coleoptera). These front wings are not hard shells.'),
-  O('scales', 'Covered with tiny scales, like dust', '=lepidoptera', 'Scaly wings mean moths and butterflies (Lepidoptera). These wings have no scales.'),
-  O('leathery', leatheryLabel, leathery, 'Leathery or half-hard wings belong to grasshoppers and true bugs. These wings are different.'),
+  O('hard', 'Hard, shell-like covers that meet in a straight line', '=coleoptera', 'Hard wing covers mean beetles (Coleoptera). These front wings are not hard shells.', 'wings-hard'),
+  O('scales', 'Covered with tiny scales, like dust', '=lepidoptera', 'Scaly wings mean moths and butterflies (Lepidoptera). These wings have no scales.', 'wings-scales'),
+  O('leathery', leatheryLabel, leathery, 'Leathery or half-hard wings belong to grasshoppers and bugs. These are different.', 'wings-leathery'),
   ...extra,
 ]);
 const MOUTH = Q('What are its mouthparts like?', 'mouthparts', [
-  O('beak', 'A long beak for piercing and sucking', '=hemiptera', 'A sucking beak means a true bug (Hemiptera). This insect chews with jaws.'),
-  O('jaws', 'Strong jaws for biting and chewing', '=orthoptera', 'Leathery wings and chewing jaws mean grasshoppers (Orthoptera). This insect sucks with a beak.'),
+  O('beak', 'A long beak for piercing and sucking', '=hemiptera', 'A sucking beak means a true bug (Hemiptera). This insect chews with jaws.', 'mouth-beak'),
+  O('jaws', 'Strong jaws for biting and chewing', '=orthoptera', 'Chewing jaws mean grasshoppers (Orthoptera). This insect sucks with a beak.', 'mouth-jaws'),
 ]);
 const PAIRS = (next) => Q('How many pairs of wings does it have?', 'wings', [
-  O('one', 'One pair of clear wings', '=diptera', 'True flies (Diptera) have only one pair of wings. This insect has two pairs (the front pair may be covers).'),
-  O('two', 'Two pairs (the front pair may be hard or leathery covers)', next, 'Look again: this insect has only one pair of wings, so it is a fly.'),
+  O('one', 'One pair of clear wings', '=diptera', 'True flies have one pair of wings. This insect has two pairs.', 'wings-1'),
+  O('two', 'Two pairs (the front pair may be hard covers)', next, 'Look again: this insect has only one pair of wings.', 'wings-2'),
 ]);
 
 const KEY_L2 = {
   start: 'pairs',
+  note: 'These are all insects.',
   nodes: { pairs: PAIRS('front'), front: FRONT(), mouth: MOUTH },
   results: results('diptera', 'coleoptera', 'lepidoptera', 'hemiptera', 'orthoptera'),
 };
 
 const WINGED = Q('Does it have wings?', 'wings', [
-  O('yes', 'Yes: it is an adult with wings', 'pairs', 'This one has no wings yet: it is a young stage (a larva).'),
-  O('no', 'No wings: a soft young stage (larva)', 'larva', 'Look again: this one is an adult with wings.'),
+  O('yes', 'Yes: it is an adult with wings', 'pairs', 'This one has no wings yet: it is a young stage (a larva).', 'wings-yes'),
+  O('no', 'No wings: a soft young stage (larva)', 'larva', 'Look again: this one is an adult with wings.', 'larva'),
 ]);
 const LARVA = Q('What legs does the larva have?', 'legs', [
-  O('prolegs', '3 pairs of true legs and fleshy false legs on the belly', '=lepidoptera-larva', 'Caterpillars (moth larvae) have false legs on the belly. This larva has only true legs.'),
-  O('true-only', 'Only 3 pairs of true legs and a C-shaped body', '=coleoptera-larva', 'Beetle grubs have only 3 pairs of true legs and a C-shaped body. This larva has false legs too.'),
+  O('prolegs', 'True legs and fleshy false legs on the belly', '=lepidoptera-larva', 'Caterpillars have false legs on the belly. This larva has only true legs.', 'larva-prolegs'),
+  O('true-only', 'Only true legs, and a C-shaped body', '=coleoptera-larva', 'Beetle grubs have only true legs. This larva has false legs too.', 'larva-grub'),
 ]);
 const KEY_L3 = {
   start: 'winged',
+  note: 'These are all insects.',
   nodes: { winged: WINGED, pairs: PAIRS('front'), front: FRONT([], 'mouth', 'Clear or half-hard, held like a roof over the body'), mouth: MOUTH, larva: LARVA },
   results: results('diptera', 'coleoptera', 'lepidoptera', 'hemiptera', 'orthoptera', 'lepidoptera-larva', 'coleoptera-larva'),
 };
 const KEY_L4 = {
   start: 'winged',
+  note: 'These are all insects.',
   nodes: {
     winged: WINGED,
     pairs: PAIRS('front'),
-    front: FRONT([O('fringe', 'Very narrow, with a fringe of long hairs', '=thysanoptera', 'Narrow wings fringed with hairs mean thrips (Thysanoptera). These wings are broad.')], 'mouth', 'Clear or half-hard, held like a roof over the body'),
+    front: FRONT([O('fringe', 'Very narrow, with a fringe of long hairs', '=thysanoptera', 'Narrow wings fringed with hairs mean thrips (Thysanoptera). These wings are broad.', 'wings-fringe')], 'mouth', 'Clear or half-hard, held like a roof over the body'),
     mouth: MOUTH,
     larva: LARVA,
   },
@@ -140,41 +145,45 @@ const KEY_L4 = {
 };
 const KEY_L5 = {
   start: 'cover',
+  note: 'These all have a backbone: vertebrates.',
   nodes: {
     cover: Q('What covers its body?', 'covering', [
-      O('fur', 'Fur (hair)', 'teeth', 'This animal has feathers, not fur.'),
-      O('feathers', 'Feathers', 'beak', 'This animal has fur, not feathers.'),
-      O('scales', 'Dry scales', '=reptile', 'Reptiles have dry scales. Look at the body again.'),
+      O('fur', 'Fur (hair)', 'teeth', 'This animal has feathers, not fur.', 'fur'),
+      O('feathers', 'Feathers', 'beak', 'This animal has fur, not feathers.', 'feathers'),
+      O('scales', 'Dry scales', '=reptile', 'Reptiles have dry scales. Look at the body again.', 'scales'),
     ]),
     teeth: Q('What are its front teeth like?', 'mouthparts', [
-      O('gnaw', 'Long gnawing front teeth that never stop growing', '=rodent', 'Rodents have long gnawing front teeth. Look at the teeth again.'),
-      O('pointed', 'Many small pointed teeth and a long thin snout', '=shrew', 'Shrews have many small pointed teeth and eat insects. This animal gnaws.'),
+      O('gnaw', 'Long gnawing front teeth that never stop growing', '=rodent', 'Rodents have long gnawing front teeth. Look at the teeth again.', 'teeth'),
+      O('pointed', 'Many small pointed teeth and a long thin snout', '=shrew', 'Shrews have many small pointed teeth and eat insects. This animal gnaws.', 'teeth-pointed'),
     ]),
     beak: Q('What is its beak like?', 'mouthparts', [
-      O('cone', 'Short, thick and cone-shaped, for cracking seeds', '=seed-bird', 'A short thick beak cracks seeds. Look at the beak again.'),
-      O('hook', 'Hooked, with strong curved claws', '=bird-of-prey', 'Hooked beaks and claws belong to birds of prey like owls. This bird cracks seeds.'),
+      O('cone', 'Short, thick and cone-shaped, for cracking seeds', '=seed-bird', 'A short thick beak cracks seeds. Look at the beak again.', 'beak'),
+      O('hook', 'Hooked, with strong curved claws', '=bird-of-prey', 'Hooked beaks belong to birds of prey like owls. This bird cracks seeds.', 'beak-hook'),
     ]),
   },
   results: results('rodent', 'seed-bird', 'bird-of-prey', 'shrew', 'reptile'),
 };
 const KEY_L6 = {
-  start: 'legs',
+  start: 'group',
   nodes: {
-    legs: Q('How many legs does it have?', 'legs', [
-      O('eight', '8 legs', '=spider', 'Spiders have 8 legs and no antennae. Count again.'),
-      O('six', '6 legs', 'front', 'Look again: this one has 8 legs, so it is a spider.'),
-    ]),
+    group: GROUP('vert', 'legs'),
+    vert: VERT,
+    legs: LEGS('front', '=spider'),
     front: Q('What are the front wings like?', 'wings', [
-      O('hard', 'Hard, shell-like covers', '=coleoptera', 'Hard covers mean beetles, like lady beetles. These wings are thin and clear.'),
-      O('net', 'Thin, clear and full of veins, like a net', 'rest', 'Net-veined wings belong to dragonflies and lacewings. These front wings are hard covers.'),
-      O('scales', 'Covered with tiny scales', '=lepidoptera', 'Scaly wings mean moths and butterflies. These wings have no scales.'),
+      O('hard', 'Hard, shell-like covers', '=coleoptera', 'Hard covers mean beetles, like lady beetles. These wings are thin and clear.', 'wings-hard'),
+      O('net', 'Thin, clear and full of veins, like a net', 'rest', 'Net-veined wings belong to dragonflies and lacewings. These front wings are hard covers.', 'wings-net'),
+      O('scales', 'Covered with tiny scales', '=lepidoptera', 'Scaly wings mean moths and butterflies. These wings have no scales.', 'wings-scales'),
     ]),
     rest: Q('How does it hold its wings, and what is its body like?', 'body', [
-      O('flat', 'Wings held out flat; long thin abdomen; huge eyes', '=odonata', 'Dragonflies hold their wings out flat. This one folds them like a roof.'),
-      O('roof', 'Wings folded like a roof over a soft body; long antennae', '=neuroptera', 'Lacewings fold their wings like a roof. This one holds them out flat.'),
+      O('flat', 'Wings held out flat; long thin abdomen; huge eyes', '=odonata', 'Dragonflies hold their wings out flat. This one folds them like a roof.', 'wings-flat'),
+      O('roof', 'Wings folded like a roof over a soft body; long antennae', '=neuroptera', 'Lacewings fold their wings like a roof. This one holds them out flat.', 'wings-roof'),
     ]),
   },
-  results: results('spider', 'coleoptera', 'odonata', 'neuroptera', 'lepidoptera'),
+  results: {
+    ...results('spider', 'coleoptera', 'odonata', 'neuroptera', 'lepidoptera', 'myriapod'),
+    rodent: { label: 'Vertebrate: rodent', note: 'fur and gnawing front teeth' },
+    bird: { label: 'Vertebrate: bird', note: 'feathers and a beak' },
+  },
 };
 
 // ── Species cards ──
@@ -208,17 +217,19 @@ const SP = {
 };
 const speciesOptions = (...ids) => ids.map((id) => ({ id, label: SP[id][0], note: SP[id][1] }));
 
-// ── Level 1: Arthropod or not? ──
+// ── Level 1: Arthropod or vertebrate? (a mixed set: two vertebrate pests, four arthropods) ──
 const L1 = {
-  title: 'Pest Identification: Arthropod or Not?',
-  topic: 'Insects, spiders and other arthropods',
+  title: 'Pest Identification: Arthropod or Vertebrate?',
+  topic: 'Arthropod pests and vertebrate pests',
   lesson: 'Arthropod Pests',
-  instructions: 'Zoom in with the hand lens to find the legs and body of each specimen. Then use the key: count the legs to tell insects from spiders, millipedes and centipedes.',
+  group: 'mixed',
+  instructions: 'Zoom in with the hand lens. First decide: fur or feathers, or a hard shell with jointed legs? Then look at the teeth or beak, or count the legs.',
   ...RULES_EARLY,
   ...TRIES,
   key: KEY_L1,
   specimens: [
     S('l1-grasshopper', 'l1-grasshopper', 'grasshopper', 'arthropod', { kind: 'insect' }, [
+      H('covering', 55, 53, 5, 2, 'Hard outer shell', 'A hard outer shell (exoskeleton) and legs that bend at joints.'),
       H('legs', 42, 67, 8, 1.5, 'Six jointed legs', 'Six legs on the middle part of the body. The big back legs are for jumping.'),
       H('antennae', 79, 34, 6, 1.5, 'Two long antennae', 'Two long feelers on the head: insects have antennae.'),
       H('wings', 33, 52, 8, 1.5, 'Two pairs of wings', 'Long, leathery front wings cover thin back wings.'),
@@ -226,19 +237,36 @@ const L1 = {
       H('mouthparts', 68, 57, 4, 2.5, 'Chewing mouthparts', 'Strong jaws: it bites and chews leaves.'),
       chip('l1-grasshopper', 'damage', 'Damage'),
     ]),
+    S('l1-field-rat', 'l5-field-rat', 'rice-field-rat', 'vertebrate', { kind: 'rodent' }, [
+      H('covering', 45, 30, 8, 1.5, 'Fur', 'Soft fur covers the body: an animal with a backbone.'),
+      H('mouthparts', 90, 47, 4, 3, 'Gnawing front teeth', 'Long front teeth that keep growing: it gnaws.'),
+      H('feet', 77, 48, 5, 2, 'Clawed feet', 'Small feet with claws for climbing rice stems.'),
+      H('tail', 22, 62, 5, 2.5, 'Long scaly tail', 'A long, thin tail with scales.'),
+      chip('l5-field-rat', 'damage', 'Damage'),
+    ], { why: 'Fur and gnawing front teeth: a rodent. Rats are vertebrate pests: they have a backbone.', tip: 'Rats eat and cut rice in the field and spoil stored grain.' }),
     S('l1-wolf-spider', 'l1-wolf-spider', 'wolf-spider', 'arthropod', { kind: 'spider-mite' }, [
+      H('covering', 22, 29, 5, 2, 'Hard shell, jointed legs', 'Hairy legs with a hard outer shell that bends at the joints.'),
       H('legs', 50, 25, 8, 1.5, 'Eight legs', 'Eight long hairy legs: four on each side.'),
       H('body', 38, 55, 9, 1.5, 'Two body parts', 'A head-chest (cephalothorax) and a round abdomen. No waist like an insect.'),
       H('antennae', 36, 34, 5, 2, 'No antennae', 'No feelers: only short leg-like palps and a group of eyes at the front.'),
       chip('l1-wolf-spider', 'habitat', 'Habitat'),
     ]),
-    S('l1-millipede', 'l1-millipede', 'millipede', 'arthropod', { kind: 'millipede' }, [
+    S('l1-tree-sparrow', 'l5-tree-sparrow', 'tree-sparrow', 'vertebrate', { kind: 'bird' }, [
+      H('covering', 45, 40, 8, 1.5, 'Feathers', 'Feathers cover the body and wings: an animal with a backbone.'),
+      H('mouthparts', 70, 22, 4, 2, 'Cone-shaped beak', 'A short, thick beak: it cracks seeds and grain.'),
+      H('feet', 52, 79, 5, 2, 'Perching feet', 'Thin feet with claws for gripping twigs.'),
+      H('tail', 20, 68, 6, 1.5, 'Short tail', 'A short, square tail.'),
+      chip('l5-tree-sparrow', 'damage', 'Damage'),
+    ], { why: 'Feathers and a beak: a bird. Rice-eating birds are vertebrate pests: they have a backbone.', tip: 'Most birds in rice fields do not eat rice. Only a few kinds, like the maya, do.' }),
+    S('l1-millipede', 'l1-millipede', 'millipede', 'arthropod', { kind: 'myriapod' }, [
+      H('covering', 24, 56, 6, 1.5, 'Hard shell plates', 'Hard, shiny plates on each segment, and jointed legs.'),
       H('legs', 46, 46, 8, 1.5, 'Many short legs', 'Far more than 10 legs: many pairs of short legs under the body.'),
       H('body', 56, 39, 8, 2, 'Round segments, 2 pairs each', 'A long, round body of many segments. Most segments carry 2 pairs of legs.'),
       H('antennae', 73, 56, 6, 2, 'Short antennae', 'A small head with short antennae at the front.'),
       chip('l1-millipede', 'habitat', 'Habitat'),
     ]),
-    S('l1-centipede', 'l1-centipede', 'centipede', 'arthropod', { kind: 'centipede' }, [
+    S('l1-centipede', 'l1-centipede', 'centipede', 'arthropod', { kind: 'myriapod' }, [
+      H('covering', 30, 66, 6, 1.5, 'Hard shell plates', 'Hard, shiny plates on each segment, and jointed legs.'),
       H('legs', 60, 40, 8, 1.5, 'Many long legs', 'Many long legs that stick out to the sides.'),
       H('body', 40, 45, 8, 2, 'Flat segments, 1 pair each', 'A long, flat body. Each segment has only 1 pair of legs.'),
       H('antennae', 8, 47, 6, 2, 'Long antennae', 'Two long antennae on the head.'),
@@ -253,6 +281,7 @@ const L2 = {
   title: 'Pest Identification: Name That Order',
   topic: 'The main orders of insect pests',
   lesson: 'Arthropod Pests',
+  group: 'arthropod',
   instructions: 'Zoom in on the wings and the mouthparts. The key asks how many pairs of wings there are, what the front wings are like and how the insect feeds.',
   ...RULES_EARLY,
   ...TRIES,
@@ -294,6 +323,7 @@ const L3 = {
   title: 'Pest Identification: Pests in the Field',
   topic: 'Representative insect pests of rice and corn',
   lesson: 'Representative Insect Pests',
+  group: 'arthropod',
   instructions: 'Use the lens and the key to find the order, then read the damage and habitat on the Field Card to pick the pest. Reveals after the first 4 on a specimen cost a point.',
   introduces: 'species',
   species: true,
@@ -364,6 +394,7 @@ const L4 = {
   title: 'Pest Identification: Pick the Tactic',
   topic: 'Representative pests and their management',
   lesson: 'Representative Insect Pests',
+  group: 'arthropod',
   instructions: 'Identify each pest with the lens and the key, then defend the field: drag the right tactic or natural enemy onto each pest.',
   introduces: 'defend',
   species: true,
@@ -423,6 +454,7 @@ const L5 = {
   title: 'Pest Identification: Rats and Rice Birds',
   topic: 'Vertebrate pests',
   lesson: 'Vertebrate Pests',
+  group: 'vertebrate',
   instructions: 'Examine the fur or feathers, the teeth or beak, the tail and the feet. Use the key and the Field Card to name each animal, then defend the field.',
   species: true,
   ...RULES_LATE(2),
@@ -481,7 +513,8 @@ const L6 = {
   title: 'Pest Identification: Friends of the Farmer',
   topic: 'Natural enemies',
   lesson: 'Natural Enemies',
-  instructions: 'These are the farmer\'s friends. Identify each natural enemy, then defend a mixed field: drag each enemy or tactic onto the pest it controls.',
+  group: 'mixed',
+  instructions: 'These are the farmer\'s friends. First decide: fur or feathers, or a hard shell? Identify each natural enemy, then defend a mixed field: drag each enemy or tactic onto the pest it controls.',
   species: true,
   ...RULES_LATE(2),
   ...TRIES,
@@ -490,6 +523,7 @@ const L6 = {
   speciesOptions: speciesOptions('lady-beetle', 'rice-weevil', 'rhinoceros-beetle', 'lacewing', 'mirid', 'dragonfly', 'lynx-spider', 'wolf-spider', 'spider-mite'),
   specimens: [
     S('l6-lady-beetle', 'l6-lady-beetle', 'lady-beetle', 'arthropod', { kind: 'coleoptera', species: 'lady-beetle' }, [
+      H('covering', 49, 46, 3.5, 3, 'Hard outer shell', 'A hard, shiny outer shell and short jointed legs.'),
       H('wings', 45, 57, 7, 2, 'Hard dome covers', 'Round, hard front wings make a shiny dome.'),
       H('mouthparts', 57, 51, 4, 3, 'Chewing jaws', 'Small jaws for chewing up aphids.'),
       C('legs', 'Six short legs', 'Six short legs hidden under the dome.'),
@@ -497,6 +531,7 @@ const L6 = {
       chip('l6-lady-beetle', 'damage', 'What it eats'),
     ], { speciesChoices: ['lady-beetle', 'rice-weevil', 'rhinoceros-beetle'] }),
     S('l6-lacewing', 'l6-lacewing', 'green-lacewing', 'arthropod', { kind: 'neuroptera', species: 'lacewing' }, [
+      H('covering', 47, 53, 4, 2.5, 'Thin outer shell', 'A thin outer shell (exoskeleton) and legs that bend at joints.'),
       H('wings', 75, 48, 9, 1.5, 'Lacy, net-veined wings', 'Clear wings full of veins, like lace.'),
       H('body', 60, 57, 5, 2, 'Wings like a roof', 'A soft, slim body; at rest the wings fold like a roof over it.'),
       H('antennae', 25, 37, 6, 1.5, 'Very long antennae', 'Long, thin antennae.'),
@@ -505,6 +540,7 @@ const L6 = {
       chip('l6-lacewing', 'damage', 'What it eats'),
     ], { speciesChoices: ['lacewing', 'dragonfly', 'mirid'] }),
     S('l6-lynx-spider', 'l6-lynx-spider', 'lynx-spider', 'arthropod', { kind: 'spider', species: 'lynx-spider' }, [
+      H('covering', 36, 71, 5, 2, 'Hard shell, jointed legs', 'Long legs with a hard outer shell that bends at the joints.'),
       H('legs', 58, 28, 7, 1.5, 'Eight spiny legs', 'Eight long legs with stiff spines.'),
       H('body', 48, 63, 6, 1.5, 'Two body parts', 'A head-chest and a pointed abdomen.'),
       H('antennae', 47, 43, 4, 2.5, 'Eyes, no antennae', 'A group of eyes and no antennae.'),
@@ -513,6 +549,7 @@ const L6 = {
       chip('l6-lynx-spider', 'damage', 'What it eats'),
     ], { speciesChoices: ['lynx-spider', 'wolf-spider', 'spider-mite'] }),
     S('l6-dragonfly', 'l6-dragonfly', 'dragonfly', 'arthropod', { kind: 'odonata', species: 'dragonfly' }, [
+      H('covering', 50, 43, 5, 1.5, 'Hard outer shell', 'A hard outer shell on the thorax, and jointed legs.'),
       H('wings', 25, 30, 9, 1.5, 'Net-veined wings held flat', 'Two pairs of long, clear wings full of veins, held out flat.'),
       H('body', 48, 75, 6, 1.5, 'Long thin abdomen', 'A long, thin abdomen like a stick.'),
       H('antennae', 50, 26, 5, 2, 'Huge eyes', 'Huge eyes; the antennae are tiny bristles.'),
@@ -535,7 +572,7 @@ const L6 = {
   },
 };
 
-const levels = [L1, L2, L3, L4, L5, L6].map((l) => ({ lab: 2, ...l }));
+const levels = [L1, L2, L3, L4, L5, L6].map((l) => ({ lab: 3, ...l }));
 const out = {
   note: 'Module 3 Bug Lab: six levels (hand lens, identification key, field defence). Built by build-module-3.cjs from library-v1.json; installed by scripts/install-pest-identification.js. Photos: frontend/public/images/entomology/module-3/.',
   lessonNumbers: lib.lessonNumbers,

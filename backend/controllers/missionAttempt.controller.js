@@ -16,7 +16,7 @@ import { validateActions } from '../utils/populationSim.js';
 import { validateFarmLog } from '../utils/ipmFarm.js';
 import { checkRound, dealCards, factsFor, hintFor, labellingRules, revealRound, roundsOf } from '../utils/photoLabelling.js';
 import { checkClinicAnswers, clinicProgress, clinicReady, clinicRules, hintFor as clinicHintFor, applyToolUse, submitClinicPage, submittedPages } from '../utils/plantClinic.js';
-import { applyDefend, applyKey, applyLook, applyReveal, applySpecies, checkPestAnswers, pestFinished, pestHint, pestRules, recOf } from '../utils/pestId.js';
+import { LAB_VERSION, applyDefend, applyGuide, applyKey, applyLook, applyReveal, applySpecies, checkPestAnswers, pestFinished, pestHint, pestRules, recOf } from '../utils/pestId.js';
 
 /** Games scored by replaying the student's moves with the session's seed. */
 const SEEDED_GAMES = [GAME_TYPES.POPULATION_SIM, GAME_TYPES.IPM_FARM];
@@ -803,13 +803,18 @@ async function savePest(session, next) {
  *
  * One Bug Lab action, checked and counted on the server (utils/pestId.js):
  *   reveal   { specimenId, feature }        a hotspot (h1…) or caption chip (c1…): its title and text
- *   look     { specimenId }                 "Look again": where the lens should go next
+ *   guide    { specimenId }                 "Go find" (free): where the feature the current question needs is
+ *   look     { specimenId }                 "Show me where" (paid): where the lens should go next
  *   key      { specimenId, node, option }   one answer to the identification key
  *   species  { specimenId, pick }           the species card, after the key
  *   defend   { pest, card }                 a tray card dropped on a pest
  *   hint     { specimenId }                 two wrong answers removed
  * An answer is only ever sent back for what the student has just done (or
  * once a specimen or a pest runs out of tries).
+ *
+ * Every action carries the game version (`lab`). A page loaded before the
+ * game was updated sends an older one (or none): it is refused with 409
+ * "lab_stale", and the page offers to start the level again.
  */
 export async function pestActRoute(req, res) {
   const { session, mission } = await pestSession(req);
@@ -817,10 +822,12 @@ export async function pestActRoute(req, res) {
   const rules = pestRules(data);
   const rec = recOf(session.pest);
   const b = req.body ?? {};
+  if (Number(b.lab) !== LAB_VERSION) throw sessionError(409, 'lab_stale', 'The Bug Lab was updated. Please start this level again.');
   const sid = String(b.specimenId ?? '');
   const type = String(b.type ?? '');
   let result;
-  if (type === 'reveal') result = applyReveal(data, rec, sid, String(b.feature ?? ''));
+  if (type === 'guide') result = applyGuide(data, rec, sid);
+  else if (type === 'reveal') result = applyReveal(data, rec, sid, String(b.feature ?? ''));
   else if (type === 'look') result = applyLook(data, rec, sid);
   else if (type === 'key') result = applyKey(data, rec, sid, String(b.node ?? ''), String(b.option ?? ''));
   else if (type === 'species') result = applySpecies(data, rec, sid, String(b.pick ?? ''));
@@ -841,6 +848,6 @@ export async function pestActRoute(req, res) {
   }
   const { ok, record, ...shown } = result;
   if (JSON.stringify(record) !== JSON.stringify(rec) || session.pest?.lab !== rec.lab) await savePest(session, record);
-  const payload = shown.feature ?? shown.hint ?? (shown.look ? { ...shown.look, looksLeft: shown.looksLeft, penalty: shown.penalty } : shown);
+  const payload = shown.feature ?? shown.hint ?? shown.guide ?? (shown.look ? { ...shown.look, looksLeft: shown.looksLeft, penalty: shown.penalty } : shown);
   res.json({ type, ...(sid ? { specimenId: sid } : {}), ...payload });
 }

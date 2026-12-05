@@ -12,8 +12,10 @@
  *               asks the server for that feature (it goes on the Field Card);
  *   2. IDENTIFY answer the level's identification key, one question at a
  *               time; a question stays locked until the feature it needs has
- *               been found; the key ends at an order or kind; then (from
- *               level 3) the species is picked from 3 or 4 cards;
+ *               been found ("Go find" moves the lens there, free); the key
+ *               ends at a group or order ("Arthropod: insect", "Vertebrate
+ *               pest: rodent"); then (from level 3) the species is picked
+ *               from 3 or 4 cards;
  *   3. DEFEND   (levels 4–6) drag the right natural enemy or tactic onto
  *               each pest in a field.
  *
@@ -21,34 +23,45 @@
  * defence matches, the "why" texts) never reaches a student's browser:
  * publicPest() is what students receive, and every reveal, key answer,
  * species pick and defence match is checked and counted on the server
- * (applyReveal, applyKey, applySpecies, applyDefend, applyLook, pestHint).
+ * (applyReveal, applyGuide, applyKey, applySpecies, applyDefend, applyLook,
+ * pestHint).
+ *
+ * A level's `group` is 'arthropod', 'vertebrate' or 'mixed'. In a mixed level
+ * every specimen gets the same public Field Card (slots and labels), so the
+ * card itself never tells a vertebrate from an arthropod.
  * scorePest() scores a level from the server's record only.
  *
- * Record (server): { lab: 2, reveals: { [specimenId]: [featureId] },
+ * Record (server): { lab: 3, reveals: { [specimenId]: [featureId] },
  *   key: { [specimenId]: { at, path: [{ node, option }], done, shown } },
  *   species: { [specimenId]: { pick, done, shown } },
  *   tries: { [specimenId]: wrongAnswers },
  *   defense: { [pestId]: { wrong, done, shown, by } },
- *   looks: [{ specimenId }], hints, hinted: [{ specimenId, where, node }] }
+ *   looks: [{ specimenId }], hints, hinted: [{ specimenId, where, node }],
+ *   guided: [{ specimenId, node }] }
+ * A record of another version (a session started before the game was
+ * updated) is never used: the level starts again (recOf).
  */
 
-export const LAB_VERSION = 2;
+export const LAB_VERSION = 3;
 export const LAB_STEPS = Object.freeze(['examine', 'identify', 'defend']);
 export const STEP_LABELS = Object.freeze({ examine: 'Examine', identify: 'Identify', defend: 'Defend' });
 
 /** Field Card rows: what a feature is about. */
 export const FEATURE_CATS = Object.freeze(['body', 'legs', 'antennae', 'wings', 'mouthparts', 'covering', 'tail', 'feet', 'lifecycle', 'damage', 'habitat']);
 export const CAT_LABELS = Object.freeze({
-  body: 'Body regions', legs: 'Legs', antennae: 'Antennae and eyes', wings: 'Wings', mouthparts: 'Mouthparts',
-  covering: 'Fur or feathers', tail: 'Tail', feet: 'Feet', lifecycle: 'Life cycle', damage: 'Damage seen', habitat: 'Habitat',
+  body: 'Body', legs: 'Legs', antennae: 'Antennae', wings: 'Wings', mouthparts: 'Mouth',
+  covering: 'Body covering', tail: 'Tail', feet: 'Feet', lifecycle: 'Life cycle', damage: 'Damage seen', habitat: 'Habitat',
 });
+export const LEVEL_GROUPS = Object.freeze(['arthropod', 'vertebrate', 'mixed']);
 /** The rows of the Field Card for each kind of specimen. */
 export const CARD_ROWS = Object.freeze({
-  arthropod: ['body', 'legs', 'antennae', 'wings', 'mouthparts', 'lifecycle', 'damage', 'habitat'],
+  arthropod: ['covering', 'body', 'legs', 'antennae', 'wings', 'mouthparts', 'lifecycle', 'damage', 'habitat'],
   vertebrate: ['covering', 'mouthparts', 'tail', 'feet', 'body', 'damage', 'habitat'],
 });
-export const VERTEBRATE_LABELS = Object.freeze({ mouthparts: 'Teeth or beak', body: 'Body and ears' });
-export const catLabel = (cat, card = 'arthropod') => (card === 'vertebrate' && VERTEBRATE_LABELS[cat]) || CAT_LABELS[cat] || cat;
+export const VERTEBRATE_LABELS = Object.freeze({ mouthparts: 'Beak or teeth', body: 'Body and ears' });
+export const MIXED_LABELS = Object.freeze({ mouthparts: 'Mouth, beak or teeth' });
+/** A Field Card label; `group` is a level group or a specimen card ('vertebrate', 'mixed', otherwise arthropod). */
+export const catLabel = (cat, group = 'arthropod') => (group === 'vertebrate' && VERTEBRATE_LABELS[cat]) || (group === 'mixed' && MIXED_LABELS[cat]) || CAT_LABELS[cat] || cat;
 
 const DEFAULTS = Object.freeze({
   freeReveals: 99,
@@ -159,6 +172,30 @@ export function neededCats(data, specimen) {
 const resultLabel = (data, id) => str(keyOf(data).results?.[id]?.label) || id;
 const speciesLabel = (data, id) => str(arr(data?.speciesOptions).find((o) => o.id === id)?.label) || id;
 
+/** The level's group: 'arthropod', 'vertebrate' or 'mixed' (given, or worked out from the specimens). */
+export function levelGroup(data) {
+  if (LEVEL_GROUPS.includes(data?.group)) return data.group;
+  const cards = new Set(arr(data?.specimens).map((s) => (s?.card === 'vertebrate' ? 'vertebrate' : 'arthropod')));
+  return cards.size > 1 ? 'mixed' : (cards.values().next().value ?? 'arthropod');
+}
+/** The Field Card slots of a level: every feature its key asks about, in the order the questions come. */
+export function keySlots(data) {
+  const key = keyOf(data);
+  const out = [];
+  const seen = new Set();
+  const queue = key.start ? [key.start] : [];
+  while (queue.length) {
+    const id = queue.shift();
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const n = nodeOf(data, id);
+    if (!n) continue;
+    if (str(n.needs) && !out.includes(n.needs)) out.push(n.needs);
+    for (const o of arr(n.options)) if (o.next) queue.push(o.next);
+  }
+  return out;
+}
+
 /** The Pest Dex card of a specimen. */
 export function dexOf(data, specimen) {
   const d = isObj(specimen?.dex) ? specimen.dex : {};
@@ -187,8 +224,11 @@ const publicPhoto = (p) => (p ? { file: p.file, thumb: p.thumb ?? null, credit: 
 export function publicPest(data) {
   const rules = pestRules(data);
   const key = keyOf(data);
+  const group = levelGroup(data);
   return {
     lab: LAB_VERSION,
+    group,
+    slots: keySlots(data),
     title: data?.title,
     instructions: data?.instructions,
     topic: data?.topic,
@@ -209,11 +249,12 @@ export function publicPest(data) {
     weights: rules.weights,
     key: {
       start: key.start ?? null,
+      ...(str(key.note) ? { note: str(key.note) } : {}),
       nodes: Object.fromEntries(Object.entries(key.nodes ?? {}).map(([id, n]) => [id, {
         q: str(n.q),
         needs: str(n.needs),
         ...(str(n.lock) ? { lock: str(n.lock) } : {}),
-        options: arr(n.options).map((o) => ({ id: o.id, label: o.label, ...(o.next ? { next: o.next } : {}), ...(o.result ? { result: o.result } : {}) })),
+        options: arr(n.options).map((o) => ({ id: o.id, label: o.label, ...(str(o.pic) ? { pic: str(o.pic) } : {}), ...(o.next ? { next: o.next } : {}), ...(o.result ? { result: o.result } : {}) })),
       }])),
       results: Object.fromEntries(Object.entries(key.results ?? {}).map(([id, r]) => [id, { label: str(r?.label) || id, ...(str(r?.note) ? { note: str(r.note) } : {}) }])),
     },
@@ -223,9 +264,8 @@ export function publicPest(data) {
       return {
         id: s.id,
         label: str(s.label),
-        card: s.card === 'vertebrate' ? 'vertebrate' : 'arthropod',
-        // The Field Card's rows: which kinds of feature this specimen has (never what they say).
-        rows: (CARD_ROWS[s.card === 'vertebrate' ? 'vertebrate' : 'arthropod']).filter((c) => featuresOf(s).some((f) => f.cat === c)).concat([...new Set(featuresOf(s).map((f) => f.cat))].filter((c) => !CARD_ROWS[s.card === 'vertebrate' ? 'vertebrate' : 'arthropod'].includes(c))),
+        // In a mixed level every specimen shows the same card: the card never gives the group away.
+        card: group === 'mixed' ? 'mixed' : (s.card === 'vertebrate' ? 'vertebrate' : 'arthropod'),
         photo: publicPhoto(s.photo),
         illustration: s.illustration ? { kind: str(s.illustration.kind) || 'insect', note: 'illustration' } : null,
         hotspots: featuresOf(s).filter((f) => isObj(f.hotspot)).map((f) => ({ id: ids[f.id], x: num(f.hotspot.x, 50), y: num(f.hotspot.y, 50), r: num(f.hotspot.r, 6), zoom: num(f.hotspot.zoom, 2) })),
@@ -242,7 +282,7 @@ export function publicPest(data) {
   };
 }
 
-const emptyRecord = () => ({ lab: LAB_VERSION, reveals: {}, key: {}, species: {}, tries: {}, defense: {}, looks: [], hints: 0, hinted: [] });
+const emptyRecord = () => ({ lab: LAB_VERSION, reveals: {}, key: {}, species: {}, tries: {}, defense: {}, looks: [], hints: 0, hinted: [], guided: [] });
 /** A record of this game's version (a session started by the older Pest Identification game starts afresh). */
 export const recOf = (record) => (isObj(record) && record.lab === LAB_VERSION ? { ...emptyRecord(), ...record } : emptyRecord());
 const err = (code, error) => ({ ok: false, code, error });
@@ -292,10 +332,40 @@ export function applyLook(data, record, specimenId) {
     ok: true,
     record: { ...rec, looks: [...rec.looks, { specimenId }] },
     look: isObj(target.hotspot)
-      ? { id: ids[target.id], kind: 'hotspot', x: num(target.hotspot.x, 50), y: num(target.hotspot.y, 50), zoom: num(target.hotspot.zoom, 2) }
+      ? { id: ids[target.id], kind: 'hotspot', x: num(target.hotspot.x, 50), y: num(target.hotspot.y, 50), r: num(target.hotspot.r, 6), zoom: num(target.hotspot.zoom, 2) }
       : { id: ids[target.id], kind: 'chip' },
     looksLeft: rules.looksPerLevel - rec.looks.length - 1,
     penalty: rules.lookPenalty,
+  };
+}
+
+/**
+ * "Go find" (server, free): where the feature the current key question needs
+ * is, so the lens can move there. It only points at a body part the student
+ * still has to find; it never answers the question. Not scored or limited.
+ */
+export function applyGuide(data, record, specimenId) {
+  const s = specimenById(data, specimenId);
+  if (!s) return err('specimen_invalid', 'Unknown specimen.');
+  const rec = recOf(record);
+  const k = rec.key[specimenId];
+  if (k?.done || k?.shown) return err('nothing_left', 'This specimen is already keyed out.');
+  const at = k?.at ?? keyOf(data).start;
+  const need = str(nodeOf(data, at)?.needs);
+  if (!need) return err('nothing_left', 'This question needs nothing from the photo.');
+  const found = new Set(arr(rec.reveals[specimenId]));
+  const all = featuresOf(s).filter((f) => f.cat === need);
+  if (all.some((f) => found.has(f.id))) return err('nothing_left', 'That feature is already on your Field Card.');
+  const target = all.find((f) => isObj(f.hotspot)) ?? all[0];
+  if (!target) return err('nothing_left', 'This specimen has nothing to find for that question.');
+  const ids = publicIds(s);
+  const again = arr(rec.guided).some((g) => g.specimenId === specimenId && g.node === at);
+  return {
+    ok: true,
+    record: again ? rec : { ...rec, guided: [...arr(rec.guided), { specimenId, node: at }] },
+    guide: isObj(target.hotspot)
+      ? { id: ids[target.id], kind: 'hotspot', cat: need, node: at, x: num(target.hotspot.x, 50), y: num(target.hotspot.y, 50), r: num(target.hotspot.r, 6), zoom: num(target.hotspot.zoom, 2) }
+      : { id: ids[target.id], kind: 'chip', cat: need, node: at },
   };
 }
 
@@ -632,8 +702,14 @@ export function validatePestScenario(data, { files = null } = {}) {
     for (const n of Object.values(nodes)) for (const o of arr(n?.options)) if (o?.result) ends[o.result] = (ends[o.result] ?? 0) + 1;
     for (const [res, count] of Object.entries(ends)) if (count > 1) errors.push(`key: the result "${res}" can be reached in ${count} ways; give each branch its own result.`);
   }
+  if (data.group !== undefined && !LEVEL_GROUPS.includes(data.group)) errors.push('group must be arthropod, vertebrate or mixed.');
+  if (key.note !== undefined && !str(key.note)) errors.push('key.note must be text.');
+  for (const [id, n] of Object.entries(nodes)) for (const o of arr(n?.options)) if (o?.pic !== undefined && !/^[a-z0-9-]+$/.test(str(o.pic))) errors.push(`key question "${id}", answer "${o?.id}": pic must be a short name.`);
   const specs = arr(data.specimens);
-  if (specs.length < 3 || specs.length > 4) errors.push('A level needs 3 or 4 specimens.');
+  if (specs.length < 3 || specs.length > 6) errors.push('A level needs 3 to 6 specimens.');
+  // A one-group level has only that group's specimens.
+  const group = levelGroup(data);
+  if (group !== 'mixed') for (const sp of specs) if ((sp?.card === 'vertebrate' ? 'vertebrate' : 'arthropod') !== group) errors.push(`Specimen "${sp?.id}": a ${group} level cannot hold a ${sp?.card ?? 'arthropod'} specimen (use group "mixed").`);
   const ids = specs.map((s) => s?.id);
   if (new Set(ids).size !== ids.length) errors.push('Specimen ids must be unique.');
   const speciesIds = arr(data.speciesOptions).map((o) => o?.id);

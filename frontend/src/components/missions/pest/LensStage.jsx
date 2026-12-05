@@ -26,16 +26,28 @@ function fitBox(stage, natural) {
  * A body part (hotspot) shows only inside the lens, and only once the zoom
  * reaches the level it needs: then a soft pulsing ring appears on it and
  * tapping it asks the server for the feature (onReveal). Hotspots already
- * found keep a small tick on the photo. `look` is the "Look again" target.
+ * found keep a small tick on the photo.
+ *
+ * `guide` is the free "Go find" target: the lens moves and zooms there (once
+ * per guide, by its key) and a pulsing area with a small arrow marks the
+ * spot. `look` is the paid "Show me where" target: a pulsing ring right on
+ * the body part. Both stay still under reduced motion.
  * The parent remounts it for each specimen (key), so the lens starts in the
  * middle at 2×.
  */
-export default function LensStage({ specimen, found, onReveal, look, busy, sound, calm, tour }) {
+export default function LensStage({ specimen, found, onReveal, look, guide, busy, sound, calm, tour }) {
   const stageRef = useRef(null);
   const [stage, setStage] = useState({ w: 0, h: 0 });
   const [natural, setNatural] = useState({ w: 0, h: 0 });
   const [lens, setLens] = useState({ x: 50, y: 50 });
   const [zoom, setZoom] = useState(2);
+  // "Go find": move and zoom the lens to the guide once (state adjusted during render, keyed by the guide).
+  const [movedFor, setMovedFor] = useState(null);
+  if (guide?.kind === 'hotspot' && guide.key !== movedFor) {
+    setMovedFor(guide.key);
+    setLens({ x: clamp(guide.x, 0, 100), y: clamp(guide.y, 0, 100) });
+    setZoom(clamp(Math.ceil(Math.max(guide.zoom, 1) * 2) / 2, MIN_ZOOM, MAX_ZOOM));
+  }
   const pointers = useRef(new Map());
   const drag = useRef(null);
   const pinch = useRef(null);
@@ -163,7 +175,8 @@ export default function LensStage({ specimen, found, onReveal, look, busy, sound
 
   const status = visible.length
     ? `${visible.length === 1 ? 'A body part is' : `${visible.length} body parts are`} under the lens: tap the glowing ring${visible.length === 1 ? '' : 's'} (or press Enter) to examine.`
-    : nearOnly ? 'Something is here: zoom in more to see it.' : 'Move the lens over the specimen and zoom in to find its body parts.';
+    : nearOnly ? 'Something is here: zoom in more to see it.'
+      : guide?.kind === 'hotspot' && !found?.[guide.id] ? 'Look inside the pulsing circle: zoom or move the lens a little.' : 'Move the lens over the specimen and zoom in to find its body parts.';
 
   return (
     <div className="pid-lab-stage">
@@ -192,9 +205,14 @@ export default function LensStage({ specimen, found, onReveal, look, busy, sound
             <Icon name="check" size={12} />
           </span>
         ))}
+        {box && guide?.kind === 'hotspot' && !found?.[guide.id] && (
+          <span className="pid-guidemark" style={{ left: box.ox + (guide.x / 100) * box.iw, top: box.oy + (guide.y / 100) * box.ih, width: Math.max(64, ((guide.r ?? 6) / 100) * box.iw * 4), height: Math.max(64, ((guide.r ?? 6) / 100) * box.iw * 4) }} aria-hidden="true" data-guide={guide.id}>
+            <span className="pid-guidemark__arrow"><Icon name="arrow-down" size={22} /></span>
+          </span>
+        )}
         {box && look?.kind === 'hotspot' && !found?.[look.id] && (
-          <span className="pid-lookmark" style={{ left: box.ox + (look.x / 100) * box.iw, top: box.oy + (look.y / 100) * box.ih }}>
-            <span>Look here · zoom {look.zoom}×</span>
+          <span className="pid-lookmark" style={{ left: box.ox + (look.x / 100) * box.iw, top: box.oy + (look.y / 100) * box.ih, width: Math.max(36, ((look.r ?? 5) / 100) * box.iw * 2), height: Math.max(36, ((look.r ?? 5) / 100) * box.iw * 2) }}>
+            <span>Here · zoom {look.zoom}×</span>
           </span>
         )}
         {box && (

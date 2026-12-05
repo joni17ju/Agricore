@@ -152,33 +152,15 @@
 .pid-section__body { padding: 0 12px 12px; }
 .pid-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #dff5e4; font-size: 0.78rem; }
 
-.pid-fieldcard { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.pid-fieldcard li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; align-items: start; padding: 6px 8px; border-radius: 10px; background: #f5f3ea; line-height: 1.4; overflow-wrap: anywhere; }
-.pid-fieldcard li.is-found { background: #eaf7ec; }
-.pid-fieldcard__tick { display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid #c9d4c4; border-radius: 50%; background: #fff; }
-.pid-fieldcard li.is-found .pid-fieldcard__tick { border-color: var(--pid-green); background: #45c06f; color: #fff; animation: pid-tick 360ms cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes pid-tick { from { transform: scale(0.3); } }
-.pid-fieldcard__body { display: grid; gap: 2px; min-width: 0; font-size: 0.9rem; }
 .pid-fieldcard__fact b { color: #1f5a2c; }
 .pid-chipbtn { display: inline-flex; align-items: center; gap: 6px; justify-self: start; min-height: 44px; padding: 4px 12px; border: 2px dashed var(--pid-ink); border-radius: 99px; background: #fff; font-weight: 800; cursor: pointer; }
 .pid-chipbtn small { padding: 0 6px; border-radius: 99px; background: #e3f7e6; color: #1f6a2b; font-size: 0.72rem; font-weight: 900; }
 .pid-chipbtn.is-look { border-style: solid; box-shadow: 0 0 0 3px var(--pid-gold); }
 
 .pid-key { display: grid; gap: 10px; min-width: 0; }
-.pid-keytree { display: block; width: 100%; max-height: 130px; }
-.pid-keytree line { stroke: #d5dccd; stroke-width: 3; transition: stroke 300ms ease; }
-.pid-keytree line.is-on { stroke: var(--pid-green); stroke-width: 4; }
-.pid-keytree .q { fill: #fff; stroke: var(--pid-ink); stroke-width: 2; }
-.pid-keytree .q.is-on { fill: #45c06f; }
-.pid-keytree .q.is-at { fill: var(--pid-gold); transform-box: fill-box; transform-origin: center; animation: pid-at 1.6s ease-in-out infinite; }
 @keyframes pid-at { 50% { transform: scale(1.25); } }
-.pid-keytree .r { fill: #eef1ea; stroke: #9aa59a; stroke-width: 2; }
-.pid-keytree .r.is-on { fill: var(--pid-gold); stroke: var(--pid-ink); }
-.pid-key__path { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.pid-key__step { display: grid; gap: 2px; padding: 6px 8px; border-left: 4px solid var(--pid-green); border-radius: 6px; background: #f2fbf3; font-size: 0.85rem; animation: pid-branch 360ms ease both; }
 @keyframes pid-branch { from { opacity: 0; transform: translateX(-12px); } }
-.pid-key__q { color: #4b5a4f; }
-.pid-key__a { display: inline-flex; align-items: center; gap: 4px; color: #1f5a2c; font-weight: 900; }
 .pid-key__now { display: grid; gap: 8px; padding: 10px; border: 2px solid var(--pid-ink); border-radius: 14px; background: #fff; animation: pid-branch 360ms ease both; }
 .pid-key__now h4, .pid-species h4 { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 1rem; line-height: 1.35; }
 .pid-key__n { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--pid-ink); color: #fff; font-size: 0.8rem; }
@@ -186,9 +168,6 @@
 .pid-keyopt { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 6px 12px; border: 2px solid var(--pid-ink); border-radius: 12px; background: #fffbea; color: var(--pid-ink); font-weight: 800; text-align: left; cursor: pointer; transition: transform 140ms ease; }
 .pid-keyopt:hover:not(:disabled) { transform: translateX(3px); background: #fff3c4; }
 .pid-keyopt:disabled { opacity: 0.4; text-decoration: line-through; cursor: not-allowed; }
-.pid-lock { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; align-items: center; padding: 10px; border: 2px dashed #b26a00; border-radius: 12px; background: #fff6e0; color: #5a4200; }
-.pid-lock p { margin: 0; font-weight: 800; }
-.pid-lock .pid-linkbtn { grid-column: 2; justify-self: start; min-height: 44px; }
 .pid-wrong { display: grid; gap: 6px; margin: 0; padding: 10px; border: 2px solid #f3b0a4; border-radius: 12px; background: #fff0ec; color: #7a2a1c; animation: pid-shake 420ms ease; }
 .pid-wrong p { margin: 0; }
 @keyframes pid-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
@@ -294,8 +273,9 @@
 .pid-sheet__head .pid-iconbtn { margin-top: -6px; }
 .pid-sheet__body { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
 .pid-sheet .pid-panel__photo img { max-height: 34dvh; }
-.pid-toast { position: fixed; left: 50%; bottom: calc(24px + var(--safe-bottom, 0px)); z-index: 65; display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 16px; border: 3px solid #2f3a2a; border-radius: 16px; background: #fff3c4; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25); font-weight: 800; transform: translateX(-50%); animation: pid-discover 2600ms ease both; width: max-content; max-width: calc(100vw - 24px); }
+.pid-toast { position: fixed; left: 50%; top: calc(72px + var(--safe-top, 0px)); z-index: 65; display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 16px; border: 3px solid #2f3a2a; border-radius: 16px; background: #fff3c4; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25); font-weight: 800; transform: translateX(-50%); animation: pid-discover 2600ms ease both; width: max-content; max-width: calc(100vw - 24px); }
 .pid-toast > span { min-width: 0; }
+.pid-toast { pointer-events: none; }
 @keyframes pid-discover { 0% { opacity: 0; transform: translate(-50%, 20px) scale(0.9); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1.04); } 20%, 85% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, 10px); } }
 
 
@@ -378,6 +358,84 @@
 .me-preview .pid { height: min(70dvh, 780px); min-height: 420px; }
 
 /* Reduced motion: everything still (the background never moves anyway). */
+/* ── The Field Card: slots for the parts the key asks about, a silhouette that fills in, then "More facts" ── */
+.pid-fieldcard { display: grid; gap: 8px; min-width: 0; }
+.pid-fieldcard__top { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 12px; background: #f5f3ea; }
+.pid-fieldcard__top p { display: grid; margin: 0; font-size: 0.9rem; line-height: 1.3; }
+.pid-fieldcard__top p span { color: #4b5a4f; font-size: 0.82rem; }
+.pid-sil { flex: none; width: 58px; height: 52px; }
+.pid-sil__base { fill: #e6e9e0; stroke: none; }
+.pid-sil__fill { fill: #45c06f; transform-box: view-box; transform-origin: 50% 100%; transition: transform 520ms cubic-bezier(.2, 1.2, .4, 1); }
+.pid-sil__line { fill: none; stroke: var(--pid-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pid-sil__q { fill: var(--pid-ink); font-size: 28px; font-weight: 900; text-anchor: middle; }
+.pid-slots, .pid-fieldcard__more { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pid-slot, .pid-fieldcard__more li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; align-items: start; padding: 6px 8px; border: 2px solid transparent; border-radius: 12px; background: #f5f3ea; line-height: 1.4; overflow-wrap: anywhere; }
+.pid-slot.is-found, .pid-fieldcard__more li.is-found { background: #eaf7ec; }
+.pid-slot.is-need { border-color: #b26a00; border-style: dashed; background: #fff6e0; }
+.pid-slot__icon { display: grid; place-items: center; width: 40px; height: 40px; border: 2px dashed #9aa59a; border-radius: 12px; background: #fff; color: #8a948a; }
+.pid-slot__icon.is-small { width: 32px; height: 32px; border-style: solid; border-color: #d5dccd; }
+.pid-slot.is-found .pid-slot__icon { border: 2px solid var(--pid-green); background: #45c06f; color: #fff; }
+.pid-slot.is-need .pid-slot__icon { border-color: #b26a00; color: #b26a00; }
+.pid-slot.is-lit .pid-slot__icon { animation: pid-slotlit 700ms cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes pid-slotlit { 0% { transform: scale(0.6); } 45% { transform: scale(1.25) rotate(-6deg); } 100% { transform: none; } }
+.pid-slot__body { display: grid; gap: 2px; min-width: 0; font-size: 0.9rem; }
+.pid-slot__body strong { display: inline-flex; align-items: center; gap: 4px; }
+.pid-slot__tick { color: var(--pid-green); }
+.pid-fieldcard__more-h { margin: 4px 0 0; font-size: 0.85rem; color: #4b5a4f; }
+
+/* ── The key: a promise line, the Look / Answer / Result strip, one question, picture answers ── */
+.pid-key__promise { margin: 0; color: #4b5a4f; font-size: 0.9rem; }
+.pid-key__note { display: flex; align-items: center; gap: 6px; margin: 0; padding: 6px 10px; border-radius: 10px; background: #eef7ff; font-weight: 800; font-size: 0.9rem; }
+.pid-keystrip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.pid-keystrip li { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 4px 6px; border: 2px solid #d5dccd; border-radius: 99px; background: #fff; color: #6b766b; font-weight: 800; font-size: 0.85rem; white-space: nowrap; }
+.pid-keystrip li.is-now { border-color: var(--pid-ink); background: #fff3c4; color: var(--pid-ink); }
+.pid-keystrip li.is-done { border-color: var(--pid-green); background: #eaf7ec; color: #1f5a2c; }
+.pid-keystrip__n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #e3e8df; font-size: 0.75rem; }
+.pid-keystrip li.is-now .pid-keystrip__n { background: var(--pid-ink); color: #fff; }
+.pid-keystrip li.is-done .pid-keystrip__n { background: var(--pid-green); color: #fff; }
+.pid-key__options.has-pics { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.pid-key__options.has-pics .pid-keyopt { flex-direction: column; justify-content: flex-start; min-height: 112px; padding: 8px; text-align: center; }
+.pid-key__options.has-pics .pid-keyopt:hover:not(:disabled) { transform: translateY(-3px); }
+.pid-optpic { display: block; flex: none; width: 72px; height: 54px; color: var(--pid-ink); }
+.pid-keyopt span { min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
+.pid-lock { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 10px; align-items: center; padding: 10px; border: 2px dashed #b26a00; border-radius: 14px; background: #fff6e0; color: #5a4200; }
+.pid-lock p { margin: 0; }
+.pid-lock__icon { display: grid; place-items: center; width: 52px; height: 52px; border: 2px dashed #b26a00; border-radius: 14px; background: #fff; color: #b26a00; }
+.pid-lock__title { display: flex; align-items: center; gap: 4px; font-weight: 900; }
+.pid-lock__count { font-size: 0.85rem; font-weight: 700; }
+.pid-gofind { grid-column: 1 / -1; width: 100%; min-height: 52px; font-size: 1.02rem; }
+.pid-showme { grid-column: 1 / -1; justify-self: center; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.pid-showme small { font-weight: 700; color: #6b5200; }
+.pid-keypath { border: 2px solid #d5dccd; border-radius: 12px; background: #fff; }
+.pid-keypath summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px; font-weight: 800; cursor: pointer; }
+.pid-keypath ol { display: grid; gap: 4px; margin: 0; padding: 0 10px 10px; list-style: none; }
+.pid-keypath li { display: grid; gap: 2px; padding: 6px 8px; border-left: 4px solid var(--pid-green); border-radius: 6px; background: #f2fbf3; font-size: 0.85rem; }
+.pid-keypath__q { color: #4b5a4f; }
+.pid-keypath__a { display: inline-flex; align-items: center; gap: 4px; color: #1f5a2c; font-weight: 900; }
+
+/* ── "Go find" (a pulsing area with an arrow) and "Show me where" (a ring on the part) ── */
+.pid-guidemark { position: absolute; z-index: 3; border: 3px dashed #fff; border-radius: 50%; background: transparent; box-shadow: 0 0 0 3px rgba(255, 210, 63, 0.75); transform: translate(-50%, -50%); pointer-events: none; animation: pid-guidepulse 1.4s ease-in-out infinite; }
+.pid-guidemark__arrow { position: absolute; left: 50%; bottom: calc(100% + 2px); display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--pid-ink); border-radius: 50%; background: var(--pid-gold); color: var(--pid-ink); transform: translateX(-50%); animation: pid-guidebob 1.4s ease-in-out infinite; }
+@keyframes pid-guidepulse { 50% { opacity: 0.55; transform: translate(-50%, -50%) scale(1.08); } }
+@keyframes pid-guidebob { 50% { transform: translate(-50%, -6px); } }
+.pid-lookmark { animation: pid-guidepulse 1.2s ease-in-out infinite; }
+
+/* ── Ma'am Mila's first tip (level 1) ── */
+.pid-mila { position: absolute; left: 10px; top: 10px; z-index: 4; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; max-width: min(420px, calc(100% - 20px)); padding: 6px 6px 6px 8px; border: 3px solid var(--pid-ink); border-radius: 16px; background: #fffdf2; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25); animation: pid-popin 320ms cubic-bezier(.2, 1.5, .4, 1) both; }
+.pid-mila { pointer-events: none; }
+.pid-mila .pid-iconbtn { pointer-events: auto; }
+.pid-mila .ch-badge { width: 44px; height: 44px; }
+.pid-mila p { margin: 0; font-size: 0.9rem; line-height: 1.35; }
+.pid-mila__arrow { position: absolute; left: 50%; bottom: -14px; width: 22px; height: 22px; border-right: 3px solid var(--pid-ink); border-bottom: 3px solid var(--pid-ink); background: #fffdf2; transform: translateX(-50%) rotate(45deg); }
+
+.pid[data-layout="landscape"] .pid-mila { left: auto; right: 6px; top: 6px; grid-template-columns: minmax(0, 1fr) 44px; max-width: 46%; padding: 4px 4px 4px 8px; }
+.pid[data-layout="landscape"] .pid-mila .ch-badge, .pid[data-layout="landscape"] .pid-mila__arrow { display: none; }
+.pid[data-layout="landscape"] .pid-mila p { font-size: 0.76rem; }
+
+/* ── A page from before an update ── */
+.pid-stale { position: absolute; left: 50%; top: 12px; z-index: 70; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; width: min(560px, calc(100% - 24px)); padding: 10px 14px; border: 3px solid var(--pid-ink); border-radius: 16px; background: #fff0ec; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25); transform: translateX(-50%); }
+.pid-stale p { margin: 0; }
+
 @media (prefers-reduced-motion: reduce) {
   .pid *, .pid *::before, .pid *::after, .pid-sheet, .pid-overlay, .pid-toast, .pid-flight { animation: none !important; transition: none !important; }
 }
