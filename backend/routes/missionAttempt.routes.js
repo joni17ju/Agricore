@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { checkLabellingRound, clinicHintRoute, clinicPageRoute, clinicResultRoute, clinicStateRoute, createMissionAttempt, hintLabellingRound, listMissionAttempts, startMissionAttempt, clinicToolRoute, pestCheckRoute, pestClueRoute, pestHintRoute } from '../controllers/missionAttempt.controller.js';
+import { checkLabellingRound, clinicHintRoute, clinicPageRoute, clinicResultRoute, clinicStateRoute, createMissionAttempt, hintLabellingRound, listMissionAttempts, startMissionAttempt, clinicToolRoute, pestActRoute } from '../controllers/missionAttempt.controller.js';
 import { requireAuth, requireSelfOrStaff } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 
@@ -25,8 +25,8 @@ router.post('/missionAttempts/:attemptId/clinic/page', requireAuth, checkLimit, 
 router.get('/missionAttempts/:attemptId/clinic', requireAuth, checkLimit, clinicStateRoute);
 router.get('/missionAttempts/:attemptId/clinic/result', requireAuth, checkLimit, clinicResultRoute);
 // Pest Identification: each clue, check and hint is answered and counted by the server.
-router.post('/missionAttempts/:attemptId/pest/clue', requireAuth, checkLimit, pestClueRoute);
-router.post('/missionAttempts/:attemptId/pest/check', requireAuth, checkLimit, pestCheckRoute);
-router.post('/missionAttempts/:attemptId/pest/hint', requireAuth, checkLimit, pestHintRoute);
+// The Bug Lab takes about 50 small actions a level (reveals, key answers, matches): its own, roomier limit.
+const pestLimit = rateLimit({ name: 'pest-act', windowMs: 5 * 60 * 1000, max: 400 });
+router.post('/missionAttempts/:attemptId/pest/act', requireAuth, pestLimit, pestActRoute);
 router.post('/missionAttempts', requireAuth, submitLimit, requireSelfOrStaff((req) => req.body?.studentId), createMissionAttempt);
 export default router;

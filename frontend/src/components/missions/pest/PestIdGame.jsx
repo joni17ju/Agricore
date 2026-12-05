@@ -1,204 +1,46 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { useAuth } from '../../../context/AuthContext.jsx';
 import Icon from '../../common/Icon.jsx';
 import CoachTour from '../ipmfarm/CoachTour.jsx';
-import { useMissionSound } from '../sound/MissionSound.jsx';
-import { pestCheck, pestClue, pestHint } from '../../../services/missionService.js';
-import { CLUE_ICONS, CLUE_LABELS, PEST_CLUES, STEP_LABELS } from '../../../utils/pestId.js';
+import { SpeakerIcon, useMissionSound } from '../sound/MissionSound.jsx';
+import { pestAct } from '../../../services/missionService.js';
+import { STEP_LABELS } from '../../../utils/pestId.js';
 import { useClinicLayout, useDialog } from '../clinic/clinicLayout.js';
-import { FieldBackdrop } from './pestArt.jsx';
+import DefenseField from './DefenseField.jsx';
+import GreenField from './GreenField.jsx';
+import { FieldCard, KeyPanel } from './LabPanels.jsx';
+import LensStage from './LensStage.jsx';
 import PestDex, { PhotoCredits } from './PestDex.jsx';
 import SpecimenPhoto from './SpecimenPhoto.jsx';
-import { DEMO_ID, DEMO_OPTIONS, DEMO_PUBLIC, buildPestTour, demoApi, readPestTour, rememberPestTour } from './pestTour.js';
+import { DEMO_ID, DEMO_KEY, DEMO_PUBLIC, buildPestTour, demoApi, readPestTour, rememberPestTour } from './pestTour.js';
 import '../clinic/coachTour.css';
 import './pest.css';
 
-const AUTOSAVE_VERSION = 1;
+const AUTOSAVE_VERSION = 2;
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const serverApi = (attemptId) => ({
-  clue: (specimenId, clue) => pestClue(attemptId, specimenId, clue),
-  check: (specimenId, answers) => pestCheck(attemptId, specimenId, answers),
-  hint: (specimenId) => pestHint(attemptId, specimenId),
+  reveal: async (specimenId, feature) => pestAct(attemptId, { type: 'reveal', specimenId, feature }),
+  look: (specimenId) => pestAct(attemptId, { type: 'look', specimenId }),
+  key: (specimenId, node, option) => pestAct(attemptId, { type: 'key', specimenId, node, option }),
+  species: (specimenId, pick) => pestAct(attemptId, { type: 'species', specimenId, pick }),
+  defend: (pest, card) => pestAct(attemptId, { type: 'defend', pest, card }),
+  hint: (specimenId) => pestAct(attemptId, { type: 'hint', specimenId }),
 });
-const stepLabel = (data, step) => (step === 'action' ? data.actionLabel : STEP_LABELS[step]);
 
-/** An overlay: a centred dialog on wide screens, a sheet on small ones (focus kept inside, Escape closes). */
-function Overlay({ label, onClose, side = 'center', children, className = '' }) {
+/** An overlay: a centred dialog on wide screens (focus kept inside, Escape closes). */
+function Overlay({ label, onClose, children, className = '' }) {
   const ref = useRef(null);
   useDialog(ref, true, onClose);
   return (
     <>
       <div className="pid-backdrop" onClick={onClose} aria-hidden="true" />
-      <div ref={ref} className={`pid-overlay is-${side} ${className}`} role="dialog" aria-modal="true" aria-label={label}>
-        {children}
-      </div>
+      <div ref={ref} className={`pid-overlay ${className}`} role="dialog" aria-modal="true" aria-label={label}>{children}</div>
     </>
   );
 }
 
-/** The top bar's "More" menu on narrower screens: Pest Dex, Hint, tutorial, credits, sound. */
-function TopMenu({ open, setOpen, items }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!open) return undefined;
-    const away = (e) => {
-      if (ref.current?.contains(e.target) || e.target.closest?.('.ipm-coach')) return;
-      setOpen(false);
-    };
-    const key = (e) => e.key === 'Escape' && !document.querySelector('.ipm-coach') && setOpen(false);
-    document.addEventListener('pointerdown', away);
-    document.addEventListener('keydown', key);
-    return () => {
-      document.removeEventListener('pointerdown', away);
-      document.removeEventListener('keydown', key);
-    };
-  }, [open, setOpen]);
-  return (
-    <span className="pid-more" ref={ref}>
-      <button type="button" className="pid-topbtn" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} aria-label="More: Pest Dex, hint, tutorial, photo credits and sound" data-tour="more">
-        <Icon name="menu" size={20} />
-      </button>
-      {open && (
-        <span className="pid-more__menu" role="menu">
-          {items.filter(Boolean).map((it) => (
-            <button key={it.label} type="button" role={it.check ? 'menuitemcheckbox' : 'menuitem'} aria-checked={it.check ? it.checked : undefined} className="pid-more__item" onClick={() => { if (!it.keep) setOpen(false); it.onClick(); }} disabled={it.disabled} data-tour={it.tour}>
-              <Icon name={it.icon} size={18} /> {it.label}
-            </button>
-          ))}
-        </span>
-      )}
-    </span>
-  );
-}
-
-/** One specimen card on the board: the photo, the current answer and a status badge. */
-function SpecimenCard({ specimen, index, data, answer, state, selected, onSelect, demo }) {
-  const slotStep = data.steps.includes('species') ? 'species' : 'order';
-  const label = answer?.[slotStep] ? data.options[slotStep]?.find((o) => o.id === answer[slotStep])?.label : null;
-  const status = state?.solved ? 'right' : state?.revealed ? 'shown' : state?.tries ? 'wrong' : answer && Object.keys(answer).length ? 'working' : 'new';
-  return (
-    <li className="pid-card" style={{ '--i': index }}>
-      <button
-        type="button"
-        className={`pid-card__btn is-${status} ${selected ? 'is-selected' : ''}`}
-        onClick={onSelect}
-        aria-pressed={selected}
-        aria-label={`Specimen ${index + 1}${demo ? ' (practice)' : ''}: ${label ? `${slotStep === 'order' ? 'order' : 'species'} ${label}` : 'not answered yet'}${status === 'right' ? ', correct' : status === 'shown' ? ', answer shown' : ''}`}
-        data-tour={demo ? 'card-demo' : undefined}
-        data-own-sound
-      >
-        <SpecimenPhoto specimen={specimen} thumb alt="" />
-        <span className="pid-card__slot">
-          <small>{slotStep === 'order' ? 'Order:' : 'Species:'}</small>
-          <strong>{label ?? '—'}</strong>
-        </span>
-        <span className={`pid-badge is-${status}`} aria-hidden="true">
-          <Icon name={status === 'right' ? 'check' : status === 'shown' ? 'eye' : status === 'wrong' ? 'refresh' : status === 'working' ? 'edit' : 'search'} size={14} />
-        </span>
-        {demo && <span className="pid-card__demo">Practice</span>}
-      </button>
-    </li>
-  );
-}
-
-/**
- * The clue panel for the selected specimen: its photo, the clue buttons
- * (the first ones free), the answer stepper, Check, and after the last check
- * the answers with "Why?" and a tip.
- */
-function CluePanel({ data, specimen, index, answer, clues, state, removed, onClue, onAnswer, onCheck, onNext, busy, error, onCredits }) {
-  const [justOpened, setJustOpened] = useState(null);
-  const done = state?.solved || state?.revealed;
-  const steps = data.steps;
-  const ready = steps.every((s) => answer?.[s]);
-  const triesLeft = Math.max(0, data.triesPerSpecimen - (state?.tries ?? 0));
-  return (
-    <div className="pid-panel__inner">
-      <SpecimenPhoto specimen={specimen} credit onCredits={onCredits} className="pid-panel__photo" alt={`Specimen ${index + 1}`} />
-      <section className="pid-clues" aria-label="Clues" data-tour="clues">
-        <h3>Clues <small>{data.cluePenalty > 0 ? `The first ${data.freeClues} are free; the others cost ${data.cluePenalty} points each.` : 'All clues are free in this level.'}</small></h3>
-        <div className="pid-clues__buttons">
-          {PEST_CLUES.filter((k) => specimen.clues.includes(k)).map((k) => {
-            const open = clues?.[k];
-            const free = specimen.free.includes(k) || data.cluePenalty === 0;
-            return (
-              <button
-                key={k}
-                type="button"
-                className={`pid-cluebtn ${open ? 'is-open' : ''}`}
-                onClick={async () => { if (!open) { await onClue(k); setJustOpened(k); } }}
-                disabled={busy && !open}
-                aria-pressed={Boolean(open)}
-                data-tour={`clue-${k}`}
-                data-own-sound
-              >
-                <Icon name={CLUE_ICONS[k]} size={16} />
-                <span>{CLUE_LABELS[k]}</span>
-                {!open && <small className={free ? 'is-free' : 'is-paid'}>{free ? 'Free' : `−${data.cluePenalty}`}</small>}
-              </button>
-            );
-          })}
-        </div>
-        <ul className="pid-clues__list">
-          {PEST_CLUES.filter((k) => clues?.[k]).map((k) => (
-            <li key={k} className={justOpened === k ? 'is-new' : ''}>
-              <span className="pid-clues__icon" aria-hidden="true"><Icon name={CLUE_ICONS[k]} size={16} /></span>
-              <span><strong>{CLUE_LABELS[k]}:</strong> {clues[k].text}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="pid-steps" aria-label="Your answer" data-tour="stepper">
-        <ol>
-          {steps.map((step, n) => {
-            const result = state?.results?.[step];
-            const shown = done ? state.answer?.[step] : null;
-            return (
-              <li key={step} className={`pid-step ${result === true ? 'is-right' : result === false ? 'is-wrong' : ''}`} data-tour={`step-${step}`}>
-                <h4><span className="pid-step__n">{n + 1}</span> {stepLabel(data, step)} {result === true && <Icon name="check" size={14} />}</h4>
-                <div className="pid-chips" role="radiogroup" aria-label={stepLabel(data, step)}>
-                  {(specimen.choices[step] ?? []).map((id) => {
-                    const o = data.options[step].find((x) => x.id === id);
-                    if (!o) return null;
-                    const gone = removed?.[step]?.includes(id);
-                    const on = (done ? shown : answer?.[step]) === id;
-                    return (
-                      <label key={id} className={`pid-chip ${on ? 'is-on' : ''} ${gone ? 'is-gone' : ''}`}>
-                        <input type="radio" name={`${specimen.id}-${step}`} checked={on} disabled={done || gone} onChange={() => onAnswer(step, id)} />
-                        <span>{o.label}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-        {error && <p className="pid-error" role="alert"><Icon name="alert" size={14} /> {error}</p>}
-        {!done ? (
-          <div className="pid-check" data-tour="check">
-            <button type="button" className="pid-checkbtn" onClick={onCheck} disabled={!ready || busy} data-own-sound>
-              <Icon name="check" size={18} /> Check
-            </button>
-            <span className="pid-muted">{triesLeft} {triesLeft === 1 ? 'try' : 'tries'} left{state?.tries ? ` · each extra try −${data.tryPenalty}` : ''}</span>
-          </div>
-        ) : (
-          <div className={`pid-done ${state.solved ? 'is-right' : 'is-shown'}`}>
-            <span className="pid-stamp" aria-hidden="true">{state.solved ? 'IDENTIFIED' : 'ANSWER SHOWN'}</span>
-            {state.why && <p><strong>Why?</strong> {state.why}</p>}
-            {state.tip && <p className="pid-tip"><Icon name="lightbulb" size={14} /> {state.tip}</p>}
-            {onNext && <button type="button" className="pid-nextbtn" onClick={onNext}>Next specimen <Icon name="arrow-right" size={16} /></button>}
-          </div>
-        )}
-      </section>
-    </div>
-  );
-}
-
-/** A sheet for the clue panel on tablets and phones (bottom, or right on a phone held sideways). */
-function PanelSheet({ side, onClose, children }) {
+/** A side section as a sheet on tablets and phones (bottom, or right on a phone held sideways). */
+function Sheet({ side, label, onClose, children }) {
   const ref = useRef(null);
   const drag = useRef(null);
   const [offset, setOffset] = useState(0);
@@ -206,7 +48,7 @@ function PanelSheet({ side, onClose, children }) {
   return (
     <>
       <div className="pid-backdrop" onClick={onClose} aria-hidden="true" />
-      <div ref={ref} className={`pid-sheet is-${side}`} role="dialog" aria-modal="true" aria-label="Specimen and clues" style={offset ? { transform: side === 'right' ? `translateX(${offset}px)` : `translateY(${offset}px)`, transition: 'none' } : undefined}>
+      <div ref={ref} className={`pid-sheet is-${side}`} role="dialog" aria-modal="true" aria-label={label} style={offset ? { transform: side === 'right' ? `translateX(${offset}px)` : `translateY(${offset}px)`, transition: 'none' } : undefined}>
         <div
           className="pid-sheet__handle"
           onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture?.(e.pointerId); }}
@@ -215,7 +57,8 @@ function PanelSheet({ side, onClose, children }) {
           aria-hidden="true"
         ><span /></div>
         <div className="pid-sheet__head">
-          <button type="button" className="pid-iconbtn" onClick={onClose} aria-label="Close the specimen" data-autofocus><Icon name="x" size={18} /></button>
+          <h3>{label}</h3>
+          <button type="button" className="pid-iconbtn" onClick={onClose} aria-label={`Close ${label}`} data-autofocus><Icon name="x" size={18} /></button>
         </div>
         <div className="pid-sheet__body">{children}</div>
       </div>
@@ -223,11 +66,32 @@ function PanelSheet({ side, onClose, children }) {
   );
 }
 
+/** A collapsible section of the side column. */
+function Section({ id, title, icon, open, onToggle, badge, children, tour }) {
+  return (
+    <section className={`pid-section ${open ? 'is-open' : ''}`} data-tour={tour}>
+      <h3>
+        <button type="button" className="pid-section__head" onClick={onToggle} aria-expanded={open} aria-controls={`pid-sec-${id}`}>
+          <Icon name={icon} size={18} /> <span>{title}</span>
+          {badge}
+          <Icon name={open ? 'chevron-up' : 'chevron-down'} size={18} className="pid-section__chev" />
+        </button>
+      </h3>
+      {open && <div id={`pid-sec-${id}`} className="pid-section__body">{children}</div>}
+    </section>
+  );
+}
+
+const emptyLab = () => ({ found: {}, key: { path: [] }, wrong: null, removed: {}, species: {}, why: null, tip: null });
+
 /**
- * Module 3: Pest Identification. Real photos of arthropods, natural enemies
- * and vertebrate pests; clues unlocked one by one (by the server); the
- * group, order, species and natural enemy or tactic chosen step by step and
- * checked on the server; every correct identification fills the Pest Dex.
+ * Module 3: the Bug Lab. Each specimen is a real photo examined with a hand
+ * lens (hotspots on its body parts fill the Field Card), identified with the
+ * level's key (each question unlocked by the feature it needs) and, from
+ * level 3, named from 3 or 4 cards; from level 4 the identified pests are
+ * defended in a still green field by dragging natural enemies and tactics
+ * onto them. Every reveal, answer and match is checked and counted by the
+ * server; the score comes from the server's record only.
  */
 export default function PestIdGame({ mission, onComplete, attempt, resume, autosave, seed, api: givenApi, openTutorial = false }) {
   const data = mission.scenarioData;
@@ -236,150 +100,193 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
   const userId = user?._id ?? 'guest';
   const sound = useMissionSound();
   const calm = useMemo(reducedMotion, []);
-  const { layout, compact, menu } = useClinicLayout();
+  const { layout, compact } = useClinicLayout();
   const realApi = useMemo(() => givenApi ?? serverApi(attempt?.id ?? autosave?.attemptId), [givenApi, attempt?.id, autosave?.attemptId]);
   const demo = useMemo(() => demoApi(), []);
-  const saved = resume?.pest ?? null;
+  const saved = resume?.pest?.lab === 2 ? resume.pest : null;
+  const hasDefend = (data.steps ?? []).includes('defend');
 
   const [selected, setSelected] = useState(saved?.selected ?? data.specimens[0]?.id ?? null);
-  const [answers, setAnswers] = useState(saved?.answers ?? {});
-  const [clues, setClues] = useState(saved?.clues ?? {});
-  const [states, setStates] = useState(saved?.states ?? {});
-  const [removed, setRemoved] = useState(saved?.removed ?? {});
+  const [lab, setLab] = useState(saved?.lab_ ?? {});
+  const [defense, setDefense] = useState(saved?.defense ?? {});
   const [hintsLeft, setHintsLeft] = useState(saved?.hintsLeft ?? data.hintsPerLevel ?? 2);
+  const [looksLeft, setLooksLeft] = useState(saved?.looksLeft ?? data.looksPerLevel ?? 3);
   const [found, setFound] = useState(saved?.found ?? []);
+  const [view, setView] = useState(saved?.view ?? 'lab');
+  const [look, setLook] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [overlay, setOverlay] = useState(null); // 'dex' | 'credits' | null
+  const [pop, setPop] = useState(null);
+  const [sheet, setSheet] = useState(null); // 'card' | 'key' | 'defend' | null
+  const [openSec, setOpenSec] = useState({ card: true, key: true, defend: true });
+  const [overlay, setOverlay] = useState(null); // 'dex' | 'credits'
   const [toast, setToast] = useState(null);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [tour, setTour] = useState(null);
 
   const specimens = useMemo(() => (tour ? [DEMO_PUBLIC, ...data.specimens] : data.specimens), [tour, data.specimens]);
   const specimen = specimens.find((s) => s.id === selected) ?? specimens[0];
-  const index = specimens.indexOf(specimen);
-  const api = specimen?.id === DEMO_ID ? demo : realApi;
-  // The practice specimen brings its own answer lists (it is not part of the level).
-  const demoView = useMemo(() => ({ ...data, options: { ...data.options, ...Object.fromEntries(data.steps.map((st) => [st, [...(data.options[st] ?? []), ...(DEMO_OPTIONS[st] ?? [])]])) } }), [data]);
+  const isDemo = specimen?.id === DEMO_ID;
+  const api = isDemo ? demo : realApi;
+  const viewData = isDemo ? { ...data, key: DEMO_KEY, species: false, freeReveals: 99, revealPenalty: 0 } : data;
+  const st = lab[specimen?.id] ?? emptyLab();
+  const keyOver = (s) => Boolean(s?.key?.done || s?.key?.shown);
+  const idDone = (id) => {
+    const s = lab[id];
+    return keyOver(s) && (!data.species || Boolean(s?.species?.done || s?.species?.shown));
+  };
   const real = data.specimens;
-  const doneCount = real.filter((s) => states[s.id]?.solved || states[s.id]?.revealed).length;
-  const answered = (s) => data.steps.every((st) => (states[s.id]?.solved || states[s.id]?.revealed ? states[s.id]?.answer?.[st] : answers[s.id]?.[st]));
-  const ready = real.every(answered);
+  const allIdentified = real.every((s) => idDone(s.id));
+  const defenseOver = !hasDefend || (data.defense?.pests ?? []).every((p) => defense[p.id]?.done || defense[p.id]?.shown);
+  const finished = allIdentified && defenseOver;
+  const foundCats = Object.values(st.found ?? {}).map((f) => f.cat);
+  const doneCount = real.filter((s) => idDone(s.id)).length;
 
-  // Music and ambience only while the game is on screen.
+  const update = useCallback((id, fn) => setLab((all) => ({ ...all, [id]: fn(all[id] ?? emptyLab()) })), []);
+
   useEffect(() => {
     sound.setBed({ music: 'calm', ambience: 'birds' });
     return () => sound.setBed(null);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Autosave (never the tutorial's practice specimen): a refresh resumes the same attempt.
+  // Autosave (never the practice specimen): a refresh resumes the same attempt.
   useEffect(() => {
     if (!autosave?.key || submitted) return;
-    const strip = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== DEMO_ID));
+    const { [DEMO_ID]: _demo, ...realLab } = lab;
     try {
       window.localStorage.setItem(autosave.key, JSON.stringify({
         v: AUTOSAVE_VERSION, attemptId: autosave.attemptId, seed: Number.isInteger(seed) ? seed : 1, log: [], week: doneCount, savedAt: Date.now(),
-        pest: { selected: selected === DEMO_ID ? null : selected, answers: strip(answers), clues: strip(clues), states: strip(states), removed: strip(removed), hintsLeft, found },
+        pest: { lab: 2, selected: selected === DEMO_ID ? null : selected, lab_: realLab, defense, hintsLeft, looksLeft, found, view },
       }));
     } catch {
       // Storage blocked: the level continues, it just cannot be resumed.
     }
-  }, [autosave, seed, selected, answers, clues, states, removed, hintsLeft, found, submitted, doneCount]);
+  }, [autosave, seed, selected, lab, defense, hintsLeft, looksLeft, found, view, submitted, doneCount]);
+
+  const call = async (fn) => {
+    if (busy) return null;
+    setBusy(true);
+    setError(null);
+    try {
+      return await fn();
+    } catch (err) {
+      setError(err.message || 'That did not work. Try again.');
+      return null;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const discover = (dex) => {
+    if (!dex || isDemo) return;
+    setFound((f) => (f.some((x) => x.id === dex.id) ? f : [...f, { ...dex, level }]));
+    setToast({ name: dex.common, key: Date.now() });
+    window.setTimeout(() => sound.jingle(), 350);
+  };
 
   const select = (id) => {
     if (submitted) return;
     setSelected(id);
+    setView('lab');
+    setLook(null);
     setError(null);
-    if (compact) setSheetOpen(true);
     sound.flip();
   };
 
-  const unlock = async (clue) => {
-    if (busy || !specimen) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const r = await api.clue(specimen.id, clue);
-      setClues((c) => ({ ...c, [specimen.id]: { ...(c[specimen.id] ?? {}), [clue]: { text: r.text, free: r.free, cost: r.cost } } }));
-      sound.pickup();
-    } catch (err) {
-      setError(err.message || 'That clue could not be opened. Try again.');
-    } finally {
-      setBusy(false);
+  const reveal = (pid) => call(async () => {
+    const id = specimen.id;
+    const f = await api.reveal(id, pid);
+    if (!f) return;
+    update(id, (s) => ({ ...s, found: { ...s.found, [pid]: { cat: f.cat, title: f.title, text: f.text } } }));
+    if (!f.again) {
+      setPop({ ...f, key: Date.now() });
+      sound.scribble();
     }
-  };
+    if (look?.id === pid) setLook(null);
+  });
 
-  const answer = (step, id) => {
-    setAnswers((a) => ({ ...a, [specimen.id]: { ...(a[specimen.id] ?? {}), [step]: id } }));
-    sound.click();
-  };
+  const lookAgain = () => call(async () => {
+    const r = await api.look(specimen.id);
+    setLook({ ...r, specimenId: specimen.id });
+    if (!isDemo) setLooksLeft(r.looksLeft);
+    if (r.kind === 'chip') openSection('card');
+    sound.alert();
+  });
 
-  const check = async () => {
-    if (busy || !specimen) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const r = await api.check(specimen.id, answers[specimen.id]);
-      setStates((s) => ({ ...s, [specimen.id]: { tries: (s[specimen.id]?.tries ?? 0) + 1, results: r.results, solved: r.solved, revealed: r.revealed, answer: r.answer ?? null, why: r.why ?? null, tip: r.tip ?? null } }));
-      if (r.solved) {
-        sound.correct();
-        if (r.dex && specimen.id !== DEMO_ID) {
-          setFound((f) => (f.some((x) => x.id === r.dex.id) ? f : [...f, { ...r.dex, level }]));
-          setToast({ name: r.dex.common, key: Date.now() });
-          window.setTimeout(() => sound.jingle(), 300);
-        }
-      } else {
-        sound.wrong();
-        if (r.revealed) sound.stamp();
-      }
-    } catch (err) {
-      setError(err.message || 'That check did not work. Try again.');
-    } finally {
-      setBusy(false);
+  const answerKey = (node, option) => call(async () => {
+    const id = specimen.id;
+    const r = await api.key(id, node, option);
+    if (r.correct) {
+      update(id, (s) => ({
+        ...s,
+        wrong: null,
+        key: { ...s.key, at: r.next ?? null, path: [...(s.key.path ?? []), { node, option }], done: Boolean(r.result), result: r.result ?? s.key.result, resultLabel: r.resultLabel ?? s.key.resultLabel },
+        ...(r.why ? { why: r.why, tip: r.tip } : {}),
+      }));
+      if (r.result) sound.stamp(); else sound.flip();
+      if (r.dex) discover(r.dex);
+    } else {
+      update(id, (s) => ({
+        ...s,
+        wrong: r.shown ? null : { whyNot: r.whyNot, triesLeft: r.triesLeft },
+        ...(r.shown ? {
+          key: { ...s.key, shown: true, at: null, shownPath: r.shown.path, result: r.shown.result, resultLabel: r.shown.resultLabel },
+          ...(r.shown.species ? { species: { ...s.species, shown: true, label: r.shown.speciesLabel } } : {}),
+          why: r.why, tip: r.tip,
+        } : {}),
+      }));
+      sound.wrong();
+      if (r.shown) window.setTimeout(() => sound.stamp(), 250);
     }
-  };
+  });
 
-  const askHint = async () => {
-    if (busy || hintsLeft <= 0 || submitted || !specimen || specimen.id === DEMO_ID) return;
-    setBusy(true);
-    try {
-      const r = await api.hint(specimen.id);
-      setRemoved((x) => ({ ...x, [specimen.id]: { ...(x[specimen.id] ?? {}), [r.step]: [...(x[specimen.id]?.[r.step] ?? []), ...r.remove] } }));
-      setAnswers((a) => {
-        const cur = a[specimen.id]?.[r.step];
-        return r.remove.includes(cur) ? { ...a, [specimen.id]: { ...a[specimen.id], [r.step]: undefined } } : a;
-      });
-      setHintsLeft(r.hintsLeft);
-      setError(null);
-      sound.alert();
-      if (compact) setSheetOpen(true);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
+  const pickSpecies = (pick) => call(async () => {
+    const id = specimen.id;
+    const r = await api.species(id, pick);
+    if (r.correct) {
+      update(id, (s) => ({ ...s, species: { ...s.species, done: true, label: r.speciesLabel, wrong: null }, why: r.why, tip: r.tip }));
+      sound.stamp();
+      if (r.dex) discover(r.dex);
+    } else {
+      update(id, (s) => ({
+        ...s,
+        species: { ...s.species, tried: [...(s.species.tried ?? []), pick], wrong: r.shown ? null : { whyNot: r.whyNot, triesLeft: r.triesLeft }, ...(r.shown ? { shown: true, label: r.shown.speciesLabel } : {}) },
+        ...(r.shown ? { why: r.why, tip: r.tip } : {}),
+      }));
+      sound.wrong();
     }
-  };
+  });
 
-  const nextSpecimen = () => {
-    const order = specimens.filter((s) => s.id !== DEMO_ID);
-    const i = order.findIndex((s) => s.id === specimen.id);
-    const next = order.slice(i + 1).concat(order.slice(0, i + 1)).find((s) => !(states[s.id]?.solved || states[s.id]?.revealed));
-    if (next) select(next.id);
-    else if (compact) setSheetOpen(false);
+  const askHint = () => call(async () => {
+    if (hintsLeft <= 0 || isDemo) return;
+    const id = specimen.id;
+    const r = await api.hint(id);
+    if (r.where === 'key') update(id, (s) => ({ ...s, removed: { ...s.removed, [r.node]: [...(s.removed[r.node] ?? []), ...r.remove] } }));
+    else update(id, (s) => ({ ...s, species: { ...s.species, removed: [...(s.species.removed ?? []), ...r.remove] } }));
+    setHintsLeft(r.hintsLeft);
+    openSection('key');
+    sound.alert();
+  });
+
+  const match = async (pest, card) => {
+    const r = await call(() => api.defend(pest, card));
+    if (!r) return null;
+    const label = data.defense.tray.find((c) => c.id === card)?.label;
+    setDefense((d) => ({
+      ...d,
+      [pest]: r.correct
+        ? { done: true, by: card, byLabel: label, how: r.how }
+        : r.shown ? { shown: true, by: r.shown.by, byLabel: r.shown.label, how: r.shown.how }
+          : { ...(d[pest] ?? {}), whyNot: r.whyNot },
+    }));
+    return r;
   };
 
   const submit = () => {
-    if (!ready || submitted) return;
-    const final = Object.fromEntries(real.map((s) => {
-      const st = states[s.id];
-      const a = st?.solved || st?.revealed ? st.answer : answers[s.id];
-      return [s.id, Object.fromEntries(data.steps.map((step) => [step, a?.[step] ?? null]))];
-    }));
+    if (!finished || submitted) return;
     setSubmitted(true);
-    setSheetOpen(false);
+    setSheet(null);
     sound.stamp();
     window.setTimeout(() => sound.jingle(), 350);
     try {
@@ -387,10 +294,30 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
     } catch {
       // Nothing to clear.
     }
-    window.setTimeout(() => onComplete({ specimens: final }), calm ? 200 : 800);
+    window.setTimeout(() => onComplete({ specimens: real.map((s) => s.id) }), calm ? 200 : 800);
   };
 
-  // ── The tutorial (the Module 5 spotlight component, on a practice specimen) ──
+  function openSection(name) {
+    if (compact) setSheet(name);
+    else {
+      setOpenSec((o) => ({ ...o, [name]: true }));
+      window.setTimeout(() => document.querySelector(`[data-sec="${name}"]`)?.scrollIntoView({ block: 'nearest' }), 30);
+    }
+  }
+
+  // The feature card pops for a few seconds after each find.
+  useEffect(() => {
+    if (!pop) return undefined;
+    const t = window.setTimeout(() => setPop(null), 4200);
+    return () => window.clearTimeout(t);
+  }, [pop]);
+  useEffect(() => {
+    if (!toast) return undefined;
+    const t = window.setTimeout(() => setToast(null), 2600);
+    return () => window.clearTimeout(t);
+  }, [toast]);
+
+  // ── The tutorial (on the practice locust) ──
   const startTour = useCallback((mode) => {
     const steps = buildPestTour({ level, data, mode });
     if (!steps.length) {
@@ -398,22 +325,19 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
       return;
     }
     setOverlay(null);
-    setMenuOpen(false);
-    setSheetOpen(false);
+    setSheet(null);
+    setView('lab');
     setSelected(DEMO_ID);
     setTour({ mode, steps, key: Date.now() });
   }, [level, data, userId]);
   const endTour = useCallback(() => {
     if (tour) rememberPestTour(userId, { full: tour.mode === 'full', level });
     setTour(null);
-    const drop = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== DEMO_ID));
-    setAnswers(drop);
-    setClues(drop);
-    setStates(drop);
+    setLab(({ [DEMO_ID]: _demo, ...rest }) => rest);
     setSelected(data.specimens[0]?.id ?? null);
-    setSheetOpen(false);
-    setMenuOpen(false);
+    setSheet(null);
     setOverlay(null);
+    setLook(null);
   }, [tour, userId, level, data.specimens]);
   const opened = useRef(false);
   useEffect(() => {
@@ -429,75 +353,177 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
     else if (!seen.levels.includes(level)) startTour('new');
   }, [openTutorial, resume, userId, level, startTour, submitted]);
   const ctl = {
-    selected,
     compact,
-    menu,
-    select: (id) => select(id),
-    openPanel: () => compact && setSheetOpen(true),
-    closePanel: () => setSheetOpen(false),
-    clueOpen: (id, k) => Boolean(clues[id]?.[k]),
-    unlockDemo: (k) => { setSelected(DEMO_ID); window.setTimeout(() => unlock(k), 30); },
-    answer: (id, step) => answers[id]?.[step] ?? null,
-    setDemoAnswer: (step, value) => setAnswers((a) => ({ ...a, [DEMO_ID]: { ...(a[DEMO_ID] ?? {}), [step]: value } })),
-    checked: (id) => Boolean(states[id]?.tries),
-    checkDemo: () => check(),
-    dexOpen: overlay === 'dex',
-    openDex: () => setOverlay('dex'),
-    closeDex: () => setOverlay(null),
-    openMenu: () => setMenuOpen(true),
-    closeMenu: () => setMenuOpen(false),
+    selectDemo: () => { setSelected(DEMO_ID); setView('lab'); },
+    closeSheets: () => setSheet(null),
+    openSection: (name) => openSection(name),
+    demoFound: () => Object.keys(lab[DEMO_ID]?.found ?? {}).length,
+    revealDemo: (pid) => { setSelected(DEMO_ID); window.setTimeout(() => reveal(pid), 30); },
+    demoKeySteps: () => (lab[DEMO_ID]?.key?.path ?? []).length,
+    answerDemo: (node, option) => {
+      if (!Object.values(lab[DEMO_ID]?.found ?? {}).some((f) => f.cat === 'legs')) reveal('h1').then(() => window.setTimeout(() => answerKey(node, option), 60));
+      else answerKey(node, option);
+    },
   };
 
-  useEffect(() => {
-    if (!toast) return undefined;
-    const t = window.setTimeout(() => setToast(null), 2600);
-    return () => window.clearTimeout(t);
-  }, [toast]);
+  // ── The step indicator (for the selected specimen; Defend for the whole level) ──
+  const stepState = {
+    examine: Object.keys(st.found ?? {}).length >= 2 || keyOver(st) ? 'done' : 'now',
+    identify: idDone(specimen?.id) ? 'done' : 'now',
+    defend: defenseOver && allIdentified ? 'done' : allIdentified ? 'now' : 'todo',
+  };
+  let current = (data.steps ?? ['examine', 'identify']).find((s) => stepState[s] !== 'done') ?? null;
+  if (view === 'defend') current = 'defend';
 
-  const slot = typeof document !== 'undefined' ? document.getElementById('mission-topbar-slot') : null;
-  const panel = specimen && (
-    <CluePanel
+  const cardPanel = specimen && (
+    <>
+      {error && <p className="pid-error" role="alert"><Icon name="alert" size={14} /> {error}</p>}
+      <FieldCard data={viewData} specimen={specimen} found={st.found} onChip={reveal} busy={busy || submitted} look={look?.specimenId === specimen.id ? look : null} revealedCount={Object.keys(st.found ?? {}).length} />
+    </>
+  );
+  const keyPanel = specimen && (
+    <KeyPanel
       key={specimen.id}
-      data={specimen.id === DEMO_ID ? { ...demoView, triesPerSpecimen: 99 } : data}
+      data={viewData}
       specimen={specimen}
-      index={index}
-      answer={answers[specimen.id]}
-      clues={clues[specimen.id]}
-      state={states[specimen.id]}
-      removed={removed[specimen.id]}
-      onClue={unlock}
-      onAnswer={answer}
-      onCheck={check}
-      onNext={specimen.id === DEMO_ID ? null : nextSpecimen}
+      state={st}
+      foundCats={foundCats}
+      onAnswer={answerKey}
+      onBack={() => update(specimen.id, (s) => ({ ...s, wrong: null }))}
+      onSpecies={pickSpecies}
+      onLook={lookAgain}
       busy={busy || submitted}
-      error={error}
-      onCredits={() => setOverlay('credits')}
+      looksLeft={isDemo ? 99 : looksLeft}
     />
+  );
+  const defendPanel = hasDefend && (
+    <div className="pid-defendlist">
+      {!allIdentified && <p className="pid-muted"><Icon name="lock" size={14} /> Identify every specimen first ({doneCount} of {real.length} done). Then the field opens.</p>}
+      {allIdentified && view !== 'defend' && <button type="button" className="pid-btn is-primary" onClick={() => { setView('defend'); setSheet(null); sound.flip(); }}><Icon name="shield" size={16} /> Defend the field</button>}
+      <ul>
+        {data.defense.pests.map((p) => {
+          const d = defense[p.id] ?? {};
+          return <li key={p.id} className={d.done ? 'is-done' : d.shown ? 'is-shown' : ''}><Icon name={d.done ? 'check-circle' : d.shown ? 'eye' : 'target'} size={14} /> <span><b>{p.label}</b>{d.byLabel ? `: ${d.byLabel}` : ''}</span></li>;
+        })}
+      </ul>
+    </div>
+  );
+
+  const stepsBar = (
+    <ol className="pid-stepper" aria-label="Steps" data-tour="steps">
+      {(data.steps ?? ['examine', 'identify']).map((s, i) => (
+        <li key={s} className={`is-${stepState[s]} ${current === s ? 'is-current' : ''}`} aria-current={current === s ? 'step' : undefined}>
+          <span className="pid-stepper__n" aria-hidden="true">{stepState[s] === 'done' ? <Icon name="check" size={12} /> : i + 1}</span>
+          <span className="pid-stepper__label">{STEP_LABELS[s]}</span>
+        </li>
+      ))}
+    </ol>
   );
 
   return (
-    <div className={`pid ${calm ? 'is-calm' : ''} bg-${data.background ?? 'field'}`} data-layout={layout} data-mission-complete={submitted ? '' : undefined}>
-      <section className="pid-board" aria-label="Specimens" data-tour="specimens">
-        <FieldBackdrop />
-        <header className="pid-board__head">
-          <h2>{data.topic || 'Identify each specimen'}</h2>
-          <p className="pid-muted">Tap a specimen, unlock clues, then answer {data.steps.length} steps and press Check.</p>
-        </header>
-        <ol className="pid-cards">
-          {specimens.map((s, i) => (
-            <SpecimenCard key={s.id} specimen={s} index={i} data={s.id === DEMO_ID ? demoView : data} answer={states[s.id]?.answer ?? answers[s.id]} state={states[s.id]} selected={s.id === specimen?.id} onSelect={() => select(s.id)} demo={s.id === DEMO_ID} />
-          ))}
-        </ol>
-        <footer className="pid-board__foot" data-tour="finish">
-          <span className="pid-muted">{doneCount} of {real.length} checked to the end · every specimen needs all {data.steps.length} answers</span>
-          <button type="button" className="pid-finish" onClick={submit} disabled={!ready || submitted || Boolean(tour)}>
-            <Icon name="check-circle" size={18} /> Finish level
+    <div className={`pid pid-lab ${calm ? 'is-calm' : ''}`} data-layout={layout} data-view={view} data-mission-complete={submitted ? '' : undefined}>
+      <GreenField className="pid-bg" />
+      <header className="pid-top">
+        <div className="pid-top__title">
+          <strong>Level {level}</strong>
+          <span>{data.topic || data.title}</span>
+        </div>
+        {stepsBar}
+        <div className="pid-top__tools">
+          <span className="pid-progress" aria-label={`${doneCount} of ${real.length} specimens identified`}><Icon name="check-circle" size={14} /> {doneCount}/{real.length}</span>
+          <button type="button" className="pid-topbtn pid-topbtn--dex" onClick={() => setOverlay('dex')} aria-label={`Pest Dex (${found.length} new this level)`} title="Pest Dex" data-tour="dex">
+            <Icon name="book" size={20} />
+            {found.length > 0 && <span className="pid-topbtn__n" aria-hidden="true">{found.length}</span>}
           </button>
-        </footer>
+          <button type="button" className="pid-topbtn" onClick={askHint} disabled={busy || hintsLeft <= 0 || Boolean(tour) || isDemo || idDone(specimen?.id)} aria-label={`Hint: removes two wrong answers (${hintsLeft} left, ${data.hintPenalty} points each)`} title="Hint" data-tour="hint">
+            <Icon name="lightbulb" size={20} />
+            <span className="pid-topbtn__n" aria-hidden="true">{hintsLeft}</span>
+          </button>
+          <button type="button" className="pid-topbtn" onClick={() => (tour ? null : startTour('full'))} aria-label="Tutorial: how to play" title="Tutorial" data-tour="help"><Icon name="help" size={20} /></button>
+          {sound.enabled && (
+            <button type="button" className="pid-topbtn pid-topbtn--sound" onClick={() => sound.setMuted(!sound.muted)} aria-pressed={!sound.muted} aria-label={sound.muted ? 'Sound off: turn on' : 'Sound on: turn off'} title="Sound">
+              <SpeakerIcon muted={sound.muted} />
+            </button>
+          )}
+        </div>
+      </header>
+
+      <section className="pid-stagecol" aria-label={view === 'defend' ? 'Field defence' : 'Specimen stage'}>
+        <div className="pid-stagebox">
+          {view === 'defend' && hasDefend ? (
+            <DefenseField defense={data.defense} state={defense} onMatch={match} busy={busy || submitted} calm={calm} sound={sound} />
+          ) : specimen && (
+            <LensStage
+              key={specimen.id}
+              specimen={specimen}
+              found={st.found}
+              onReveal={reveal}
+              look={look?.specimenId === specimen.id ? look : null}
+              busy={busy || submitted}
+              sound={sound}
+              calm={calm}
+              tour={(
+                <button type="button" className="pid-btn is-small" onClick={lookAgain} disabled={busy || (!isDemo && looksLeft <= 0) || keyOver(st) && Object.keys(st.found).length === (specimen.hotspots.length + specimen.chips.length)} data-tour="look" aria-label={`Look again: show where to put the lens${isDemo ? '' : ` (${looksLeft} left, −${data.lookPenalty} each)`}`}>
+                  <Icon name="search" size={16} /> <span className="pid-btn__text">Look again</span> <small>{isDemo ? '' : `${looksLeft} left · −${data.lookPenalty}`}</small>
+                </button>
+              )}
+            />
+          )}
+          {pop && view === 'lab' && (
+            <div key={pop.key} className="pid-pop" role="status">
+              <Icon name="sparkles" size={18} />
+              <span><b>{pop.title}</b> {pop.text}<small>{pop.free ? ' Added to your Field Card.' : ` Added to your Field Card (−${pop.cost}).`}</small></span>
+            </div>
+          )}
+        </div>
+        <div className="pid-traybar">
+          <ol className="pid-specimens" aria-label="Specimens" data-tour="tray">
+            {specimens.map((s, i) => {
+              const ls = lab[s.id];
+              const status = s.id === DEMO_ID ? 'demo' : idDone(s.id) ? (ls?.key?.done && (!data.species || ls?.species?.done) ? 'right' : 'shown') : Object.keys(ls?.found ?? {}).length ? 'working' : 'new';
+              return (
+                <li key={s.id}>
+                  <button type="button" className={`pid-thumb is-${status} ${s.id === specimen?.id && view === 'lab' ? 'is-selected' : ''}`} onClick={() => select(s.id)} aria-pressed={s.id === specimen?.id && view === 'lab'} aria-label={`${s.id === DEMO_ID ? 'Practice specimen' : `Specimen ${i + 1 - (tour ? 1 : 0)}`}: ${{ demo: 'practice', right: 'identified', shown: 'answer shown', working: 'in progress', new: 'not started' }[status]}`} data-own-sound>
+                    <SpecimenPhoto specimen={s} thumb alt="" />
+                    <span className={`pid-thumb__badge is-${status}`} aria-hidden="true"><Icon name={{ right: 'check', shown: 'eye', working: 'search', new: 'zoom-in', demo: 'star' }[status] ?? 'zoom-in'} size={12} /></span>
+                  </button>
+                </li>
+              );
+            })}
+            {hasDefend && (
+              <li>
+                <button type="button" className={`pid-thumb is-field ${view === 'defend' ? 'is-selected' : ''}`} onClick={() => { if (allIdentified) { setView('defend'); sound.flip(); } }} disabled={!allIdentified} aria-pressed={view === 'defend'} aria-label={allIdentified ? 'The field: defend it' : 'The field: identify every specimen first'}>
+                  <span className="pid-thumb__field"><Icon name={allIdentified ? 'shield' : 'lock'} size={22} /></span>
+                  <small>Field</small>
+                </button>
+              </li>
+            )}
+          </ol>
+          <button type="button" className="pid-finish" onClick={submit} disabled={!finished || submitted || Boolean(tour)} data-tour="finish">
+            <Icon name="check-circle" size={18} /> <span>Finish level</span>
+          </button>
+        </div>
       </section>
 
-      {!compact && <aside className="pid-panel" aria-label="Specimen and clues" data-tour="panel">{panel}</aside>}
-      {compact && sheetOpen && specimen && <PanelSheet side={layout === 'landscape' ? 'right' : 'bottom'} onClose={() => setSheetOpen(false)}>{panel}</PanelSheet>}
+      {!compact && (
+        <aside className="pid-side" aria-label="Field Card, key and defence">
+          <div data-sec="card"><Section id="card" title="Field Card" icon="clipboard" open={openSec.card} onToggle={() => setOpenSec((o) => ({ ...o, card: !o.card }))} badge={<span className="pid-count">{Object.keys(st.found ?? {}).length}</span>} tour="sec-card">{cardPanel}</Section></div>
+          <div data-sec="key"><Section id="key" title={data.species ? 'Identification key and species' : 'Identification key'} icon="list-ordered" open={openSec.key} onToggle={() => setOpenSec((o) => ({ ...o, key: !o.key }))} tour="sec-key">{keyPanel}</Section></div>
+          {hasDefend && <div data-sec="defend"><Section id="defend" title="Field defence" icon="shield" open={openSec.defend} onToggle={() => setOpenSec((o) => ({ ...o, defend: !o.defend }))} tour="sec-defend">{defendPanel}</Section></div>}
+        </aside>
+      )}
+
+      {compact && (
+        <nav className="pid-dock" aria-label="Lab panels">
+          <button type="button" onClick={() => setSheet('card')} data-tour="dock-card"><Icon name="clipboard" size={20} /><span>Field Card</span>{Object.keys(st.found ?? {}).length > 0 && <b className="pid-dock__n">{Object.keys(st.found).length}</b>}</button>
+          <button type="button" onClick={() => setSheet('key')} data-tour="dock-key"><Icon name="list-ordered" size={20} /><span>Key</span></button>
+          {hasDefend && <button type="button" onClick={() => setSheet('defend')} data-tour="dock-defend"><Icon name="shield" size={20} /><span>Defend</span></button>}
+          <button type="button" onClick={() => setOverlay('dex')}><Icon name="book" size={20} /><span>Pest Dex</span></button>
+        </nav>
+      )}
+      {compact && sheet === 'card' && <Sheet side={layout === 'landscape' ? 'right' : 'bottom'} label="Field Card" onClose={() => setSheet(null)}>{cardPanel}</Sheet>}
+      {compact && sheet === 'key' && <Sheet side={layout === 'landscape' ? 'right' : 'bottom'} label="Identification key" onClose={() => setSheet(null)}>{keyPanel}</Sheet>}
+      {compact && sheet === 'defend' && <Sheet side={layout === 'landscape' ? 'right' : 'bottom'} label="Field defence" onClose={() => setSheet(null)}>{defendPanel}</Sheet>}
 
       {overlay === 'dex' && (
         <Overlay label="Pest Dex" onClose={() => setOverlay(null)} className="is-dex">
@@ -516,45 +542,12 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
 
       {toast && (
         <p key={toast.key} className="pid-toast" role="status">
-          <Icon name="sparkles" size={18} /> New in your Pest Dex: <strong>{toast.name}</strong>
+          <Icon name="sparkles" size={18} /> <span>New in your Pest Dex: <strong>{toast.name}</strong></span>
         </p>
       )}
 
       {tour && (
         <CoachTour key={tour.key} steps={tour.steps} ctl={ctl} onClose={endTour} onFullTour={() => { setTour(null); window.setTimeout(() => startTour('full'), 0); }} />
-      )}
-
-      {slot && !submitted && createPortal(
-        <span className={`pid-topbar ${menu ? 'is-compact' : ''}`}>
-          <span className="pid-progress" aria-label={`${doneCount} of ${real.length} specimens checked`}><Icon name="check-circle" size={14} /> {doneCount}/{real.length}</span>
-          <button type="button" className="pid-topbtn pid-topbtn--dex" onClick={() => setOverlay('dex')} aria-label={`Pest Dex (${found.length} new this level)`} title="Pest Dex" data-tour="dex">
-            <Icon name="book" size={20} />
-            {found.length > 0 && <span className="pid-topbtn__n" aria-hidden="true">{found.length}</span>}
-          </button>
-          {menu ? (
-            <TopMenu
-              open={menuOpen}
-              setOpen={setMenuOpen}
-              items={[
-                { label: `Hint (${hintsLeft} left, −${data.hintPenalty} points)`, icon: 'lightbulb', onClick: askHint, disabled: busy || hintsLeft <= 0 || Boolean(tour) || specimen?.id === DEMO_ID, tour: 'hint' },
-                { label: 'How to play (tutorial)', icon: 'help', onClick: () => (tour ? null : startTour('full')), tour: 'help' },
-                { label: 'Photo credits', icon: 'image', onClick: () => setOverlay('credits') },
-                sound.enabled ? { label: `Sound ${sound.muted ? 'off' : 'on'}`, icon: sound.muted ? 'x-circle' : 'check-circle', onClick: () => sound.setMuted(!sound.muted), check: true, checked: !sound.muted, keep: true } : null,
-              ]}
-            />
-          ) : (
-            <>
-              <button type="button" className="pid-topbtn" onClick={askHint} disabled={busy || hintsLeft <= 0 || Boolean(tour) || specimen?.id === DEMO_ID} aria-label={`Hint: removes two wrong choices for the selected specimen (${hintsLeft} left, ${data.hintPenalty} points each)`} title="Hint" data-tour="hint">
-                <Icon name="lightbulb" size={20} />
-                <span className="pid-topbtn__n" aria-hidden="true">{hintsLeft}</span>
-              </button>
-              <button type="button" className="pid-topbtn" onClick={() => (tour ? null : startTour('full'))} aria-label="Tutorial: how to play" title="Replay the tutorial" data-tour="help">
-                <Icon name="help" size={20} />
-              </button>
-            </>
-          )}
-        </span>,
-        slot,
       )}
     </div>
   );

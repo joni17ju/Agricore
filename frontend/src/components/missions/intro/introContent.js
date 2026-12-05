@@ -320,34 +320,43 @@ function clinic(d, ctx) {
   };
 }
 
-function pestId(d, ctx) {
+function pestId(d) {
   const specimens = Array.isArray(d.specimens) ? d.specimens : [];
-  const steps = Array.isArray(d.steps) ? d.steps.length : Number(d.stepCount) || 2;
-  const action = String(d.actionLabel ?? 'natural enemy or tactic').toLowerCase();
+  const defend = Array.isArray(d.steps) && d.steps.includes('defend');
+  const first = specimens[0];
+  const spot = first?.hotspots?.[0] ?? null;
   return {
-    title: String(d.title ?? '').replace(/^Pest Identification:\s*/i, ''),
-    goal: `Identify ${plural(specimens.length || 1, 'specimen')} from real photos and clues${steps >= 4 ? `, then choose the ${action}` : ''}.`,
+    title: String(d.title ?? '').replace(/^Pest Identification:s*/i, ''),
+    goal: `Investigate ${plural(specimens.length || 1, 'specimen')} with a hand lens and an identification key${d.species ? ', then name each pest' : ''}${defend ? ', and defend the field' : ''}.`,
     facts: [
-      { icon: 'image', text: plural(specimens.length, 'photo') },
-      { icon: 'list', text: `${steps} answer steps` },
+      { icon: 'zoom-in', text: plural(specimens.length, 'specimen') },
+      { icon: 'list-ordered', text: defend ? '3 steps: examine, identify, defend' : '2 steps: examine, identify' },
       { icon: 'refresh', text: `${plural(Number(d.triesPerSpecimen) || 3, 'try', 'tries')} each` },
     ],
     steps: [
-      { icon: 'image', title: 'Look at the specimen', text: 'Tap a photo card to study it up close.' },
-      { icon: 'search', title: 'Unlock clues', text: `Wings, mouthparts, legs and more${Number(d.cluePenalty) > 0 ? `: the first ${d.freeClues ?? 2} are free` : ''}.` },
-      { icon: 'bug', title: 'Choose the order and pest', text: steps >= 3 ? 'Pick the group, the order and the species.' : 'Pick the group, then the order or kind.' },
-      ...(steps >= 4 ? [{ icon: 'shield', title: 'Pick the natural enemy or tactic', text: `Choose the ${action}, then press Check.` }] : [{ icon: 'check-circle', title: 'Check', text: 'Right steps get a green check.' }]),
+      { icon: 'zoom-in', title: 'Zoom and look', text: 'Drag the hand lens over the photo and zoom in.' },
+      { icon: 'clipboard', title: 'Collect features', text: 'Tap the glowing body parts: they fill your Field Card.' },
+      { icon: 'list-ordered', title: 'Use the key', text: d.species ? 'Answer its questions, then pick the pest.' : 'Answer its questions to find the order.' },
+      ...(defend ? [{ icon: 'shield', title: 'Defend the field', text: 'Drag the right natural enemy or tactic onto each pest.' }] : [{ icon: 'book', title: 'Fill your Pest Dex', text: 'Every specimen you identify is added.' }]),
     ],
     goals: [
-      { id: 'id', chip: 'Identify every specimen', text: 'Get every step right for every specimen.' },
-      { id: 'tries', chip: 'Use few tries', text: `Each extra try costs ${d.tryPenalty ?? 4} points; answers show after the last try.` },
-      ...(Number(d.cluePenalty) > 0 ? [{ id: 'clues', chip: 'Use clues wisely', text: `Clues after the first ${d.freeClues ?? 2} cost ${d.cluePenalty} points each.` }] : []),
-      { id: 'dex', chip: 'Fill your Pest Dex', text: 'Every correct identification is added to your Pest Dex.' },
+      { id: 'look', chip: 'Find the features', text: 'Zoom in to find the body parts each key question needs.' },
+      { id: 'key', chip: 'Key out every specimen', text: `Wrong branches cost ${d.tryPenalty ?? 4} points; the answer shows after the last try.` },
+      ...(Number(d.revealPenalty) > 0 ? [{ id: 'reveals', chip: 'Look carefully', text: `Reveals after the first ${d.freeReveals ?? 4} on a specimen cost ${d.revealPenalty} point${Number(d.revealPenalty) === 1 ? '' : 's'} each.` }] : []),
+      ...(defend ? [{ id: 'defend', chip: 'Defend the field', text: 'Match each pest with the enemy or tactic that controls it. Some cards fit nothing.' }] : []),
+      { id: 'dex', chip: 'Fill your Pest Dex', text: 'Every specimen you identify is added to your Pest Dex.' },
     ],
-    keys: 'Tab moves between cards, clues and choices · Enter or Space picks one',
-    caption: 'Identify each specimen from its photo and clues',
-    picture: { live: true, kind: 'pest-live', specimens: specimens.slice(0, 4).map((s) => ({ thumb: s.photo?.thumb ?? (s.photo?.file ? `thumbs/${s.photo.file}` : null) })) },
-    primaryLabel: 'Open the bug lab',
+    keys: 'Arrow keys move the lens · + and − zoom · Enter examines · Tab moves between the answers',
+    caption: 'Zoom in, collect features, use the key, defend the field',
+    picture: {
+      live: true,
+      kind: 'pest-live',
+      photo: first?.photo?.file ?? null,
+      spot: spot ? { x: spot.x, y: spot.y } : null,
+      pest: d.defense?.pests?.[0]?.photo ?? specimens[1]?.photo ?? null,
+      specimens: specimens.slice(0, 4).map((s) => ({ thumb: s.photo?.thumb ?? (s.photo?.file ? `thumbs/${s.photo.file}` : null) })),
+    },
+    primaryLabel: 'Open the Bug Lab',
     tutorial: true,
   };
 }

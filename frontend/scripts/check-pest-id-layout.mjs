@@ -1,6 +1,7 @@
 /**
- * Layout check for the Module 3 Pest Identification game: no panel overlaps
- * another or leaves the screen, at every supported window size.
+ * Layout check for the Module 3 Bug Lab: no panel overlaps another or leaves
+ * the screen, at every supported window size (320 to 1920 px wide, and phones
+ * held sideways).
  *
  *   npm run check:pest-id-layout                  (from frontend/)
  *   npm run check:pest-id-layout -- --shots DIR   also save a screenshot per size and state
@@ -14,16 +15,16 @@
  * Chrome (puppeteer-core; set CHROME_PATH if Chrome is not in a usual place).
  * Nothing is sent to the live site.
  *
- * For each size it plays Level 6 (the most specimens and four answer steps)
- * and Level 1: it picks a specimen, unlocks two clues and chooses answers,
- * opens the Pest Dex and the "More" menu, and checks:
- *   - no horizontal scrollbar on the page or in any game panel, and no page
- *     scroll (the specimen grid and the clue panel scroll inside themselves);
- *   - the top bar, the specimen board, the clue panel and their buttons lie
- *     fully inside the window, and no two of them overlap;
- *   - nothing is cut off inside the top bar's buttons;
- *   - an open sheet or overlay is inside the window and has the focus;
- *   - tap targets are at least 44 px.
+ * For each size it plays Level 1 (the lens, a hotspot, the Field Card and the
+ * key, the Pest Dex) and Level 6 (played through the in-memory API, then
+ * resumed into the field defence, with one tap-then-tap match), and checks:
+ *   - no page scroll and no sideways scrollbar anywhere in the game;
+ *   - the mission top bar, the game's top bar, the stage, the tray, the side
+ *     column and the dock lie fully inside the window, and none overlap;
+ *   - every control is on screen (or scrolled inside its own panel) and at
+ *     least 44 px; nothing is cut off inside the top bar's buttons;
+ *   - the photo stage is shown at a usable size;
+ *   - an open sheet or overlay is inside the window and has the focus.
  * Exit code 1 if anything fails.
  */
 import fs from 'node:fs';
@@ -98,7 +99,7 @@ async function seed({ models, issueToken }) {
     missions.push(await Mission.create({ lessonId: lesson._id, levelNumber: i + 1, maxXP: 150, gameType: 'pest-identification', scenarioData: level }));
   }
   await MissionAttempt.create(missions.slice(0, 5).map((m) => ({ studentId: student._id, missionId: m._id, score: 90, xpEarned: 135, timeSpentSeconds: 120, isPassed: true, attemptedAt: new Date() })));
-  return { student, token: issueToken(student), missions };
+  return { student, token: issueToken(student), missions, levels };
 }
 
 /** Everything measured on one screen state, in the page. */
@@ -117,48 +118,60 @@ function measure(state) {
   };
   const inside = (b) => b.l >= -1 && b.t >= -1 && b.r <= vw + 1 && b.b <= vh + 1;
   const ov = (a, b) => a && b && a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
-  const name = (e) => `${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]}`;
+  const name = (e) => `${e.tagName.toLowerCase()}.${String(e.className?.baseVal ?? e.className).split(' ')[0]}`;
   const one = (sel) => [...document.querySelectorAll(sel)].find(vis) ?? null;
-  const overlay = one('.pid-sheet, .pid-overlay, .pid-more__menu');
-
-  // Panels: inside the window; no overlaps between them.
-  const panels = { topbar: '.mission-topbar', board: '.pid-board', panel: '.pid > .pid-panel', foot: '.pid-board__foot' };
+  const overlay = one('.pid-sheet, .pid-overlay');
+  const panels = { topbar: '.mission-topbar', top: '.pid-top', stage: '.pid-stagebox', tray: '.pid-traybar', side: '.pid-side', dock: '.pid-dock' };
   const boxes = {};
-  for (const [k, s] of Object.entries(panels)) {
-    const e = one(s);
+  for (const [k, sel] of Object.entries(panels)) {
+    const e = one(sel);
     if (e) boxes[k] = box(e);
   }
   const outside = Object.entries(boxes).filter(([, b]) => !inside(b)).map(([k, b]) => `${k} (${Math.round(b.l)},${Math.round(b.t)})–(${Math.round(b.r)},${Math.round(b.b)})`);
-  const overlaps = [['topbar', 'board'], ['topbar', 'panel'], ['board', 'panel'], ['foot', 'panel']].filter(([a, b]) => ov(boxes[a], boxes[b])).map((p) => p.join(' × '));
-
-  // Controls: inside the window (or inside the open overlay), and 44 px tap targets.
-  const controls = [...document.querySelectorAll('.mission-topbar a, .mission-topbar button, .pid-card__btn, .pid-cluebtn, .pid-chip, .pid-checkbtn, .pid-finish, .pid-iconbtn, .pid-nextbtn, .pid-more__item, .pid-overlay button')]
+  const pairs = [['topbar', 'top'], ['topbar', 'stage'], ['topbar', 'side'], ['top', 'stage'], ['top', 'side'], ['top', 'dock'], ['stage', 'tray'], ['stage', 'side'], ['stage', 'dock'], ['tray', 'side'], ['tray', 'dock'], ['side', 'dock']];
+  const overlaps = pairs.filter(([a, b]) => ov(boxes[a], boxes[b])).map((p) => p.join(' × '));
+  const controls = [...document.querySelectorAll('.mission-topbar a, .mission-topbar button, .pid-top button, .pid-thumb, .pid-finish, .pid-roundbtn, .pid-btn, .pid-keyopt, .pid-chipbtn, .pid-dock button, .pid-section__head, .pid-iconbtn, .pid-overlay button, .pid-hot, .pid-speciescard, .pid-traycard, .pid-plot__pest')]
     .filter(vis)
     .filter((e) => !overlay || overlay.contains(e) || e.closest('.mission-topbar'));
-  // A control scrolled out of view inside its own scrolling area (the specimen grid, the clue panel, a sheet) is fine.
   const scrolledAway = (e) => [...document.querySelectorAll('.pid *, .pid-sheet *, .pid-overlay, .pid-overlay *')]
-    .some((s) => s.contains(e) && s !== e && /auto|scroll/.test(getComputedStyle(s).overflowY) && s.scrollHeight > s.clientHeight + 1);
+    .some((x) => x.contains(e) && x !== e && /auto|scroll/.test(getComputedStyle(x).overflowY + getComputedStyle(x).overflowX) && (x.scrollHeight > x.clientHeight + 1 || x.scrollWidth > x.clientWidth + 1));
   const offscreen = controls.filter((e) => !inside(box(e)) && !scrolledAway(e)).map(name);
-  // Chips are labels around a radio button; the whole label is the target.
   const small = controls.filter((e) => box(e).w < 43.5 || box(e).h < 43.5).map((e) => `${name(e)} ${Math.round(box(e).w)}×${Math.round(box(e).h)}`);
-
-  // Scrolling: the page never; panels never sideways.
   const pageScroll = document.documentElement.scrollWidth > vw + 1 || document.documentElement.scrollHeight > vh + 1;
+  // Sideways scrolling: none, except the specimen strip and (on phones) the defence tray: horizontal strips by design.
   const scrollX = [...document.querySelectorAll('.pid, .pid *, .pid-sheet, .pid-sheet *, .pid-overlay, .pid-overlay *, .mission-topbar *')]
+    .filter((e) => !e.classList.contains('pid-specimens') && !e.classList.contains('pid-tray'))
     .filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 1).map(name);
-
-  // Top bar: nothing cut inside its buttons; the bar itself does not overflow.
   const bar = document.querySelector('.mission-topbar');
   const barOverflow = bar.scrollWidth > bar.clientWidth + 1;
   const clippedButtons = [...bar.querySelectorAll('a, button')].filter(vis).filter((e) => (getComputedStyle(e).overflow !== 'visible' && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)) || [...e.querySelectorAll('*')].filter(vis).some((c) => !inside(box(c))) || !inside(box(e))).map(name);
-
-  // The photo of the selected specimen is on screen (desktop panel or the sheet).
-  const photo = one('.pid-panel__photo img');
-  const photoOk = !photo || (box(photo).h >= 80 && box(photo).w >= 80);
-
+  const stage = one('.pid-lens-area, .pid-defense__field');
+  const photoOk = !stage || (box(stage).h >= 110 && box(stage).w >= 140);
   let overlayInfo = null;
-  if (overlay) overlayInfo = { inside: inside(box(overlay)), focusIn: overlay.contains(document.activeElement) || overlay.classList.contains('pid-more__menu') };
-  return { state, layout: document.querySelector('.pid')?.dataset.layout, outside, overlaps, offscreen, small, pageScroll, scrollX, barOverflow, clippedButtons, photoOk, overlay: overlayInfo };
+  if (overlay) overlayInfo = { inside: inside(box(overlay)), focusIn: overlay.contains(document.activeElement) };
+  return { state, layout: document.querySelector('.pid')?.dataset.layout, outside, overlaps, offscreen, small, pageScroll, scrollX, barOverflow, clippedButtons, photoOk, stage: stage ? `${Math.round(box(stage).w)}×${Math.round(box(stage).h)}` : '', overlay: overlayInfo };
+}
+
+/** Plays a whole level through the API with the answer key (the test owns the in-memory data), for the Resume into the field defence. */
+async function playThrough(ctx, token, mission, level) {
+  const { publicIds, keyPath } = await import(pathToFileURL(path.join(BACKEND, 'utils/pestId.js')).href);
+  const started = await ctx.call('POST', '/missionAttempts/start', { token, body: { missionId: mission._id } });
+  const { attemptId, seed } = started.body;
+  const act = (body) => ctx.call('POST', `/missionAttempts/${attemptId}/pest/act`, { token, body });
+  const lab = {};
+  for (const s of level.specimens) {
+    const found = {};
+    for (const f of s.features) {
+      const r = await act({ type: 'reveal', specimenId: s.id, feature: publicIds(s)[f.id] });
+      found[r.body.id] = { cat: r.body.cat, title: r.body.title, text: r.body.text };
+    }
+    const pathTo = keyPath(level, s.answer.kind);
+    let last = null;
+    for (const p of pathTo) last = (await act({ type: 'key', specimenId: s.id, node: p.node, option: p.option })).body;
+    const sp = level.species ? (await act({ type: 'species', specimenId: s.id, pick: s.answer.species })).body : null;
+    lab[s.id] = { found, key: { path: pathTo, done: true, at: null, result: last.result, resultLabel: last.resultLabel }, wrong: null, removed: {}, species: sp ? { done: true, label: sp.speciesLabel } : {}, why: (sp ?? last).why, tip: (sp ?? last).tip };
+  }
+  return { v: 2, attemptId, seed, log: [], week: level.specimens.length, savedAt: Date.now(), pest: { lab: 2, selected: level.specimens[0].id, lab_: lab, defense: {}, hintsLeft: 2, looksLeft: 3, found: [], view: 'defend' } };
 }
 
 async function main() {
@@ -183,29 +196,31 @@ async function main() {
   const puppeteer = (await import('puppeteer-core')).default;
   const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--no-sandbox'] });
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+  const uid = String(fx.student._id);
 
-  const levels = [fx.missions[5], fx.missions[0]];
   try {
     for (const [w, h] of sizes) {
-      for (const mission of levels) {
-        const levelNo = fx.missions.indexOf(mission) + 1;
+      for (const levelNo of [1, 6]) {
+        const mission = fx.missions[levelNo - 1];
         const tag = `${w}x${h} L${levelNo}`;
         const page = await browser.newPage();
         const touch = w < 1024 || h <= 520;
         await page.setViewport({ width: w, height: h, isMobile: touch && w < 900, hasTouch: touch });
         const errors = [];
         page.on('pageerror', (e) => errors.push(e.message));
+        const saved = levelNo === 6 ? await playThrough(ctx, fx.token, mission, fx.levels[5]) : null;
         await page.goto(origin, { waitUntil: 'domcontentloaded' });
-        await page.evaluate((t, uid) => {
+        await page.evaluate((t, u, mid, run) => {
           localStorage.clear();
           localStorage.setItem('agricore.token', t);
-          localStorage.setItem(`agricore.pestTour.v1.${uid}`, JSON.stringify({ full: true, levels: [1, 2, 3, 4, 5, 6] }));
-        }, fx.token, String(fx.student._id));
+          localStorage.setItem(`agricore.pestTour.v2.${u}`, JSON.stringify({ full: true, levels: [1, 2, 3, 4, 5, 6] }));
+          if (run) localStorage.setItem(`agricore.ipmRun.${u}.${mid}`, JSON.stringify(run));
+        }, fx.token, uid, String(mission._id), saved);
         await page.goto(`${origin}/student/missions/${mission._id}/play`, { waitUntil: 'networkidle2', timeout: 120000 });
         await page.waitForSelector('.mi__start', { timeout: 60000 });
         await page.click('.mi__start');
         await page.waitForSelector('.pid', { timeout: 60000 });
-        await sleep(800);
+        await sleep(900);
         const shot = async (name) => SHOTS && page.screenshot({ path: path.join(SHOTS, `${w}x${h}-L${levelNo}-${name}.png`) });
         const report = (m) => {
           check(`${tag} ${m.state} [${m.layout}]: no page scroll, no sideways scrollbar in a panel`, !m.pageScroll && !m.scrollX.length, m.scrollX.join(', '));
@@ -213,48 +228,54 @@ async function main() {
           check(`${tag} ${m.state}: no panels overlap`, !m.overlaps.length, m.overlaps.join('; '));
           check(`${tag} ${m.state}: every control on screen and at least 44 px`, !m.offscreen.length && !m.small.length, [...m.offscreen.map((x) => `off: ${x}`), ...m.small].slice(0, 6).join('; '));
           check(`${tag} ${m.state}: the top bar fits, no text cut in its buttons`, !m.barOverflow && !m.clippedButtons.length, m.clippedButtons.join('; '));
-          check(`${tag} ${m.state}: the specimen photo is shown at a usable size`, m.photoOk);
-          if (m.overlay) check(`${tag} ${m.state}: the overlay is inside the window, focus inside`, m.overlay.inside && m.overlay.focusIn, JSON.stringify(m.overlay));
+          check(`${tag} ${m.state}: the stage is shown at a usable size`, m.photoOk, m.stage);
+          if (m.overlay) check(`${tag} ${m.state}: the sheet or overlay is inside the window, focus inside`, m.overlay.inside && m.overlay.focusIn, JSON.stringify(m.overlay));
         };
-
-        report(await page.evaluate(measure, 'board'));
-        await shot('0-board');
-
-        // 1. A specimen: two clues and answers chosen (on small screens in the sheet).
-        await page.evaluate(() => document.querySelectorAll('.pid-card__btn')[1]?.click());
-        await sleep(500);
-        await page.evaluate(async () => {
-          for (const b of [...document.querySelectorAll('.pid-cluebtn')].slice(0, 2)) {
-            b.click();
-            await new Promise((r) => setTimeout(r, 250));
-          }
-          for (const group of document.querySelectorAll('.pid-chips')) group.querySelector('input:not(:disabled)')?.click();
-        });
-        await sleep(500);
-        report(await page.evaluate(measure, 'specimen'));
-        await shot('1-specimen');
         const compact = await page.evaluate(() => document.querySelector('.pid')?.dataset.layout !== 'desktop');
-        if (compact) {
-          await page.keyboard.press('Escape');
-          await sleep(350);
-          check(`${tag}: Escape closes the specimen sheet`, !(await page.$('.pid-sheet')));
-        }
 
-        // 2. The Pest Dex overlay.
-        if (await page.$('[data-tour="more"]')) {
-          await page.click('[data-tour="more"]');
-          await sleep(250);
-          report(await page.evaluate(measure, 'menu'));
-          await shot('2-menu');
+        if (levelNo === 1) {
+          report(await page.evaluate(measure, 'lab'));
+          await shot('0-lab');
+          // A hotspot: the lens over the legs at 2× (keyboard path: arrows and Enter).
+          await page.focus('.pid-lens-area');
+          for (let i = 0; i < 4; i += 1) await page.keyboard.press('ArrowDown');
+          await sleep(200);
+          const hot = await page.$('.pid-hot');
+          if (hot) await hot.click();
+          await sleep(600);
+          report(await page.evaluate(measure, 'feature'));
+          await shot('1-feature');
+          for (const sec of compact ? ['dock-card', 'dock-key'] : []) {
+            await page.click(`[data-tour="${sec}"]`);
+            await sleep(450);
+            report(await page.evaluate(measure, sec));
+            await shot(`2-${sec}`);
+            await page.keyboard.press('Escape');
+            await sleep(300);
+            check(`${tag}: Escape closes the ${sec} sheet`, !(await page.$('.pid-sheet')));
+          }
+          await page.evaluate(() => document.querySelector('[data-tour="dex"]')?.click());
+          await page.waitForSelector('.pid-overlay', { timeout: 15000 }).catch(() => {});
+          await sleep(600);
+          report(await page.evaluate(measure, 'dex'));
+          await shot('3-dex');
+          await page.keyboard.press('Escape');
+          await sleep(300);
+          check(`${tag}: Escape closes the Pest Dex`, !(await page.$('.pid-overlay')));
+        } else {
+          const field = await page.$('.pid-defense');
+          check(`${tag}: Resume opens the field defence`, Boolean(field));
+          report(await page.evaluate(measure, 'defend'));
+          await shot('4-defend');
+          // Tap a card, then a pest (the tap-then-tap path).
+          await page.evaluate(() => document.querySelector('.pid-traycard')?.focus());
+          await page.keyboard.press('Enter');
+          await sleep(150);
+          await page.evaluate(() => document.querySelector('.pid-plot__pest:not(:disabled)')?.click());
+          await sleep(900);
+          report(await page.evaluate(measure, 'defend-match'));
+          await shot('5-defend-match');
         }
-        await page.evaluate(() => document.querySelector('[data-tour="dex"]')?.click());
-        await page.waitForSelector('.pid-overlay', { timeout: 15000 }).catch(() => {});
-        await sleep(600);
-        report(await page.evaluate(measure, 'dex'));
-        await shot('3-dex');
-        await page.keyboard.press('Escape');
-        await sleep(300);
-        check(`${tag}: Escape closes the Pest Dex`, !(await page.$('.pid-overlay')));
         check(`${tag}: no page errors`, !errors.length, errors.join(' | '));
         await page.close();
       }

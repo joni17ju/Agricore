@@ -1,5 +1,5 @@
 {
-  "note": "Module 3 Pest Identification: six levels. Built by build-module-3.cjs; installed by scripts/install-pest-identification.js. Photos: frontend/public/images/entomology/module-3/.",
+  "note": "Module 3 Bug Lab: six levels (hand lens, identification key, field defence). Built by build-module-3.cjs from library-v1.json; installed by scripts/install-pest-identification.js. Photos: frontend/public/images/entomology/module-3/.",
   "lessonNumbers": [
     1,
     1,
@@ -10,83 +10,174 @@
   ],
   "levels": [
     {
+      "lab": 2,
+      "title": "Pest Identification: Arthropod or Not?",
+      "topic": "Insects, spiders and other arthropods",
+      "lesson": "Arthropod Pests",
+      "instructions": "Zoom in with the hand lens to find the legs and body of each specimen. Then use the key: count the legs to tell insects from spiders, millipedes and centipedes.",
+      "freeReveals": 99,
+      "revealPenalty": 0,
+      "looksPerLevel": 3,
+      "lookPenalty": 1,
       "triesPerSpecimen": 3,
       "tryPenalty": 4,
+      "maxTryPenalty": 20,
       "hintPenalty": 5,
       "hintsPerLevel": 2,
-      "title": "Pest Identification: Arthropod or Not?",
-      "topic": "Insects, spiders and mites, and other arthropods",
-      "lesson": "Arthropod Pests",
-      "instructions": "Look at each specimen and unlock clues. Choose its group, then its class: insects have 6 legs and 3 body regions; spiders and mites have 8 legs and no antennae.",
-      "stepCount": 2,
-      "freeClues": 2,
-      "cluePenalty": 0,
-      "background": "field",
-      "options": {
-        "group": [
-          {
-            "id": "insect",
-            "label": "Insect"
+      "key": {
+        "start": "legs",
+        "nodes": {
+          "legs": {
+            "q": "How many legs does it have?",
+            "needs": "legs",
+            "options": [
+              {
+                "id": "six",
+                "label": "6 legs",
+                "result": "insect",
+                "whyNot": "Insects have 6 legs. Count the legs again with the lens."
+              },
+              {
+                "id": "eight",
+                "label": "8 legs",
+                "result": "spider-mite",
+                "whyNot": "Spiders and mites have 8 legs and no antennae. Count again."
+              },
+              {
+                "id": "many",
+                "label": "Many legs (more than 10)",
+                "next": "body",
+                "whyNot": "Millipedes and centipedes have many legs. This one has far fewer."
+              }
+            ]
           },
-          {
-            "id": "spider-mite",
-            "label": "Spider or mite"
-          },
-          {
-            "id": "other-arthropod",
-            "label": "Other arthropod (millipede, centipede, crustacean)"
-          },
-          {
-            "id": "vertebrate",
-            "label": "Vertebrate (has a backbone)"
+          "body": {
+            "q": "What is its long body like?",
+            "needs": "body",
+            "options": [
+              {
+                "id": "two-pairs",
+                "label": "Round body, 2 pairs of legs on most segments",
+                "result": "millipede",
+                "whyNot": "Millipedes are round with 2 pairs of legs on each segment. Look at the segments again."
+              },
+              {
+                "id": "one-pair",
+                "label": "Flat body, 1 pair of legs on each segment",
+                "result": "centipede",
+                "whyNot": "Centipedes are flat with 1 pair of legs on each segment. Look again."
+              },
+              {
+                "id": "plates",
+                "label": "Hard plates and 7 pairs of legs; rolls into a ball",
+                "result": "crustacean",
+                "whyNot": "Pill bugs have hard plates and only 7 pairs of legs. This one has many more."
+              }
+            ]
           }
-        ],
-        "order": [
-          {
-            "id": "insecta",
-            "label": "Insecta (insects)"
+        },
+        "results": {
+          "insect": {
+            "label": "Insect (Insecta)",
+            "note": "6 legs, 3 body regions, antennae"
           },
-          {
-            "id": "arachnida",
-            "label": "Arachnida (spiders, mites)"
+          "spider-mite": {
+            "label": "Spider or mite (Arachnida)",
+            "note": "8 legs, 2 body parts, no antennae"
           },
-          {
-            "id": "diplopoda",
-            "label": "Diplopoda (millipedes)"
+          "millipede": {
+            "label": "Millipede (Diplopoda)",
+            "note": "round body, 2 pairs of legs per segment"
           },
-          {
-            "id": "chilopoda",
-            "label": "Chilopoda (centipedes)"
+          "centipede": {
+            "label": "Centipede (Chilopoda)",
+            "note": "flat body, 1 pair of legs per segment"
           },
-          {
-            "id": "crustacea",
-            "label": "Crustacea (pill bugs, shrimps, crabs)"
+          "crustacean": {
+            "label": "Crustacean (pill bug)",
+            "note": "hard plates, 7 pairs of legs"
           }
-        ]
+        }
       },
       "specimens": [
         {
           "id": "l1-grasshopper",
+          "card": "arthropod",
           "photo": {
             "file": "grasshopper.webp",
             "thumb": "thumbs/grasshopper.webp"
           },
-          "clues": {
-            "wings": "Two pairs of wings: narrow, leathery front wings over thin hind wings.",
-            "mouthparts": "Chewing mouthparts that bite pieces out of leaves.",
-            "antennae": "One pair of antennae on the head.",
-            "legs": "Six legs on the thorax; the hind legs are large, for jumping. The body has three regions: head, thorax and abdomen.",
-            "lifecycle": "Gradual metamorphosis: the young (nymphs) look like small adults without wings.",
-            "damage": "Chews leaves of rice, corn and other grasses."
-          },
-          "answer": {
-            "group": "insect",
-            "order": "insecta"
-          },
-          "keyClues": [
-            "legs",
-            "antennae"
+          "features": [
+            {
+              "id": "legs",
+              "cat": "legs",
+              "title": "Six jointed legs",
+              "text": "Six legs on the middle part of the body. The big back legs are for jumping.",
+              "hotspot": {
+                "x": 42,
+                "y": 67,
+                "r": 8,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "antennae",
+              "cat": "antennae",
+              "title": "Two long antennae",
+              "text": "Two long feelers on the head: insects have antennae.",
+              "hotspot": {
+                "x": 79,
+                "y": 34,
+                "r": 6,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "wings",
+              "cat": "wings",
+              "title": "Two pairs of wings",
+              "text": "Long, leathery front wings cover thin back wings.",
+              "hotspot": {
+                "x": 33,
+                "y": 52,
+                "r": 8,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "body",
+              "cat": "body",
+              "title": "Head, thorax and abdomen",
+              "text": "Three body regions: head, thorax and abdomen. That is an insect.",
+              "hotspot": {
+                "x": 70,
+                "y": 47,
+                "r": 6,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "Chewing mouthparts",
+              "text": "Strong jaws: it bites and chews leaves.",
+              "hotspot": {
+                "x": 68,
+                "y": 57,
+                "r": 4,
+                "zoom": 2.5
+              }
+            },
+            {
+              "id": "damage",
+              "cat": "damage",
+              "title": "Damage",
+              "text": "Chews leaves of rice, corn and other grasses."
+            }
           ],
+          "answer": {
+            "kind": "insect"
+          },
           "why": "Six legs, one pair of antennae, wings and three body regions: an insect (class Insecta).",
           "tip": "Count the legs first: six means insect; eight means mite or spider.",
           "dex": {
@@ -106,26 +197,58 @@
         },
         {
           "id": "l1-wolf-spider",
+          "card": "arthropod",
           "photo": {
             "file": "wolf-spider.webp",
             "thumb": "thumbs/wolf-spider.webp"
           },
-          "clues": {
-            "wings": "No wings.",
-            "mouthparts": "Fangs that bite and hold its prey.",
-            "antennae": "No antennae.",
-            "legs": "Eight legs. The body has two regions: the cephalothorax and the abdomen.",
-            "damage": "It does not damage crops: spiders eat planthopper eggs and nymphs.",
-            "habitat": "Hunts on the ground and at the base of rice plants."
-          },
-          "answer": {
-            "group": "spider-mite",
-            "order": "arachnida"
-          },
-          "keyClues": [
-            "legs",
-            "antennae"
+          "features": [
+            {
+              "id": "legs",
+              "cat": "legs",
+              "title": "Eight legs",
+              "text": "Eight long hairy legs: four on each side.",
+              "hotspot": {
+                "x": 50,
+                "y": 25,
+                "r": 8,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "body",
+              "cat": "body",
+              "title": "Two body parts",
+              "text": "A head-chest (cephalothorax) and a round abdomen. No waist like an insect.",
+              "hotspot": {
+                "x": 38,
+                "y": 55,
+                "r": 9,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "antennae",
+              "cat": "antennae",
+              "title": "No antennae",
+              "text": "No feelers: only short leg-like palps and a group of eyes at the front.",
+              "hotspot": {
+                "x": 36,
+                "y": 34,
+                "r": 5,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "habitat",
+              "cat": "habitat",
+              "title": "Habitat",
+              "text": "Hunts on the ground and at the base of rice plants."
+            }
           ],
+          "answer": {
+            "kind": "spider-mite"
+          },
           "why": "Eight legs, no antennae, no wings and two body regions: an arachnid, a spider.",
           "tip": "Spiders are natural enemies: conserve them instead of spraying.",
           "dex": {
@@ -149,69 +272,59 @@
           }
         },
         {
-          "id": "l1-spider-mite",
-          "photo": {
-            "file": "spider-mite.webp",
-            "thumb": "thumbs/spider-mite.webp"
-          },
-          "clues": {
-            "wings": "No wings.",
-            "mouthparts": "Feeds on leaf cells, leaving a speckled (stippled), pale leaf surface.",
-            "antennae": "No antennae.",
-            "legs": "Adults have eight legs; the body looks like one oval part.",
-            "damage": "Stippled, pale leaves; heavy infestations form fine webbing.",
-            "habitat": "Hot, dry conditions favour spider mites."
-          },
-          "answer": {
-            "group": "spider-mite",
-            "order": "arachnida"
-          },
-          "keyClues": [
-            "legs",
-            "damage"
-          ],
-          "why": "Eight legs, no antennae and one oval body: a mite, in class Arachnida like the spiders.",
-          "tip": "Correct identification matters: a mistaken spray can remove predatory mites and make the problem worse.",
-          "dex": {
-            "id": "spider-mite",
-            "common": "Two-spotted spider mite",
-            "scientific": "Tetranychus urticae",
-            "order": "Acari (class Arachnida)",
-            "keyClues": [
-              "8 legs",
-              "one oval body",
-              "stippled leaves and webbing"
-            ],
-            "damage": "Feeds on leaf cells: stippling and fine webbing; worse in hot, dry weather.",
-            "enemies": [
-              "Predatory mites"
-            ],
-            "tactics": [
-              "Protect predatory mites: avoid unnecessary sprays"
-            ],
-            "role": "pest"
-          }
-        },
-        {
           "id": "l1-millipede",
+          "card": "arthropod",
           "photo": {
             "file": "millipede.webp",
             "thumb": "thumbs/millipede.webp"
           },
-          "clues": {
-            "wings": "No wings.",
-            "mouthparts": "Chewing: millipedes may chew seedlings.",
-            "antennae": "One pair of short antennae.",
-            "legs": "A head and many segments, with two pairs of legs on each body segment.",
-            "habitat": "Damp soil and leaf litter."
-          },
-          "answer": {
-            "group": "other-arthropod",
-            "order": "diplopoda"
-          },
-          "keyClues": [
-            "legs"
+          "features": [
+            {
+              "id": "legs",
+              "cat": "legs",
+              "title": "Many short legs",
+              "text": "Far more than 10 legs: many pairs of short legs under the body.",
+              "hotspot": {
+                "x": 46,
+                "y": 46,
+                "r": 8,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "body",
+              "cat": "body",
+              "title": "Round segments, 2 pairs each",
+              "text": "A long, round body of many segments. Most segments carry 2 pairs of legs.",
+              "hotspot": {
+                "x": 56,
+                "y": 39,
+                "r": 8,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "antennae",
+              "cat": "antennae",
+              "title": "Short antennae",
+              "text": "A small head with short antennae at the front.",
+              "hotspot": {
+                "x": 73,
+                "y": 56,
+                "r": 6,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "habitat",
+              "cat": "habitat",
+              "title": "Habitat",
+              "text": "Damp soil and leaf litter."
+            }
           ],
+          "answer": {
+            "kind": "millipede"
+          },
           "why": "Many segments with two pairs of legs on each: a millipede (class Diplopoda).",
           "tip": "Not an insect: it has far more than six legs.",
           "dex": {
@@ -229,25 +342,70 @@
         },
         {
           "id": "l1-centipede",
+          "card": "arthropod",
           "photo": {
             "file": "centipede.webp",
             "thumb": "thumbs/centipede.webp"
           },
-          "clues": {
-            "wings": "No wings.",
-            "mouthparts": "Venomous fangs: centipedes are predators.",
-            "antennae": "One pair of long antennae.",
-            "legs": "A head and many segments, with one pair of legs per segment.",
-            "habitat": "Hides under stones, logs and leaf litter."
-          },
-          "answer": {
-            "group": "other-arthropod",
-            "order": "chilopoda"
-          },
-          "keyClues": [
-            "legs",
-            "mouthparts"
+          "features": [
+            {
+              "id": "legs",
+              "cat": "legs",
+              "title": "Many long legs",
+              "text": "Many long legs that stick out to the sides.",
+              "hotspot": {
+                "x": 60,
+                "y": 40,
+                "r": 8,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "body",
+              "cat": "body",
+              "title": "Flat segments, 1 pair each",
+              "text": "A long, flat body. Each segment has only 1 pair of legs.",
+              "hotspot": {
+                "x": 40,
+                "y": 45,
+                "r": 8,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "antennae",
+              "cat": "antennae",
+              "title": "Long antennae",
+              "text": "Two long antennae on the head.",
+              "hotspot": {
+                "x": 8,
+                "y": 47,
+                "r": 6,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "Poison claws",
+              "text": "Claws behind the head give a painful bite: it hunts small animals.",
+              "hotspot": {
+                "x": 14,
+                "y": 61,
+                "r": 5,
+                "zoom": 2.5
+              }
+            },
+            {
+              "id": "habitat",
+              "cat": "habitat",
+              "title": "Habitat",
+              "text": "Hides under stones, logs and leaf litter."
+            }
           ],
+          "answer": {
+            "kind": "centipede"
+          },
           "why": "One pair of legs per segment and venomous fangs: a centipede (class Chilopoda).",
           "tip": "Millipede or centipede? Two pairs of legs per segment, or one.",
           "dex": {
@@ -262,185 +420,259 @@
             "damage": "None to crops: a predator.",
             "role": "other"
           }
-        },
-        {
-          "id": "l1-pill-bug",
-          "photo": {
-            "file": "pill-bug.webp",
-            "thumb": "thumbs/pill-bug.webp"
-          },
-          "clues": {
-            "wings": "No wings.",
-            "mouthparts": "Chewing: it feeds mostly on decaying plant matter.",
-            "antennae": "Two pairs of antennae (one pair is very small).",
-            "legs": "Many legs (seven pairs); it can roll into a ball.",
-            "habitat": "Damp places under pots, stones and mulch."
-          },
-          "answer": {
-            "group": "other-arthropod",
-            "order": "crustacea"
-          },
-          "keyClues": [
-            "antennae",
-            "legs"
-          ],
-          "why": "Many legs and two pairs of antennae: a crustacean, like crabs and shrimps (class Crustacea).",
-          "tip": "Insects have one pair of antennae; crustaceans have two.",
-          "dex": {
-            "id": "pill-bug",
-            "common": "Pill bug (woodlouse)",
-            "scientific": "Armadillidium vulgare",
-            "order": "Isopoda (class Crustacea)",
-            "keyClues": [
-              "2 pairs of antennae",
-              "many legs",
-              "rolls into a ball"
-            ],
-            "damage": "Mostly a decomposer.",
-            "role": "other"
-          }
         }
       ]
     },
     {
+      "lab": 2,
+      "title": "Pest Identification: Name That Order",
+      "topic": "The main orders of insect pests",
+      "lesson": "Arthropod Pests",
+      "instructions": "Zoom in on the wings and the mouthparts. The key asks how many pairs of wings there are, what the front wings are like and how the insect feeds.",
+      "freeReveals": 99,
+      "revealPenalty": 0,
+      "looksPerLevel": 3,
+      "lookPenalty": 1,
       "triesPerSpecimen": 3,
       "tryPenalty": 4,
+      "maxTryPenalty": 20,
       "hintPenalty": 5,
       "hintsPerLevel": 2,
-      "title": "Pest Identification: Name That Order",
-      "topic": "Recognize insect orders by their wings and mouthparts",
-      "lesson": "Recognizing Insect Orders",
-      "instructions": "Every specimen is an insect. Use the wings and mouthparts clues first: they decide the order.",
-      "stepCount": 2,
-      "freeClues": 2,
-      "cluePenalty": 0,
-      "background": "field",
-      "options": {
-        "group": [
-          {
-            "id": "insect",
-            "label": "Insect"
+      "key": {
+        "start": "pairs",
+        "nodes": {
+          "pairs": {
+            "q": "How many pairs of wings does it have?",
+            "needs": "wings",
+            "options": [
+              {
+                "id": "one",
+                "label": "One pair of clear wings",
+                "result": "diptera",
+                "whyNot": "True flies (Diptera) have only one pair of wings. This insect has two pairs (the front pair may be covers)."
+              },
+              {
+                "id": "two",
+                "label": "Two pairs (the front pair may be hard or leathery covers)",
+                "next": "front",
+                "whyNot": "Look again: this insect has only one pair of wings, so it is a fly."
+              }
+            ]
           },
-          {
-            "id": "spider-mite",
-            "label": "Spider or mite"
+          "front": {
+            "q": "What are the front wings like?",
+            "needs": "wings",
+            "options": [
+              {
+                "id": "hard",
+                "label": "Hard, shell-like covers that meet in a straight line",
+                "result": "coleoptera",
+                "whyNot": "Hard wing covers mean beetles (Coleoptera). These front wings are not hard shells."
+              },
+              {
+                "id": "scales",
+                "label": "Covered with tiny scales, like dust",
+                "result": "lepidoptera",
+                "whyNot": "Scaly wings mean moths and butterflies (Lepidoptera). These wings have no scales."
+              },
+              {
+                "id": "leathery",
+                "label": "Leathery, or half hard and half thin",
+                "next": "mouth",
+                "whyNot": "Leathery or half-hard wings belong to grasshoppers and true bugs. These wings are different."
+              }
+            ]
           },
-          {
-            "id": "other-arthropod",
-            "label": "Other arthropod (millipede, centipede, crustacean)"
-          },
-          {
-            "id": "vertebrate",
-            "label": "Vertebrate (has a backbone)"
+          "mouth": {
+            "q": "What are its mouthparts like?",
+            "needs": "mouthparts",
+            "options": [
+              {
+                "id": "beak",
+                "label": "A long beak for piercing and sucking",
+                "result": "hemiptera",
+                "whyNot": "A sucking beak means a true bug (Hemiptera). This insect chews with jaws."
+              },
+              {
+                "id": "jaws",
+                "label": "Strong jaws for biting and chewing",
+                "result": "orthoptera",
+                "whyNot": "Leathery wings and chewing jaws mean grasshoppers (Orthoptera). This insect sucks with a beak."
+              }
+            ]
           }
-        ],
-        "order": [
-          {
-            "id": "orthoptera",
-            "label": "Orthoptera"
+        },
+        "results": {
+          "diptera": {
+            "label": "Diptera (true flies)",
+            "note": "one pair of wings"
           },
-          {
-            "id": "coleoptera",
-            "label": "Coleoptera"
+          "coleoptera": {
+            "label": "Coleoptera (beetles)",
+            "note": "hard front wings"
           },
-          {
-            "id": "lepidoptera",
-            "label": "Lepidoptera"
+          "lepidoptera": {
+            "label": "Lepidoptera (moths, butterflies)",
+            "note": "scaly wings; caterpillar larvae"
           },
-          {
-            "id": "diptera",
-            "label": "Diptera"
+          "hemiptera": {
+            "label": "Hemiptera (true bugs, hoppers)",
+            "note": "piercing-sucking beak"
           },
-          {
-            "id": "hymenoptera",
-            "label": "Hymenoptera"
-          },
-          {
-            "id": "hemiptera",
-            "label": "Hemiptera"
-          },
-          {
-            "id": "thysanoptera",
-            "label": "Thysanoptera"
-          },
-          {
-            "id": "blattodea",
-            "label": "Blattodea"
-          },
-          {
-            "id": "dermaptera",
-            "label": "Dermaptera"
-          },
-          {
-            "id": "neuroptera",
-            "label": "Neuroptera"
-          },
-          {
-            "id": "odonata",
-            "label": "Odonata"
+          "orthoptera": {
+            "label": "Orthoptera (grasshoppers)",
+            "note": "leathery wings, chewing jaws"
           }
-        ]
+        }
       },
       "specimens": [
         {
-          "id": "l2-locust",
+          "id": "l2-rice-bug",
+          "card": "arthropod",
           "photo": {
-            "file": "migratory-locust.webp",
-            "thumb": "thumbs/migratory-locust.webp"
+            "file": "rice-bug.webp",
+            "thumb": "thumbs/rice-bug.webp"
           },
-          "clues": {
-            "wings": "Narrow, leathery front wings; membranous hind wings folded underneath.",
-            "mouthparts": "Chewing mouthparts.",
-            "legs": "Hind legs enlarged for jumping.",
-            "lifecycle": "Gradual metamorphosis.",
-            "damage": "Defoliates grasses, corn, rice and sugarcane; migratory locusts travel far."
-          },
-          "answer": {
-            "group": "insect",
-            "order": "orthoptera"
-          },
-          "keyClues": [
-            "wings",
-            "legs"
+          "features": [
+            {
+              "id": "wings",
+              "cat": "wings",
+              "title": "Half hard, half thin wings",
+              "text": "The front wings are hard near the body and thin at the tips, folded flat over the back.",
+              "hotspot": {
+                "x": 70,
+                "y": 57,
+                "r": 6,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "A sucking beak",
+              "text": "A long thin beak under the head: it pierces grains and sucks the milky juice.",
+              "hotspot": {
+                "x": 45,
+                "y": 45,
+                "r": 4,
+                "zoom": 3
+              }
+            },
+            {
+              "id": "antennae",
+              "cat": "antennae",
+              "title": "Very long antennae",
+              "text": "Antennae longer than the body.",
+              "hotspot": {
+                "x": 36,
+                "y": 25,
+                "r": 6,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "legs",
+              "cat": "legs",
+              "title": "Six long legs",
+              "text": "Six long, thin legs.",
+              "hotspot": {
+                "x": 45,
+                "y": 62,
+                "r": 6,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "damage",
+              "cat": "damage",
+              "title": "Damage",
+              "text": "Sucks the milky sap of developing rice grains, leaving empty or spotted grains."
+            }
           ],
-          "why": "Narrow leathery front wings and large jumping hind legs: Orthoptera.",
-          "tip": "Orthoptera: grasshoppers, locusts and crickets.",
+          "answer": {
+            "kind": "hemiptera"
+          },
+          "why": "A piercing-sucking beak and half-hard front wings: a true bug (Hemiptera).",
+          "tip": "Hemiptera includes major pests and virus vectors.",
           "dex": {
-            "id": "migratory-locust",
-            "common": "Migratory locust",
-            "scientific": "Locusta migratoria",
-            "order": "Orthoptera",
+            "id": "rice-bug",
+            "common": "Rice bug",
+            "scientific": "Leptocorisa oratoria",
+            "order": "Hemiptera",
             "keyClues": [
-              "leathery front wings",
-              "jumping hind legs",
-              "chewing"
+              "piercing-sucking beak",
+              "half-hard front wings"
             ],
-            "damage": "Defoliates grasses, corn, rice and sugarcane.",
+            "damage": "Sucks developing rice grains.",
             "role": "pest"
           }
         },
         {
           "id": "l2-weevil",
+          "card": "arthropod",
           "photo": {
             "file": "rice-weevil.webp",
             "thumb": "thumbs/rice-weevil.webp"
           },
-          "clues": {
-            "wings": "Hard front wings (elytra) meeting in a straight line down the back.",
-            "mouthparts": "Chewing mouthparts at the tip of a long snout.",
-            "antennae": "Elbowed antennae on the snout.",
-            "lifecycle": "Complete metamorphosis: egg, larva, pupa, adult.",
-            "damage": "Weevils damage grain in storage.",
-            "habitat": "Stored rice and corn grain."
-          },
-          "answer": {
-            "group": "insect",
-            "order": "coleoptera"
-          },
-          "keyClues": [
-            "wings",
-            "mouthparts"
+          "features": [
+            {
+              "id": "wings",
+              "cat": "wings",
+              "title": "Hard wing covers",
+              "text": "Hard, pitted front wings (elytra) meet in a straight line down the back.",
+              "hotspot": {
+                "x": 65,
+                "y": 38,
+                "r": 9,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "A long snout with jaws",
+              "text": "A long snout with tiny chewing jaws at the tip: it chews into grains.",
+              "hotspot": {
+                "x": 28,
+                "y": 66,
+                "r": 6,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "antennae",
+              "cat": "antennae",
+              "title": "Elbowed antennae",
+              "text": "Bent, clubbed antennae on the snout.",
+              "hotspot": {
+                "x": 33,
+                "y": 70,
+                "r": 5,
+                "zoom": 2.5
+              }
+            },
+            {
+              "id": "legs",
+              "cat": "legs",
+              "title": "Six legs",
+              "text": "Six short, strong legs.",
+              "hotspot": {
+                "x": 52,
+                "y": 72,
+                "r": 6,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "habitat",
+              "cat": "habitat",
+              "title": "Habitat",
+              "text": "Stored rice and corn grain."
+            }
           ],
+          "answer": {
+            "kind": "coleoptera"
+          },
           "why": "Hard front wings meeting in a straight line: a beetle (Coleoptera), a weevil.",
           "tip": "Coleoptera is the largest order: beetles and weevils.",
           "dex": {
@@ -459,25 +691,70 @@
         },
         {
           "id": "l2-diamondback",
+          "card": "arthropod",
           "photo": {
             "file": "diamondback-moth.webp",
             "thumb": "thumbs/diamondback-moth.webp"
           },
-          "clues": {
-            "wings": "Four wings covered with tiny scales.",
-            "mouthparts": "The adult siphons with a coiled tongue; the larva (caterpillar) chews.",
-            "antennae": "Long, thin antennae.",
-            "lifecycle": "Complete metamorphosis: the caterpillars are the stage that damages crops.",
-            "damage": "Its caterpillars chew holes in cabbage and other crucifer leaves."
-          },
-          "answer": {
-            "group": "insect",
-            "order": "lepidoptera"
-          },
-          "keyClues": [
-            "wings",
-            "mouthparts"
+          "features": [
+            {
+              "id": "wings",
+              "cat": "wings",
+              "title": "Scaly wings",
+              "text": "The wings are covered with tiny scales, like dust, and folded like a roof.",
+              "hotspot": {
+                "x": 32,
+                "y": 52,
+                "r": 8,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "antennae",
+              "cat": "antennae",
+              "title": "Long thin antennae",
+              "text": "Two long, ringed antennae pointing forward.",
+              "hotspot": {
+                "x": 80,
+                "y": 42,
+                "r": 6,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "A coiled sucking tube",
+              "text": "A thin tube (proboscis) curled under the head: adults sip nectar.",
+              "hotspot": {
+                "x": 62,
+                "y": 50,
+                "r": 4,
+                "zoom": 3
+              }
+            },
+            {
+              "id": "legs",
+              "cat": "legs",
+              "title": "Long thin legs",
+              "text": "Thin legs under the folded wings.",
+              "hotspot": {
+                "x": 62,
+                "y": 63,
+                "r": 5,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "lifecycle",
+              "cat": "lifecycle",
+              "title": "Life cycle",
+              "text": "Complete metamorphosis: the caterpillars are the stage that damages crops."
+            }
           ],
+          "answer": {
+            "kind": "lepidoptera"
+          },
           "why": "Wings covered with scales and a coiled tongue: a moth (Lepidoptera).",
           "tip": "Control the larvae, not the adult moths.",
           "dex": {
@@ -496,23 +773,70 @@
         },
         {
           "id": "l2-fruit-fly",
+          "card": "arthropod",
           "photo": {
             "file": "oriental-fruit-fly.webp",
             "thumb": "thumbs/oriental-fruit-fly.webp"
           },
-          "clues": {
-            "wings": "Only one pair of wings; the hind pair is reduced to tiny knobs (halteres).",
-            "mouthparts": "Sponging mouthparts.",
-            "lifecycle": "Complete metamorphosis; the larvae (maggots) have no legs.",
-            "damage": "Fruit flies damage fruits such as mango."
-          },
-          "answer": {
-            "group": "insect",
-            "order": "diptera"
-          },
-          "keyClues": [
-            "wings"
+          "features": [
+            {
+              "id": "wings",
+              "cat": "wings",
+              "title": "One pair of clear wings",
+              "text": "Only one pair of clear wings. The back pair are tiny knobs (halteres).",
+              "hotspot": {
+                "x": 78,
+                "y": 46,
+                "r": 6,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "A sponge-like mouth",
+              "text": "A sponge-like mouthpart for lapping up liquids.",
+              "hotspot": {
+                "x": 59,
+                "y": 72,
+                "r": 4,
+                "zoom": 3
+              }
+            },
+            {
+              "id": "antennae",
+              "cat": "antennae",
+              "title": "Big eyes, short antennae",
+              "text": "Large eyes and very short antennae.",
+              "hotspot": {
+                "x": 55,
+                "y": 67,
+                "r": 5,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "legs",
+              "cat": "legs",
+              "title": "Six legs",
+              "text": "Six thin legs.",
+              "hotspot": {
+                "x": 37,
+                "y": 61,
+                "r": 5,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "damage",
+              "cat": "damage",
+              "title": "Damage",
+              "text": "Fruit flies damage fruits such as mango."
+            }
           ],
+          "answer": {
+            "kind": "diptera"
+          },
           "why": "Only one pair of wings: a true fly (Diptera).",
           "tip": "One pair of wings means Diptera.",
           "dex": {
@@ -528,303 +852,283 @@
             "damage": "Maggots damage fruits such as mango.",
             "role": "pest"
           }
-        },
-        {
-          "id": "l2-thrips",
-          "photo": {
-            "file": "thrips.webp",
-            "thumb": "thumbs/thrips.webp"
-          },
-          "clues": {
-            "wings": "Very narrow wings fringed with hairs.",
-            "mouthparts": "Rasping-sucking mouthparts.",
-            "legs": "An extremely small insect, smaller than a grain of rice.",
-            "lifecycle": "Gradual metamorphosis with resting stages.",
-            "damage": "Silvery streaks, scarring and distorted leaves and flowers; thrips can spread viruses."
-          },
-          "answer": {
-            "group": "insect",
-            "order": "thysanoptera"
-          },
-          "keyClues": [
-            "wings",
-            "mouthparts"
-          ],
-          "why": "An extremely small insect with narrow, fringed wings: thrips (Thysanoptera).",
-          "tip": "Thrips are monitored with sticky traps.",
-          "dex": {
-            "id": "thrips",
-            "common": "Western flower thrips",
-            "scientific": "Frankliniella occidentalis",
-            "order": "Thysanoptera",
-            "keyClues": [
-              "narrow fringed wings",
-              "rasping-sucking",
-              "tiny"
-            ],
-            "damage": "Silvery streaks, scarring and distortion; virus vector.",
-            "tactics": [
-              "Monitor with sticky traps"
-            ],
-            "role": "pest"
-          }
-        },
-        {
-          "id": "l2-termite",
-          "photo": {
-            "file": "termite.webp",
-            "thumb": "thumbs/termite.webp"
-          },
-          "clues": {
-            "wings": "Workers have no wings; reproductive termites have two equal pairs.",
-            "mouthparts": "Chewing mouthparts.",
-            "antennae": "Short, bead-like antennae.",
-            "lifecycle": "Gradual metamorphosis; termites live in colonies.",
-            "damage": "Termites damage timber and some crops."
-          },
-          "answer": {
-            "group": "insect",
-            "order": "blattodea"
-          },
-          "keyClues": [
-            "wings",
-            "lifecycle"
-          ],
-          "why": "A colony insect whose reproductives have two equal pairs of wings: a termite (Blattodea, with the cockroaches).",
-          "tip": "Termites live in colonies, like ants, but belong with the cockroaches.",
-          "dex": {
-            "id": "termite",
-            "common": "Subterranean termite",
-            "scientific": "Coptotermes formosanus",
-            "order": "Blattodea",
-            "keyClues": [
-              "lives in colonies",
-              "two equal pairs of wings (reproductives)",
-              "chewing"
-            ],
-            "damage": "Damages timber and some crops.",
-            "role": "pest"
-          }
-        },
-        {
-          "id": "l2-earwig",
-          "photo": {
-            "file": "earwig.webp",
-            "thumb": "thumbs/earwig.webp"
-          },
-          "clues": {
-            "wings": "Short front wings; the hind wings are folded underneath.",
-            "mouthparts": "Chewing mouthparts.",
-            "legs": "A pair of pincer-like forceps (cerci) at the end of the abdomen.",
-            "lifecycle": "Gradual metamorphosis.",
-            "damage": "Earwigs are omnivores; some are predators used against fall armyworm.",
-            "habitat": "Hides in soil, leaf litter and in the whorls of corn plants."
-          },
-          "answer": {
-            "group": "insect",
-            "order": "dermaptera"
-          },
-          "keyClues": [
-            "legs",
-            "wings"
-          ],
-          "why": "Forceps at the end of the abdomen and short front wings: an earwig (Dermaptera).",
-          "tip": "The Department of Agriculture uses earwigs against fall armyworm.",
-          "dex": {
-            "id": "earwig",
-            "common": "Earwig",
-            "scientific": "Forficula auricularia",
-            "order": "Dermaptera",
-            "keyClues": [
-              "forceps at the tail",
-              "short front wings"
-            ],
-            "damage": "None to crops for predatory species.",
-            "enemies": [
-              "Fall armyworm larvae"
-            ],
-            "role": "enemy"
-          }
-        },
-        {
-          "id": "l2-rice-bug",
-          "photo": {
-            "file": "rice-bug.webp",
-            "thumb": "thumbs/rice-bug.webp"
-          },
-          "clues": {
-            "wings": "Front wings half-hard, half-membranous: a true bug.",
-            "mouthparts": "A needle-like piercing-sucking beak.",
-            "antennae": "Long antennae.",
-            "lifecycle": "Gradual metamorphosis: nymphs and adults both feed.",
-            "damage": "Sucks the milky sap of developing rice grains, leaving empty or spotted grains."
-          },
-          "answer": {
-            "group": "insect",
-            "order": "hemiptera"
-          },
-          "keyClues": [
-            "mouthparts",
-            "wings"
-          ],
-          "why": "A piercing-sucking beak and half-hard front wings: a true bug (Hemiptera).",
-          "tip": "Hemiptera includes major pests and virus vectors.",
-          "dex": {
-            "id": "rice-bug",
-            "common": "Rice bug",
-            "scientific": "Leptocorisa oratoria",
-            "order": "Hemiptera",
-            "keyClues": [
-              "piercing-sucking beak",
-              "half-hard front wings"
-            ],
-            "damage": "Sucks developing rice grains.",
-            "role": "pest"
-          }
         }
       ]
     },
     {
+      "lab": 2,
+      "title": "Pest Identification: Pests in the Field",
+      "topic": "Representative insect pests of rice and corn",
+      "lesson": "Representative Insect Pests",
+      "instructions": "Use the lens and the key to find the order, then read the damage and habitat on the Field Card to pick the pest. Reveals after the first 4 on a specimen cost a point.",
+      "introduces": "species",
+      "species": true,
+      "freeReveals": 4,
+      "revealPenalty": 1,
+      "maxRevealPenalty": 10,
+      "looksPerLevel": 3,
+      "lookPenalty": 2,
       "triesPerSpecimen": 3,
       "tryPenalty": 4,
+      "maxTryPenalty": 20,
       "hintPenalty": 5,
       "hintsPerLevel": 2,
-      "title": "Pest Identification: Pests in the Field",
-      "topic": "Insect pests of rice, corn, coconut and banana, and their damage",
-      "lesson": "Representative Insect Pests and Principles of Insect Pest Management",
-      "instructions": "Name the group, the order and the pest. The damage and habitat clues tell look-alikes apart. From now on, clues after the first two cost 2 points each.",
-      "stepCount": 3,
-      "introduces": "species",
-      "freeClues": 2,
-      "cluePenalty": 2,
-      "background": "field",
-      "options": {
-        "group": [
-          {
-            "id": "insect",
-            "label": "Insect"
+      "key": {
+        "start": "winged",
+        "nodes": {
+          "winged": {
+            "q": "Does it have wings?",
+            "needs": "wings",
+            "options": [
+              {
+                "id": "yes",
+                "label": "Yes: it is an adult with wings",
+                "next": "pairs",
+                "whyNot": "This one has no wings yet: it is a young stage (a larva)."
+              },
+              {
+                "id": "no",
+                "label": "No wings: a soft young stage (larva)",
+                "next": "larva",
+                "whyNot": "Look again: this one is an adult with wings."
+              }
+            ]
           },
-          {
-            "id": "spider-mite",
-            "label": "Spider or mite"
+          "pairs": {
+            "q": "How many pairs of wings does it have?",
+            "needs": "wings",
+            "options": [
+              {
+                "id": "one",
+                "label": "One pair of clear wings",
+                "result": "diptera",
+                "whyNot": "True flies (Diptera) have only one pair of wings. This insect has two pairs (the front pair may be covers)."
+              },
+              {
+                "id": "two",
+                "label": "Two pairs (the front pair may be hard or leathery covers)",
+                "next": "front",
+                "whyNot": "Look again: this insect has only one pair of wings, so it is a fly."
+              }
+            ]
           },
-          {
-            "id": "other-arthropod",
-            "label": "Other arthropod (millipede, centipede, crustacean)"
+          "front": {
+            "q": "What are the front wings like?",
+            "needs": "wings",
+            "options": [
+              {
+                "id": "hard",
+                "label": "Hard, shell-like covers that meet in a straight line",
+                "result": "coleoptera",
+                "whyNot": "Hard wing covers mean beetles (Coleoptera). These front wings are not hard shells."
+              },
+              {
+                "id": "scales",
+                "label": "Covered with tiny scales, like dust",
+                "result": "lepidoptera",
+                "whyNot": "Scaly wings mean moths and butterflies (Lepidoptera). These wings have no scales."
+              },
+              {
+                "id": "leathery",
+                "label": "Clear or half-hard, held like a roof over the body",
+                "next": "mouth",
+                "whyNot": "Leathery or half-hard wings belong to grasshoppers and true bugs. These wings are different."
+              }
+            ]
           },
-          {
-            "id": "vertebrate",
-            "label": "Vertebrate (has a backbone)"
+          "mouth": {
+            "q": "What are its mouthparts like?",
+            "needs": "mouthparts",
+            "options": [
+              {
+                "id": "beak",
+                "label": "A long beak for piercing and sucking",
+                "result": "hemiptera",
+                "whyNot": "A sucking beak means a true bug (Hemiptera). This insect chews with jaws."
+              },
+              {
+                "id": "jaws",
+                "label": "Strong jaws for biting and chewing",
+                "result": "orthoptera",
+                "whyNot": "Leathery wings and chewing jaws mean grasshoppers (Orthoptera). This insect sucks with a beak."
+              }
+            ]
+          },
+          "larva": {
+            "q": "What legs does the larva have?",
+            "needs": "legs",
+            "options": [
+              {
+                "id": "prolegs",
+                "label": "3 pairs of true legs and fleshy false legs on the belly",
+                "result": "lepidoptera-larva",
+                "whyNot": "Caterpillars (moth larvae) have false legs on the belly. This larva has only true legs."
+              },
+              {
+                "id": "true-only",
+                "label": "Only 3 pairs of true legs and a C-shaped body",
+                "result": "coleoptera-larva",
+                "whyNot": "Beetle grubs have only 3 pairs of true legs and a C-shaped body. This larva has false legs too."
+              }
+            ]
           }
-        ],
-        "order": [
-          {
-            "id": "orthoptera",
-            "label": "Orthoptera"
+        },
+        "results": {
+          "diptera": {
+            "label": "Diptera (true flies)",
+            "note": "one pair of wings"
           },
-          {
-            "id": "coleoptera",
-            "label": "Coleoptera"
+          "coleoptera": {
+            "label": "Coleoptera (beetles)",
+            "note": "hard front wings"
           },
-          {
-            "id": "lepidoptera",
-            "label": "Lepidoptera"
+          "lepidoptera": {
+            "label": "Lepidoptera (moths, butterflies)",
+            "note": "scaly wings; caterpillar larvae"
           },
-          {
-            "id": "diptera",
-            "label": "Diptera"
+          "hemiptera": {
+            "label": "Hemiptera (true bugs, hoppers)",
+            "note": "piercing-sucking beak"
           },
-          {
-            "id": "hemiptera",
-            "label": "Hemiptera"
+          "orthoptera": {
+            "label": "Orthoptera (grasshoppers)",
+            "note": "leathery wings, chewing jaws"
           },
-          {
-            "id": "thysanoptera",
-            "label": "Thysanoptera"
+          "lepidoptera-larva": {
+            "label": "Lepidoptera: a caterpillar (moth larva)",
+            "note": "true legs and false legs on the belly"
+          },
+          "coleoptera-larva": {
+            "label": "Coleoptera: a grub (beetle larva)",
+            "note": "only true legs, C-shaped body"
           }
-        ],
-        "species": [
-          {
-            "id": "brown-planthopper",
-            "label": "Brown planthopper"
-          },
-          {
-            "id": "green-leafhopper",
-            "label": "Green leafhopper"
-          },
-          {
-            "id": "rice-bug",
-            "label": "Rice bug"
-          },
-          {
-            "id": "whitefly",
-            "label": "Whitefly"
-          },
-          {
-            "id": "yellow-stem-borer",
-            "label": "Yellow stem borer"
-          },
-          {
-            "id": "fall-armyworm",
-            "label": "Fall armyworm"
-          },
-          {
-            "id": "cutworm",
-            "label": "Cutworm"
-          },
-          {
-            "id": "leaf-folder",
-            "label": "Rice leaf folder"
-          },
-          {
-            "id": "rhinoceros-beetle",
-            "label": "Coconut rhinoceros beetle"
-          },
-          {
-            "id": "rice-weevil",
-            "label": "Rice weevil"
-          },
-          {
-            "id": "banana-aphid",
-            "label": "Banana aphid"
-          },
-          {
-            "id": "mealybug",
-            "label": "Mealybug"
-          }
-        ]
+        }
       },
+      "speciesOptions": [
+        {
+          "id": "brown-planthopper",
+          "label": "Brown planthopper",
+          "note": "Sucks sap at the base of rice plants: hopperburn."
+        },
+        {
+          "id": "green-leafhopper",
+          "label": "Green leafhopper",
+          "note": "Sucks rice leaves; spreads the tungro virus."
+        },
+        {
+          "id": "rice-bug",
+          "label": "Rice bug",
+          "note": "Sucks milky rice grains: empty or spotted grains."
+        },
+        {
+          "id": "yellow-stem-borer",
+          "label": "Yellow stem borer",
+          "note": "Larvae bore inside rice stems: deadheart and whitehead."
+        },
+        {
+          "id": "leaf-folder",
+          "label": "Rice leaf folder",
+          "note": "Larvae fold rice leaves and scrape them white."
+        },
+        {
+          "id": "fall-armyworm",
+          "label": "Fall armyworm",
+          "note": "Larvae chew corn leaves in the whorl and leave sawdust-like frass."
+        },
+        {
+          "id": "cutworm",
+          "label": "Cutworm",
+          "note": "Larvae cut young plants at the soil line at night."
+        },
+        {
+          "id": "rhinoceros-beetle",
+          "label": "Coconut rhinoceros beetle",
+          "note": "Bores into coconut crowns: V-shaped cuts on the fronds."
+        },
+        {
+          "id": "rice-weevil",
+          "label": "Rice weevil",
+          "note": "Bores into stored grain."
+        }
+      ],
       "specimens": [
         {
           "id": "l3-bph",
+          "card": "arthropod",
           "photo": {
             "file": "brown-planthopper.webp",
             "thumb": "thumbs/brown-planthopper.webp"
           },
-          "clues": {
-            "wings": "Wings held roof-like over the body; there are short-winged and long-winged adults.",
-            "mouthparts": "A piercing-sucking beak.",
-            "antennae": "Very short antennae.",
-            "lifecycle": "Winged adults arrive and lay eggs; the nymphs molt four to five times.",
-            "damage": "Nymphs and adults suck sap at the base of rice plants; heavy infestations cause hopperburn: plants dry out and collapse.",
-            "habitat": "The base of rice plants, from tillering to flowering."
-          },
+          "features": [
+            {
+              "id": "wings",
+              "cat": "wings",
+              "title": "Clear wings held like a roof",
+              "text": "Clear front wings held like a roof over the body.",
+              "hotspot": {
+                "x": 55,
+                "y": 62,
+                "r": 8,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "A sucking beak",
+              "text": "A beak under the head for piercing rice stems and sucking sap.",
+              "hotspot": {
+                "x": 35,
+                "y": 30,
+                "r": 4,
+                "zoom": 3.5
+              }
+            },
+            {
+              "id": "antennae",
+              "cat": "antennae",
+              "title": "Short antennae",
+              "text": "Very short, bristle-like antennae.",
+              "hotspot": {
+                "x": 45,
+                "y": 24,
+                "r": 4,
+                "zoom": 3
+              }
+            },
+            {
+              "id": "legs",
+              "cat": "legs",
+              "title": "Spiny jumping legs",
+              "text": "Six legs; the back legs are spiny and good for jumping.",
+              "hotspot": {
+                "x": 30,
+                "y": 52,
+                "r": 6,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "damage",
+              "cat": "damage",
+              "title": "Damage",
+              "text": "Nymphs and adults suck sap at the base of rice plants; heavy infestations cause hopperburn: plants dry out and collapse."
+            },
+            {
+              "id": "habitat",
+              "cat": "habitat",
+              "title": "Habitat",
+              "text": "The base of rice plants, from tillering to flowering."
+            }
+          ],
           "answer": {
-            "group": "insect",
-            "order": "hemiptera",
+            "kind": "hemiptera",
             "species": "brown-planthopper"
           },
-          "choices": {
-            "species": [
-              "brown-planthopper",
-              "green-leafhopper",
-              "rice-bug",
-              "whitefly"
-            ]
-          },
-          "keyClues": [
-            "damage",
-            "habitat"
+          "speciesChoices": [
+            "brown-planthopper",
+            "green-leafhopper",
+            "rice-bug"
           ],
           "why": "A piercing-sucking hopper at the base of rice plants that causes hopperburn: the brown planthopper.",
           "tip": "Conserve spiders and mirid bugs that eat its eggs and nymphs; avoid unnecessary sprays.",
@@ -853,32 +1157,81 @@
         },
         {
           "id": "l3-ysb",
+          "card": "arthropod",
           "photo": {
             "file": "yellow-stem-borer.webp",
             "thumb": "thumbs/yellow-stem-borer.webp"
           },
-          "clues": {
-            "wings": "Four wings covered with tiny scales.",
-            "mouthparts": "The adult siphons; the larva chews.",
-            "lifecycle": "Complete metamorphosis; the larvae bore into rice tillers.",
-            "damage": "Larvae bore into tillers: deadheart in the vegetative stage, whitehead (whitish panicles with empty grains) in the reproductive stage.",
-            "habitat": "Rice fields; like many moths, the adults are active at night."
-          },
+          "features": [
+            {
+              "id": "wings",
+              "cat": "wings",
+              "title": "Scaly wings",
+              "text": "Wings covered with scales, held flat like a tent; a small dark dot on each front wing.",
+              "hotspot": {
+                "x": 35,
+                "y": 72,
+                "r": 8,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "antennae",
+              "cat": "antennae",
+              "title": "Thin antennae",
+              "text": "Two thin antennae.",
+              "hotspot": {
+                "x": 52,
+                "y": 25,
+                "r": 6,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "A coiled tube",
+              "text": "A sucking tube rolled up under the head.",
+              "hotspot": {
+                "x": 41,
+                "y": 24,
+                "r": 4,
+                "zoom": 3
+              }
+            },
+            {
+              "id": "legs",
+              "cat": "legs",
+              "title": "Six thin legs",
+              "text": "Six thin legs.",
+              "hotspot": {
+                "x": 25,
+                "y": 47,
+                "r": 6,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "damage",
+              "cat": "damage",
+              "title": "Damage",
+              "text": "Larvae bore into tillers: deadheart in the vegetative stage, whitehead (whitish panicles with empty grains) in the reproductive stage."
+            },
+            {
+              "id": "habitat",
+              "cat": "habitat",
+              "title": "Habitat",
+              "text": "Rice fields; like many moths, the adults are active at night."
+            }
+          ],
           "answer": {
-            "group": "insect",
-            "order": "lepidoptera",
+            "kind": "lepidoptera",
             "species": "yellow-stem-borer"
           },
-          "choices": {
-            "species": [
-              "yellow-stem-borer",
-              "fall-armyworm",
-              "leaf-folder",
-              "cutworm"
-            ]
-          },
-          "keyClues": [
-            "damage"
+          "speciesChoices": [
+            "yellow-stem-borer",
+            "leaf-folder",
+            "fall-armyworm"
           ],
           "why": "A scaly-winged rice moth whose larvae bore into tillers (deadheart, whitehead): the yellow stem borer.",
           "tip": "Resistant varieties, changed every two to four seasons; egg parasitoids attack its eggs.",
@@ -907,34 +1260,81 @@
         },
         {
           "id": "l3-faw",
+          "card": "arthropod",
           "photo": {
             "file": "fall-armyworm.webp",
             "thumb": "thumbs/fall-armyworm.webp"
           },
-          "clues": {
-            "wings": "No wings yet: this is a caterpillar, the larva of a moth.",
-            "mouthparts": "Chewing mouthparts.",
-            "legs": "Three pairs of true legs, plus fleshy prolegs on the abdomen.",
-            "lifecycle": "Complete metamorphosis: egg, larva, pupa, adult moth. Young armyworms feed in groups.",
-            "damage": "The larva feeds on the leaves and other parts of corn, rice and other crops.",
-            "habitat": "First reported in the Philippines in June 2019 in Piat, Cagayan; it later spread as far as Mindanao."
-          },
+          "features": [
+            {
+              "id": "wings",
+              "cat": "wings",
+              "title": "No wings yet",
+              "text": "No wings: this is a larva, a young stage.",
+              "hotspot": {
+                "x": 75,
+                "y": 60,
+                "r": 8,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "legs",
+              "cat": "legs",
+              "title": "True legs and false legs",
+              "text": "Short true legs near the head and fleshy false legs (prolegs) along the belly.",
+              "hotspot": {
+                "x": 28,
+                "y": 72,
+                "r": 6,
+                "zoom": 2.5
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "Chewing jaws",
+              "text": "A hard head with strong jaws: it chews leaves.",
+              "hotspot": {
+                "x": 18,
+                "y": 55,
+                "r": 5,
+                "zoom": 2.5
+              }
+            },
+            {
+              "id": "body",
+              "cat": "body",
+              "title": "A soft, striped body",
+              "text": "A soft, segmented body with stripes along the sides.",
+              "hotspot": {
+                "x": 45,
+                "y": 75,
+                "r": 8,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "damage",
+              "cat": "damage",
+              "title": "Damage",
+              "text": "The larva feeds on the leaves and other parts of corn, rice and other crops."
+            },
+            {
+              "id": "habitat",
+              "cat": "habitat",
+              "title": "Habitat",
+              "text": "First reported in the Philippines in June 2019 in Piat, Cagayan; it later spread as far as Mindanao."
+            }
+          ],
           "answer": {
-            "group": "insect",
-            "order": "lepidoptera",
+            "kind": "lepidoptera-larva",
             "species": "fall-armyworm"
           },
-          "choices": {
-            "species": [
-              "fall-armyworm",
-              "cutworm",
-              "yellow-stem-borer",
-              "leaf-folder"
-            ]
-          },
-          "keyClues": [
-            "damage",
-            "habitat"
+          "speciesChoices": [
+            "fall-armyworm",
+            "cutworm",
+            "leaf-folder"
           ],
           "why": "A chewing caterpillar on corn, new to the Philippines since 2019: the fall armyworm (Lepidoptera).",
           "tip": "The DA uses pheromone lures, Trichogramma chilonis against its eggs and Metarhizium against its larvae.",
@@ -964,35 +1364,81 @@
         },
         {
           "id": "l3-crb",
+          "card": "arthropod",
           "photo": {
             "file": "rhinoceros-beetle.webp",
             "thumb": "thumbs/rhinoceros-beetle.webp"
           },
-          "clues": {
-            "wings": "Hard front wings (elytra) meeting in a straight line down the back.",
-            "mouthparts": "Chewing mouthparts.",
-            "antennae": "Short, clubbed antennae.",
-            "legs": "Strong, spiny legs and a horn on the head.",
-            "lifecycle": "Complete metamorphosis (egg, larva, pupa, adult); it breeds in decaying coconut logs.",
-            "damage": "V-shaped damage on coconut fronds and early nut fall.",
-            "habitat": "Coconut palms: the most prevalent pest of coconut."
-          },
+          "features": [
+            {
+              "id": "wings",
+              "cat": "wings",
+              "title": "Hard wing covers",
+              "text": "Hard, shiny front wings (elytra) cover the back.",
+              "hotspot": {
+                "x": 22,
+                "y": 30,
+                "r": 10,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "Chewing jaws",
+              "text": "Strong jaws under the head for chewing.",
+              "hotspot": {
+                "x": 66,
+                "y": 45,
+                "r": 5,
+                "zoom": 2.5
+              }
+            },
+            {
+              "id": "antennae",
+              "cat": "antennae",
+              "title": "Short clubbed antennae",
+              "text": "Short antennae with a club at the tip, near the horn.",
+              "hotspot": {
+                "x": 61,
+                "y": 40,
+                "r": 4,
+                "zoom": 3.5
+              }
+            },
+            {
+              "id": "legs",
+              "cat": "legs",
+              "title": "Strong digging legs",
+              "text": "Six strong, spiny legs.",
+              "hotspot": {
+                "x": 63,
+                "y": 75,
+                "r": 7,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "damage",
+              "cat": "damage",
+              "title": "Damage",
+              "text": "V-shaped damage on coconut fronds and early nut fall."
+            },
+            {
+              "id": "habitat",
+              "cat": "habitat",
+              "title": "Habitat",
+              "text": "Coconut palms: the most prevalent pest of coconut."
+            }
+          ],
           "answer": {
-            "group": "insect",
-            "order": "coleoptera",
+            "kind": "coleoptera",
             "species": "rhinoceros-beetle"
           },
-          "choices": {
-            "species": [
-              "rhinoceros-beetle",
-              "rice-weevil",
-              "mealybug",
-              "cutworm"
-            ]
-          },
-          "keyClues": [
-            "damage",
-            "wings"
+          "speciesChoices": [
+            "rhinoceros-beetle",
+            "rice-weevil",
+            "cutworm"
           ],
           "why": "A large beetle (hard front wings) that cuts V-shapes in coconut fronds: the coconut rhinoceros beetle.",
           "tip": "Clean up its breeding sites, such as decaying coconut logs.",
@@ -1018,298 +1464,293 @@
             ],
             "role": "pest"
           }
-        },
-        {
-          "id": "l3-glh",
-          "photo": {
-            "file": "green-leafhopper.webp",
-            "thumb": "thumbs/green-leafhopper.webp"
-          },
-          "clues": {
-            "wings": "Uniform wings held roof-like over the body.",
-            "mouthparts": "A piercing-sucking beak.",
-            "antennae": "Very short antennae.",
-            "lifecycle": "Gradual metamorphosis.",
-            "damage": "Spreads tungro, a virus disease of rice.",
-            "habitat": "On rice leaves."
-          },
-          "answer": {
-            "group": "insect",
-            "order": "hemiptera",
-            "species": "green-leafhopper"
-          },
-          "choices": {
-            "species": [
-              "green-leafhopper",
-              "brown-planthopper",
-              "rice-bug",
-              "whitefly"
-            ]
-          },
-          "keyClues": [
-            "damage"
-          ],
-          "why": "A hopper with roof-like wings that spreads tungro: the green leafhopper.",
-          "tip": "Leafhopper-resistant rice varieties help against it.",
-          "dex": {
-            "id": "green-leafhopper",
-            "common": "Green leafhopper",
-            "scientific": "Nephotettix virescens",
-            "order": "Hemiptera",
-            "keyClues": [
-              "piercing-sucking beak",
-              "roof-like wings"
-            ],
-            "damage": "Vector of tungro virus in rice.",
-            "tactics": [
-              "Leafhopper-resistant varieties"
-            ],
-            "role": "pest"
-          }
-        },
-        {
-          "id": "l3-aphid",
-          "photo": {
-            "file": "banana-aphid.webp",
-            "thumb": "thumbs/banana-aphid.webp"
-          },
-          "clues": {
-            "wings": "Most are wingless; winged forms appear as the colony grows.",
-            "mouthparts": "A piercing-sucking beak.",
-            "legs": "Small, soft-bodied insects that feed in groups.",
-            "lifecycle": "Gradual metamorphosis; many generations per crop.",
-            "damage": "Spreads banana bunchy top virus; honeydew leads to sooty mould.",
-            "habitat": "Leaf bases and the stem of banana plants."
-          },
-          "answer": {
-            "group": "insect",
-            "order": "hemiptera",
-            "species": "banana-aphid"
-          },
-          "choices": {
-            "species": [
-              "banana-aphid",
-              "mealybug",
-              "whitefly",
-              "brown-planthopper"
-            ]
-          },
-          "keyClues": [
-            "damage",
-            "legs"
-          ],
-          "why": "Small soft insects in groups on banana that spread bunchy top: banana aphids.",
-          "tip": "Ants protect aphids from their natural enemies; lacewing larvae eat aphids.",
-          "dex": {
-            "id": "banana-aphid",
-            "common": "Banana aphid",
-            "scientific": "Pentalonia nigronervosa",
-            "order": "Hemiptera",
-            "keyClues": [
-              "piercing-sucking beak",
-              "lives in groups"
-            ],
-            "damage": "Vector of banana bunchy top; honeydew and sooty mould.",
-            "enemies": [
-              "Lacewing larvae",
-              "Lady beetles"
-            ],
-            "role": "pest"
-          }
         }
       ]
     },
     {
+      "lab": 2,
+      "title": "Pest Identification: Pick the Tactic",
+      "topic": "Representative pests and their management",
+      "lesson": "Representative Insect Pests",
+      "instructions": "Identify each pest with the lens and the key, then defend the field: drag the right tactic or natural enemy onto each pest.",
+      "introduces": "defend",
+      "species": true,
+      "freeReveals": 4,
+      "revealPenalty": 1,
+      "maxRevealPenalty": 10,
+      "looksPerLevel": 3,
+      "lookPenalty": 2,
       "triesPerSpecimen": 3,
       "tryPenalty": 4,
+      "maxTryPenalty": 20,
       "hintPenalty": 5,
       "hintsPerLevel": 2,
-      "title": "Pest Identification: Pick the Tactic",
-      "topic": "Identify each insect pest, then choose a fitting management tactic",
-      "lesson": "Representative Insect Pests and Principles of Insect Pest Management",
-      "instructions": "Name the group, order and pest, then the tactic from the lesson that fits this pest and this stage. Spraying on a calendar is never the answer: think of the three R's.",
-      "stepCount": 4,
-      "introduces": "action",
-      "actionLabel": "Best management tactic",
-      "freeClues": 2,
-      "cluePenalty": 2,
-      "background": "field",
-      "options": {
-        "group": [
-          {
-            "id": "insect",
-            "label": "Insect"
+      "key": {
+        "start": "winged",
+        "nodes": {
+          "winged": {
+            "q": "Does it have wings?",
+            "needs": "wings",
+            "options": [
+              {
+                "id": "yes",
+                "label": "Yes: it is an adult with wings",
+                "next": "pairs",
+                "whyNot": "This one has no wings yet: it is a young stage (a larva)."
+              },
+              {
+                "id": "no",
+                "label": "No wings: a soft young stage (larva)",
+                "next": "larva",
+                "whyNot": "Look again: this one is an adult with wings."
+              }
+            ]
           },
-          {
-            "id": "spider-mite",
-            "label": "Spider or mite"
+          "pairs": {
+            "q": "How many pairs of wings does it have?",
+            "needs": "wings",
+            "options": [
+              {
+                "id": "one",
+                "label": "One pair of clear wings",
+                "result": "diptera",
+                "whyNot": "True flies (Diptera) have only one pair of wings. This insect has two pairs (the front pair may be covers)."
+              },
+              {
+                "id": "two",
+                "label": "Two pairs (the front pair may be hard or leathery covers)",
+                "next": "front",
+                "whyNot": "Look again: this insect has only one pair of wings, so it is a fly."
+              }
+            ]
           },
-          {
-            "id": "other-arthropod",
-            "label": "Other arthropod (millipede, centipede, crustacean)"
+          "front": {
+            "q": "What are the front wings like?",
+            "needs": "wings",
+            "options": [
+              {
+                "id": "hard",
+                "label": "Hard, shell-like covers that meet in a straight line",
+                "result": "coleoptera",
+                "whyNot": "Hard wing covers mean beetles (Coleoptera). These front wings are not hard shells."
+              },
+              {
+                "id": "scales",
+                "label": "Covered with tiny scales, like dust",
+                "result": "lepidoptera",
+                "whyNot": "Scaly wings mean moths and butterflies (Lepidoptera). These wings have no scales."
+              },
+              {
+                "id": "leathery",
+                "label": "Clear or half-hard, held like a roof over the body",
+                "next": "mouth",
+                "whyNot": "Leathery or half-hard wings belong to grasshoppers and true bugs. These wings are different."
+              },
+              {
+                "id": "fringe",
+                "label": "Very narrow, with a fringe of long hairs",
+                "result": "thysanoptera",
+                "whyNot": "Narrow wings fringed with hairs mean thrips (Thysanoptera). These wings are broad."
+              }
+            ]
           },
-          {
-            "id": "vertebrate",
-            "label": "Vertebrate (has a backbone)"
+          "mouth": {
+            "q": "What are its mouthparts like?",
+            "needs": "mouthparts",
+            "options": [
+              {
+                "id": "beak",
+                "label": "A long beak for piercing and sucking",
+                "result": "hemiptera",
+                "whyNot": "A sucking beak means a true bug (Hemiptera). This insect chews with jaws."
+              },
+              {
+                "id": "jaws",
+                "label": "Strong jaws for biting and chewing",
+                "result": "orthoptera",
+                "whyNot": "Leathery wings and chewing jaws mean grasshoppers (Orthoptera). This insect sucks with a beak."
+              }
+            ]
+          },
+          "larva": {
+            "q": "What legs does the larva have?",
+            "needs": "legs",
+            "options": [
+              {
+                "id": "prolegs",
+                "label": "3 pairs of true legs and fleshy false legs on the belly",
+                "result": "lepidoptera-larva",
+                "whyNot": "Caterpillars (moth larvae) have false legs on the belly. This larva has only true legs."
+              },
+              {
+                "id": "true-only",
+                "label": "Only 3 pairs of true legs and a C-shaped body",
+                "result": "coleoptera-larva",
+                "whyNot": "Beetle grubs have only 3 pairs of true legs and a C-shaped body. This larva has false legs too."
+              }
+            ]
           }
-        ],
-        "order": [
-          {
-            "id": "orthoptera",
-            "label": "Orthoptera"
+        },
+        "results": {
+          "diptera": {
+            "label": "Diptera (true flies)",
+            "note": "one pair of wings"
           },
-          {
-            "id": "coleoptera",
-            "label": "Coleoptera"
+          "coleoptera": {
+            "label": "Coleoptera (beetles)",
+            "note": "hard front wings"
           },
-          {
-            "id": "lepidoptera",
-            "label": "Lepidoptera"
+          "lepidoptera": {
+            "label": "Lepidoptera (moths, butterflies)",
+            "note": "scaly wings; caterpillar larvae"
           },
-          {
-            "id": "diptera",
-            "label": "Diptera"
+          "hemiptera": {
+            "label": "Hemiptera (true bugs, hoppers)",
+            "note": "piercing-sucking beak"
           },
-          {
-            "id": "hemiptera",
-            "label": "Hemiptera"
+          "orthoptera": {
+            "label": "Orthoptera (grasshoppers)",
+            "note": "leathery wings, chewing jaws"
           },
-          {
-            "id": "thysanoptera",
-            "label": "Thysanoptera"
+          "thysanoptera": {
+            "label": "Thysanoptera (thrips)",
+            "note": "narrow fringed wings"
+          },
+          "lepidoptera-larva": {
+            "label": "Lepidoptera: a caterpillar (moth larva)",
+            "note": "true legs and false legs on the belly"
+          },
+          "coleoptera-larva": {
+            "label": "Coleoptera: a grub (beetle larva)",
+            "note": "only true legs, C-shaped body"
           }
-        ],
-        "species": [
-          {
-            "id": "brown-planthopper",
-            "label": "Brown planthopper"
-          },
-          {
-            "id": "green-leafhopper",
-            "label": "Green leafhopper"
-          },
-          {
-            "id": "rice-bug",
-            "label": "Rice bug"
-          },
-          {
-            "id": "whitefly",
-            "label": "Whitefly"
-          },
-          {
-            "id": "yellow-stem-borer",
-            "label": "Yellow stem borer"
-          },
-          {
-            "id": "fall-armyworm",
-            "label": "Fall armyworm"
-          },
-          {
-            "id": "cutworm",
-            "label": "Cutworm"
-          },
-          {
-            "id": "leaf-folder",
-            "label": "Rice leaf folder"
-          },
-          {
-            "id": "rhinoceros-beetle",
-            "label": "Coconut rhinoceros beetle"
-          },
-          {
-            "id": "rice-weevil",
-            "label": "Rice weevil"
-          },
-          {
-            "id": "banana-aphid",
-            "label": "Banana aphid"
-          },
-          {
-            "id": "mealybug",
-            "label": "Mealybug"
-          },
-          {
-            "id": "thrips",
-            "label": "Thrips"
-          }
-        ],
-        "action": [
-          {
-            "id": "sanitation",
-            "label": "Cultural: remove breeding sites such as decaying coconut logs"
-          },
-          {
-            "id": "resistant",
-            "label": "Host-plant resistance: grow resistant varieties, changed every 2–4 seasons"
-          },
-          {
-            "id": "conserve",
-            "label": "Biological: conserve spiders and mirid bugs; avoid unnecessary sprays"
-          },
-          {
-            "id": "trichogramma",
-            "label": "Biological: release Trichogramma egg parasitoids"
-          },
-          {
-            "id": "metarhizium",
-            "label": "Biological: apply Metarhizium fungus against the larvae"
-          },
-          {
-            "id": "pheromone",
-            "label": "Behavioral: pheromone lures and traps"
-          },
-          {
-            "id": "sticky",
-            "label": "Monitoring: sticky traps"
-          },
-          {
-            "id": "quarantine",
-            "label": "Regulatory: quarantine and inspection of planting material"
-          },
-          {
-            "id": "calendar",
-            "label": "Chemical: spray a broad-spectrum insecticide every week"
-          }
-        ]
+        }
       },
+      "speciesOptions": [
+        {
+          "id": "rhinoceros-beetle",
+          "label": "Coconut rhinoceros beetle",
+          "note": "Bores into coconut crowns: V-shaped cuts on the fronds."
+        },
+        {
+          "id": "rice-weevil",
+          "label": "Rice weevil",
+          "note": "Bores into stored grain."
+        },
+        {
+          "id": "fall-armyworm",
+          "label": "Fall armyworm",
+          "note": "Larvae chew corn leaves in the whorl and leave sawdust-like frass."
+        },
+        {
+          "id": "cutworm",
+          "label": "Cutworm",
+          "note": "Larvae cut young plants at the soil line at night."
+        },
+        {
+          "id": "yellow-stem-borer",
+          "label": "Yellow stem borer",
+          "note": "Larvae bore inside rice stems: deadheart and whitehead."
+        },
+        {
+          "id": "leaf-folder",
+          "label": "Rice leaf folder",
+          "note": "Larvae fold rice leaves and scrape them white."
+        },
+        {
+          "id": "thrips",
+          "label": "Thrips",
+          "note": "Tiny; scrapes flowers and young leaves: silvery streaks."
+        },
+        {
+          "id": "whitefly",
+          "label": "Whitefly",
+          "note": "Tiny white flies under leaves; sticky honeydew."
+        },
+        {
+          "id": "banana-aphid",
+          "label": "Banana aphid",
+          "note": "Soft bugs in colonies on banana; spreads bunchy top."
+        }
+      ],
       "specimens": [
         {
           "id": "l4-crb-grub",
+          "card": "arthropod",
           "photo": {
             "file": "rhinoceros-beetle-grub.webp",
             "thumb": "thumbs/rhinoceros-beetle-grub.webp"
           },
-          "clues": {
-            "wings": "No wings yet: a C-shaped grub, the larva of a beetle.",
-            "mouthparts": "Chewing mouthparts.",
-            "legs": "Three pairs of short legs near the head.",
-            "lifecycle": "Complete metamorphosis: egg, larva, pupa, adult. The abundance of breeding sites lets it increase fast.",
-            "damage": "The adults it becomes cut V-shapes in coconut fronds and cause early nut fall.",
-            "habitat": "Breeds in decaying coconut logs."
-          },
+          "features": [
+            {
+              "id": "wings",
+              "cat": "wings",
+              "title": "No wings yet",
+              "text": "No wings: a soft young stage (a grub).",
+              "hotspot": {
+                "x": 60,
+                "y": 68,
+                "r": 7,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "legs",
+              "cat": "legs",
+              "title": "Only true legs",
+              "text": "Three pairs of true legs near the head, and no false legs on the belly.",
+              "hotspot": {
+                "x": 50,
+                "y": 38,
+                "r": 6,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "Chewing jaws",
+              "text": "A hard brown head with strong chewing jaws.",
+              "hotspot": {
+                "x": 41,
+                "y": 29,
+                "r": 5,
+                "zoom": 2.5
+              }
+            },
+            {
+              "id": "body",
+              "cat": "body",
+              "title": "C-shaped body",
+              "text": "A soft, fat, C-shaped body with breathing holes along the side.",
+              "hotspot": {
+                "x": 40,
+                "y": 58,
+                "r": 9,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "habitat",
+              "cat": "habitat",
+              "title": "Habitat",
+              "text": "Breeds in decaying coconut logs."
+            },
+            {
+              "id": "damage",
+              "cat": "damage",
+              "title": "Damage",
+              "text": "The adults it becomes cut V-shapes in coconut fronds and cause early nut fall."
+            }
+          ],
           "answer": {
-            "group": "insect",
-            "order": "coleoptera",
-            "species": "rhinoceros-beetle",
-            "action": "sanitation"
+            "kind": "coleoptera-larva",
+            "species": "rhinoceros-beetle"
           },
-          "choices": {
-            "species": [
-              "rhinoceros-beetle",
-              "rice-weevil",
-              "cutworm",
-              "fall-armyworm"
-            ],
-            "action": [
-              "sanitation",
-              "calendar",
-              "sticky",
-              "resistant"
-            ]
-          },
-          "keyClues": [
-            "habitat",
-            "lifecycle"
+          "speciesChoices": [
+            "rhinoceros-beetle",
+            "rice-weevil",
+            "cutworm"
           ],
           "why": "The grub of the coconut rhinoceros beetle lives in decaying logs: removing those breeding sites (cultural control) stops it at the source.",
           "tip": "The PCA guide also uses green muscardine fungus, the Oryctes nudivirus and pheromone traps.",
@@ -1338,40 +1779,81 @@
         },
         {
           "id": "l4-faw-moth",
+          "card": "arthropod",
           "photo": {
             "file": "fall-armyworm-moth.webp",
             "thumb": "thumbs/fall-armyworm-moth.webp"
           },
-          "clues": {
-            "wings": "Four wings covered with tiny scales.",
-            "mouthparts": "The adult siphons nectar; only the larvae damage plants.",
-            "lifecycle": "Complete metamorphosis; females choose where to lay their eggs.",
-            "damage": "Its larvae feed on corn, rice and other crops.",
-            "habitat": "Corn fields; like many moths, it is active at night."
-          },
+          "features": [
+            {
+              "id": "wings",
+              "cat": "wings",
+              "title": "Scaly wings",
+              "text": "Mottled wings covered with scales, folded flat over the back.",
+              "hotspot": {
+                "x": 62,
+                "y": 38,
+                "r": 9,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "antennae",
+              "cat": "antennae",
+              "title": "Thin antennae",
+              "text": "Two thin, ringed antennae.",
+              "hotspot": {
+                "x": 10,
+                "y": 22,
+                "r": 5,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "A coiled tube",
+              "text": "A sucking tube rolled up under the head.",
+              "hotspot": {
+                "x": 14,
+                "y": 50,
+                "r": 4,
+                "zoom": 3
+              }
+            },
+            {
+              "id": "body",
+              "cat": "body",
+              "title": "Hairy thorax",
+              "text": "A furry thorax covered with scales.",
+              "hotspot": {
+                "x": 26,
+                "y": 50,
+                "r": 6,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "damage",
+              "cat": "damage",
+              "title": "Damage",
+              "text": "Its larvae feed on corn, rice and other crops."
+            },
+            {
+              "id": "habitat",
+              "cat": "habitat",
+              "title": "Habitat",
+              "text": "Corn fields; like many moths, it is active at night."
+            }
+          ],
           "answer": {
-            "group": "insect",
-            "order": "lepidoptera",
-            "species": "fall-armyworm",
-            "action": "pheromone"
+            "kind": "lepidoptera",
+            "species": "fall-armyworm"
           },
-          "choices": {
-            "species": [
-              "fall-armyworm",
-              "yellow-stem-borer",
-              "leaf-folder",
-              "cutworm"
-            ],
-            "action": [
-              "pheromone",
-              "calendar",
-              "sanitation",
-              "resistant"
-            ]
-          },
-          "keyClues": [
-            "mouthparts",
-            "damage"
+          "speciesChoices": [
+            "fall-armyworm",
+            "yellow-stem-borer",
+            "leaf-folder"
           ],
           "why": "The adult moth does not damage plants; pheromone lures and traps catch the moths and show when they arrive.",
           "tip": "Control larvae, not adults: lures and traps help you time the action.",
@@ -1400,102 +1882,82 @@
           }
         },
         {
-          "id": "l4-faw-damage",
-          "photo": {
-            "file": "fall-armyworm-damage.webp",
-            "thumb": "thumbs/fall-armyworm-damage.webp"
-          },
-          "clues": {
-            "wings": "The pest itself is hidden: the damage is done by caterpillars (larvae of a moth).",
-            "mouthparts": "Chewed, ragged holes: chewing mouthparts.",
-            "lifecycle": "Larvae feed for days in the whorl before they pupate.",
-            "damage": "Ragged holes and damaged whorls on young corn plants.",
-            "habitat": "A corn field: first found in the Philippines in 2019, in Cagayan."
-          },
-          "answer": {
-            "group": "insect",
-            "order": "lepidoptera",
-            "species": "fall-armyworm",
-            "action": "metarhizium"
-          },
-          "choices": {
-            "species": [
-              "fall-armyworm",
-              "cutworm",
-              "rhinoceros-beetle",
-              "brown-planthopper"
-            ],
-            "action": [
-              "metarhizium",
-              "calendar",
-              "quarantine",
-              "sticky"
-            ]
-          },
-          "keyClues": [
-            "damage"
-          ],
-          "why": "Ragged chewing damage in corn whorls by fall armyworm larvae: the DA uses the fungus Metarhizium against the larvae.",
-          "tip": "Trichogramma chilonis attacks its eggs; earwigs and Chelonus formosanus help too.",
-          "dex": {
-            "id": "fall-armyworm",
-            "common": "Fall armyworm",
-            "scientific": "Spodoptera frugiperda",
-            "order": "Lepidoptera",
-            "keyClues": [
-              "chewing larva",
-              "young larvae feed in groups"
-            ],
-            "damage": "Larvae feed on the leaves and other parts of corn, rice and other crops.",
-            "enemies": [
-              "Trichogramma (egg parasitoid)",
-              "Metarhizium fungus",
-              "Earwigs",
-              "Chelonus formosanus (egg-larval parasitoid)"
-            ],
-            "tactics": [
-              "Pheromone lures",
-              "Biological control: Trichogramma chilonis, Metarhizium, earwigs",
-              "Farmer training in IPM"
-            ],
-            "role": "pest"
-          }
-        },
-        {
           "id": "l4-ysb",
+          "card": "arthropod",
           "photo": {
             "file": "yellow-stem-borer-2.webp",
             "thumb": "thumbs/yellow-stem-borer-2.webp"
           },
-          "clues": {
-            "wings": "Four wings covered with tiny scales.",
-            "mouthparts": "The adult siphons; the larva chews inside the stem.",
-            "lifecycle": "Larvae bore into tillers after hatching.",
-            "damage": "Deadheart in young rice; whitehead (empty panicles) later.",
-            "habitat": "Rice fields; some guides use egg-mass counts as an action threshold."
-          },
+          "features": [
+            {
+              "id": "wings",
+              "cat": "wings",
+              "title": "Scaly wings",
+              "text": "Pale scaly wings with a small dark dot on each, held like a tent.",
+              "hotspot": {
+                "x": 50,
+                "y": 60,
+                "r": 7,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "antennae",
+              "cat": "antennae",
+              "title": "Thin antennae",
+              "text": "Two thin antennae.",
+              "hotspot": {
+                "x": 36,
+                "y": 17,
+                "r": 5,
+                "zoom": 2.5
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "A coiled tube",
+              "text": "A sucking tube rolled under the head.",
+              "hotspot": {
+                "x": 40,
+                "y": 23,
+                "r": 4,
+                "zoom": 3.5
+              }
+            },
+            {
+              "id": "legs",
+              "cat": "legs",
+              "title": "Six thin legs",
+              "text": "Six thin, pale legs.",
+              "hotspot": {
+                "x": 33,
+                "y": 40,
+                "r": 5,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "damage",
+              "cat": "damage",
+              "title": "Damage",
+              "text": "Deadheart in young rice; whitehead (empty panicles) later."
+            },
+            {
+              "id": "habitat",
+              "cat": "habitat",
+              "title": "Habitat",
+              "text": "Rice fields; some guides use egg-mass counts as an action threshold."
+            }
+          ],
           "answer": {
-            "group": "insect",
-            "order": "lepidoptera",
-            "species": "yellow-stem-borer",
-            "action": "resistant"
+            "kind": "lepidoptera",
+            "species": "yellow-stem-borer"
           },
-          "choices": {
-            "species": [
-              "yellow-stem-borer",
-              "fall-armyworm",
-              "leaf-folder",
-              "cutworm"
-            ],
-            "action": [
-              "resistant",
-              "calendar",
-              "sticky",
-              "sanitation"
-            ]
-          },
-          "keyClues": [
-            "damage"
+          "speciesChoices": [
+            "yellow-stem-borer",
+            "leaf-folder",
+            "cutworm"
           ],
           "why": "Against the yellow stem borer the lesson lists resistant varieties, changed every two to four seasons, plus conserving natural enemies.",
           "tip": "Harvest before populations peak.",
@@ -1523,103 +1985,82 @@
           }
         },
         {
-          "id": "l4-bph",
-          "photo": {
-            "file": "brown-planthopper.webp",
-            "thumb": "thumbs/brown-planthopper.webp"
-          },
-          "clues": {
-            "wings": "Wings held roof-like; short-winged and long-winged forms.",
-            "mouthparts": "A piercing-sucking beak.",
-            "lifecycle": "Nymphs molt four to five times; after harvest they move to grasses or new rice crops.",
-            "damage": "Sucks sap at the plant base; hopperburn in heavy infestations.",
-            "habitat": "The base of rice plants."
-          },
-          "answer": {
-            "group": "insect",
-            "order": "hemiptera",
-            "species": "brown-planthopper",
-            "action": "conserve"
-          },
-          "choices": {
-            "species": [
-              "brown-planthopper",
-              "green-leafhopper",
-              "rice-bug",
-              "whitefly"
-            ],
-            "action": [
-              "conserve",
-              "calendar",
-              "pheromone",
-              "trichogramma"
-            ]
-          },
-          "keyClues": [
-            "damage",
-            "habitat"
-          ],
-          "why": "Spiders and mirid bugs eat brown planthopper eggs and nymphs; unnecessary sprays kill them and cause resurgence.",
-          "tip": "Also: tolerant varieties, no overlapping crops, remove volunteer plants.",
-          "dex": {
-            "id": "brown-planthopper",
-            "common": "Brown planthopper",
-            "scientific": "Nilaparvata lugens",
-            "order": "Hemiptera",
-            "keyClues": [
-              "piercing-sucking beak",
-              "wings held roof-like",
-              "short- and long-winged adults"
-            ],
-            "damage": "Sucks sap at the base of rice plants: hopperburn; linked to grassy stunt and ragged stunt.",
-            "enemies": [
-              "Spiders",
-              "Mirid bugs (eat its eggs and nymphs)"
-            ],
-            "tactics": [
-              "Tolerant varieties",
-              "Avoid overlapping crops; remove volunteer plants",
-              "Conserve natural enemies; avoid unnecessary insecticides"
-            ],
-            "role": "pest"
-          }
-        },
-        {
           "id": "l4-thrips",
+          "card": "arthropod",
           "photo": {
             "file": "thrips-2.webp",
             "thumb": "thumbs/thrips-2.webp"
           },
-          "clues": {
-            "wings": "Very narrow wings fringed with hairs.",
-            "mouthparts": "Rasping-sucking mouthparts.",
-            "legs": "An extremely small insect, smaller than a grain of rice.",
-            "damage": "Silvery streaks, scarring and distorted growth; can spread viruses.",
-            "habitat": "Hides inside flowers and young leaves."
-          },
+          "features": [
+            {
+              "id": "wings",
+              "cat": "wings",
+              "title": "Narrow fringed wings",
+              "text": "Very narrow wings with a fringe of long hairs.",
+              "hotspot": {
+                "x": 35,
+                "y": 55,
+                "r": 7,
+                "zoom": 2.5
+              }
+            },
+            {
+              "id": "antennae",
+              "cat": "antennae",
+              "title": "Beaded antennae",
+              "text": "Short antennae made of little beads.",
+              "hotspot": {
+                "x": 66,
+                "y": 20,
+                "r": 5,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "Rasping-sucking mouth",
+              "text": "It scrapes the plant and sucks up the juice.",
+              "hotspot": {
+                "x": 68,
+                "y": 30,
+                "r": 4,
+                "zoom": 3.5
+              }
+            },
+            {
+              "id": "body",
+              "cat": "body",
+              "title": "Tiny, long body",
+              "text": "A very small, long and thin body: smaller than a grain of rice.",
+              "hotspot": {
+                "x": 25,
+                "y": 65,
+                "r": 6,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "damage",
+              "cat": "damage",
+              "title": "Damage",
+              "text": "Silvery streaks, scarring and distorted growth; can spread viruses."
+            },
+            {
+              "id": "habitat",
+              "cat": "habitat",
+              "title": "Habitat",
+              "text": "Hides inside flowers and young leaves."
+            }
+          ],
           "answer": {
-            "group": "insect",
-            "order": "thysanoptera",
-            "species": "thrips",
-            "action": "sticky"
+            "kind": "thysanoptera",
+            "species": "thrips"
           },
-          "choices": {
-            "species": [
-              "thrips",
-              "whitefly",
-              "banana-aphid",
-              "mealybug"
-            ],
-            "action": [
-              "sticky",
-              "calendar",
-              "sanitation",
-              "metarhizium"
-            ]
-          },
-          "keyClues": [
-            "wings",
-            "damage"
+          "speciesChoices": [
+            "thrips",
+            "whitefly",
+            "banana-aphid"
           ],
           "why": "Thrips are tiny and hide in flowers: monitor them with sticky traps before deciding anything.",
           "tip": "Rasping-sucking damage looks silvery and scarred.",
@@ -1640,216 +2081,369 @@
             "role": "pest"
           }
         }
-      ]
-    },
-    {
-      "triesPerSpecimen": 3,
-      "tryPenalty": 4,
-      "hintPenalty": 5,
-      "hintsPerLevel": 2,
-      "title": "Pest Identification: Rats and Rice Birds",
-      "topic": "Vertebrate pests: rodents and rice-eating birds",
-      "lesson": "Vertebrate Pests",
-      "instructions": "Rats and birds are vertebrates. Name the group, the kind (order), the species, and the management the lesson recommends. Rats need planning at the community level.",
-      "stepCount": 4,
-      "actionLabel": "Best management",
-      "freeClues": 2,
-      "cluePenalty": 3,
-      "background": "field",
-      "options": {
-        "group": [
+      ],
+      "defense": {
+        "scene": "mixed",
+        "intro": "Drag the best tactic or natural enemy onto each pest. One card fits nothing.",
+        "pests": [
           {
-            "id": "insect",
-            "label": "Insect"
+            "id": "grub",
+            "label": "Rhinoceros beetle grubs",
+            "photo": {
+              "file": "rhinoceros-beetle-grub.webp",
+              "thumb": "thumbs/rhinoceros-beetle-grub.webp",
+              "focus": [
+                42,
+                52
+              ],
+              "scale": 1.4
+            },
+            "plant": "coconut",
+            "accept": [
+              "sanitation"
+            ],
+            "specimen": "l4-crb-grub"
           },
           {
-            "id": "spider-mite",
-            "label": "Spider or mite"
+            "id": "faw",
+            "label": "Fall armyworm moths",
+            "photo": {
+              "file": "fall-armyworm-moth.webp",
+              "thumb": "thumbs/fall-armyworm-moth.webp",
+              "focus": [
+                50,
+                50
+              ],
+              "scale": 1.2
+            },
+            "plant": "corn",
+            "accept": [
+              "pheromone"
+            ],
+            "specimen": "l4-faw-moth"
           },
           {
-            "id": "other-arthropod",
-            "label": "Other arthropod (millipede, centipede, crustacean)"
+            "id": "ysb",
+            "label": "Yellow stem borer eggs and moths",
+            "photo": {
+              "file": "yellow-stem-borer-2.webp",
+              "thumb": "thumbs/yellow-stem-borer-2.webp",
+              "focus": [
+                44,
+                50
+              ],
+              "scale": 1.6
+            },
+            "plant": "rice",
+            "accept": [
+              "trichogramma",
+              "resistant"
+            ],
+            "specimen": "l4-ysb"
           },
           {
-            "id": "vertebrate",
-            "label": "Vertebrate (has a backbone)"
+            "id": "thrips",
+            "label": "Thrips in the flowers",
+            "photo": {
+              "file": "thrips-2.webp",
+              "thumb": "thumbs/thrips-2.webp",
+              "focus": [
+                45,
+                50
+              ],
+              "scale": 1.4
+            },
+            "plant": "flower",
+            "accept": [
+              "sticky"
+            ],
+            "specimen": "l4-thrips"
           }
         ],
-        "order": [
+        "tray": [
           {
-            "id": "rodentia",
-            "label": "Rodentia (rodents)"
+            "id": "sanitation",
+            "label": "Sanitation",
+            "kind": "tactic",
+            "icon": "sanitation",
+            "motion": "drop",
+            "how": "Removing rotting logs and stumps takes away the places where the grubs grow.",
+            "whyNot": "Sanitation removes breeding sites, but this pest needs a different answer."
           },
           {
-            "id": "aves",
-            "label": "Aves (birds)"
+            "id": "pheromone",
+            "label": "Pheromone trap",
+            "kind": "tactic",
+            "icon": "pheromone-trap",
+            "motion": "trap",
+            "how": "The scent lure catches male moths, so fewer eggs are laid.",
+            "whyNot": "Pheromone traps catch flying adult moths of one kind. Nothing happens here."
           },
           {
-            "id": "insecta",
-            "label": "Insecta (insects)"
+            "id": "trichogramma",
+            "label": "Trichogramma wasp",
+            "kind": "enemy",
+            "photo": {
+              "file": "trichogramma.webp",
+              "thumb": "thumbs/trichogramma.webp",
+              "focus": [
+                52,
+                52
+              ],
+              "scale": 3
+            },
+            "motion": "fly",
+            "how": "The tiny wasp lays its eggs inside the moth's eggs, so no larvae hatch.",
+            "whyNot": "Trichogramma attacks moth eggs. Nothing happens here."
           },
           {
-            "id": "reptilia",
-            "label": "Reptilia (reptiles)"
-          }
-        ],
-        "species": [
-          {
-            "id": "asian-house-rat",
-            "label": "Asian house rat"
+            "id": "resistant",
+            "label": "Resistant variety",
+            "kind": "tactic",
+            "icon": "resistant",
+            "motion": "drop",
+            "how": "A resistant variety suffers less damage from this pest.",
+            "whyNot": "A resistant rice variety does not help against this pest."
           },
           {
-            "id": "rice-field-rat",
-            "label": "Rice-field rat"
+            "id": "sticky",
+            "label": "Sticky trap",
+            "kind": "tactic",
+            "icon": "sticky-trap",
+            "motion": "trap",
+            "how": "Coloured sticky cards catch tiny flying pests and show how many there are.",
+            "whyNot": "Sticky traps catch small flying insects, not this pest."
           },
           {
-            "id": "polynesian-rat",
-            "label": "Polynesian rat"
-          },
-          {
-            "id": "house-mouse",
-            "label": "House mouse"
-          },
-          {
-            "id": "tree-sparrow",
-            "label": "Eurasian tree sparrow"
-          },
-          {
-            "id": "munia",
-            "label": "Munia"
-          },
-          {
-            "id": "java-sparrow",
-            "label": "Java sparrow"
-          }
-        ],
-        "action": [
-          {
-            "id": "sync-plant",
-            "label": "Plant and harvest within about two weeks of neighbouring farms"
-          },
-          {
-            "id": "stubble",
-            "label": "Manage the stubble after harvest and act as a community"
-          },
-          {
-            "id": "vary-scare",
-            "label": "Scare birds, changing the method often (bird boys, rattling cans, nets)"
-          },
-          {
-            "id": "target",
-            "label": "Target only the birds that really damage rice; protect the others"
-          },
-          {
-            "id": "store-proof",
-            "label": "Keep harvested grain in rodent-proof storage"
-          },
-          {
-            "id": "spray",
-            "label": "Spray an insecticide over the field"
+            "id": "calendar",
+            "label": "Spray every week",
+            "kind": "tactic",
+            "icon": "spray",
+            "motion": "drop",
+            "whyNot": "Spraying on a calendar kills natural enemies and makes pests come back stronger. That is not IPM."
           }
         ]
-      },
-      "specimens": [
-        {
-          "id": "l5-house-rat",
-          "photo": {
-            "file": "asian-house-rat.webp",
-            "thumb": "thumbs/asian-house-rat.webp"
-          },
-          "clues": {
-            "wings": "No wings.",
-            "mouthparts": "Gnawing front teeth (incisors) that keep growing.",
-            "antennae": "No antennae: it is a vertebrate (it has a backbone).",
-            "legs": "Four legs, fur and a long, scaly tail.",
-            "lifecycle": "A female can have as many as 120 young in a cropping season; pregnancy lasts about 21 days, and rat numbers rise at harvest.",
-            "damage": "Eats and cuts rice and coconut; eats and contaminates stored grain; gnaws sacks, wires and buildings.",
-            "habitat": "The main rodent pest of rice and coconut in the Philippines; in a Luzon study most nests were in coconut groves, about 22 m from the nearest rice field."
-          },
-          "answer": {
-            "group": "vertebrate",
-            "order": "rodentia",
-            "species": "asian-house-rat",
-            "action": "stubble"
-          },
-          "choices": {
-            "species": [
-              "asian-house-rat",
-              "rice-field-rat",
-              "polynesian-rat",
-              "house-mouse"
-            ],
-            "action": [
-              "stubble",
-              "spray",
-              "vary-scare",
-              "target"
+      }
+    },
+    {
+      "lab": 2,
+      "title": "Pest Identification: Rats and Rice Birds",
+      "topic": "Vertebrate pests",
+      "lesson": "Vertebrate Pests",
+      "instructions": "Examine the fur or feathers, the teeth or beak, the tail and the feet. Use the key and the Field Card to name each animal, then defend the field.",
+      "species": true,
+      "freeReveals": 4,
+      "revealPenalty": 2,
+      "maxRevealPenalty": 10,
+      "looksPerLevel": 3,
+      "lookPenalty": 2,
+      "triesPerSpecimen": 3,
+      "tryPenalty": 4,
+      "maxTryPenalty": 20,
+      "hintPenalty": 5,
+      "hintsPerLevel": 2,
+      "key": {
+        "start": "cover",
+        "nodes": {
+          "cover": {
+            "q": "What covers its body?",
+            "needs": "covering",
+            "options": [
+              {
+                "id": "fur",
+                "label": "Fur (hair)",
+                "next": "teeth",
+                "whyNot": "This animal has feathers, not fur."
+              },
+              {
+                "id": "feathers",
+                "label": "Feathers",
+                "next": "beak",
+                "whyNot": "This animal has fur, not feathers."
+              },
+              {
+                "id": "scales",
+                "label": "Dry scales",
+                "result": "reptile",
+                "whyNot": "Reptiles have dry scales. Look at the body again."
+              }
             ]
           },
-          "keyClues": [
-            "habitat"
-          ],
-          "why": "The Asian house rat is the main rodent pest of rice and coconut. Rats are mobile and re-invade, so stubble management and community action work best.",
-          "tip": "Plan rat control at the community level, not on one farm.",
-          "dex": {
-            "id": "asian-house-rat",
-            "common": "Asian house rat",
-            "scientific": "Rattus tanezumi",
-            "order": "Rodentia",
-            "keyClues": [
-              "gnawing incisors",
-              "fur and scaly tail",
-              "nests in coconut groves"
-            ],
-            "damage": "Eats and cuts rice and coconut; damages stored grain and property; spreads diseases.",
-            "enemies": [
-              "Barn owl (needs instructor confirmation)"
-            ],
-            "tactics": [
-              "Plant within about two weeks of neighbours",
-              "Proper stubble management after harvest",
-              "Community-level action (rats re-invade from nearby fields)"
-            ],
-            "role": "pest"
+          "teeth": {
+            "q": "What are its front teeth like?",
+            "needs": "mouthparts",
+            "options": [
+              {
+                "id": "gnaw",
+                "label": "Long gnawing front teeth that never stop growing",
+                "result": "rodent",
+                "whyNot": "Rodents have long gnawing front teeth. Look at the teeth again."
+              },
+              {
+                "id": "pointed",
+                "label": "Many small pointed teeth and a long thin snout",
+                "result": "shrew",
+                "whyNot": "Shrews have many small pointed teeth and eat insects. This animal gnaws."
+              }
+            ]
+          },
+          "beak": {
+            "q": "What is its beak like?",
+            "needs": "mouthparts",
+            "options": [
+              {
+                "id": "cone",
+                "label": "Short, thick and cone-shaped, for cracking seeds",
+                "result": "seed-bird",
+                "whyNot": "A short thick beak cracks seeds. Look at the beak again."
+              },
+              {
+                "id": "hook",
+                "label": "Hooked, with strong curved claws",
+                "result": "bird-of-prey",
+                "whyNot": "Hooked beaks and claws belong to birds of prey like owls. This bird cracks seeds."
+              }
+            ]
           }
         },
+        "results": {
+          "rodent": {
+            "label": "Rodent (Rodentia)",
+            "note": "fur, gnawing front teeth"
+          },
+          "seed-bird": {
+            "label": "Seed-eating bird",
+            "note": "feathers, cone-shaped beak"
+          },
+          "bird-of-prey": {
+            "label": "Bird of prey",
+            "note": "hooked beak, strong claws"
+          },
+          "shrew": {
+            "label": "Shrew (not a rodent)",
+            "note": "many small pointed teeth"
+          },
+          "reptile": {
+            "label": "Reptile",
+            "note": "dry scales"
+          }
+        }
+      },
+      "speciesOptions": [
+        {
+          "id": "rice-field-rat",
+          "label": "Rice-field rat",
+          "note": "Lives in rice fields; eats and cuts rice plants."
+        },
+        {
+          "id": "asian-house-rat",
+          "label": "Asian house rat",
+          "note": "Lives around houses and stores; eats stored food."
+        },
+        {
+          "id": "polynesian-rat",
+          "label": "Polynesian rat",
+          "note": "Small rat of fields and village edges."
+        },
+        {
+          "id": "house-mouse",
+          "label": "House mouse",
+          "note": "Very small; big ears; lives in houses and stores."
+        },
+        {
+          "id": "tree-sparrow",
+          "label": "Eurasian tree sparrow",
+          "note": "Lives near houses; eats ripening grain in flocks."
+        },
+        {
+          "id": "munia",
+          "label": "Munia",
+          "note": "Small finch of rice fields; eats ripening rice grains."
+        },
+        {
+          "id": "java-sparrow",
+          "label": "Java sparrow",
+          "note": "Large thick beak; eats rice grains."
+        }
+      ],
+      "specimens": [
         {
           "id": "l5-field-rat",
+          "card": "vertebrate",
           "photo": {
             "file": "rice-field-rat.webp",
             "thumb": "thumbs/rice-field-rat.webp"
           },
-          "clues": {
-            "wings": "No wings.",
-            "mouthparts": "Gnawing front teeth (incisors) that keep growing.",
-            "antennae": "No antennae: it is a vertebrate (it has a backbone).",
-            "legs": "Four legs, fur and a long, scaly tail.",
-            "lifecycle": "A female can have as many as 120 young in a cropping season; pregnancy lasts about 21 days, and rat numbers rise at harvest.",
-            "damage": "Eats and cuts rice plants in the field.",
-            "habitat": "A rat of rice fields; in the Philippines it is not found on Luzon."
-          },
+          "features": [
+            {
+              "id": "covering",
+              "cat": "covering",
+              "title": "Fur",
+              "text": "Soft fur covers the body.",
+              "hotspot": {
+                "x": 45,
+                "y": 30,
+                "r": 8,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "Gnawing front teeth",
+              "text": "Long front teeth (incisors) that keep growing: it gnaws.",
+              "hotspot": {
+                "x": 90,
+                "y": 47,
+                "r": 4,
+                "zoom": 3
+              }
+            },
+            {
+              "id": "feet",
+              "cat": "feet",
+              "title": "Clawed feet",
+              "text": "Small feet with claws for climbing rice stems.",
+              "hotspot": {
+                "x": 77,
+                "y": 48,
+                "r": 5,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "tail",
+              "cat": "tail",
+              "title": "Long scaly tail",
+              "text": "A long, thin tail with scales.",
+              "hotspot": {
+                "x": 22,
+                "y": 62,
+                "r": 5,
+                "zoom": 2.5
+              }
+            },
+            {
+              "id": "habitat",
+              "cat": "habitat",
+              "title": "Habitat",
+              "text": "A rat of rice fields; in the Philippines it is not found on Luzon."
+            },
+            {
+              "id": "damage",
+              "cat": "damage",
+              "title": "Damage",
+              "text": "Eats and cuts rice plants in the field."
+            }
+          ],
           "answer": {
-            "group": "vertebrate",
-            "order": "rodentia",
-            "species": "rice-field-rat",
-            "action": "sync-plant"
+            "kind": "rodent",
+            "species": "rice-field-rat"
           },
-          "choices": {
-            "species": [
-              "rice-field-rat",
-              "asian-house-rat",
-              "polynesian-rat",
-              "house-mouse"
-            ],
-            "action": [
-              "sync-plant",
-              "spray",
-              "vary-scare",
-              "store-proof"
-            ]
-          },
-          "keyClues": [
-            "habitat"
+          "speciesChoices": [
+            "rice-field-rat",
+            "asian-house-rat",
+            "house-mouse"
           ],
           "why": "Year-round planting extends rat breeding; planting within about two weeks of neighbours keeps rat numbers down.",
           "tip": "Synchronous planting helps against both rats and birds.",
@@ -1873,101 +2467,88 @@
           }
         },
         {
-          "id": "l5-polynesian-rat",
-          "photo": {
-            "file": "polynesian-rat.webp",
-            "thumb": "thumbs/polynesian-rat.webp"
-          },
-          "clues": {
-            "wings": "No wings.",
-            "mouthparts": "Gnawing front teeth (incisors) that keep growing.",
-            "antennae": "No antennae: it is a vertebrate (it has a backbone).",
-            "legs": "Four legs, fur and a long, scaly tail.",
-            "lifecycle": "A female can have as many as 120 young in a cropping season; pregnancy lasts about 21 days, and rat numbers rise at harvest.",
-            "damage": "One of the rodent pests of rice named in the lesson.",
-            "habitat": "A small rat of fields and villages."
-          },
-          "answer": {
-            "group": "vertebrate",
-            "order": "rodentia",
-            "species": "polynesian-rat",
-            "action": "stubble"
-          },
-          "choices": {
-            "species": [
-              "polynesian-rat",
-              "asian-house-rat",
-              "house-mouse",
-              "rice-field-rat"
-            ],
-            "action": [
-              "stubble",
-              "spray",
-              "target",
-              "vary-scare"
-            ]
-          },
-          "keyClues": [
-            "lifecycle"
-          ],
-          "why": "Rattus exulans is another rodent pest; like all rats it breeds fast and moves between fields, so manage stubble and act together.",
-          "tip": "Rats are intelligent and active at night: plan control with neighbours.",
-          "dex": {
-            "id": "polynesian-rat",
-            "common": "Polynesian rat",
-            "scientific": "Rattus exulans",
-            "order": "Rodentia",
-            "keyClues": [
-              "gnawing incisors",
-              "small rat"
-            ],
-            "damage": "Eats rice and stored food.",
-            "tactics": [
-              "Plant within about two weeks of neighbours",
-              "Proper stubble management after harvest",
-              "Community-level action (rats re-invade from nearby fields)"
-            ],
-            "role": "pest"
-          }
-        },
-        {
           "id": "l5-mouse",
+          "card": "vertebrate",
           "photo": {
             "file": "house-mouse.webp",
             "thumb": "thumbs/house-mouse.webp"
           },
-          "clues": {
-            "wings": "No wings.",
-            "mouthparts": "Gnawing front teeth (incisors) that keep growing.",
-            "antennae": "No antennae: it is a vertebrate (it has a backbone).",
-            "legs": "Four legs, fur and a long tail; much smaller than a rat.",
-            "lifecycle": "A female can have as many as 120 young in a cropping season; pregnancy lasts about 21 days, and rat numbers rise at harvest.",
-            "damage": "Rodents eat and contaminate stored grain, so food already produced is wasted.",
-            "habitat": "Houses and storage buildings."
-          },
+          "features": [
+            {
+              "id": "covering",
+              "cat": "covering",
+              "title": "Fur",
+              "text": "Short fur covers the body.",
+              "hotspot": {
+                "x": 40,
+                "y": 25,
+                "r": 7,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "Gnawing front teeth",
+              "text": "Small but sharp gnawing front teeth.",
+              "hotspot": {
+                "x": 66,
+                "y": 62,
+                "r": 4,
+                "zoom": 3
+              }
+            },
+            {
+              "id": "body",
+              "cat": "body",
+              "title": "Big ears, small body",
+              "text": "Large round ears on a very small body.",
+              "hotspot": {
+                "x": 75,
+                "y": 25,
+                "r": 6,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "tail",
+              "cat": "tail",
+              "title": "Long thin tail",
+              "text": "A thin tail about as long as the body.",
+              "hotspot": {
+                "x": 18,
+                "y": 55,
+                "r": 6,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "feet",
+              "cat": "feet",
+              "title": "Small pink feet",
+              "text": "Small feet with fine claws.",
+              "hotspot": {
+                "x": 56,
+                "y": 64,
+                "r": 5,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "habitat",
+              "cat": "habitat",
+              "title": "Habitat",
+              "text": "Houses and storage buildings."
+            }
+          ],
           "answer": {
-            "group": "vertebrate",
-            "order": "rodentia",
-            "species": "house-mouse",
-            "action": "store-proof"
+            "kind": "rodent",
+            "species": "house-mouse"
           },
-          "choices": {
-            "species": [
-              "house-mouse",
-              "polynesian-rat",
-              "asian-house-rat",
-              "rice-field-rat"
-            ],
-            "action": [
-              "store-proof",
-              "spray",
-              "vary-scare",
-              "sync-plant"
-            ]
-          },
-          "keyClues": [
-            "damage",
-            "habitat"
+          "speciesChoices": [
+            "house-mouse",
+            "polynesian-rat",
+            "rice-field-rat"
           ],
           "why": "The house mouse damages stored grain: keeping harvested grain in rodent-proof storage protects it.",
           "tip": "Losses after harvest count too.",
@@ -1990,40 +2571,81 @@
         },
         {
           "id": "l5-tree-sparrow",
+          "card": "vertebrate",
           "photo": {
             "file": "tree-sparrow.webp",
             "thumb": "thumbs/tree-sparrow.webp"
           },
-          "clues": {
-            "wings": "Feathered wings.",
-            "mouthparts": "A short, thick, cone-shaped beak for cracking seeds.",
-            "antennae": "No antennae: it is a vertebrate (it has a backbone).",
-            "legs": "Two legs; feathered body; a dark spot on each cheek.",
-            "damage": "Eats rice mostly from the milky stage to early maturity of the crop.",
-            "habitat": "One of the rice-eating birds called maya in the Philippines."
-          },
+          "features": [
+            {
+              "id": "covering",
+              "cat": "covering",
+              "title": "Feathers",
+              "text": "Feathers cover the body and wings.",
+              "hotspot": {
+                "x": 45,
+                "y": 40,
+                "r": 8,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "Cone-shaped beak",
+              "text": "A short, thick beak shaped like a cone: it cracks seeds and grain.",
+              "hotspot": {
+                "x": 70,
+                "y": 22,
+                "r": 4,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "feet",
+              "cat": "feet",
+              "title": "Perching feet",
+              "text": "Thin feet with claws for gripping twigs.",
+              "hotspot": {
+                "x": 52,
+                "y": 79,
+                "r": 5,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "tail",
+              "cat": "tail",
+              "title": "Short tail",
+              "text": "A short, square tail.",
+              "hotspot": {
+                "x": 20,
+                "y": 68,
+                "r": 6,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "habitat",
+              "cat": "habitat",
+              "title": "Habitat",
+              "text": "One of the rice-eating birds called maya in the Philippines."
+            },
+            {
+              "id": "damage",
+              "cat": "damage",
+              "title": "Damage",
+              "text": "Eats rice mostly from the milky stage to early maturity of the crop."
+            }
+          ],
           "answer": {
-            "group": "vertebrate",
-            "order": "aves",
-            "species": "tree-sparrow",
-            "action": "vary-scare"
+            "kind": "seed-bird",
+            "species": "tree-sparrow"
           },
-          "choices": {
-            "species": [
-              "tree-sparrow",
-              "munia",
-              "java-sparrow"
-            ],
-            "action": [
-              "vary-scare",
-              "spray",
-              "store-proof",
-              "stubble"
-            ]
-          },
-          "keyClues": [
-            "habitat",
-            "damage"
+          "speciesChoices": [
+            "tree-sparrow",
+            "munia",
+            "java-sparrow"
           ],
           "why": "The Eurasian tree sparrow is a maya. Scaring works only if the method is changed often.",
           "tip": "Better still: plant and harvest with your neighbours and harvest early.",
@@ -2046,40 +2668,81 @@
         },
         {
           "id": "l5-munia",
+          "card": "vertebrate",
           "photo": {
             "file": "scaly-breasted-munia.webp",
             "thumb": "thumbs/scaly-breasted-munia.webp"
           },
-          "clues": {
-            "wings": "Feathered wings.",
-            "mouthparts": "A short, thick, cone-shaped beak for cracking seeds.",
-            "antennae": "No antennae: it is a vertebrate (it has a backbone).",
-            "legs": "Two legs; feathers with a scaly pattern on the breast.",
-            "damage": "Eats rice mostly from the milky stage to early maturity of the crop.",
-            "habitat": "Munias (Lonchura) are rice-eating birds called maya in the Philippines."
-          },
+          "features": [
+            {
+              "id": "covering",
+              "cat": "covering",
+              "title": "Scaled feathers",
+              "text": "Feathers with a scaly pattern on the breast.",
+              "hotspot": {
+                "x": 60,
+                "y": 45,
+                "r": 6,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "Thick seed beak",
+              "text": "A short, thick, cone-shaped beak for husking rice grains.",
+              "hotspot": {
+                "x": 54,
+                "y": 28,
+                "r": 4,
+                "zoom": 2.5
+              }
+            },
+            {
+              "id": "feet",
+              "cat": "feet",
+              "title": "Gripping feet",
+              "text": "Small feet that grip rice stems.",
+              "hotspot": {
+                "x": 56,
+                "y": 66,
+                "r": 4,
+                "zoom": 2.5
+              }
+            },
+            {
+              "id": "tail",
+              "cat": "tail",
+              "title": "Pointed tail",
+              "text": "A short, pointed tail.",
+              "hotspot": {
+                "x": 80,
+                "y": 68,
+                "r": 5,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "habitat",
+              "cat": "habitat",
+              "title": "Habitat",
+              "text": "Munias (Lonchura) are rice-eating birds called maya in the Philippines."
+            },
+            {
+              "id": "damage",
+              "cat": "damage",
+              "title": "Damage",
+              "text": "Eats rice mostly from the milky stage to early maturity of the crop."
+            }
+          ],
           "answer": {
-            "group": "vertebrate",
-            "order": "aves",
-            "species": "munia",
-            "action": "sync-plant"
+            "kind": "seed-bird",
+            "species": "munia"
           },
-          "choices": {
-            "species": [
-              "munia",
-              "tree-sparrow",
-              "java-sparrow"
-            ],
-            "action": [
-              "sync-plant",
-              "spray",
-              "store-proof",
-              "stubble"
-            ]
-          },
-          "keyClues": [
-            "legs",
-            "habitat"
+          "speciesChoices": [
+            "munia",
+            "tree-sparrow",
+            "java-sparrow"
           ],
           "why": "A munia: planting and harvesting at the same time as neighbouring farms (and harvesting early) shortens the time birds can feed.",
           "tip": "Most birds in rice fields do not eat rice: target only the ones that do.",
@@ -2099,258 +2762,385 @@
             ],
             "role": "pest"
           }
-        },
-        {
-          "id": "l5-java-sparrow",
-          "photo": {
-            "file": "java-sparrow.webp",
-            "thumb": "thumbs/java-sparrow.webp"
-          },
-          "clues": {
-            "wings": "Feathered wings.",
-            "mouthparts": "A short, thick, cone-shaped beak for cracking seeds.",
-            "antennae": "No antennae: it is a vertebrate (it has a backbone).",
-            "legs": "Two legs; a large, thick beak and a large cheek patch.",
-            "damage": "Eats rice mostly from the milky stage to early maturity of the crop.",
-            "habitat": "A specialised rice eater."
-          },
-          "answer": {
-            "group": "vertebrate",
-            "order": "aves",
-            "species": "java-sparrow",
-            "action": "target"
-          },
-          "choices": {
-            "species": [
-              "java-sparrow",
-              "tree-sparrow",
-              "munia"
-            ],
-            "action": [
-              "target",
-              "spray",
-              "store-proof",
-              "stubble"
-            ]
-          },
-          "keyClues": [
-            "habitat"
-          ],
-          "why": "The Java sparrow is a specialised rice eater; only four of more than 50 bird species at the IRRI farm ate rice, so target the real culprits and protect the rest.",
-          "tip": "Protect the birds that eat weed seeds and insects.",
-          "dex": {
-            "id": "java-sparrow",
-            "common": "Java sparrow",
-            "scientific": "Padda oryzivora",
-            "order": "Aves (Passeriformes)",
-            "keyClues": [
-              "large thick beak",
-              "specialised rice eater"
-            ],
-            "damage": "Eats rice in the field.",
-            "tactics": [
-              "Target only damaging birds",
-              "Vary scaring methods"
-            ],
-            "role": "pest"
-          }
         }
-      ]
-    },
-    {
-      "triesPerSpecimen": 3,
-      "tryPenalty": 4,
-      "hintPenalty": 5,
-      "hintsPerLevel": 2,
-      "title": "Pest Identification: Friends of the Farmer",
-      "topic": "Natural enemies: predators, parasitoids, pathogens and a vertebrate predator",
-      "lesson": "Natural Enemies of Insects and Vertebrate Pests",
-      "instructions": "These are the farmer's friends. Name the group, the order or kind, the species, and what it attacks. Natural enemies are the basis of biological control.",
-      "stepCount": 4,
-      "actionLabel": "What it attacks",
-      "freeClues": 2,
-      "cluePenalty": 3,
-      "background": "lab",
-      "options": {
-        "group": [
+      ],
+      "defense": {
+        "scene": "rice",
+        "intro": "Drag the best tactic or natural enemy onto each vertebrate pest. Two cards fit nothing.",
+        "pests": [
           {
-            "id": "insect",
-            "label": "Insect"
+            "id": "field-rat",
+            "label": "Rice-field rats",
+            "photo": {
+              "file": "rice-field-rat.webp",
+              "thumb": "thumbs/rice-field-rat.webp",
+              "focus": [
+                68,
+                36
+              ],
+              "scale": 1.6
+            },
+            "plant": "rice",
+            "accept": [
+              "owl",
+              "stubble"
+            ],
+            "specimen": "l5-field-rat"
           },
           {
-            "id": "spider-mite",
-            "label": "Spider or mite"
+            "id": "mouse",
+            "label": "House mice in the store",
+            "photo": {
+              "file": "house-mouse.webp",
+              "thumb": "thumbs/house-mouse.webp",
+              "focus": [
+                55,
+                42
+              ],
+              "scale": 1.5
+            },
+            "plant": "store",
+            "accept": [
+              "storage"
+            ],
+            "specimen": "l5-mouse"
           },
           {
-            "id": "other-arthropod",
-            "label": "Other arthropod (millipede, centipede, crustacean)"
+            "id": "sparrow",
+            "label": "Tree sparrows",
+            "photo": {
+              "file": "tree-sparrow.webp",
+              "thumb": "thumbs/tree-sparrow.webp",
+              "focus": [
+                55,
+                40
+              ],
+              "scale": 1.5
+            },
+            "plant": "rice",
+            "accept": [
+              "scarer"
+            ],
+            "specimen": "l5-tree-sparrow"
           },
           {
-            "id": "vertebrate",
-            "label": "Vertebrate (has a backbone)"
-          },
-          {
-            "id": "pathogen",
-            "label": "Pathogen (fungus or virus)"
+            "id": "munia",
+            "label": "Munias",
+            "photo": {
+              "file": "scaly-breasted-munia.webp",
+              "thumb": "thumbs/scaly-breasted-munia.webp",
+              "focus": [
+                56,
+                44
+              ],
+              "scale": 2.2
+            },
+            "plant": "rice",
+            "accept": [
+              "sync"
+            ],
+            "specimen": "l5-munia"
           }
         ],
-        "order": [
+        "tray": [
           {
-            "id": "coleoptera",
-            "label": "Coleoptera"
+            "id": "owl",
+            "label": "Barn owl",
+            "kind": "enemy",
+            "photo": {
+              "file": "barn-owl.webp",
+              "thumb": "thumbs/barn-owl.webp",
+              "focus": [
+                49,
+                38
+              ],
+              "scale": 2.4
+            },
+            "motion": "swoop",
+            "how": "A barn owl eats several rats a night. Nest boxes keep owls near the fields.",
+            "whyNot": "Barn owls hunt rats and mice at night, not this pest."
           },
           {
-            "id": "neuroptera",
-            "label": "Neuroptera"
+            "id": "storage",
+            "label": "Rat-proof storage",
+            "kind": "tactic",
+            "icon": "storage",
+            "motion": "drop",
+            "how": "Sealed bins and clean stores keep mice away from food.",
+            "whyNot": "Rat-proof storage protects stored food, not plants in the field."
           },
           {
-            "id": "hemiptera",
-            "label": "Hemiptera"
+            "id": "scarer",
+            "label": "Bird scarers (changed often)",
+            "kind": "tactic",
+            "icon": "bird-scarer",
+            "motion": "drop",
+            "how": "Scarers that are moved and changed often keep birds away from ripening grain.",
+            "whyNot": "Bird scarers frighten birds, not this pest."
           },
           {
-            "id": "hymenoptera",
-            "label": "Hymenoptera"
+            "id": "sync",
+            "label": "Plant together",
+            "kind": "tactic",
+            "icon": "sync-plant",
+            "motion": "drop",
+            "how": "Planting within about two weeks of the neighbours gives pests a short feeding time.",
+            "whyNot": "Planting together does not stop this pest by itself."
           },
           {
-            "id": "odonata",
-            "label": "Odonata"
+            "id": "stubble",
+            "label": "Stubble management",
+            "kind": "tactic",
+            "icon": "stubble",
+            "motion": "drop",
+            "how": "Clearing stubble after harvest leaves rats no food or shelter.",
+            "whyNot": "Stubble management works against rats, not this pest."
           },
           {
-            "id": "araneae",
-            "label": "Araneae (spiders)"
+            "id": "calendar",
+            "label": "Spray every week",
+            "kind": "tactic",
+            "icon": "spray",
+            "motion": "drop",
+            "whyNot": "Spraying on a calendar kills natural enemies and makes pests come back stronger. That is not IPM."
           },
-          {
-            "id": "lepidoptera",
-            "label": "Lepidoptera"
-          },
-          {
-            "id": "diptera",
-            "label": "Diptera"
-          },
-          {
-            "id": "fungus",
-            "label": "A fungus (not an animal)"
-          },
-          {
-            "id": "strigiformes",
-            "label": "Strigiformes (owls)"
-          }
-        ],
-        "species": [
           {
             "id": "lady-beetle",
-            "label": "Lady beetle"
-          },
-          {
-            "id": "lacewing",
-            "label": "Green lacewing"
-          },
-          {
-            "id": "mirid",
-            "label": "Mirid bug"
-          },
-          {
-            "id": "lynx-spider",
-            "label": "Lynx spider"
-          },
-          {
-            "id": "trichogramma",
-            "label": "Trichogramma wasp"
-          },
-          {
-            "id": "metarhizium",
-            "label": "Green muscardine fungus (Metarhizium)"
-          },
-          {
-            "id": "dragonfly",
-            "label": "Dragonfly"
-          },
-          {
-            "id": "barn-owl",
-            "label": "Barn owl"
-          },
-          {
-            "id": "brown-planthopper",
-            "label": "Brown planthopper"
-          },
-          {
-            "id": "earwig",
-            "label": "Earwig"
-          },
-          {
-            "id": "rice-bug",
-            "label": "Rice bug"
-          }
-        ],
-        "action": [
-          {
-            "id": "aphids",
-            "label": "Aphids and other small, soft insects"
-          },
-          {
-            "id": "bph",
-            "label": "Brown planthopper eggs and nymphs"
-          },
-          {
-            "id": "pest-eggs",
-            "label": "Eggs of stem borers and fall armyworm"
-          },
-          {
-            "id": "larvae",
-            "label": "Fall armyworm larvae and rhinoceros beetle grubs"
-          },
-          {
-            "id": "flying",
-            "label": "Flying insects"
-          },
-          {
-            "id": "rodents",
-            "label": "Rats and mice"
-          },
-          {
-            "id": "crops",
-            "label": "Rice and corn plants (it is a pest)"
+            "label": "Lady beetle",
+            "kind": "enemy",
+            "photo": {
+              "file": "lady-beetle.webp",
+              "thumb": "thumbs/lady-beetle.webp",
+              "focus": [
+                47,
+                54
+              ],
+              "scale": 2.6
+            },
+            "motion": "fly",
+            "how": "A lady beetle eats dozens of aphids a day.",
+            "whyNot": "Lady beetles eat aphids and other soft insects, not this pest."
           }
         ]
+      }
+    },
+    {
+      "lab": 2,
+      "title": "Pest Identification: Friends of the Farmer",
+      "topic": "Natural enemies",
+      "lesson": "Natural Enemies",
+      "instructions": "These are the farmer's friends. Identify each natural enemy, then defend a mixed field: drag each enemy or tactic onto the pest it controls.",
+      "species": true,
+      "freeReveals": 4,
+      "revealPenalty": 2,
+      "maxRevealPenalty": 10,
+      "looksPerLevel": 3,
+      "lookPenalty": 2,
+      "triesPerSpecimen": 3,
+      "tryPenalty": 4,
+      "maxTryPenalty": 20,
+      "hintPenalty": 5,
+      "hintsPerLevel": 2,
+      "key": {
+        "start": "legs",
+        "nodes": {
+          "legs": {
+            "q": "How many legs does it have?",
+            "needs": "legs",
+            "options": [
+              {
+                "id": "eight",
+                "label": "8 legs",
+                "result": "spider",
+                "whyNot": "Spiders have 8 legs and no antennae. Count again."
+              },
+              {
+                "id": "six",
+                "label": "6 legs",
+                "next": "front",
+                "whyNot": "Look again: this one has 8 legs, so it is a spider."
+              }
+            ]
+          },
+          "front": {
+            "q": "What are the front wings like?",
+            "needs": "wings",
+            "options": [
+              {
+                "id": "hard",
+                "label": "Hard, shell-like covers",
+                "result": "coleoptera",
+                "whyNot": "Hard covers mean beetles, like lady beetles. These wings are thin and clear."
+              },
+              {
+                "id": "net",
+                "label": "Thin, clear and full of veins, like a net",
+                "next": "rest",
+                "whyNot": "Net-veined wings belong to dragonflies and lacewings. These front wings are hard covers."
+              },
+              {
+                "id": "scales",
+                "label": "Covered with tiny scales",
+                "result": "lepidoptera",
+                "whyNot": "Scaly wings mean moths and butterflies. These wings have no scales."
+              }
+            ]
+          },
+          "rest": {
+            "q": "How does it hold its wings, and what is its body like?",
+            "needs": "body",
+            "options": [
+              {
+                "id": "flat",
+                "label": "Wings held out flat; long thin abdomen; huge eyes",
+                "result": "odonata",
+                "whyNot": "Dragonflies hold their wings out flat. This one folds them like a roof."
+              },
+              {
+                "id": "roof",
+                "label": "Wings folded like a roof over a soft body; long antennae",
+                "result": "neuroptera",
+                "whyNot": "Lacewings fold their wings like a roof. This one holds them out flat."
+              }
+            ]
+          }
+        },
+        "results": {
+          "spider": {
+            "label": "Spider (Araneae)",
+            "note": "8 legs, no antennae"
+          },
+          "coleoptera": {
+            "label": "Coleoptera (beetles)",
+            "note": "hard front wings"
+          },
+          "odonata": {
+            "label": "Odonata (dragonflies)",
+            "note": "net-veined wings held flat"
+          },
+          "neuroptera": {
+            "label": "Neuroptera (lacewings)",
+            "note": "lacy wings folded like a roof"
+          },
+          "lepidoptera": {
+            "label": "Lepidoptera (moths, butterflies)",
+            "note": "scaly wings; caterpillar larvae"
+          }
+        }
       },
+      "weights": {
+        "features": 15,
+        "kind": 20,
+        "species": 25,
+        "defense": 40
+      },
+      "speciesOptions": [
+        {
+          "id": "lady-beetle",
+          "label": "Lady beetle",
+          "note": "Round, hard-shelled predator of aphids and hoppers."
+        },
+        {
+          "id": "rice-weevil",
+          "label": "Rice weevil",
+          "note": "Bores into stored grain."
+        },
+        {
+          "id": "rhinoceros-beetle",
+          "label": "Coconut rhinoceros beetle",
+          "note": "Bores into coconut crowns: V-shaped cuts on the fronds."
+        },
+        {
+          "id": "lacewing",
+          "label": "Green lacewing",
+          "note": "Its larvae (\"aphid lions\") eat aphids and eggs."
+        },
+        {
+          "id": "mirid",
+          "label": "Mirid bug",
+          "note": "Sucks planthopper eggs and young."
+        },
+        {
+          "id": "dragonfly",
+          "label": "Dragonfly",
+          "note": "Catches flying insects in the air."
+        },
+        {
+          "id": "lynx-spider",
+          "label": "Lynx spider",
+          "note": "Long spiny legs; hunts hoppers on rice and leaves."
+        },
+        {
+          "id": "wolf-spider",
+          "label": "Wolf spider",
+          "note": "Hairy ground hunter near water and at the base of rice."
+        },
+        {
+          "id": "spider-mite",
+          "label": "Spider mite",
+          "note": "Tiny plant feeder that spins fine webs under leaves."
+        }
+      ],
       "specimens": [
         {
           "id": "l6-lady-beetle",
+          "card": "arthropod",
           "photo": {
             "file": "lady-beetle.webp",
             "thumb": "thumbs/lady-beetle.webp"
           },
-          "clues": {
-            "wings": "Hard, shell-like front wings meeting in a straight line down the back.",
-            "mouthparts": "Chewing mouthparts.",
-            "legs": "Six short legs under a rounded, dome-shaped body.",
-            "lifecycle": "Complete metamorphosis: the larvae are predators too.",
-            "damage": "None to crops: adults and larvae eat aphids and other small insects.",
-            "habitat": "FAO notes lady beetles and green lacewings as key components of IPM; ladybirds also attack stem borers."
-          },
+          "features": [
+            {
+              "id": "wings",
+              "cat": "wings",
+              "title": "Hard dome covers",
+              "text": "Round, hard front wings make a shiny dome.",
+              "hotspot": {
+                "x": 45,
+                "y": 57,
+                "r": 7,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "Chewing jaws",
+              "text": "Small jaws for chewing up aphids.",
+              "hotspot": {
+                "x": 57,
+                "y": 51,
+                "r": 4,
+                "zoom": 3
+              }
+            },
+            {
+              "id": "legs",
+              "cat": "legs",
+              "title": "Six short legs",
+              "text": "Six short legs hidden under the dome."
+            },
+            {
+              "id": "habitat",
+              "cat": "habitat",
+              "title": "Habitat",
+              "text": "FAO notes lady beetles and green lacewings as key components of IPM; ladybirds also attack stem borers."
+            },
+            {
+              "id": "damage",
+              "cat": "damage",
+              "title": "What it eats",
+              "text": "None to crops: adults and larvae eat aphids and other small insects."
+            }
+          ],
           "answer": {
-            "group": "insect",
-            "order": "coleoptera",
-            "species": "lady-beetle",
-            "action": "aphids"
+            "kind": "coleoptera",
+            "species": "lady-beetle"
           },
-          "choices": {
-            "species": [
-              "lady-beetle",
-              "rice-bug",
-              "earwig",
-              "mirid"
-            ],
-            "action": [
-              "aphids",
-              "crops",
-              "rodents",
-              "flying"
-            ]
-          },
-          "keyClues": [
-            "wings",
-            "habitat"
+          "speciesChoices": [
+            "lady-beetle",
+            "rice-weevil",
+            "rhinoceros-beetle"
           ],
           "why": "A beetle (hard front wings) that is a predator: the lady beetle, a key natural enemy in IPM.",
           "tip": "Conserve lady beetles: broad-spectrum sprays kill them and cause resurgence.",
@@ -2378,40 +3168,81 @@
         },
         {
           "id": "l6-lacewing",
+          "card": "arthropod",
           "photo": {
             "file": "green-lacewing.webp",
             "thumb": "thumbs/green-lacewing.webp"
           },
-          "clues": {
-            "wings": "Four net-veined wings held roof-like over the body.",
-            "mouthparts": "Chewing; the larvae suck the body fluids of their prey.",
-            "antennae": "Long, thin antennae.",
-            "lifecycle": "Complete metamorphosis; the larvae are the predators.",
-            "damage": "None to crops: its larvae are predators of aphids and small insects."
-          },
+          "features": [
+            {
+              "id": "wings",
+              "cat": "wings",
+              "title": "Lacy, net-veined wings",
+              "text": "Clear wings full of veins, like lace.",
+              "hotspot": {
+                "x": 75,
+                "y": 48,
+                "r": 9,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "body",
+              "cat": "body",
+              "title": "Wings like a roof",
+              "text": "A soft, slim body; at rest the wings fold like a roof over it.",
+              "hotspot": {
+                "x": 60,
+                "y": 57,
+                "r": 5,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "antennae",
+              "cat": "antennae",
+              "title": "Very long antennae",
+              "text": "Long, thin antennae.",
+              "hotspot": {
+                "x": 25,
+                "y": 37,
+                "r": 6,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "legs",
+              "cat": "legs",
+              "title": "Six thin legs",
+              "text": "Six thin legs.",
+              "hotspot": {
+                "x": 54,
+                "y": 64,
+                "r": 5,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "lifecycle",
+              "cat": "lifecycle",
+              "title": "Life cycle",
+              "text": "Complete metamorphosis; the larvae are the predators."
+            },
+            {
+              "id": "damage",
+              "cat": "damage",
+              "title": "What it eats",
+              "text": "None to crops: its larvae are predators of aphids and small insects."
+            }
+          ],
           "answer": {
-            "group": "insect",
-            "order": "neuroptera",
-            "species": "lacewing",
-            "action": "aphids"
+            "kind": "neuroptera",
+            "species": "lacewing"
           },
-          "choices": {
-            "species": [
-              "lacewing",
-              "dragonfly",
-              "trichogramma",
-              "mirid"
-            ],
-            "action": [
-              "aphids",
-              "crops",
-              "rodents",
-              "larvae"
-            ]
-          },
-          "keyClues": [
-            "wings",
-            "lifecycle"
+          "speciesChoices": [
+            "lacewing",
+            "dragonfly",
+            "mirid"
           ],
           "why": "Four delicate net-veined wings held roof-like: a lacewing (Neuroptera); its larvae eat aphids.",
           "tip": "FAO notes green lacewings as key components of IPM.",
@@ -2436,102 +3267,82 @@
           }
         },
         {
-          "id": "l6-mirid",
-          "photo": {
-            "file": "mirid-bug.webp",
-            "thumb": "thumbs/mirid-bug.webp"
-          },
-          "clues": {
-            "wings": "Front wings half-hard, half-membranous: a true bug.",
-            "mouthparts": "A piercing-sucking beak.",
-            "antennae": "Long antennae.",
-            "lifecycle": "Gradual metamorphosis.",
-            "damage": "None to rice: mirid bugs eat brown planthopper eggs and nymphs.",
-            "habitat": "At the base of rice plants, where planthoppers live."
-          },
-          "answer": {
-            "group": "insect",
-            "order": "hemiptera",
-            "species": "mirid",
-            "action": "bph"
-          },
-          "choices": {
-            "species": [
-              "mirid",
-              "brown-planthopper",
-              "rice-bug",
-              "lady-beetle"
-            ],
-            "action": [
-              "bph",
-              "crops",
-              "rodents",
-              "flying"
-            ]
-          },
-          "keyClues": [
-            "damage",
-            "habitat"
-          ],
-          "why": "A true bug that hunts planthopper eggs and nymphs: the mirid bug, a predator to conserve.",
-          "tip": "Not every bug is a pest: correct identification first.",
-          "dex": {
-            "id": "mirid",
-            "common": "Mirid bug",
-            "scientific": "Cyrtorhinus lividipennis",
-            "order": "Hemiptera",
-            "keyClues": [
-              "piercing-sucking beak",
-              "half-hard front wings",
-              "predator"
-            ],
-            "damage": "None: eats planthopper eggs and nymphs.",
-            "enemies": [
-              "Brown planthopper eggs and nymphs"
-            ],
-            "tactics": [
-              "Conserve: avoid unnecessary sprays"
-            ],
-            "role": "enemy"
-          }
-        },
-        {
           "id": "l6-lynx-spider",
+          "card": "arthropod",
           "photo": {
             "file": "lynx-spider.webp",
             "thumb": "thumbs/lynx-spider.webp"
           },
-          "clues": {
-            "wings": "No wings.",
-            "mouthparts": "Fangs that bite and hold its prey.",
-            "antennae": "No antennae.",
-            "legs": "Eight spiny legs; two body regions.",
-            "damage": "None to crops: spiders eat planthopper eggs and nymphs.",
-            "habitat": "Hunts on rice and other crop leaves."
-          },
+          "features": [
+            {
+              "id": "legs",
+              "cat": "legs",
+              "title": "Eight spiny legs",
+              "text": "Eight long legs with stiff spines.",
+              "hotspot": {
+                "x": 58,
+                "y": 28,
+                "r": 7,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "body",
+              "cat": "body",
+              "title": "Two body parts",
+              "text": "A head-chest and a pointed abdomen.",
+              "hotspot": {
+                "x": 48,
+                "y": 63,
+                "r": 6,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "antennae",
+              "cat": "antennae",
+              "title": "Eyes, no antennae",
+              "text": "A group of eyes and no antennae.",
+              "hotspot": {
+                "x": 47,
+                "y": 43,
+                "r": 4,
+                "zoom": 2.5
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "Fangs",
+              "text": "Small fangs for catching prey.",
+              "hotspot": {
+                "x": 47,
+                "y": 40,
+                "r": 3,
+                "zoom": 4
+              }
+            },
+            {
+              "id": "habitat",
+              "cat": "habitat",
+              "title": "Habitat",
+              "text": "Hunts on rice and other crop leaves."
+            },
+            {
+              "id": "damage",
+              "cat": "damage",
+              "title": "What it eats",
+              "text": "None to crops: spiders eat planthopper eggs and nymphs."
+            }
+          ],
           "answer": {
-            "group": "spider-mite",
-            "order": "araneae",
-            "species": "lynx-spider",
-            "action": "bph"
+            "kind": "spider",
+            "species": "lynx-spider"
           },
-          "choices": {
-            "species": [
-              "lynx-spider",
-              "mirid",
-              "lady-beetle",
-              "earwig"
-            ],
-            "action": [
-              "bph",
-              "crops",
-              "rodents",
-              "pest-eggs"
-            ]
-          },
-          "keyClues": [
-            "legs",
-            "antennae"
+          "speciesChoices": [
+            "lynx-spider",
+            "wolf-spider",
+            "spider-mite"
           ],
           "why": "Eight legs and no antennae: a spider, one of the predators that eat brown planthoppers.",
           "tip": "Predatory spiders are part of biological control.",
@@ -2556,163 +3367,82 @@
           }
         },
         {
-          "id": "l6-trichogramma",
-          "photo": {
-            "file": "trichogramma.webp",
-            "thumb": "thumbs/trichogramma.webp"
-          },
-          "clues": {
-            "wings": "Two pairs of membranous wings; a very tiny wasp.",
-            "mouthparts": "Chewing mouthparts.",
-            "antennae": "Short, elbowed antennae.",
-            "lifecycle": "Its young develop inside the egg of another insect.",
-            "damage": "None to crops: an egg parasitoid. The DA uses Trichogramma chilonis against fall armyworm eggs.",
-            "habitat": "Egg parasitoid wasps attack stem borer eggs in rice."
-          },
-          "answer": {
-            "group": "insect",
-            "order": "hymenoptera",
-            "species": "trichogramma",
-            "action": "pest-eggs"
-          },
-          "choices": {
-            "species": [
-              "trichogramma",
-              "lacewing",
-              "mirid",
-              "dragonfly"
-            ],
-            "action": [
-              "pest-eggs",
-              "crops",
-              "rodents",
-              "aphids"
-            ]
-          },
-          "keyClues": [
-            "damage",
-            "wings"
-          ],
-          "why": "A tiny wasp (Hymenoptera) that lays its eggs inside pest eggs: Trichogramma, an egg parasitoid.",
-          "tip": "Parasitoid wasps can be released (augmentation) as well as conserved.",
-          "dex": {
-            "id": "trichogramma",
-            "common": "Trichogramma wasp",
-            "scientific": "Trichogramma chilonis",
-            "order": "Hymenoptera",
-            "keyClues": [
-              "two pairs of membranous wings",
-              "tiny",
-              "egg parasitoid"
-            ],
-            "damage": "None: kills pest eggs from the inside.",
-            "enemies": [
-              "Fall armyworm eggs",
-              "Stem borer eggs"
-            ],
-            "tactics": [
-              "Release (augmentation) and conserve"
-            ],
-            "role": "enemy"
-          }
-        },
-        {
-          "id": "l6-metarhizium",
-          "photo": {
-            "file": "metarhizium.webp",
-            "thumb": "thumbs/metarhizium.webp"
-          },
-          "clues": {
-            "wings": "Not an animal: a fungus that grows on insects.",
-            "mouthparts": "No mouthparts: the fungus grows through the body of the insect.",
-            "legs": "Powdery spores cover the dead insect (green muscardine).",
-            "lifecycle": "Spreads by spores to new hosts.",
-            "damage": "Used against fall armyworm larvae; green muscardine fungus is used against rhinoceros beetles.",
-            "habitat": "A pathogen: one of the three kinds of natural enemies (predators, parasitoids and pathogens)."
-          },
-          "answer": {
-            "group": "pathogen",
-            "order": "fungus",
-            "species": "metarhizium",
-            "action": "larvae"
-          },
-          "choices": {
-            "species": [
-              "metarhizium",
-              "trichogramma",
-              "lady-beetle",
-              "brown-planthopper"
-            ],
-            "action": [
-              "larvae",
-              "crops",
-              "rodents",
-              "flying"
-            ]
-          },
-          "keyClues": [
-            "damage",
-            "habitat"
-          ],
-          "why": "A beetle grub covered with spores: the green muscardine fungus (Metarhizium), a pathogen used in biological control.",
-          "tip": "Pathogens are natural enemies too.",
-          "dex": {
-            "id": "metarhizium",
-            "common": "Green muscardine fungus",
-            "scientific": "Metarhizium majus",
-            "order": "A fungus (pathogen)",
-            "keyClues": [
-              "spores on a dead insect",
-              "not an animal"
-            ],
-            "damage": "None to crops: kills insect larvae and grubs.",
-            "enemies": [
-              "Fall armyworm larvae",
-              "Rhinoceros beetle grubs"
-            ],
-            "tactics": [
-              "Apply as a biological control agent"
-            ],
-            "role": "enemy"
-          }
-        },
-        {
           "id": "l6-dragonfly",
+          "card": "arthropod",
           "photo": {
             "file": "dragonfly.webp",
             "thumb": "thumbs/dragonfly.webp"
           },
-          "clues": {
-            "wings": "Two pairs of long, net-veined wings.",
-            "mouthparts": "Chewing mouthparts.",
-            "antennae": "Very short antennae and very large eyes.",
-            "lifecycle": "Gradual metamorphosis; the nymphs live in water.",
-            "damage": "None to crops: a predator of flying insects.",
-            "habitat": "Flies over rice paddies and ponds."
-          },
+          "features": [
+            {
+              "id": "wings",
+              "cat": "wings",
+              "title": "Net-veined wings held flat",
+              "text": "Two pairs of long, clear wings full of veins, held out flat.",
+              "hotspot": {
+                "x": 25,
+                "y": 30,
+                "r": 9,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "body",
+              "cat": "body",
+              "title": "Long thin abdomen",
+              "text": "A long, thin abdomen like a stick.",
+              "hotspot": {
+                "x": 48,
+                "y": 75,
+                "r": 6,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "antennae",
+              "cat": "antennae",
+              "title": "Huge eyes",
+              "text": "Huge eyes; the antennae are tiny bristles.",
+              "hotspot": {
+                "x": 50,
+                "y": 26,
+                "r": 5,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "legs",
+              "cat": "legs",
+              "title": "Six legs for catching",
+              "text": "Six legs held like a basket to catch insects in the air.",
+              "hotspot": {
+                "x": 45,
+                "y": 21,
+                "r": 3,
+                "zoom": 3.5
+              }
+            },
+            {
+              "id": "lifecycle",
+              "cat": "lifecycle",
+              "title": "Life cycle",
+              "text": "Gradual metamorphosis; the nymphs live in water."
+            },
+            {
+              "id": "damage",
+              "cat": "damage",
+              "title": "What it eats",
+              "text": "None to crops: a predator of flying insects."
+            }
+          ],
           "answer": {
-            "group": "insect",
-            "order": "odonata",
-            "species": "dragonfly",
-            "action": "flying"
+            "kind": "odonata",
+            "species": "dragonfly"
           },
-          "choices": {
-            "species": [
-              "dragonfly",
-              "lacewing",
-              "trichogramma",
-              "earwig"
-            ],
-            "action": [
-              "flying",
-              "crops",
-              "rodents",
-              "bph"
-            ]
-          },
-          "keyClues": [
-            "wings",
-            "antennae"
+          "speciesChoices": [
+            "dragonfly",
+            "lacewing",
+            "mirid"
           ],
           "why": "Long net-veined wings and very large eyes: a dragonfly (Odonata), a predator of flying insects.",
           "tip": "Aquatic nymphs need clean water.",
@@ -2732,66 +3462,228 @@
             ],
             "role": "enemy"
           }
-        },
-        {
-          "id": "l6-barn-owl",
-          "photo": {
-            "file": "barn-owl.webp",
-            "thumb": "thumbs/barn-owl.webp"
-          },
-          "clues": {
-            "wings": "Feathered wings.",
-            "mouthparts": "A hooked beak for tearing prey.",
-            "antennae": "No antennae: it is a vertebrate (it has a backbone).",
-            "legs": "Two legs with sharp talons.",
-            "damage": "None to crops: it hunts rats and mice at night.",
-            "habitat": "Roosts in barns, trees and buildings near fields."
-          },
-          "answer": {
-            "group": "vertebrate",
-            "order": "strigiformes",
-            "species": "barn-owl",
-            "action": "rodents"
-          },
-          "choices": {
-            "species": [
-              "barn-owl",
-              "dragonfly",
+        }
+      ],
+      "defense": {
+        "scene": "mixed",
+        "intro": "A mixed field: each pest needs a different friend or tactic. Drag the right card onto each pest. Two cards fit nothing.",
+        "pests": [
+          {
+            "id": "aphids",
+            "label": "Aphids on banana",
+            "photo": {
+              "file": "banana-aphid.webp",
+              "thumb": "thumbs/banana-aphid.webp",
+              "focus": [
+                60,
+                45
+              ],
+              "scale": 2.2
+            },
+            "plant": "banana",
+            "accept": [
               "lady-beetle",
+              "lacewing"
+            ],
+            "how": {
+              "lady-beetle": "The lady beetle flies in and eats the aphids one by one.",
+              "lacewing": "Lacewing larvae eat the aphids one after another."
+            }
+          },
+          {
+            "id": "bph",
+            "label": "Brown planthoppers",
+            "photo": {
+              "file": "brown-planthopper.webp",
+              "thumb": "thumbs/brown-planthopper.webp",
+              "focus": [
+                45,
+                46
+              ],
+              "scale": 1.5
+            },
+            "plant": "rice",
+            "accept": [
               "lynx-spider"
             ],
-            "action": [
-              "rodents",
-              "crops",
-              "flying",
-              "aphids"
-            ]
+            "how": "Spiders hunt the planthoppers at the base of the rice plants."
           },
-          "keyClues": [
-            "damage",
-            "legs"
-          ],
-          "why": "A bird of prey with talons that hunts at night: the barn owl, a natural enemy of rats (a vertebrate predator).",
-          "tip": "Natural enemies of vertebrate pests matter too.",
-          "dex": {
-            "id": "barn-owl",
-            "common": "Barn owl",
-            "scientific": "Tyto alba",
-            "order": "Strigiformes (class Aves)",
-            "keyClues": [
-              "talons",
-              "hooked beak",
-              "hunts at night"
+          {
+            "id": "rat",
+            "label": "Rice-field rat",
+            "photo": {
+              "file": "rice-field-rat.webp",
+              "thumb": "thumbs/rice-field-rat.webp",
+              "focus": [
+                68,
+                36
+              ],
+              "scale": 1.6
+            },
+            "plant": "rice",
+            "accept": [
+              "owl"
             ],
-            "damage": "None: hunts rodents (needs instructor confirmation).",
-            "enemies": [
-              "Rats",
-              "Mice"
+            "how": "The barn owl swoops down and catches the rat at night."
+          },
+          {
+            "id": "armyworm",
+            "label": "Fall armyworm larvae",
+            "photo": {
+              "file": "fall-armyworm.webp",
+              "thumb": "thumbs/fall-armyworm.webp",
+              "focus": [
+                40,
+                68
+              ],
+              "scale": 1.5
+            },
+            "plant": "corn",
+            "accept": [
+              "fungus"
             ],
-            "role": "enemy"
+            "how": "The Metarhizium fungus infects the larvae and kills them."
+          },
+          {
+            "id": "grub",
+            "label": "Rhinoceros beetle grubs",
+            "photo": {
+              "file": "rhinoceros-beetle-grub.webp",
+              "thumb": "thumbs/rhinoceros-beetle-grub.webp",
+              "focus": [
+                42,
+                52
+              ],
+              "scale": 1.4
+            },
+            "plant": "coconut",
+            "accept": [
+              "sanitation"
+            ],
+            "how": "Removing rotting logs takes away the place where grubs grow."
           }
-        }
-      ]
+        ],
+        "tray": [
+          {
+            "id": "lady-beetle",
+            "label": "Lady beetle",
+            "kind": "enemy",
+            "photo": {
+              "file": "lady-beetle.webp",
+              "thumb": "thumbs/lady-beetle.webp",
+              "focus": [
+                47,
+                54
+              ],
+              "scale": 2.6
+            },
+            "motion": "fly",
+            "how": "A lady beetle eats dozens of aphids a day.",
+            "whyNot": "Lady beetles eat aphids and other soft insects, not this pest."
+          },
+          {
+            "id": "lacewing",
+            "label": "Green lacewing",
+            "kind": "enemy",
+            "photo": {
+              "file": "green-lacewing.webp",
+              "thumb": "thumbs/green-lacewing.webp",
+              "focus": [
+                55,
+                52
+              ],
+              "scale": 1.7
+            },
+            "motion": "fly",
+            "how": "Lacewing larvae (\"aphid lions\") eat aphids one after another.",
+            "whyNot": "Lacewings eat aphids and eggs, not this pest."
+          },
+          {
+            "id": "lynx-spider",
+            "label": "Lynx spider",
+            "kind": "enemy",
+            "photo": {
+              "file": "lynx-spider.webp",
+              "thumb": "thumbs/lynx-spider.webp",
+              "focus": [
+                48,
+                52
+              ],
+              "scale": 1.9
+            },
+            "motion": "drop",
+            "how": "Spiders hunt planthoppers at the base of the rice plants.",
+            "whyNot": "Spiders hunt hoppers and small insects, not this pest."
+          },
+          {
+            "id": "owl",
+            "label": "Barn owl",
+            "kind": "enemy",
+            "photo": {
+              "file": "barn-owl.webp",
+              "thumb": "thumbs/barn-owl.webp",
+              "focus": [
+                49,
+                38
+              ],
+              "scale": 2.4
+            },
+            "motion": "swoop",
+            "how": "A barn owl eats several rats a night. Nest boxes keep owls near the fields.",
+            "whyNot": "Barn owls hunt rats and mice at night, not this pest."
+          },
+          {
+            "id": "fungus",
+            "label": "Green muscardine fungus",
+            "kind": "enemy",
+            "photo": {
+              "file": "metarhizium.webp",
+              "thumb": "thumbs/metarhizium.webp",
+              "focus": [
+                50,
+                45
+              ],
+              "scale": 1.2
+            },
+            "motion": "spray",
+            "how": "The Metarhizium fungus infects the larvae and kills them.",
+            "whyNot": "Metarhizium infects larvae and grubs. Nothing happens here."
+          },
+          {
+            "id": "sanitation",
+            "label": "Sanitation",
+            "kind": "tactic",
+            "icon": "sanitation",
+            "motion": "drop",
+            "how": "Removing rotting logs and stumps takes away the places where the grubs grow.",
+            "whyNot": "Sanitation removes breeding sites, but this pest needs a different answer."
+          },
+          {
+            "id": "dragonfly",
+            "label": "Dragonfly",
+            "kind": "enemy",
+            "photo": {
+              "file": "dragonfly.webp",
+              "thumb": "thumbs/dragonfly.webp",
+              "focus": [
+                48,
+                42
+              ],
+              "scale": 1.3
+            },
+            "motion": "fly",
+            "whyNot": "Dragonflies catch insects flying in the air. This pest does not fly past them."
+          },
+          {
+            "id": "calendar",
+            "label": "Spray every week",
+            "kind": "tactic",
+            "icon": "spray",
+            "motion": "drop",
+            "whyNot": "Spraying on a calendar kills natural enemies and makes pests come back stronger. That is not IPM."
+          }
+        ]
+      }
     }
   ]
 }

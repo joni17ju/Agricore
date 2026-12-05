@@ -44,6 +44,8 @@ const ModuleLessonsPage = lazy(() => import('../pages/instructor/ModuleLessonsPa
 const LessonEditorPage = lazy(() => import('../pages/instructor/LessonEditorPage.jsx'));
 // Photo-labelling calibrate tool: open in development, instructors only in production (the page checks).
 const LabellingCalibratePage = lazy(() => import('../pages/LabellingCalibratePage.jsx'));
+// Bug Lab hotspot calibration: development, or instructors (the page checks).
+const PestLabCalibratePage = lazy(() => import('../pages/PestLabCalibratePage.jsx'));
 const RosterPage = lazy(() => import('../pages/instructor/RosterPage.jsx'));
 const AccountRequestsPage = lazy(() => import('../pages/instructor/AccountRequestsPage.jsx'));
 const SectionsPage = lazy(() => import('../pages/instructor/SectionsPage.jsx'));
@@ -112,6 +114,7 @@ export default function AppRouter() {
           </Route>
 
           <Route path="/labelling/calibrate" element={<LabellingCalibratePage />} />
+          <Route path="/pest-lab/calibrate" element={<PestLabCalibratePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>

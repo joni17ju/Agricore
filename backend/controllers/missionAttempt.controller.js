@@ -16,7 +16,7 @@ import { validateActions } from '../utils/populationSim.js';
 import { validateFarmLog } from '../utils/ipmFarm.js';
 import { checkRound, dealCards, factsFor, hintFor, labellingRules, revealRound, roundsOf } from '../utils/photoLabelling.js';
 import { checkClinicAnswers, clinicProgress, clinicReady, clinicRules, hintFor as clinicHintFor, applyToolUse, submitClinicPage, submittedPages } from '../utils/plantClinic.js';
-import { applyClue, checkPestAnswers, checkSpecimen, pestHint, pestRules } from '../utils/pestId.js';
+import { applyDefend, applyKey, applyLook, applyReveal, applySpecies, checkPestAnswers, pestFinished, pestHint, pestRules, recOf } from '../utils/pestId.js';
 
 /** Games scored by replaying the student's moves with the session's seed. */
 const SEEDED_GAMES = [GAME_TYPES.POPULATION_SIM, GAME_TYPES.IPM_FARM];
@@ -25,7 +25,7 @@ const SEEDED_GAMES = [GAME_TYPES.POPULATION_SIM, GAME_TYPES.IPM_FARM];
 const LABELLING_GAMES = [GAME_TYPES.PHOTO_LABELLING, GAME_TYPES.DRAG_AND_DROP];
 // Plant Clinic: each tool use is answered (and counted) by the server; the key never leaves it (utils/plantClinic.js).
 const CLINIC_GAMES = [GAME_TYPES.PLANT_CLINIC];
-// Pest Identification: clues, checks and hints are answered (and counted) by the server (utils/pestId.js).
+// Bug Lab (Module 3): reveals, key answers, species picks, defence matches and hints are answered (and counted) by the server (utils/pestId.js).
 const PEST_GAMES = [GAME_TYPES.PEST_ID];
 const SESSION_GAMES = [...SEEDED_GAMES, ...LABELLING_GAMES, ...CLINIC_GAMES, ...PEST_GAMES];
 import { httpError, toObjectId } from '../utils/http.js';
@@ -119,7 +119,7 @@ export async function startMissionAttempt(req, res) {
         _id: sessionId, studentId, missionId, startedAt: now, seed,
         ...(dealt ? { labelling: { key: dealt.key, rounds: {} } } : {}),
         ...(CLINIC_GAMES.includes(gameType) ? { clinic: { v: 0, uses: {}, seen: {}, hints: 0, hinted: [] } } : {}),
-        ...(PEST_GAMES.includes(gameType) ? { pest: { v: 0, clues: {}, checks: {}, hints: 0, hinted: [] } } : {}),
+        ...(PEST_GAMES.includes(gameType) ? { pest: { v: 0, ...recOf(null) } } : {}),
       });
       return res.status(201).json({
         attemptId: session._id,
@@ -290,6 +290,10 @@ export async function createMissionAttempt(req, res) {
     if (PEST_GAMES.includes(gameType) && !session?.pest) {
       throw sessionError(409, 'attempt_invalid', 'This try was started before an update. Please restart the mission.');
     }
+    // Only a finished Bug Lab level is scored (every specimen identified, every pest defended), from the server's record.
+    if (PEST_GAMES.includes(gameType) && !pestFinished(mission.scenarioData, session.pest)) {
+      throw sessionError(400, 'unfinished', 'Finish every step of every specimen first.');
+    }
     if (CLINIC_GAMES.includes(gameType) && !session?.clinic) {
       throw sessionError(409, 'attempt_invalid', 'This try was started before an update. Please restart the mission.');
     }
@@ -304,8 +308,8 @@ export async function createMissionAttempt(req, res) {
     }
     return await recordAttempt(res, { student, mission, lesson, module, gameType, session, answers, timeSpentSeconds });
   } catch (error) {
-    // Plant Clinic: the attempt stays open with its locked pages, so the completion can simply be retried.
-    if (session && CLINIC_GAMES.includes(gameType)) {
+    // Plant Clinic and the Bug Lab: the attempt stays open with its record, so the completion can simply be retried.
+    if (session && (CLINIC_GAMES.includes(gameType) || PEST_GAMES.includes(gameType))) {
       await MissionSession.updateOne(
         { _id: session._id, status: SESSION_STATUS.SUBMITTING },
         { $set: { status: SESSION_STATUS.IN_PROGRESS }, $unset: { submittingAt: 1 } },
@@ -795,44 +799,48 @@ async function savePest(session, next) {
 }
 
 /**
- * POST /api/missionAttempts/:attemptId/pest/clue  { specimenId, clue }
- * The clue's text, from the key on the server. The first clues of a specimen
- * are free; the others are counted (they cost a few points in later levels).
+ * POST /api/missionAttempts/:attemptId/pest/act  { type, specimenId?, ... }
+ *
+ * One Bug Lab action, checked and counted on the server (utils/pestId.js):
+ *   reveal   { specimenId, feature }        a hotspot (h1…) or caption chip (c1…): its title and text
+ *   look     { specimenId }                 "Look again": where the lens should go next
+ *   key      { specimenId, node, option }   one answer to the identification key
+ *   species  { specimenId, pick }           the species card, after the key
+ *   defend   { pest, card }                 a tray card dropped on a pest
+ *   hint     { specimenId }                 two wrong answers removed
+ * An answer is only ever sent back for what the student has just done (or
+ * once a specimen or a pest runs out of tries).
  */
-export async function pestClueRoute(req, res) {
+export async function pestActRoute(req, res) {
   const { session, mission } = await pestSession(req);
-  const result = applyClue(mission.scenarioData, session.pest, String(req.body?.specimenId ?? ''), String(req.body?.clue ?? ''));
-  if (!result.ok) throw sessionError(400, result.code ?? 'clue_invalid', result.error);
-  if (result.record !== session.pest && JSON.stringify(result.record.clues) !== JSON.stringify(session.pest.clues ?? {})) await savePest(session, result.record);
-  res.json({ specimenId: req.body.specimenId, ...result.clue });
-}
-
-/**
- * POST /api/missionAttempts/:attemptId/pest/check  { specimenId, answers: { group, order, species?, action? } }
- * Grades one specimen: right or wrong per step; the answers, the Why? and
- * the Pest Dex card only once it is right or out of tries.
- */
-export async function pestCheckRoute(req, res) {
-  const { session, mission } = await pestSession(req);
-  const specimenId = String(req.body?.specimenId ?? '');
-  const result = checkSpecimen(mission.scenarioData, session.pest, specimenId, req.body?.answers);
-  if (!result.ok) throw sessionError(result.code === 'specimen_done' ? 409 : 400, result.code ?? 'answers_invalid', result.error);
-  await savePest(session, result.record);
-  const { record, ok, ...shown } = result;
-  res.json({ specimenId, ...shown });
-}
-
-/**
- * POST /api/missionAttempts/:attemptId/pest/hint  { specimenId }
- * Removes two wrong choices from one step of that specimen (it lowers the score a little).
- */
-export async function pestHintRoute(req, res) {
-  const { session, mission } = await pestSession(req);
-  const rules = pestRules(mission.scenarioData);
-  const hints = session.pest.hints ?? 0;
-  if (hints >= rules.hintsPerLevel) throw httpError(409, 'No hints left in this level.');
-  const hint = pestHint(mission.scenarioData, session.pest, String(req.body?.specimenId ?? ''));
-  if (!hint) throw httpError(409, 'There is nothing to hint at for this specimen.');
-  await savePest(session, { ...session.pest, hints: hints + 1, hinted: [...(session.pest.hinted ?? []), { specimenId: hint.specimenId, step: hint.step }] });
-  res.json({ ...hint, hintsLeft: rules.hintsPerLevel - hints - 1, penalty: rules.hintPenalty });
+  const data = mission.scenarioData;
+  const rules = pestRules(data);
+  const rec = recOf(session.pest);
+  const b = req.body ?? {};
+  const sid = String(b.specimenId ?? '');
+  const type = String(b.type ?? '');
+  let result;
+  if (type === 'reveal') result = applyReveal(data, rec, sid, String(b.feature ?? ''));
+  else if (type === 'look') result = applyLook(data, rec, sid);
+  else if (type === 'key') result = applyKey(data, rec, sid, String(b.node ?? ''), String(b.option ?? ''));
+  else if (type === 'species') result = applySpecies(data, rec, sid, String(b.pick ?? ''));
+  else if (type === 'defend') result = applyDefend(data, rec, String(b.pest ?? ''), String(b.card ?? ''));
+  else if (type === 'hint') {
+    if ((rec.hints ?? 0) >= rules.hintsPerLevel) throw sessionError(409, 'no_hints', 'No hints left in this level.');
+    const hint = pestHint(data, rec, sid);
+    if (!hint) throw sessionError(409, 'no_hint', 'There is nothing to hint at for this specimen right now.');
+    result = {
+      ok: true,
+      record: { ...rec, hints: (rec.hints ?? 0) + 1, hinted: [...rec.hinted, { specimenId: sid, where: hint.where, node: hint.node }] },
+      hint: { ...hint, hintsLeft: rules.hintsPerLevel - (rec.hints ?? 0) - 1, penalty: rules.hintPenalty },
+    };
+  } else throw sessionError(400, 'action_invalid', 'Unknown action.');
+  if (!result.ok) {
+    const conflict = ['key_done', 'species_done', 'defense_done', 'key_stale', 'no_looks', 'nothing_left'].includes(result.code);
+    throw sessionError(conflict ? 409 : 400, result.code ?? 'action_invalid', result.error);
+  }
+  const { ok, record, ...shown } = result;
+  if (JSON.stringify(record) !== JSON.stringify(rec) || session.pest?.lab !== rec.lab) await savePest(session, record);
+  const payload = shown.feature ?? shown.hint ?? (shown.look ? { ...shown.look, looksLeft: shown.looksLeft, penalty: shown.penalty } : shown);
+  res.json({ type, ...(sid ? { specimenId: sid } : {}), ...payload });
 }

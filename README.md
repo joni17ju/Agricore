@@ -12,7 +12,7 @@ missions that use a different game mechanic:
 |---|---|---|
 | I | Introduction to Crop Protection | Decision-Making |
 | II | Plant Pathology | Identification |
-| III | Agricultural Entomology | Matching (played as the photo Pest Identification game, see docs/pest-identification.md) |
+| III | Agricultural Entomology | Matching (played as the Bug Lab: hand lens, identification key and field defence on real photos, see docs/pest-identification.md) |
 | IV | Weed Science | Drag-and-Drop |
 | V | Integrated Pest Management | Strategy & Management |
 

@@ -313,19 +313,12 @@ export async function deleteMission(missionId) {
   return result;
 }
 
-/** Pest Identification: one clue of one specimen; the server answers with its text and counts paid clues. */
-export async function pestClue(attemptId, specimenId, clue) {
-  return api.post(`/missionAttempts/${attemptId}/pest/clue`, { specimenId, clue });
-}
-
-/** Pest Identification: grades one specimen's answers on the server (limited tries). */
-export async function pestCheck(attemptId, specimenId, answers) {
-  return api.post(`/missionAttempts/${attemptId}/pest/check`, { specimenId, answers });
-}
-
-/** Pest Identification: removes two wrong choices from one step (recorded as a hint). */
-export async function pestHint(attemptId, specimenId) {
-  return api.post(`/missionAttempts/${attemptId}/pest/hint`, { specimenId });
+/**
+ * Bug Lab (Module 3): one action, checked and counted on the server:
+ * { type: 'reveal' | 'look' | 'key' | 'species' | 'defend' | 'hint', ... } (see pestActRoute).
+ */
+export async function pestAct(attemptId, body) {
+  return api.post(`/missionAttempts/${attemptId}/pest/act`, body);
 }
 
 /** The signed-in student's Pest Dex (Module 3), from their submitted attempts. */

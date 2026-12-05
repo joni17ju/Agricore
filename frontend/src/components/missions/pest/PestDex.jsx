@@ -43,11 +43,12 @@ function DexCard({ card, fresh }) {
       <strong>{card.common}</strong>
       {card.scientific && <em>{card.scientific}</em>}
       <span className="pid-dexcard__tags">
-        {card.group && <span>{card.group}</span>}
         {card.order && <span>{card.order}</span>}
+        {card.group && card.group !== card.order && <span>{card.group}</span>}
         <span className={`is-${card.role}`}>{card.role === 'enemy' ? 'Natural enemy' : card.role === 'other' ? 'Not a pest' : 'Pest'}</span>
       </span>
-      {card.keyClues?.length > 0 && <p><b>Key clues:</b> {card.keyClues.join('; ')}</p>}
+      {card.features?.length > 0 && <p><b>Features:</b> {card.features.join('; ')}</p>}
+      {!card.features?.length && card.keyClues?.length > 0 && <p><b>Key clues:</b> {card.keyClues.join('; ')}</p>}
       {card.damage && <p><b>{card.role === 'enemy' ? 'What it does:' : 'Damage:'}</b> {card.damage}</p>}
       {card.enemies?.length > 0 && <p><b>{card.role === 'enemy' ? 'Attacks:' : 'Natural enemies:'}</b> {card.enemies.join(', ')}</p>}
       {card.tactics?.length > 0 && <p><b>Management:</b> {card.tactics.join('; ')}</p>}

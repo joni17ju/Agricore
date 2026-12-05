@@ -1,10 +1,17 @@
 /**
- * Module 3, Pest Identification: the shared rules (utils/pestId.js), the six
- * levels of content and their photos, the server's clue / check / hint
- * endpoints and submissions (answers never reach the browser; tampered,
- * unfinished and other-account submissions are refused), the Pest Dex, the
- * install mapping (unpublished extras), and the photo fetcher and checker
- * (with a mocked network and image tool).
+ * Bug Lab (Module 3): the shared rules (utils/pestId.js) and the server.
+ *
+ *   - rules: the byte-identical copies, the six levels, what students
+ *     receive (no answer key), reveal limits and free reveals, locked key
+ *     questions until the needed feature is found, key and species scoring,
+ *     field defence matching, hints, "Look again", scoring and penalties;
+ *   - the content checker (npm run check:pest-lab) and the install mapping;
+ *   - the photo fetcher and checker (mocked network);
+ *   - the static background: no animation or transition anywhere in it;
+ *   - on the server: answers hidden from the browser (network responses),
+ *     actions answered and recorded, full play scored from the record, the
+ *     Pest Dex, and tampered, unfinished, repeated and other-account
+ *     submissions refused.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -14,126 +21,228 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { ageSession, seedFixture, startTestServer } from './helpers.js';
 import {
-  PEST_CLUES, applyClue, checkPestAnswers, checkSpecimen, cluesOf, freeCluesOf, pestHint, publicPest, scorePest, validatePestScenario,
+  applyDefend, applyKey, applyLook, applyReveal, applySpecies, keyPath, pestFinished, pestHint, publicIds, publicPest, recOf, scorePest, validatePestScenario,
 } from '../utils/pestId.js';
 import { planPestInstall, prepareLevels } from '../scripts/lib/pestIdInstall.js';
 import { PHOTO_DIR, allowedLicence, checkPhotos, fetchPhotos } from '../scripts/lib/entomologyPhotos.js';
+import { checkPestLab } from '../scripts/lib/pestLabCheck.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CONTENT = JSON.parse(fs.readFileSync(path.join(HERE, '../content/pest-id/module-3.json'), 'utf8'));
 const CREDITS = JSON.parse(fs.readFileSync(path.join(PHOTO_DIR, 'credits.json'), 'utf8')).photos;
-const L1 = CONTENT.levels[0];
-const L4 = CONTENT.levels[3];
-const answersOf = (level, wrong = {}) => ({ specimens: Object.fromEntries(level.specimens.map((s) => [s.id, { ...s.answer, ...(wrong[s.id] ?? {}) }])) });
+const [L1, , L3, L4] = CONTENT.levels;
+const FRONT = path.join(HERE, '../../frontend/src');
+const hasFrontend = fs.existsSync(FRONT);
 
-describe('Pest Identification rules and content', () => {
-  test('the browser and the server use byte-identical copies of the rules', () => {
-    const a = fs.readFileSync(path.join(HERE, '../utils/pestId.js'), 'utf8');
-    const b = fs.readFileSync(path.join(HERE, '../../frontend/src/utils/pestId.js'), 'utf8');
-    assert.equal(a, b);
+/** Applies an action and returns [record, result]; fails the test on a refusal. */
+const ok = (r) => {
+  assert.ok(r.ok, r.error);
+  return r;
+};
+const pidOf = (s, cat) => publicIds(s)[s.features.find((f) => f.cat === cat).id];
+/** Plays a level perfectly with the rules: every feature, the key, the species, the defence. */
+function playPerfect(level, { reveal = 'all' } = {}) {
+  let rec = recOf(null);
+  for (const s of level.specimens) {
+    const feats = reveal === 'all' ? s.features : s.features.filter((f) => keyPath(level, s.answer.kind).some((p) => level.key.nodes[p.node].needs === f.cat));
+    for (const f of feats) rec = ok(applyReveal(level, rec, s.id, publicIds(s)[f.id])).record;
+    for (const p of keyPath(level, s.answer.kind)) rec = ok(applyKey(level, rec, s.id, p.node, p.option)).record;
+    if (level.species) rec = ok(applySpecies(level, rec, s.id, s.answer.species)).record;
+  }
+  for (const p of level.defense?.pests ?? []) rec = ok(applyDefend(level, rec, p.id, p.accept[0])).record;
+  return rec;
+}
+
+describe('Bug Lab rules and content', () => {
+  test('the browser and the server use byte-identical copies of the rules', { skip: !hasFrontend && 'no frontend checkout' }, () => {
+    assert.equal(fs.readFileSync(path.join(FRONT, 'utils/pestId.js'), 'utf8'), fs.readFileSync(path.join(HERE, '../utils/pestId.js'), 'utf8'));
   });
 
-  test('six valid levels, one per lesson topic, with steps 2, 2, 3, 4, 4, 4 and 3 to 12 specimens', () => {
+  test('six valid levels: 3–4 specimens each; examine and identify, species from level 3, field defence from level 4', () => {
     assert.equal(CONTENT.levels.length, 6);
-    assert.deepEqual(CONTENT.lessonNumbers, [1, 1, 4, 4, 5, 6]);
-    assert.deepEqual(CONTENT.levels.map((l) => l.stepCount), [2, 2, 3, 4, 4, 4]);
-    for (const [i, level] of CONTENT.levels.entries()) {
-      assert.deepEqual(validatePestScenario(level), [], `level ${i + 1}`);
-      assert.ok(level.specimens.length >= 6 && level.specimens.length <= 8, `level ${i + 1} specimens`);
-    }
-    assert.ok(CONTENT.levels[0].cluePenalty === 0 && CONTENT.levels[1].cluePenalty === 0, 'all clues are free in the first two levels');
+    CONTENT.levels.forEach((l, i) => {
+      assert.deepEqual(validatePestScenario(l), [], l.title);
+      assert.ok(l.specimens.length >= 3 && l.specimens.length <= 4);
+      assert.equal(Boolean(l.species), i >= 2, `species in level ${i + 1}`);
+      assert.deepEqual(publicPest(l).steps, i >= 3 ? ['examine', 'identify', 'defend'] : ['examine', 'identify']);
+      for (const s of l.specimens) assert.ok(s.features.some((f) => f.hotspot), `${s.id} has hotspots`);
+    });
   });
 
-  test('every specimen has a credited photo with an allowed licence (no illustrations needed)', () => {
+  test('every specimen and defence photo has a credit with an allowed licence', () => {
     const { levels, missing } = prepareLevels(CONTENT.levels, { photoDir: PHOTO_DIR, credits: CREDITS });
     assert.deepEqual(missing, []);
-    for (const s of levels.flatMap((l) => l.specimens)) {
-      assert.ok(s.photo?.credit?.author && allowedLicence(s.photo.credit.licence) && s.photo.credit.page, `${s.id} credit`);
+    for (const l of levels) {
+      for (const s of l.specimens) assert.ok(allowedLicence(s.photo.credit.licence), s.id);
+      for (const p of l.defense?.pests ?? []) assert.ok(p.photo.credit.author, p.id);
     }
-    assert.deepEqual(checkPhotos({ outDir: PHOTO_DIR, specimens: levels.flatMap((l) => l.specimens) }), []);
   });
 
-  test('students receive photos, clue names and choices: no answers, clue texts, "why" or Pest Dex', () => {
-    const pub = JSON.stringify(publicPest(L4));
+  test('students receive photos, hotspot places, the key questions and cards: no feature text, answer, match or reason', () => {
+    for (const l of CONTENT.levels) {
+      const txt = JSON.stringify(publicPest(l));
+      assert.doesNotMatch(txt, /"answer"|"accept"|"whyNot"|"why"|"tip"|"dex"|"text"|"how"|"title":"[^"]*"\s*,\s*"text"/);
+      for (const s of l.specimens) for (const f of s.features) assert.ok(!txt.includes(f.text), `${s.id} ${f.cat}`);
+      for (const s of publicPest(l).specimens) for (const h of s.hotspots) assert.match(h.id, /^h\d+$/, 'hotspot ids say nothing about the body part');
+    }
+  });
+
+  test('reveals: the text comes from the server; all free in levels 1–2; in level 3 the first 4 of a specimen are free; repeats count once', () => {
+    const s = L1.specimens[0];
+    const r = ok(applyReveal(L1, null, s.id, 'h1'));
+    assert.equal(r.feature.title, s.features[0].title);
+    assert.equal(r.feature.free, true);
+    assert.equal(applyReveal(L1, null, s.id, 'h99').ok, false);
+    assert.equal(applyReveal(L1, null, 'ghost', 'h1').ok, false);
+    const t = L3.specimens[0];
+    let rec = recOf(null);
+    const ids = Object.values(publicIds(t));
+    const costs = ids.map((id) => {
+      const x = ok(applyReveal(L3, rec, t.id, id));
+      rec = x.record;
+      return x.feature.cost;
+    });
+    assert.deepEqual(costs, ids.map((_, i) => (i < 4 ? 0 : L3.revealPenalty)));
+    const again = ok(applyReveal(L3, rec, t.id, ids[0]));
+    assert.equal(again.feature.again, true);
+    assert.equal(again.record.reveals[t.id].length, ids.length);
+  });
+
+  test('a key question is locked until the feature it needs is found; a stale question is refused', () => {
+    const s = L1.specimens[0];
+    const [first] = keyPath(L1, s.answer.kind);
+    const locked = applyKey(L1, null, s.id, first.node, first.option);
+    assert.equal(locked.ok, false);
+    assert.equal(locked.code, 'locked');
+    assert.match(locked.error, /legs/i);
+    const rec = ok(applyReveal(L1, null, s.id, pidOf(s, 'legs'))).record;
+    assert.equal(applyKey(L1, rec, s.id, 'body', 'two-pairs').code, 'key_stale');
+    const done = ok(applyKey(L1, rec, s.id, first.node, first.option));
+    assert.equal(done.correct, true);
+    assert.equal(done.result, 'insect');
+    assert.ok(done.why && done.dex, 'level 1 has no species step: the why and the Pest Dex card come with the key');
+  });
+
+  test('key scoring: a wrong branch says why and costs a try; after the last try the path is shown and the specimen earns no kind points', () => {
+    const s = L1.specimens[2];
+    let rec = recOf(null);
+    for (const f of s.features) rec = ok(applyReveal(L1, rec, s.id, publicIds(s)[f.id])).record;
+    let r = ok(applyKey(L1, rec, s.id, 'legs', 'six'));
+    assert.equal(r.correct, false);
+    assert.match(r.whyNot, /Insects/);
+    assert.equal(r.triesLeft, 2);
+    assert.equal(r.shown, undefined, 'nothing shown before the last try');
+    rec = ok(applyKey(L1, r.record, s.id, 'legs', 'eight')).record;
+    r = ok(applyKey(L1, rec, s.id, 'legs', 'six'));
+    assert.ok(r.shown);
+    assert.deepEqual(r.shown.path, keyPath(L1, 'millipede'));
+    assert.equal(r.dex, undefined);
+    const score = scorePest(L1, {}, r.record);
+    assert.equal(score.breakdown.specimens[2].kind, false);
+    assert.equal(score.breakdown.penalties.tries, 3 * L1.tryPenalty);
+  });
+
+  test('species: only after the key; right or a counted try', () => {
+    const s = L3.specimens[0];
+    assert.equal(applySpecies(L3, null, s.id, s.answer.species).code, 'locked');
+    let rec = recOf(null);
+    for (const f of s.features) rec = ok(applyReveal(L3, rec, s.id, publicIds(s)[f.id])).record;
+    for (const p of keyPath(L3, s.answer.kind)) rec = ok(applyKey(L3, rec, s.id, p.node, p.option)).record;
+    const wrong = ok(applySpecies(L3, rec, s.id, s.speciesChoices.find((c) => c !== s.answer.species)));
+    assert.equal(wrong.correct, false);
+    assert.ok(wrong.whyNot);
+    const right = ok(applySpecies(L3, wrong.record, s.id, s.answer.species));
+    assert.equal(right.correct, true);
+    assert.equal(right.dex.id, s.dex.id);
+    assert.equal(applySpecies(L3, right.record, s.id, s.answer.species).code, 'species_done');
+  });
+
+  test('field defence: locked until every specimen is identified; right matches, decoys and the reason; answer shown after 3 wrong', () => {
+    const p = L4.defense.pests[0];
+    assert.equal(applyDefend(L4, null, p.id, p.accept[0]).code, 'locked');
+    let rec = recOf(null);
     for (const s of L4.specimens) {
-      for (const k of cluesOf(s)) assert.ok(!pub.includes(String(s.clues[k]).slice(0, 30)), `${s.id} ${k} clue text`);
-      assert.ok(!pub.includes(s.why.slice(0, 30)), `${s.id} why`);
-      assert.ok(!pub.includes(s.dex.scientific), `${s.id} scientific name`);
+      for (const f of s.features) rec = ok(applyReveal(L4, rec, s.id, publicIds(s)[f.id])).record;
+      for (const k of keyPath(L4, s.answer.kind)) rec = ok(applyKey(L4, rec, s.id, k.node, k.option)).record;
+      rec = ok(applySpecies(L4, rec, s.id, s.answer.species)).record;
     }
-    assert.doesNotMatch(pub, /"answer"|"why"|"tip"|"dex"|"keyClues"/);
-    const one = publicPest(L4).specimens[0];
-    assert.deepEqual(one.clues, cluesOf(L4.specimens[0]));
-    assert.deepEqual(one.free, freeCluesOf(L4, L4.specimens[0]));
-    assert.equal(one.free.length, 2, 'two free clues');
+    const decoy = L4.defense.tray.find((t) => !L4.defense.pests.some((x) => x.accept.includes(t.id)));
+    let r = ok(applyDefend(L4, rec, p.id, decoy.id));
+    assert.equal(r.correct, false);
+    assert.ok(r.whyNot.length > 10);
+    r = ok(applyDefend(L4, r.record, p.id, decoy.id));
+    r = ok(applyDefend(L4, r.record, p.id, decoy.id));
+    assert.deepEqual(r.shown.by, p.accept[0]);
+    const q = L4.defense.pests[1];
+    const good = ok(applyDefend(L4, r.record, q.id, q.accept[0]));
+    assert.equal(good.correct, true);
+    assert.ok(good.how);
+    assert.equal(applyDefend(L4, good.record, q.id, q.accept[0]).code, 'defense_done');
+    assert.equal(applyDefend(L4, good.record, q.id, 'laser').ok, false);
   });
 
-  test('clues: the server gives the text, the first two are free, a repeat changes nothing, unknown clues are refused', () => {
-    const s = L4.specimens[0];
-    const [free1, , paid] = cluesOf(s);
-    let r = applyClue(L4, {}, s.id, free1);
-    assert.ok(r.ok && r.clue.free && r.clue.cost === 0 && r.clue.text.length > 10);
-    r = applyClue(L4, r.record, s.id, paid);
-    assert.ok(r.ok && !r.clue.free && r.clue.cost === L4.cluePenalty);
-    const again = applyClue(L4, r.record, s.id, paid);
-    assert.deepEqual(again.record.clues, r.record.clues);
-    assert.equal(applyClue(L4, {}, s.id, 'smell').ok, false);
-    assert.equal(applyClue(L4, {}, 'nope', 'wings').ok, false);
-    assert.ok(PEST_CLUES.every((k) => !/colou?r/i.test(k)), 'no colour clue');
+  test('hints remove wrong answers of the current question, never the right one; "Look again" points at the needed feature and is limited', () => {
+    for (const l of CONTENT.levels) {
+      for (const s of l.specimens) {
+        const h = pestHint(l, null, s.id);
+        const right = keyPath(l, s.answer.kind)[0].option;
+        assert.ok(h.remove.length >= 1 && !h.remove.includes(right), s.id);
+      }
+    }
+    const s = L1.specimens[0];
+    const look = ok(applyLook(L1, null, s.id));
+    assert.equal(look.look.id, pidOf(s, 'legs'), 'the first question needs the legs');
+    let rec = look.record;
+    for (let i = 1; i < L1.looksPerLevel; i += 1) rec = ok(applyLook(L1, rec, s.id)).record;
+    assert.equal(applyLook(L1, rec, s.id).code, 'no_looks');
   });
 
-  test('checks: right and wrong per step, limited tries, answers only after a correct check or the last try', () => {
-    const s = L4.specimens[1];
-    const wrong = { ...s.answer, action: 'calendar' };
-    let rec = {};
-    let r = checkSpecimen(L4, rec, s.id, wrong);
-    assert.ok(r.ok && !r.solved && !r.revealed && r.results.action === false && r.results.group === true);
-    assert.equal(r.answer, undefined, 'no answer shown yet');
-    rec = r.record;
-    rec = checkSpecimen(L4, rec, s.id, wrong).record;
-    r = checkSpecimen(L4, rec, s.id, wrong);
-    assert.ok(r.revealed && r.answer.action === s.answer.action && r.why, 'shown after the last try');
-    assert.equal(checkSpecimen(L4, r.record, s.id, s.answer).code, 'specimen_done');
-    const ok = checkSpecimen(L4, {}, s.id, s.answer);
-    assert.ok(ok.solved && ok.dex?.common, 'a correct check returns the Pest Dex card');
-    assert.equal(checkSpecimen(L4, {}, s.id, { group: s.answer.group }).code, 'answers_incomplete');
+  test('scoring: a perfect level is 100 on every level, only finished levels count; reveals, wrong matches and looks cost points', () => {
+    for (const l of CONTENT.levels) {
+      const rec = playPerfect(l);
+      assert.equal(pestFinished(l, rec), true, l.title);
+      const r = scorePest(l, {}, rec);
+      const extra = l.revealPenalty ? Math.min(l.maxRevealPenalty, l.specimens.reduce((n, s) => n + Math.max(0, s.features.length - l.freeReveals), 0) * l.revealPenalty) : 0;
+      assert.equal(r.score, 100 - extra, l.title);
+      assert.equal(r.breakdown.discovered.length, l.specimens.length);
+      const lean = scorePest(l, {}, playPerfect(l, { reveal: 'needed' }));
+      assert.equal(lean.score, 100, `${l.title}: revealing only what the key needs scores 100`);
+    }
+    assert.equal(pestFinished(L4, recOf(null)), false);
+    const rec = playPerfect(L1);
+    assert.equal(scorePest(L1, {}, { ...rec, looks: [{ specimenId: 'x' }], hints: 1 }).score, 100 - L1.lookPenalty - L1.hintPenalty);
   });
 
-  test('hints remove two wrong choices from a step that is not right yet (never the answer)', () => {
-    const s = L4.specimens[2];
-    const h = pestHint(L4, {}, s.id);
-    assert.equal(h.remove.length, 2);
-    assert.ok(!h.remove.includes(s.answer[h.step]));
+  test('the content checker passes the real content and catches broken data', () => {
+    const real = checkPestLab({ content: CONTENT, photoDir: PHOTO_DIR });
+    assert.deepEqual(real.errors, []);
+    const broken = JSON.parse(JSON.stringify(CONTENT));
+    broken.levels[0].specimens[0].photo.file = 'nope.webp';
+    broken.levels[0].specimens[1].features[0].hotspot.x = 140;
+    broken.levels[1].key.nodes.front.options[0] = { id: 'hard', label: 'Hard' };
+    broken.levels[1].specimens[0].features = broken.levels[1].specimens[0].features.filter((f) => f.cat !== 'mouthparts');
+    broken.levels[3].defense.tray = broken.levels[3].defense.tray.filter((t) => L4.defense.pests.some((p) => p.accept.includes(t.id)));
+    const e = checkPestLab({ content: broken, photoDir: PHOTO_DIR }).errors.join('\n');
+    assert.match(e, /nope\.webp is missing/);
+    assert.match(e, /x must be 0 to 100/);
+    assert.match(e, /leads nowhere/);
+    assert.match(e, /asks about "mouthparts"/);
+    assert.match(e, /decoy/);
   });
 
-  test('scoring: 100 for a perfect level; paid clues, extra tries and hints cost points; a revealed specimen keeps its last check', () => {
-    assert.equal(scorePest(L4, answersOf(L4), {}).score, 100);
-    const s = L4.specimens[0];
-    const paid = cluesOf(s).slice(2, 4);
-    const rec = { clues: { [s.id]: [...cluesOf(s).slice(0, 2), ...paid] }, checks: {}, hints: 1, hinted: [] };
-    const r = scorePest(L4, answersOf(L4), rec);
-    assert.equal(r.score, 100 - paid.length * L4.cluePenalty - L4.hintPenalty);
-    // Three wrong checks reveal the answer: changing the answer afterwards does not count.
-    let record = {};
-    for (let i = 0; i < 3; i += 1) record = checkSpecimen(L4, record, s.id, { ...s.answer, action: 'calendar' }).record;
-    const after = scorePest(L4, answersOf(L4), record);
-    assert.ok(after.breakdown.specimens[0].results.action === false, 'locked after the reveal');
-    assert.ok(after.score < 100 - 2 * L4.tryPenalty + 1);
-    assert.deepEqual(after.breakdown.discovered.includes(s.dex.id), L4.specimens.slice(1).some((x) => x.dex.id === s.dex.id));
-    assert.ok(r.breakdown.review.length === L4.specimens.length && r.breakdown.review[0].why);
-  });
-
-  test('submissions must be complete and well formed', () => {
-    assert.equal(checkPestAnswers(L1, answersOf(L1)).ok, true);
-    assert.equal(checkPestAnswers(L1, {}).ok, false);
-    const missing = answersOf(L1);
-    delete missing.specimens[L1.specimens[0].id];
-    assert.equal(checkPestAnswers(L1, missing).code, 'answers_incomplete');
-    assert.equal(checkPestAnswers(L1, { specimens: { ...answersOf(L1).specimens, ghost: { group: 'insect', order: 'insecta' } } }).ok, false);
-    assert.equal(checkPestAnswers(L1, answersOf(L1, { [L1.specimens[0].id]: { order: 'not-an-option' } })).ok, false);
+  test('the background never moves: no animation, transition or timer in the green field, and no animated background rule', { skip: !hasFrontend && 'no frontend checkout' }, () => {
+    const field = fs.readFileSync(path.join(FRONT, 'components/missions/pest/GreenField.jsx'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').replace(/^\s*\*.*$/gm, '');
+    assert.doesNotMatch(field, /<animate|animation|transition|requestAnimationFrame|setInterval|setTimeout|className="[^"]*sway/);
+    const css = fs.readFileSync(path.join(FRONT, 'components/missions/pest/pest.css'), 'utf8');
+    for (const rule of css.split('}')) {
+      const [sel, body = ''] = rule.split('{');
+      if (/pid-greenfield|pid-bg\b|pid-defense__bg/.test(sel ?? '')) assert.doesNotMatch(body.replace(/animation:\s*none|transition:\s*none/g, ''), /animation|transition/, sel.trim());
+    }
+    assert.doesNotMatch(css, /pid-sway/);
   });
 });
 
-describe('Pest Identification install mapping', () => {
+describe('Bug Lab install mapping', () => {
   const module = { _id: 'm3', gameType: 'matching' };
   const lessons = [1, 2, 3, 4, 5, 6].map((n) => ({ _id: `l${n}`, lessonNumber: n }));
   // As in the database: matching levels on lessons 1 (two), 4 (two), 5 (two) and 6; decision reviews on lessons 2 and 3.
@@ -161,7 +270,7 @@ describe('Pest Identification install mapping', () => {
   });
 });
 
-describe('Pest Identification photos: fetcher and checker (mocked network)', () => {
+describe('Bug Lab photos: fetcher and checker (mocked network)', () => {
   const json = (body) => ({ ok: true, status: 200, json: async () => body, headers: { get: () => null } });
   const commons = (licence, w = 3000) => json({ query: { pages: [{ imageinfo: [{ url: 'https://upload.example/orig.jpg', thumburl: 'https://upload.example/2000.jpg', width: w, height: 2000, mime: 'image/jpeg', descriptionurl: 'https://commons.example/File:X.jpg', extmetadata: { LicenseShortName: { value: licence }, Artist: { value: '<a href="x">Ana &amp; Ben</a>' }, LicenseUrl: { value: 'https://cc.example' } } }] }] } });
   // A tiny JPEG header that reads as 3000 × 2000.
@@ -211,11 +320,13 @@ describe('Pest Identification photos: fetcher and checker (mocked network)', () 
   });
 });
 
-describe('Pest Identification on the server', () => {
+
+describe('Bug Lab on the server', () => {
   let ctx;
   let fx;
   let mission;
   let other;
+  let level;
   before(async () => {
     ctx = await startTestServer();
   });
@@ -226,83 +337,103 @@ describe('Pest Identification on the server', () => {
     await Promise.all(Object.values(ctx.models).filter((m) => m?.deleteMany).map((m) => m.deleteMany({})));
     fx = await seedFixture(ctx);
     const { levels } = prepareLevels(CONTENT.levels, { photoDir: PHOTO_DIR, credits: CREDITS });
-    mission = await ctx.models.Mission.create({ lessonId: fx.lesson._id, levelNumber: 2, maxXP: 150, gameType: 'pest-identification', scenarioData: levels[3] });
+    [, , , level] = levels;
+    mission = await ctx.models.Mission.create({ lessonId: fx.lesson._id, levelNumber: 2, maxXP: 150, gameType: 'pest-identification', scenarioData: level });
     other = await ctx.models.Mission.create({ lessonId: fx.lesson._id, levelNumber: 3, maxXP: 150, gameType: 'pest-identification', scenarioData: levels[0], isPublished: false });
   });
   const start = async (token = fx.tokens.ana) => (await ctx.call('POST', '/missionAttempts/start', { token, body: { missionId: mission._id } })).body;
-  const post = (attemptId, what, body, token = fx.tokens.ana) => ctx.call('POST', `/missionAttempts/${attemptId}/pest/${what}`, { token, body });
+  const act = (attemptId, body, token = fx.tokens.ana) => ctx.call('POST', `/missionAttempts/${attemptId}/pest/act`, { token, body });
   const submit = (attemptId, answers, token = fx.tokens.ana, studentId = fx.ana._id) => ctx.call('POST', '/missionAttempts', { token, body: { attemptId, studentId, missionId: mission._id, answers, timeSpentSeconds: 60 } });
+  const ids = () => ({ specimens: level.specimens.map((s) => s.id) });
+  /** Plays the whole level through the API (every response is collected to check nothing leaks). */
+  async function playAll(attemptId, responses = []) {
+    for (const s of level.specimens) {
+      for (const f of s.features) responses.push((await act(attemptId, { type: 'reveal', specimenId: s.id, feature: publicIds(s)[f.id] })).body);
+      for (const p of keyPath(level, s.answer.kind)) responses.push((await act(attemptId, { type: 'key', specimenId: s.id, node: p.node, option: p.option })).body);
+      responses.push((await act(attemptId, { type: 'species', specimenId: s.id, pick: s.answer.species })).body);
+    }
+    for (const p of level.defense.pests) responses.push((await act(attemptId, { type: 'defend', pest: p.id, card: p.accept[0] })).body);
+    return responses;
+  }
 
   test('the mission a student receives has no answer key', async () => {
     const r = await ctx.call('GET', `/missions/${mission._id}`, { token: fx.tokens.ana });
     const body = JSON.stringify(r.body);
-    assert.doesNotMatch(body, /"answer"|"why"|"dex"|"keyClues"/);
-    assert.ok(!body.includes(L4.specimens[0].clues.habitat ?? L4.specimens[0].clues.lifecycle));
+    assert.doesNotMatch(body, /"answer"|"why"|"dex"|"accept"|"whyNot"|"how"/);
+    for (const s of level.specimens) for (const f of s.features) assert.ok(!body.includes(f.text));
     assert.ok(r.body.scenarioData.specimens[0].photo.credit.author, 'credits are shown');
+    assert.equal(r.body.scenarioData.lab, 2);
   });
 
-  test('clues and checks are answered and recorded by the server; another account is refused', async () => {
+  test('network responses only carry what was just done: a reveal is one feature, a key answer no future path', async () => {
     const s = await start();
-    const sp = L4.specimens[0];
-    const [free1, , paid] = cluesOf(sp);
-    const c1 = await post(s.attemptId, 'clue', { specimenId: sp.id, clue: free1 });
-    assert.equal(c1.status, 200);
-    assert.equal(c1.body.free, true);
-    const c2 = await post(s.attemptId, 'clue', { specimenId: sp.id, clue: paid });
-    assert.equal(c2.body.cost, L4.cluePenalty);
-    assert.equal((await post(s.attemptId, 'clue', { specimenId: sp.id, clue: 'smell' })).status, 400);
-    assert.equal((await post(s.attemptId, 'clue', { specimenId: sp.id, clue: free1 }, fx.tokens.ben)).status, 403);
-    const wrong = await post(s.attemptId, 'check', { specimenId: sp.id, answers: { ...sp.answer, action: 'calendar' } });
-    assert.equal(wrong.status, 200);
-    assert.equal(wrong.body.solved, false);
-    assert.equal(wrong.body.answer, undefined, 'no answer before the last try');
-    const right = await post(s.attemptId, 'check', { specimenId: sp.id, answers: sp.answer });
-    assert.equal(right.body.solved, true);
-    assert.equal(right.body.dex.common, sp.dex.common);
+    const sp = level.specimens[0];
+    const legs = sp.features.find((f) => f.cat === 'legs');
+    const r = await act(s.attemptId, { type: 'reveal', specimenId: sp.id, feature: publicIds(sp)[legs.id] });
+    assert.equal(r.status, 200);
+    assert.equal(r.body.title, legs.title);
+    const others = sp.features.filter((f) => f !== legs).map((f) => f.text);
+    assert.ok(!others.some((t) => JSON.stringify(r.body).includes(t)));
+    const locked = await act(s.attemptId, { type: 'key', specimenId: sp.id, node: 'winged', option: 'yes' });
+    assert.equal(locked.status, 400);
+    assert.equal(locked.body.code, 'locked');
+    await act(s.attemptId, { type: 'reveal', specimenId: sp.id, feature: publicIds(sp)[sp.features.find((f) => f.cat === 'wings').id] });
+    const wrong = await act(s.attemptId, { type: 'key', specimenId: sp.id, node: 'winged', option: 'yes' });
+    assert.equal(wrong.body.correct, false, 'the grub has no wings');
+    assert.equal(wrong.body.shown, undefined);
+    assert.doesNotMatch(JSON.stringify(wrong.body), /"next"|"result"|"species"/);
+    assert.equal((await act(s.attemptId, { type: 'reveal', specimenId: sp.id, feature: 'h1' }, fx.tokens.ben)).status, 403);
     const session = await ctx.models.MissionSession.findById(s.attemptId).lean();
-    assert.equal(session.pest.checks[sp.id].tries, 2);
-    assert.deepEqual(session.pest.clues[sp.id], [free1, paid]);
+    assert.equal(session.pest.tries[sp.id], 1);
+    assert.equal(session.pest.reveals[sp.id].length, 2);
   });
 
-  test('a full submission is scored on the server from its record; the Pest Dex fills in and saves', async () => {
+  test('a full level is scored on the server from its record; the Pest Dex fills in and saves', async () => {
     const s = await start();
-    const sp = L4.specimens[0];
-    await post(s.attemptId, 'clue', { specimenId: sp.id, clue: cluesOf(sp)[2] });
+    const responses = await playAll(s.attemptId);
+    assert.ok(responses.every((b) => !b.code), JSON.stringify(responses.find((b) => b.code)));
     await ageSession(ctx.models, s.attemptId);
-    const r = await submit(s.attemptId, answersOf(L4));
+    const r = await submit(s.attemptId, ids());
     assert.equal(r.status, 201, JSON.stringify(r.body));
-    assert.equal(r.body.score, 100 - L4.cluePenalty);
+    const extra = Math.min(level.maxRevealPenalty, level.specimens.reduce((n, sp) => n + Math.max(0, sp.features.length - level.freeReveals), 0) * level.revealPenalty);
+    assert.equal(r.body.score, 100 - extra);
     assert.equal(r.body.isPassed, true);
+    assert.equal(r.body.breakdown.review.length, level.specimens.length);
     const dex = await ctx.call('GET', '/pestDex', { token: fx.tokens.ana });
-    assert.equal(dex.status, 200);
     const found = dex.body.cards.filter((c) => c.discovered);
-    assert.ok(found.length >= 3 && found.every((c) => c.common && c.order));
-    assert.ok(!dex.body.cards.some((c) => c.missionId && String(c.missionId) === String(other._id)), 'unpublished levels are not in the Pest Dex');
-    const unknown = dex.body.cards.find((c) => !c.discovered);
-    if (unknown) assert.ok(!unknown.common && !unknown.photo, 'undiscovered cards are silhouettes');
-    const benDex = await ctx.call('GET', '/pestDex', { token: fx.tokens.ben });
-    assert.equal(benDex.body.discovered, 0, 'per student');
+    assert.equal(found.length, level.specimens.length);
+    assert.ok(found.every((c) => c.common && c.order && c.features.length));
+    assert.ok(!dex.body.cards.some((c) => String(c.missionId) === String(other._id)), 'unpublished levels are not in the Pest Dex');
+    assert.equal((await ctx.call('GET', '/pestDex', { token: fx.tokens.ben })).body.discovered, 0, 'per student');
   });
 
   test('tampered, unfinished, repeated and other-account submissions are refused', async () => {
     const s = await start();
     await ageSession(ctx.models, s.attemptId);
-    assert.equal((await submit(s.attemptId, { specimens: {} })).status, 400);
-    assert.equal((await submit(s.attemptId, { specimens: { ...answersOf(L4).specimens, ghost: { group: 'insect' } } })).status, 400);
-    assert.equal((await submit(s.attemptId, answersOf(L4, { [L4.specimens[0].id]: { action: 'hacked' } }))).status, 400);
-    assert.equal((await submit(s.attemptId, answersOf(L4), fx.tokens.ben, fx.ben._id)).status, 403);
-    assert.equal((await submit(s.attemptId, answersOf(L4))).status, 201);
-    assert.equal((await submit(s.attemptId, answersOf(L4))).status, 409, 'no second submission');
-    assert.equal((await post(s.attemptId, 'clue', { specimenId: L4.specimens[0].id, clue: 'wings' })).status, 409, 'no clues after submitting');
+    assert.equal((await submit(s.attemptId, ids())).status, 400, 'unfinished');
+    assert.equal((await ctx.models.MissionSession.findById(s.attemptId).lean()).status, 'in_progress', 'an unfinished level stays open');
+    await playAll(s.attemptId);
+    assert.equal((await submit(s.attemptId, { specimens: ['ghost'] })).status, 400, 'a changed specimen list');
+    assert.equal((await submit(s.attemptId, { ...ids(), score: 100 })).status, 400, 'extra fields');
+    assert.equal((await submit(s.attemptId, ids(), fx.tokens.ben, fx.ben._id)).status, 403);
+    assert.equal((await submit(s.attemptId, ids())).status, 201);
+    assert.equal((await submit(s.attemptId, ids())).status, 409, 'no second submission');
+    assert.equal((await act(s.attemptId, { type: 'reveal', specimenId: level.specimens[0].id, feature: 'h1' })).status, 409, 'no actions after submitting');
   });
 
-  test('hints are limited and recorded', async () => {
+  test('hints and "Look again" are limited and recorded; unknown actions are refused', async () => {
     const s = await start();
-    const id = L4.specimens[3].id;
-    const h1 = await post(s.attemptId, 'hint', { specimenId: id });
+    const h1 = await act(s.attemptId, { type: 'hint', specimenId: level.specimens[0].id });
     assert.equal(h1.status, 200);
-    assert.equal(h1.body.remove.length, 2);
-    await post(s.attemptId, 'hint', { specimenId: L4.specimens[4].id });
-    assert.equal((await post(s.attemptId, 'hint', { specimenId: L4.specimens[5].id })).status, 409);
+    assert.ok(h1.body.remove.length >= 1);
+    await act(s.attemptId, { type: 'hint', specimenId: level.specimens[1].id });
+    assert.equal((await act(s.attemptId, { type: 'hint', specimenId: level.specimens[2].id })).status, 409);
+    const look = await act(s.attemptId, { type: 'look', specimenId: level.specimens[0].id });
+    assert.equal(look.status, 200);
+    assert.match(look.body.id, /^[hc]\d+$/);
+    assert.equal((await act(s.attemptId, { type: 'teleport' })).status, 400);
+    const session = await ctx.models.MissionSession.findById(s.attemptId).lean();
+    assert.equal(session.pest.hints, 2);
+    assert.equal(session.pest.looks.length, 1);
   });
 });

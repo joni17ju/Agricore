@@ -1,526 +1,545 @@
 /**
- * Builds module-3.json: the six levels of the Module 3 Pest Identification
- * game. Edit the texts here (or the JSON directly), then run:
- *   node content/pest-id/build-module-3.cjs        (from backend/)
+ * Builds module-3.json: the six levels of the Module 3 Bug Lab (Agricultural
+ * Entomology). Edit the data here, then run (from backend/):
  *
- * Clue texts come from the Module 3 lessons (frontend/src/data/lessonContent/module3.js).
- * A text marked with C(...) is a basic, standard fact the lessons do not
- * state; every one is listed in docs/instructor-review.md for confirmation.
- * Clues never use colour as an identification clue.
+ *   node content/pest-id/build-module-3.cjs
+ *   npm run check:pest-lab                 (photos, hotspots, keys, defence)
+ *
+ * The texts of the Pest Dex cards, the "why" and the tips, and the life cycle,
+ * damage and habitat facts come from library-v1.json (the earlier Pest
+ * Identification content, written from the Module 3 lessons; its facts that
+ * are not stated in the lessons are listed in docs/instructor-review.md).
+ *
+ * Hotspots: positions in percent of the photo (x from the left, y from the
+ * top), a radius r (percent of the photo's width) and the lens zoom needed to
+ * see them. They were placed by looking at every photo; adjust them with the
+ * calibration page (/pest-lab/calibrate?level=1&specimen=…, development and
+ * instructors only) and paste its JSON back here.
  */
 const fs = require('fs');
 const path = require('path');
 
-const review = [];
-let current = '';
-/** A fact not stated in the lessons: kept, and listed for the instructor. */
-const C = (text) => {
-  review.push({ specimen: current, text });
-  return text;
+const lib = JSON.parse(fs.readFileSync(path.join(__dirname, 'library-v1.json'), 'utf8'));
+const libSpecimen = (id) => {
+  for (const l of lib.levels) for (const s of l.specimens) if (s.id === id) return s;
+  throw new Error(`library-v1.json has no specimen ${id}`);
+};
+const libClue = (id, k) => {
+  const c = libSpecimen(id).clues?.[k];
+  if (!c) throw new Error(`library-v1.json: ${id} has no ${k} clue`);
+  return typeof c === 'string' ? c : c.text;
 };
 
-const GROUP = [
-  { id: 'insect', label: 'Insect' },
-  { id: 'spider-mite', label: 'Spider or mite' },
-  { id: 'other-arthropod', label: 'Other arthropod (millipede, centipede, crustacean)' },
-  { id: 'vertebrate', label: 'Vertebrate (has a backbone)' },
-];
-const ORDERS = [
-  ['orthoptera', 'Orthoptera'], ['coleoptera', 'Coleoptera'], ['lepidoptera', 'Lepidoptera'], ['diptera', 'Diptera'],
-  ['hymenoptera', 'Hymenoptera'], ['hemiptera', 'Hemiptera'], ['thysanoptera', 'Thysanoptera'], ['blattodea', 'Blattodea'],
-  ['dermaptera', 'Dermaptera'], ['neuroptera', 'Neuroptera'], ['odonata', 'Odonata'],
-].map(([id, label]) => ({ id, label }));
-const order = (...ids) => ORDERS.filter((o) => ids.includes(o.id));
-const photo = (file) => ({ file: `${file}.webp`, thumb: `thumbs/${file}.webp` });
+/** A hotspot feature (a body part on the photo). */
+const H = (cat, x, y, r, zoom, title, text) => ({ id: cat, cat, title, text, hotspot: { x, y, r, zoom } });
+/** A caption chip (a fact that cannot be pointed at on the photo). */
+const C = (cat, title, text) => ({ id: cat, cat, title, text });
+const photo = (file, focus, scale) => ({ file: `${file}.webp`, thumb: `thumbs/${file}.webp`, ...(focus ? { focus, scale } : {}) });
 
-/** One specimen. */
-function S(id, file, answer, clues, extra) {
-  current = id;
-  const c = typeof clues === 'function' ? clues() : clues;
-  const e = typeof extra === 'function' ? extra() : extra;
-  return { id, photo: photo(file), clues: c, answer, ...e };
+/** One specimen: its photo, features, answer and the reused texts. */
+function S(id, from, file, card, answer, features, extra = {}) {
+  const s = libSpecimen(from);
+  return { id, card, photo: photo(file), features, answer, ...extra, why: extra.why ?? s.why, tip: extra.tip ?? s.tip, dex: { ...s.dex, ...(extra.dex ?? {}) } };
 }
+const chip = (from, cat, title) => C(cat, title, libClue(from, cat));
 
-/* ── Level 1: Arthropod or not? (Lesson 1: Arthropod Pests) ── */
+const RULES_EARLY = { freeReveals: 99, revealPenalty: 0, looksPerLevel: 3, lookPenalty: 1 };
+const RULES_LATE = (pen) => ({ freeReveals: 4, revealPenalty: pen, maxRevealPenalty: 10, looksPerLevel: 3, lookPenalty: 2 });
+const TRIES = { triesPerSpecimen: 3, tryPenalty: 4, maxTryPenalty: 20, hintPenalty: 5, hintsPerLevel: 2 };
+
+// ── Keys (one per level; instructors may edit them: questions, the feature each needs, answers and the reason a wrong answer is wrong) ──
+const Q = (q, needs, options) => ({ q, needs, options });
+const O = (id, label, to, whyNot) => ({ id, label, ...(to.startsWith('=') ? { result: to.slice(1) } : { next: to }), whyNot });
+
+const RESULTS = {
+  insect: { label: 'Insect (Insecta)', note: '6 legs, 3 body regions, antennae' },
+  'spider-mite': { label: 'Spider or mite (Arachnida)', note: '8 legs, 2 body parts, no antennae' },
+  millipede: { label: 'Millipede (Diplopoda)', note: 'round body, 2 pairs of legs per segment' },
+  centipede: { label: 'Centipede (Chilopoda)', note: 'flat body, 1 pair of legs per segment' },
+  crustacean: { label: 'Crustacean (pill bug)', note: 'hard plates, 7 pairs of legs' },
+  diptera: { label: 'Diptera (true flies)', note: 'one pair of wings' },
+  coleoptera: { label: 'Coleoptera (beetles)', note: 'hard front wings' },
+  lepidoptera: { label: 'Lepidoptera (moths, butterflies)', note: 'scaly wings; caterpillar larvae' },
+  'lepidoptera-larva': { label: 'Lepidoptera: a caterpillar (moth larva)', note: 'true legs and false legs on the belly' },
+  'coleoptera-larva': { label: 'Coleoptera: a grub (beetle larva)', note: 'only true legs, C-shaped body' },
+  hemiptera: { label: 'Hemiptera (true bugs, hoppers)', note: 'piercing-sucking beak' },
+  orthoptera: { label: 'Orthoptera (grasshoppers)', note: 'leathery wings, chewing jaws' },
+  thysanoptera: { label: 'Thysanoptera (thrips)', note: 'narrow fringed wings' },
+  rodent: { label: 'Rodent (Rodentia)', note: 'fur, gnawing front teeth' },
+  'seed-bird': { label: 'Seed-eating bird', note: 'feathers, cone-shaped beak' },
+  'bird-of-prey': { label: 'Bird of prey', note: 'hooked beak, strong claws' },
+  shrew: { label: 'Shrew (not a rodent)', note: 'many small pointed teeth' },
+  reptile: { label: 'Reptile', note: 'dry scales' },
+  spider: { label: 'Spider (Araneae)', note: '8 legs, no antennae' },
+  odonata: { label: 'Odonata (dragonflies)', note: 'net-veined wings held flat' },
+  neuroptera: { label: 'Neuroptera (lacewings)', note: 'lacy wings folded like a roof' },
+};
+const results = (...ids) => Object.fromEntries(ids.map((id) => [id, RESULTS[id]]));
+
+const KEY_L1 = {
+  start: 'legs',
+  nodes: {
+    legs: Q('How many legs does it have?', 'legs', [
+      O('six', '6 legs', '=insect', 'Insects have 6 legs. Count the legs again with the lens.'),
+      O('eight', '8 legs', '=spider-mite', 'Spiders and mites have 8 legs and no antennae. Count again.'),
+      O('many', 'Many legs (more than 10)', 'body', 'Millipedes and centipedes have many legs. This one has far fewer.'),
+    ]),
+    body: Q('What is its long body like?', 'body', [
+      O('two-pairs', 'Round body, 2 pairs of legs on most segments', '=millipede', 'Millipedes are round with 2 pairs of legs on each segment. Look at the segments again.'),
+      O('one-pair', 'Flat body, 1 pair of legs on each segment', '=centipede', 'Centipedes are flat with 1 pair of legs on each segment. Look again.'),
+      O('plates', 'Hard plates and 7 pairs of legs; rolls into a ball', '=crustacean', 'Pill bugs have hard plates and only 7 pairs of legs. This one has many more.'),
+    ]),
+  },
+  results: results('insect', 'spider-mite', 'millipede', 'centipede', 'crustacean'),
+};
+
+const FRONT = (extra = [], leathery = 'mouth', leatheryLabel = 'Leathery, or half hard and half thin') => Q('What are the front wings like?', 'wings', [
+  O('hard', 'Hard, shell-like covers that meet in a straight line', '=coleoptera', 'Hard wing covers mean beetles (Coleoptera). These front wings are not hard shells.'),
+  O('scales', 'Covered with tiny scales, like dust', '=lepidoptera', 'Scaly wings mean moths and butterflies (Lepidoptera). These wings have no scales.'),
+  O('leathery', leatheryLabel, leathery, 'Leathery or half-hard wings belong to grasshoppers and true bugs. These wings are different.'),
+  ...extra,
+]);
+const MOUTH = Q('What are its mouthparts like?', 'mouthparts', [
+  O('beak', 'A long beak for piercing and sucking', '=hemiptera', 'A sucking beak means a true bug (Hemiptera). This insect chews with jaws.'),
+  O('jaws', 'Strong jaws for biting and chewing', '=orthoptera', 'Leathery wings and chewing jaws mean grasshoppers (Orthoptera). This insect sucks with a beak.'),
+]);
+const PAIRS = (next) => Q('How many pairs of wings does it have?', 'wings', [
+  O('one', 'One pair of clear wings', '=diptera', 'True flies (Diptera) have only one pair of wings. This insect has two pairs (the front pair may be covers).'),
+  O('two', 'Two pairs (the front pair may be hard or leathery covers)', next, 'Look again: this insect has only one pair of wings, so it is a fly.'),
+]);
+
+const KEY_L2 = {
+  start: 'pairs',
+  nodes: { pairs: PAIRS('front'), front: FRONT(), mouth: MOUTH },
+  results: results('diptera', 'coleoptera', 'lepidoptera', 'hemiptera', 'orthoptera'),
+};
+
+const WINGED = Q('Does it have wings?', 'wings', [
+  O('yes', 'Yes: it is an adult with wings', 'pairs', 'This one has no wings yet: it is a young stage (a larva).'),
+  O('no', 'No wings: a soft young stage (larva)', 'larva', 'Look again: this one is an adult with wings.'),
+]);
+const LARVA = Q('What legs does the larva have?', 'legs', [
+  O('prolegs', '3 pairs of true legs and fleshy false legs on the belly', '=lepidoptera-larva', 'Caterpillars (moth larvae) have false legs on the belly. This larva has only true legs.'),
+  O('true-only', 'Only 3 pairs of true legs and a C-shaped body', '=coleoptera-larva', 'Beetle grubs have only 3 pairs of true legs and a C-shaped body. This larva has false legs too.'),
+]);
+const KEY_L3 = {
+  start: 'winged',
+  nodes: { winged: WINGED, pairs: PAIRS('front'), front: FRONT([], 'mouth', 'Clear or half-hard, held like a roof over the body'), mouth: MOUTH, larva: LARVA },
+  results: results('diptera', 'coleoptera', 'lepidoptera', 'hemiptera', 'orthoptera', 'lepidoptera-larva', 'coleoptera-larva'),
+};
+const KEY_L4 = {
+  start: 'winged',
+  nodes: {
+    winged: WINGED,
+    pairs: PAIRS('front'),
+    front: FRONT([O('fringe', 'Very narrow, with a fringe of long hairs', '=thysanoptera', 'Narrow wings fringed with hairs mean thrips (Thysanoptera). These wings are broad.')], 'mouth', 'Clear or half-hard, held like a roof over the body'),
+    mouth: MOUTH,
+    larva: LARVA,
+  },
+  results: results('diptera', 'coleoptera', 'lepidoptera', 'hemiptera', 'orthoptera', 'thysanoptera', 'lepidoptera-larva', 'coleoptera-larva'),
+};
+const KEY_L5 = {
+  start: 'cover',
+  nodes: {
+    cover: Q('What covers its body?', 'covering', [
+      O('fur', 'Fur (hair)', 'teeth', 'This animal has feathers, not fur.'),
+      O('feathers', 'Feathers', 'beak', 'This animal has fur, not feathers.'),
+      O('scales', 'Dry scales', '=reptile', 'Reptiles have dry scales. Look at the body again.'),
+    ]),
+    teeth: Q('What are its front teeth like?', 'mouthparts', [
+      O('gnaw', 'Long gnawing front teeth that never stop growing', '=rodent', 'Rodents have long gnawing front teeth. Look at the teeth again.'),
+      O('pointed', 'Many small pointed teeth and a long thin snout', '=shrew', 'Shrews have many small pointed teeth and eat insects. This animal gnaws.'),
+    ]),
+    beak: Q('What is its beak like?', 'mouthparts', [
+      O('cone', 'Short, thick and cone-shaped, for cracking seeds', '=seed-bird', 'A short thick beak cracks seeds. Look at the beak again.'),
+      O('hook', 'Hooked, with strong curved claws', '=bird-of-prey', 'Hooked beaks and claws belong to birds of prey like owls. This bird cracks seeds.'),
+    ]),
+  },
+  results: results('rodent', 'seed-bird', 'bird-of-prey', 'shrew', 'reptile'),
+};
+const KEY_L6 = {
+  start: 'legs',
+  nodes: {
+    legs: Q('How many legs does it have?', 'legs', [
+      O('eight', '8 legs', '=spider', 'Spiders have 8 legs and no antennae. Count again.'),
+      O('six', '6 legs', 'front', 'Look again: this one has 8 legs, so it is a spider.'),
+    ]),
+    front: Q('What are the front wings like?', 'wings', [
+      O('hard', 'Hard, shell-like covers', '=coleoptera', 'Hard covers mean beetles, like lady beetles. These wings are thin and clear.'),
+      O('net', 'Thin, clear and full of veins, like a net', 'rest', 'Net-veined wings belong to dragonflies and lacewings. These front wings are hard covers.'),
+      O('scales', 'Covered with tiny scales', '=lepidoptera', 'Scaly wings mean moths and butterflies. These wings have no scales.'),
+    ]),
+    rest: Q('How does it hold its wings, and what is its body like?', 'body', [
+      O('flat', 'Wings held out flat; long thin abdomen; huge eyes', '=odonata', 'Dragonflies hold their wings out flat. This one folds them like a roof.'),
+      O('roof', 'Wings folded like a roof over a soft body; long antennae', '=neuroptera', 'Lacewings fold their wings like a roof. This one holds them out flat.'),
+    ]),
+  },
+  results: results('spider', 'coleoptera', 'odonata', 'neuroptera', 'lepidoptera'),
+};
+
+// ── Species cards ──
+const SP = {
+  'brown-planthopper': ['Brown planthopper', 'Sucks sap at the base of rice plants: hopperburn.'],
+  'green-leafhopper': ['Green leafhopper', 'Sucks rice leaves; spreads the tungro virus.'],
+  'rice-bug': ['Rice bug', 'Sucks milky rice grains: empty or spotted grains.'],
+  'yellow-stem-borer': ['Yellow stem borer', 'Larvae bore inside rice stems: deadheart and whitehead.'],
+  'leaf-folder': ['Rice leaf folder', 'Larvae fold rice leaves and scrape them white.'],
+  'fall-armyworm': ['Fall armyworm', 'Larvae chew corn leaves in the whorl and leave sawdust-like frass.'],
+  cutworm: ['Cutworm', 'Larvae cut young plants at the soil line at night.'],
+  'rhinoceros-beetle': ['Coconut rhinoceros beetle', 'Bores into coconut crowns: V-shaped cuts on the fronds.'],
+  'rice-weevil': ['Rice weevil', 'Bores into stored grain.'],
+  thrips: ['Thrips', 'Tiny; scrapes flowers and young leaves: silvery streaks.'],
+  whitefly: ['Whitefly', 'Tiny white flies under leaves; sticky honeydew.'],
+  'banana-aphid': ['Banana aphid', 'Soft bugs in colonies on banana; spreads bunchy top.'],
+  'rice-field-rat': ['Rice-field rat', 'Lives in rice fields; eats and cuts rice plants.'],
+  'asian-house-rat': ['Asian house rat', 'Lives around houses and stores; eats stored food.'],
+  'polynesian-rat': ['Polynesian rat', 'Small rat of fields and village edges.'],
+  'house-mouse': ['House mouse', 'Very small; big ears; lives in houses and stores.'],
+  'tree-sparrow': ['Eurasian tree sparrow', 'Lives near houses; eats ripening grain in flocks.'],
+  munia: ['Munia', 'Small finch of rice fields; eats ripening rice grains.'],
+  'java-sparrow': ['Java sparrow', 'Large thick beak; eats rice grains.'],
+  'lady-beetle': ['Lady beetle', 'Round, hard-shelled predator of aphids and hoppers.'],
+  lacewing: ['Green lacewing', 'Its larvae ("aphid lions") eat aphids and eggs.'],
+  mirid: ['Mirid bug', 'Sucks planthopper eggs and young.'],
+  dragonfly: ['Dragonfly', 'Catches flying insects in the air.'],
+  'lynx-spider': ['Lynx spider', 'Long spiny legs; hunts hoppers on rice and leaves.'],
+  'wolf-spider': ['Wolf spider', 'Hairy ground hunter near water and at the base of rice.'],
+  'spider-mite': ['Spider mite', 'Tiny plant feeder that spins fine webs under leaves.'],
+};
+const speciesOptions = (...ids) => ids.map((id) => ({ id, label: SP[id][0], note: SP[id][1] }));
+
+// ── Level 1: Arthropod or not? ──
 const L1 = {
   title: 'Pest Identification: Arthropod or Not?',
-  topic: 'Insects, spiders and mites, and other arthropods',
+  topic: 'Insects, spiders and other arthropods',
   lesson: 'Arthropod Pests',
-  instructions: 'Look at each specimen and unlock clues. Choose its group, then its class: insects have 6 legs and 3 body regions; spiders and mites have 8 legs and no antennae.',
-  stepCount: 2,
-  freeClues: 2,
-  cluePenalty: 0,
-  background: 'field',
-  options: {
-    group: GROUP,
-    order: [
-      { id: 'insecta', label: 'Insecta (insects)' },
-      { id: 'arachnida', label: 'Arachnida (spiders, mites)' },
-      { id: 'diplopoda', label: 'Diplopoda (millipedes)' },
-      { id: 'chilopoda', label: 'Chilopoda (centipedes)' },
-      { id: 'crustacea', label: 'Crustacea (pill bugs, shrimps, crabs)' },
-    ],
-  },
+  instructions: 'Zoom in with the hand lens to find the legs and body of each specimen. Then use the key: count the legs to tell insects from spiders, millipedes and centipedes.',
+  ...RULES_EARLY,
+  ...TRIES,
+  key: KEY_L1,
   specimens: [
-    S('l1-grasshopper', 'grasshopper', { group: 'insect', order: 'insecta' }, {
-      wings: 'Two pairs of wings: narrow, leathery front wings over thin hind wings.',
-      mouthparts: 'Chewing mouthparts that bite pieces out of leaves.',
-      antennae: 'One pair of antennae on the head.',
-      legs: 'Six legs on the thorax; the hind legs are large, for jumping. The body has three regions: head, thorax and abdomen.',
-      lifecycle: 'Gradual metamorphosis: the young (nymphs) look like small adults without wings.',
-      damage: 'Chews leaves of rice, corn and other grasses.',
-    }, { keyClues: ['legs', 'antennae'], why: 'Six legs, one pair of antennae, wings and three body regions: an insect (class Insecta).', tip: 'Count the legs first: six means insect; eight means mite or spider.', dex: { id: 'grasshopper', common: 'Chinese rice grasshopper', scientific: 'Oxya chinensis', order: 'Orthoptera', keyClues: ['6 legs', '3 body regions', '1 pair of antennae', 'leathery front wings'], damage: 'Defoliates rice, corn and other grasses.', role: 'pest' } }),
-    S('l1-wolf-spider', 'wolf-spider', { group: 'spider-mite', order: 'arachnida' }, () => ({
-      wings: 'No wings.',
-      mouthparts: C('Fangs that bite and hold its prey.'),
-      antennae: 'No antennae.',
-      legs: 'Eight legs. The body has two regions: the cephalothorax and the abdomen.',
-      damage: 'It does not damage crops: spiders eat planthopper eggs and nymphs.',
-      habitat: C('Hunts on the ground and at the base of rice plants.'),
-    }), { keyClues: ['legs', 'antennae'], why: 'Eight legs, no antennae, no wings and two body regions: an arachnid, a spider.', tip: 'Spiders are natural enemies: conserve them instead of spraying.', dex: { id: 'wolf-spider', common: 'Wolf spider', scientific: 'Pardosa sp.', order: 'Araneae (class Arachnida)', keyClues: ['8 legs', 'no antennae', '2 body regions'], damage: 'None: a predator of planthoppers and other insects.', enemies: ['Planthopper eggs and nymphs'], tactics: ['Conserve spiders: avoid unnecessary insecticide sprays'], role: 'enemy' } }),
-    S('l1-spider-mite', 'spider-mite', { group: 'spider-mite', order: 'arachnida' }, {
-      wings: 'No wings.',
-      mouthparts: 'Feeds on leaf cells, leaving a speckled (stippled), pale leaf surface.',
-      antennae: 'No antennae.',
-      legs: 'Adults have eight legs; the body looks like one oval part.',
-      damage: 'Stippled, pale leaves; heavy infestations form fine webbing.',
-      habitat: 'Hot, dry conditions favour spider mites.',
-    }, { keyClues: ['legs', 'damage'], why: 'Eight legs, no antennae and one oval body: a mite, in class Arachnida like the spiders.', tip: 'Correct identification matters: a mistaken spray can remove predatory mites and make the problem worse.', dex: { id: 'spider-mite', common: 'Two-spotted spider mite', scientific: 'Tetranychus urticae', order: 'Acari (class Arachnida)', keyClues: ['8 legs', 'one oval body', 'stippled leaves and webbing'], damage: 'Feeds on leaf cells: stippling and fine webbing; worse in hot, dry weather.', enemies: ['Predatory mites'], tactics: ['Protect predatory mites: avoid unnecessary sprays'], role: 'pest' } }),
-    S('l1-millipede', 'millipede', { group: 'other-arthropod', order: 'diplopoda' }, () => ({
-      wings: 'No wings.',
-      mouthparts: 'Chewing: millipedes may chew seedlings.',
-      antennae: C('One pair of short antennae.'),
-      legs: 'A head and many segments, with two pairs of legs on each body segment.',
-      habitat: C('Damp soil and leaf litter.'),
-    }), { keyClues: ['legs'], why: 'Many segments with two pairs of legs on each: a millipede (class Diplopoda).', tip: 'Not an insect: it has far more than six legs.', dex: { id: 'millipede', common: 'Millipede', scientific: 'Anoplodesmus saussurii', order: 'Polydesmida (class Diplopoda)', keyClues: ['2 pairs of legs per segment', 'many segments'], damage: 'May chew seedlings.', role: 'pest' } }),
-    S('l1-centipede', 'centipede', { group: 'other-arthropod', order: 'chilopoda' }, () => ({
-      wings: 'No wings.',
-      mouthparts: 'Venomous fangs: centipedes are predators.',
-      antennae: C('One pair of long antennae.'),
-      legs: 'A head and many segments, with one pair of legs per segment.',
-      habitat: C('Hides under stones, logs and leaf litter.'),
-    }), { keyClues: ['legs', 'mouthparts'], why: 'One pair of legs per segment and venomous fangs: a centipede (class Chilopoda).', tip: 'Millipede or centipede? Two pairs of legs per segment, or one.', dex: { id: 'centipede', common: 'Giant centipede', scientific: 'Scolopendra subspinipes', order: 'Scolopendromorpha (class Chilopoda)', keyClues: ['1 pair of legs per segment', 'venomous fangs'], damage: 'None to crops: a predator.', role: 'other' } }),
-    S('l1-pill-bug', 'pill-bug', { group: 'other-arthropod', order: 'crustacea' }, () => ({
-      wings: 'No wings.',
-      mouthparts: C('Chewing: it feeds mostly on decaying plant matter.'),
-      antennae: 'Two pairs of antennae (one pair is very small).',
-      legs: C('Many legs (seven pairs); it can roll into a ball.'),
-      habitat: C('Damp places under pots, stones and mulch.'),
-    }), { keyClues: ['antennae', 'legs'], why: 'Many legs and two pairs of antennae: a crustacean, like crabs and shrimps (class Crustacea).', tip: 'Insects have one pair of antennae; crustaceans have two.', dex: { id: 'pill-bug', common: 'Pill bug (woodlouse)', scientific: 'Armadillidium vulgare', order: 'Isopoda (class Crustacea)', keyClues: ['2 pairs of antennae', 'many legs', 'rolls into a ball'], damage: 'Mostly a decomposer.', role: 'other' } }),
+    S('l1-grasshopper', 'l1-grasshopper', 'grasshopper', 'arthropod', { kind: 'insect' }, [
+      H('legs', 42, 67, 8, 1.5, 'Six jointed legs', 'Six legs on the middle part of the body. The big back legs are for jumping.'),
+      H('antennae', 79, 34, 6, 1.5, 'Two long antennae', 'Two long feelers on the head: insects have antennae.'),
+      H('wings', 33, 52, 8, 1.5, 'Two pairs of wings', 'Long, leathery front wings cover thin back wings.'),
+      H('body', 70, 47, 6, 1.5, 'Head, thorax and abdomen', 'Three body regions: head, thorax and abdomen. That is an insect.'),
+      H('mouthparts', 68, 57, 4, 2.5, 'Chewing mouthparts', 'Strong jaws: it bites and chews leaves.'),
+      chip('l1-grasshopper', 'damage', 'Damage'),
+    ]),
+    S('l1-wolf-spider', 'l1-wolf-spider', 'wolf-spider', 'arthropod', { kind: 'spider-mite' }, [
+      H('legs', 50, 25, 8, 1.5, 'Eight legs', 'Eight long hairy legs: four on each side.'),
+      H('body', 38, 55, 9, 1.5, 'Two body parts', 'A head-chest (cephalothorax) and a round abdomen. No waist like an insect.'),
+      H('antennae', 36, 34, 5, 2, 'No antennae', 'No feelers: only short leg-like palps and a group of eyes at the front.'),
+      chip('l1-wolf-spider', 'habitat', 'Habitat'),
+    ]),
+    S('l1-millipede', 'l1-millipede', 'millipede', 'arthropod', { kind: 'millipede' }, [
+      H('legs', 46, 46, 8, 1.5, 'Many short legs', 'Far more than 10 legs: many pairs of short legs under the body.'),
+      H('body', 56, 39, 8, 2, 'Round segments, 2 pairs each', 'A long, round body of many segments. Most segments carry 2 pairs of legs.'),
+      H('antennae', 73, 56, 6, 2, 'Short antennae', 'A small head with short antennae at the front.'),
+      chip('l1-millipede', 'habitat', 'Habitat'),
+    ]),
+    S('l1-centipede', 'l1-centipede', 'centipede', 'arthropod', { kind: 'centipede' }, [
+      H('legs', 60, 40, 8, 1.5, 'Many long legs', 'Many long legs that stick out to the sides.'),
+      H('body', 40, 45, 8, 2, 'Flat segments, 1 pair each', 'A long, flat body. Each segment has only 1 pair of legs.'),
+      H('antennae', 8, 47, 6, 2, 'Long antennae', 'Two long antennae on the head.'),
+      H('mouthparts', 14, 61, 5, 2.5, 'Poison claws', 'Claws behind the head give a painful bite: it hunts small animals.'),
+      chip('l1-centipede', 'habitat', 'Habitat'),
+    ]),
   ],
 };
 
-/* ── Level 2: Name that order (Lesson 3: Recognizing Insect Orders) ── */
+// ── Level 2: Name that order ──
 const L2 = {
   title: 'Pest Identification: Name That Order',
-  topic: 'Recognize insect orders by their wings and mouthparts',
-  lesson: 'Recognizing Insect Orders',
-  instructions: 'Every specimen is an insect. Use the wings and mouthparts clues first: they decide the order.',
-  stepCount: 2,
-  freeClues: 2,
-  cluePenalty: 0,
-  background: 'field',
-  options: { group: GROUP, order: ORDERS },
+  topic: 'The main orders of insect pests',
+  lesson: 'Arthropod Pests',
+  instructions: 'Zoom in on the wings and the mouthparts. The key asks how many pairs of wings there are, what the front wings are like and how the insect feeds.',
+  ...RULES_EARLY,
+  ...TRIES,
+  key: KEY_L2,
   specimens: [
-    S('l2-locust', 'migratory-locust', { group: 'insect', order: 'orthoptera' }, {
-      wings: 'Narrow, leathery front wings; membranous hind wings folded underneath.',
-      mouthparts: 'Chewing mouthparts.',
-      legs: 'Hind legs enlarged for jumping.',
-      lifecycle: 'Gradual metamorphosis.',
-      damage: 'Defoliates grasses, corn, rice and sugarcane; migratory locusts travel far.',
-    }, { keyClues: ['wings', 'legs'], why: 'Narrow leathery front wings and large jumping hind legs: Orthoptera.', tip: 'Orthoptera: grasshoppers, locusts and crickets.', dex: { id: 'migratory-locust', common: 'Migratory locust', scientific: 'Locusta migratoria', order: 'Orthoptera', keyClues: ['leathery front wings', 'jumping hind legs', 'chewing'], damage: 'Defoliates grasses, corn, rice and sugarcane.', role: 'pest' } }),
-    S('l2-weevil', 'rice-weevil', { group: 'insect', order: 'coleoptera' }, () => ({
-      wings: 'Hard front wings (elytra) meeting in a straight line down the back.',
-      mouthparts: C('Chewing mouthparts at the tip of a long snout.'),
-      antennae: C('Elbowed antennae on the snout.'),
-      lifecycle: 'Complete metamorphosis: egg, larva, pupa, adult.',
-      damage: 'Weevils damage grain in storage.',
-      habitat: 'Stored rice and corn grain.',
-    }), { keyClues: ['wings', 'mouthparts'], why: 'Hard front wings meeting in a straight line: a beetle (Coleoptera), a weevil.', tip: 'Coleoptera is the largest order: beetles and weevils.', dex: { id: 'rice-weevil', common: 'Rice weevil', scientific: 'Sitophilus oryzae', order: 'Coleoptera', keyClues: ['hard front wings (elytra)', 'chewing', 'long snout'], damage: 'Damages stored grain.', role: 'pest' } }),
-    S('l2-diamondback', 'diamondback-moth', { group: 'insect', order: 'lepidoptera' }, () => ({
-      wings: 'Four wings covered with tiny scales.',
-      mouthparts: 'The adult siphons with a coiled tongue; the larva (caterpillar) chews.',
-      antennae: C('Long, thin antennae.'),
-      lifecycle: 'Complete metamorphosis: the caterpillars are the stage that damages crops.',
-      damage: C('Its caterpillars chew holes in cabbage and other crucifer leaves.'),
-    }), { keyClues: ['wings', 'mouthparts'], why: 'Wings covered with scales and a coiled tongue: a moth (Lepidoptera).', tip: 'Control the larvae, not the adult moths.', dex: { id: 'diamondback-moth', common: 'Diamondback moth', scientific: 'Plutella xylostella', order: 'Lepidoptera', keyClues: ['scaly wings', 'siphoning adult', 'chewing larva'], damage: 'Caterpillars chew holes in cabbage leaves.', role: 'pest' } }),
-    S('l2-fruit-fly', 'oriental-fruit-fly', { group: 'insect', order: 'diptera' }, {
-      wings: 'Only one pair of wings; the hind pair is reduced to tiny knobs (halteres).',
-      mouthparts: 'Sponging mouthparts.',
-      lifecycle: 'Complete metamorphosis; the larvae (maggots) have no legs.',
-      damage: 'Fruit flies damage fruits such as mango.',
-    }, { keyClues: ['wings'], why: 'Only one pair of wings: a true fly (Diptera).', tip: 'One pair of wings means Diptera.', dex: { id: 'oriental-fruit-fly', common: 'Oriental fruit fly', scientific: 'Bactrocera dorsalis', order: 'Diptera', keyClues: ['one pair of wings', 'sponging mouthparts', 'legless maggots'], damage: 'Maggots damage fruits such as mango.', role: 'pest' } }),
-    S('l2-thrips', 'thrips', { group: 'insect', order: 'thysanoptera' }, () => ({
-      wings: 'Very narrow wings fringed with hairs.',
-      mouthparts: 'Rasping-sucking mouthparts.',
-      legs: C('An extremely small insect, smaller than a grain of rice.'),
-      lifecycle: 'Gradual metamorphosis with resting stages.',
-      damage: 'Silvery streaks, scarring and distorted leaves and flowers; thrips can spread viruses.',
-    }), { keyClues: ['wings', 'mouthparts'], why: 'An extremely small insect with narrow, fringed wings: thrips (Thysanoptera).', tip: 'Thrips are monitored with sticky traps.', dex: { id: 'thrips', common: 'Western flower thrips', scientific: 'Frankliniella occidentalis', order: 'Thysanoptera', keyClues: ['narrow fringed wings', 'rasping-sucking', 'tiny'], damage: 'Silvery streaks, scarring and distortion; virus vector.', tactics: ['Monitor with sticky traps'], role: 'pest' } }),
-    S('l2-termite', 'termite', { group: 'insect', order: 'blattodea' }, () => ({
-      wings: 'Workers have no wings; reproductive termites have two equal pairs.',
-      mouthparts: 'Chewing mouthparts.',
-      antennae: C('Short, bead-like antennae.'),
-      lifecycle: 'Gradual metamorphosis; termites live in colonies.',
-      damage: 'Termites damage timber and some crops.',
-    }), { keyClues: ['wings', 'lifecycle'], why: 'A colony insect whose reproductives have two equal pairs of wings: a termite (Blattodea, with the cockroaches).', tip: 'Termites live in colonies, like ants, but belong with the cockroaches.', dex: { id: 'termite', common: 'Subterranean termite', scientific: 'Coptotermes formosanus', order: 'Blattodea', keyClues: ['lives in colonies', 'two equal pairs of wings (reproductives)', 'chewing'], damage: 'Damages timber and some crops.', role: 'pest' } }),
-    S('l2-earwig', 'earwig', { group: 'insect', order: 'dermaptera' }, () => ({
-      wings: 'Short front wings; the hind wings are folded underneath.',
-      mouthparts: 'Chewing mouthparts.',
-      legs: 'A pair of pincer-like forceps (cerci) at the end of the abdomen.',
-      lifecycle: 'Gradual metamorphosis.',
-      damage: 'Earwigs are omnivores; some are predators used against fall armyworm.',
-      habitat: C('Hides in soil, leaf litter and in the whorls of corn plants.'),
-    }), { keyClues: ['legs', 'wings'], why: 'Forceps at the end of the abdomen and short front wings: an earwig (Dermaptera).', tip: 'The Department of Agriculture uses earwigs against fall armyworm.', dex: { id: 'earwig', common: 'Earwig', scientific: 'Forficula auricularia', order: 'Dermaptera', keyClues: ['forceps at the tail', 'short front wings'], damage: 'None to crops for predatory species.', enemies: ['Fall armyworm larvae'], role: 'enemy' } }),
-    S('l2-rice-bug', 'rice-bug', { group: 'insect', order: 'hemiptera' }, () => ({
-      wings: 'Front wings half-hard, half-membranous: a true bug.',
-      mouthparts: 'A needle-like piercing-sucking beak.',
-      antennae: C('Long antennae.'),
-      lifecycle: 'Gradual metamorphosis: nymphs and adults both feed.',
-      damage: C('Sucks the milky sap of developing rice grains, leaving empty or spotted grains.'),
-    }), { keyClues: ['mouthparts', 'wings'], why: 'A piercing-sucking beak and half-hard front wings: a true bug (Hemiptera).', tip: 'Hemiptera includes major pests and virus vectors.', dex: { id: 'rice-bug', common: 'Rice bug', scientific: 'Leptocorisa oratoria', order: 'Hemiptera', keyClues: ['piercing-sucking beak', 'half-hard front wings'], damage: 'Sucks developing rice grains.', role: 'pest' } }),
+    S('l2-rice-bug', 'l2-rice-bug', 'rice-bug', 'arthropod', { kind: 'hemiptera' }, [
+      H('wings', 70, 57, 6, 2, 'Half hard, half thin wings', 'The front wings are hard near the body and thin at the tips, folded flat over the back.'),
+      H('mouthparts', 45, 45, 4, 3, 'A sucking beak', 'A long thin beak under the head: it pierces grains and sucks the milky juice.'),
+      H('antennae', 36, 25, 6, 1.5, 'Very long antennae', 'Antennae longer than the body.'),
+      H('legs', 45, 62, 6, 1.5, 'Six long legs', 'Six long, thin legs.'),
+      chip('l2-rice-bug', 'damage', 'Damage'),
+    ]),
+    S('l2-weevil', 'l2-weevil', 'rice-weevil', 'arthropod', { kind: 'coleoptera' }, [
+      H('wings', 65, 38, 9, 1.5, 'Hard wing covers', 'Hard, pitted front wings (elytra) meet in a straight line down the back.'),
+      H('mouthparts', 28, 66, 6, 2, 'A long snout with jaws', 'A long snout with tiny chewing jaws at the tip: it chews into grains.'),
+      H('antennae', 33, 70, 5, 2.5, 'Elbowed antennae', 'Bent, clubbed antennae on the snout.'),
+      H('legs', 52, 72, 6, 1.5, 'Six legs', 'Six short, strong legs.'),
+      chip('l2-weevil', 'habitat', 'Habitat'),
+    ]),
+    S('l2-diamondback', 'l2-diamondback', 'diamondback-moth', 'arthropod', { kind: 'lepidoptera' }, [
+      H('wings', 32, 52, 8, 2, 'Scaly wings', 'The wings are covered with tiny scales, like dust, and folded like a roof.'),
+      H('antennae', 80, 42, 6, 1.5, 'Long thin antennae', 'Two long, ringed antennae pointing forward.'),
+      H('mouthparts', 62, 50, 4, 3, 'A coiled sucking tube', 'A thin tube (proboscis) curled under the head: adults sip nectar.'),
+      H('legs', 62, 63, 5, 2, 'Long thin legs', 'Thin legs under the folded wings.'),
+      chip('l2-diamondback', 'lifecycle', 'Life cycle'),
+    ]),
+    S('l2-fruit-fly', 'l2-fruit-fly', 'oriental-fruit-fly', 'arthropod', { kind: 'diptera' }, [
+      H('wings', 78, 46, 6, 1.5, 'One pair of clear wings', 'Only one pair of clear wings. The back pair are tiny knobs (halteres).'),
+      H('mouthparts', 59, 72, 4, 3, 'A sponge-like mouth', 'A sponge-like mouthpart for lapping up liquids.'),
+      H('antennae', 55, 67, 5, 2, 'Big eyes, short antennae', 'Large eyes and very short antennae.'),
+      H('legs', 37, 61, 5, 1.5, 'Six legs', 'Six thin legs.'),
+      chip('l2-fruit-fly', 'damage', 'Damage'),
+    ]),
   ],
 };
 
-/* ── Level 3: Pests in the field (Lesson 4: Representative Insect Pests; Lesson 2: mouthparts and damage) ── */
-const SPECIES3 = [
-  { id: 'brown-planthopper', label: 'Brown planthopper' }, { id: 'green-leafhopper', label: 'Green leafhopper' },
-  { id: 'rice-bug', label: 'Rice bug' }, { id: 'whitefly', label: 'Whitefly' },
-  { id: 'yellow-stem-borer', label: 'Yellow stem borer' }, { id: 'fall-armyworm', label: 'Fall armyworm' },
-  { id: 'cutworm', label: 'Cutworm' }, { id: 'leaf-folder', label: 'Rice leaf folder' },
-  { id: 'rhinoceros-beetle', label: 'Coconut rhinoceros beetle' }, { id: 'rice-weevil', label: 'Rice weevil' },
-  { id: 'banana-aphid', label: 'Banana aphid' }, { id: 'mealybug', label: 'Mealybug' },
-];
-const BPH_DEX = { id: 'brown-planthopper', common: 'Brown planthopper', scientific: 'Nilaparvata lugens', order: 'Hemiptera', keyClues: ['piercing-sucking beak', 'wings held roof-like', 'short- and long-winged adults'], damage: 'Sucks sap at the base of rice plants: hopperburn; linked to grassy stunt and ragged stunt.', enemies: ['Spiders', 'Mirid bugs (eat its eggs and nymphs)'], tactics: ['Tolerant varieties', 'Avoid overlapping crops; remove volunteer plants', 'Conserve natural enemies; avoid unnecessary insecticides'], role: 'pest' };
-const YSB_DEX = { id: 'yellow-stem-borer', common: 'Yellow stem borer', scientific: 'Scirpophaga incertulas', order: 'Lepidoptera', keyClues: ['scaly wings', 'larvae bore into tillers'], damage: 'Deadheart in the vegetative stage, whitehead (empty panicles) in the reproductive stage.', enemies: ['Egg parasitoid wasps', 'Ants', 'Ladybird beetles'], tactics: ['Resistant varieties; change varieties every 2–4 seasons', 'Conserve natural enemies', 'Harvest before populations peak'], role: 'pest' };
-const FAW_DEX = { id: 'fall-armyworm', common: 'Fall armyworm', scientific: 'Spodoptera frugiperda', order: 'Lepidoptera', keyClues: ['chewing larva', 'young larvae feed in groups'], damage: 'Larvae feed on the leaves and other parts of corn, rice and other crops.', enemies: ['Trichogramma (egg parasitoid)', 'Metarhizium fungus', 'Earwigs', 'Chelonus formosanus (egg-larval parasitoid)'], tactics: ['Pheromone lures', 'Biological control: Trichogramma chilonis, Metarhizium, earwigs', 'Farmer training in IPM'], role: 'pest' };
-const CRB_DEX = { id: 'rhinoceros-beetle', common: 'Coconut rhinoceros beetle', scientific: 'Oryctes rhinoceros', order: 'Coleoptera', keyClues: ['hard front wings', 'chewing', 'breeds in decaying coconut logs'], damage: 'V-shaped cuts on fronds and early nut fall.', enemies: ['Green muscardine fungus (Metarhizium)', 'Oryctes nudivirus'], tactics: ['Sanitation of breeding sites (decaying logs)', 'Green muscardine fungus and the Oryctes nudivirus', 'Pheromone traps baited with food'], role: 'pest' };
+// ── Level 3: Pests in the field ──
 const L3 = {
   title: 'Pest Identification: Pests in the Field',
-  topic: 'Insect pests of rice, corn, coconut and banana, and their damage',
-  lesson: 'Representative Insect Pests and Principles of Insect Pest Management',
-  instructions: 'Name the group, the order and the pest. The damage and habitat clues tell look-alikes apart. From now on, clues after the first two cost 2 points each.',
-  stepCount: 3,
+  topic: 'Representative insect pests of rice and corn',
+  lesson: 'Representative Insect Pests',
+  instructions: 'Use the lens and the key to find the order, then read the damage and habitat on the Field Card to pick the pest. Reveals after the first 4 on a specimen cost a point.',
   introduces: 'species',
-  freeClues: 2,
-  cluePenalty: 2,
-  background: 'field',
-  options: { group: GROUP, order: order('orthoptera', 'coleoptera', 'lepidoptera', 'diptera', 'hemiptera', 'thysanoptera'), species: SPECIES3 },
+  species: true,
+  ...RULES_LATE(1),
+  ...TRIES,
+  key: KEY_L3,
+  speciesOptions: speciesOptions('brown-planthopper', 'green-leafhopper', 'rice-bug', 'yellow-stem-borer', 'leaf-folder', 'fall-armyworm', 'cutworm', 'rhinoceros-beetle', 'rice-weevil'),
   specimens: [
-    S('l3-bph', 'brown-planthopper', { group: 'insect', order: 'hemiptera', species: 'brown-planthopper' }, () => ({
-      wings: 'Wings held roof-like over the body; there are short-winged and long-winged adults.',
-      mouthparts: 'A piercing-sucking beak.',
-      antennae: C('Very short antennae.'),
-      lifecycle: 'Winged adults arrive and lay eggs; the nymphs molt four to five times.',
-      damage: 'Nymphs and adults suck sap at the base of rice plants; heavy infestations cause hopperburn: plants dry out and collapse.',
-      habitat: 'The base of rice plants, from tillering to flowering.',
-    }), { choices: { species: ['brown-planthopper', 'green-leafhopper', 'rice-bug', 'whitefly'] }, keyClues: ['damage', 'habitat'], why: 'A piercing-sucking hopper at the base of rice plants that causes hopperburn: the brown planthopper.', tip: 'Conserve spiders and mirid bugs that eat its eggs and nymphs; avoid unnecessary sprays.', dex: BPH_DEX }),
-    S('l3-ysb', 'yellow-stem-borer', { group: 'insect', order: 'lepidoptera', species: 'yellow-stem-borer' }, {
-      wings: 'Four wings covered with tiny scales.',
-      mouthparts: 'The adult siphons; the larva chews.',
-      lifecycle: 'Complete metamorphosis; the larvae bore into rice tillers.',
-      damage: 'Larvae bore into tillers: deadheart in the vegetative stage, whitehead (whitish panicles with empty grains) in the reproductive stage.',
-      habitat: 'Rice fields; like many moths, the adults are active at night.',
-    }, { choices: { species: ['yellow-stem-borer', 'fall-armyworm', 'leaf-folder', 'cutworm'] }, keyClues: ['damage'], why: 'A scaly-winged rice moth whose larvae bore into tillers (deadheart, whitehead): the yellow stem borer.', tip: 'Resistant varieties, changed every two to four seasons; egg parasitoids attack its eggs.', dex: YSB_DEX }),
-    S('l3-faw', 'fall-armyworm', { group: 'insect', order: 'lepidoptera', species: 'fall-armyworm' }, () => ({
-      wings: 'No wings yet: this is a caterpillar, the larva of a moth.',
-      mouthparts: 'Chewing mouthparts.',
-      legs: C('Three pairs of true legs, plus fleshy prolegs on the abdomen.'),
-      lifecycle: 'Complete metamorphosis: egg, larva, pupa, adult moth. Young armyworms feed in groups.',
-      damage: 'The larva feeds on the leaves and other parts of corn, rice and other crops.',
-      habitat: 'First reported in the Philippines in June 2019 in Piat, Cagayan; it later spread as far as Mindanao.',
-    }), { choices: { species: ['fall-armyworm', 'cutworm', 'yellow-stem-borer', 'leaf-folder'] }, keyClues: ['damage', 'habitat'], why: 'A chewing caterpillar on corn, new to the Philippines since 2019: the fall armyworm (Lepidoptera).', tip: 'The DA uses pheromone lures, Trichogramma chilonis against its eggs and Metarhizium against its larvae.', dex: FAW_DEX }),
-    S('l3-crb', 'rhinoceros-beetle', { group: 'insect', order: 'coleoptera', species: 'rhinoceros-beetle' }, () => ({
-      wings: 'Hard front wings (elytra) meeting in a straight line down the back.',
-      mouthparts: 'Chewing mouthparts.',
-      antennae: C('Short, clubbed antennae.'),
-      legs: C('Strong, spiny legs and a horn on the head.'),
-      lifecycle: 'Complete metamorphosis (egg, larva, pupa, adult); it breeds in decaying coconut logs.',
-      damage: 'V-shaped damage on coconut fronds and early nut fall.',
-      habitat: 'Coconut palms: the most prevalent pest of coconut.',
-    }), { choices: { species: ['rhinoceros-beetle', 'rice-weevil', 'mealybug', 'cutworm'] }, keyClues: ['damage', 'wings'], why: 'A large beetle (hard front wings) that cuts V-shapes in coconut fronds: the coconut rhinoceros beetle.', tip: 'Clean up its breeding sites, such as decaying coconut logs.', dex: CRB_DEX }),
-    S('l3-glh', 'green-leafhopper', { group: 'insect', order: 'hemiptera', species: 'green-leafhopper' }, () => ({
-      wings: 'Uniform wings held roof-like over the body.',
-      mouthparts: 'A piercing-sucking beak.',
-      antennae: C('Very short antennae.'),
-      lifecycle: 'Gradual metamorphosis.',
-      damage: 'Spreads tungro, a virus disease of rice.',
-      habitat: C('On rice leaves.'),
-    }), { choices: { species: ['green-leafhopper', 'brown-planthopper', 'rice-bug', 'whitefly'] }, keyClues: ['damage'], why: 'A hopper with roof-like wings that spreads tungro: the green leafhopper.', tip: 'Leafhopper-resistant rice varieties help against it.', dex: { id: 'green-leafhopper', common: 'Green leafhopper', scientific: 'Nephotettix virescens', order: 'Hemiptera', keyClues: ['piercing-sucking beak', 'roof-like wings'], damage: 'Vector of tungro virus in rice.', tactics: ['Leafhopper-resistant varieties'], role: 'pest' } }),
-    S('l3-aphid', 'banana-aphid', { group: 'insect', order: 'hemiptera', species: 'banana-aphid' }, () => ({
-      wings: C('Most are wingless; winged forms appear as the colony grows.'),
-      mouthparts: 'A piercing-sucking beak.',
-      legs: 'Small, soft-bodied insects that feed in groups.',
-      lifecycle: 'Gradual metamorphosis; many generations per crop.',
-      damage: 'Spreads banana bunchy top virus; honeydew leads to sooty mould.',
-      habitat: C('Leaf bases and the stem of banana plants.'),
-    }), { choices: { species: ['banana-aphid', 'mealybug', 'whitefly', 'brown-planthopper'] }, keyClues: ['damage', 'legs'], why: 'Small soft insects in groups on banana that spread bunchy top: banana aphids.', tip: 'Ants protect aphids from their natural enemies; lacewing larvae eat aphids.', dex: { id: 'banana-aphid', common: 'Banana aphid', scientific: 'Pentalonia nigronervosa', order: 'Hemiptera', keyClues: ['piercing-sucking beak', 'lives in groups'], damage: 'Vector of banana bunchy top; honeydew and sooty mould.', enemies: ['Lacewing larvae', 'Lady beetles'], role: 'pest' } }),
+    S('l3-bph', 'l3-bph', 'brown-planthopper', 'arthropod', { kind: 'hemiptera', species: 'brown-planthopper' }, [
+      H('wings', 55, 62, 8, 2, 'Clear wings held like a roof', 'Clear front wings held like a roof over the body.'),
+      H('mouthparts', 35, 30, 4, 3.5, 'A sucking beak', 'A beak under the head for piercing rice stems and sucking sap.'),
+      H('antennae', 45, 24, 4, 3, 'Short antennae', 'Very short, bristle-like antennae.'),
+      H('legs', 30, 52, 6, 2, 'Spiny jumping legs', 'Six legs; the back legs are spiny and good for jumping.'),
+      chip('l3-bph', 'damage', 'Damage'),
+      chip('l3-bph', 'habitat', 'Habitat'),
+    ], { speciesChoices: ['brown-planthopper', 'green-leafhopper', 'rice-bug'] }),
+    S('l3-ysb', 'l3-ysb', 'yellow-stem-borer', 'arthropod', { kind: 'lepidoptera', species: 'yellow-stem-borer' }, [
+      H('wings', 35, 72, 8, 2, 'Scaly wings', 'Wings covered with scales, held flat like a tent; a small dark dot on each front wing.'),
+      H('antennae', 52, 25, 6, 2, 'Thin antennae', 'Two thin antennae.'),
+      H('mouthparts', 41, 24, 4, 3, 'A coiled tube', 'A sucking tube rolled up under the head.'),
+      H('legs', 25, 47, 6, 1.5, 'Six thin legs', 'Six thin legs.'),
+      chip('l3-ysb', 'damage', 'Damage'),
+      chip('l3-ysb', 'habitat', 'Habitat'),
+    ], { speciesChoices: ['yellow-stem-borer', 'leaf-folder', 'fall-armyworm'] }),
+    S('l3-faw', 'l3-faw', 'fall-armyworm', 'arthropod', { kind: 'lepidoptera-larva', species: 'fall-armyworm' }, [
+      H('wings', 75, 60, 8, 1.5, 'No wings yet', 'No wings: this is a larva, a young stage.'),
+      H('legs', 28, 72, 6, 2.5, 'True legs and false legs', 'Short true legs near the head and fleshy false legs (prolegs) along the belly.'),
+      H('mouthparts', 18, 55, 5, 2.5, 'Chewing jaws', 'A hard head with strong jaws: it chews leaves.'),
+      H('body', 45, 75, 8, 1.5, 'A soft, striped body', 'A soft, segmented body with stripes along the sides.'),
+      chip('l3-faw', 'damage', 'Damage'),
+      chip('l3-faw', 'habitat', 'Habitat'),
+    ], { speciesChoices: ['fall-armyworm', 'cutworm', 'leaf-folder'] }),
+    S('l3-crb', 'l3-crb', 'rhinoceros-beetle', 'arthropod', { kind: 'coleoptera', species: 'rhinoceros-beetle' }, [
+      H('wings', 22, 30, 10, 1.5, 'Hard wing covers', 'Hard, shiny front wings (elytra) cover the back.'),
+      H('mouthparts', 66, 45, 5, 2.5, 'Chewing jaws', 'Strong jaws under the head for chewing.'),
+      H('antennae', 61, 40, 4, 3.5, 'Short clubbed antennae', 'Short antennae with a club at the tip, near the horn.'),
+      H('legs', 63, 75, 7, 1.5, 'Strong digging legs', 'Six strong, spiny legs.'),
+      chip('l3-crb', 'damage', 'Damage'),
+      chip('l3-crb', 'habitat', 'Habitat'),
+    ], { speciesChoices: ['rhinoceros-beetle', 'rice-weevil', 'cutworm'] }),
   ],
 };
 
-/* ── Level 4: Pick the tactic (Lesson 4: the management toolbox) ── */
-const TACTICS = [
-  { id: 'sanitation', label: 'Cultural: remove breeding sites such as decaying coconut logs' },
-  { id: 'resistant', label: 'Host-plant resistance: grow resistant varieties, changed every 2–4 seasons' },
-  { id: 'conserve', label: 'Biological: conserve spiders and mirid bugs; avoid unnecessary sprays' },
-  { id: 'trichogramma', label: 'Biological: release Trichogramma egg parasitoids' },
-  { id: 'metarhizium', label: 'Biological: apply Metarhizium fungus against the larvae' },
-  { id: 'pheromone', label: 'Behavioral: pheromone lures and traps' },
-  { id: 'sticky', label: 'Monitoring: sticky traps' },
-  { id: 'quarantine', label: 'Regulatory: quarantine and inspection of planting material' },
-  { id: 'calendar', label: 'Chemical: spray a broad-spectrum insecticide every week' },
-];
+// ── Field defence tray cards (natural enemies with real photos; tactics as drawings) ──
+const T = {
+  sanitation: { id: 'sanitation', label: 'Sanitation', kind: 'tactic', icon: 'sanitation', motion: 'drop', how: 'Removing rotting logs and stumps takes away the places where the grubs grow.', whyNot: 'Sanitation removes breeding sites, but this pest needs a different answer.' },
+  pheromone: { id: 'pheromone', label: 'Pheromone trap', kind: 'tactic', icon: 'pheromone-trap', motion: 'trap', how: 'The scent lure catches male moths, so fewer eggs are laid.', whyNot: 'Pheromone traps catch flying adult moths of one kind. Nothing happens here.' },
+  sticky: { id: 'sticky', label: 'Sticky trap', kind: 'tactic', icon: 'sticky-trap', motion: 'trap', how: 'Coloured sticky cards catch tiny flying pests and show how many there are.', whyNot: 'Sticky traps catch small flying insects, not this pest.' },
+  trichogramma: { id: 'trichogramma', label: 'Trichogramma wasp', kind: 'enemy', photo: photo('trichogramma', [52, 52], 3), motion: 'fly', how: 'The tiny wasp lays its eggs inside the moth\'s eggs, so no larvae hatch.', whyNot: 'Trichogramma attacks moth eggs. Nothing happens here.' },
+  resistant: { id: 'resistant', label: 'Resistant variety', kind: 'tactic', icon: 'resistant', motion: 'drop', how: 'A resistant variety suffers less damage from this pest.', whyNot: 'A resistant rice variety does not help against this pest.' },
+  calendar: { id: 'calendar', label: 'Spray every week', kind: 'tactic', icon: 'spray', motion: 'drop', whyNot: 'Spraying on a calendar kills natural enemies and makes pests come back stronger. That is not IPM.' },
+  scarer: { id: 'scarer', label: 'Bird scarers (changed often)', kind: 'tactic', icon: 'bird-scarer', motion: 'drop', how: 'Scarers that are moved and changed often keep birds away from ripening grain.', whyNot: 'Bird scarers frighten birds, not this pest.' },
+  owl: { id: 'owl', label: 'Barn owl', kind: 'enemy', photo: photo('barn-owl', [49, 38], 2.4), motion: 'swoop', how: 'A barn owl eats several rats a night. Nest boxes keep owls near the fields.', whyNot: 'Barn owls hunt rats and mice at night, not this pest.' },
+  storage: { id: 'storage', label: 'Rat-proof storage', kind: 'tactic', icon: 'storage', motion: 'drop', how: 'Sealed bins and clean stores keep mice away from food.', whyNot: 'Rat-proof storage protects stored food, not plants in the field.' },
+  sync: { id: 'sync', label: 'Plant together', kind: 'tactic', icon: 'sync-plant', motion: 'drop', how: 'Planting within about two weeks of the neighbours gives pests a short feeding time.', whyNot: 'Planting together does not stop this pest by itself.' },
+  stubble: { id: 'stubble', label: 'Stubble management', kind: 'tactic', icon: 'stubble', motion: 'drop', how: 'Clearing stubble after harvest leaves rats no food or shelter.', whyNot: 'Stubble management works against rats, not this pest.' },
+  ladyBeetle: { id: 'lady-beetle', label: 'Lady beetle', kind: 'enemy', photo: photo('lady-beetle', [47, 54], 2.6), motion: 'fly', how: 'A lady beetle eats dozens of aphids a day.', whyNot: 'Lady beetles eat aphids and other soft insects, not this pest.' },
+  lacewing: { id: 'lacewing', label: 'Green lacewing', kind: 'enemy', photo: photo('green-lacewing', [55, 52], 1.7), motion: 'fly', how: 'Lacewing larvae ("aphid lions") eat aphids one after another.', whyNot: 'Lacewings eat aphids and eggs, not this pest.' },
+  lynx: { id: 'lynx-spider', label: 'Lynx spider', kind: 'enemy', photo: photo('lynx-spider', [48, 52], 1.9), motion: 'drop', how: 'Spiders hunt planthoppers at the base of the rice plants.', whyNot: 'Spiders hunt hoppers and small insects, not this pest.' },
+  fungus: { id: 'fungus', label: 'Green muscardine fungus', kind: 'enemy', photo: photo('metarhizium', [50, 45], 1.2), motion: 'spray', how: 'The Metarhizium fungus infects the larvae and kills them.', whyNot: 'Metarhizium infects larvae and grubs. Nothing happens here.' },
+  dragonfly: { id: 'dragonfly', label: 'Dragonfly', kind: 'enemy', photo: photo('dragonfly', [48, 42], 1.3), motion: 'fly', whyNot: 'Dragonflies catch insects flying in the air. This pest does not fly past them.' },
+};
+const tray = (...keys) => keys.map((k) => T[k]);
+const PEST = (id, label, file, focus, scale, plant, accept, how, specimen) => ({ id, label, photo: photo(file, focus, scale), plant, accept, ...(how ? { how } : {}), ...(specimen ? { specimen } : {}) });
+
+// ── Level 4: Pick the tactic ──
 const L4 = {
   title: 'Pest Identification: Pick the Tactic',
-  topic: 'Identify each insect pest, then choose a fitting management tactic',
-  lesson: 'Representative Insect Pests and Principles of Insect Pest Management',
-  instructions: 'Name the group, order and pest, then the tactic from the lesson that fits this pest and this stage. Spraying on a calendar is never the answer: think of the three R\'s.',
-  stepCount: 4,
-  introduces: 'action',
-  actionLabel: 'Best management tactic',
-  freeClues: 2,
-  cluePenalty: 2,
-  background: 'field',
-  options: { group: GROUP, order: order('coleoptera', 'lepidoptera', 'hemiptera', 'thysanoptera', 'orthoptera', 'diptera'), species: SPECIES3.concat([{ id: 'thrips', label: 'Thrips' }]), action: TACTICS },
+  topic: 'Representative pests and their management',
+  lesson: 'Representative Insect Pests',
+  instructions: 'Identify each pest with the lens and the key, then defend the field: drag the right tactic or natural enemy onto each pest.',
+  introduces: 'defend',
+  species: true,
+  ...RULES_LATE(1),
+  ...TRIES,
+  key: KEY_L4,
+  speciesOptions: speciesOptions('rhinoceros-beetle', 'rice-weevil', 'fall-armyworm', 'cutworm', 'yellow-stem-borer', 'leaf-folder', 'thrips', 'whitefly', 'banana-aphid'),
   specimens: [
-    S('l4-crb-grub', 'rhinoceros-beetle-grub', { group: 'insect', order: 'coleoptera', species: 'rhinoceros-beetle', action: 'sanitation' }, () => ({
-      wings: 'No wings yet: a C-shaped grub, the larva of a beetle.',
-      mouthparts: 'Chewing mouthparts.',
-      legs: C('Three pairs of short legs near the head.'),
-      lifecycle: 'Complete metamorphosis: egg, larva, pupa, adult. The abundance of breeding sites lets it increase fast.',
-      damage: 'The adults it becomes cut V-shapes in coconut fronds and cause early nut fall.',
-      habitat: 'Breeds in decaying coconut logs.',
-    }), { choices: { species: ['rhinoceros-beetle', 'rice-weevil', 'cutworm', 'fall-armyworm'], action: ['sanitation', 'calendar', 'sticky', 'resistant'] }, keyClues: ['habitat', 'lifecycle'], why: 'The grub of the coconut rhinoceros beetle lives in decaying logs: removing those breeding sites (cultural control) stops it at the source.', tip: 'The PCA guide also uses green muscardine fungus, the Oryctes nudivirus and pheromone traps.', dex: CRB_DEX }),
-    S('l4-faw-moth', 'fall-armyworm-moth', { group: 'insect', order: 'lepidoptera', species: 'fall-armyworm', action: 'pheromone' }, {
-      wings: 'Four wings covered with tiny scales.',
-      mouthparts: 'The adult siphons nectar; only the larvae damage plants.',
-      lifecycle: 'Complete metamorphosis; females choose where to lay their eggs.',
-      damage: 'Its larvae feed on corn, rice and other crops.',
-      habitat: 'Corn fields; like many moths, it is active at night.',
-    }, { choices: { species: ['fall-armyworm', 'yellow-stem-borer', 'leaf-folder', 'cutworm'], action: ['pheromone', 'calendar', 'sanitation', 'resistant'] }, keyClues: ['mouthparts', 'damage'], why: 'The adult moth does not damage plants; pheromone lures and traps catch the moths and show when they arrive.', tip: 'Control larvae, not adults: lures and traps help you time the action.', dex: FAW_DEX }),
-    S('l4-faw-damage', 'fall-armyworm-damage', { group: 'insect', order: 'lepidoptera', species: 'fall-armyworm', action: 'metarhizium' }, {
-      wings: 'The pest itself is hidden: the damage is done by caterpillars (larvae of a moth).',
-      mouthparts: 'Chewed, ragged holes: chewing mouthparts.',
-      lifecycle: 'Larvae feed for days in the whorl before they pupate.',
-      damage: 'Ragged holes and damaged whorls on young corn plants.',
-      habitat: 'A corn field: first found in the Philippines in 2019, in Cagayan.',
-    }, { choices: { species: ['fall-armyworm', 'cutworm', 'rhinoceros-beetle', 'brown-planthopper'], action: ['metarhizium', 'calendar', 'quarantine', 'sticky'] }, keyClues: ['damage'], why: 'Ragged chewing damage in corn whorls by fall armyworm larvae: the DA uses the fungus Metarhizium against the larvae.', tip: 'Trichogramma chilonis attacks its eggs; earwigs and Chelonus formosanus help too.', dex: FAW_DEX }),
-    S('l4-ysb', 'yellow-stem-borer-2', { group: 'insect', order: 'lepidoptera', species: 'yellow-stem-borer', action: 'resistant' }, {
-      wings: 'Four wings covered with tiny scales.',
-      mouthparts: 'The adult siphons; the larva chews inside the stem.',
-      lifecycle: 'Larvae bore into tillers after hatching.',
-      damage: 'Deadheart in young rice; whitehead (empty panicles) later.',
-      habitat: 'Rice fields; some guides use egg-mass counts as an action threshold.',
-    }, { choices: { species: ['yellow-stem-borer', 'fall-armyworm', 'leaf-folder', 'cutworm'], action: ['resistant', 'calendar', 'sticky', 'sanitation'] }, keyClues: ['damage'], why: 'Against the yellow stem borer the lesson lists resistant varieties, changed every two to four seasons, plus conserving natural enemies.', tip: 'Harvest before populations peak.', dex: YSB_DEX }),
-    S('l4-bph', 'brown-planthopper', { group: 'insect', order: 'hemiptera', species: 'brown-planthopper', action: 'conserve' }, {
-      wings: 'Wings held roof-like; short-winged and long-winged forms.',
-      mouthparts: 'A piercing-sucking beak.',
-      lifecycle: 'Nymphs molt four to five times; after harvest they move to grasses or new rice crops.',
-      damage: 'Sucks sap at the plant base; hopperburn in heavy infestations.',
-      habitat: 'The base of rice plants.',
-    }, { choices: { species: ['brown-planthopper', 'green-leafhopper', 'rice-bug', 'whitefly'], action: ['conserve', 'calendar', 'pheromone', 'trichogramma'] }, keyClues: ['damage', 'habitat'], why: 'Spiders and mirid bugs eat brown planthopper eggs and nymphs; unnecessary sprays kill them and cause resurgence.', tip: 'Also: tolerant varieties, no overlapping crops, remove volunteer plants.', dex: BPH_DEX }),
-    S('l4-thrips', 'thrips-2', { group: 'insect', order: 'thysanoptera', species: 'thrips', action: 'sticky' }, () => ({
-      wings: 'Very narrow wings fringed with hairs.',
-      mouthparts: 'Rasping-sucking mouthparts.',
-      legs: C('An extremely small insect, smaller than a grain of rice.'),
-      damage: 'Silvery streaks, scarring and distorted growth; can spread viruses.',
-      habitat: C('Hides inside flowers and young leaves.'),
-    }), { choices: { species: ['thrips', 'whitefly', 'banana-aphid', 'mealybug'], action: ['sticky', 'calendar', 'sanitation', 'metarhizium'] }, keyClues: ['wings', 'damage'], why: 'Thrips are tiny and hide in flowers: monitor them with sticky traps before deciding anything.', tip: 'Rasping-sucking damage looks silvery and scarred.', dex: { id: 'thrips', common: 'Western flower thrips', scientific: 'Frankliniella occidentalis', order: 'Thysanoptera', keyClues: ['narrow fringed wings', 'rasping-sucking', 'tiny'], damage: 'Silvery streaks, scarring and distortion; virus vector.', tactics: ['Monitor with sticky traps'], role: 'pest' } }),
+    S('l4-crb-grub', 'l4-crb-grub', 'rhinoceros-beetle-grub', 'arthropod', { kind: 'coleoptera-larva', species: 'rhinoceros-beetle' }, [
+      H('wings', 60, 68, 7, 1.5, 'No wings yet', 'No wings: a soft young stage (a grub).'),
+      H('legs', 50, 38, 6, 2, 'Only true legs', 'Three pairs of true legs near the head, and no false legs on the belly.'),
+      H('mouthparts', 41, 29, 5, 2.5, 'Chewing jaws', 'A hard brown head with strong chewing jaws.'),
+      H('body', 40, 58, 9, 1.5, 'C-shaped body', 'A soft, fat, C-shaped body with breathing holes along the side.'),
+      chip('l4-crb-grub', 'habitat', 'Habitat'),
+      chip('l4-crb-grub', 'damage', 'Damage'),
+    ], { speciesChoices: ['rhinoceros-beetle', 'rice-weevil', 'cutworm'] }),
+    S('l4-faw-moth', 'l4-faw-moth', 'fall-armyworm-moth', 'arthropod', { kind: 'lepidoptera', species: 'fall-armyworm' }, [
+      H('wings', 62, 38, 9, 1.5, 'Scaly wings', 'Mottled wings covered with scales, folded flat over the back.'),
+      H('antennae', 10, 22, 5, 2, 'Thin antennae', 'Two thin, ringed antennae.'),
+      H('mouthparts', 14, 50, 4, 3, 'A coiled tube', 'A sucking tube rolled up under the head.'),
+      H('body', 26, 50, 6, 2, 'Hairy thorax', 'A furry thorax covered with scales.'),
+      chip('l4-faw-moth', 'damage', 'Damage'),
+      chip('l4-faw-moth', 'habitat', 'Habitat'),
+    ], { speciesChoices: ['fall-armyworm', 'yellow-stem-borer', 'leaf-folder'] }),
+    S('l4-ysb', 'l4-ysb', 'yellow-stem-borer-2', 'arthropod', { kind: 'lepidoptera', species: 'yellow-stem-borer' }, [
+      H('wings', 50, 60, 7, 2, 'Scaly wings', 'Pale scaly wings with a small dark dot on each, held like a tent.'),
+      H('antennae', 36, 17, 5, 2.5, 'Thin antennae', 'Two thin antennae.'),
+      H('mouthparts', 40, 23, 4, 3.5, 'A coiled tube', 'A sucking tube rolled under the head.'),
+      H('legs', 33, 40, 5, 2, 'Six thin legs', 'Six thin, pale legs.'),
+      chip('l4-ysb', 'damage', 'Damage'),
+      chip('l4-ysb', 'habitat', 'Habitat'),
+    ], { speciesChoices: ['yellow-stem-borer', 'leaf-folder', 'cutworm'] }),
+    S('l4-thrips', 'l4-thrips', 'thrips-2', 'arthropod', { kind: 'thysanoptera', species: 'thrips' }, [
+      H('wings', 35, 55, 7, 2.5, 'Narrow fringed wings', 'Very narrow wings with a fringe of long hairs.'),
+      H('antennae', 66, 20, 5, 2, 'Beaded antennae', 'Short antennae made of little beads.'),
+      H('mouthparts', 68, 30, 4, 3.5, 'Rasping-sucking mouth', 'It scrapes the plant and sucks up the juice.'),
+      H('body', 25, 65, 6, 2, 'Tiny, long body', 'A very small, long and thin body: smaller than a grain of rice.'),
+      chip('l4-thrips', 'damage', 'Damage'),
+      chip('l4-thrips', 'habitat', 'Habitat'),
+    ], { speciesChoices: ['thrips', 'whitefly', 'banana-aphid'] }),
   ],
+  defense: {
+    scene: 'mixed',
+    intro: 'Drag the best tactic or natural enemy onto each pest. One card fits nothing.',
+    pests: [
+      PEST('grub', 'Rhinoceros beetle grubs', 'rhinoceros-beetle-grub', [42, 52], 1.4, 'coconut', ['sanitation'], null, 'l4-crb-grub'),
+      PEST('faw', 'Fall armyworm moths', 'fall-armyworm-moth', [50, 50], 1.2, 'corn', ['pheromone'], null, 'l4-faw-moth'),
+      PEST('ysb', 'Yellow stem borer eggs and moths', 'yellow-stem-borer-2', [44, 50], 1.6, 'rice', ['trichogramma', 'resistant'], null, 'l4-ysb'),
+      PEST('thrips', 'Thrips in the flowers', 'thrips-2', [45, 50], 1.4, 'flower', ['sticky'], null, 'l4-thrips'),
+    ],
+    tray: tray('sanitation', 'pheromone', 'trichogramma', 'resistant', 'sticky', 'calendar'),
+  },
 };
 
-/* ── Level 5: Rats and rice birds (Lesson 5: Vertebrate Pests) ── */
-const VERT_ACTIONS = [
-  { id: 'sync-plant', label: 'Plant and harvest within about two weeks of neighbouring farms' },
-  { id: 'stubble', label: 'Manage the stubble after harvest and act as a community' },
-  { id: 'vary-scare', label: 'Scare birds, changing the method often (bird boys, rattling cans, nets)' },
-  { id: 'target', label: 'Target only the birds that really damage rice; protect the others' },
-  { id: 'store-proof', label: 'Keep harvested grain in rodent-proof storage' },
-  { id: 'spray', label: 'Spray an insecticide over the field' },
-];
-const RAT_TACTICS = ['Plant within about two weeks of neighbours', 'Proper stubble management after harvest', 'Community-level action (rats re-invade from nearby fields)'];
-const ratClues = (extra) => () => ({
-  wings: 'No wings.',
-  mouthparts: C('Gnawing front teeth (incisors) that keep growing.'),
-  antennae: 'No antennae: it is a vertebrate (it has a backbone).',
-  legs: C('Four legs, fur and a long, scaly tail.'),
-  lifecycle: 'A female can have as many as 120 young in a cropping season; pregnancy lasts about 21 days, and rat numbers rise at harvest.',
-  ...extra,
-});
-const birdClues = (extra) => () => ({
-  wings: 'Feathered wings.',
-  mouthparts: C('A short, thick, cone-shaped beak for cracking seeds.'),
-  antennae: 'No antennae: it is a vertebrate (it has a backbone).',
-  legs: C('Two legs; the body is covered with feathers.'),
-  damage: 'Eats rice mostly from the milky stage to early maturity of the crop.',
-  ...extra,
-});
+// ── Level 5: Rats and rice birds ──
 const L5 = {
   title: 'Pest Identification: Rats and Rice Birds',
-  topic: 'Vertebrate pests: rodents and rice-eating birds',
+  topic: 'Vertebrate pests',
   lesson: 'Vertebrate Pests',
-  instructions: 'Rats and birds are vertebrates. Name the group, the kind (order), the species, and the management the lesson recommends. Rats need planning at the community level.',
-  stepCount: 4,
-  actionLabel: 'Best management',
-  freeClues: 2,
-  cluePenalty: 3,
-  background: 'field',
-  options: {
-    group: GROUP,
-    order: [{ id: 'rodentia', label: 'Rodentia (rodents)' }, { id: 'aves', label: 'Aves (birds)' }, { id: 'insecta', label: 'Insecta (insects)' }, { id: 'reptilia', label: 'Reptilia (reptiles)' }],
-    species: [
-      { id: 'asian-house-rat', label: 'Asian house rat' }, { id: 'rice-field-rat', label: 'Rice-field rat' }, { id: 'polynesian-rat', label: 'Polynesian rat' }, { id: 'house-mouse', label: 'House mouse' },
-      { id: 'tree-sparrow', label: 'Eurasian tree sparrow' }, { id: 'munia', label: 'Munia' }, { id: 'java-sparrow', label: 'Java sparrow' },
-    ],
-    action: VERT_ACTIONS,
-  },
+  instructions: 'Examine the fur or feathers, the teeth or beak, the tail and the feet. Use the key and the Field Card to name each animal, then defend the field.',
+  species: true,
+  ...RULES_LATE(2),
+  ...TRIES,
+  key: KEY_L5,
+  speciesOptions: speciesOptions('rice-field-rat', 'asian-house-rat', 'polynesian-rat', 'house-mouse', 'tree-sparrow', 'munia', 'java-sparrow'),
   specimens: [
-    S('l5-house-rat', 'asian-house-rat', { group: 'vertebrate', order: 'rodentia', species: 'asian-house-rat', action: 'stubble' }, ratClues({
-      damage: 'Eats and cuts rice and coconut; eats and contaminates stored grain; gnaws sacks, wires and buildings.',
-      habitat: 'The main rodent pest of rice and coconut in the Philippines; in a Luzon study most nests were in coconut groves, about 22 m from the nearest rice field.',
-    }), { choices: { species: ['asian-house-rat', 'rice-field-rat', 'polynesian-rat', 'house-mouse'], action: ['stubble', 'spray', 'vary-scare', 'target'] }, keyClues: ['habitat'], why: 'The Asian house rat is the main rodent pest of rice and coconut. Rats are mobile and re-invade, so stubble management and community action work best.', tip: 'Plan rat control at the community level, not on one farm.', dex: { id: 'asian-house-rat', common: 'Asian house rat', scientific: 'Rattus tanezumi', order: 'Rodentia', keyClues: ['gnawing incisors', 'fur and scaly tail', 'nests in coconut groves'], damage: 'Eats and cuts rice and coconut; damages stored grain and property; spreads diseases.', enemies: ['Barn owl (needs instructor confirmation)'], tactics: RAT_TACTICS, role: 'pest' } }),
-    S('l5-field-rat', 'rice-field-rat', { group: 'vertebrate', order: 'rodentia', species: 'rice-field-rat', action: 'sync-plant' }, ratClues({
-      damage: 'Eats and cuts rice plants in the field.',
-      habitat: 'A rat of rice fields; in the Philippines it is not found on Luzon.',
-    }), { choices: { species: ['rice-field-rat', 'asian-house-rat', 'polynesian-rat', 'house-mouse'], action: ['sync-plant', 'spray', 'vary-scare', 'store-proof'] }, keyClues: ['habitat'], why: 'Year-round planting extends rat breeding; planting within about two weeks of neighbours keeps rat numbers down.', tip: 'Synchronous planting helps against both rats and birds.', dex: { id: 'rice-field-rat', common: 'Rice-field rat', scientific: 'Rattus argentiventer', order: 'Rodentia', keyClues: ['gnawing incisors', 'lives in rice fields', 'not on Luzon'], damage: 'Eats and cuts rice in the field.', tactics: RAT_TACTICS, role: 'pest' } }),
-    S('l5-polynesian-rat', 'polynesian-rat', { group: 'vertebrate', order: 'rodentia', species: 'polynesian-rat', action: 'stubble' }, ratClues({
-      damage: 'One of the rodent pests of rice named in the lesson.',
-      habitat: C('A small rat of fields and villages.'),
-    }), { choices: { species: ['polynesian-rat', 'asian-house-rat', 'house-mouse', 'rice-field-rat'], action: ['stubble', 'spray', 'target', 'vary-scare'] }, keyClues: ['lifecycle'], why: 'Rattus exulans is another rodent pest; like all rats it breeds fast and moves between fields, so manage stubble and act together.', tip: 'Rats are intelligent and active at night: plan control with neighbours.', dex: { id: 'polynesian-rat', common: 'Polynesian rat', scientific: 'Rattus exulans', order: 'Rodentia', keyClues: ['gnawing incisors', 'small rat'], damage: 'Eats rice and stored food.', tactics: RAT_TACTICS, role: 'pest' } }),
-    S('l5-mouse', 'house-mouse', { group: 'vertebrate', order: 'rodentia', species: 'house-mouse', action: 'store-proof' }, ratClues({
-      legs: C('Four legs, fur and a long tail; much smaller than a rat.'),
-      damage: 'Rodents eat and contaminate stored grain, so food already produced is wasted.',
-      habitat: 'Houses and storage buildings.',
-    }), () => ({ choices: { species: ['house-mouse', 'polynesian-rat', 'asian-house-rat', 'rice-field-rat'], action: ['store-proof', 'spray', 'vary-scare', 'sync-plant'] }, keyClues: ['damage', 'habitat'], why: C('The house mouse damages stored grain: keeping harvested grain in rodent-proof storage protects it.'), tip: 'Losses after harvest count too.', dex: { id: 'house-mouse', common: 'House mouse', scientific: 'Mus musculus', order: 'Rodentia', keyClues: ['gnawing incisors', 'small size', 'lives in buildings'], damage: 'Eats and contaminates stored grain.', tactics: ['Rodent-proof storage (needs instructor confirmation)'], role: 'pest' } })),
-    S('l5-tree-sparrow', 'tree-sparrow', { group: 'vertebrate', order: 'aves', species: 'tree-sparrow', action: 'vary-scare' }, birdClues({
-      habitat: 'One of the rice-eating birds called maya in the Philippines.',
-      legs: C('Two legs; feathered body; a dark spot on each cheek.'),
-    }), { choices: { species: ['tree-sparrow', 'munia', 'java-sparrow'], action: ['vary-scare', 'spray', 'store-proof', 'stubble'] }, keyClues: ['habitat', 'damage'], why: 'The Eurasian tree sparrow is a maya. Scaring works only if the method is changed often.', tip: 'Better still: plant and harvest with your neighbours and harvest early.', dex: { id: 'tree-sparrow', common: 'Eurasian tree sparrow', scientific: 'Passer montanus', order: 'Aves (Passeriformes)', keyClues: ['seed-eating beak', 'cheek spot'], damage: 'Eats rice from the milky stage to early maturity.', tactics: ['Vary scaring methods', 'Plant and harvest with neighbours; harvest early'], role: 'pest' } }),
-    S('l5-munia', 'scaly-breasted-munia', { group: 'vertebrate', order: 'aves', species: 'munia', action: 'sync-plant' }, birdClues({
-      habitat: 'Munias (Lonchura) are rice-eating birds called maya in the Philippines.',
-      legs: C('Two legs; feathers with a scaly pattern on the breast.'),
-    }), { choices: { species: ['munia', 'tree-sparrow', 'java-sparrow'], action: ['sync-plant', 'spray', 'store-proof', 'stubble'] }, keyClues: ['legs', 'habitat'], why: 'A munia: planting and harvesting at the same time as neighbouring farms (and harvesting early) shortens the time birds can feed.', tip: 'Most birds in rice fields do not eat rice: target only the ones that do.', dex: { id: 'munia', common: 'Scaly-breasted munia', scientific: 'Lonchura punctulata', order: 'Aves (Passeriformes)', keyClues: ['seed-eating beak', 'scaly breast pattern'], damage: 'Eats rice from the milky stage to early maturity.', tactics: ['Plant and harvest with neighbours; harvest early', 'Vary scaring methods'], role: 'pest' } }),
-    S('l5-java-sparrow', 'java-sparrow', { group: 'vertebrate', order: 'aves', species: 'java-sparrow', action: 'target' }, birdClues({
-      habitat: 'A specialised rice eater.',
-      legs: C('Two legs; a large, thick beak and a large cheek patch.'),
-    }), { choices: { species: ['java-sparrow', 'tree-sparrow', 'munia'], action: ['target', 'spray', 'store-proof', 'stubble'] }, keyClues: ['habitat'], why: 'The Java sparrow is a specialised rice eater; only four of more than 50 bird species at the IRRI farm ate rice, so target the real culprits and protect the rest.', tip: 'Protect the birds that eat weed seeds and insects.', dex: { id: 'java-sparrow', common: 'Java sparrow', scientific: 'Padda oryzivora', order: 'Aves (Passeriformes)', keyClues: ['large thick beak', 'specialised rice eater'], damage: 'Eats rice in the field.', tactics: ['Target only damaging birds', 'Vary scaring methods'], role: 'pest' } }),
+    S('l5-field-rat', 'l5-field-rat', 'rice-field-rat', 'vertebrate', { kind: 'rodent', species: 'rice-field-rat' }, [
+      H('covering', 45, 30, 8, 1.5, 'Fur', 'Soft fur covers the body.'),
+      H('mouthparts', 90, 47, 4, 3, 'Gnawing front teeth', 'Long front teeth (incisors) that keep growing: it gnaws.'),
+      H('feet', 77, 48, 5, 2, 'Clawed feet', 'Small feet with claws for climbing rice stems.'),
+      H('tail', 22, 62, 5, 2.5, 'Long scaly tail', 'A long, thin tail with scales.'),
+      chip('l5-field-rat', 'habitat', 'Habitat'),
+      chip('l5-field-rat', 'damage', 'Damage'),
+    ], { speciesChoices: ['rice-field-rat', 'asian-house-rat', 'house-mouse'] }),
+    S('l5-mouse', 'l5-mouse', 'house-mouse', 'vertebrate', { kind: 'rodent', species: 'house-mouse' }, [
+      H('covering', 40, 25, 7, 1.5, 'Fur', 'Short fur covers the body.'),
+      H('mouthparts', 66, 62, 4, 3, 'Gnawing front teeth', 'Small but sharp gnawing front teeth.'),
+      H('body', 75, 25, 6, 1.5, 'Big ears, small body', 'Large round ears on a very small body.'),
+      H('tail', 18, 55, 6, 1.5, 'Long thin tail', 'A thin tail about as long as the body.'),
+      H('feet', 56, 64, 5, 2, 'Small pink feet', 'Small feet with fine claws.'),
+      chip('l5-mouse', 'habitat', 'Habitat'),
+    ], { speciesChoices: ['house-mouse', 'polynesian-rat', 'rice-field-rat'] }),
+    S('l5-tree-sparrow', 'l5-tree-sparrow', 'tree-sparrow', 'vertebrate', { kind: 'seed-bird', species: 'tree-sparrow' }, [
+      H('covering', 45, 40, 8, 1.5, 'Feathers', 'Feathers cover the body and wings.'),
+      H('mouthparts', 70, 22, 4, 2, 'Cone-shaped beak', 'A short, thick beak shaped like a cone: it cracks seeds and grain.'),
+      H('feet', 52, 79, 5, 2, 'Perching feet', 'Thin feet with claws for gripping twigs.'),
+      H('tail', 20, 68, 6, 1.5, 'Short tail', 'A short, square tail.'),
+      chip('l5-tree-sparrow', 'habitat', 'Habitat'),
+      chip('l5-tree-sparrow', 'damage', 'Damage'),
+    ], { speciesChoices: ['tree-sparrow', 'munia', 'java-sparrow'] }),
+    S('l5-munia', 'l5-munia', 'scaly-breasted-munia', 'vertebrate', { kind: 'seed-bird', species: 'munia' }, [
+      H('covering', 60, 45, 6, 2, 'Scaled feathers', 'Feathers with a scaly pattern on the breast.'),
+      H('mouthparts', 54, 28, 4, 2.5, 'Thick seed beak', 'A short, thick, cone-shaped beak for husking rice grains.'),
+      H('feet', 56, 66, 4, 2.5, 'Gripping feet', 'Small feet that grip rice stems.'),
+      H('tail', 80, 68, 5, 2, 'Pointed tail', 'A short, pointed tail.'),
+      chip('l5-munia', 'habitat', 'Habitat'),
+      chip('l5-munia', 'damage', 'Damage'),
+    ], { speciesChoices: ['munia', 'tree-sparrow', 'java-sparrow'] }),
   ],
+  defense: {
+    scene: 'rice',
+    intro: 'Drag the best tactic or natural enemy onto each vertebrate pest. Two cards fit nothing.',
+    pests: [
+      PEST('field-rat', 'Rice-field rats', 'rice-field-rat', [68, 36], 1.6, 'rice', ['owl', 'stubble'], null, 'l5-field-rat'),
+      PEST('mouse', 'House mice in the store', 'house-mouse', [55, 42], 1.5, 'store', ['storage'], null, 'l5-mouse'),
+      PEST('sparrow', 'Tree sparrows', 'tree-sparrow', [55, 40], 1.5, 'rice', ['scarer'], null, 'l5-tree-sparrow'),
+      PEST('munia', 'Munias', 'scaly-breasted-munia', [56, 44], 2.2, 'rice', ['sync'], null, 'l5-munia'),
+    ],
+    tray: tray('owl', 'storage', 'scarer', 'sync', 'stubble', 'calendar', 'ladyBeetle'),
+  },
 };
 
-/* ── Level 6: Friends of the farmer (Lesson 6: Natural Enemies) ── */
+// ── Level 6: Friends of the farmer ──
 const L6 = {
   title: 'Pest Identification: Friends of the Farmer',
-  topic: 'Natural enemies: predators, parasitoids, pathogens and a vertebrate predator',
-  lesson: 'Natural Enemies of Insects and Vertebrate Pests',
-  instructions: 'These are the farmer\'s friends. Name the group, the order or kind, the species, and what it attacks. Natural enemies are the basis of biological control.',
-  stepCount: 4,
-  actionLabel: 'What it attacks',
-  freeClues: 2,
-  cluePenalty: 3,
-  background: 'lab',
-  options: {
-    group: GROUP.concat([{ id: 'pathogen', label: 'Pathogen (fungus or virus)' }]),
-    order: [
-      { id: 'coleoptera', label: 'Coleoptera' }, { id: 'neuroptera', label: 'Neuroptera' }, { id: 'hemiptera', label: 'Hemiptera' }, { id: 'hymenoptera', label: 'Hymenoptera' },
-      { id: 'odonata', label: 'Odonata' }, { id: 'araneae', label: 'Araneae (spiders)' }, { id: 'lepidoptera', label: 'Lepidoptera' }, { id: 'diptera', label: 'Diptera' },
-      { id: 'fungus', label: 'A fungus (not an animal)' }, { id: 'strigiformes', label: 'Strigiformes (owls)' },
-    ],
-    species: [
-      { id: 'lady-beetle', label: 'Lady beetle' }, { id: 'lacewing', label: 'Green lacewing' }, { id: 'mirid', label: 'Mirid bug' }, { id: 'lynx-spider', label: 'Lynx spider' },
-      { id: 'trichogramma', label: 'Trichogramma wasp' }, { id: 'metarhizium', label: 'Green muscardine fungus (Metarhizium)' }, { id: 'dragonfly', label: 'Dragonfly' }, { id: 'barn-owl', label: 'Barn owl' },
-      { id: 'brown-planthopper', label: 'Brown planthopper' }, { id: 'earwig', label: 'Earwig' }, { id: 'rice-bug', label: 'Rice bug' },
-    ],
-    action: [
-      { id: 'aphids', label: 'Aphids and other small, soft insects' },
-      { id: 'bph', label: 'Brown planthopper eggs and nymphs' },
-      { id: 'pest-eggs', label: 'Eggs of stem borers and fall armyworm' },
-      { id: 'larvae', label: 'Fall armyworm larvae and rhinoceros beetle grubs' },
-      { id: 'flying', label: 'Flying insects' },
-      { id: 'rodents', label: 'Rats and mice' },
-      { id: 'crops', label: 'Rice and corn plants (it is a pest)' },
-    ],
-  },
+  topic: 'Natural enemies',
+  lesson: 'Natural Enemies',
+  instructions: 'These are the farmer\'s friends. Identify each natural enemy, then defend a mixed field: drag each enemy or tactic onto the pest it controls.',
+  species: true,
+  ...RULES_LATE(2),
+  ...TRIES,
+  key: KEY_L6,
+  weights: { features: 15, kind: 20, species: 25, defense: 40 },
+  speciesOptions: speciesOptions('lady-beetle', 'rice-weevil', 'rhinoceros-beetle', 'lacewing', 'mirid', 'dragonfly', 'lynx-spider', 'wolf-spider', 'spider-mite'),
   specimens: [
-    S('l6-lady-beetle', 'lady-beetle', { group: 'insect', order: 'coleoptera', species: 'lady-beetle', action: 'aphids' }, () => ({
-      wings: 'Hard, shell-like front wings meeting in a straight line down the back.',
-      mouthparts: 'Chewing mouthparts.',
-      legs: C('Six short legs under a rounded, dome-shaped body.'),
-      lifecycle: 'Complete metamorphosis: the larvae are predators too.',
-      damage: C('None to crops: adults and larvae eat aphids and other small insects.'),
-      habitat: 'FAO notes lady beetles and green lacewings as key components of IPM; ladybirds also attack stem borers.',
-    }), { choices: { species: ['lady-beetle', 'rice-bug', 'earwig', 'mirid'], action: ['aphids', 'crops', 'rodents', 'flying'] }, keyClues: ['wings', 'habitat'], why: 'A beetle (hard front wings) that is a predator: the lady beetle, a key natural enemy in IPM.', tip: 'Conserve lady beetles: broad-spectrum sprays kill them and cause resurgence.', dex: { id: 'lady-beetle', common: 'Six-spotted lady beetle', scientific: 'Cheilomenes sexmaculata', order: 'Coleoptera', keyClues: ['hard front wings', 'dome-shaped body', 'predator'], damage: 'A predator: eats aphids and small insects (needs instructor confirmation for aphids).', enemies: ['Aphids', 'Small insects', 'Stem borers'], tactics: ['Conserve: avoid unnecessary sprays'], role: 'enemy' } }),
-    S('l6-lacewing', 'green-lacewing', { group: 'insect', order: 'neuroptera', species: 'lacewing', action: 'aphids' }, () => ({
-      wings: 'Four net-veined wings held roof-like over the body.',
-      mouthparts: 'Chewing; the larvae suck the body fluids of their prey.',
-      antennae: C('Long, thin antennae.'),
-      lifecycle: 'Complete metamorphosis; the larvae are the predators.',
-      damage: 'None to crops: its larvae are predators of aphids and small insects.',
-    }), { choices: { species: ['lacewing', 'dragonfly', 'trichogramma', 'mirid'], action: ['aphids', 'crops', 'rodents', 'larvae'] }, keyClues: ['wings', 'lifecycle'], why: 'Four delicate net-veined wings held roof-like: a lacewing (Neuroptera); its larvae eat aphids.', tip: 'FAO notes green lacewings as key components of IPM.', dex: { id: 'lacewing', common: 'Green lacewing', scientific: 'Chrysopidae', order: 'Neuroptera', keyClues: ['net-veined wings held roof-like', 'predatory larvae'], damage: 'None: larvae eat aphids and small insects.', enemies: ['Aphids', 'Small insects'], tactics: ['Conserve: avoid unnecessary sprays'], role: 'enemy' } }),
-    S('l6-mirid', 'mirid-bug', { group: 'insect', order: 'hemiptera', species: 'mirid', action: 'bph' }, () => ({
-      wings: 'Front wings half-hard, half-membranous: a true bug.',
-      mouthparts: 'A piercing-sucking beak.',
-      antennae: C('Long antennae.'),
-      lifecycle: 'Gradual metamorphosis.',
-      damage: 'None to rice: mirid bugs eat brown planthopper eggs and nymphs.',
-      habitat: 'At the base of rice plants, where planthoppers live.',
-    }), { choices: { species: ['mirid', 'brown-planthopper', 'rice-bug', 'lady-beetle'], action: ['bph', 'crops', 'rodents', 'flying'] }, keyClues: ['damage', 'habitat'], why: 'A true bug that hunts planthopper eggs and nymphs: the mirid bug, a predator to conserve.', tip: 'Not every bug is a pest: correct identification first.', dex: { id: 'mirid', common: 'Mirid bug', scientific: 'Cyrtorhinus lividipennis', order: 'Hemiptera', keyClues: ['piercing-sucking beak', 'half-hard front wings', 'predator'], damage: 'None: eats planthopper eggs and nymphs.', enemies: ['Brown planthopper eggs and nymphs'], tactics: ['Conserve: avoid unnecessary sprays'], role: 'enemy' } }),
-    S('l6-lynx-spider', 'lynx-spider', { group: 'spider-mite', order: 'araneae', species: 'lynx-spider', action: 'bph' }, () => ({
-      wings: 'No wings.',
-      mouthparts: C('Fangs that bite and hold its prey.'),
-      antennae: 'No antennae.',
-      legs: 'Eight spiny legs; two body regions.',
-      damage: 'None to crops: spiders eat planthopper eggs and nymphs.',
-      habitat: C('Hunts on rice and other crop leaves.'),
-    }), { choices: { species: ['lynx-spider', 'mirid', 'lady-beetle', 'earwig'], action: ['bph', 'crops', 'rodents', 'pest-eggs'] }, keyClues: ['legs', 'antennae'], why: 'Eight legs and no antennae: a spider, one of the predators that eat brown planthoppers.', tip: 'Predatory spiders are part of biological control.', dex: { id: 'lynx-spider', common: 'Lynx spider', scientific: 'Oxyopes javanus', order: 'Araneae (class Arachnida)', keyClues: ['8 spiny legs', 'no antennae'], damage: 'None: a predator of planthoppers and other insects.', enemies: ['Planthoppers', 'Small insects'], tactics: ['Conserve: avoid unnecessary sprays'], role: 'enemy' } }),
-    S('l6-trichogramma', 'trichogramma', { group: 'insect', order: 'hymenoptera', species: 'trichogramma', action: 'pest-eggs' }, () => ({
-      wings: 'Two pairs of membranous wings; a very tiny wasp.',
-      mouthparts: 'Chewing mouthparts.',
-      antennae: C('Short, elbowed antennae.'),
-      lifecycle: C('Its young develop inside the egg of another insect.'),
-      damage: 'None to crops: an egg parasitoid. The DA uses Trichogramma chilonis against fall armyworm eggs.',
-      habitat: 'Egg parasitoid wasps attack stem borer eggs in rice.',
-    }), { choices: { species: ['trichogramma', 'lacewing', 'mirid', 'dragonfly'], action: ['pest-eggs', 'crops', 'rodents', 'aphids'] }, keyClues: ['damage', 'wings'], why: 'A tiny wasp (Hymenoptera) that lays its eggs inside pest eggs: Trichogramma, an egg parasitoid.', tip: 'Parasitoid wasps can be released (augmentation) as well as conserved.', dex: { id: 'trichogramma', common: 'Trichogramma wasp', scientific: 'Trichogramma chilonis', order: 'Hymenoptera', keyClues: ['two pairs of membranous wings', 'tiny', 'egg parasitoid'], damage: 'None: kills pest eggs from the inside.', enemies: ['Fall armyworm eggs', 'Stem borer eggs'], tactics: ['Release (augmentation) and conserve'], role: 'enemy' } }),
-    S('l6-metarhizium', 'metarhizium', { group: 'pathogen', order: 'fungus', species: 'metarhizium', action: 'larvae' }, () => ({
-      wings: 'Not an animal: a fungus that grows on insects.',
-      mouthparts: C('No mouthparts: the fungus grows through the body of the insect.'),
-      legs: C('Powdery spores cover the dead insect (green muscardine).'),
-      lifecycle: C('Spreads by spores to new hosts.'),
-      damage: 'Used against fall armyworm larvae; green muscardine fungus is used against rhinoceros beetles.',
-      habitat: 'A pathogen: one of the three kinds of natural enemies (predators, parasitoids and pathogens).',
-    }), { choices: { species: ['metarhizium', 'trichogramma', 'lady-beetle', 'brown-planthopper'], action: ['larvae', 'crops', 'rodents', 'flying'] }, keyClues: ['damage', 'habitat'], why: 'A beetle grub covered with spores: the green muscardine fungus (Metarhizium), a pathogen used in biological control.', tip: 'Pathogens are natural enemies too.', dex: { id: 'metarhizium', common: 'Green muscardine fungus', scientific: 'Metarhizium majus', order: 'A fungus (pathogen)', keyClues: ['spores on a dead insect', 'not an animal'], damage: 'None to crops: kills insect larvae and grubs.', enemies: ['Fall armyworm larvae', 'Rhinoceros beetle grubs'], tactics: ['Apply as a biological control agent'], role: 'enemy' } }),
-    S('l6-dragonfly', 'dragonfly', { group: 'insect', order: 'odonata', species: 'dragonfly', action: 'flying' }, () => ({
-      wings: 'Two pairs of long, net-veined wings.',
-      mouthparts: 'Chewing mouthparts.',
-      antennae: 'Very short antennae and very large eyes.',
-      lifecycle: 'Gradual metamorphosis; the nymphs live in water.',
-      damage: 'None to crops: a predator of flying insects.',
-      habitat: C('Flies over rice paddies and ponds.'),
-    }), { choices: { species: ['dragonfly', 'lacewing', 'trichogramma', 'earwig'], action: ['flying', 'crops', 'rodents', 'bph'] }, keyClues: ['wings', 'antennae'], why: 'Long net-veined wings and very large eyes: a dragonfly (Odonata), a predator of flying insects.', tip: 'Aquatic nymphs need clean water.', dex: { id: 'dragonfly', common: 'Globe skimmer dragonfly', scientific: 'Pantala flavescens', order: 'Odonata', keyClues: ['long net-veined wings', 'very large eyes', 'aquatic nymphs'], damage: 'None: catches flying insects.', enemies: ['Flying insects'], role: 'enemy' } }),
-    S('l6-barn-owl', 'barn-owl', { group: 'vertebrate', order: 'strigiformes', species: 'barn-owl', action: 'rodents' }, () => ({
-      wings: 'Feathered wings.',
-      mouthparts: C('A hooked beak for tearing prey.'),
-      antennae: 'No antennae: it is a vertebrate (it has a backbone).',
-      legs: C('Two legs with sharp talons.'),
-      damage: C('None to crops: it hunts rats and mice at night.'),
-      habitat: C('Roosts in barns, trees and buildings near fields.'),
-    }), () => ({ choices: { species: ['barn-owl', 'dragonfly', 'lady-beetle', 'lynx-spider'], action: ['rodents', 'crops', 'flying', 'aphids'] }, keyClues: ['damage', 'legs'], why: C('A bird of prey with talons that hunts at night: the barn owl, a natural enemy of rats (a vertebrate predator).'), tip: 'Natural enemies of vertebrate pests matter too.', dex: { id: 'barn-owl', common: 'Barn owl', scientific: 'Tyto alba', order: 'Strigiformes (class Aves)', keyClues: ['talons', 'hooked beak', 'hunts at night'], damage: 'None: hunts rodents (needs instructor confirmation).', enemies: ['Rats', 'Mice'], role: 'enemy' } })),
+    S('l6-lady-beetle', 'l6-lady-beetle', 'lady-beetle', 'arthropod', { kind: 'coleoptera', species: 'lady-beetle' }, [
+      H('wings', 45, 57, 7, 2, 'Hard dome covers', 'Round, hard front wings make a shiny dome.'),
+      H('mouthparts', 57, 51, 4, 3, 'Chewing jaws', 'Small jaws for chewing up aphids.'),
+      C('legs', 'Six short legs', 'Six short legs hidden under the dome.'),
+      chip('l6-lady-beetle', 'habitat', 'Habitat'),
+      chip('l6-lady-beetle', 'damage', 'What it eats'),
+    ], { speciesChoices: ['lady-beetle', 'rice-weevil', 'rhinoceros-beetle'] }),
+    S('l6-lacewing', 'l6-lacewing', 'green-lacewing', 'arthropod', { kind: 'neuroptera', species: 'lacewing' }, [
+      H('wings', 75, 48, 9, 1.5, 'Lacy, net-veined wings', 'Clear wings full of veins, like lace.'),
+      H('body', 60, 57, 5, 2, 'Wings like a roof', 'A soft, slim body; at rest the wings fold like a roof over it.'),
+      H('antennae', 25, 37, 6, 1.5, 'Very long antennae', 'Long, thin antennae.'),
+      H('legs', 54, 64, 5, 2, 'Six thin legs', 'Six thin legs.'),
+      chip('l6-lacewing', 'lifecycle', 'Life cycle'),
+      chip('l6-lacewing', 'damage', 'What it eats'),
+    ], { speciesChoices: ['lacewing', 'dragonfly', 'mirid'] }),
+    S('l6-lynx-spider', 'l6-lynx-spider', 'lynx-spider', 'arthropod', { kind: 'spider', species: 'lynx-spider' }, [
+      H('legs', 58, 28, 7, 1.5, 'Eight spiny legs', 'Eight long legs with stiff spines.'),
+      H('body', 48, 63, 6, 1.5, 'Two body parts', 'A head-chest and a pointed abdomen.'),
+      H('antennae', 47, 43, 4, 2.5, 'Eyes, no antennae', 'A group of eyes and no antennae.'),
+      H('mouthparts', 47, 40, 3, 4, 'Fangs', 'Small fangs for catching prey.'),
+      chip('l6-lynx-spider', 'habitat', 'Habitat'),
+      chip('l6-lynx-spider', 'damage', 'What it eats'),
+    ], { speciesChoices: ['lynx-spider', 'wolf-spider', 'spider-mite'] }),
+    S('l6-dragonfly', 'l6-dragonfly', 'dragonfly', 'arthropod', { kind: 'odonata', species: 'dragonfly' }, [
+      H('wings', 25, 30, 9, 1.5, 'Net-veined wings held flat', 'Two pairs of long, clear wings full of veins, held out flat.'),
+      H('body', 48, 75, 6, 1.5, 'Long thin abdomen', 'A long, thin abdomen like a stick.'),
+      H('antennae', 50, 26, 5, 2, 'Huge eyes', 'Huge eyes; the antennae are tiny bristles.'),
+      H('legs', 45, 21, 3, 3.5, 'Six legs for catching', 'Six legs held like a basket to catch insects in the air.'),
+      chip('l6-dragonfly', 'lifecycle', 'Life cycle'),
+      chip('l6-dragonfly', 'damage', 'What it eats'),
+    ], { speciesChoices: ['dragonfly', 'lacewing', 'mirid'] }),
   ],
+  defense: {
+    scene: 'mixed',
+    intro: 'A mixed field: each pest needs a different friend or tactic. Drag the right card onto each pest. Two cards fit nothing.',
+    pests: [
+      PEST('aphids', 'Aphids on banana', 'banana-aphid', [60, 45], 2.2, 'banana', ['lady-beetle', 'lacewing'], { 'lady-beetle': 'The lady beetle flies in and eats the aphids one by one.', lacewing: 'Lacewing larvae eat the aphids one after another.' }),
+      PEST('bph', 'Brown planthoppers', 'brown-planthopper', [45, 46], 1.5, 'rice', ['lynx-spider'], 'Spiders hunt the planthoppers at the base of the rice plants.'),
+      PEST('rat', 'Rice-field rat', 'rice-field-rat', [68, 36], 1.6, 'rice', ['owl'], 'The barn owl swoops down and catches the rat at night.'),
+      PEST('armyworm', 'Fall armyworm larvae', 'fall-armyworm', [40, 68], 1.5, 'corn', ['fungus'], 'The Metarhizium fungus infects the larvae and kills them.'),
+      PEST('grub', 'Rhinoceros beetle grubs', 'rhinoceros-beetle-grub', [42, 52], 1.4, 'coconut', ['sanitation'], 'Removing rotting logs takes away the place where grubs grow.'),
+    ],
+    tray: tray('ladyBeetle', 'lacewing', 'lynx', 'owl', 'fungus', 'sanitation', 'dragonfly', 'calendar'),
+  },
 };
 
-const levels = [L1, L2, L3, L4, L5, L6].map((l) => ({ triesPerSpecimen: 3, tryPenalty: 4, hintPenalty: 5, hintsPerLevel: 2, ...l }));
+const levels = [L1, L2, L3, L4, L5, L6].map((l) => ({ lab: 2, ...l }));
 const out = {
-  note: 'Module 3 Pest Identification: six levels. Built by build-module-3.cjs; installed by scripts/install-pest-identification.js. Photos: frontend/public/images/entomology/module-3/.',
-  // The lesson of each level, by lessonNumber (the level goes on that lesson's next main-game mission).
-  lessonNumbers: [1, 1, 4, 4, 5, 6],
+  note: 'Module 3 Bug Lab: six levels (hand lens, identification key, field defence). Built by build-module-3.cjs from library-v1.json; installed by scripts/install-pest-identification.js. Photos: frontend/public/images/entomology/module-3/.',
+  lessonNumbers: lib.lessonNumbers,
   levels,
 };
 fs.writeFileSync(path.join(__dirname, 'module-3.json'), `${JSON.stringify(out, null, 2)}\n`);
-// Which specimen each flagged fact belongs to (matched after the build).
-for (const r of review) {
-  for (const [li, l] of levels.entries()) {
-    const sp = l.specimens.find((x) => JSON.stringify(x).includes(JSON.stringify(r.text).slice(1, -1)));
-    if (sp) { r.specimen = sp.id; r.level = li + 1; break; }
-  }
-}
-fs.writeFileSync(path.join(__dirname, 'needs-review.json'), `${JSON.stringify(review.filter((r) => r.level), null, 2)}\n`);
-console.log(`${levels.length} levels, ${levels.reduce((n, l) => n + l.specimens.length, 0)} specimens, ${review.length} facts for instructor review.`);
+console.log(`module-3.json: ${levels.length} levels, ${levels.reduce((n, l) => n + l.specimens.length, 0)} specimens`);

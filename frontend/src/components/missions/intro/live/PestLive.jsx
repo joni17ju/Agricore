@@ -1,46 +1,61 @@
 import Icon from '../../../common/Icon.jsx';
+import GreenField from '../../pest/GreenField.jsx';
 import { useDemo } from './liveHooks.js';
 
 /*
- * Module 3 (Pest Identification), in miniature: the level's real specimen
- * photos flip in one by one, one card lifts, the clue panel opens and a
- * clue unlocks (a general recognition tip, never this level's answer), a
- * step is chosen and checked, and the Pest Dex counts one more.
+ * Module 3 (the Bug Lab), in miniature: the hand lens glides over the
+ * level's first real photo and zooms in, a hotspot pulses and its feature
+ * goes on the Field Card, a key question unlocks and is answered, then a lady
+ * beetle flies onto a pest in the still green field. Under reduced motion it
+ * stays on one still frame (the question unlocked). No answer of the level is
+ * shown: the feature and question are general recognition tips.
  */
-const STEPS = [500, 450, 450, 450, 900, 1300, 1100, 1200, 1500];
-const STILL = 6;
+const STEPS = [700, 800, 900, 900, 1000, 1000, 900, 1200, 1400];
+const STILL = 5;
 const BASE = '/images/entomology/module-3/';
 
 export default function PestLive({ picture, paused, still, run }) {
   const [step] = useDemo(STEPS, { paused, still, run, stillAt: STILL });
-  const cards = picture.specimens.slice(0, 4);
-  const shown = Math.min(step, 4);
-  const lifted = step >= 4 && step <= 7;
+  const spot = picture.spot ?? { x: 50, y: 50 };
+  const lensAt = step >= 1 ? spot : { x: 30, y: 40 };
+  const zoom = step >= 2 ? 2.6 : 1.3;
+  const pest = picture.pest?.file ?? picture.specimens?.[1]?.thumb?.replace('thumbs/', '');
   return (
-    <div className="mi-pid">
-      <div className="mi-pid__board">
-        {cards.map((s, i) => (
-          <span key={i} className={`mi-pid__card ${shown > i ? 'is-in' : ''} ${lifted && i === 1 ? 'is-lift' : ''}`}>
-            {s.thumb ? <img src={`${BASE}${s.thumb}`} alt="" loading="lazy" decoding="async" /> : <span className="mi-pid__illus"><Icon name="bug" size={40} /></span>}
-            <span className="mi-pid__slot"><small>Order:</small> {step >= 7 && i === 1 ? '✓' : '—'}</span>
-          </span>
-        ))}
-      </div>
-      <div className={`mi-pid__panel ${step >= 5 ? 'is-in' : ''}`}>
-        <span className="mi-pid__clues">
-          <span className={`mi-pid__clue ${step >= 6 ? 'is-open' : ''}`}><Icon name="bug" size={14} /> Legs and body</span>
-          <span className="mi-pid__clue"><Icon name="search" size={14} /> Mouthparts</span>
-          <span className="mi-pid__clue"><Icon name="eye" size={14} /> Antennae</span>
+    <div className="mi-lab">
+      <div className="mi-lab__photo">
+        {picture.photo ? <img src={`${BASE}thumbs/${picture.photo}`} alt="" loading="lazy" decoding="async" /> : <span className="mi-lab__illus"><Icon name="bug" size={48} /></span>}
+        <span
+          className="mi-lab__lens"
+          style={{ left: `${lensAt.x}%`, top: `${lensAt.y}%` }}
+        >
+          {picture.photo && (
+            <img
+              src={`${BASE}thumbs/${picture.photo}`}
+              alt=""
+              style={{ transform: `translate(${-lensAt.x}%, ${-lensAt.y}%) scale(${zoom})`, transformOrigin: `${lensAt.x}% ${lensAt.y}%` }}
+            />
+          )}
+          {step >= 3 && <span className="mi-lab__ring" />}
         </span>
-        <span className={`mi-pid__text ${step >= 6 ? 'is-in' : ''}`}>Count the legs: six means insect; eight means spider or mite.</span>
-        <span className="mi-pid__steps">
-          <span className={`mi-pid__chip ${step >= 7 ? 'is-on' : ''}`}>Insect</span>
-          <span className="mi-pid__chip">Spider or mite</span>
-          <span className="mi-pid__chip">Vertebrate</span>
-        </span>
-        <span className={`mi-pid__check ${step >= 7 ? 'is-done' : ''}`}><Icon name="check" size={14} /> {step >= 7 ? 'Identified!' : 'Check'}</span>
+        <span className={`mi-lab__zoom ${step >= 2 ? 'is-on' : ''}`}>{zoom}×</span>
       </div>
-      <span className={`mi-pid__dex ${step === 8 ? 'is-pop' : ''}`}><Icon name="book" size={22} /><b>{step >= 8 ? '+1' : ''}</b></span>
+      <div className="mi-lab__side">
+        <span className={`mi-lab__card ${step >= 4 ? 'is-in' : ''}`}><Icon name="check-circle" size={14} /> <b>Legs:</b> count them with the lens</span>
+        <span className={`mi-lab__q ${step >= 5 ? 'is-open' : ''}`}>
+          <Icon name={step >= 5 ? 'unlock' : 'lock'} size={14} /> How many legs does it have?
+        </span>
+        <span className={`mi-lab__opt ${step >= 6 ? 'is-on' : ''}`}><Icon name="arrow-right" size={12} /> 6 legs: an insect</span>
+        <span className="mi-lab__opt"><Icon name="arrow-right" size={12} /> 8 legs: a spider or mite</span>
+      </div>
+      <div className="mi-lab__field">
+        <GreenField variant="field" className="mi-lab__bg" />
+        <span className={`mi-lab__pest ${step >= 8 ? 'is-cleared' : ''}`}>
+          {pest ? <img src={`${BASE}thumbs/${pest}`} alt="" style={{ objectPosition: picture.pest?.focus ? `${picture.pest.focus[0]}% ${picture.pest.focus[1]}%` : 'center' }} /> : <Icon name="bug" size={20} />}
+        </span>
+        <span className={`mi-lab__friend ${step >= 7 ? 'is-flying' : ''}`} aria-hidden="true">
+          <img src={`${BASE}thumbs/lady-beetle.webp`} alt="" style={{ objectPosition: '47% 54%' }} />
+        </span>
+      </div>
     </div>
   );
 }

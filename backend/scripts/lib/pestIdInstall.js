@@ -16,28 +16,42 @@ export const MAIN_FAMILY = [GAME_TYPES.MATCHING, GAME_TYPES.PEST_ID];
 
 /** The illustration used when a photo is missing, from the specimen's answers. */
 export function illustrationKind(specimen) {
-  const a = specimen?.answer ?? {};
-  if (a.group === 'pathogen') return 'fungus';
-  if (a.group === 'spider-mite') return 'spider';
-  if (a.group === 'vertebrate') return a.order === 'rodentia' ? 'rodent' : 'bird';
+  const k = specimen?.answer?.kind ?? '';
+  if (/spider|mite/.test(k)) return 'spider';
+  if (k === 'rodent' || k === 'shrew') return 'rodent';
+  if (/bird/.test(k)) return 'bird';
   return 'insect';
 }
 
-/** The levels with photo credits filled in, and illustrations where a photo is missing. */
+/** The levels with photo credits filled in, and illustrations where a photo is missing (specimens), or no photo (defence cards). */
 export function prepareLevels(levels, { photoDir, credits }) {
   const byFile = new Map((credits ?? []).map((c) => [c.file, c]));
   const missing = [];
+  const credited = (p) => {
+    const c = p?.file ? byFile.get(p.file) : null;
+    if (!c || !fs.existsSync(path.join(photoDir, p.file))) return null;
+    return { ...p, credit: { author: c.author, licence: c.licence, page: c.page, source: c.source, ...(c.changes ? { changes: c.changes } : {}) } };
+  };
   const out = levels.map((level) => ({
     ...level,
     specimens: level.specimens.map((s) => {
-      const c = s.photo?.file ? byFile.get(s.photo.file) : null;
-      if (c && fs.existsSync(path.join(photoDir, s.photo.file))) {
-        return { ...s, photo: { ...s.photo, credit: { author: c.author, licence: c.licence, page: c.page, source: c.source, ...(c.changes ? { changes: c.changes } : {}) } } };
-      }
+      const p = credited(s.photo);
+      if (p) return { ...s, photo: p };
       missing.push(s.id);
       const { photo, ...rest } = s;
       return { ...rest, illustration: { kind: illustrationKind(s) } };
     }),
+    ...(level.defense ? {
+      defense: {
+        ...level.defense,
+        pests: level.defense.pests.map((x) => {
+          const p = credited(x.photo);
+          if (!p) missing.push(`defense:${x.id}`);
+          return p ? { ...x, photo: p } : { ...x, photo: null };
+        }),
+        tray: level.defense.tray.map((t) => (t.photo ? { ...t, photo: credited(t.photo) ?? (missing.push(`tray:${t.id}`), null) } : t)),
+      },
+    } : {}),
   }));
   return { levels: out, missing };
 }
