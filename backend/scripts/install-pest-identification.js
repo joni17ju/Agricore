@@ -28,6 +28,7 @@ import { Lesson, Mission, Module } from '../models/index.js';
 import { validateScenario } from '../utils/missionValidation.js';
 import { PHOTO_DIR } from './lib/entomologyPhotos.js';
 import { applyPestInstall, planPestInstall, prepareLevels } from './lib/pestIdInstall.js';
+import { pestRules } from '../utils/pestId.js';
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -84,7 +85,7 @@ try {
     const plan = planPestInstall({ module, lessons, missions, levels, lessonNumbers });
     for (const row of plan.rows) {
       const where = row.action === 'add' ? `new mission on lesson ${row.lessonNumber}, stored level ${row.levelNumber}` : `${row.missionId} (lesson ${row.lessonNumber}, stored level ${row.levelNumber}, ${row.from.gameType} "${row.from.title}")`;
-      console.log(`Level ${row.position}: ${row.action} ${where} → "${row.content.title}", ${row.content.specimens.length} specimens, ${row.content.stepCount} steps, max XP ${row.maxXP}`);
+      console.log(`Level ${row.position}: ${row.action} ${where} → "${row.content.title}", ${row.content.specimens.length} specimens, steps: ${pestRules(row.content).steps.join(' → ')}${row.content.species ? ' (with species)' : ''}, max XP ${row.maxXP}`);
     }
     for (const x of plan.extra) console.log(`${x.action === 'unpublish' ? 'Will unpublish (hidden, data kept)' : 'Already hidden'}: ${x.missionId} stored level ${x.levelNumber} "${x.title}"`);
     const others = missions.filter((m) => !plan.rows.some((r) => String(r.missionId) === String(m._id)) && !plan.extra.some((x) => String(x.missionId) === String(m._id)));
