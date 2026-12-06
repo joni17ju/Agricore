@@ -1,6 +1,7 @@
 import { BADGES_BY_CODE } from '../constants/badges.js';
 import { PERFORMANCE_RULES } from '../constants/rules.js';
-import { Lesson, Mission, MissionAttempt, User } from '../models/index.js';
+import { Mission, MissionAttempt, User } from '../models/index.js';
+import { playableModuleMissions } from './playableMissions.js';
 import { getBestAttemptsByMission, rankStudentsByXP } from './gamification.js';
 import { evaluateNewBadges } from './badgeRules.js';
 
@@ -13,19 +14,21 @@ import { evaluateNewBadges } from './badgeRules.js';
  * the server is that nothing the client sends is trusted.
  */
 
-/** Modules where every mission in every lesson has a passing attempt. */
-export async function findClearedModuleNumbers(studentId, modules) {
-  const passedIds = new Set(
-    (await MissionAttempt.distinct('missionId', { studentId, isPassed: true })).map(String),
-  );
+/**
+ * Modules where every playable mission has a passing attempt.
+ *
+ * excludeAttemptId leaves one attempt out, to tell "you have just cleared this
+ * module" from "you replayed a level in a module you cleared last week".
+ */
+export async function findClearedModuleNumbers(studentId, modules, { excludeAttemptId = null } = {}) {
+  const filter = { studentId, isPassed: true, ...(excludeAttemptId ? { _id: { $ne: excludeAttemptId } } : {}) };
+  const passedIds = new Set((await MissionAttempt.distinct('missionId', filter)).map(String));
   if (passedIds.size === 0) return [];
 
   const cleared = [];
   for (const module of modules) {
-    const lessons = await Lesson.find({ moduleId: module._id }, { _id: 1 });
-    if (lessons.length === 0) continue;
-    // Unpublished levels do not count towards clearing a module.
-    const missions = await Mission.find({ lessonId: { $in: lessons.map((l) => l._id) }, isPublished: { $ne: false } }, { _id: 1 });
+    // Only playable levels count: an unpublished level never blocks or gives a clear.
+    const missions = await playableModuleMissions(module._id, { _id: 1 });
     // A module with no missions is not "cleared" — there was nothing to clear.
     if (missions.length === 0) continue;
     if (missions.every((mission) => passedIds.has(String(mission._id)))) {

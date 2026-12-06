@@ -10,6 +10,7 @@
 import { GAME_TYPES } from '../../../constants/gameTypes.js';
 import { CHALLENGES as FARM_CHALLENGES, OBJECTIVES as FARM_OBJECTIVES, resolveFarm } from '../../../utils/ipmFarm.js';
 import { formatClock } from '../../../utils/format.js';
+import { timeLimitOf } from '../../../utils/speedBonus.js';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : null);
@@ -325,6 +326,7 @@ function pestId(d) {
   const defend = Array.isArray(d.steps) && d.steps.includes('defend');
   const first = specimens[0];
   const spot = first?.hotspots?.[0] ?? null;
+  const limit = timeLimitOf(d);
   return {
     title: String(d.title ?? '').replace(/^Pest Identification:s*/i, ''),
     goal: `Investigate ${plural(specimens.length || 1, 'specimen')} with a hand lens and an identification key${d.species ? ', then name each pest' : ''}${defend ? ', and defend the field' : ''}.`,
@@ -332,14 +334,17 @@ function pestId(d) {
       { icon: 'zoom-in', text: plural(specimens.length, 'specimen') },
       { icon: 'list-ordered', text: defend ? '3 steps: examine, identify, defend' : '2 steps: examine, identify' },
       { icon: 'refresh', text: `${plural(Number(d.triesPerSpecimen) || 3, 'try', 'tries')} each` },
+      { icon: 'clock', text: `${formatClock(limit)} clock` },
     ],
     steps: [
       { icon: 'zoom-in', title: 'Zoom and look', text: 'Drag the hand lens over the photo and zoom in.' },
       { icon: 'clipboard', title: 'Collect features', text: 'Tap the glowing body parts: they fill your Field Card.' },
       { icon: 'list-ordered', title: 'Use the key', text: d.group === 'mixed' ? 'First: fur or feathers, or a hard shell? Then one question at a time.' : d.species ? 'Answer one question at a time, then pick the pest.' : 'Answer one question at a time to find the order.' },
       ...(defend ? [{ icon: 'shield', title: 'Defend the field', text: 'Drag the right natural enemy or tactic onto each pest.' }] : [{ icon: 'book', title: 'Fill your Pest Dex', text: 'Every specimen you identify is added.' }]),
+      { icon: 'clock', title: 'Beat the clock', text: 'Press Start, then finish early for bonus XP.' },
     ],
     goals: [
+      { id: 'clock', chip: 'Beat the clock', text: `Press Start when you are ready. Finish within ${formatClock(Math.round(limit * 0.4))} for the full speed bonus. At 00:00 you can keep playing.` },
       { id: 'look', chip: 'Find the features', text: 'Zoom in with the hand lens to find the part each question needs.' },
       { id: 'key', chip: 'Key out every specimen', text: `Wrong branches cost ${d.tryPenalty ?? 4} points; the answer shows after the last try.` },
       ...(Number(d.revealPenalty) > 0 ? [{ id: 'reveals', chip: 'Look carefully', text: `Reveals after the first ${d.freeReveals ?? 4} on a specimen cost ${d.revealPenalty} point${Number(d.revealPenalty) === 1 ? '' : 's'} each.` }] : []),
@@ -351,6 +356,7 @@ function pestId(d) {
     picture: {
       live: true,
       kind: 'pest-live',
+      clock: formatClock(limit),
       photo: first?.photo?.file ?? null,
       spot: spot ? { x: spot.x, y: spot.y } : null,
       pest: d.defense?.pests?.[0]?.photo ?? specimens[1]?.photo ?? null,

@@ -16,6 +16,7 @@ import { validateActions } from '../utils/populationSim.js';
 import { validateFarmLog } from '../utils/ipmFarm.js';
 import { checkRound, dealCards, factsFor, hintFor, labellingRules, revealRound, roundsOf } from '../utils/photoLabelling.js';
 import { checkClinicAnswers, clinicProgress, clinicReady, clinicRules, hintFor as clinicHintFor, applyToolUse, submitClinicPage, submittedPages } from '../utils/plantClinic.js';
+import { speedFactor, speedXp, timeLimitOf } from '../utils/speedBonus.js';
 import { LAB_VERSION, applyDefend, applyKey, applyReveal, applySpecies, checkPestAnswers, pestFinished, recOf } from '../utils/pestId.js';
 
 /** Games scored by replaying the student's moves with the session's seed. */
@@ -27,9 +28,10 @@ const LABELLING_GAMES = [GAME_TYPES.PHOTO_LABELLING, GAME_TYPES.DRAG_AND_DROP];
 const CLINIC_GAMES = [GAME_TYPES.PLANT_CLINIC];
 // Bug Lab (Module 3): reveals, key answers, species picks, defence matches and hints are answered (and counted) by the server (utils/pestId.js).
 const PEST_GAMES = [GAME_TYPES.PEST_ID];
+const LAB_STALE = 'The Bug Lab was updated with a clock and a speed bonus. Please start this level again.';
 const SESSION_GAMES = [...SEEDED_GAMES, ...LABELLING_GAMES, ...CLINIC_GAMES, ...PEST_GAMES];
 import { httpError, toObjectId } from '../utils/http.js';
-import { PUBLISHED, isPublished } from '../utils/missionView.js';
+import { isPlayable as isPublished, playableLessonMissions } from '../utils/playableMissions.js';
 
 /** Attempts longer than this are treated as an idle tab, not real play time. */
 const MAX_TIME_SECONDS = 60 * 60;
@@ -293,6 +295,10 @@ export async function createMissionAttempt(req, res) {
     if (PEST_GAMES.includes(gameType) && !session?.pest) {
       throw sessionError(409, 'attempt_invalid', 'This try was started before an update. Please restart the mission.');
     }
+    // A Bug Lab play started before the clock existed (an older lab version) restarts safely.
+    if (PEST_GAMES.includes(gameType) && session.pest.lab !== LAB_VERSION) {
+      throw sessionError(409, 'lab_stale', LAB_STALE);
+    }
     // Only a finished Bug Lab level is scored (every specimen identified, every pest defended), from the server's record.
     if (PEST_GAMES.includes(gameType) && !pestFinished(mission.scenarioData, session.pest)) {
       throw sessionError(400, 'unfinished', 'Finish every step of every specimen first.');
@@ -336,8 +342,11 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
    * game also reports the seconds left on its countdown, which earns a bonus;
    * that is capped at what the server's clock allows, so it cannot be inflated.
    */
+  const submittedAt = Date.now();
+  // The Bug Lab measures from Start (timerStartedAt); every other game from the session's start.
+  const clockFrom = PEST_GAMES.includes(gameType) && session?.timerStartedAt ? new Date(session.timerStartedAt) : session?.startedAt;
   const elapsedSeconds = session
-    ? (Date.now() - session.startedAt.getTime()) / 1000
+    ? (submittedAt - clockFrom.getTime()) / 1000
     : Number(timeSpentSeconds) || 0;
   const limit = Number(mission.scenarioData?.timeLimitSeconds);
   if (session && Number.isFinite(limit) && limit > 0 && 'timeRemainingSeconds' in answers) {
@@ -355,19 +364,33 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
   // A replay that fails (an action the season did not allow) records nothing.
   if (breakdown?.invalid) throw httpError(400, `These moves could not be checked: ${breakdown.error}`);
 
+  /*
+   * Bug Lab speed bonus (utils/speedBonus.js): the run is worth its accuracy
+   * XP times (0.8 + 0.2 x speedFactor), from the server's own clock. Score and
+   * pass stay accuracy only. No Start pressed means no bonus.
+   */
+  const timer = PEST_GAMES.includes(gameType) && session
+    ? (() => {
+      const limitSeconds = timeLimitOf(mission.scenarioData);
+      const factor = session.timerStartedAt ? speedFactor(elapsedSeconds, limitSeconds) : 0;
+      return { limitSeconds, speedFactor: Math.round(factor * 1000) / 1000, ...speedXp({ maxXP: mission.maxXP, score, factor }) };
+    })()
+    : null;
+
   // Replays only add the difference, so repeating a mission can't farm XP.
   const previousAttempts = await MissionAttempt.find({ studentId: student._id, missionId: mission._id });
   const xpEarned = calculateXpAward({
     maxXP: mission.maxXP,
     score,
     isPassed,
+    runXP: timer ? timer.totalXP : null,
     /*
      * isPassed has to travel with each row: the award rule ignores failed
      * attempts, so dropping the flag made every previous attempt look failed,
      * the previous best fall to zero, and a replay pay out in full — which is
      * exactly the XP farming the rule exists to prevent.
      */
-    previousAttempts: previousAttempts.map((a) => ({ score: a.score, isPassed: a.isPassed })),
+    previousAttempts: previousAttempts.map((a) => ({ score: a.score, isPassed: a.isPassed, runXP: a.timer?.totalXP })),
   });
 
   const attempt = await MissionAttempt.create({
@@ -385,6 +408,7 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
       : {}),
     // Pest Identification: the Pest Dex cards identified correctly (the server's scoring, never the browser).
     ...(PEST_GAMES.includes(gameType) && Array.isArray(breakdown?.discovered) ? { discovered: breakdown.discovered } : {}),
+    ...(timer ? { timer } : {}),
   });
 
   if (session) {
@@ -399,7 +423,7 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
    * attempt, otherwise in-progress. Lock state is not written here — it stays
    * derived from prior-lesson completion on the client.
    */
-  const levels = await Mission.find({ lessonId: lesson._id, ...PUBLISHED }, { _id: 1 });
+  const levels = await playableLessonMissions(lesson._id, { _id: 1 });
   const passed = await MissionAttempt.distinct('missionId', {
     studentId: student._id,
     missionId: { $in: levels.map((l) => l._id) },
@@ -440,7 +464,7 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
 
     // Module cleared, only on the attempt that completed it.
     const clearedBefore = new Set(
-      await findClearedModuleNumbersBefore(student._id, modules, attempt._id),
+      await findClearedModuleNumbers(student._id, modules, { excludeAttemptId: attempt._id }),
     );
     for (const moduleNumber of clearedModuleNumbers) {
       if (clearedBefore.has(moduleNumber)) continue;
@@ -474,6 +498,7 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
     score,
     isPassed,
     xpEarned,
+    ...(timer ? { timer: { ...timer, timeSpentSeconds: attempt.timeSpentSeconds } } : {}),
     breakdown,
     lessonStatus: status,
     lessonId: lesson._id,
@@ -481,35 +506,6 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
     // The client shows an unlock animation for these; it no longer decides them.
     newBadges: newBadges.map((badge) => badge.code),
   });
-}
-
-/**
- * Which modules were already cleared before the given attempt existed.
- *
- * Used to tell "you have just cleared this module" from "you replayed a
- * mission in a module you cleared last week".
- */
-async function findClearedModuleNumbersBefore(studentId, modules, excludeAttemptId) {
-  const passedIds = new Set(
-    (
-      await MissionAttempt.distinct('missionId', {
-        studentId,
-        isPassed: true,
-        _id: { $ne: excludeAttemptId },
-      })
-    ).map(String),
-  );
-  if (passedIds.size === 0) return [];
-
-  const cleared = [];
-  for (const module of modules) {
-    const lessons = await Lesson.find({ moduleId: module._id }, { _id: 1 });
-    if (lessons.length === 0) continue;
-    const missions = await Mission.find({ lessonId: { $in: lessons.map((l) => l._id) }, ...PUBLISHED }, { _id: 1 });
-    if (missions.length === 0) continue;
-    if (missions.every((m) => passedIds.has(String(m._id)))) cleared.push(module.moduleNumber);
-  }
-  return cleared;
 }
 
 /** The game a mission is played as (its own game type, or its module's). */
@@ -821,6 +817,39 @@ async function savePest(session, next) {
 }
 
 /**
+ * POST /api/missionAttempts/:attemptId/pest/timer  { start?: boolean }
+ *
+ * The Bug Lab clock. With start: true it records timerStartedAt once; pressing
+ * Start again (or a reload) never restarts it. Without start it only reports.
+ * The answer is the server's view: when the clock started, the limit, and the
+ * seconds used and left, so a reload or a resume shows the same clock. Exiting
+ * does not pause it. The browser only displays this; the server decides the
+ * bonus at submit.
+ */
+export async function pestTimerRoute(req, res) {
+  const { session, mission } = await pestSession(req);
+  if (session.pest?.lab != null && session.pest.lab !== LAB_VERSION) throw sessionError(409, 'lab_stale', LAB_STALE);
+  let startedAt = session.timerStartedAt ?? null;
+  if (!startedAt && req.body?.start === true) {
+    const now = new Date();
+    // Only the first Start counts: the filter matches only while no start is stored.
+    await MissionSession.updateOne({ _id: session._id, status: SESSION_STATUS.IN_PROGRESS, timerStartedAt: { $exists: false } }, { $set: { timerStartedAt: now } });
+    startedAt = (await MissionSession.findById(session._id).select('timerStartedAt').lean())?.timerStartedAt ?? null;
+  }
+  const limitSeconds = timeLimitOf(mission.scenarioData);
+  const now = Date.now();
+  const elapsedSeconds = startedAt ? Math.max(0, (now - new Date(startedAt).getTime()) / 1000) : 0;
+  res.json({
+    startedAt,
+    serverNow: new Date(now),
+    limitSeconds,
+    elapsedSeconds: Math.round(elapsedSeconds * 10) / 10,
+    remainingSeconds: startedAt ? Math.max(0, Math.round((limitSeconds - elapsedSeconds) * 10) / 10) : limitSeconds,
+    speedFactor: startedAt ? Math.round(speedFactor(elapsedSeconds, limitSeconds) * 1000) / 1000 : 1,
+  });
+}
+
+/**
  * POST /api/missionAttempts/:attemptId/pest/act  { type, specimenId?, ... }
  *
  * One Bug Lab action, checked and counted on the server (utils/pestId.js):
@@ -845,7 +874,8 @@ export async function pestActRoute(req, res) {
   const data = mission.scenarioData;
   const rec = recOf(session.pest);
   const b = req.body ?? {};
-  if (Number(b.lab) !== LAB_VERSION) throw sessionError(409, 'lab_stale', 'The Bug Lab was updated. Please start this level again.');
+  if (Number(b.lab) !== LAB_VERSION || (session.pest?.lab != null && session.pest.lab !== LAB_VERSION)) throw sessionError(409, 'lab_stale', LAB_STALE);
+  if (!session.timerStartedAt) throw sessionError(409, 'timer_not_started', 'Press Start to begin the level first.');
   const sid = String(b.specimenId ?? '');
   const type = String(b.type ?? '');
   if (HINT_ACTIONS.includes(type)) throw sessionError(410, 'hints_removed', 'The Bug Lab has no hints. Zoom in with the hand lens to find the part the question asks for.');

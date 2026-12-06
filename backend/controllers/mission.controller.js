@@ -2,7 +2,8 @@ import { Lesson, Mission, MissionAttempt, Module } from '../models/index.js';
 import { GAME_TYPES, missionGameType } from '../constants/gameTypes.js';
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { validateMaxXP, validateScenario } from '../utils/missionValidation.js';
-import { PUBLISHED, isPublished, missionForViewer } from '../utils/missionView.js';
+import { missionForViewer } from '../utils/missionView.js';
+import { PLAYABLE as PUBLISHED, isPlayable as isPublished } from '../utils/playableMissions.js';
 
 /** GET /api/missions?lessonId=... */
 export async function listMissions(req, res) {

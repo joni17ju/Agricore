@@ -1395,6 +1395,17 @@ const missions = [
   ...module4ConceptMissions,
   ...module4InvasiveMissions,
   ...module5Missions,
-];
+].map(keepReviewLevelHidden);
+
+/**
+ * The decision-making review levels of Modules 2, 3 and 4 are kept for their
+ * data but not published: each of those modules plays only its own game
+ * (Plant Clinic, Bug Lab, Photo Labelling), so the card, the levels screen and
+ * every count show the same number. backend/scripts/sync-playable-missions.js
+ * does the same to an existing database.
+ */
+function keepReviewLevelHidden(mission) {
+  return mission.gameType === 'decision-making' && /^les_[234]_/.test(mission.lessonId) ? { ...mission, isPublished: false } : mission;
+}
 
 export default missions;

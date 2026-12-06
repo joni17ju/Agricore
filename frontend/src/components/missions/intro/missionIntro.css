@@ -353,6 +353,7 @@
 @keyframes mi-lab-pulse { from { transform: translate(-50%, -50%) scale(0.8); opacity: 1; } to { transform: translate(-50%, -50%) scale(1.4); opacity: 0; } }
 .mi-lab__zoom { position: absolute; right: 8px; bottom: 8px; padding: 2px 8px; border-radius: 8px; background: #fffdf6; color: #2f3a2a; font-weight: 900; opacity: 0.6; transition: opacity 300ms ease; }
 .mi-lab__zoom.is-on { opacity: 1; }
+.mi-lab__clock { position: absolute; left: 8px; top: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 2px solid #2f3a2a; border-radius: 99px; background: #fffdf6; color: #2f3a2a; font-size: 0.75rem; font-weight: 900; font-variant-numeric: tabular-nums; }
 .mi-lab__side { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 8px; border: 3px solid #2f3a2a; border-radius: 16px; background: #fffdf6; font-size: 0.8rem; font-weight: 800; color: #2f3a2a; }
 .mi-lab__card { display: flex; align-items: center; gap: 4px; padding: 4px 6px; border-radius: 8px; background: #eaf7ec; opacity: 0; transform: translateY(-6px); transition: opacity 300ms ease, transform 300ms ease; }
 .mi-lab__card.is-in { opacity: 1; transform: none; }

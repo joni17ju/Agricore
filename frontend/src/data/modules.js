@@ -22,7 +22,7 @@ const modules = [
     title: 'Agricultural Entomology',
     gameType: 'matching',
     coverImage: '/images/modules/module-3-cover.jpg',
-    description: 'Use the hand lens and the key to find out what pest it is, then protect the field.',
+    description: "Find the pest's body parts with the hand lens, use the key to name it, and beat the clock for bonus XP.",
   },
   { _id: 'mod_4', moduleNumber: 4, title: 'Weed Science', gameType: 'drag-and-drop', coverImage: '/images/modules/module-4-cover.jpg' },
   { _id: 'mod_5', moduleNumber: 5, title: 'Integrated Pest Management', gameType: 'strategy-management', coverImage: '/images/modules/module-5-cover.jpg' },

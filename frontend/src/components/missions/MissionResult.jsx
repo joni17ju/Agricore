@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { missionCode } from '../../utils/format.js';
+import { formatClock, missionCode } from '../../utils/format.js';
 import { useMissionSound } from './sound/MissionSound.jsx';
 import Button from '../common/Button.jsx';
 import { CountUp, StatusPill } from '../common/Display.jsx';
@@ -24,6 +24,25 @@ function nextStepLink(nextStep) {
     return { to: `/student/missions/${nextStep.mission._id}/play`, label: 'Next Level' };
   }
   return { to: `/student/lessons/${nextStep.lesson._id}`, label: 'Next Topic' };
+}
+
+/**
+ * The Bug Lab clock on the result screen (from the server): the time, the
+ * speed bonus, and this run's XP split. Only a better total than the best
+ * run so far adds XP, so "XP added" can be smaller than the run's total.
+ */
+function SpeedSplit({ timer, isPassed, xpEarned }) {
+  const bonus = Math.round((Number(timer.speedFactor) || 0) * 100);
+  const total = (Number(timer.accuracyXP) || 0) + (Number(timer.speedBonusXP) || 0);
+  return (
+    <dl className="mission-result__speed" aria-label="Time and speed bonus">
+      <div><dt><Icon name="clock" size={14} /> Time</dt><dd>{formatClock(Math.round(timer.timeSpentSeconds ?? 0))} <small>of {formatClock(timer.limitSeconds ?? 0)}</small></dd></div>
+      <div><dt><Icon name="flame" size={14} /> Speed bonus</dt><dd>{bonus}%</dd></div>
+      <div><dt><Icon name="target" size={14} /> Accuracy XP</dt><dd>{isPassed ? timer.accuracyXP : 0}</dd></div>
+      <div><dt><Icon name="star" size={14} /> Speed bonus XP</dt><dd>{isPassed ? timer.speedBonusXP : 0}</dd></div>
+      {isPassed && xpEarned < total && xpEarned > 0 && <p className="text-muted">This run is worth {total} XP. You get the {xpEarned} XP that beats your best run.</p>}
+    </dl>
+  );
 }
 
 /** Result screen after a mission attempt: score, XP, badges, unlocks and feedback. */
@@ -87,6 +106,7 @@ export default function MissionResult({ result, answers, mission, module, onRetr
               {xpEarned > 0 && <span className="xp-float" aria-hidden="true">+{xpEarned}</span>}
             </div>
             {xpEarned === 0 && isPassed && <small className="text-muted">Beat your best score to earn more XP.</small>}
+            {result.timer && <SpeedSplit timer={result.timer} isPassed={isPassed} xpEarned={xpEarned} />}
             <ProgressBar value={level.progressPercent} tone="gold" label={`Level ${level.level}`} showValue />
             <div className="row">
               <StatusPill tone="green" icon="star">

@@ -134,6 +134,18 @@ export function createMissionSoundEngine() {
       tone({ freq: base, slideTo: base * 1.5, duration: 0.16, gain: 0.16, start: 0.18 });
     },
     tick: () => tone({ freq: 1250, type: 'sine', duration: 0.03, gain: 0.12 }),
+    // Bug Lab clock: a dry woodblock knock of about 30 ms (a body tone and an
+    // off-key overtone, both damped fast); a little higher in the last 5 seconds.
+    woodblock: (urgent = false) => {
+      const base = urgent ? 1180 : 960;
+      tone({ freq: base, type: 'triangle', duration: 0.03, gain: 0.16, attack: 0.002, filter: 3200 });
+      tone({ freq: base * 2.76, type: 'sine', duration: 0.018, gain: 0.05, attack: 0.001 });
+    },
+    // Bug Lab time's up: a gentle two-note chime, falling.
+    timeup: () => {
+      tone({ freq: NOTE.E5, type: 'sine', duration: 0.45, gain: 0.12, attack: 0.01 });
+      tone({ freq: NOTE.C5, type: 'sine', start: 0.22, duration: 0.7, gain: 0.11, attack: 0.01 });
+    },
     start: () => {
       [NOTE.C5, NOTE.E5, NOTE.G5].forEach((f, i) => tone({ freq: f, type: 'triangle', start: i * 0.09, duration: 0.14, gain: 0.2 }));
       tone({ freq: NOTE.C6, type: 'triangle', start: 0.27, duration: 0.3, gain: 0.18 });
@@ -227,12 +239,15 @@ export function createMissionSoundEngine() {
     },
     play(name, arg) {
       if (!ctx || muted || ctx.state !== 'running' || !SOUNDS[name]) return;
+      // Never while the tab is hidden (the audio is suspended then too).
+      if (typeof document !== 'undefined' && document.hidden) return;
       const t = performance.now();
       if (name === 'click' && t - lastResultAt < 250) return;
       if (voices >= MAX_VOICES && !RESULT_SOUNDS.has(name)) return;
       if (RESULT_SOUNDS.has(name)) lastResultAt = t;
       // Any feedback sound (result, pick-up, drop…) replaces the click for the same tap.
-      if (name !== 'click') resultOnTap = tapToken;
+      // (The clock's tick is not feedback for a tap, so it never replaces one.)
+      if (name !== 'click' && name !== 'woodblock') resultOnTap = tapToken;
       try {
         SOUNDS[name](arg);
       } catch {

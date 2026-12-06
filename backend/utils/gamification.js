@@ -35,13 +35,19 @@ export function xpForScore(maxXP, score) {
  * XP awarded for a new attempt. Only passed attempts earn XP, and replaying a
  * mission only awards the improvement over the student's previous best, so
  * totals cannot be farmed by repeating easy missions.
+ *
+ * runXP is what a run is worth when it is not simply maxXP x score / 100 (the
+ * Bug Lab's speed bonus, utils/speedBonus.js). A previous attempt that stored
+ * its own total (runXP) is compared by that total; an older one by its score.
  */
-export function calculateXpAward({ maxXP, score, isPassed, previousAttempts }) {
+export function calculateXpAward({ maxXP, score, isPassed, previousAttempts, runXP = null }) {
   if (!isPassed) return 0;
+  const worth = (attempt) => (Number.isFinite(attempt.runXP) ? attempt.runXP : xpForScore(maxXP, attempt.score));
   const previousBestXP = previousAttempts
     .filter((attempt) => attempt.isPassed)
-    .reduce((best, attempt) => Math.max(best, xpForScore(maxXP, attempt.score)), 0);
-  return Math.max(0, xpForScore(maxXP, score) - previousBestXP);
+    .reduce((best, attempt) => Math.max(best, worth(attempt)), 0);
+  const now = Number.isFinite(runXP) ? runXP : xpForScore(maxXP, score);
+  return Math.max(0, now - previousBestXP);
 }
 
 /**

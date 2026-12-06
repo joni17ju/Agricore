@@ -18,6 +18,8 @@
  *   error stops the script before anything is written.
  * - --apply first writes all of the module's missions as they are now to
  *   backups/module3-before-pest-identification-<timestamp>.json (git-ignored).
+ * - The module card's description is set to MODULE3_DESCRIPTION (a restore
+ *   puts the old one back).
  * - Other modules are never read for writing; nothing is ever deleted.
  */
 import 'dotenv/config';
@@ -29,6 +31,9 @@ import { validateScenario } from '../utils/missionValidation.js';
 import { PHOTO_DIR } from './lib/entomologyPhotos.js';
 import { applyPestInstall, planPestInstall, prepareLevels } from './lib/pestIdInstall.js';
 import { pestRules } from '../utils/pestId.js';
+
+/** The Module 3 card line (also in frontend/src/data/modules.js). */
+export const MODULE3_DESCRIPTION = "Find the pest's body parts with the hand lens, use the key to name it, and beat the clock for bonus XP.";
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -80,6 +85,13 @@ try {
       await Mission.updateOne({ _id: m._id }, { $set: { gameType: m.gameType ?? null, scenarioData: m.scenarioData, isPublished: m.isPublished !== false, maxXP: m.maxXP } });
       console.log(`restored ${m._id} (level ${m.levelNumber})`);
     }
+    if (backup.module && (backup.module.description ?? null) !== (module.description ?? null)) {
+      if (!apply) console.log(`would restore the module description to ${JSON.stringify(backup.module.description ?? null)}`);
+      else {
+        await Module.updateOne({ _id: module._id }, { $set: { description: backup.module.description ?? null } });
+        console.log('restored the module description');
+      }
+    }
     if (!apply) console.log('Dry run: nothing was changed. Add --apply to restore.');
   } else {
     const plan = planPestInstall({ module, lessons, missions, levels, lessonNumbers });
@@ -90,7 +102,9 @@ try {
     for (const x of plan.extra) console.log(`${x.action === 'unpublish' ? 'Will unpublish (hidden, data kept)' : 'Already hidden'}: ${x.missionId} stored level ${x.levelNumber} "${x.title}"`);
     const others = missions.filter((m) => !plan.rows.some((r) => String(r.missionId) === String(m._id)) && !plan.extra.some((x) => String(x.missionId) === String(m._id)));
     for (const m of others) console.log(`Not touched (review level): ${m._id} level ${m.levelNumber} ${m.gameType ?? module.gameType} "${m.scenarioData?.title}"`);
-    if (!plan.rows.some((r) => r.action !== 'already') && !plan.extra.some((x) => x.action === 'unpublish')) console.log('Everything is already installed.');
+    const describe = (module.description ?? null) !== MODULE3_DESCRIPTION;
+    console.log(describe ? `Module description: will change ${JSON.stringify(module.description ?? null)} to ${JSON.stringify(MODULE3_DESCRIPTION)}` : 'Module description: already up to date.');
+    if (!plan.rows.some((r) => r.action !== 'already') && !plan.extra.some((x) => x.action === 'unpublish') && !describe) console.log('Everything is already installed.');
     else if (!apply) console.log('Dry run: nothing was changed. Run with --apply to write it.');
     else {
       const dir = path.resolve('backups');
@@ -99,6 +113,10 @@ try {
       fs.writeFileSync(file, JSON.stringify({ module, lessons: lessons.map((l) => ({ _id: l._id, title: l.title, lessonNumber: l.lessonNumber })), missions }, null, 2));
       console.log(`Backed up ${missions.length} Module ${moduleNumber} missions to ${file}`);
       for (const d of await applyPestInstall(Mission, plan)) console.log(`${d.position == null ? 'Extra level' : `Level ${d.position}`}: ${d.result} (${d.missionId})`);
+      if (describe) {
+        await Module.updateOne({ _id: module._id }, { $set: { description: MODULE3_DESCRIPTION } });
+        console.log('Module description updated.');
+      }
     }
   }
 } finally {

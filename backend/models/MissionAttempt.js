@@ -30,6 +30,12 @@ const missionAttemptSchema = new Schema(
     stars: { type: Number, min: 0, default: undefined },
     // Pest Identification only: the Pest Dex cards this attempt identified correctly (checked by the server).
     discovered: { type: [String], default: undefined },
+    // Bug Lab only: the clock and the speed bonus of this run, measured by the server (utils/speedBonus.js).
+    // totalXP is what the run was worth before the improvement-only rule. Absent on older attempts.
+    timer: {
+      type: new Schema({ limitSeconds: Number, speedFactor: Number, accuracyXP: Number, speedBonusXP: Number, totalXP: Number }, { _id: false }),
+      default: undefined,
+    },
   },
   { collection: 'missionAttempts', timestamps: true },
 );

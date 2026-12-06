@@ -36,10 +36,19 @@ export function getModuleLessons(lessons, moduleId) {
   return lessons.filter((lesson) => lesson.moduleId === moduleId).sort(byNumber('lessonNumber'));
 }
 
+/**
+ * The one rule for which levels a student can play, and so which levels count
+ * anywhere: module cards, the levels screen, clearing and unlocks, dashboards,
+ * reports, XP totals and previews. A level is playable when it is published;
+ * an unpublished one keeps its data, attempts and XP but is hidden and never
+ * counted. The server uses the same rule (backend/utils/playableMissions.js).
+ */
+export const isPlayableMission = (mission) => mission?.isPublished !== false;
+
+/** The playable levels of a lesson, in level order. */
 export function getLessonGameMissions(missions, lessonId) {
   return missions
-    // An unpublished level (kept for its data) is not part of the level map or of any count.
-    .filter((mission) => mission.lessonId === lessonId && mission.isPublished !== false)
+    .filter((mission) => mission.lessonId === lessonId && isPlayableMission(mission))
     .sort(byNumber('levelNumber'));
 }
 

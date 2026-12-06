@@ -27,6 +27,7 @@ const NOOP = {
   click: silent, pickup: silent, drop: silent, correct: silent, wrong: silent, tick: silent,
   start: silent, victory: silent, fail: silent, badge: silent, resetStreak: silent, spray: silent, harvest: silent, alert: silent, chime: silent, buzz: silent,
   whir: silent, sniff: silent, squish: silent, flip: silent, scribble: silent, stamp: silent, lift: silent, cut: silent, jingle: silent, setBed: silent,
+  clockTick: silent, timeUp: silent,
   enabled: false, muted: true, volume: 0, setMuted: silent, setVolume: silent,
 };
 
@@ -150,6 +151,9 @@ export function MissionSoundProvider({ children }) {
     lift: () => engine.play('lift'),
     cut: () => engine.play('cut'),
     jingle: () => engine.play('jingle'),
+    // The Bug Lab clock: a woodblock tick (urgent: a little higher) and the time's up chime.
+    clockTick: (urgent) => engine.play('woodblock', urgent),
+    timeUp: () => engine.play('timeup'),
     setBed: (bed) => engine.setBed(bed),
     correct: () => {
       streak.current += 1;

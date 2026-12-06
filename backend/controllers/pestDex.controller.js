@@ -1,6 +1,6 @@
 import { GAME_TYPES } from '../constants/gameTypes.js';
 import { Lesson, Mission, MissionAttempt, Module } from '../models/index.js';
-import { PUBLISHED } from '../utils/missionView.js';
+import { PLAYABLE } from '../utils/playableMissions.js';
 import { dexEntries, retiredDexEntries } from '../utils/pestId.js';
 
 /**
@@ -18,7 +18,7 @@ import { dexEntries, retiredDexEntries } from '../utils/pestId.js';
  * longer be earned, so they never show as a silhouette.
  */
 export async function getPestDex(req, res) {
-  const missions = await Mission.find({ gameType: GAME_TYPES.PEST_ID, ...PUBLISHED }).sort({ levelNumber: 1 }).lean();
+  const missions = await Mission.find({ gameType: GAME_TYPES.PEST_ID, ...PLAYABLE }).sort({ levelNumber: 1 }).lean();
   const lessons = await Lesson.find({ _id: { $in: missions.map((m) => m.lessonId) } }).lean();
   const modules = await Module.find({ _id: { $in: lessons.map((l) => l.moduleId) } }).lean();
   const moduleOf = (m) => modules.find((x) => String(x._id) === String(lessons.find((l) => String(l._id) === String(m.lessonId))?.moduleId));

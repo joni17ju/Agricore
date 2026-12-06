@@ -30,7 +30,7 @@
  * card itself never tells a vertebrate from an arthropod.
  * scorePest() scores a level from the server's record only.
  *
- * Record (server): { lab: 4, reveals: { [specimenId]: [featureId] },
+ * Record (server): { lab: 5, reveals: { [specimenId]: [featureId] },
  *   key: { [specimenId]: { at, path: [{ node, option }], done, shown } },
  *   species: { [specimenId]: { pick, done, shown } },
  *   tries: { [specimenId]: wrongAnswers },
@@ -38,13 +38,18 @@
  * A record of another version (a session started before the game was
  * updated) is never used: the level starts again (recOf).
  *
+ * Lab 5 added the clock: each level has timeLimitSeconds (90 a specimen by
+ * default) and a speed bonus decided by the server at submit
+ * (utils/speedBonus.js). Plays started on lab 4 restart with a clear message.
+ *
  * Lab 4 removed every hint ("Go find", "Show me where" and the Hint button)
  * and their point costs, and cut each level to 3 specimens. A level may list
  * `retiredDex`: Pest Dex cards of specimens that were taken out. Students
  * who earned one keep it; nobody else sees it.
  */
+import { timeLimitOf } from './speedBonus.js';
 
-export const LAB_VERSION = 4;
+export const LAB_VERSION = 5;
 export const LAB_STEPS = Object.freeze(['examine', 'identify', 'defend']);
 export const STEP_LABELS = Object.freeze({ examine: 'Examine', identify: 'Identify', defend: 'Defend' });
 
@@ -223,6 +228,8 @@ export function publicPest(data) {
   const group = levelGroup(data);
   return {
     lab: LAB_VERSION,
+    // The clock (no answers): the limit only; the server measures time and decides the bonus.
+    timeLimitSeconds: timeLimitOf(data),
     group,
     slots: keySlots(data),
     title: data?.title,
@@ -603,6 +610,7 @@ export function validatePestScenario(data, { files = null } = {}) {
     for (const n of Object.values(nodes)) for (const o of arr(n?.options)) if (o?.result) ends[o.result] = (ends[o.result] ?? 0) + 1;
     for (const [res, count] of Object.entries(ends)) if (count > 1) errors.push(`key: the result "${res}" can be reached in ${count} ways; give each branch its own result.`);
   }
+  if (data.timeLimitSeconds !== undefined && !(Number.isInteger(data.timeLimitSeconds) && data.timeLimitSeconds >= 30 && data.timeLimitSeconds <= 3600)) errors.push('timeLimitSeconds must be a whole number of seconds from 30 to 3600.');
   if (data.group !== undefined && !LEVEL_GROUPS.includes(data.group)) errors.push('group must be arthropod, vertebrate or mixed.');
   if (key.note !== undefined && !str(key.note)) errors.push('key.note must be text.');
   for (const [id, n] of Object.entries(nodes)) for (const o of arr(n?.options)) if (o?.pic !== undefined && !/^[a-z0-9-]+$/.test(str(o.pic))) errors.push(`key question "${id}", answer "${o?.id}": pic must be a short name.`);

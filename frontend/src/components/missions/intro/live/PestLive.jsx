@@ -8,7 +8,8 @@ import { useDemo } from './liveHooks.js';
  * goes on the Field Card, a key question unlocks and is answered, then a lady
  * beetle flies onto a pest in the still green field. Under reduced motion it
  * stays on one still frame (the question unlocked). No answer of the level is
- * shown: the feature and question are general recognition tips.
+ * shown: the feature and question are general recognition tips. The small
+ * clock shows the level's time limit (it does not count down here).
  */
 const STEPS = [700, 800, 900, 900, 1000, 1000, 900, 1200, 1400];
 const STILL = 5;
@@ -38,6 +39,7 @@ export default function PestLive({ picture, paused, still, run }) {
           {step >= 3 && <span className="mi-lab__ring" />}
         </span>
         <span className={`mi-lab__zoom ${step >= 2 ? 'is-on' : ''}`}>{zoom}×</span>
+        {picture.clock && <span className="mi-lab__clock"><Icon name="clock" size={12} /> {picture.clock}</span>}
       </div>
       <div className="mi-lab__side">
         <span className={`mi-lab__card ${step >= 4 ? 'is-in' : ''}`}><Icon name="check-circle" size={14} /> <b>Legs:</b> count them with the lens</span>

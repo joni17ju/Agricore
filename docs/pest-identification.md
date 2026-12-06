@@ -240,20 +240,68 @@ has its own rate limit of 400 requests per 5 minutes and takes
 lens to find the part the question asks for."). They change nothing and cost
 nothing, and never cause a 500.
 
-Each call carries the game version (`lab: 4`). A page loaded before an update
+Each call carries the game version (`lab: 5`). A page loaded before an update
 sends an older one (or none). The server refuses it with 409 `lab_stale`
-("The Bug Lab was updated. Please start this level again."), and the game
-shows a **Start again** button.
+("The Bug Lab was updated with a clock and a speed bonus. Please start this
+level again."), and the game shows a **Start again** button.
+
+An action sent before the student pressed Start is refused with 409
+`timer_not_started` ("Press Start to begin the level first.").
 
 The session record also carries its own version (`pest.v`). The server
 refuses a stale or repeated call, so two tabs cannot spend the same try
 twice.
 
+## The clock and the speed bonus (lab 5)
+
+The server is the judge. The browser only shows the clock.
+
+- **Time limit:** `timeLimitSeconds` in the level data, 90 seconds a
+  specimen (270 for 3 specimens). The content checker accepts 30 to 3600.
+- **Start:** after the first-time tutorial the student sees "Ready? Start
+  level". Pressing Start calls `POST /api/missionAttempts/:attemptId/pest/timer`
+  with `{ start: true }`. The server stores `timerStartedAt` on the session
+  once; pressing again or reloading never restarts it. Without `start` the
+  route only reads the clock. It answers `{ startedAt, serverNow,
+  limitSeconds, elapsedSeconds, remainingSeconds, speedFactor }` and never
+  any answer.
+- **Reload, resume, exit:** the clock keeps running from `timerStartedAt`.
+  The exit dialog does not pause it. The browser corrects its own clock with
+  `serverNow`.
+- **At zero:** "Time's up! The speed bonus is over, but you can keep
+  playing." Nothing is cut off.
+- **Submit:** the server measures the time from `timerStartedAt` to the
+  moment of submit and stores it as `timeSpentSeconds` (the browser's number
+  is ignored).
+- **speedFactor:** 1 up to 40% of the limit, then a straight line down to 0
+  at the limit, and 0 after it.
+- **XP:** a passed run is worth round(maxXP x score / 100 x (0.8 + 0.2 x
+  speedFactor)). The **score and the pass mark (70) use accuracy only**, so
+  being slow never fails a student. A failed run earns no XP. A replay earns
+  only what its total beats the best earlier run by (an attempt from before
+  the clock counts by its accuracy XP). `maxXP` is unchanged.
+- **Stored on the attempt:** `timer: { limitSeconds, speedFactor,
+  accuracyXP, speedBonusXP, totalXP }`. Older attempts have no `timer` and
+  are not changed.
+- **What the student sees:** a clock pill in the header (clock icon, mm:ss, a
+  thin bar that is green, then amber under 30% left, then red in the last 10
+  seconds) and a "Speed bonus" meter. Under reduced motion nothing moves. The
+  result screen shows Time, Speed bonus, Accuracy XP and Speed bonus XP.
+- **Sound** (the mission sound system, made with Web Audio in code): a soft
+  woodblock tick of about 30 ms once a second in the last 10 seconds, a
+  little higher and twice a second in the last 5, and a gentle two-note
+  chime at zero. It follows the mute button and the saved sound setting,
+  starts only after a tap, and is silent while the tab is hidden. The clock
+  icon pulses at the same moments, and the time's up message appears.
+- The instructor's Preview has a clock too, kept on the device only.
+
 ## Updating the game: old sessions and attempts
 
-- A session record from an older version (`lab` other than 4) is never used
-  (`recOf`). The level simply starts again, nothing throws, and an
-  unfinished submit is a 400 `unfinished`, never a 500.
+- A session record from an older version (`lab` other than 5) is never used.
+  Every Bug Lab route (act, timer, submit) answers 409 `lab_stale` with "start
+  this level again", nothing throws, and nothing is saved. The page shows
+  **Start again**. An unfinished submit of a current session is a 400
+  `unfinished`, never a 500.
 - An autosave from an older version is not resumed.
 - Submitted attempts keep their score, XP and saved breakdown.
 - The Pest Dex keeps every card a student earned. Of the 21 dex ids of the
@@ -292,7 +340,8 @@ The penalties are then subtracted:
 | Wrong defence cards | `defensePenalty` | 15 |
 
 The result is rounded and clamped to 0–100. **Pass mark 70.** XP follows the
-usual rule: only an improvement on the student's best earns XP.
+usual rule: only an improvement on the student's best earns XP. The speed
+bonus changes XP only, never the score (see "The clock and the speed bonus").
 
 The server rejects a submission that is:
 - unfinished (the reply is 400 `unfinished` and the session stays open);
@@ -410,6 +459,9 @@ node scripts/install-pest-identification.js --restore backups/<file>.json
 - Converts the main-game levels **in place**, so mission ids, attempts,
   progress and XP stay. Extra matching levels are unpublished, not deleted.
 - Keeps `maxXP` on levels where any student has XP; it is never lowered.
+- Sets the Module 3 description to "Find the pest's body parts with the hand
+  lens, use the key to name it, and beat the clock for bonus XP." (the backup
+  keeps the old one, and `--restore` puts it back).
 - Is idempotent: a second run prints "Everything is already installed".
 - Touches no other module.
 

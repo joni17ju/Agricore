@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { checkLabellingRound, clinicHintRoute, clinicPageRoute, clinicResultRoute, clinicStateRoute, createMissionAttempt, hintLabellingRound, listMissionAttempts, startMissionAttempt, clinicToolRoute, pestActRoute } from '../controllers/missionAttempt.controller.js';
+import { checkLabellingRound, clinicHintRoute, clinicPageRoute, clinicResultRoute, clinicStateRoute, createMissionAttempt, hintLabellingRound, listMissionAttempts, startMissionAttempt, clinicToolRoute, pestActRoute, pestTimerRoute } from '../controllers/missionAttempt.controller.js';
 import { requireAuth, requireSelfOrStaff } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 
@@ -28,5 +28,6 @@ router.get('/missionAttempts/:attemptId/clinic/result', requireAuth, checkLimit,
 // The Bug Lab takes about 50 small actions a level (reveals, key answers, matches): its own, roomier limit.
 const pestLimit = rateLimit({ name: 'pest-act', windowMs: 5 * 60 * 1000, max: 400 });
 router.post('/missionAttempts/:attemptId/pest/act', requireAuth, pestLimit, pestActRoute);
+router.post('/missionAttempts/:attemptId/pest/timer', requireAuth, pestLimit, pestTimerRoute);
 router.post('/missionAttempts', requireAuth, submitLimit, requireSelfOrStaff((req) => req.body?.studentId), createMissionAttempt);
 export default router;

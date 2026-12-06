@@ -4,6 +4,12 @@ Game type key: `photo-labelling` (label "Photo Labelling"). Students drag word c
 boxes that point at parts of a real photo, press **Check**, and learn a fact for every right label.
 A mission is 3 to 6 rounds, one photo per round.
 
+**Module 4 has 5 levels**, all of them Photo Labelling (stored levels 1, 2, 3, 8 and 9). Its six old
+decision-making "review" levels are kept with their attempts and XP but are unpublished, so the
+Course Modules card, the levels screen and every count show 5. `backend/scripts/sync-playable-missions.js`
+does this (dry run, `--apply`, `--restore`), and `npm run check:mission-counts` fails if a card, a
+levels screen and the playable missions ever disagree.
+
 The engine is data-driven: you add photos and small JSON files; no code changes are needed.
 
 ## 1. Where the files go

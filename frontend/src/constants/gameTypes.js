@@ -34,7 +34,7 @@ export const GAME_TYPE_INFO = Object.freeze({
   },
   [GAME_TYPES.MATCHING]: {
     label: 'Matching',
-    shortDescription: 'Match a target pest to its classification, damage type and management tactic before time runs out.',
+    shortDescription: "Find the pest's body parts with the hand lens, use the key to name it, and beat the clock for bonus XP.",
   },
   [GAME_TYPES.DRAG_AND_DROP]: {
     label: 'Drag-and-Drop',

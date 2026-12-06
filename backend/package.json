@@ -15,6 +15,7 @@
     "check:module-covers": "node scripts/check-module-covers.js",
     "check:lesson-figures": "node scripts/check-lesson-figures.js",
     "check:no-dashes": "node scripts/check-no-dashes.js",
+    "check:mission-counts": "node scripts/check-mission-counts.js",
     "email:preview": "node scripts/email-preview.js",
     "email:test-approval": "node scripts/email-test-approval.js"
   },

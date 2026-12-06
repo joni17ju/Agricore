@@ -29,7 +29,7 @@ describe('module cover install', () => {
       assert.equal(r.set.coverImage, `/images/modules/module-${r.moduleNumber}-cover.jpg`);
     }
     assert.equal(plan[1].set.description, "Inspect each client's plant with tools, then diagnose healthy or sick and name the cause.");
-    assert.equal(plan[2].set.description, 'Use the hand lens and the key to find out what pest it is, then protect the field.');
+    assert.equal(plan[2].set.description, "Find the pest's body parts with the hand lens, use the key to name it, and beat the clock for bonus XP.");
     for (const n of [0, 3, 4]) assert.equal(plan[n].set.description, undefined, 'other descriptions are kept');
     const after = applyPlan(before(), plan);
     assert.ok(planCoverInstall(after).every((r) => r.action === 'already'));

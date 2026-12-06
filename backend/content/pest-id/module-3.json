@@ -10,8 +10,9 @@
   ],
   "levels": [
     {
-      "lab": 4,
+      "lab": 5,
       "title": "Pest Identification: Arthropod or Vertebrate?",
+      "timeLimitSeconds": 270,
       "topic": "Arthropod pests and vertebrate pests",
       "lesson": "Arthropod Pests",
       "group": "mixed",
@@ -458,8 +459,9 @@
       ]
     },
     {
-      "lab": 4,
+      "lab": 5,
       "title": "Pest Identification: Name That Order",
+      "timeLimitSeconds": 270,
       "topic": "The main orders of insect pests",
       "lesson": "Arthropod Pests",
       "group": "arthropod",
@@ -843,8 +845,9 @@
       ]
     },
     {
-      "lab": 4,
+      "lab": 5,
       "title": "Pest Identification: Pests in the Field",
+      "timeLimitSeconds": 270,
       "topic": "Representative insect pests of rice and corn",
       "lesson": "Representative Insect Pests",
       "group": "arthropod",
@@ -1361,8 +1364,9 @@
       ]
     },
     {
-      "lab": 4,
+      "lab": 5,
       "title": "Pest Identification: Pick the Tactic",
+      "timeLimitSeconds": 270,
       "topic": "Representative pests and their management",
       "lesson": "Representative Insect Pests",
       "group": "arthropod",
@@ -1981,8 +1985,9 @@
       }
     },
     {
-      "lab": 4,
+      "lab": 5,
       "title": "Pest Identification: Rats and Rice Birds",
+      "timeLimitSeconds": 270,
       "topic": "Vertebrate pests",
       "lesson": "Vertebrate Pests",
       "group": "vertebrate",
@@ -2594,8 +2599,9 @@
       ]
     },
     {
-      "lab": 4,
+      "lab": 5,
       "title": "Pest Identification: Friends of the Farmer",
+      "timeLimitSeconds": 270,
       "topic": "Natural enemies",
       "lesson": "Natural Enemies",
       "group": "mixed",

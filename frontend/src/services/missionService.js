@@ -196,7 +196,7 @@ export async function submitAttempt({ studentId, missionId, attemptId, answers, 
     answers,
     timeSpentSeconds,
   });
-  const { attempt, score, isPassed, xpEarned, breakdown } = submitted;
+  const { attempt, score, isPassed, xpEarned, breakdown, timer = null } = submitted;
   // XP, progress and possibly badges changed: nothing cached about them is current.
   invalidateLeaderboards();
   invalidateActivity(studentId);
@@ -238,6 +238,8 @@ export async function submitAttempt({ studentId, missionId, attemptId, answers, 
     isPassed,
     breakdown,
     xpEarned,
+    // The Bug Lab clock (time, speed bonus and the XP split), from the server.
+    ...(timer ? { timer } : {}),
     // The XP line of a result (the Plant Clinic panel): the best score before this attempt and all XP earned on the level.
     ...(submitted.bestScore !== undefined ? { bestScore: submitted.bestScore } : {}),
     ...(submitted.previousBest !== undefined ? { previousBest: submitted.previousBest } : {}),
@@ -319,6 +321,15 @@ export async function deleteMission(missionId) {
  */
 export async function pestAct(attemptId, body) {
   return api.post(`/missionAttempts/${attemptId}/pest/act`, body);
+}
+
+/**
+ * The Bug Lab clock: { start: true } records the start once (pressing again
+ * or reloading never restarts it); {} only reads it. The answer is the
+ * server's: { startedAt, serverNow, limitSeconds, remainingSeconds, ... }.
+ */
+export async function pestTimer(attemptId, body = {}) {
+  return api.post(`/missionAttempts/${attemptId}/pest/timer`, body);
 }
 
 /** The signed-in student's Pest Dex (Module 3), from their submitted attempts. */

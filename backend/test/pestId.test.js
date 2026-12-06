@@ -64,7 +64,7 @@ describe('Bug Lab rules and content', () => {
   });
 
   test('six valid levels of exactly 3 specimens; examine and identify, species from level 3, field defence from level 4', () => {
-    assert.equal(LAB_VERSION, 4);
+    assert.equal(LAB_VERSION, 5);
     assert.equal(CONTENT.levels.length, 6);
     CONTENT.levels.forEach((l, i) => {
       assert.deepEqual(validatePestScenario(l), [], l.title);
@@ -477,7 +477,13 @@ describe('Bug Lab on the server', () => {
     mission = await ctx.models.Mission.create({ lessonId: fx.lesson._id, levelNumber: 2, maxXP: 150, gameType: 'pest-identification', scenarioData: level });
     other = await ctx.models.Mission.create({ lessonId: fx.lesson._id, levelNumber: 3, maxXP: 150, gameType: 'pest-identification', scenarioData: levels[0], isPublished: false });
   });
-  const start = async (token = fx.tokens.ana) => (await ctx.call('POST', '/missionAttempts/start', { token, body: { missionId: mission._id } })).body;
+  const timer = (attemptId, body = {}, token = fx.tokens.ana) => ctx.call('POST', `/missionAttempts/${attemptId}/pest/timer`, { token, body });
+  /** Starts a try and presses Start (the clock), as the page does after the tutorial. */
+  const start = async (token = fx.tokens.ana, { press = true } = {}) => {
+    const body = (await ctx.call('POST', '/missionAttempts/start', { token, body: { missionId: mission._id } })).body;
+    if (press) assert.equal((await timer(body.attemptId, { start: true }, token)).status, 200);
+    return body;
+  };
   const act = (attemptId, body, token = fx.tokens.ana) => ctx.call('POST', `/missionAttempts/${attemptId}/pest/act`, { token, body: { lab: LAB_VERSION, ...body } });
   const submit = (attemptId, answers, token = fx.tokens.ana, studentId = fx.ana._id) => ctx.call('POST', '/missionAttempts', { token, body: { attemptId, studentId, missionId: mission._id, answers, timeSpentSeconds: 60 } });
   const ids = () => ({ specimens: level.specimens.map((s) => s.id) });
@@ -595,7 +601,84 @@ describe('Bug Lab on the server', () => {
   });
 
 
-  test('a page from before the update is refused with a clear message (409 lab_stale), and an old session restarts without errors', async () => {
+  /** Puts the clock's start a number of seconds in the past (a long play without waiting). */
+  const clockAgo = (attemptId, seconds) => ctx.models.MissionSession.updateOne({ _id: attemptId }, { $set: { timerStartedAt: new Date(Date.now() - seconds * 1000) } });
+
+  test('the clock: nothing counts before Start, Start is recorded once, and a reload shows the same clock', async () => {
+    const s = await start(fx.tokens.ana, { press: false });
+    const sp = level.specimens[0];
+    const early = await act(s.attemptId, { type: 'reveal', specimenId: sp.id, feature: publicIds(sp)[sp.features[0].id] });
+    assert.equal(early.status, 409);
+    assert.equal(early.body.code, 'timer_not_started');
+    const before = (await timer(s.attemptId)).body;
+    assert.equal(before.startedAt, null, 'only looking does not start it');
+    assert.equal(before.limitSeconds, 270, '90 seconds a specimen');
+    assert.equal(before.remainingSeconds, 270);
+    const first = (await timer(s.attemptId, { start: true })).body;
+    assert.ok(first.startedAt);
+    const again = (await timer(s.attemptId, { start: true })).body;
+    assert.equal(again.startedAt, first.startedAt, 'pressing Start again never restarts it');
+    await clockAgo(s.attemptId, 100);
+    const reload = (await timer(s.attemptId)).body;
+    assert.ok(Math.abs(reload.elapsedSeconds - 100) < 3, 'a reload keeps the clock running');
+    assert.ok(Math.abs(reload.remainingSeconds - 170) < 3);
+    assert.equal(reload.speedFactor, 1);
+    await clockAgo(s.attemptId, 400);
+    const over = (await timer(s.attemptId)).body;
+    assert.equal(over.remainingSeconds, 0);
+    assert.equal(over.speedFactor, 0);
+    const late = await act(s.attemptId, { type: 'reveal', specimenId: sp.id, feature: publicIds(sp)[sp.features[0].id] });
+    assert.equal(late.status, 200, 'time up does not cut the level off');
+    assert.doesNotMatch(JSON.stringify([before, first, reload, over]), /"answer"|"accept"|"why"|"species"/, 'the clock carries no answers');
+  });
+
+  test('the server measures the time, the speed bonus only changes XP, and replays pay only the improvement on the total', async () => {
+    const run = async (secondsAgo) => {
+      const s = await start();
+      await playAll(s.attemptId);
+      await ageSession(ctx.models, s.attemptId, 600);
+      await clockAgo(s.attemptId, secondsAgo);
+      const r = await submit(s.attemptId, ids());
+      assert.equal(r.status, 201, JSON.stringify(r.body));
+      return { r, stored: await ctx.models.MissionAttempt.findOne({ sessionId: s.attemptId }).lean() };
+    };
+    // Slow: past the limit. Still a pass with the same score; 80% of the accuracy XP.
+    const slow = await run(400);
+    assert.ok(slow.stored.isPassed);
+    assert.ok(Math.abs(slow.stored.timeSpentSeconds - 400) <= 3, 'time spent is the server clock, not the 60 the page claimed');
+    assert.equal(slow.stored.timer.speedFactor, 0);
+    const full = (150 * slow.stored.score) / 100;
+    assert.equal(slow.stored.timer.totalXP, Math.round(full * 0.8));
+    assert.equal(slow.stored.timer.speedBonusXP, 0);
+    assert.equal(slow.stored.xpEarned, Math.round(full * 0.8));
+    assert.equal(slow.r.body.timer.limitSeconds, 270);
+    // Fast: under 40% of the limit. Same score, full XP; only the improvement is paid.
+    const fast = await run(60);
+    assert.equal(fast.stored.score, slow.stored.score, 'speed never changes the score');
+    assert.equal(fast.stored.timer.speedFactor, 1);
+    assert.equal(fast.stored.timer.totalXP, Math.round(full));
+    assert.equal(fast.stored.timer.accuracyXP + fast.stored.timer.speedBonusXP, fast.stored.timer.totalXP);
+    assert.equal(fast.stored.xpEarned, Math.round(full) - Math.round(full * 0.8));
+    // Half way between 40% and the limit, a third slower run earns nothing new.
+    const mid = await run(189);
+    assert.ok(Math.abs(mid.stored.timer.speedFactor - 0.5) < 0.03);
+    assert.equal(mid.stored.xpEarned, 0, 'no new best total, no XP');
+  });
+
+  test('an old attempt without a clock still counts as the best so far by its accuracy XP', async () => {
+    await ctx.models.MissionAttempt.create({ studentId: fx.ana._id, missionId: mission._id, score: 100, xpEarned: 150, timeSpentSeconds: 500, isPassed: true });
+    const s = await start();
+    await playAll(s.attemptId);
+    await ageSession(ctx.models, s.attemptId, 600);
+    await clockAgo(s.attemptId, 30);
+    const r = await submit(s.attemptId, ids());
+    assert.equal(r.status, 201);
+    assert.equal(r.body.xpEarned ?? (await ctx.models.MissionAttempt.findOne({ sessionId: s.attemptId })).xpEarned, 0, 'a full old run is already the most a run can earn');
+    const old = await ctx.models.MissionAttempt.findOne({ timer: { $exists: false } }).lean();
+    assert.equal(old.xpEarned, 150, 'old attempts are unchanged');
+  });
+
+  test('a page from before the update is refused with a clear message (409 lab_stale), and an old session without a clock is refused the same way, never a 500', async () => {
     const s = await start();
     const sp = level.specimens[0];
     for (const body of [{ type: 'reveal', specimenId: sp.id, feature: 'h1' }, { type: 'reveal', specimenId: sp.id, feature: 'h1', lab: 3 }]) {
@@ -604,18 +687,20 @@ describe('Bug Lab on the server', () => {
       assert.equal(r.body.code, 'lab_stale');
       assert.match(r.body.message, /start this level again/);
     }
-    // A session saved by the older game: its record is ignored, actions work on a fresh one, and an unfinished submit stays a 400.
+    // A session saved by the older game (lab 3, no clock): every route says "start this level again", nothing is changed.
     await ctx.models.MissionSession.updateOne({ _id: s.attemptId }, { $set: { pest: { v: 3, lab: 3, reveals: { [sp.id]: ['legs', 'wings'] }, key: { [sp.id]: { at: 'mouth', path: [] } }, species: {}, tries: { [sp.id]: 2 }, defense: {}, looks: [{ specimenId: sp.id }], hints: 2, hinted: [], guided: [] } } });
     const legs = sp.features.find((f) => f.cat === 'legs');
     const r = await act(s.attemptId, { type: 'reveal', specimenId: sp.id, feature: publicIds(sp)[legs.id] });
-    assert.equal(r.status, 200, 'the old session restarts');
-    const fresh = await ctx.models.MissionSession.findById(s.attemptId).lean();
-    assert.equal(fresh.pest.lab, LAB_VERSION);
-    assert.deepEqual(fresh.pest.reveals, { [sp.id]: [legs.id] });
-    assert.equal(fresh.pest.hints, undefined, 'old hints are gone');
+    const t = await timer(s.attemptId, { start: true });
     await ageSession(ctx.models, s.attemptId);
     const sub = await submit(s.attemptId, ids());
-    assert.equal(sub.status, 400);
-    assert.equal(sub.body.code, 'unfinished');
+    for (const res of [r, t, sub]) {
+      assert.equal(res.status, 409);
+      assert.equal(res.body.code, 'lab_stale');
+      assert.match(res.body.message, /start this level again/);
+    }
+    const kept = await ctx.models.MissionSession.findById(s.attemptId).lean();
+    assert.equal(kept.pest.lab, 3, 'the old record is left as it was');
+    assert.equal(await ctx.models.MissionAttempt.countDocuments({}), 0, 'nothing is saved');
   });
 });

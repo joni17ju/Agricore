@@ -3,7 +3,7 @@ import { useAuth } from '../../../context/AuthContext.jsx';
 import Icon from '../../common/Icon.jsx';
 import CoachTour from '../ipmfarm/CoachTour.jsx';
 import { SpeakerIcon, useMissionSound } from '../sound/MissionSound.jsx';
-import { pestAct } from '../../../services/missionService.js';
+import { pestAct, pestTimer } from '../../../services/missionService.js';
 import { LAB_VERSION, STEP_LABELS, catLabel } from '../../../utils/pestId.js';
 import { CharacterBadge } from '../scenario/Characters.jsx';
 import { useClinicLayout, useDialog } from '../clinic/clinicLayout.js';
@@ -14,6 +14,9 @@ import { groupOf, keyTitle, slotsOf } from './labText.js';
 import LensStage from './LensStage.jsx';
 import PestDex, { PhotoCredits } from './PestDex.jsx';
 import SpecimenPhoto from './SpecimenPhoto.jsx';
+import { ClockPill, StartPanel, TimeUpBanner } from './LabClock.jsx';
+import { useLabClock } from './useLabClock.js';
+import { timeLimitOf } from '../../../utils/speedBonus.js';
 import { DEMO_ID, DEMO_KEY, DEMO_PUBLIC, DEMO_SLOTS, buildPestTour, demoApi, readPestTour, rememberPestTour } from './pestTour.js';
 import '../clinic/coachTour.css';
 import './pest.css';
@@ -28,6 +31,14 @@ const serverApi = (attemptId) => {
     key: (specimenId, node, option) => act({ type: 'key', specimenId, node, option }),
     species: (specimenId, pick) => act({ type: 'species', specimenId, pick }),
     defend: (pest, card) => act({ type: 'defend', pest, card }),
+  };
+};
+/** The instructor preview's clock: kept on this device only (nothing is sent). */
+const localTimer = (limitSeconds) => {
+  let startedAt = null;
+  return async ({ start } = {}) => {
+    if (start && !startedAt) startedAt = new Date();
+    return { startedAt, serverNow: new Date(), limitSeconds };
   };
 };
 /** Ma'am Mila's first-use bubble in level 1 (shown until a question is unlocked once; remembered per user). */
@@ -146,6 +157,12 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
   const [toast, setToast] = useState(null);
   const [submitted, setSubmitted] = useState(false);
   const [tour, setTour] = useState(null);
+  // The clock (utils/speedBonus.js): Start after the tutorial; the server keeps the time and decides the bonus.
+  const attemptId = attempt?.id ?? autosave?.attemptId;
+  const limitSeconds = data.timeLimitSeconds ?? timeLimitOf(data);
+  const timer = useMemo(() => (givenApi || !attemptId ? localTimer(limitSeconds) : (body) => pestTimer(attemptId, body)), [givenApi, attemptId, limitSeconds]);
+  const markStale = useCallback(() => setStale(true), []);
+  const clock = useLabClock({ timer, limitSeconds, active: true, frozen: submitted, sound, onStale: markStale });
 
   const specimens = useMemo(() => (tour ? [DEMO_PUBLIC, ...data.specimens] : data.specimens), [tour, data.specimens]);
   const specimen = specimens.find((s) => s.id === selected) ?? specimens[0];
@@ -452,6 +469,8 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
           <button type="button" className="pid-btn is-primary" onClick={() => { try { if (autosave?.key) window.localStorage.removeItem(autosave.key); } catch { /* nothing to clear */ } window.location.reload(); }}>Start again</button>
         </div>
       )}
+      {clock.loaded && !clock.started && !tour && !submitted && !stale && <StartPanel clock={clock} onTutorial={() => startTour('full')} />}
+      {(clock.timeUp === 'live' || clock.timeUp === 'resume') && !submitted && <TimeUpBanner onClose={clock.dismissTimeUp} />}
       <header className="pid-top">
         <div className="pid-top__title">
           <strong>Level {level}</strong>
@@ -459,6 +478,7 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
         </div>
         {stepsBar}
         <div className="pid-top__tools">
+          <ClockPill clock={clock} calm={calm} />
           <span className="pid-progress" aria-label={`${doneCount} of ${real.length} specimens identified`}><Icon name="check-circle" size={14} /> {doneCount}/{real.length}</span>
           <button type="button" className="pid-topbtn pid-topbtn--dex" onClick={() => setOverlay('dex')} aria-label={`Pest Dex (${found.length} new this level)`} title="Pest Dex" data-tour="dex">
             <Icon name="book" size={20} />

@@ -143,6 +143,7 @@ export function buildPestTour({ level, data, mode = 'full' }) {
     ...(data.species ? [{ id: 'species', since: 3, target: 'key', title: 'Name the pest', text: 'From level 3, after the key you pick the pest from 3 or 4 cards. Read the damage and the habitat on the Field Card to choose.', before: (c) => c.openSection('key') }] : []),
     ...(hasDefend ? [{ id: 'defend', since: 4, target: 'steps', title: 'Defend the field', text: 'When every specimen is identified, the field opens. Drag the right natural enemy or tactic onto each pest (or tap a card, then a pest). One or two cards fit nothing.', before: (c) => c.closeSheets() }] : []),
     { id: 'dex', since: 1, target: 'dex', title: 'Your Pest Dex', text: 'Each specimen you identify goes into your Pest Dex with its photo, features, order, damage, enemies and tactics.' },
+    { id: 'clock', since: 1, target: 'clock', title: 'Beat the clock', text: 'After the tutorial, press Start and the clock runs. Finish early for bonus XP. At 00:00 you can still finish; only the bonus is gone.' },
     { id: 'finish', since: 1, target: 'finish', title: 'Finish the level', text: 'When every step is done, press Finish. You pass at 70%. Points come from the features you found, the key, ' + (data.species ? 'the species, ' : '') + (hasDefend ? 'the field defence, ' : '') + 'minus a little for extra reveals and wrong tries.' },
     { id: 'done', since: 1, target: null, title: 'Ready', text: 'The practice locust goes away now. Good luck in the lab! Replay this tutorial any time with "?".' },
   ];

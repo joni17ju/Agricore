@@ -2,7 +2,8 @@ import { Mission, MissionAttempt, Module, Progress, Section } from '../models/in
 import { httpError } from '../utils/http.js';
 import { rankSection } from './leaderboard.controller.js';
 import { listLessonOutlines } from './lesson.controller.js';
-import { PUBLISHED, missionForStudent } from '../utils/missionView.js';
+import { missionForStudent } from '../utils/missionView.js';
+import { PLAYABLE } from '../utils/playableMissions.js';
 
 /** How many of the top ranks the dashboard's leaderboard card shows. */
 const PREVIEW_ROWS = 5;
@@ -28,7 +29,7 @@ export async function getDashboard(req, res) {
   const [modules, lessons, missions, attempts, progress, section, ranking] = await Promise.all([
     Module.find().sort({ moduleNumber: 1 }).lean(),
     listLessonOutlines(),
-    Mission.find(PUBLISHED).sort({ lessonId: 1, levelNumber: 1 }).lean(),
+    Mission.find(PLAYABLE).sort({ lessonId: 1, levelNumber: 1 }).lean(),
     MissionAttempt.find({ studentId: user._id }).sort({ attemptedAt: -1 }).lean(),
     Progress.find({ studentId: user._id }).lean(),
     user.sectionId ? Section.findById(user.sectionId).select('sectionName').lean() : null,

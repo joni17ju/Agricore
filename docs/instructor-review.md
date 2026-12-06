@@ -64,6 +64,25 @@ Notes for the review:
       arthropods are written from Lesson 1 (exoskeleton, jointed
       appendages).
 
+## The clock and the speed bonus
+
+Each level has a clock of 90 seconds a specimen (4:30 for 3 specimens). The
+student presses Start after the tutorial; the server keeps the time.
+
+- The score and the pass mark (70) use **accuracy only**. A slow student can
+  still pass with full marks.
+- XP for a passed run is the accuracy XP times (0.8 + 0.2 x speed factor).
+  The speed factor is 1 when the level is finished within 40% of the time,
+  falls to 0 at the limit, and stays 0 after it. So a perfect slow run earns
+  80% of the level's XP and a perfect fast run 100%.
+- When the time runs out the student can keep playing; only the bonus is
+  gone.
+- Replays earn only the part of the total that beats the best earlier run.
+
+- [ ] **Time limit:** confirm 90 seconds a specimen is fair for your
+      students (it is `timeLimitSeconds` in each level and can be changed
+      in the content file).
+
 ## Teaching choices to confirm
 
 - [ ] **Level 6, barn owl:** included as a *vertebrate predator* of rats and

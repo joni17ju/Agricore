@@ -31,7 +31,7 @@ export const MODULE_COVERS = Object.freeze([
     moduleNumber: 3,
     title: 'Agricultural Entomology',
     coverImage: coverPath(3),
-    description: 'Use the hand lens and the key to find out what pest it is, then protect the field.',
+    description: "Find the pest's body parts with the hand lens, use the key to name it, and beat the clock for bonus XP.",
   },
   { moduleNumber: 4, title: 'Weed Science', coverImage: coverPath(4) },
   { moduleNumber: 5, title: 'Integrated Pest Management', coverImage: coverPath(5) },
