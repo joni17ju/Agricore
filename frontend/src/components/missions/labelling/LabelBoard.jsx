@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import Icon from '../../common/Icon.jsx';
 import { scrollParent, spreadAlong, useCompactLayout, useShortLandscape } from './labelHooks.js';
+import PhotoZoom from './PhotoZoom.jsx';
 
 const EDGE_GAP = 22;
 const prefersCalm = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -67,6 +68,8 @@ export default function LabelBoard({
   const colRefs = useRef({});
   const boxRefs = useRef({});
   const [aspect, setAspect] = useState(picture?.aspect ?? null);
+  const [loaded, setLoaded] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
   const [geo, setGeo] = useState(null);
   const [drag, setDrag] = useState(null);
   const [hover, setHover] = useState(null);
@@ -137,7 +140,7 @@ export default function LabelBoard({
       pts: Object.fromEntries(Object.entries(pts).map(([id, p]) => [id, { px: Math.round(p.px), py: Math.round(p.py) }])),
       // Numbered dots (portrait phones), relative to the picture frame.
       // The picture's own rectangle inside the frame (for the photo credit).
-      img: { right: Math.round(r.left - fr.left + r.width), bottom: Math.round(r.top - fr.top + r.height) },
+      img: { top: Math.round(r.top - fr.top), width: Math.round(r.width), right: Math.round(r.left - fr.left + r.width), bottom: Math.round(r.top - fr.top + r.height) },
       mk: Object.fromEntries(boxes.map((box) => [box.id, { x: Math.round(r.left - fr.left + (box.x / 100) * r.width), y: Math.round(r.top - fr.top + (box.y / 100) * r.height) }])),
       pos,
       need: Math.round(need),
@@ -373,18 +376,29 @@ export default function LabelBoard({
   const onImgLoad = (e) => {
     const img = e.currentTarget;
     if (img.naturalWidth && img.naturalHeight) setAspect(img.naturalWidth / img.naturalHeight);
+    setLoaded(true);
   };
+  // A photo already in the cache can finish loading before React listens for it.
+  useEffect(() => {
+    if (imgRef.current?.complete && imgRef.current.naturalWidth) setLoaded(true);
+  }, [src]);
   const lineClass = (id) => `lab-arrow ${marks?.[id] === true ? 'is-right' : marks?.[id] === false ? 'is-wrong' : ''} ${hover === id ? 'is-hover' : ''}`;
   const markerFor = (id) => `url(#${markerId}-${marks?.[id] === true ? 'right' : marks?.[id] === false ? 'wrong' : hover === id ? 'hover' : 'ink'})`;
 
   const photo = (
-    <div className="lab-photo" ref={frameRef} style={compact && aspect ? { aspectRatio: String(aspect) } : undefined}>
+    <div className={`lab-photo ${src && !loaded ? 'is-loading' : ''}`} ref={frameRef} style={compact && aspect ? { aspectRatio: String(aspect) } : undefined}>
       {src ? (
-        <img ref={imgRef} src={src} alt={alt} onLoad={onImgLoad} draggable={false} />
+        <img ref={imgRef} src={src} alt={alt} width={picture?.width} height={picture?.height} onLoad={onImgLoad} onError={() => setLoaded(true)} draggable={false} />
       ) : (
         <div className="lab-photo__art" role="img" aria-label={alt}>{picture?.node}</div>
       )}
-      {credit && <span className="lab-photo__credit" style={geo?.img ? { right: 'auto', bottom: 'auto', left: geo.img.right - 4, top: geo.img.bottom - 4 } : undefined}>{credit}</span>}
+      {src && !loaded && <span className="lab-photo__wait" role="status">Loading photo...</span>}
+      {src && loaded && (
+        <button type="button" className="lab-photo__zoom" onClick={() => { setZoomed(true); sound.click?.(); }} style={geo?.img ? { right: 'auto', left: geo.img.right - 6, top: geo.img.top + 6 } : undefined} aria-label="Zoom in on the photo">
+          <Icon name="zoom-in" size={18} /><span className="lab-photo__zoom-text">Zoom</span>
+        </button>
+      )}
+      {credit && <span className="lab-photo__credit" style={geo?.img ? { right: 'auto', bottom: 'auto', left: geo.img.right - 4, top: geo.img.bottom - 4, width: 'max-content', maxWidth: Math.max(80, geo.img.width - 8) } : undefined}>{credit}</span>}
       {compact && geo && (
         <div className="lab-markers" aria-hidden="true">
           {boxes.map((box) => (
@@ -467,6 +481,10 @@ export default function LabelBoard({
         </div>
         <div className="lab-foot__right">{tools}</div>
       </div>
+
+      {zoomed && (
+        <PhotoZoom src={src} alt={alt} width={picture?.width} height={picture?.height} credit={credit} pins={boxes.map((b) => ({ id: b.id, x: b.x, y: b.y, n: numberOf[b.id] }))} onClose={() => setZoomed(false)} />
+      )}
 
       {drag && (
         <div className="lab-card lab-card--ghost" style={{ left: drag.x, top: drag.y, minWidth: Math.min(drag.w, 220) }} aria-hidden="true">

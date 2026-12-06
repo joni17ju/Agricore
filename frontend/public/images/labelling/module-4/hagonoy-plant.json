@@ -1,49 +1,57 @@
 {
   "id": "hagonoy-plant",
-  "status": "pending photo",
+  "status": "ready",
   "title": "Hagonoy (Siam weed)",
-  "intro": "Hagonoy (Chromolaena odorata) is an invasive shrub that takes over pastures, plantations and roadsides.",
+  "intro": "Hagonoy (Chromolaena odorata) is an invasive shrub that takes over pastures, farms and roadsides. Here a young plant grows in a grassy field.",
   "photo": "hagonoy-plant.jpg",
-  "credit": "",
-  "license": "",
+  "credit": "Vengolis, Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
   "labels": [
     {
-      "id": "flowers",
-      "text": "Pale-lilac flower heads",
-      "x": 50,
-      "y": 10,
+      "id": "stem",
+      "text": "Hairy stem",
+      "x": 46,
+      "y": 7,
       "side": "auto",
-      "fact": "Clusters of pale-lilac to white flower heads appear in the dry season."
+      "fact": "Young stems are soft and hairy. Old stems become woody."
     },
     {
       "id": "opposite",
       "text": "Opposite leaves",
-      "x": 30,
-      "y": 40,
+      "x": 37,
+      "y": 37,
       "side": "auto",
       "fact": "Leaves grow in pairs, opposite each other on the stem."
     },
     {
       "id": "three-veined",
-      "text": "Three-veined, toothed leaf",
-      "x": 72,
-      "y": 45,
+      "text": "Three main veins",
+      "x": 61,
+      "y": 62,
       "side": "auto",
-      "fact": "Each triangular leaf has three main veins and a toothed edge, and smells when crushed."
+      "fact": "Each leaf has three main veins that start near the base."
     },
     {
-      "id": "stem",
-      "text": "Hairy stem",
-      "x": 50,
-      "y": 80,
+      "id": "toothed",
+      "text": "Toothed leaf edge",
+      "x": 69.2,
+      "y": 25,
       "side": "auto",
-      "fact": "Young stems are soft and hairy; old stems become woody."
+      "fact": "The leaf edge has large teeth. The leaves smell strong when crushed."
+    },
+    {
+      "id": "grass",
+      "text": "Grass being crowded out",
+      "x": 90,
+      "y": 70,
+      "side": "auto",
+      "fact": "Hagonoy grows fast and shades out the grass that animals need for food."
     }
   ],
   "decoys": [
     {
       "id": "swollen",
-      "text": "Swollen petioles"
+      "text": "Swollen leaf stalk"
     },
     {
       "id": "spines",

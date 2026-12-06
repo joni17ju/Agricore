@@ -82,8 +82,44 @@
 .lab-photo__art { position: absolute; inset: 0; }
 .lab-photo__art > svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 6px 14px rgba(21, 60, 35, 0.2)); }
 .lab-photo__art > svg > rect:first-of-type { rx: 16px; ry: 16px; }
+/* Real photos: a calm, plain light background instead of the cartoon field. */
+.lab-game--photo { background: linear-gradient(180deg, #f3f8f1 0%, #e9f2e6 100%); background-color: #eef5eb; }
+/* While the photo loads: a soft placeholder in the photo's own space (its size is known, so nothing jumps). */
+.lab-photo img { transition: opacity 0.25s ease; }
+.lab-photo.is-loading img { opacity: 0; }
+.lab-photo.is-loading::before { content: ''; position: absolute; inset: 0; border-radius: 12px; background: linear-gradient(100deg, #e3ece0 30%, #f2f7f0 50%, #e3ece0 70%) 0 0 / 300% 100%; animation: lab-photo-wait 1.4s linear infinite; }
+.lab-photo__wait { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 4px 10px; border-radius: 8px; background: #fff; color: #33513d; font-size: 0.85rem; font-weight: 700; }
+@keyframes lab-photo-wait { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .lab-photo.is-loading::before { animation: none; } }
+.lab-photo__zoom[style] { transform: translateX(-100%); }
+.lab-photo__zoom { position: absolute; right: 6px; top: 6px; z-index: 3; display: inline-flex; align-items: center; gap: 4px; min-width: 44px; min-height: 44px; padding: 4px 10px; border: 2px solid #155a2e; border-radius: 10px; background-color: #fff; color: #155a2e; font: inherit; font-size: 0.85rem; font-weight: 800; cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); }
+.lab-photo__zoom:hover { background-color: #e4f3e6; }
+.lab-photo__zoom:focus-visible { outline: 3px solid #0b3a22; outline-offset: 2px; }
 .lab-photo__credit[style] { transform: translate(-100%, -100%); }
-.lab-photo__credit { position: absolute; right: 6px; bottom: 4px; z-index: 2; max-width: 70%; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.82); color: #4b5d51; font-size: 0.68rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* The zoom view: over the whole screen, dark around the photo so its detail stands out. */
+.lab-zoom { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; background: rgba(12, 22, 15, 0.94); color: #fff; }
+.lab-zoom__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top)); }
+.lab-zoom__title { min-width: 0; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lab-zoom__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lab-zoom__btn { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 4px 10px; border: 2px solid #fff; border-radius: 10px; background-color: #fff; color: #14542b; font: inherit; font-weight: 800; cursor: pointer; }
+.lab-zoom__btn:disabled { border-style: dashed; background-color: #d9e2db; color: #3b4b41; cursor: not-allowed; }
+.lab-zoom__btn.is-close { border-color: #0b3a22; background-color: #0f7a3a; color: #fff; }
+.lab-zoom__btn:focus-visible { outline: 3px solid #ffd23f; outline-offset: 2px; }
+.lab-zoom__level { min-width: 3.2em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lab-zoom__view { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; cursor: zoom-in; }
+.lab-zoom__view.is-zoomed { cursor: grab; }
+.lab-zoom__layer { position: absolute; inset: 8px; display: flex; align-items: center; justify-content: center; transform-origin: 50% 50%; }
+.lab-zoom__frame { position: relative; max-width: 100%; max-height: 100%; }
+.lab-zoom__frame img { display: block; max-width: 100%; max-height: calc(100dvh - 140px); width: auto; height: auto; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.lab-zoom__pin { position: absolute; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid #fff; border-radius: 50%; background: #0f7a3a; color: #fff; font-size: 0.8rem; font-weight: 800; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); pointer-events: none; }
+.lab-zoom__help { margin: 0; padding: 6px 12px; padding-bottom: max(8px, env(safe-area-inset-bottom)); font-size: 0.8rem; text-align: center; color: #dfe9e1; }
+@media (forced-colors: active) {
+  .lab-photo__zoom, .lab-zoom__btn { border-color: ButtonText; background-color: ButtonFace; color: ButtonText; }
+  .lab-zoom__pin { border-color: CanvasText; background: Highlight; color: HighlightText; }
+}
+@media (max-width: 420px) { .lab-photo__zoom-text { display: none; } }
+.lab-photo__credit { position: absolute; right: 6px; bottom: 4px; z-index: 2; max-width: calc(100% - 12px); padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.82); color: #4b5d51; font-size: 0.68rem; line-height: 1.25; text-align: right; overflow-wrap: anywhere; }
 
 /* Arrows: thin dark lines with a small arrowhead, from each box to its exact point. */
 .lab-arrows { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; overflow: visible; }
@@ -273,34 +309,9 @@
 .lab-final { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; color: #fff; }
 .lab-final__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; text-align: center; }
 .lab-final__title { font-size: 1.05rem; }
-.lab-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
-.lab-actions__row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
-.lab-actions__reason { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.85rem; font-weight: 700; }
-.lab-act {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 46px;
-  padding: 6px 16px;
-  border: 2px solid #cfe6d4;
-  border-radius: 12px;
-  background: #fff;
-  color: var(--lab-green-dark);
-  font: inherit;
-  font-size: 0.95rem;
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.14);
-}
-.lab-act.is-primary { border-color: #f3c84b; background: linear-gradient(180deg, #ffe07a, #f3c84b); color: #3b2a00; box-shadow: 0 4px 0 #b98d12; }
-.lab-act:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.14); }
-.lab-act:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }
-.lab-act:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.lab-act__short { display: none; }
-/* On the result screen the same buttons sit on the page, not on the green tray. */
-.mission-result .lab-actions { padding: 14px; border-radius: 16px; background: linear-gradient(180deg, var(--lab-green-mid, #2f9c55), var(--lab-green, #1f7a3f)); color: #fff; }
+/* The end-of-level buttons (.lab-actions, .lab-act) are styled in ONE place: levelActions.css.
+   On the green tray the green main button gets a white ring so it stands apart. */
+.lab-final .lab-act.is-primary, .lab-fix .lab-act.is-primary { box-shadow: 0 0 0 2px #fff, 0 4px 0 #0b3a22; }
 
 /* ── Portrait phones: picture on top with numbered dots, boxes under it, tray and bar fixed at the bottom ── */
 .lab-markers { position: absolute; inset: 0; pointer-events: none; }

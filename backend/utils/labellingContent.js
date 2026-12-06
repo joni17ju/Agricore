@@ -45,6 +45,57 @@ export function imageSize(buf) {
   return null;
 }
 
+/** JSON files in a module folder that are not rounds. */
+const NOT_ROUNDS = ['missions.json', 'credits.json'];
+
+/**
+ * Licences a photo may have: public domain, CC0, CC BY or CC BY-SA (any
+ * version). Never NC (non-commercial), ND (no changes) or "all rights reserved".
+ */
+export function isAllowedLicence(name) {
+  const s = String(name ?? '').trim().toLowerCase();
+  if (!s || /\b(nc|nd)\b|non-?commercial|no ?deriv|all rights/.test(s)) return false;
+  return /^(cc0|public domain|cc by(-sa)?( \d(\.\d)?)?|public domain mark( \d\.\d)?)$/.test(s);
+}
+
+/** credits.json: one entry per photo file (author, source, licence). */
+function readCredits(dir, problems) {
+  const file = path.join(dir, 'credits.json');
+  if (!fs.existsSync(file)) return null;
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (e) {
+    problems.push(`credits.json is not valid JSON (${e.message}).`);
+    return null;
+  }
+}
+
+/** Why a photo's credit entry is not good enough (empty list when it is). */
+function licenceProblems(credits, photo) {
+  if (!credits) return [];
+  const c = credits[photo];
+  if (!c) return [`credits.json has no entry for ${photo} (who took it, where it is from, its licence).`];
+  const out = [];
+  for (const k of ['author', 'source', 'license', 'licenseUrl', 'original']) if (!c[k]) out.push(`credits.json: ${photo} needs "${k}".`);
+  if (c.license && !isAllowedLicence(c.license)) out.push(`credits.json: ${photo} has the licence "${c.license}"; only CC0, public domain, CC BY or CC BY-SA are allowed.`);
+  return out;
+}
+
+/**
+ * Points closer than 8% of the photo's long side: their pins would sit on top
+ * of each other under a finger on a phone.
+ */
+export function crowdedPoints(labels, { width, height }) {
+  const list = Array.isArray(labels) ? labels : [];
+  const long = Math.max(width, height);
+  const out = [];
+  list.forEach((a, i) => list.slice(i + 1).forEach((b) => {
+    const d = Math.hypot(((a.x - b.x) * width) / 100, ((a.y - b.y) * height) / 100);
+    if (d < 0.08 * long) out.push(`The points "${a.text}" and "${b.text}" are very close; move them apart so a finger can tell them apart.`);
+  }));
+  return out;
+}
+
 /** Everything about one module folder: its missions and the state of every round. */
 export function loadLabellingModule(slug, root = LABELLING_ROOT) {
   const dir = path.join(root, slug);
@@ -58,7 +109,8 @@ export function loadLabellingModule(slug, root = LABELLING_ROOT) {
   } catch (e) {
     out.problems.push(`missions.json is missing or not valid JSON (${e.message}).`);
   }
-  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.json') && f !== 'missions.json').sort()) {
+  out.credits = readCredits(dir, out.problems);
+  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.json') && !NOT_ROUNDS.includes(f)).sort()) {
     const id = file.replace(/\.json$/, '');
     const info = { id, file, state: STATES.INVALID, problems: [], warnings: [], data: null, image: null };
     out.rounds[id] = info;
@@ -83,13 +135,15 @@ export function loadLabellingModule(slug, root = LABELLING_ROOT) {
       if (size && Math.max(size.width, size.height) < 800) info.warnings.push(`The photo is only ${size.width}×${size.height}; labels may be hard to see.`);
       if (!size) info.warnings.push('Could not read the photo size (is it a real JPG, WebP or PNG?).');
     }
-    const round = toRound(slug, data);
+    const round = toRound(slug, data, info.image);
     const { errors, warnings } = validateLabellingScenario({ rounds: [round] });
     info.problems.push(...errors.map((e) => e.message));
     info.warnings.push(...warnings.filter((w) => w.path !== 'rounds' && !w.path.endsWith('.credit')).map((w) => w.message));
     // Credits matter once there is a photo to credit.
     if (info.image && !data.credit) info.warnings.push('No photo credit yet (who took the photo).');
     if (info.image && !data.license) info.warnings.push('No license yet (for example "CC BY 4.0" or "Used with permission").');
+    if (info.image) info.problems.push(...licenceProblems(out.credits, photo));
+    if (info.image?.width) info.warnings.push(...crowdedPoints(data.labels, info.image));
     if (info.problems.length) info.state = STATES.INVALID;
     else if (!info.image) info.state = STATES.PENDING;
     else if (data.status !== 'ready') info.state = STATES.CALIBRATE;
@@ -99,13 +153,17 @@ export function loadLabellingModule(slug, root = LABELLING_ROOT) {
   return out;
 }
 
-/** A round file as it goes into scenarioData. */
-export function toRound(slug, data) {
+/**
+ * A round file as it goes into scenarioData. The photo's width and height go
+ * with it so the game can keep the right space for the photo before it loads.
+ */
+export function toRound(slug, data, image = null) {
   return {
     id: data.id,
     title: data.title,
     intro: data.intro ?? '',
     image: `/images/labelling/${slug}/${data.photo}`,
+    ...(image?.width && image?.height ? { width: image.width, height: image.height } : {}),
     credit: data.credit ?? '',
     license: data.license ?? '',
     labels: Array.isArray(data.labels) ? data.labels : [],
@@ -130,7 +188,7 @@ export function buildLabellingMission(mod, entry, { minRounds = 3 } = {}) {
     subtitle: 'Labelling Activity',
     triesPerRound: entry.triesPerRound ?? 3,
     hintsPerRound: entry.hintsPerRound ?? 2,
-    rounds: ready.map((id) => toRound(mod.slug, mod.rounds[id].data)),
+    rounds: ready.map((id) => toRound(mod.slug, mod.rounds[id].data, mod.rounds[id].image)),
   };
   const { errors } = validateLabellingScenario(scenarioData);
   if (errors.length) return { ready, waiting, scenarioData: null, errors };

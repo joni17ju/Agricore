@@ -1,51 +1,51 @@
 {
   "id": "spiny-amaranth-plant",
-  "status": "pending photo",
-  "title": "Spiny amaranth: the whole plant",
+  "status": "ready",
+  "title": "Spiny amaranth in flower",
   "intro": "Spiny amaranth (Amaranthus spinosus) is a broadleaf (dicot) weed of upland crops.",
   "photo": "spiny-amaranth-plant.jpg",
-  "credit": "",
-  "license": "",
+  "credit": "Dinesh Valke from Thane, India, Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
   "labels": [
     {
       "id": "flower-spike",
-      "text": "Flower spikes",
-      "x": 50,
-      "y": 10,
+      "text": "Flower spike",
+      "x": 67,
+      "y": 21,
       "side": "auto",
-      "fact": "Dense spikes of tiny flowers produce huge numbers of small, shiny seeds."
+      "fact": "Long spikes of tiny flowers make huge numbers of small, shiny seeds."
+    },
+    {
+      "id": "clusters",
+      "text": "Flower cluster at a leaf base",
+      "x": 45,
+      "y": 40,
+      "side": "auto",
+      "fact": "Smaller flower clusters also grow where leaves and branches join the stem."
     },
     {
       "id": "blade",
       "text": "Broad leaf blade",
-      "x": 75,
-      "y": 35,
+      "x": 84.3,
+      "y": 54,
       "side": "auto",
       "fact": "Broadleaves have wide, flat blades with netted veins."
     },
     {
-      "id": "spines",
-      "text": "Paired spines at the leaf base",
-      "x": 35,
-      "y": 45,
+      "id": "petiole",
+      "text": "Leaf stalk (petiole)",
+      "x": 24.7,
+      "y": 50,
       "side": "auto",
-      "fact": "Sharp spines in pairs where each leaf joins the stem make the plant painful to pull."
+      "fact": "A long stalk joins each leaf to the stem. Grasses have no leaf stalk."
     },
     {
       "id": "stem",
-      "text": "Branching stem",
-      "x": 50,
-      "y": 60,
+      "text": "Main stem",
+      "x": 48,
+      "y": 82,
       "side": "auto",
-      "fact": "The reddish stem branches freely, unlike a grass or sedge."
-    },
-    {
-      "id": "taproot",
-      "text": "Taproot",
-      "x": 50,
-      "y": 92,
-      "side": "auto",
-      "fact": "A dicot has one main root that grows down deep."
+      "fact": "The thick stem branches freely, unlike a grass or a sedge."
     }
   ],
   "decoys": [

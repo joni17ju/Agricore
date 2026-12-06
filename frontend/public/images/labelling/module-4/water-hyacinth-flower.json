@@ -1,35 +1,51 @@
 {
   "id": "water-hyacinth-flower",
-  "status": "pending photo",
+  "status": "ready",
   "title": "The water hyacinth flower",
   "intro": "The flower is beautiful, but the plant is a serious pest.",
   "photo": "water-hyacinth-flower.jpg",
-  "credit": "",
-  "license": "",
+  "credit": "Bernard DUPONT from FRANCE, Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
   "labels": [
-    {
-      "id": "petals",
-      "text": "Lavender petals",
-      "x": 30,
-      "y": 40,
-      "side": "auto",
-      "fact": "Six lavender petals per flower."
-    },
     {
       "id": "spot",
       "text": "Yellow patch on the upper petal",
-      "x": 50,
-      "y": 25,
+      "x": 46,
+      "y": 27,
       "side": "auto",
       "fact": "A yellow spot edged with blue on the top petal guides insects to the nectar."
     },
     {
-      "id": "spike",
-      "text": "Flower spike",
-      "x": 60,
-      "y": 80,
+      "id": "petals",
+      "text": "Lavender petal",
+      "x": 62,
+      "y": 43,
       "side": "auto",
-      "fact": "Many flowers open together on one upright spike."
+      "fact": "Each flower has six lavender petals."
+    },
+    {
+      "id": "stamens",
+      "text": "Curved stamens",
+      "x": 36,
+      "y": 55,
+      "side": "auto",
+      "fact": "Thin, curved stamens carry the pollen."
+    },
+    {
+      "id": "stalk",
+      "text": "Flower stalk",
+      "x": 39,
+      "y": 78,
+      "side": "auto",
+      "fact": "Many flowers open together on one upright stalk."
+    },
+    {
+      "id": "leaf",
+      "text": "Glossy leaf",
+      "x": 88,
+      "y": 75,
+      "side": "auto",
+      "fact": "The leaves are thick, smooth and shiny."
     }
   ],
   "decoys": [

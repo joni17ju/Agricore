@@ -10,6 +10,7 @@
       "rounds": [
         "goosegrass-whole-plant",
         "grass-leaf-junction",
+        "goosegrass-seed-head",
         "grass-stem-cut",
         "grass-seedling"
       ]
@@ -21,9 +22,9 @@
       "instructions": "Label the parts of purple nutsedge and see why sedges are not grasses.",
       "rounds": [
         "nutsedge-whole-plant",
-        "sedge-stem-cut",
         "nutsedge-tubers",
-        "nutsedge-flower-head"
+        "nutsedge-flower-head",
+        "sedge-stem-cut"
       ]
     },
     {
@@ -33,10 +34,11 @@
       "instructions": "Label the parts of spiny amaranth and other broadleaf (dicot) weeds.",
       "rounds": [
         "spiny-amaranth-plant",
+        "amaranth-spines",
         "broadleaf-leaf",
         "amaranth-taproot",
-        "amaranth-seed-head",
-        "broadleaf-seedling"
+        "broadleaf-seedling",
+        "amaranth-seed-head"
       ]
     },
     {

@@ -1,51 +1,51 @@
 {
   "id": "grass-leaf-junction",
-  "status": "pending photo",
+  "status": "ready",
   "title": "Where a grass leaf meets the stem",
-  "intro": "Close up, the joint between leaf and stem shows the parts used to tell grasses apart.",
+  "intro": "A close look at goosegrass where the leaf blade joins the sheath. These small parts help tell grasses apart.",
   "photo": "grass-leaf-junction.jpg",
-  "credit": "",
-  "license": "",
+  "credit": "Harry Rose from South West Rocks, Australia, Wikimedia Commons",
+  "license": "CC BY 2.0",
   "labels": [
     {
       "id": "blade",
       "text": "Leaf blade",
-      "x": 70,
-      "y": 20,
+      "x": 51,
+      "y": 22,
       "side": "auto",
       "fact": "The flat, narrow part of the leaf that catches light."
     },
     {
       "id": "ligule",
       "text": "Ligule",
-      "x": 52,
-      "y": 45,
+      "x": 55,
+      "y": 47,
       "side": "auto",
-      "fact": "A small membrane or fringe of hairs where the blade meets the sheath. Its shape helps identify grass species."
-    },
-    {
-      "id": "collar",
-      "text": "Collar",
-      "x": 40,
-      "y": 52,
-      "side": "auto",
-      "fact": "The band at the back of the leaf where the blade joins the sheath."
+      "fact": "A small, thin flap where the blade meets the sheath. Its shape helps name the grass."
     },
     {
       "id": "sheath",
       "text": "Leaf sheath",
-      "x": 45,
-      "y": 72,
+      "x": 53,
+      "y": 64,
       "side": "auto",
       "fact": "The lower part of the leaf wraps around the stem like a tube."
     },
     {
-      "id": "node",
-      "text": "Node",
-      "x": 48,
-      "y": 92,
+      "id": "hairs",
+      "text": "Long hairs at the leaf base",
+      "x": 64,
+      "y": 40,
       "side": "auto",
-      "fact": "The solid joint of the stem, where the sheath is attached."
+      "fact": "Goosegrass has a few long, soft hairs where the blade and sheath meet."
+    },
+    {
+      "id": "veins",
+      "text": "Parallel veins",
+      "x": 12,
+      "y": 38,
+      "side": "auto",
+      "fact": "The veins run side by side along the whole leaf, the mark of a monocot."
     }
   ],
   "decoys": [

@@ -287,6 +287,9 @@ export async function createMissionAttempt(req, res) {
     if (LABELLING_GAMES.includes(gameType) && !session?.labelling?.key) {
       throw sessionError(409, 'attempt_invalid', 'This try was started before an update. Please restart the mission.');
     }
+    if (LABELLING_GAMES.includes(gameType) && !keyFitsScenario(mission.scenarioData, session.labelling.key)) {
+      throw sessionError(409, 'attempt_invalid', STALE_LABELLING);
+    }
     if (PEST_GAMES.includes(gameType) && !session?.pest) {
       throw sessionError(409, 'attempt_invalid', 'This try was started before an update. Please restart the mission.');
     }
@@ -517,6 +520,24 @@ async function gameTypeOf(mission) {
   return module ? missionGameType(module, mission) : null;
 }
 
+const STALE_LABELLING = 'This level was updated while you were playing. Please start it again.';
+
+/**
+ * Whether a session's answer key was dealt for the mission as it is now. When
+ * a level is updated (new photos, new labels) an attempt started before keeps
+ * the old key: it must start again instead of being checked or scored against
+ * rounds it never showed.
+ */
+function keyFitsScenario(data, key) {
+  if (!key || typeof key !== 'object') return false;
+  return roundsOf(data).every((r) => {
+    const map = key[r.id];
+    if (!map || typeof map !== 'object') return false;
+    const dealt = new Set(Object.values(map));
+    return r.labels.every((l) => dealt.has(l.id));
+  });
+}
+
 /** The student's own in-progress labelling session (photo labelling or drag-and-drop), with its mission. */
 async function labellingSession(req) {
   const attemptId = req.params.attemptId;
@@ -530,6 +551,7 @@ async function labellingSession(req) {
   if (!session.labelling?.key) throw httpError(400, 'This attempt is not a labelling activity.');
   const mission = await Mission.findById(session.missionId).lean();
   if (!mission) throw httpError(404, 'Mission not found.');
+  if (!keyFitsScenario(mission.scenarioData, session.labelling.key)) throw sessionError(409, 'attempt_invalid', STALE_LABELLING);
   const roundId = String(req.body?.roundId ?? '');
   if (!roundsOf(mission.scenarioData).some((r) => r.id === roundId)) throw httpError(400, 'Unknown round.');
   const rec = session.labelling.rounds?.[roundId] ?? {};

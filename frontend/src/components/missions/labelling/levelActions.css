@@ -1,30 +1,65 @@
-/* The end-of-level buttons (every game type: the result screen and the labelling stage). */
+/* The end-of-level buttons (every game type: the result screen, the labelling stage and the Plant Clinic footer).
+ *
+ * This file is the ONE place these buttons are styled. Every colour is a plain
+ * value (no CSS variable that may be missing where the button is used, no
+ * gradient as the only background), so the button looks the same whatever
+ * the page around it and whatever stylesheet loads last. Contrast (text on
+ * button): primary white on #0f7a3a 5.4:1; secondary #14542b on white 9.1:1;
+ * disabled #3b4b41 on #e9eee6 8.6:1. The focus ring has a white and a dark
+ * band, so it shows on light and on green backgrounds.
+ */
 .lab-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
 .lab-actions__row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
 .lab-actions__reason { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.85rem; font-weight: 700; text-align: center; }
+
 .lab-act {
+  position: relative;
+  z-index: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
+  min-width: 0;
   max-width: 100%;
   min-height: 46px;
   padding: 6px 16px;
-  border: 2px solid #cfe6d4;
+  border: 2px solid #15924a;
   border-radius: 12px;
-  background: #fff;
-  color: var(--lab-green-dark, #14542b);
+  background-color: #fff;
+  background-image: none;
+  color: #14542b;
+  opacity: 1;
   font: inherit;
   font-size: 0.95rem;
   font-weight: 800;
   line-height: 1.2;
   text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
   cursor: pointer;
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.14);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.16);
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
 }
-.lab-act.is-primary { border-color: #f3c84b; background: linear-gradient(180deg, #ffe07a, #f3c84b); color: #3b2a00; box-shadow: 0 4px 0 #b98d12; }
-.lab-act:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.14); }
-.lab-act:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }
-.lab-act:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.lab-act .icon { flex: none; }
+.lab-act:hover:not(:disabled) { background-color: #effaf2; }
+.lab-act.is-primary { border-color: #0b3a22; background-color: #0f7a3a; background-image: none; color: #fff; box-shadow: 0 4px 0 #0b3a22; }
+.lab-act.is-primary:hover:not(:disabled) { background-color: #0e6b33; }
+.lab-act:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.16); }
+/* Disabled: solid and readable (never faded to see-through white); the reason is shown under the row. */
+.lab-act:disabled,
+.lab-act.is-primary:disabled { border: 2px dashed #8a968d; background-color: #e9eee6; color: #3b4b41; box-shadow: none; cursor: not-allowed; opacity: 1; }
+.lab-act:focus-visible { outline: 3px solid #0b3a22; outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
 .lab-act__short { display: none; }
-.mission-result .lab-actions { padding: 14px; border-radius: 16px; background: linear-gradient(180deg, var(--lab-green-mid, #2f9c55), var(--lab-green, #1f7a3f)); color: #fff; }
+
+/* On the result screen the buttons sit in a light panel (the green primary stands out on it). */
+.mission-result .lab-actions { padding: 14px; border: 2px solid #b9ebcb; border-radius: 16px; background-color: #effaf2; color: #14542b; }
+
+/* High-contrast (forced colours) mode: system colours, a clear border on every button. */
+@media (forced-colors: active) {
+  .lab-act { border: 2px solid ButtonText; background-color: ButtonFace; color: ButtonText; box-shadow: none; }
+  .lab-act.is-primary { border-color: Highlight; background-color: Highlight; color: HighlightText; }
+  .lab-act:disabled, .lab-act.is-primary:disabled { border-color: GrayText; background-color: ButtonFace; color: GrayText; }
+  .lab-act:focus-visible { outline: 3px solid Highlight; }
+}

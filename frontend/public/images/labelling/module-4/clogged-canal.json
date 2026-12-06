@@ -1,43 +1,43 @@
 {
   "id": "clogged-canal",
-  "status": "pending photo",
-  "title": "A clogged irrigation canal",
-  "intro": "Mats of water hyacinth block canals, slow the water and starve fields of irrigation.",
+  "status": "ready",
+  "title": "A clogged canal",
+  "intro": "Mats of water hyacinth block canals, slow the water and keep it from reaching the fields.",
   "photo": "clogged-canal.jpg",
-  "credit": "",
-  "license": "",
+  "credit": "Wilfredo Rodríguez (Wilfredor), Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
   "labels": [
     {
       "id": "mat",
       "text": "Floating mat",
-      "x": 50,
-      "y": 45,
-      "side": "auto",
-      "fact": "Plants knit together into mats so dense that people can almost walk on them."
-    },
-    {
-      "id": "canal",
-      "text": "Irrigation canal",
-      "x": 30,
+      "x": 58,
       "y": 75,
       "side": "auto",
-      "fact": "Blocked canals deliver less water to the fields downstream."
+      "fact": "Plants join together into mats so thick that no open water is left."
     },
     {
-      "id": "bank",
-      "text": "Canal bank",
-      "x": 85,
-      "y": 70,
+      "id": "wall",
+      "text": "Concrete canal wall",
+      "x": 18,
+      "y": 63,
       "side": "auto",
-      "fact": "Mats pile up against banks, structures and gates."
+      "fact": "Mats pile up against walls, banks and gates."
     },
     {
-      "id": "daughters",
-      "text": "Daughter plants spreading",
-      "x": 70,
-      "y": 25,
+      "id": "distance",
+      "text": "Canal blocked far into the distance",
+      "x": 47,
+      "y": 24,
       "side": "auto",
-      "fact": "New plants on runners push into open water and keep the mat growing."
+      "fact": "The mat fills the canal for a long way, so little water can flow."
+    },
+    {
+      "id": "land",
+      "text": "Dry ground beside the canal",
+      "x": 82,
+      "y": 32,
+      "side": "auto",
+      "fact": "Land that needs the water stays dry when the canal is blocked."
     }
   ],
   "decoys": [

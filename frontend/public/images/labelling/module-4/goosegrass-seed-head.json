@@ -1,0 +1,45 @@
+{
+  "id": "goosegrass-seed-head",
+  "status": "ready",
+  "title": "The goosegrass seed head",
+  "intro": "Seen from above, the seed head of goosegrass looks like an open hand.",
+  "photo": "goosegrass-seed-head.jpg",
+  "credit": "Prenn, Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "labels": [
+    {
+      "id": "spike",
+      "text": "Finger-like spike",
+      "x": 69,
+      "y": 22,
+      "side": "auto",
+      "fact": "Each finger is a spike. Most heads have 3 to 7 of them."
+    },
+    {
+      "id": "spikelets",
+      "text": "Spikelets in two rows",
+      "x": 38,
+      "y": 33,
+      "side": "auto",
+      "fact": "Small spikelets sit close together in two rows along one side of each spike. Each one holds a few seeds."
+    },
+    {
+      "id": "tip",
+      "text": "Stem tip where the spikes meet",
+      "x": 50,
+      "y": 51,
+      "side": "auto",
+      "fact": "All the spikes start from the same point at the top of the stem, like fingers from a hand."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "panicle",
+      "text": "Open, airy panicle"
+    },
+    {
+      "id": "tri-stem",
+      "text": "Triangular, solid stem"
+    }
+  ]
+}

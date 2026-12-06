@@ -1,43 +1,43 @@
 {
   "id": "amaranth-taproot",
-  "status": "pending photo",
-  "title": "Spiny amaranth roots",
-  "intro": "Pulled out of the soil, the roots show it is a dicot.",
+  "status": "ready",
+  "title": "Pigweed roots",
+  "intro": "A pigweed (Amaranthus blitoides, a close cousin of spiny amaranth) pulled out of the soil. Its roots show it is a dicot.",
   "photo": "amaranth-taproot.jpg",
-  "credit": "",
-  "license": "",
+  "credit": "SB Johnny, Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
   "labels": [
     {
       "id": "taproot",
       "text": "Taproot",
       "x": 50,
-      "y": 70,
-      "side": "auto",
-      "fact": "One thick main root grows straight down and can reach water deep in the soil."
-    },
-    {
-      "id": "laterals",
-      "text": "Lateral roots",
-      "x": 75,
       "y": 80,
       "side": "auto",
-      "fact": "Side roots branch off the taproot."
+      "fact": "One main root grows straight down and can reach water deep in the soil."
     },
     {
       "id": "crown",
       "text": "Root crown",
       "x": 50,
-      "y": 35,
+      "y": 55,
       "side": "auto",
-      "fact": "The point where the root meets the stem."
+      "fact": "The point where the root meets the stems."
     },
     {
-      "id": "red-base",
-      "text": "Reddish stem base",
-      "x": 50,
-      "y": 15,
+      "id": "stems",
+      "text": "Spreading stem",
+      "x": 32,
+      "y": 44,
       "side": "auto",
-      "fact": "Spiny amaranth stems are often reddish near the base."
+      "fact": "This pigweed spreads its stems flat over the ground."
+    },
+    {
+      "id": "leaves",
+      "text": "Small oval leaves",
+      "x": 76,
+      "y": 38,
+      "side": "auto",
+      "fact": "The leaves are broad and flat with netted veins, like other broadleaf weeds."
     }
   ],
   "decoys": [
@@ -46,8 +46,8 @@
       "text": "Rhizome"
     },
     {
-      "id": "tuber",
-      "text": "Tuber"
+      "id": "fibrous",
+      "text": "Fibrous roots only"
     }
   ]
 }

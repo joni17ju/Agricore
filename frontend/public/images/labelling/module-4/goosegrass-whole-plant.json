@@ -1,51 +1,43 @@
 {
   "id": "goosegrass-whole-plant",
-  "status": "pending photo",
+  "status": "ready",
   "title": "Goosegrass: the whole plant",
-  "intro": "Goosegrass (Eleusine indica) is one of the most common grass weeds of crops, roadsides and lawns.",
+  "intro": "Goosegrass (Eleusine indica) is one of the most common grass weeds of crops, roadsides and lawns. This plant was pulled up and laid flat.",
   "photo": "goosegrass-whole-plant.jpg",
-  "credit": "",
-  "license": "",
+  "credit": "Harry Rose from South West Rocks, Australia, Wikimedia Commons",
+  "license": "CC BY 2.0",
   "labels": [
     {
       "id": "seed-head",
       "text": "Finger-like seed head",
-      "x": 50,
+      "x": 23,
       "y": 12,
       "side": "auto",
-      "fact": "The seed head has 2 to 7 spikes spreading like fingers from the stem tip. One plant can shed tens of thousands of seeds into the soil seed bank."
+      "fact": "The seed head has 2 to 7 spikes spreading like fingers from the stem tip. One plant can drop tens of thousands of seeds into the soil."
+    },
+    {
+      "id": "stalk",
+      "text": "Flower stalk",
+      "x": 47.8,
+      "y": 30,
+      "side": "auto",
+      "fact": "A long, thin stalk lifts each seed head above the leaves so the wind and rain can spread the seeds."
     },
     {
       "id": "leaf-blade",
       "text": "Narrow leaf blade",
-      "x": 72,
-      "y": 35,
+      "x": 88,
+      "y": 66,
       "side": "auto",
       "fact": "Grasses have long, narrow blades with parallel veins, the mark of a monocot."
     },
     {
-      "id": "node",
-      "text": "Node (joint)",
-      "x": 40,
-      "y": 50,
-      "side": "auto",
-      "fact": "Grass stems are jointed: each node is a solid joint where a leaf arises."
-    },
-    {
       "id": "flat-base",
       "text": "Flattened whitish base",
-      "x": 48,
-      "y": 78,
+      "x": 52,
+      "y": 92,
       "side": "auto",
-      "fact": "Goosegrass tillers are flattened and silvery-white at the base: a quick field identification feature."
-    },
-    {
-      "id": "fibrous-roots",
-      "text": "Fibrous roots",
-      "x": 50,
-      "y": 93,
-      "side": "auto",
-      "fact": "A dense mass of fibrous roots anchors the plant, which is why goosegrass is hard to pull out."
+      "fact": "Goosegrass shoots are flat and silvery white at the base: a quick way to know it in the field."
     }
   ],
   "decoys": [

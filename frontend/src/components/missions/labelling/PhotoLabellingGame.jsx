@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { checkRound, dealCards, factsFor, hintFor, labellingRules, publicScenario, revealRound, scoreRound, starsFor } from '../../../utils/photoLabelling.js';
-import { checkLabellingRound, hintLabellingRound } from '../../../services/missionService.js';
+import { ATTEMPT_ENDED_CODES, checkLabellingRound, hintLabellingRound } from '../../../services/missionService.js';
 import Icon from '../../common/Icon.jsx';
 import WeedSpecimen from '../../illustrations/WeedSpecimen.jsx';
 import { useMissionSound } from '../sound/MissionSound.jsx';
@@ -95,10 +95,11 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
   const checker = useChecker({ data, attempt, seed });
   const { scenario, rules } = checker;
   const rounds = scenario.rounds;
-  const saved = resume?.labelling ?? null;
+  // A run saved before this level was updated (other rounds) is not resumed: the level starts fresh.
+  const saved = resume?.labelling && rounds.every((r) => resume.labelling.rounds?.[r.id]) ? resume.labelling : null;
   // The title and how-to-play are on the mission's intro screen (shared by every game): the game opens on the stage.
   const screen = 'play';
-  const [index, setIndex] = useState(saved?.index ?? 0);
+  const [index, setIndex] = useState(Math.min(saved?.index ?? 0, Math.max(0, rounds.length - 1)));
   const [state, setState] = useState(() => saved?.rounds ?? Object.fromEntries(rounds.map((r) => [r.id, freshRound(rules)])));
   const [selected, setSelected] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -107,6 +108,8 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
   const [showFacts, setShowFacts] = useState(false);
   // The level's end: { status: 'saving' | 'done' | 'error', result, error }.
   const [final, setFinal] = useState(null);
+  // The attempt can no longer be used (for example the level was updated while it was open).
+  const [ended, setEnded] = useState(null);
   const rootRef = useRef(null);
   const submitted = useRef(false);
   const full = useFullscreen(rootRef);
@@ -152,7 +155,7 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
     if (submitted.current) return;
     submitted.current = true;
     setFinal({ status: 'saving' });
-    const answers = { rounds: Object.fromEntries(rounds.map((r) => [r.id, state[r.id].last])) };
+    const answers = { rounds: Object.fromEntries(rounds.map((r) => [r.id, state[r.id]?.last ?? null])) };
     const localRecord = checker.getLocalRecord();
     try {
       const result = await onComplete(answers, localRecord ? { labelling: localRecord } : undefined, { stay: true });
@@ -219,7 +222,8 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
         window.setTimeout(() => sound.wrong(), res.correct ? 250 : 0);
       }
     } catch (err) {
-      say(err.message, 'error');
+      if (ATTEMPT_ENDED_CODES.includes(err?.code)) setEnded(err.message);
+      else say(err.message, 'error');
       sound.wrong();
     } finally {
       setBusy(false);
@@ -253,7 +257,8 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
       sound.drop();
       say(`Hint: "${h.text}" goes in box ${round.boxes.findIndex((b) => b.id === h.boxId) + 1}. Hints lower the score a little.`, 'info');
     } catch (err) {
-      say(err.message, 'error');
+      if (ATTEMPT_ENDED_CODES.includes(err?.code)) setEnded(err.message);
+      else say(err.message, 'error');
     } finally {
       setBusy(false);
     }
@@ -299,7 +304,18 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
   );
 
   let trayContent = null;
-  if (rs.needsFix) {
+  if (ended) {
+    trayContent = (
+      <div className="lab-final" role="alert">
+        <div className="lab-actions">
+          <p className="lab-actions__reason"><Icon name="alert" size={18} /> {ended}</p>
+          <div className="lab-actions__row">
+            <button type="button" className="lab-act is-primary" onClick={() => (onRetry ? onRetry() : window.location.reload())} disabled={isRetrying}><Icon name="refresh" size={18} /> Start the level again</button>
+          </div>
+        </div>
+      </div>
+    );
+  } else if (rs.needsFix) {
     trayContent = (
       <div className="lab-fix" role="status">
         <p className="lab-fix__text"><Icon name="alert" size={18} /> <strong>{rs.correct} of {rs.total} right</strong> <span>- fix the red ones</span></p>
@@ -346,15 +362,17 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
   }
 
   const art = round?.art ?? null;
+  // Real photos sit on a calm, plain background; the cartoon field is only for the drawn specimens.
+  const photoGame = rounds.length > 0 && rounds.every((r) => !r.art);
   const counter = rounds.length > 1 ? `${index + 1} of ${rounds.length}` : `Level ${mission.levelNumber}`;
 
   return (
     <div
       ref={rootRef}
-      className={`lab-game lab-game--${screen} ${full.pseudoFull ? 'is-pseudo-full' : ''} ${full.isFull ? 'is-full' : ''}`}
+      className={`lab-game lab-game--${screen} ${photoGame ? 'lab-game--photo' : ''} ${full.pseudoFull ? 'is-pseudo-full' : ''} ${full.isFull ? 'is-full' : ''}`}
       style={fit ? { '--lab-fit': `${fit}px` } : undefined}
     >
-      <CartoonBackdrop />
+      {!photoGame && <CartoonBackdrop />}
       {screen === 'play' && round && (
         <section className="lab-play" aria-labelledby="lab-round-title">
           <header className="lab-top">
@@ -373,13 +391,15 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
             placements={rs.placements}
             onPlace={(placements) => update(round.id, { placements, marks: Object.fromEntries(Object.entries(rs.marks).filter(([b, v]) => v && placements[b])) })}
             marks={rs.marks}
-            locked={finished || busy || rs.needsFix}
+            locked={finished || busy || rs.needsFix || Boolean(ended)}
             reveal={rs.revealed ? rs.answers : null}
             hintBox={rs.hintBox}
             selected={selected}
             setSelected={setSelected}
             sound={sound}
-            picture={art ? { node: <WeedSpecimen imageKey={art} />, aspect: 1, alt: `${round.title} specimen drawing` } : null}
+            picture={art
+              ? { node: <WeedSpecimen imageKey={art} />, aspect: 1, alt: `${round.title} specimen drawing` }
+              : round.width && round.height ? { src: round.image, width: round.width, height: round.height, aspect: round.width / round.height, alt: round.title } : null}
             credit={round.credit || round.license ? `Photo: ${round.credit ?? ''}${round.license ? ` · ${round.license}` : ''}` : null}
             controls={controls}
             tools={<IconStrip sound={sound} full={full} />}

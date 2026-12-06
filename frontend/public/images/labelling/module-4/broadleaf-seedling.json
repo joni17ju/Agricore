@@ -1,49 +1,45 @@
 {
   "id": "broadleaf-seedling",
-  "status": "pending photo",
+  "status": "ready",
   "title": "A broadleaf seedling",
-  "intro": "Broadleaf seedlings are easy to tell from grass seedlings.",
+  "intro": "A young redroot pigweed (Amaranthus retroflexus). Broadleaf seedlings are easy to tell from grass seedlings.",
   "photo": "broadleaf-seedling.jpg",
-  "credit": "",
-  "license": "",
+  "credit": "Salicyna, Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
   "labels": [
     {
-      "id": "cotyledons",
-      "text": "Two seed leaves (cotyledons)",
-      "x": 30,
-      "y": 35,
+      "id": "cotyledon",
+      "text": "Seed leaf (cotyledon)",
+      "x": 37,
+      "y": 32.5,
       "side": "auto",
-      "fact": "Dicots emerge with two seed leaves, opposite each other."
+      "fact": "Dicots come up with two narrow seed leaves, one on each side."
     },
     {
-      "id": "true-leaves",
-      "text": "First true leaves",
-      "x": 60,
-      "y": 15,
+      "id": "true-leaf",
+      "text": "First true leaf",
+      "x": 40,
+      "y": 66,
       "side": "auto",
-      "fact": "The first true leaves already show the shape of the adult leaf."
+      "fact": "The first true leaf already has the broad shape and netted veins of the adult leaf."
     },
     {
-      "id": "hypocotyl",
-      "text": "Seedling stem (hypocotyl)",
-      "x": 50,
-      "y": 65,
+      "id": "tip",
+      "text": "Young leaf at the growing tip",
+      "x": 53,
+      "y": 36,
       "side": "auto",
-      "fact": "The short stem below the seed leaves."
-    },
-    {
-      "id": "taproot",
-      "text": "Young taproot",
-      "x": 50,
-      "y": 90,
-      "side": "auto",
-      "fact": "Even young dicots grow one main root."
+      "fact": "New leaves keep coming from the growing tip in the middle of the plant."
     }
   ],
   "decoys": [
     {
       "id": "one-leaf",
-      "text": "One seed leaf"
+      "text": "One grass-like seed leaf"
+    },
+    {
+      "id": "ligule",
+      "text": "Ligule"
     }
   ]
 }

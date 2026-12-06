@@ -24,7 +24,7 @@ export default function LabellingReview({ breakdown }) {
       {rounds.map((r, ri) => (
         <article key={r.id} className="lab-review__round">
           <div className="lab-review__photo">
-            {r.art ? <WeedSpecimen imageKey={r.art} className="lab-review__art" /> : <img src={r.image} alt={r.title} loading="lazy" />}
+            {r.art ? <WeedSpecimen imageKey={r.art} className="lab-review__art" /> : <img src={r.image} alt={r.title} width={r.width} height={r.height} loading="lazy" />}
             {r.boxes.map((b, i) => (
               <span key={b.id} className={`lab-marker ${b.right ? 'is-right' : 'is-wrong'}`} style={{ left: `${b.x}%`, top: `${b.y}%` }} aria-hidden="true">{i + 1}</span>
             ))}

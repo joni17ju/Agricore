@@ -151,6 +151,7 @@ export function publicScenario(source) {
       art: r.art,
       credit: r.credit,
       license: r.license,
+      ...(num(r.width, 0) > 0 && num(r.height, 0) > 0 ? { width: num(r.width, 0), height: num(r.height, 0) } : {}),
       boxes: r.labels.map((l, i) => ({ id: boxId(i), x: num(l.x, 50), y: num(l.y, 50), side: sideOf(l) })),
     })),
   };

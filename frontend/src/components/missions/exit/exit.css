@@ -43,10 +43,17 @@
   font-size: 1.05rem;
   cursor: pointer;
 }
-.exit-dialog__stay { border: 3px solid #2a1f17; background: linear-gradient(180deg, #45c06f, #1f8a45); color: #fff; box-shadow: 0 4px 0 #0e3d1f; }
-.exit-dialog__leave { border: 3px solid #b42a26; background: #fff; color: #b42a26; }
-.exit-dialog__leave:hover { background: #fff1f0; }
-.exit-dialog__actions button:focus-visible { outline: 4px solid #ffd23f; outline-offset: 3px; }
+/* Solid colours (no gradient-only background): white on #0f7a3a is 5.4:1, #b42a26 on white 6.1:1. */
+.exit-dialog__stay { border: 3px solid #0b3a22; background-color: #0f7a3a; background-image: none; color: #fff; box-shadow: 0 4px 0 #0b3a22; }
+.exit-dialog__stay:hover { background-color: #0e6b33; }
+.exit-dialog__leave { border: 3px solid #b42a26; background-color: #fff; color: #b42a26; }
+.exit-dialog__leave:hover { background-color: #fff1f0; }
+.exit-dialog__actions button { min-height: 48px; opacity: 1; -webkit-appearance: none; appearance: none; }
+.exit-dialog__actions button:focus-visible { outline: 3px solid #0b3a22; outline-offset: 2px; box-shadow: 0 0 0 2px #fff, 0 0 0 7px #ffd23f; }
+@media (forced-colors: active) {
+  .exit-dialog__actions button { border-color: ButtonText; background-color: ButtonFace; color: ButtonText; box-shadow: none; }
+  .exit-dialog__stay { border-color: Highlight; background-color: Highlight; color: HighlightText; }
+}
 @keyframes exit-fade { from { opacity: 0; } }
 @keyframes exit-pop { from { transform: scale(0.85); opacity: 0; } }
 @media (max-width: 360px) {

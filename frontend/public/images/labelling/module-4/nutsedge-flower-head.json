@@ -1,35 +1,43 @@
 {
   "id": "nutsedge-flower-head",
-  "status": "pending photo",
+  "status": "ready",
   "title": "The nutsedge flower head",
-  "intro": "Seen close up, the flower head helps confirm a sedge.",
+  "intro": "A purple nutsedge plant in flower. The flower head helps you know it is a sedge.",
   "photo": "nutsedge-flower-head.jpg",
-  "credit": "",
-  "license": "",
+  "credit": "Javier martin, Wikimedia Commons",
+  "license": "Public domain",
   "labels": [
     {
       "id": "spikelets",
       "text": "Reddish-purple spikelets",
-      "x": 50,
-      "y": 30,
+      "x": 55,
+      "y": 14,
       "side": "auto",
-      "fact": "Flattened spikelets hold many tiny flowers; purple nutsedge has reddish-purple ones."
+      "fact": "Flat spikelets hold many tiny flowers. Purple nutsedge has reddish-purple ones."
     },
     {
       "id": "bracts",
       "text": "Leaf-like bracts",
-      "x": 25,
-      "y": 65,
+      "x": 70,
+      "y": 33,
       "side": "auto",
-      "fact": "Long leafy bracts spread out just below the flower cluster."
+      "fact": "Long, leafy bracts spread out just below the flower cluster."
     },
     {
       "id": "stalk",
       "text": "Triangular flower stalk",
-      "x": 50,
-      "y": 90,
+      "x": 40,
+      "y": 62,
       "side": "auto",
-      "fact": "The stalk carrying the flowers is triangular too."
+      "fact": "The stalk that carries the flowers is triangular and solid. Sedges have edges."
+    },
+    {
+      "id": "leaves",
+      "text": "Leaves from the base",
+      "x": 85,
+      "y": 73,
+      "side": "auto",
+      "fact": "The leaves grow from the base of the plant in three rows."
     }
   ],
   "decoys": [

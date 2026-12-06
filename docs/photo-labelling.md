@@ -10,9 +10,10 @@ The engine is data-driven: you add photos and small JSON files; no code changes 
 
 ```
 frontend/public/images/labelling/module-4/
-  missions.json                  which rounds make up each Module 4 mission (already written)
-  goosegrass-whole-plant.json    one round (already written, "pending photo")
-  goosegrass-whole-plant.jpg     ← the photo you add, same base name
+  missions.json                  which rounds make up each Module 4 mission
+  credits.json                   who took each photo, where it is from, its licence
+  goosegrass-whole-plant.json    one round
+  goosegrass-whole-plant.jpg     its photo, same base name
   ...
 ```
 
@@ -23,10 +24,27 @@ frontend/public/images/labelling/module-4/
 
 ## 2. Photo guidelines
 
-* About **1600 px on the long side**, JPG (quality ~80) or WebP, **under 400 KB**. Any aspect ratio works.
-* The parts to label should be clearly visible and not too small. Plain backgrounds help.
-* Use your own photos, or photos whose license allows use in a course (for example CC BY or CC BY-SA),
-  and fill in `"credit"` (who took it / the source) and `"license"`. Both are shown small under the photo.
+* **1600 to 1800 px on the long side**, JPG (quality about 80) or WebP, **under 400 KB**. Any shape works.
+* Start from a sharp original of at least 1600 px. The parts to label must be easy to see. Plain backgrounds help.
+* Licences allowed: **CC0, public domain, CC BY or CC BY-SA** (any version). Never NC (non-commercial),
+  ND (no changes) or "all rights reserved". No faces you can recognise, watermarks, text on the photo or logos.
+* Look at the photo yourself and check the plant by what you can see; do not trust the file name.
+* Fill in `"credit"` (who took it and the site) and `"license"` in the round file. Both show small on the
+  photo in the game and on the review after the level.
+* Add the photo to **credits.json** (the checker refuses a photo without it):
+
+```json
+"nutsedge-tubers.jpg": {
+  "weed": "Purple nutsedge (Cyperus rotundus)",
+  "author": "Stefan.lefnaer",
+  "title": "Cyperus rotundus sl56.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Cyperus_rotundus_sl56.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "original": "https://upload.wikimedia.org/...",
+  "changes": "Resized to 1800 px."
+}
+```
 
 ## 3. A round file
 
@@ -47,7 +65,8 @@ frontend/public/images/labelling/module-4/
 ```
 
 * `labels`: 2 to 8 per photo. `x` and `y` are **percentages of the photo** (0 = left/top, 100 = right/bottom),
-  so they stay right at any screen size. `side` puts the box `left`, `right`, `top`, `bottom`, or `auto`
+  so they stay right at any screen size. Keep points at least **8% of the photo's long side** apart, so the
+  pins do not sit under one finger on a phone (the checker warns about closer points). `side` puts the box `left`, `right`, `top`, `bottom`, or `auto`
   (left or right of the centre). `fact` is shown when the label is right (up to 280 characters).
 * `decoys`: up to 3 cards that fit nowhere.
 * `status`: `"pending photo"` until the photo is added and the points are placed; then `"ready"`.
@@ -72,9 +91,10 @@ cd frontend
 npm run check:labelling
 ```
 
-It validates every JSON file (valid JSON, id = file name, photo exists, coordinates 0–100, unique label ids,
-no repeated card texts), warns about missing credits, facts, oversized (> 400 KB) or very large/small photos,
-and says for each mission how many rounds are ready and whether it would switch (it needs 3).
+It checks every JSON file (valid JSON, id = file name, photo exists, coordinates from 0 to 100, unique label
+ids, no repeated card texts) and the photo licence in credits.json (only CC0, public domain, CC BY or CC BY-SA).
+It warns about missing facts, photos over 400 KB, very large or small photos and points that are too close, and
+says for each mission how many rounds are ready and whether it would switch (it needs 3).
 
 ## 6. Install
 
@@ -88,7 +108,11 @@ node scripts/install-photo-labelling.js --apply   # backs up Module 4 to backend
 
 * A mission switches to photo labelling only with **at least 3 ready rounds**; otherwise it is left exactly
   as it is ("waiting for photos"). Rerunning is safe; it refreshes missions after you edit their rounds.
-* Only `gameType` and `scenarioData` change: attempts, completions and XP stay.
+* Only `gameType` and `scenarioData` change: attempts, completions and XP stay. Each round also carries the
+  photo's `width` and `height`, so the game keeps the right space for the photo before it loads.
+* A student who had the level open during the install is not scored against rounds they never saw: the next
+  Check, Hint or submit answers 409 "This level was updated while you were playing. Please start it again."
+  and the game shows a **Start the level again** button. A saved run from before the update is not resumed.
 * Undo: `node scripts/install-photo-labelling.js --restore backups/module4-before-photo-labelling-<time>.json --apply`
 
 ## 7. How answers are protected
@@ -107,6 +131,21 @@ Scoring per round: solved = 100 − 20 per extra try − 10 per hint; answers re
 for the share right on the last try − 10 per hint. The mission score is the average; pass mark 70; XP only for
 improvement, as for every mission.
 
+## 8. In the game
+
+* Photo rounds use a calm, plain light background (no cartoon field, no drawing). The photo is shown whole
+  (`object-fit: contain`), with a soft placeholder while it loads.
+* **Zoom** (on the photo) opens a closer view: + and - buttons, pinch, mouse wheel or keyboard (+, -, arrow
+  keys, 0), drag to move, **Reset view** and **Close**. Numbered pins show where each box points. It does not
+  change the board: cards are still placed by drag (mouse or touch), or by tap and the keyboard.
+
+## 9. The Module 4 photos
+
+Every photo is listed with its author, source page and licence in `module-4/credits.json`. These rounds are
+still "pending photo" because no free photo was good enough: `grass-stem-cut`, `grass-seedling`,
+`sedge-stem-cut`, `amaranth-seed-head`, `hyacinth-stalk-cut`. Every mission has at least 3 ready rounds without
+them.
+
 ## Files
 
 | Part | Where |
@@ -116,4 +155,6 @@ improvement, as for every mission.
 | Check / hint endpoints, card dealing | `backend/controllers/missionAttempt.controller.js` |
 | Content loader, install, checker | `backend/utils/labellingContent.js`, `backend/scripts/install-photo-labelling.js`, `frontend/scripts/check-labelling.mjs` |
 | Game, review, calibrate | `frontend/src/components/missions/labelling/`, `frontend/src/pages/LabellingCalibratePage.jsx` |
-| Tests | `backend/test/photoLabelling.test.js`, `backend/test/photoLabellingAttempts.test.js` |
+| Zoom view | `frontend/src/components/missions/labelling/PhotoZoom.jsx` |
+| Photo credits | `frontend/public/images/labelling/module-4/credits.json` |
+| Tests | `backend/test/photoLabelling.test.js`, `backend/test/photoLabellingAttempts.test.js`, `backend/test/module4Photos.test.js` |

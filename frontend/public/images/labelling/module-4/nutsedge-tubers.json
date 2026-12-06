@@ -1,57 +1,61 @@
 {
   "id": "nutsedge-tubers",
-  "status": "pending photo",
+  "status": "ready",
   "title": "Nutsedge underground",
-  "intro": "Most of a nutsedge plant is below the soil.",
+  "intro": "Most of a nutsedge plant is below the soil. Here a plant and its chain of tubers were dug up and laid out.",
   "photo": "nutsedge-tubers.jpg",
-  "credit": "",
-  "license": "",
+  "credit": "Stefan.lefnaer, Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
   "labels": [
     {
       "id": "tuber",
       "text": "Tuber",
-      "x": 30,
-      "y": 60,
+      "x": 11,
+      "y": 58,
       "side": "auto",
       "fact": "Tubers can stay alive in the soil for a long time and survive many weedings."
     },
     {
       "id": "rhizome",
       "text": "Rhizome",
-      "x": 55,
-      "y": 55,
+      "x": 65,
+      "y": 61,
       "side": "auto",
       "fact": "Rhizomes join the tubers in chains that spread through the field."
     },
     {
       "id": "basal-bulb",
       "text": "Basal bulb",
-      "x": 60,
-      "y": 25,
+      "x": 87,
+      "y": 38,
       "side": "auto",
       "fact": "A swelling at the base of each shoot, from which new rhizomes and roots grow."
     },
     {
       "id": "shoot",
       "text": "New shoot",
-      "x": 65,
-      "y": 8,
+      "x": 86,
+      "y": 14,
       "side": "auto",
-      "fact": "A shoot pushing up from a tuber: one tuber can give rise to many plants."
+      "fact": "A shoot pushing up into the light. One tuber can give rise to many plants."
     },
     {
       "id": "roots",
       "text": "Fibrous roots",
-      "x": 85,
-      "y": 75,
+      "x": 91.5,
+      "y": 78,
       "side": "auto",
-      "fact": "Like grasses, sedges have fibrous roots."
+      "fact": "Like grasses, sedges have many thin roots."
     }
   ],
   "decoys": [
     {
       "id": "seed",
       "text": "Seed"
+    },
+    {
+      "id": "taproot",
+      "text": "Taproot"
     }
   ]
 }

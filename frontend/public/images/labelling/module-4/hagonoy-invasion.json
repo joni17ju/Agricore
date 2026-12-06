@@ -1,35 +1,35 @@
 {
   "id": "hagonoy-invasion",
-  "status": "pending photo",
+  "status": "ready",
   "title": "Hagonoy taking over",
-  "intro": "An invasive species spreads beyond where it was introduced and harms crops, livestock or native plants.",
+  "intro": "An invasive species spreads beyond where it was brought in and harms crops, animals or native plants. Here hagonoy covers a whole slope.",
   "photo": "hagonoy-invasion.jpg",
-  "credit": "",
-  "license": "",
+  "credit": "DXLINH, Wikimedia Commons",
+  "license": "Public domain",
   "labels": [
     {
       "id": "thicket",
       "text": "Dense hagonoy thicket",
-      "x": 30,
-      "y": 40,
+      "x": 45,
+      "y": 55,
       "side": "auto",
-      "fact": "Hagonoy forms thickets that shade out other plants and fuel dry-season fires."
+      "fact": "Hagonoy forms thickets that shade out other plants and burn easily in the dry season."
     },
     {
-      "id": "pasture",
-      "text": "Pasture being invaded",
-      "x": 70,
-      "y": 60,
+      "id": "flowers",
+      "text": "White flower heads by the thousand",
+      "x": 62,
+      "y": 20,
       "side": "auto",
-      "fact": "Grazing land is lost as the shrub spreads; livestock avoid it."
+      "fact": "One thicket makes millions of seeds that the wind carries to new places."
     },
     {
-      "id": "edge",
-      "text": "Disturbed edge",
-      "x": 50,
-      "y": 85,
+      "id": "leaf",
+      "text": "Triangular hagonoy leaf",
+      "x": 5.5,
+      "y": 74,
       "side": "auto",
-      "fact": "Cleared or disturbed ground is where new invaders establish first."
+      "fact": "Big, soft, triangular leaves catch the light and leave deep shade below, so other plants cannot grow there."
     }
   ],
   "decoys": [

@@ -1,0 +1,61 @@
+{
+  "id": "amaranth-spines",
+  "status": "ready",
+  "title": "Spiny amaranth: the spines",
+  "intro": "A close look at the stem of spiny amaranth shows where its name comes from.",
+  "photo": "amaranth-spines.jpg",
+  "credit": "Dinesh Valke from Thane, India, Wikimedia Commons",
+  "license": "CC BY-SA 2.0",
+  "labels": [
+    {
+      "id": "spines",
+      "text": "Paired spines at the leaf base",
+      "x": 48,
+      "y": 64,
+      "side": "auto",
+      "fact": "Sharp spines grow in pairs where each leaf joins the stem. They make the plant painful to pull by hand."
+    },
+    {
+      "id": "stem",
+      "text": "Main stem",
+      "x": 42,
+      "y": 42,
+      "side": "auto",
+      "fact": "The stem is thick, branched and often reddish."
+    },
+    {
+      "id": "petiole",
+      "text": "Leaf stalk (petiole)",
+      "x": 70,
+      "y": 53,
+      "side": "auto",
+      "fact": "A stalk joins each leaf to the stem."
+    },
+    {
+      "id": "blade",
+      "text": "Leaf blade",
+      "x": 62,
+      "y": 40,
+      "side": "auto",
+      "fact": "The leaf is broad and flat with netted veins."
+    },
+    {
+      "id": "branch",
+      "text": "Side branch",
+      "x": 12,
+      "y": 84,
+      "side": "auto",
+      "fact": "Side branches grow from the main stem, so one plant can cover a lot of ground."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "ligule",
+      "text": "Ligule"
+    },
+    {
+      "id": "tuber",
+      "text": "Tuber"
+    }
+  ]
+}

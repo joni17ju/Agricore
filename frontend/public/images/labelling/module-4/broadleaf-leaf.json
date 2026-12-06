@@ -1,16 +1,16 @@
 {
   "id": "broadleaf-leaf",
-  "status": "pending photo",
+  "status": "ready",
   "title": "A broadleaf leaf",
-  "intro": "One leaf shows the main features of broadleaf (dicot) weeds.",
+  "intro": "One leaf of hagonoy shows the main parts of a broadleaf (dicot) leaf.",
   "photo": "broadleaf-leaf.jpg",
-  "credit": "",
-  "license": "",
+  "credit": "Monalperoth, Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
   "labels": [
     {
       "id": "blade",
       "text": "Leaf blade",
-      "x": 70,
+      "x": 52,
       "y": 30,
       "side": "auto",
       "fact": "The wide, flat part of the leaf."
@@ -18,32 +18,32 @@
     {
       "id": "midrib",
       "text": "Midrib",
-      "x": 50,
-      "y": 45,
-      "side": "auto",
-      "fact": "The main vein running down the centre of the blade."
-    },
-    {
-      "id": "netted",
-      "text": "Netted veins",
-      "x": 75,
+      "x": 54,
       "y": 60,
       "side": "auto",
-      "fact": "Smaller veins branch into a net, the mark of a dicot."
+      "fact": "The main vein running down the middle of the blade."
+    },
+    {
+      "id": "side-vein",
+      "text": "Side vein",
+      "x": 38.5,
+      "y": 62,
+      "side": "auto",
+      "fact": "Side veins branch from the midrib and split into a fine net, the mark of a dicot."
     },
     {
       "id": "margin",
-      "text": "Leaf margin",
-      "x": 25,
-      "y": 35,
+      "text": "Toothed leaf edge",
+      "x": 20,
+      "y": 57,
       "side": "auto",
-      "fact": "The edge of the leaf; its shape (smooth, toothed, lobed) helps identification."
+      "fact": "The edge of the leaf. Its shape (smooth, toothed or lobed) helps name the plant."
     },
     {
       "id": "petiole",
       "text": "Petiole (leaf stalk)",
-      "x": 45,
-      "y": 90,
+      "x": 57,
+      "y": 93,
       "side": "auto",
       "fact": "The stalk that joins the blade to the stem."
     }

@@ -1,35 +1,51 @@
 {
   "id": "hagonoy-flower-heads",
-  "status": "pending photo",
-  "title": "Hagonoy flowers and seeds",
-  "intro": "Seeds are how hagonoy spreads so fast.",
+  "status": "ready",
+  "title": "Hagonoy flowers",
+  "intro": "Hagonoy flowers in the dry season. Each flower head later makes many wind-blown seeds.",
   "photo": "hagonoy-flower-heads.jpg",
-  "credit": "",
-  "license": "",
+  "credit": "Vis M, Wikimedia Commons",
+  "license": "CC BY-SA 4.0",
   "labels": [
     {
       "id": "head",
       "text": "Flower head",
-      "x": 45,
-      "y": 30,
+      "x": 47,
+      "y": 51,
       "side": "auto",
-      "fact": "Each head holds many small tubular flowers."
-    },
-    {
-      "id": "pappus",
-      "text": "Hairy pappus on seeds",
-      "x": 70,
-      "y": 60,
-      "side": "auto",
-      "fact": "A ring of bristles lets the seeds float on the wind, carried far by wind, animals and vehicles."
+      "fact": "Each head holds many small tube-shaped flowers."
     },
     {
       "id": "bracts",
-      "text": "Bracts",
-      "x": 35,
-      "y": 70,
+      "text": "Green bracts around the head",
+      "x": 21,
+      "y": 56,
       "side": "auto",
-      "fact": "Overlapping bracts form a cup around each flower head."
+      "fact": "Overlapping bracts form a narrow cup around each flower head."
+    },
+    {
+      "id": "bud",
+      "text": "Flower bud",
+      "x": 73.2,
+      "y": 33.6,
+      "side": "auto",
+      "fact": "Closed heads open a few at a time, so the plant flowers for weeks."
+    },
+    {
+      "id": "styles",
+      "text": "Thread-like styles",
+      "x": 80,
+      "y": 57,
+      "side": "auto",
+      "fact": "Long, thin styles stick out of the flowers and give the head its fuzzy look."
+    },
+    {
+      "id": "leaf",
+      "text": "Leaf",
+      "x": 52,
+      "y": 81,
+      "side": "auto",
+      "fact": "The leaves are dark green with a toothed edge."
     }
   ],
   "decoys": [
