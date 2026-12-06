@@ -216,6 +216,7 @@ export default function PasswordResetFlow({ onTitleChange, onCancel, onSignIn })
           </div>
           <div>
             <TextInput
+              aria-describedby="reset-confirm-help"
               label="Confirm new password"
               type="password"
               autoComplete="new-password"
@@ -223,7 +224,7 @@ export default function PasswordResetFlow({ onTitleChange, onCancel, onSignIn })
               onChange={(event) => set({ confirmPassword: event.target.value })}
               required
             />
-            <PasswordMatch password={form.newPassword} confirm={form.confirmPassword} />
+            <PasswordMatch id="reset-confirm-help" password={form.newPassword} confirm={form.confirmPassword} />
           </div>
         </>
       )}

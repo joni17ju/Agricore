@@ -148,6 +148,7 @@ export default function SecurityCard() {
           </div>
           <div>
             <TextInput
+              aria-describedby="change-confirm-help"
               label="Confirm new password"
               type="password"
               autoComplete="new-password"
@@ -155,7 +156,7 @@ export default function SecurityCard() {
               onChange={set('confirmPassword')}
               required
             />
-            <PasswordMatch password={form.newPassword} confirm={form.confirmPassword} />
+            <PasswordMatch id="change-confirm-help" password={form.newPassword} confirm={form.confirmPassword} />
           </div>
           {/* Lets Enter submit without duplicating the footer button. */}
           <button type="submit" className="visually-hidden" tabIndex={-1} aria-hidden="true" />

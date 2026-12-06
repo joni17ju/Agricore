@@ -146,6 +146,7 @@ export default function RegisterForm({ onSuccess, onPendingApproval }) {
       </div>
       <div className="login-field">
         <TextInput
+          aria-describedby="register-confirm-help"
           label="Confirm password"
           type="password"
           autoComplete="new-password"
@@ -153,7 +154,7 @@ export default function RegisterForm({ onSuccess, onPendingApproval }) {
           onChange={update('confirmPassword')}
           required
         />
-        <PasswordMatch password={form.password} confirm={form.confirmPassword} />
+        <PasswordMatch id="register-confirm-help" password={form.password} confirm={form.confirmPassword} />
       </div>
 
       <p className="register-hint">
