@@ -2,6 +2,7 @@ import { normalizeLessonTheme } from '../constants/lessonThemes.js';
 import { Lesson, Mission, Progress } from '../models/index.js';
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { sanitizeLessonHtml } from '../utils/lessonHtml.js';
+import { cleanMediaAssets, forViewer } from '../utils/lessonMedia.js';
 
 /**
  * Lesson content as it may be stored: a string, run through the same
@@ -78,12 +79,13 @@ export async function listLessons(req, res) {
   if (req.query.fields === 'summary') return res.json(await listLessonOutlines(filter));
   const lessons = await Lesson.find(filter).sort({ moduleId: 1, lessonNumber: 1 }).lean();
   // Lessons saved before themes existed have no theme field: they read as Classic.
-  return res.json(lessons.map((lesson) => ({ ...lesson, theme: normalizeLessonTheme(lesson.theme) })));
+  // Students never receive empty figure slots, only figures with a picture or video.
+  return res.json(lessons.map((lesson) => forViewer({ ...lesson, theme: normalizeLessonTheme(lesson.theme) }, req.user)));
 }
 
-/** GET /api/lessons/:id */
+/** GET /api/lessons/:id — students receive only the figures that have a picture or video. */
 export async function getLesson(req, res) {
-  res.json(await findOr404(Lesson, req.params.id, 'Lesson'));
+  res.json(forViewer(await findOr404(Lesson, req.params.id, 'Lesson'), req.user));
 }
 
 /** POST /api/lessons — instructor CMS. Numbering continues from the module's last lesson. */
@@ -97,7 +99,7 @@ export async function createLesson(req, res) {
     lessonNumber: (last?.lessonNumber ?? 0) + 1,
     title: title.trim(),
     contentBody: cleanContentBody(contentBody),
-    mediaAssets,
+    mediaAssets: cleanMediaAssets(mediaAssets),
     theme: normalizeLessonTheme(theme),
   });
   res.status(201).json(lesson);
@@ -112,7 +114,7 @@ export async function updateLesson(req, res) {
     lesson.title = String(title).trim();
   }
   if (contentBody !== undefined) lesson.contentBody = cleanContentBody(contentBody);
-  if (mediaAssets !== undefined) lesson.mediaAssets = mediaAssets;
+  if (mediaAssets !== undefined) lesson.mediaAssets = cleanMediaAssets(mediaAssets);
   // An unknown theme key falls back to Classic rather than failing the save.
   if (theme !== undefined) lesson.theme = normalizeLessonTheme(theme);
   await lesson.save();

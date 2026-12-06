@@ -114,9 +114,37 @@
 .module-workspace__head h2 { font-size: var(--text-xl); }
 .code-input { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 0.8rem; line-height: 1.5; white-space: pre; min-height: 260px; }
 
-.media-manager__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-4); }
-.media-manager__item { position: relative; }
-.media-manager__remove { position: absolute; top: 8px; right: 8px; background: rgba(var(--white-rgb), 0.92); box-shadow: var(--shadow-sm); }
+/* "Figures and photos" (MediaManager.jsx): one compact card per figure. */
+.figures-manager__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.figures-manager__title { margin: 0 0 0.2rem; font-size: 1.05rem; }
+.figures-manager__list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.figure-card { display: grid; grid-template-columns: 160px minmax(0, 1fr) auto; gap: var(--space-4); align-items: start; padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+.figure-card.is-empty { background: var(--surface-muted, var(--surface)); }
+.figure-card__media { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.figure-card__img { display: block; width: 160px; height: 120px; object-fit: cover; border-radius: var(--radius-sm, 6px); background: var(--border); }
+.figure-card__video { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; width: 160px; height: 120px; border-radius: var(--radius-sm, 6px); background: #0e1812; color: #fff; font-size: 0.8rem; }
+.figure-card__empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; width: 160px; min-height: 120px; padding: 0.5rem; border: 2px dashed var(--border-strong, var(--border)); border-radius: var(--radius-sm, 6px); text-align: center; }
+.figure-card__link-btn { min-height: 44px; padding: 0 0.25rem; border: 0; background: none; color: var(--forest); font: inherit; font-size: 0.8rem; text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; }
+.figure-card__body { display: grid; gap: var(--space-2); min-width: 0; }
+.figure-card__body .field { margin: 0; }
+.figure-card__hidden-note { display: inline-flex; align-items: center; gap: 0.35rem; justify-self: start; margin: 0; padding: 0.2rem 0.55rem; border-radius: 999px; background: var(--warning-bg, #fdf3dc); color: var(--warning-strong, #7a4b00); font-size: 0.78rem; font-weight: 600; }
+.figure-card__link-form { display: grid; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-sm, 6px); background: var(--surface-muted, transparent); }
+.figure-card__actions { display: flex; flex-direction: column; align-items: stretch; gap: 0.25rem; }
+.figure-card__actions .icon-btn,
+.figure-card__actions .btn,
+.figures-manager__head .btn,
+.figure-card__empty .btn { min-width: 44px; min-height: 44px; }
+.figure-card__body textarea { min-height: 4.5rem; }
+.figure-card__remove { color: var(--danger-fg); }
+.figure-choice { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.figure-choice__option { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 44px; padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.figure-choice__option.is-active { border-color: var(--forest); box-shadow: inset 0 0 0 1px var(--forest); color: var(--forest); }
+@media (max-width: 640px) {
+  .figure-card { grid-template-columns: minmax(0, 1fr); }
+  .figure-card__img, .figure-card__video, .figure-card__empty { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+  .figure-card__actions { flex-direction: row; justify-content: flex-end; }
+  .figure-choice { grid-template-columns: minmax(0, 1fr); }
+}
 .dropzone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); min-height: 190px; padding: var(--space-5); border: 2px dashed var(--border-strong); border-radius: var(--radius-lg); background: var(--surface-muted); text-align: center; cursor: pointer; transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease, transform var(--duration-fast) ease; }
 .dropzone:hover, .dropzone.is-over { border-color: var(--green-500); background: var(--green-50); }
 .dropzone.is-over { transform: scale(1.01); }

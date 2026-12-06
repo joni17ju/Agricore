@@ -12,7 +12,8 @@
     "check:live-version": "node scripts/check-live-version.js",
     "check:imports": "node scripts/check-import-case.js",
     "check:pest-lab": "node scripts/check-pest-lab.js",
-    "check:module-covers": "node scripts/check-module-covers.js"
+    "check:module-covers": "node scripts/check-module-covers.js",
+    "check:lesson-figures": "node scripts/check-lesson-figures.js"
   },
   "engines": {
     "node": "24.x"

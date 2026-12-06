@@ -3,15 +3,25 @@ import { DEFAULT_LESSON_THEME, normalizeLessonTheme } from '../constants/lessonT
 
 const { Schema } = mongoose;
 
-/** One uploaded or placeholder asset attached to a lesson. */
+/**
+ * One figure of a lesson ("Figures and photos"): an image, a video or a 2D
+ * animation. An item without a url is an empty slot the instructor still has
+ * to fill: it is never shown to students (see utils/lessonMedia.js).
+ */
 const mediaAssetSchema = new Schema(
   {
     assetId: { type: String, required: true },
-    type: { type: String, enum: ['image', 'video'], required: true },
+    // 'animation' items come from the seed data (empty slots for 2D animations).
+    type: { type: String, enum: ['image', 'video', 'animation'], required: true },
     title: { type: String, default: '' },
     caption: { type: String, default: '' },
-    // Data URL in the prototype; a real file URL once uploads move to storage.
+    // An uploaded image (data URL), a shipped photo (/images/…) or a YouTube or
+    // Vimeo link for a video; null for an empty slot.
     url: { type: String, default: null },
+    // The photo credit shown under the figure (author and licence), and the
+    // page it links to. Both optional.
+    credit: { type: String, default: '' },
+    creditUrl: { type: String, default: '' },
     placeholderKey: { type: String, default: null },
   },
   { _id: false },

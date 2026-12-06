@@ -2,8 +2,8 @@ import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../Icon.jsx';
 import { lessonThemeAttributes } from '../../../constants/lessonThemes.js';
-import MediaAsset from '../../illustrations/MediaAsset.jsx';
 import FigureDialog from './FigureDialog.jsx';
+import LessonFigures from './LessonFigures.jsx';
 import { LessonTocDropdown, LessonTocRail, useActiveSection } from './LessonToc.jsx';
 import { prepareLessonContent, renderLessonContent } from './lessonContent.jsx';
 
@@ -71,14 +71,8 @@ export default function LessonDocument({
 
               <div className="rich-text lesson-prose">{content}</div>
 
-              {mediaAssets.length > 0 && (
-                <section className="lesson-plates" aria-label="Illustrations">
-                  <p className="lesson-plates__label">Illustrations</p>
-                  <div className="lesson-plates__grid">
-                    {mediaAssets.map((asset) => <MediaAsset key={asset.assetId} asset={asset} />)}
-                  </div>
-                </section>
-              )}
+              {/* Only figures with a real picture or video; none means no section. */}
+              <LessonFigures items={mediaAssets} />
 
               {afterContent}
             </div>

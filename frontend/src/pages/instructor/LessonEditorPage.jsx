@@ -159,7 +159,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
           tabs={[
             { value: 'content', label: 'Lesson Content Editor', icon: 'file' },
             { value: 'preview', label: 'Student view', icon: 'eye' },
-            { value: 'media', label: 'Media', icon: 'image', count: lesson.mediaAssets.length },
+            { value: 'media', label: 'Figures and photos', icon: 'image', count: lesson.mediaAssets.length },
             { value: 'missions', label: 'Missions', icon: 'target', count: missions.length },
           ]}
         />

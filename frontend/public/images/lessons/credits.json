@@ -1,0 +1,32 @@
+[
+  {
+    "file": "2/1-symptoms-and-signs.jpg",
+    "module": 2,
+    "lesson": 1,
+    "lessonTitle": "Plant Pathology",
+    "title": "Symptoms and signs",
+    "description": "Cercospora leaf spot on a sugar beet leaf: brown spots with a yellow halo (symptoms) and the dark fungal fruiting bodies inside the spot (signs).",
+    "author": "Ayman Esh",
+    "source": "https://commons.wikimedia.org/wiki/File:Cercospora_beticola_spot_on_sugar_beet_leaf_2.JPG",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Cercospora_beticola_spot_on_sugar_beet_leaf_2.JPG",
+    "changes": "Resized to 1600 px wide.",
+    "credit": "Photo: Ayman Esh, CC BY-SA 4.0, via Wikimedia Commons"
+  },
+  {
+    "file": "2/5-disease-triangle.jpg",
+    "module": 2,
+    "lesson": 5,
+    "lessonTitle": "Disease Epidemiology",
+    "title": "Disease triangle",
+    "description": "The plant disease triangle: a susceptible host, a pathogen and a conducive environment overlap in disease.",
+    "author": "Johannes Rössel",
+    "source": "https://commons.wikimedia.org/wiki/File:Plant_Disease_Triangle.svg",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/d/de/Plant_Disease_Triangle.svg",
+    "changes": "Rendered from SVG to a 1600 px JPEG; the label spelling \"Conductive\" corrected to \"Conducive\".",
+    "credit": "Diagram: Johannes Rössel, CC BY-SA 3.0 (label spelling corrected), via Wikimedia Commons"
+  }
+]

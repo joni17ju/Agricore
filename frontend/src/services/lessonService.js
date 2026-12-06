@@ -8,6 +8,7 @@
 import { normalizeLessonTheme } from '../constants/lessonThemes.js';
 import { MAX_MOCK_UPLOAD_BYTES } from '../constants/rules.js';
 import { getModuleLessons } from '../utils/curriculum.js';
+import { parseVideoUrl } from '../utils/richText.js';
 import { isBlank } from '../utils/validation.js';
 import { api } from './apiClient.js';
 import { ServiceError } from './serviceError.js';
@@ -120,14 +121,121 @@ export async function uploadMediaAsset(lessonId, file, { title, caption = '', ty
   return asset;
 }
 
-export async function updateMediaAsset(lessonId, assetId, { title, caption }) {
+const FIGURE_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+/** Uploaded figure photos are scaled down to this width (px). */
+export const FIGURE_MAX_WIDTH = 1600;
+/** A pasted YouTube or Vimeo address as an https link, or throws. */
+function videoLink(value) {
+  const raw = String(value ?? '').trim();
+  if (!parseVideoUrl(raw)) throw new ServiceError('Paste a YouTube or Vimeo link.');
+  return /^https?:///i.test(raw) ? raw.replace(/^http:/i, 'https:') : `https://${raw}`;
+}
+const newAssetId = () => `asset_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+
+/** Reads the lesson, changes its figure list and saves only that list. */
+async function saveFigures(lessonId, change) {
+  const lesson = await requireLesson(lessonId);
+  const mediaAssets = change([...(lesson.mediaAssets ?? [])]);
+  const updated = await api.patch(`/lessons/${lessonId}`, { mediaAssets });
+  invalidateCourse();
+  return updated;
+}
+
+function requireFigure(lesson, assetId) {
+  if (!(lesson.mediaAssets ?? []).some((asset) => asset.assetId === assetId)) {
+    throw new ServiceError('Media asset not found.', 404);
+  }
+}
+
+/**
+ * A JPG, PNG or WebP photo as a data URL, at most FIGURE_MAX_WIDTH wide.
+ * The file must be under the upload limit; a wider photo is redrawn at
+ * 1600 px as a JPEG (quality 0.82) on a white background.
+ */
+export async function prepareFigureImage(file) {
+  if (!file) throw new ServiceError('Choose a photo to upload.');
+  if (!FIGURE_IMAGE_TYPES.includes(file.type)) throw new ServiceError('Upload a JPG, PNG or WebP image.');
+  if (file.size > MAX_MOCK_UPLOAD_BYTES) {
+    const limitMb = (MAX_MOCK_UPLOAD_BYTES / 1024 / 1024).toFixed(1);
+    throw new ServiceError(`Photos must be ${limitMb} MB or smaller.`, 413);
+  }
+  const dataUrl = await readFileAsDataUrl(file);
+  if (typeof document === 'undefined' || typeof Image === 'undefined') return dataUrl;
+  const image = await new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new ServiceError('That photo could not be opened. Try a JPG, PNG or WebP file.'));
+    img.src = dataUrl;
+  });
+  if (image.naturalWidth <= FIGURE_MAX_WIDTH) return dataUrl;
+  const canvas = document.createElement('canvas');
+  canvas.width = FIGURE_MAX_WIDTH;
+  canvas.height = Math.round((image.naturalHeight * FIGURE_MAX_WIDTH) / image.naturalWidth);
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#ffffff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.82);
+}
+
+/** A new figure from a photo file or a YouTube/Vimeo link. */
+export async function addFigure(lessonId, { file = null, videoUrl = '', title = '', caption = '', credit = '' } = {}) {
+  let url;
+  let type;
+  if (file) {
+    url = await prepareFigureImage(file);
+    type = 'image';
+  } else {
+    url = videoLink(videoUrl);
+    type = 'video';
+  }
+  const asset = {
+    assetId: newAssetId(),
+    type,
+    title: isBlank(title) ? (file ? file.name.replace(/\.[^.]+$/, '') : 'Video') : title.trim(),
+    caption: caption.trim(),
+    url,
+    credit: credit.trim(),
+    creditUrl: '',
+    placeholderKey: null,
+  };
+  await saveFigures(lessonId, (list) => [...list, asset]);
+  return asset;
+}
+
+/** Puts a photo into an existing (often empty) figure; it becomes an image. */
+export async function setFigureImage(lessonId, assetId, file) {
+  const lesson = await requireLesson(lessonId);
+  requireFigure(lesson, assetId);
+  const url = await prepareFigureImage(file);
+  return saveFigures(lessonId, (list) => list.map((asset) => (asset.assetId === assetId ? { ...asset, type: 'image', url } : asset)));
+}
+
+/** Puts a YouTube or Vimeo link into an existing figure; it becomes a video. */
+export async function setFigureVideo(lessonId, assetId, videoUrl) {
+  const url = videoLink(videoUrl);
+  return saveFigures(lessonId, (list) => list.map((asset) => (asset.assetId === assetId ? { ...asset, type: 'video', url } : asset)));
+}
+
+/** Moves a figure one place up (-1) or down (+1). */
+export async function moveFigure(lessonId, assetId, delta) {
+  return saveFigures(lessonId, (list) => {
+    const from = list.findIndex((asset) => asset.assetId === assetId);
+    const to = from + delta;
+    if (from < 0 || to < 0 || to >= list.length) return list;
+    [list[from], list[to]] = [list[to], list[from]];
+    return list;
+  });
+}
+
+export async function updateMediaAsset(lessonId, assetId, { title, caption, credit }) {
   const lesson = await requireLesson(lessonId);
   if (!(lesson.mediaAssets ?? []).some((asset) => asset.assetId === assetId)) {
     throw new ServiceError('Media asset not found.', 404);
   }
   const mediaAssets = lesson.mediaAssets.map((asset) =>
     asset.assetId === assetId
-      ? { ...asset, ...(title !== undefined && { title }), ...(caption !== undefined && { caption }) }
+      ? { ...asset, ...(title !== undefined && { title }), ...(caption !== undefined && { caption }), ...(credit !== undefined && { credit }) }
       : asset,
   );
   const updated = await api.patch(`/lessons/${lessonId}`, { mediaAssets });
