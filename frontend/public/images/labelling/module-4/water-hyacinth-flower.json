@@ -24,14 +24,6 @@
       "fact": "Each flower has six lavender petals."
     },
     {
-      "id": "stamens",
-      "text": "Curved stamens",
-      "x": 36,
-      "y": 55,
-      "side": "auto",
-      "fact": "Thin, curved stamens carry the pollen."
-    },
-    {
       "id": "stalk",
       "text": "Flower stalk",
       "x": 39,
@@ -50,8 +42,8 @@
   ],
   "decoys": [
     {
-      "id": "pappus",
-      "text": "Hairy pappus"
+      "id": "tuber",
+      "text": "Tuber (nut)"
     },
     {
       "id": "bract",

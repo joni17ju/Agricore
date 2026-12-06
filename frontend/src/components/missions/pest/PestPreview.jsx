@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react';
-import { applyDefend, applyKey, applyLook, applyReveal, applySpecies, pestHint, pestRules, publicPest, recOf } from '../../../utils/pestId.js';
+import { applyDefend, applyKey, applyReveal, applySpecies, publicPest, recOf } from '../../../utils/pestId.js';
 import PestIdGame from './PestIdGame.jsx';
 
 /**
@@ -21,21 +21,9 @@ export default function PestPreview({ mission, onComplete, ...rest }) {
     };
     return {
       reveal: async (specimenId, feature) => run(applyReveal(draft, record.current, specimenId, feature)).feature,
-      look: async (specimenId) => {
-        const r = run(applyLook(draft, record.current, specimenId));
-        return { ...r.look, looksLeft: r.looksLeft, penalty: r.penalty };
-      },
       key: async (specimenId, node, option) => run(applyKey(draft, record.current, specimenId, node, option)),
       species: async (specimenId, pick) => run(applySpecies(draft, record.current, specimenId, pick)),
       defend: async (pest, card) => run(applyDefend(draft, record.current, pest, card)),
-      hint: async (specimenId) => {
-        const rules = pestRules(draft);
-        if ((record.current.hints ?? 0) >= rules.hintsPerLevel) throw new Error('No hints left in this level.');
-        const h = pestHint(draft, record.current, specimenId);
-        if (!h) throw new Error('There is nothing to hint at for this specimen right now.');
-        record.current = { ...record.current, hints: (record.current.hints ?? 0) + 1, hinted: [...record.current.hinted, { specimenId, where: h.where, node: h.node }] };
-        return { ...h, hintsLeft: rules.hintsPerLevel - record.current.hints };
-      },
     };
   }, [draft]);
   const shown = useMemo(() => ({ ...mission, scenarioData: publicPest(draft) }), [mission, draft]);

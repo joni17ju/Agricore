@@ -8,6 +8,7 @@ import { ROLES } from '../../constants/roles.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { listSectionOptions, SECTION_PASSWORD_HINT, SECTION_PASSWORD_MAX } from '../../services/sectionService.js';
+import { useSectionPasswordGenerator } from '../common/PasswordGenerator.jsx';
 import { TERMS_VERSION } from '../../pages/legal/legalText.js';
 import { ACCOUNT_TYPES, EMPTY_FORM, MESSAGES, registerProblems, switchAccountType } from '../../utils/registerForm.js';
 
@@ -42,6 +43,12 @@ import { ACCOUNT_TYPES, EMPTY_FORM, MESSAGES, registerProblems, switchAccountTyp
 
 const SECTION_PASSWORD_ASK = 'Ask your instructor for this password.';
 const NO_OPEN_SECTIONS = 'No sections are open yet. Please ask your instructor.';
+/** A section with no section password yet is listed, but cannot be chosen. */
+const isOpenSection = (section) => section.isOpen !== false;
+const sectionLabel = (section) => {
+  const name = section.instructorName ? `${section.sectionName} (${section.instructorName})` : section.sectionName;
+  return isOpenSection(section) ? name : `${section.sectionName} (not open yet)`;
+};
 const SECTION_PASSWORD_CODES = ['section_password_required', 'section_password_wrong', 'too_many_section_tries'];
 const TYPE_AREA_ID = 'register-type-fields';
 const TYPE_NEEDED_ID = 'register-type-needed';
@@ -97,9 +104,18 @@ export default function RegisterForm({ onSuccess, onPendingApproval }) {
   const type = form.accountType;
   const isStudent = type === ROLES.STUDENT;
   const isInstructor = type === ROLES.INSTRUCTOR;
-  const openSections = sections.data ?? [];
-  const noneOpen = !sections.isLoading && !sections.error && openSections.length === 0;
-  const chosen = isStudent ? openSections.find((s) => s._id === form.sectionId) ?? null : null;
+  // Every section is listed; only open ones (with a section password) can be chosen.
+  const allSections = sections.data ?? [];
+  const noneOpen = !sections.isLoading && !sections.error && allSections.length === 0;
+  const chosen = isStudent ? allSections.find((s) => s._id === form.sectionId && isOpenSection(s)) ?? null : null;
+  // Sections with no instructor: a new instructor may name one as their first section to claim it.
+  const claimable = allSections.filter((s) => s.claimable);
+  const claiming = isInstructor ? claimable.find((s) => s.sectionName.trim().toLowerCase() === form.sectionName.trim().toLowerCase()) ?? null : null;
+  const generator = useSectionPasswordGenerator({
+    sectionName: form.sectionName,
+    password: form.newSectionPassword,
+    onGenerate: (password) => setForm((current) => ({ ...current, newSectionPassword: password, confirmSectionPassword: password })),
+  });
   const canSubmit = Boolean(type) && !isSubmitting && !(isStudent && noneOpen);
 
   // The person, for the "not your name or school ID" password rule.
@@ -369,9 +385,10 @@ export default function RegisterForm({ onSuccess, onPendingApproval }) {
                           : 'Select your section'
                   }
                   className={form.sectionId ? '' : 'is-placeholder'}
-                  options={openSections.map((section) => ({
+                  options={allSections.map((section) => ({
                     value: section._id,
-                    label: section.instructorName ? `${section.sectionName} (${section.instructorName})` : section.sectionName,
+                    label: sectionLabel(section),
+                    disabled: !isOpenSection(section),
                   }))}
                   error={sections.error ? 'Could not load sections. Check your connection and refresh.' : errors.sectionId}
                   disabled={sections.isLoading || Boolean(sections.error) || noneOpen}
@@ -434,8 +451,21 @@ export default function RegisterForm({ onSuccess, onPendingApproval }) {
                     error={errors.sectionName}
                     maxLength={60}
                     data-field="sectionName"
+                    list={claimable.length ? 'register-claimable-sections' : undefined}
+                    autoComplete="off"
                     required
                   />
+                  {claimable.length > 0 && (
+                    <datalist id="register-claimable-sections">
+                      {claimable.map((s) => <option key={s._id} value={s.sectionName} />)}
+                    </datalist>
+                  )}
+                  {claiming && (
+                    <p className="register-hint" role="status">
+                      <Icon name="info" size={14} />
+                      {claiming.sectionName} has no instructor yet. Once the school approves you, it becomes yours with the section password you choose here.
+                    </p>
+                  )}
                 </div>
                 <div className="login-field">
                   <TextInput
@@ -450,6 +480,9 @@ export default function RegisterForm({ onSuccess, onPendingApproval }) {
                     error={errors.newSectionPassword}
                     maxLength={SECTION_PASSWORD_MAX}
                     data-field="newSectionPassword"
+                    revealed={generator.revealed}
+                    onRevealedChange={generator.setRevealed}
+                    action={generator.button}
                     required
                   />
                 </div>
@@ -465,8 +498,11 @@ export default function RegisterForm({ onSuccess, onPendingApproval }) {
                     error={errors.confirmSectionPassword}
                     maxLength={SECTION_PASSWORD_MAX}
                     data-field="confirmSectionPassword"
+                    revealed={generator.revealed}
+                    onRevealedChange={generator.setRevealed}
                     required
                   />
+                  {generator.notice}
                 </div>
               </fieldset>
 

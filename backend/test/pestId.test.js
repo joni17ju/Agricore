@@ -5,9 +5,9 @@
  *     receive (no answer key; in a mixed level the same card for every
  *     specimen), reveal limits and free reveals, the key flow (arthropod or
  *     vertebrate first in level 1), locked key questions until the needed
- *     feature is found, the free "Go find" guide, key and species scoring,
- *     field defence matching, hints, "Show me where" (look), scoring and
- *     penalties, old-version records, the labels, the Pest Dex cards kept;
+ *     feature is found (no hints of any kind since lab 4), key and species
+ *     scoring, field defence matching, scoring and penalties, old-version
+ *     records, the labels, the Pest Dex cards kept (retired ones too);
  *   - the content checker (npm run check:pest-lab) and the install mapping;
  *   - the photo fetcher and checker (mocked network);
  *   - the static background: no animation or transition anywhere in it;
@@ -24,8 +24,9 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { ageSession, seedFixture, startTestServer } from './helpers.js';
 import {
-  CAT_LABELS, LAB_VERSION, applyDefend, applyGuide, applyKey, applyLook, applyReveal, applySpecies, catLabel, keyPath, keySlots, levelGroup, pestFinished, pestHint, publicIds, publicPest, recOf, scorePest, validatePestScenario,
+  CAT_LABELS, LAB_VERSION, applyDefend, applyKey, applyReveal, applySpecies, catLabel, keyPath, keySlots, levelGroup, pestFinished, publicIds, retiredDexEntries, publicPest, recOf, scorePest, validatePestScenario,
 } from '../utils/pestId.js';
+import * as pestModule from '../utils/pestId.js';
 import { planPestInstall, prepareLevels } from '../scripts/lib/pestIdInstall.js';
 import { PHOTO_DIR, allowedLicence, checkPhotos, fetchPhotos } from '../scripts/lib/entomologyPhotos.js';
 import { MAX_WORDS, checkPestLab, longSentences } from '../scripts/lib/pestLabCheck.js';
@@ -62,17 +63,48 @@ describe('Bug Lab rules and content', () => {
     assert.equal(fs.readFileSync(path.join(FRONT, 'utils/pestId.js'), 'utf8'), fs.readFileSync(path.join(HERE, '../utils/pestId.js'), 'utf8'));
   });
 
-  test('six valid levels: 4 specimens each (6 in the mixed level 1); examine and identify, species from level 3, field defence from level 4', () => {
+  test('six valid levels of exactly 3 specimens; examine and identify, species from level 3, field defence from level 4', () => {
+    assert.equal(LAB_VERSION, 4);
     assert.equal(CONTENT.levels.length, 6);
-    assert.equal(L1.specimens.length, 6);
     CONTENT.levels.forEach((l, i) => {
       assert.deepEqual(validatePestScenario(l), [], l.title);
       assert.equal(l.lab, LAB_VERSION);
-      assert.ok(l.specimens.length >= 3 && l.specimens.length <= 6);
+      assert.equal(l.specimens.length, 3, `level ${i + 1} has 3 specimens`);
       assert.equal(Boolean(l.species), i >= 2, `species in level ${i + 1}`);
       assert.deepEqual(publicPest(l).steps, i >= 3 ? ['examine', 'identify', 'defend'] : ['examine', 'identify']);
       for (const s of l.specimens) assert.ok(s.features.some((f) => f.hotspot), `${s.id} has hotspots`);
+      for (const p of l.defense?.pests ?? []) if (p.specimen) assert.ok(l.specimens.some((s) => s.id === p.specimen), `${p.id} has its specimen`);
     });
+    assert.deepEqual(validatePestScenario({ ...L2, specimens: [...L2.specimens, L3.specimens[0]] }).some((e) => /exactly 3 specimens/.test(e)), true);
+  });
+
+  test('the 3 specimens of a level still reach every key question they reached before; level 1 has a vertebrate and an arthropod', () => {
+    // The questions each level's specimens reached before lab 4 (level 4 never reached "mouth", level 6 never "vert").
+    const before = [['group', 'vert', 'legs'], ['pairs', 'front', 'mouth'], ['winged', 'pairs', 'front', 'mouth', 'larva'], ['winged', 'pairs', 'front', 'larva'], ['cover', 'teeth', 'beak'], ['group', 'legs', 'front', 'rest']];
+    CONTENT.levels.forEach((l, i) => {
+      const reached = new Set(l.specimens.flatMap((s) => keyPath(l, s.answer.kind).map((p) => p.node)));
+      assert.deepEqual([...reached].sort(), [...before[i]].sort(), `level ${i + 1}`);
+    });
+    const kinds = L1.specimens.map((s) => s.card);
+    assert.ok(kinds.includes('vertebrate') && kinds.some((k) => k !== 'vertebrate'), 'level 1: one vertebrate and arthropods');
+  });
+
+  test('no hints: the rules have no hint, guide or look, and nothing costs hint points', () => {
+    for (const name of ['applyGuide', 'applyLook', 'pestHint']) assert.equal(pestModule[name], undefined, name);
+    for (const l of CONTENT.levels) {
+      const pub = publicPest(l);
+      for (const k of ['hintPenalty', 'hintsPerLevel', 'lookPenalty', 'looksPerLevel']) {
+        assert.equal(pub[k], undefined, `${l.title}: ${k}`);
+        assert.equal(l[k], undefined, `${l.title} content: ${k}`);
+      }
+      const r = scorePest(l, {}, playPerfect(l, { reveal: 'needed' }));
+      assert.deepEqual(Object.keys(r.breakdown.penalties).sort(), ['defense', 'reveals', 'tries']);
+      const w = r.breakdown.weights;
+      assert.equal(w.features + w.kind + w.species + w.defense, 100, `${l.title}: weights add up to 100`);
+    }
+    // A record holding old hint fields scores the same as without them.
+    const rec = playPerfect(L1);
+    assert.equal(scorePest(L1, {}, { ...rec, looks: [{ specimenId: 'x' }], hints: 2 }).score, 100);
   });
 
   test('every specimen and defence photo has a credit with an allowed licence', () => {
@@ -140,11 +172,8 @@ describe('Bug Lab rules and content', () => {
     assert.equal(L1.key.nodes.group.needs, 'covering');
     const expect = {
       'l1-field-rat': ['rodent', 'Vertebrate pest: rodent', ['group', 'vert']],
-      'l1-tree-sparrow': ['bird', 'Vertebrate pest: bird', ['group', 'vert']],
       'l1-grasshopper': ['insect', 'Arthropod: insect', ['group', 'legs']],
       'l1-wolf-spider': ['spider-mite', 'Arthropod: spider or mite', ['group', 'legs']],
-      'l1-millipede': ['myriapod', 'Arthropod: millipede or centipede', ['group', 'legs']],
-      'l1-centipede': ['myriapod', 'Arthropod: millipede or centipede', ['group', 'legs']],
     };
     assert.deepEqual(L1.specimens.map((s) => s.id).sort(), Object.keys(expect).sort());
     for (const [id, [kind, label, nodes]] of Object.entries(expect)) {
@@ -217,51 +246,31 @@ describe('Bug Lab rules and content', () => {
     assert.deepEqual(longSentences('One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen.'), ['One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen']);
   });
 
-  test('"Go find" (free): points the lens at the feature the current question needs, never answers it, costs nothing', () => {
-    const s = spec(L1, 'l1-field-rat');
-    const g = ok(applyGuide(L1, null, s.id));
-    const cover = s.features.find((f) => f.cat === 'covering');
-    assert.deepEqual([g.guide.kind, g.guide.id, g.guide.x, g.guide.y, g.guide.zoom, g.guide.cat, g.guide.node], ['hotspot', pidOf(s, 'covering'), cover.hotspot.x, cover.hotspot.y, cover.hotspot.zoom, 'covering', 'group']);
-    assert.doesNotMatch(JSON.stringify(g.guide), /Fur|rodent|vert|backbone|title|text/);
-    const again = ok(applyGuide(L1, g.record, s.id));
-    assert.deepEqual(again.guide, g.guide);
-    assert.equal(again.record.guided.length, 1, 'counted once per question');
-    let rec = ok(applyReveal(L1, g.record, s.id, g.guide.id)).record;
-    assert.equal(applyGuide(L1, rec, s.id).code, 'nothing_left', 'nothing to guide once it is found');
-    rec = ok(applyKey(L1, rec, s.id, 'group', 'backbone')).record;
-    assert.equal(ok(applyGuide(L1, rec, s.id)).guide.cat, 'mouthparts', 'the next question has its own guide');
-    // Free: guides never change the score.
-    const perfect = playPerfect(L1);
-    assert.equal(scorePest(L1, {}, { ...perfect, guided: [{ specimenId: s.id, node: 'group' }, { specimenId: s.id, node: 'vert' }] }).score, scorePest(L1, {}, perfect).score);
-    // A needed feature that is a caption chip: the guide points at the chip.
-    const lady = spec(L6, 'l6-lady-beetle');
-    let lr = ok(applyReveal(L6, null, lady.id, pidOf(lady, 'covering'))).record;
-    lr = ok(applyKey(L6, lr, lady.id, 'group', 'shell')).record;
-    const chip = ok(applyGuide(L6, lr, lady.id)).guide;
-    assert.deepEqual([chip.kind, chip.cat, chip.id], ['chip', 'legs', pidOf(lady, 'legs')]);
-    assert.equal(applyGuide(L1, null, 'ghost').ok, false);
+
+  test('a record from an older game (lab 2 or 3, with hints) is never used: the level starts again, nothing throws', () => {
+    for (const lab of [2, 3]) {
+      const old = { lab, reveals: { 'l1-grasshopper': ['legs'] }, key: { 'l1-grasshopper': { at: 'body', path: [{ node: 'legs', option: 'many' }] } }, species: {}, tries: { 'l1-grasshopper': 2 }, defense: {}, looks: [], hints: 1, hinted: [], guided: [] };
+      const rec = recOf(old);
+      assert.equal(rec.lab, LAB_VERSION);
+      assert.deepEqual([rec.reveals, rec.key, rec.tries, rec.hints, rec.looks], [{}, {}, {}, undefined, undefined]);
+      assert.equal(pestFinished(L1, old), false);
+      assert.equal(scorePest(L1, {}, old).score, 0);
+      assert.equal(applyKey(L1, old, 'l1-grasshopper', 'body', 'two-pairs').code, 'key_stale');
+    }
   });
 
-  test('a record from the older game (lab 2) is never used: the level starts again, nothing throws', () => {
-    const old = { lab: 2, reveals: { 'l1-grasshopper': ['legs'] }, key: { 'l1-grasshopper': { at: 'body', path: [{ node: 'legs', option: 'many' }] } }, species: {}, tries: { 'l1-grasshopper': 2 }, defense: {}, looks: [], hints: 1, hinted: [] };
-    const rec = recOf(old);
-    assert.equal(rec.lab, LAB_VERSION);
-    assert.deepEqual([rec.reveals, rec.key, rec.tries, rec.hints, rec.guided], [{}, {}, {}, 0, []]);
-    assert.equal(pestFinished(L1, old), false);
-    assert.equal(scorePest(L1, {}, old).score, 0);
-    assert.equal(applyKey(L1, old, 'l1-grasshopper', 'body', 'two-pairs').code, 'key_stale');
-    assert.ok(ok(applyGuide(L1, old, 'l1-grasshopper')).guide);
-  });
-
-  test('every Pest Dex card of the earlier content is still in a level (entries students found stay)', () => {
+  test('every Pest Dex card of the earlier content is still in a level, or kept as a retired card for students who earned it', () => {
     const before = ['grasshopper', 'wolf-spider', 'millipede', 'centipede', 'rice-bug', 'rice-weevil', 'diamondback-moth', 'oriental-fruit-fly', 'brown-planthopper', 'yellow-stem-borer', 'fall-armyworm', 'rhinoceros-beetle', 'thrips', 'rice-field-rat', 'house-mouse', 'tree-sparrow', 'munia', 'lady-beetle', 'lacewing', 'lynx-spider', 'dragonfly'];
     const now = new Set(CONTENT.levels.flatMap((l) => l.specimens.map((s) => s.dex.id)));
-    for (const id of before) assert.ok(now.has(id), id);
-    assert.equal(now.size, before.length);
+    const retired = CONTENT.levels.flatMap((l) => retiredDexEntries(l).map((d) => d.id));
+    assert.deepEqual(retired.sort(), ['centipede', 'diamondback-moth', 'dragonfly', 'millipede', 'munia']);
+    for (const id of before) assert.ok(now.has(id) || retired.includes(id), id);
+    for (const id of retired) assert.ok(!now.has(id), `${id} is retired only when no level has it`);
+    for (const d of CONTENT.levels.flatMap(retiredDexEntries)) assert.ok(d.common && d.order && d.features.length, d.id);
   });
 
   test('key scoring: a wrong branch says why and costs a try; after the last try the path is shown and the specimen earns no kind points', () => {
-    const s = spec(L1, 'l1-millipede');
+    const s = spec(L1, 'l1-wolf-spider');
     const at = L1.specimens.indexOf(s);
     let rec = recOf(null);
     for (const f of s.features) rec = ok(applyReveal(L1, rec, s.id, publicIds(s)[f.id])).record;
@@ -271,11 +280,11 @@ describe('Bug Lab rules and content', () => {
     assert.match(r.whyNot, /Insects/);
     assert.equal(r.triesLeft, 2);
     assert.equal(r.shown, undefined, 'nothing shown before the last try');
-    rec = ok(applyKey(L1, r.record, s.id, 'legs', 'eight')).record;
+    rec = ok(applyKey(L1, r.record, s.id, 'legs', 'many')).record;
     r = ok(applyKey(L1, rec, s.id, 'legs', 'six'));
     assert.ok(r.shown);
-    assert.deepEqual(r.shown.path, keyPath(L1, 'myriapod'));
-    assert.equal(r.shown.resultLabel, 'Arthropod: millipede or centipede');
+    assert.deepEqual(r.shown.path, keyPath(L1, 'spider-mite'));
+    assert.equal(r.shown.resultLabel, 'Arthropod: spider or mite');
     assert.equal(r.dex, undefined);
     const score = scorePest(L1, {}, r.record);
     assert.equal(score.breakdown.specimens[at].kind, false);
@@ -321,24 +330,8 @@ describe('Bug Lab rules and content', () => {
     assert.equal(applyDefend(L4, good.record, q.id, 'laser').ok, false);
   });
 
-  test('hints remove wrong answers of the current question, never the right one; "Show me where" (look) points at the needed feature and is limited', () => {
-    for (const l of CONTENT.levels) {
-      for (const s of l.specimens) {
-        const h = pestHint(l, null, s.id);
-        const right = keyPath(l, s.answer.kind)[0].option;
-        assert.ok(h.remove.length >= 1 && !h.remove.includes(right), s.id);
-      }
-    }
-    const s = L1.specimens[0];
-    const look = ok(applyLook(L1, null, s.id));
-    assert.equal(look.look.id, pidOf(s, 'covering'), 'the first question needs the body covering');
-    assert.equal(look.penalty, L1.lookPenalty, 'Show me where costs points');
-    let rec = look.record;
-    for (let i = 1; i < L1.looksPerLevel; i += 1) rec = ok(applyLook(L1, rec, s.id)).record;
-    assert.equal(applyLook(L1, rec, s.id).code, 'no_looks');
-  });
 
-  test('scoring: a perfect level is 100 on every level, only finished levels count; reveals, wrong matches and looks cost points', () => {
+  test('scoring: a perfect level is 100 on every level, only finished levels count; extra reveals and wrong tries cost points', () => {
     for (const l of CONTENT.levels) {
       const rec = playPerfect(l);
       assert.equal(pestFinished(l, rec), true, l.title);
@@ -350,8 +343,6 @@ describe('Bug Lab rules and content', () => {
       assert.equal(lean.score, 100, `${l.title}: revealing only what the key needs scores 100`);
     }
     assert.equal(pestFinished(L4, recOf(null)), false);
-    const rec = playPerfect(L1);
-    assert.equal(scorePest(L1, {}, { ...rec, looks: [{ specimenId: 'x' }], hints: 1 }).score, 100 - L1.lookPenalty - L1.hintPenalty);
   });
 
   test('the content checker passes the real content and catches broken data', () => {
@@ -567,56 +558,61 @@ describe('Bug Lab on the server', () => {
     assert.equal((await act(s.attemptId, { type: 'reveal', specimenId: level.specimens[0].id, feature: 'h1' })).status, 409, 'no actions after submitting');
   });
 
-  test('hints and "Look again" are limited and recorded; unknown actions are refused', async () => {
+  test('hint requests from old pages get a clear answer (410 hints_removed), change nothing and cost nothing; unknown actions are refused', async () => {
     const s = await start();
-    const h1 = await act(s.attemptId, { type: 'hint', specimenId: level.specimens[0].id });
-    assert.equal(h1.status, 200);
-    assert.ok(h1.body.remove.length >= 1);
-    await act(s.attemptId, { type: 'hint', specimenId: level.specimens[1].id });
-    assert.equal((await act(s.attemptId, { type: 'hint', specimenId: level.specimens[2].id })).status, 409);
-    const look = await act(s.attemptId, { type: 'look', specimenId: level.specimens[0].id });
-    assert.equal(look.status, 200);
-    assert.match(look.body.id, /^[hc]\d+$/);
+    for (const type of ['hint', 'look', 'guide']) {
+      const r = await act(s.attemptId, { type, specimenId: level.specimens[0].id });
+      assert.equal(r.status, 410, type);
+      assert.equal(r.body.code, 'hints_removed');
+      assert.match(r.body.message, /no hints/);
+    }
     assert.equal((await act(s.attemptId, { type: 'teleport' })).status, 400);
     const session = await ctx.models.MissionSession.findById(s.attemptId).lean();
-    assert.equal(session.pest.hints, 2);
-    assert.equal(session.pest.looks.length, 1);
+    assert.equal(session.pest?.hints, undefined);
+    assert.equal(session.pest?.looks, undefined);
+    await playAll(s.attemptId);
+    await ageSession(ctx.models, s.attemptId);
+    const r = await submit(s.attemptId, ids());
+    const extra = Math.min(level.maxRevealPenalty, level.specimens.reduce((n, sp) => n + Math.max(0, sp.features.length - level.freeReveals), 0) * level.revealPenalty);
+    assert.equal(r.body.score, 100 - extra, 'the refused hints cost nothing');
   });
 
-  test('"Go find" on the server: free, the place of the needed feature only, recorded once per question', async () => {
+  test('the Pest Dex keeps a retired card for a student who earned it and hides it from everyone else', async () => {
+    const retired = retiredDexEntries(CONTENT.levels[0])[0];
+    await ctx.models.Mission.updateOne({ _id: mission._id }, { $set: { 'scenarioData.retiredDex': [retired] } });
     const s = await start();
-    const sp = level.specimens[0];
-    const g = await act(s.attemptId, { type: 'guide', specimenId: sp.id });
-    assert.equal(g.status, 200, JSON.stringify(g.body));
-    const need = level.key.nodes[level.key.start].needs;
-    assert.equal(g.body.id, pidOf(sp, need));
-    assert.equal(g.body.cat, need);
-    assert.doesNotMatch(JSON.stringify(g.body), /"title"|"text"|"result"|"next"|"answer"/);
-    await act(s.attemptId, { type: 'guide', specimenId: sp.id });
-    const session = await ctx.models.MissionSession.findById(s.attemptId).lean();
-    assert.equal(session.pest.guided.length, 1);
-    assert.equal(session.pest.looks.length, 0, 'a guide is not a paid "Show me where"');
-    await act(s.attemptId, { type: 'reveal', specimenId: sp.id, feature: g.body.id });
-    assert.equal((await act(s.attemptId, { type: 'guide', specimenId: sp.id })).status, 409, 'nothing left to guide');
+    await playAll(s.attemptId);
+    await ageSession(ctx.models, s.attemptId);
+    await submit(s.attemptId, ids());
+    await ctx.models.MissionAttempt.updateOne({ studentId: fx.ana._id }, { $push: { discovered: retired.id } });
+    const ana = (await ctx.call('GET', '/pestDex', { token: fx.tokens.ana })).body;
+    const card = ana.cards.find((c) => c.id === retired.id);
+    assert.ok(card?.discovered && card.common === retired.common, 'earned: kept');
+    assert.equal(ana.total, level.specimens.length + 1);
+    const ben = (await ctx.call('GET', '/pestDex', { token: fx.tokens.ben })).body;
+    assert.ok(!ben.cards.some((c) => c.id === retired.id), 'not earned: hidden');
+    assert.equal(ben.total, level.specimens.length);
   });
+
 
   test('a page from before the update is refused with a clear message (409 lab_stale), and an old session restarts without errors', async () => {
     const s = await start();
     const sp = level.specimens[0];
-    for (const body of [{ type: 'reveal', specimenId: sp.id, feature: 'h1' }, { type: 'reveal', specimenId: sp.id, feature: 'h1', lab: 2 }]) {
+    for (const body of [{ type: 'reveal', specimenId: sp.id, feature: 'h1' }, { type: 'reveal', specimenId: sp.id, feature: 'h1', lab: 3 }]) {
       const r = await ctx.call('POST', `/missionAttempts/${s.attemptId}/pest/act`, { token: fx.tokens.ana, body });
       assert.equal(r.status, 409);
       assert.equal(r.body.code, 'lab_stale');
       assert.match(r.body.message, /start this level again/);
     }
     // A session saved by the older game: its record is ignored, actions work on a fresh one, and an unfinished submit stays a 400.
-    await ctx.models.MissionSession.updateOne({ _id: s.attemptId }, { $set: { pest: { v: 3, lab: 2, reveals: { [sp.id]: ['legs', 'wings'] }, key: { [sp.id]: { at: 'mouth', path: [] } }, species: {}, tries: { [sp.id]: 2 }, defense: {}, looks: [], hints: 2, hinted: [] } } });
-    const r = await act(s.attemptId, { type: 'hint', specimenId: sp.id });
-    assert.equal(r.status, 200, 'the old hints do not count');
+    await ctx.models.MissionSession.updateOne({ _id: s.attemptId }, { $set: { pest: { v: 3, lab: 3, reveals: { [sp.id]: ['legs', 'wings'] }, key: { [sp.id]: { at: 'mouth', path: [] } }, species: {}, tries: { [sp.id]: 2 }, defense: {}, looks: [{ specimenId: sp.id }], hints: 2, hinted: [], guided: [] } } });
+    const legs = sp.features.find((f) => f.cat === 'legs');
+    const r = await act(s.attemptId, { type: 'reveal', specimenId: sp.id, feature: publicIds(sp)[legs.id] });
+    assert.equal(r.status, 200, 'the old session restarts');
     const fresh = await ctx.models.MissionSession.findById(s.attemptId).lean();
     assert.equal(fresh.pest.lab, LAB_VERSION);
-    assert.deepEqual(fresh.pest.reveals, {});
-    assert.equal(fresh.pest.hints, 1);
+    assert.deepEqual(fresh.pest.reveals, { [sp.id]: [legs.id] });
+    assert.equal(fresh.pest.hints, undefined, 'old hints are gone');
     await ageSession(ctx.models, s.attemptId);
     const sub = await submit(s.attemptId, ids());
     assert.equal(sub.status, 400);

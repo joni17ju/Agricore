@@ -10,7 +10,7 @@ import { OptionPic, Silhouette, SlotIcon } from './pestPics.jsx';
  * in. Below, "More facts": other parts found, and facts that cannot be
  * pointed at on a photo (damage, habitat…) as "Read it" chips.
  */
-export function FieldCard({ data, specimen, found, onChip, busy, look, needCat, lit, revealedCount }) {
+export function FieldCard({ data, specimen, found, onChip, busy, needCat, lit, revealedCount }) {
   const group = groupOf(data, specimen);
   const slots = slotsOf(data);
   const byCat = {};
@@ -24,7 +24,7 @@ export function FieldCard({ data, specimen, found, onChip, busy, look, needCat, 
     .sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
   const litCount = slots.filter((c) => byCat[c]?.length).length;
   const chipButton = (chip) => (
-    <button type="button" className={`pid-chipbtn ${look?.id === chip.id ? 'is-look' : ''}`} onClick={() => onChip(chip.id)} disabled={busy} data-tour="chip" data-own-sound>
+    <button type="button" className="pid-chipbtn" onClick={() => onChip(chip.id)} disabled={busy} data-tour="chip" data-own-sound>
       <Icon name="eye" size={14} /> Read it <small>{nextFree ? 'free' : `−${data.revealPenalty}`}</small>
     </button>
   );
@@ -100,12 +100,12 @@ function KeyStrip({ now }) {
 
 /**
  * The identification key for one specimen, one question at a time: the
- * current question (locked until the part it needs is on the Field Card, with
- * "Go find" and "Show me where"), big picture answers, the reason when a
+ * current question (locked until the part it needs is on the Field Card: it
+ * says which part to find, with the part's icon; there are no hints), big picture answers, the reason when a
  * branch is wrong, the stamp at the end, then the species cards. "Your path"
  * (collapsed) lists every answer so far.
  */
-export function KeyPanel({ data, specimen, state, foundCats, onAnswer, onBack, onSpecies, onGoFind, onShowMe, busy, looksLeft, isDemo }) {
+export function KeyPanel({ data, specimen, state, foundCats, onAnswer, onBack, onSpecies, busy }) {
   const key = data.key;
   const group = groupOf(data, specimen);
   const k = state?.key ?? {};
@@ -113,7 +113,6 @@ export function KeyPanel({ data, specimen, state, foundCats, onAnswer, onBack, o
   const at = k.done || k.shown ? null : (k.at ?? key.start);
   const node = at ? key.nodes[at] : null;
   const locked = Boolean(node?.needs) && !foundCats.includes(node.needs);
-  const removed = state?.removed?.[at] ?? [];
   const sp = state?.species ?? {};
   const keyOver = Boolean(k.done || k.shown);
   const shownPath = k.shown ? (k.shownPath ?? path) : path;
@@ -132,17 +131,10 @@ export function KeyPanel({ data, specimen, state, foundCats, onAnswer, onBack, o
             <div className="pid-lock" data-tour="lock">
               <span className="pid-lock__icon"><SlotIcon cat={node.needs} group={group} size={30} /></span>
               <div className="pid-lock__text">
-                <p className="pid-lock__title"><Icon name="lock" size={14} /> Find the {needLabel} first.</p>
+                <p className="pid-lock__title">Find the {needLabel}</p>
                 <p className="pid-lock__count">0 of 1 found</p>
+                <p className="pid-lock__how">Zoom in on the photo with the hand lens and tap the {needLabel}.</p>
               </div>
-              <button type="button" className="pid-btn is-primary pid-gofind" onClick={onGoFind} disabled={busy} data-tour="gofind" data-own-sound>
-                <Icon name="search" size={18} /> Go find the {needLabel}
-              </button>
-              {onShowMe && (
-                <button type="button" className="pid-linkbtn pid-showme" onClick={onShowMe} disabled={busy || looksLeft <= 0} aria-label={`Show me where: a ring on the part${isDemo ? '' : ` (${looksLeft} left, ${data.lookPenalty} points each)`}`}>
-                  <Icon name="eye" size={14} /> Show me where {!isDemo && <small>−{data.lookPenalty} pts · {looksLeft} left</small>}
-                </button>
-              )}
             </div>
           ) : state?.wrong ? (
             <div className="pid-wrong" role="alert">
@@ -153,7 +145,7 @@ export function KeyPanel({ data, specimen, state, foundCats, onAnswer, onBack, o
           ) : (
             <div className={`pid-key__options ${node.options.some((o) => o.pic) ? 'has-pics' : ''}`} role="group" aria-label={node.q}>
               {node.options.map((o) => (
-                <button key={o.id} type="button" className="pid-keyopt" onClick={() => onAnswer(at, o.id)} disabled={busy || removed.includes(o.id)} data-tour="key-option" data-own-sound>
+                <button key={o.id} type="button" className="pid-keyopt" onClick={() => onAnswer(at, o.id)} disabled={busy} data-tour="key-option" data-own-sound>
                   {o.pic ? <OptionPic pic={o.pic} /> : <Icon name={o.result ? 'target' : 'arrow-right'} size={18} />}
                   <span>{o.label}</span>
                 </button>
@@ -182,7 +174,7 @@ export function KeyPanel({ data, specimen, state, foundCats, onAnswer, onBack, o
               <div className="pid-speciescards">
                 {specimen.speciesChoices.map((id) => {
                   const o = data.speciesOptions.find((x) => x.id === id);
-                  const gone = (sp.removed ?? []).includes(id) || (sp.tried ?? []).includes(id);
+                  const gone = (sp.tried ?? []).includes(id);
                   return (
                     <button key={id} type="button" className="pid-speciescard" onClick={() => onSpecies(id)} disabled={busy || gone} data-own-sound>
                       <strong>{o?.label ?? id}</strong>

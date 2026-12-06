@@ -169,6 +169,7 @@ export const ALLOW = Object.freeze([
   { file: 'frontend/src/utils/richText.js', test: (t) => /^[–—\s|-]+$/.test(t), reason: 'character lists, not prose' },
   // Wikimedia Commons file names, kept exactly so the source can be found.
   { file: 'frontend/public/images/entomology/module-3/photos-manifest.json', test: (t) => /^File:/.test(t), reason: 'Commons file names' },
+  { file: 'frontend/public/images/labelling/module-4/credits.json', test: (t, at) => /\.title$/.test(at) && /\.(jpe?g|png|webp)$/i.test(t), reason: 'Commons file names' },
 ]);
 
 const allowed = (file, text, at) => ALLOW.some((a) => a.file === file && (a.any || a.test(text, at)));

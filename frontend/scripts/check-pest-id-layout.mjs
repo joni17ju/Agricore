@@ -15,8 +15,9 @@
  * Chrome (puppeteer-core; set CHROME_PATH if Chrome is not in a usual place).
  * Nothing is sent to the live site.
  *
- * For each size it plays Level 1 (the first key question locked, "Go find"
- * moving the lens to the part, the hotspot found with the keyboard, the Field
+ * For each size it plays Level 1 (the first key question locked with a plain
+ * "Find the ..." line and no hint buttons, the lens moved to the part and the
+ * hotspot found with the keyboard, the Field
  * Card slot lighting up, the question unlocking with picture answers, the
  * Field Card and key sheets, the Pest Dex) and Level 6 (played through the
  * in-memory API, then resumed into the field defence, with one tap-then-tap
@@ -28,7 +29,7 @@
  *     least 44 px; nothing is cut off inside the top bar's buttons;
  *   - the photo stage is shown at a usable size;
  *   - an open sheet or overlay is inside the window and has the focus;
- *   - the key panel's words ("What is it?", "Go find the body covering"),
+ *   - the key panel's words ("What is it?", "Find the body covering"),
  *     Ma'am Mila's first tip, and the slot and picture answers work.
  * Exit code 1 if anything fails.
  */
@@ -184,9 +185,9 @@ async function playThrough(ctx, token, mission, level) {
     let last = null;
     for (const p of pathTo) last = (await act({ type: 'key', specimenId: s.id, node: p.node, option: p.option })).body;
     const sp = level.species ? (await act({ type: 'species', specimenId: s.id, pick: s.answer.species })).body : null;
-    lab[s.id] = { found, key: { path: pathTo, done: true, at: null, result: last.result, resultLabel: last.resultLabel }, wrong: null, removed: {}, species: sp ? { done: true, label: sp.speciesLabel } : {}, why: (sp ?? last).why, tip: (sp ?? last).tip };
+    lab[s.id] = { found, key: { path: pathTo, done: true, at: null, result: last.result, resultLabel: last.resultLabel }, wrong: null, species: sp ? { done: true, label: sp.speciesLabel } : {}, why: (sp ?? last).why, tip: (sp ?? last).tip };
   }
-  return { v: 2, attemptId, seed, log: [], week: level.specimens.length, savedAt: Date.now(), pest: { lab: LAB_VERSION, selected: level.specimens[0].id, lab_: lab, defense: {}, hintsLeft: 2, looksLeft: 3, found: [], view: 'defend' } };
+  return { v: 2, attemptId, seed, log: [], week: level.specimens.length, savedAt: Date.now(), pest: { lab: LAB_VERSION, selected: level.specimens[0].id, lab_: lab, defense: {}, found: [], view: 'defend' } };
 }
 
 async function main() {
@@ -252,7 +253,7 @@ async function main() {
           report(await page.evaluate(measure, 'lab'));
           await shot('0-lab');
           check(`${tag}: Ma'am Mila's first tip shows while the first question is locked`, await page.evaluate(() => /Zoom in on the body covering, tap it, and the question unlocks!/.test(document.querySelector('[data-mila]')?.textContent ?? '')));
-          // The first question, locked: open the key (a sheet on small screens), then "Go find".
+          // The first question, locked: open the key (a sheet on small screens). It only says which part to find.
           if (compact) {
             await page.click('[data-tour="dock-key"]');
             await sleep(450);
@@ -261,21 +262,33 @@ async function main() {
             title: (document.querySelector('.pid-sheet__head h3') ?? document.querySelector('[data-sec="key"] .pid-section__head span'))?.textContent,
             promise: document.querySelector('.pid-key__promise')?.textContent,
             strip: [...document.querySelectorAll('.pid-keystrip li')].map((li) => `${li.textContent.replace(/\d/g, '').trim()}${li.classList.contains('is-now') ? '*' : ''}`).join(' '),
-            go: document.querySelector('.pid-gofind')?.textContent.trim(),
-            show: document.querySelector('.pid-showme')?.textContent.trim(),
+            find: document.querySelector('.pid-lock__title')?.textContent.trim(),
+            count: document.querySelector('.pid-lock__count')?.textContent.trim(),
+            icon: Boolean(document.querySelector('.pid-lock__icon svg')),
+            hints: [...document.querySelectorAll('button')].filter((b) => /go find|show me where|^hint/i.test(`${b.textContent} ${b.getAttribute('aria-label') ?? ''}`.trim())).length,
             q: document.querySelector('.pid-key__now h4')?.textContent,
           }));
           check(`${tag}: the key panel is "What is it?" with its promise line and the Look step current`, panel.title === 'What is it?' && panel.promise === 'Look closely at the photo to answer each question.' && panel.strip === 'Look* Answer Result', JSON.stringify(panel));
-          check(`${tag}: the first question is locked: "Go find the body covering" and "Show me where"`, /Does it have fur or feathers, or a hard outer shell with jointed legs\?/.test(panel.q ?? '') && panel.go === 'Go find the body covering' && /^Show me where/.test(panel.show ?? ''), JSON.stringify(panel));
+          check(`${tag}: the first question is locked: "Find the body covering", its icon, "0 of 1 found", and no hint buttons`, /Does it have fur or feathers, or a hard outer shell with jointed legs\?/.test(panel.q ?? '') && panel.find === 'Find the body covering' && panel.count === '0 of 1 found' && panel.icon && panel.hints === 0, JSON.stringify(panel));
           report(await page.evaluate(measure, 'locked'));
           await shot('1-locked');
-          const lensBefore = await page.evaluate(() => document.querySelector('.pid-lens')?.style.transform);
-          await page.click('.pid-gofind');
-          await sleep(700);
-          const guided = await page.evaluate(() => ({ lens: document.querySelector('.pid-lens')?.style.transform, mark: Boolean(document.querySelector('.pid-guidemark')), sheet: Boolean(document.querySelector('.pid-sheet')), ready: document.querySelectorAll('.pid-hot').length }));
-          check(`${tag}: "Go find" moves the lens to the part, marks the spot${compact ? ' and closes the sheet' : ''}`, guided.lens !== lensBefore && guided.mark && guided.ready >= 1 && (!compact || !guided.sheet), JSON.stringify(guided));
-          report(await page.evaluate(measure, 'guide'));
-          await shot('2-guide');
+          // Move the lens to the body covering with the keyboard (2% a press) and zoom in enough to see it.
+          if (compact) {
+            await page.keyboard.press('Escape');
+            await sleep(300);
+          }
+          const spot = mission.scenarioData.specimens[0].features.find((x) => x.cat === 'covering').hotspot;
+          await page.focus('.pid-lens-area');
+          for (const [key, d] of [['ArrowRight', spot.x - 50], ['ArrowDown', spot.y - 50]]) {
+            const other = key === 'ArrowRight' ? 'ArrowLeft' : 'ArrowUp';
+            for (let i = 0; i < Math.round(Math.abs(d) / 2); i += 1) await page.keyboard.press(d > 0 ? key : other);
+          }
+          for (let z = 2; z < spot.zoom; z += 0.5) await page.keyboard.press('+');
+          await sleep(500);
+          const ready = await page.evaluate(() => document.querySelectorAll('.pid-hot').length);
+          check(`${tag}: the lens moved to the body covering shows its glowing ring`, ready >= 1, JSON.stringify({ ready, spot }));
+          report(await page.evaluate(measure, 'lens'));
+          await shot('2-lens');
           // The part, found with the keyboard: Enter examines what is under the lens.
           await page.focus('.pid-lens-area');
           await page.keyboard.press('Enter');
@@ -285,8 +298,8 @@ async function main() {
             await page.click('[data-tour="dock-card"]');
             await sleep(450);
           }
-          const lit = await page.evaluate(() => ({ slot: document.querySelector('.pid-slot[data-slot="covering"]')?.className ?? '', mila: Boolean(document.querySelector('[data-mila]')), mark: Boolean(document.querySelector('.pid-guidemark')), milaSaved: Object.keys(localStorage).some((k) => k.startsWith('agricore.pestMila.v1.')) }));
-          check(`${tag}: the body covering slot lights up; the guide mark and Ma'am Mila's tip go away (remembered)`, /is-found/.test(lit.slot) && !lit.mark && milaGone && lit.milaSaved, JSON.stringify({ ...lit, milaGone }));
+          const lit = await page.evaluate(() => ({ slot: document.querySelector('.pid-slot[data-slot="covering"]')?.className ?? '', mila: Boolean(document.querySelector('[data-mila]')), milaSaved: Object.keys(localStorage).some((k) => k.startsWith('agricore.pestMila.v1.')) }));
+          check(`${tag}: the body covering slot lights up; Ma'am Mila's tip goes away (remembered)`, /is-found/.test(lit.slot) && milaGone && lit.milaSaved, JSON.stringify({ ...lit, milaGone }));
           if (compact) {
             await page.keyboard.press('Escape');
             await sleep(300);

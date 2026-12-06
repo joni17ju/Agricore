@@ -51,6 +51,7 @@ export async function sectionPasswordFields(password, updatedBy) {
     joinPasswordHash: await bcrypt.hash(String(password), SALT_ROUNDS),
     joinPasswordSetAt: new Date(),
     joinPasswordUpdatedBy: updatedBy ?? null,
+    joinPasswordIsTemporary: false,
   };
 }
 

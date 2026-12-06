@@ -787,3 +787,60 @@ body:has(.scroll-top.is-visible) .toast-region { bottom: calc(var(--space-4) + 4
 /* 44 px touch targets for dialog buttons and for buttons marked btn-touch. */
 .modal__footer .btn, .btn.btn-touch { min-height: 44px; }
 .modal__header .icon-btn { min-width: 44px; min-height: 44px; }
+
+/* A password field with one more button after it (the section password's Generate). */
+.input-reveal__box { position: relative; }
+.input-reveal.has-action { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.input-reveal.has-action .input-reveal__box { flex: 1 1 180px; min-width: 0; }
+.input-generate {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--green-600);
+  border-radius: var(--radius-sm);
+  background: var(--surface, #fff);
+  color: var(--green-700);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.input-generate:hover { background: var(--green-50, #eef7ee); }
+.input-generate:focus-visible { outline: 2px solid var(--green-600); outline-offset: 2px; }
+@media (max-width: 359px) {
+  .input-generate { padding: 0; width: 44px; }
+  .input-generate__text { display: none; }
+}
+.password-generated {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--amber-300, #f1c96b);
+  border-radius: var(--radius-sm);
+  background: var(--amber-50, #fff8e6);
+  font-size: var(--text-sm);
+}
+.password-generated p { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 600; }
+.password-generated__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong, #9fb2a2);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.password-generated__copy:focus-visible { outline: 2px solid var(--green-600); outline-offset: 2px; }
+.password-generated__copied { color: var(--text-muted); }

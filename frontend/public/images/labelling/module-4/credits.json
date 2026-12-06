@@ -168,5 +168,35 @@
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
     "original": "https://upload.wikimedia.org/wikipedia/commons/7/72/Bora_%28Pontederia_crassipes%29_en_el_Paseo_del_Lago%2C_Maracaibo_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
     "changes": "Resized to 1800 px."
+  },
+  "cogon-flower-head.jpg": {
+    "weed": "Cogon (Imperata cylindrica)",
+    "author": "Harry Rose from South West Rocks, Australia",
+    "title": "Imperata cylindrica flowerhead1 (8232608657).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Imperata_cylindrica_flowerhead1_(8232608657).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Imperata_cylindrica_flowerhead1_%288232608657%29.jpg",
+    "changes": "Resized to 1800 px."
+  },
+  "cogon-stand.jpg": {
+    "weed": "Cogon (Imperata cylindrica)",
+    "author": "Harry Rose from South West Rocks, Australia",
+    "title": "Imperata cylindrica habit1 (8232611967).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Imperata_cylindrica_habit1_(8232611967).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Imperata_cylindrica_habit1_%288232611967%29.jpg",
+    "changes": "Resized to 1600 px."
+  },
+  "cogon-field.jpg": {
+    "weed": "Cogon (Imperata cylindrica)",
+    "author": "Apurv013",
+    "title": "Imperata cylindrica - Cogon grass.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Imperata_cylindrica_-_Cogon_grass.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/8/81/Imperata_cylindrica_-_Cogon_grass.jpg",
+    "changes": "Resized to 1600 px."
   }
 }

@@ -90,3 +90,29 @@ export function ClosedSectionsPrompt() {
     </Modal>
   );
 }
+
+/** The exact reminder for a section on the school's temporary password. */
+export const temporaryPasswordText = (sectionName) => `Your section ${sectionName} uses the temporary password 1234. Change it before sharing it with students.`;
+
+/**
+ * One line per section still on the temporary password (dashboard and My
+ * sections), with a "Temporary" label and Change password. It goes away once
+ * the password is changed. The password itself is never sent by the server:
+ * 1234 is the school's known starting password.
+ */
+export function TemporaryPasswordBanner({ sections, onChange }) {
+  const navigate = useNavigate();
+  if (!sections?.length) return null;
+  return (
+    <div className="closed-sections-banner temporary-password-banner anim-fade-up" role="status">
+      {sections.map((section) => (
+        <div key={section._id} className="closed-sections-banner__row" data-temporary-banner>
+          <Icon name="alert" size={18} />
+          <span className="temporary-label">Temporary</span>
+          <p>{temporaryPasswordText(section.sectionName)}</p>
+          <Button size="sm" icon="lock" onClick={() => (onChange ? onChange(section) : navigate(setPasswordPath(section._id)))}>Change password</Button>
+        </div>
+      ))}
+    </div>
+  );
+}

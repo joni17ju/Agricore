@@ -1,11 +1,13 @@
 import { Router } from 'express';
 import {
+  claimSection,
   createSection,
   deleteSection,
   getSection,
   listMySections,
   listSectionOptions,
   listSections,
+  listUnassignedSections,
   setSectionPassword,
   updateSection,
 } from '../controllers/section.controller.js';
@@ -22,6 +24,8 @@ router.get('/sections', requireAuth, listSections);
 // The registration form needs this before the student has an account.
 router.get('/sections/options', listSectionOptions);
 router.get('/sections/mine', requireAuth, requireRole('instructor'), listMySections);
+router.get('/sections/unassigned', requireAuth, requireRole('instructor'), listUnassignedSections);
+router.post('/sections/:id/claim', requireAuth, requireRole('instructor'), passwordChangeLimit, claimSection);
 router.get('/sections/:id', requireAuth, getSection);
 router.post('/sections', requireAuth, requireRole('instructor'), createSection);
 router.put('/sections/:id/password', requireAuth, requireRole('instructor'), passwordChangeLimit, setSectionPassword);

@@ -95,6 +95,8 @@ const userSchema = new Schema(
           sectionName: { type: String, default: null },
           joinPasswordHash: { type: String, default: null, select: false },
           requestedAt: { type: Date, default: null },
+          // Set when the first section already exists with no instructor: approving claims it.
+          claimSectionId: { type: Schema.Types.ObjectId, ref: 'Section', default: null },
         },
         { _id: false },
       ),

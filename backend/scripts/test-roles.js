@@ -15,7 +15,7 @@ const stamp = Date.now();
 const BASE = process.argv[2] ?? 'http://localhost:5000/api';
 const PASSWORD = 'agricore123';
 // The demo section password set by scripts/seed.js (docs/section-passwords.md).
-const SECTION_PASSWORD = process.env.SEED_SECTION_PASSWORD ?? 'demo-join-2026';
+const SECTION_PASSWORD = process.env.SEED_SECTION_PASSWORD ?? '1234';
 const INSTRUCTOR = 'c.reyes@dorsu.edu.ph';
 /*
  * A second instructor is needed to prove one instructor cannot touch another's

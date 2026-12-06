@@ -112,7 +112,17 @@
 .lab-zoom__layer { position: absolute; inset: 8px; display: flex; align-items: center; justify-content: center; transform-origin: 50% 50%; }
 .lab-zoom__frame { position: relative; max-width: 100%; max-height: 100%; }
 .lab-zoom__frame img { display: block; max-width: 100%; max-height: calc(100dvh - 140px); width: auto; height: auto; object-fit: contain; user-select: none; -webkit-user-drag: none; }
-.lab-zoom__pin { position: absolute; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid #fff; border-radius: 50%; background: #0f7a3a; color: #fff; font-size: 0.8rem; font-weight: 800; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); pointer-events: none; }
+/* A number is a button: one tap glides to that part. The ring around it makes a 44 px target. */
+.lab-zoom__pin { position: absolute; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #0f7a3a; color: #fff; font: inherit; font-size: 0.8rem; font-weight: 800; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); cursor: zoom-in; }
+.lab-zoom__pin::before { content: ''; position: absolute; inset: -9px; border-radius: 50%; }
+.lab-zoom__pin:hover { background: #14542b; }
+.lab-zoom__pin:focus-visible { outline: 3px solid #ffd23f; outline-offset: 2px; }
+.lab-zoom__layer.is-gliding { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+/* Close zoom: a round white button at the top right, always above the photo. */
+.lab-zoom__x { position: absolute; z-index: 3; top: 12px; right: 12px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #14201a; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); cursor: pointer; }
+.lab-zoom__x:hover { background: #eef3ef; }
+.lab-zoom__x:focus-visible { outline: 3px solid #ffd23f; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .lab-zoom__layer.is-gliding { transition: none; } }
 .lab-zoom__help { margin: 0; padding: 6px 12px; padding-bottom: max(8px, env(safe-area-inset-bottom)); font-size: 0.8rem; text-align: center; color: #dfe9e1; }
 @media (forced-colors: active) {
   .lab-photo__zoom, .lab-zoom__btn { border-color: ButtonText; background-color: ButtonFace; color: ButtonText; }

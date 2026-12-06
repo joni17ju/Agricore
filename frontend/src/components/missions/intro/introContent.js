@@ -340,7 +340,7 @@ function pestId(d) {
       ...(defend ? [{ icon: 'shield', title: 'Defend the field', text: 'Drag the right natural enemy or tactic onto each pest.' }] : [{ icon: 'book', title: 'Fill your Pest Dex', text: 'Every specimen you identify is added.' }]),
     ],
     goals: [
-      { id: 'look', chip: 'Find the features', text: 'Zoom in to find the parts each question needs. "Go find" shows where, free.' },
+      { id: 'look', chip: 'Find the features', text: 'Zoom in with the hand lens to find the part each question needs.' },
       { id: 'key', chip: 'Key out every specimen', text: `Wrong branches cost ${d.tryPenalty ?? 4} points; the answer shows after the last try.` },
       ...(Number(d.revealPenalty) > 0 ? [{ id: 'reveals', chip: 'Look carefully', text: `Reveals after the first ${d.freeReveals ?? 4} on a specimen cost ${d.revealPenalty} point${Number(d.revealPenalty) === 1 ? '' : 's'} each.` }] : []),
       ...(defend ? [{ id: 'defend', chip: 'Defend the field', text: 'Match each pest with the enemy or tactic that controls it. Some cards fit nothing.' }] : []),

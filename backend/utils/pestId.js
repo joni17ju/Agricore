@@ -12,7 +12,7 @@
  *               asks the server for that feature (it goes on the Field Card);
  *   2. IDENTIFY answer the level's identification key, one question at a
  *               time; a question stays locked until the feature it needs has
- *               been found ("Go find" moves the lens there, free); the key
+ *               been found (it says which part to find; there are no hints); the key
  *               ends at a group or order ("Arthropod: insect", "Vertebrate
  *               pest: rodent"); then (from level 3) the species is picked
  *               from 3 or 4 cards;
@@ -23,26 +23,28 @@
  * defence matches, the "why" texts) never reaches a student's browser:
  * publicPest() is what students receive, and every reveal, key answer,
  * species pick and defence match is checked and counted on the server
- * (applyReveal, applyGuide, applyKey, applySpecies, applyDefend, applyLook,
- * pestHint).
+ * (applyReveal, applyKey, applySpecies, applyDefend).
  *
  * A level's `group` is 'arthropod', 'vertebrate' or 'mixed'. In a mixed level
  * every specimen gets the same public Field Card (slots and labels), so the
  * card itself never tells a vertebrate from an arthropod.
  * scorePest() scores a level from the server's record only.
  *
- * Record (server): { lab: 3, reveals: { [specimenId]: [featureId] },
+ * Record (server): { lab: 4, reveals: { [specimenId]: [featureId] },
  *   key: { [specimenId]: { at, path: [{ node, option }], done, shown } },
  *   species: { [specimenId]: { pick, done, shown } },
  *   tries: { [specimenId]: wrongAnswers },
- *   defense: { [pestId]: { wrong, done, shown, by } },
- *   looks: [{ specimenId }], hints, hinted: [{ specimenId, where, node }],
- *   guided: [{ specimenId, node }] }
+ *   defense: { [pestId]: { wrong, done, shown, by } } }
  * A record of another version (a session started before the game was
  * updated) is never used: the level starts again (recOf).
+ *
+ * Lab 4 removed every hint ("Go find", "Show me where" and the Hint button)
+ * and their point costs, and cut each level to 3 specimens. A level may list
+ * `retiredDex`: Pest Dex cards of specimens that were taken out. Students
+ * who earned one keep it; nobody else sees it.
  */
 
-export const LAB_VERSION = 3;
+export const LAB_VERSION = 4;
 export const LAB_STEPS = Object.freeze(['examine', 'identify', 'defend']);
 export const STEP_LABELS = Object.freeze({ examine: 'Examine', identify: 'Identify', defend: 'Defend' });
 
@@ -67,16 +69,12 @@ const DEFAULTS = Object.freeze({
   freeReveals: 99,
   revealPenalty: 0,
   maxRevealPenalty: 10,
-  looksPerLevel: 3,
-  lookPenalty: 1,
   triesPerSpecimen: 3,
   tryPenalty: 4,
   maxTryPenalty: 20,
   defenseTries: 3,
   defensePenalty: 3,
   maxDefensePenalty: 15,
-  hintPenalty: 5,
-  hintsPerLevel: 2,
 });
 /** Score weights by the steps a level has (they add up to 100). */
 const DEFAULT_WEIGHTS = Object.freeze({
@@ -111,16 +109,12 @@ export function pestRules(data) {
     freeReveals: Math.round(r('freeReveals')),
     revealPenalty: r('revealPenalty'),
     maxRevealPenalty: r('maxRevealPenalty'),
-    looksPerLevel: Math.round(r('looksPerLevel')),
-    lookPenalty: r('lookPenalty'),
     triesPerSpecimen: Math.max(1, Math.round(r('triesPerSpecimen'))),
     tryPenalty: r('tryPenalty'),
     maxTryPenalty: r('maxTryPenalty'),
     defenseTries: Math.max(1, Math.round(r('defenseTries'))),
     defensePenalty: r('defensePenalty'),
     maxDefensePenalty: r('maxDefensePenalty'),
-    hintPenalty: r('hintPenalty'),
-    hintsPerLevel: Math.round(r('hintsPerLevel')),
   };
 }
 
@@ -217,6 +211,8 @@ export function dexOf(data, specimen) {
   };
 }
 export const dexEntries = (data) => arr(data?.specimens).map((s) => dexOf(data, s));
+/** Pest Dex cards of specimens taken out of a level: kept only for students who earned them. */
+export const retiredDexEntries = (data) => arr(data?.retiredDex).filter((d) => isObj(d) && str(d.id));
 
 const publicPhoto = (p) => (p ? { file: p.file, thumb: p.thumb ?? null, credit: p.credit ?? null, ...(Array.isArray(p.focus) ? { focus: p.focus } : {}), ...(p.scale ? { scale: p.scale } : {}) } : null);
 
@@ -238,14 +234,10 @@ export function publicPest(data) {
     ...(str(data?.introduces) ? { introduces: str(data.introduces) } : {}),
     freeReveals: rules.freeReveals,
     revealPenalty: rules.revealPenalty,
-    looksPerLevel: rules.looksPerLevel,
-    lookPenalty: rules.lookPenalty,
     triesPerSpecimen: rules.triesPerSpecimen,
     tryPenalty: rules.tryPenalty,
     defenseTries: rules.defenseTries,
     defensePenalty: rules.defensePenalty,
-    hintPenalty: rules.hintPenalty,
-    hintsPerLevel: rules.hintsPerLevel,
     weights: rules.weights,
     key: {
       start: key.start ?? null,
@@ -282,7 +274,7 @@ export function publicPest(data) {
   };
 }
 
-const emptyRecord = () => ({ lab: LAB_VERSION, reveals: {}, key: {}, species: {}, tries: {}, defense: {}, looks: [], hints: 0, hinted: [], guided: [] });
+const emptyRecord = () => ({ lab: LAB_VERSION, reveals: {}, key: {}, species: {}, tries: {}, defense: {} });
 /** A record of this game's version (a session started by the older Pest Identification game starts afresh). */
 export const recOf = (record) => (isObj(record) && record.lab === LAB_VERSION ? { ...emptyRecord(), ...record } : emptyRecord());
 const err = (code, error) => ({ ok: false, code, error });
@@ -311,62 +303,6 @@ export function applyReveal(data, record, specimenId, publicId) {
   const free = index < rules.freeReveals || rules.revealPenalty === 0;
   const next = already ? rec : { ...rec, reveals: { ...rec.reveals, [specimenId]: [...had, f.id] } };
   return { ok: true, record: next, feature: { id: publicId, cat: f.cat, title: str(f.title), text: str(f.text), free, cost: free ? 0 : rules.revealPenalty, again: already } };
-}
-
-/** "Look again" (server): where the lens should go next (the feature the current key question needs, or one not found yet). */
-export function applyLook(data, record, specimenId) {
-  const s = specimenById(data, specimenId);
-  if (!s) return err('specimen_invalid', 'Unknown specimen.');
-  const rules = pestRules(data);
-  const rec = recOf(record);
-  if (rec.looks.length >= rules.looksPerLevel) return err('no_looks', 'No more "Look again" hints in this level.');
-  const found = new Set(arr(rec.reveals[specimenId]));
-  const k = rec.key[specimenId];
-  const at = k?.done || k?.shown ? null : (k?.at ?? keyOf(data).start);
-  const need = at ? str(nodeOf(data, at)?.needs) : '';
-  const unfound = featuresOf(s).filter((f) => !found.has(f.id));
-  const target = unfound.find((f) => f.cat === need && isObj(f.hotspot)) ?? unfound.find((f) => f.cat === need) ?? unfound.find((f) => isObj(f.hotspot)) ?? unfound[0];
-  if (!target) return err('nothing_left', 'Every feature of this specimen is already on your Field Card.');
-  const ids = publicIds(s);
-  return {
-    ok: true,
-    record: { ...rec, looks: [...rec.looks, { specimenId }] },
-    look: isObj(target.hotspot)
-      ? { id: ids[target.id], kind: 'hotspot', x: num(target.hotspot.x, 50), y: num(target.hotspot.y, 50), r: num(target.hotspot.r, 6), zoom: num(target.hotspot.zoom, 2) }
-      : { id: ids[target.id], kind: 'chip' },
-    looksLeft: rules.looksPerLevel - rec.looks.length - 1,
-    penalty: rules.lookPenalty,
-  };
-}
-
-/**
- * "Go find" (server, free): where the feature the current key question needs
- * is, so the lens can move there. It only points at a body part the student
- * still has to find; it never answers the question. Not scored or limited.
- */
-export function applyGuide(data, record, specimenId) {
-  const s = specimenById(data, specimenId);
-  if (!s) return err('specimen_invalid', 'Unknown specimen.');
-  const rec = recOf(record);
-  const k = rec.key[specimenId];
-  if (k?.done || k?.shown) return err('nothing_left', 'This specimen is already keyed out.');
-  const at = k?.at ?? keyOf(data).start;
-  const need = str(nodeOf(data, at)?.needs);
-  if (!need) return err('nothing_left', 'This question needs nothing from the photo.');
-  const found = new Set(arr(rec.reveals[specimenId]));
-  const all = featuresOf(s).filter((f) => f.cat === need);
-  if (all.some((f) => found.has(f.id))) return err('nothing_left', 'That feature is already on your Field Card.');
-  const target = all.find((f) => isObj(f.hotspot)) ?? all[0];
-  if (!target) return err('nothing_left', 'This specimen has nothing to find for that question.');
-  const ids = publicIds(s);
-  const again = arr(rec.guided).some((g) => g.specimenId === specimenId && g.node === at);
-  return {
-    ok: true,
-    record: again ? rec : { ...rec, guided: [...arr(rec.guided), { specimenId, node: at }] },
-    guide: isObj(target.hotspot)
-      ? { id: ids[target.id], kind: 'hotspot', cat: need, node: at, x: num(target.hotspot.x, 50), y: num(target.hotspot.y, 50), r: num(target.hotspot.r, 6), zoom: num(target.hotspot.zoom, 2) }
-      : { id: ids[target.id], kind: 'chip', cat: need, node: at },
-  };
 }
 
 /** What is shown when a specimen runs out of tries: the whole path, the kind and the species. */
@@ -506,37 +442,6 @@ export function applyDefend(data, record, pestId, trayId) {
   };
 }
 
-/** A hint (server): two wrong answers removed from the specimen's current key question or species cards. */
-export function pestHint(data, record, specimenId) {
-  const s = specimenById(data, specimenId);
-  if (!s) return null;
-  const rec = recOf(record);
-  const k = rec.key[specimenId] ?? { at: keyOf(data).start };
-  const seed = (text) => [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-  const pick = (wrong, tag) => {
-    if (!wrong.length) return [];
-    if (wrong.length <= 2) return wrong.slice(0, Math.max(1, wrong.length - 1));
-    const n = seed(tag);
-    return [...new Set([wrong[n % wrong.length], wrong[(n + 1) % wrong.length]])];
-  };
-  if (!k.done && !k.shown) {
-    const at = k.at ?? keyOf(data).start;
-    if (arr(rec.hinted).some((h) => h.specimenId === specimenId && h.node === at)) return null;
-    const right = arr(keyPath(data, s.answer?.kind)).find((p) => p.node === at)?.option;
-    const wrong = arr(nodeOf(data, at)?.options).map((o) => o.id).filter((id) => id !== right);
-    const remove = pick(wrong, `${specimenId}:${at}`);
-    return remove.length ? { specimenId, where: 'key', node: at, remove } : null;
-  }
-  const sp = rec.species[specimenId];
-  if (pestRules(data).species && !sp?.done && !sp?.shown) {
-    if (arr(rec.hinted).some((h) => h.specimenId === specimenId && h.where === 'species')) return null;
-    const wrong = arr(s.speciesChoices).filter((id) => id !== s.answer?.species && !arr(sp?.wrong).includes(id));
-    const remove = pick(wrong, `${specimenId}:species`);
-    return remove.length ? { specimenId, where: 'species', node: null, remove } : null;
-  }
-  return null;
-}
-
 /** Whether every step of the level is finished (a level is submitted only then). */
 export function pestFinished(data, record) {
   const rec = recOf(record);
@@ -560,7 +465,7 @@ export function checkPestAnswers(data, answers) {
  * Scores a level from the server's record only (the browser sends nothing
  * that is scored): features found on each specimen's key path, the key's
  * result, the species and the defence matches, by the level's weights; minus
- * paid reveals, wrong answers, wrong matches, hints and "Look again".
+ * paid reveals, wrong answers and wrong matches. There are no hints.
  */
 export function scorePest(data, answers, record) {
   const rules = pestRules(data);
@@ -609,10 +514,8 @@ export function scorePest(data, answers, record) {
     reveals: Math.min(rules.maxRevealPenalty, paid * rules.revealPenalty),
     tries: Math.min(rules.maxTryPenalty, wrongs * rules.tryPenalty),
     defense: Math.min(rules.maxDefensePenalty, defWrong * rules.defensePenalty),
-    hints: (rec.hints ?? 0) * rules.hintPenalty,
-    looks: rec.looks.length * rules.lookPenalty,
   };
-  const score = clamp(Math.round(raw - penalties.reveals - penalties.tries - penalties.defense - penalties.hints - penalties.looks), 0, 100);
+  const score = clamp(Math.round(raw - penalties.reveals - penalties.tries - penalties.defense), 0, 100);
   return {
     score,
     breakdown: {
@@ -627,8 +530,6 @@ export function scorePest(data, answers, record) {
       paidReveals: paid,
       wrongAnswers: wrongs,
       wrongMatches: defWrong,
-      hints: rec.hints ?? 0,
-      looks: rec.looks.length,
       discovered: arr(data?.specimens).filter((s) => identifiedRight(data, rec, s.id)).map((s) => dexOf(data, s).id),
       review: pestReview(data, rec),
     },
@@ -706,7 +607,8 @@ export function validatePestScenario(data, { files = null } = {}) {
   if (key.note !== undefined && !str(key.note)) errors.push('key.note must be text.');
   for (const [id, n] of Object.entries(nodes)) for (const o of arr(n?.options)) if (o?.pic !== undefined && !/^[a-z0-9-]+$/.test(str(o.pic))) errors.push(`key question "${id}", answer "${o?.id}": pic must be a short name.`);
   const specs = arr(data.specimens);
-  if (specs.length < 3 || specs.length > 6) errors.push('A level needs 3 to 6 specimens.');
+  if (specs.length !== 3) errors.push('A level needs exactly 3 specimens.');
+  if (data.retiredDex !== undefined && (!Array.isArray(data.retiredDex) || data.retiredDex.some((d) => !isObj(d) || !str(d.id)))) errors.push('retiredDex must be a list of Pest Dex cards, each with an id.');
   // A one-group level has only that group's specimens.
   const group = levelGroup(data);
   if (group !== 'mixed') for (const sp of specs) if ((sp?.card === 'vertebrate' ? 'vertebrate' : 'arthropod') !== group) errors.push(`Specimen "${sp?.id}": a ${group} level cannot hold a ${sp?.card ?? 'arthropod'} specimen (use group "mixed").`);

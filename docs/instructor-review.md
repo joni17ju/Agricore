@@ -45,7 +45,17 @@ Notes for the review:
 - [ ] **The first question has 14 words.** It was given word for word. Every
       other sentence in the keys has at most 14 words; the checker
       (`npm run check:pest-lab`) enforces this.
-- [ ] **Level 1 now mixes vertebrates and arthropods.** The specimens are the
+- [ ] **Each level now has 3 specimens (lab 4), and the hints are gone.**
+      Level 1: rice-field rat, grasshopper, wolf spider. Level 2: rice bug,
+      oriental fruit fly, rice weevil. Level 3: brown planthopper, yellow stem
+      borer, fall armyworm larva. Level 4: rhinoceros beetle grub, fall
+      armyworm moth, thrips. Level 5: rice-field rat, house mouse, tree
+      sparrow. Level 6: lady beetle, green lacewing, lynx spider. Every key
+      question is still reached. The millipede, centipede, diamondback moth,
+      munia and dragonfly are no longer played; their notes below stay for
+      students who already earned those Pest Dex cards. Please confirm the
+      choice.
+- [ ] **Level 1 now mixes vertebrates and arthropods.** The specimens were the
       rice-field rat and Eurasian tree sparrow (the same photos as level 5),
       the grasshopper, the wolf spider, the millipede and the centipede.
       Millipede and centipede end at one result, "Arthropod: millipede or

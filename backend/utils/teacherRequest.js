@@ -4,6 +4,7 @@ import { SALT_ROUNDS } from '../constants/auth.js';
 import { Section, User } from '../models/index.js';
 import { httpError } from './http.js';
 import { assertGoodSectionPassword } from './sectionPassword.js';
+import { unassignedSectionIds } from './instructorSections.js';
 import { assertSectionNameFree, cleanSectionName } from './sectionSetup.js';
 
 /**
@@ -55,15 +56,22 @@ export function createTeacherRequestGuard(limits = TEACHER_REQUEST_LIMITS) {
 
 export const teacherRequestGuard = createTeacherRequestGuard();
 
-/** 409 when a section, or another teacher's waiting request, already has this name. */
+/**
+ * 409 when a section, or another teacher's waiting request, already has this
+ * name. A section with this name that no instructor looks after is not a
+ * clash: it is returned, and approving the request claims it.
+ */
 async function assertFirstSectionNameFree(name) {
-  await assertSectionNameFree(name);
+  const existing = await Section.findOne({ sectionName: new RegExp(`^${escapeRegex(name)}$`, 'i') }).select('_id instructorId').lean();
+  const claim = existing && !existing.instructorId && (await unassignedSectionIds()).map(String).includes(String(existing._id)) ? existing : null;
+  if (!claim) await assertSectionNameFree(name);
   const waiting = await User.findOne({
     role: 'instructor',
     status: 'pending',
     'teacherRequest.sectionName': new RegExp(`^${escapeRegex(name)}$`, 'i'),
   }).select('_id');
   if (waiting) throw httpError(409, 'A section with this name already exists.');
+  return claim;
 }
 
 /**
@@ -78,18 +86,19 @@ export async function teacherRequestFields({ sectionName, sectionPassword, confi
     error.code = 'section_password_mismatch';
     throw error;
   }
-  await assertFirstSectionNameFree(name);
+  const claim = await assertFirstSectionNameFree(name);
   return {
     sectionName: name,
     joinPasswordHash: await bcrypt.hash(String(sectionPassword), SALT_ROUNDS),
     requestedAt: new Date(),
+    ...(claim ? { claimSectionId: claim._id } : {}),
   };
 }
 
 /** Waiting teacher requests, for the school's script. Never includes the hash. */
 export function listTeacherRequests() {
   return User.find({ role: 'instructor', status: 'pending' })
-    .select('firstName lastName email teacherRequest.sectionName teacherRequest.requestedAt createdAt')
+    .select('firstName lastName email teacherRequest.sectionName teacherRequest.requestedAt teacherRequest.claimSectionId createdAt')
     .sort({ createdAt: 1 })
     .lean();
 }
@@ -105,10 +114,27 @@ export async function approveTeacherRequest(userId) {
   const request = user.teacherRequest ?? {};
   if (!request.sectionName || !request.joinPasswordHash) throw httpError(400, 'This request has no first section. Use scripts/create-instructor.js instead.');
   const name = cleanSectionName(request.sectionName);
-  await assertSectionNameFree(name);
+  const claimId = request.claimSectionId ?? null;
+  if (!claimId) await assertSectionNameFree(name);
 
   const write = async (session) => {
     const options = session ? { session } : {};
+    if (claimId) {
+      // The section already exists with no instructor: it becomes theirs, with the password they chose.
+      const claimed = await Section.findOneAndUpdate(
+        { _id: claimId, instructorId: null },
+        { $set: { instructorId: user._id, joinPasswordHash: request.joinPasswordHash, joinPasswordSetAt: request.requestedAt ?? new Date(), joinPasswordUpdatedBy: user._id, joinPasswordIsTemporary: false } },
+        { ...options, returnDocument: 'after' },
+      );
+      if (!claimed) throw httpError(409, `${name} already has an instructor now. Reject this request, or ask the teacher to choose another section name.`);
+      const linked = await User.updateOne(
+        { _id: user._id, status: 'pending' },
+        { $set: { status: 'active' }, $addToSet: { assignedSectionIds: claimed._id }, $unset: { teacherRequest: 1 } },
+        options,
+      );
+      if (linked.modifiedCount !== 1) throw httpError(409, 'The request changed while it was being approved. Nothing was changed.');
+      return { instructorId: user._id, sectionId: claimed._id, sectionName: claimed.sectionName, claimed: true };
+    }
     const [section] = await Section.create([{
       sectionName: name,
       instructorId: user._id,
@@ -141,7 +167,8 @@ export async function approveTeacherRequest(userId) {
   try {
     return await write(null);
   } catch (error) {
-    await Section.deleteOne({ instructorId: user._id, sectionName: name });
+    if (claimId) await Section.updateOne({ _id: claimId, instructorId: user._id }, { $set: { instructorId: null } });
+    else await Section.deleteOne({ instructorId: user._id, sectionName: name });
     throw error;
   }
 }

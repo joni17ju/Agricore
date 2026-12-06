@@ -44,12 +44,15 @@
     {
       "level": 8,
       "currentTitle": "The Invading Hagonoy",
-      "title": "Invaders: Hagonoy",
-      "instructions": "Label hagonoy (Siam weed) and see how an invasive shrub spreads.",
+      "title": "Invaders: Cogon Grass",
+      "previousTitles": [
+        "Invaders: Hagonoy"
+      ],
+      "instructions": "Label cogon grass and see how this invasive grass takes over upland farms.",
       "rounds": [
-        "hagonoy-plant",
-        "hagonoy-flower-heads",
-        "hagonoy-invasion"
+        "cogon-flower-head",
+        "cogon-stand",
+        "cogon-field"
       ]
     },
     {

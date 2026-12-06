@@ -1,0 +1,45 @@
+{
+  "id": "cogon-flower-head",
+  "status": "ready",
+  "title": "The cogon flower spike",
+  "intro": "Cogon (Imperata cylindrica) is a grass weed. Its silky white flower spike makes fluffy seeds that the wind carries to new fields.",
+  "photo": "cogon-flower-head.jpg",
+  "credit": "Harry Rose, Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "labels": [
+    {
+      "id": "spike",
+      "text": "Silky white flower spike",
+      "x": 49,
+      "y": 40,
+      "side": "auto",
+      "fact": "The spike is covered in long silky hairs. Each tiny seed has hairs that catch the wind, so cogon spreads far."
+    },
+    {
+      "id": "stalk",
+      "text": "Flower stalk",
+      "x": 53.5,
+      "y": 86,
+      "side": "auto",
+      "fact": "A thin, round stalk lifts the spike above the leaves, where the wind can reach it."
+    },
+    {
+      "id": "blade",
+      "text": "Narrow leaf blade",
+      "x": 31.5,
+      "y": 53,
+      "side": "auto",
+      "fact": "Like every grass, cogon has long, narrow leaves with parallel veins. The edges are rough and sharp."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "triangular",
+      "text": "Triangular, solid stem"
+    },
+    {
+      "id": "netted",
+      "text": "Netted veins"
+    }
+  ]
+}

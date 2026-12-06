@@ -1,5 +1,5 @@
 {
-  "note": "Module 3 Bug Lab: six levels (hand lens, identification key, field defence). Built by build-module-3.cjs from library-v1.json; installed by scripts/install-pest-identification.js. Photos: frontend/public/images/entomology/module-3/.",
+  "note": "Module 3 Bug Lab: six levels of 3 specimens (hand lens, identification key, field defence). Built by build-module-3.cjs from library-v1.json; installed by scripts/install-pest-identification.js. Photos: frontend/public/images/entomology/module-3/.",
   "lessonNumbers": [
     1,
     1,
@@ -10,7 +10,7 @@
   ],
   "levels": [
     {
-      "lab": 3,
+      "lab": 4,
       "title": "Pest Identification: Arthropod or Vertebrate?",
       "topic": "Arthropod pests and vertebrate pests",
       "lesson": "Arthropod Pests",
@@ -18,13 +18,9 @@
       "instructions": "Zoom in with the hand lens. First decide: fur or feathers, or a hard shell with jointed legs? Then look at the teeth or beak, or count the legs.",
       "freeReveals": 99,
       "revealPenalty": 0,
-      "looksPerLevel": 3,
-      "lookPenalty": 1,
       "triesPerSpecimen": 3,
       "tryPenalty": 4,
       "maxTryPenalty": 20,
-      "hintPenalty": 5,
-      "hintsPerLevel": 2,
       "key": {
         "start": "group",
         "nodes": {
@@ -120,6 +116,93 @@
         }
       },
       "specimens": [
+        {
+          "id": "l1-field-rat",
+          "card": "vertebrate",
+          "photo": {
+            "file": "rice-field-rat.webp",
+            "thumb": "thumbs/rice-field-rat.webp"
+          },
+          "features": [
+            {
+              "id": "covering",
+              "cat": "covering",
+              "title": "Fur",
+              "text": "Soft fur covers the body: an animal with a backbone.",
+              "hotspot": {
+                "x": 45,
+                "y": 30,
+                "r": 8,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "Gnawing front teeth",
+              "text": "Long front teeth that keep growing: it gnaws.",
+              "hotspot": {
+                "x": 90,
+                "y": 47,
+                "r": 4,
+                "zoom": 3
+              }
+            },
+            {
+              "id": "feet",
+              "cat": "feet",
+              "title": "Clawed feet",
+              "text": "Small feet with claws for climbing rice stems.",
+              "hotspot": {
+                "x": 77,
+                "y": 48,
+                "r": 5,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "tail",
+              "cat": "tail",
+              "title": "Long scaly tail",
+              "text": "A long, thin tail with scales.",
+              "hotspot": {
+                "x": 22,
+                "y": 62,
+                "r": 5,
+                "zoom": 2.5
+              }
+            },
+            {
+              "id": "damage",
+              "cat": "damage",
+              "title": "Damage",
+              "text": "Eats and cuts rice plants in the field."
+            }
+          ],
+          "answer": {
+            "kind": "rodent"
+          },
+          "why": "Fur and gnawing front teeth: a rodent. Rats are vertebrate pests: they have a backbone.",
+          "tip": "Rats eat and cut rice in the field and spoil stored grain.",
+          "dex": {
+            "id": "rice-field-rat",
+            "common": "Rice-field rat",
+            "scientific": "Rattus argentiventer",
+            "order": "Rodentia",
+            "keyClues": [
+              "gnawing incisors",
+              "lives in rice fields",
+              "not on Luzon"
+            ],
+            "damage": "Eats and cuts rice in the field.",
+            "tactics": [
+              "Plant within about two weeks of neighbours",
+              "Proper stubble management after harvest",
+              "Community-level action (rats re-invade from nearby fields)"
+            ],
+            "role": "pest"
+          }
+        },
         {
           "id": "l1-grasshopper",
           "card": "arthropod",
@@ -228,93 +311,6 @@
           }
         },
         {
-          "id": "l1-field-rat",
-          "card": "vertebrate",
-          "photo": {
-            "file": "rice-field-rat.webp",
-            "thumb": "thumbs/rice-field-rat.webp"
-          },
-          "features": [
-            {
-              "id": "covering",
-              "cat": "covering",
-              "title": "Fur",
-              "text": "Soft fur covers the body: an animal with a backbone.",
-              "hotspot": {
-                "x": 45,
-                "y": 30,
-                "r": 8,
-                "zoom": 1.5
-              }
-            },
-            {
-              "id": "mouthparts",
-              "cat": "mouthparts",
-              "title": "Gnawing front teeth",
-              "text": "Long front teeth that keep growing: it gnaws.",
-              "hotspot": {
-                "x": 90,
-                "y": 47,
-                "r": 4,
-                "zoom": 3
-              }
-            },
-            {
-              "id": "feet",
-              "cat": "feet",
-              "title": "Clawed feet",
-              "text": "Small feet with claws for climbing rice stems.",
-              "hotspot": {
-                "x": 77,
-                "y": 48,
-                "r": 5,
-                "zoom": 2
-              }
-            },
-            {
-              "id": "tail",
-              "cat": "tail",
-              "title": "Long scaly tail",
-              "text": "A long, thin tail with scales.",
-              "hotspot": {
-                "x": 22,
-                "y": 62,
-                "r": 5,
-                "zoom": 2.5
-              }
-            },
-            {
-              "id": "damage",
-              "cat": "damage",
-              "title": "Damage",
-              "text": "Eats and cuts rice plants in the field."
-            }
-          ],
-          "answer": {
-            "kind": "rodent"
-          },
-          "why": "Fur and gnawing front teeth: a rodent. Rats are vertebrate pests: they have a backbone.",
-          "tip": "Rats eat and cut rice in the field and spoil stored grain.",
-          "dex": {
-            "id": "rice-field-rat",
-            "common": "Rice-field rat",
-            "scientific": "Rattus argentiventer",
-            "order": "Rodentia",
-            "keyClues": [
-              "gnawing incisors",
-              "lives in rice fields",
-              "not on Luzon"
-            ],
-            "damage": "Eats and cuts rice in the field.",
-            "tactics": [
-              "Plant within about two weeks of neighbours",
-              "Proper stubble management after harvest",
-              "Community-level action (rats re-invade from nearby fields)"
-            ],
-            "role": "pest"
-          }
-        },
-        {
           "id": "l1-wolf-spider",
           "card": "arthropod",
           "photo": {
@@ -401,270 +397,68 @@
             ],
             "role": "enemy"
           }
-        },
+        }
+      ],
+      "retiredDex": [
         {
-          "id": "l1-tree-sparrow",
-          "card": "vertebrate",
-          "photo": {
-            "file": "tree-sparrow.webp",
-            "thumb": "thumbs/tree-sparrow.webp"
-          },
-          "features": [
-            {
-              "id": "covering",
-              "cat": "covering",
-              "title": "Feathers",
-              "text": "Feathers cover the body and wings: an animal with a backbone.",
-              "hotspot": {
-                "x": 45,
-                "y": 40,
-                "r": 8,
-                "zoom": 1.5
-              }
-            },
-            {
-              "id": "mouthparts",
-              "cat": "mouthparts",
-              "title": "Cone-shaped beak",
-              "text": "A short, thick beak: it cracks seeds and grain.",
-              "hotspot": {
-                "x": 70,
-                "y": 22,
-                "r": 4,
-                "zoom": 2
-              }
-            },
-            {
-              "id": "feet",
-              "cat": "feet",
-              "title": "Perching feet",
-              "text": "Thin feet with claws for gripping twigs.",
-              "hotspot": {
-                "x": 52,
-                "y": 79,
-                "r": 5,
-                "zoom": 2
-              }
-            },
-            {
-              "id": "tail",
-              "cat": "tail",
-              "title": "Short tail",
-              "text": "A short, square tail.",
-              "hotspot": {
-                "x": 20,
-                "y": 68,
-                "r": 6,
-                "zoom": 1.5
-              }
-            },
-            {
-              "id": "damage",
-              "cat": "damage",
-              "title": "Damage",
-              "text": "Eats rice mostly from the milky stage to early maturity of the crop."
-            }
+          "id": "millipede",
+          "common": "Millipede",
+          "scientific": "Anoplodesmus saussurii",
+          "order": "Polydesmida (class Diplopoda)",
+          "group": "Arthropod: millipede or centipede",
+          "keyClues": [
+            "2 pairs of legs per segment",
+            "many segments"
           ],
-          "answer": {
-            "kind": "bird"
-          },
-          "why": "Feathers and a beak: a bird. Rice-eating birds are vertebrate pests: they have a backbone.",
-          "tip": "Most birds in rice fields do not eat rice. Only a few kinds, like the maya, do.",
-          "dex": {
-            "id": "tree-sparrow",
-            "common": "Eurasian tree sparrow",
-            "scientific": "Passer montanus",
-            "order": "Aves (Passeriformes)",
-            "keyClues": [
-              "seed-eating beak",
-              "cheek spot"
-            ],
-            "damage": "Eats rice from the milky stage to early maturity.",
-            "tactics": [
-              "Vary scaring methods",
-              "Plant and harvest with neighbours; harvest early"
-            ],
-            "role": "pest"
-          }
-        },
-        {
-          "id": "l1-millipede",
-          "card": "arthropod",
+          "features": [
+            "Hard shell plates",
+            "Many short legs",
+            "Round segments, 2 pairs each",
+            "Short antennae",
+            "Habitat"
+          ],
+          "damage": "May chew seedlings.",
+          "enemies": [],
+          "tactics": [],
+          "role": "pest",
           "photo": {
             "file": "millipede.webp",
             "thumb": "thumbs/millipede.webp"
           },
-          "features": [
-            {
-              "id": "covering",
-              "cat": "covering",
-              "title": "Hard shell plates",
-              "text": "Hard, shiny plates on each segment, and jointed legs.",
-              "hotspot": {
-                "x": 24,
-                "y": 56,
-                "r": 6,
-                "zoom": 1.5
-              }
-            },
-            {
-              "id": "legs",
-              "cat": "legs",
-              "title": "Many short legs",
-              "text": "Far more than 10 legs: many pairs of short legs under the body.",
-              "hotspot": {
-                "x": 46,
-                "y": 46,
-                "r": 8,
-                "zoom": 1.5
-              }
-            },
-            {
-              "id": "body",
-              "cat": "body",
-              "title": "Round segments, 2 pairs each",
-              "text": "A long, round body of many segments. Most segments carry 2 pairs of legs.",
-              "hotspot": {
-                "x": 56,
-                "y": 39,
-                "r": 8,
-                "zoom": 2
-              }
-            },
-            {
-              "id": "antennae",
-              "cat": "antennae",
-              "title": "Short antennae",
-              "text": "A small head with short antennae at the front.",
-              "hotspot": {
-                "x": 73,
-                "y": 56,
-                "r": 6,
-                "zoom": 2
-              }
-            },
-            {
-              "id": "habitat",
-              "cat": "habitat",
-              "title": "Habitat",
-              "text": "Damp soil and leaf litter."
-            }
-          ],
-          "answer": {
-            "kind": "myriapod"
-          },
-          "why": "Many segments with two pairs of legs on each: a millipede (class Diplopoda).",
-          "tip": "Not an insect: it has far more than six legs.",
-          "dex": {
-            "id": "millipede",
-            "common": "Millipede",
-            "scientific": "Anoplodesmus saussurii",
-            "order": "Polydesmida (class Diplopoda)",
-            "keyClues": [
-              "2 pairs of legs per segment",
-              "many segments"
-            ],
-            "damage": "May chew seedlings.",
-            "role": "pest"
-          }
+          "illustration": null
         },
         {
-          "id": "l1-centipede",
-          "card": "arthropod",
+          "id": "centipede",
+          "common": "Giant centipede",
+          "scientific": "Scolopendra subspinipes",
+          "order": "Scolopendromorpha (class Chilopoda)",
+          "group": "Arthropod: millipede or centipede",
+          "keyClues": [
+            "1 pair of legs per segment",
+            "venomous fangs"
+          ],
+          "features": [
+            "Hard shell plates",
+            "Many long legs",
+            "Flat segments, 1 pair each",
+            "Long antennae",
+            "Poison claws",
+            "Habitat"
+          ],
+          "damage": "None to crops: a predator.",
+          "enemies": [],
+          "tactics": [],
+          "role": "other",
           "photo": {
             "file": "centipede.webp",
             "thumb": "thumbs/centipede.webp"
           },
-          "features": [
-            {
-              "id": "covering",
-              "cat": "covering",
-              "title": "Hard shell plates",
-              "text": "Hard, shiny plates on each segment, and jointed legs.",
-              "hotspot": {
-                "x": 30,
-                "y": 66,
-                "r": 6,
-                "zoom": 1.5
-              }
-            },
-            {
-              "id": "legs",
-              "cat": "legs",
-              "title": "Many long legs",
-              "text": "Many long legs that stick out to the sides.",
-              "hotspot": {
-                "x": 60,
-                "y": 40,
-                "r": 8,
-                "zoom": 1.5
-              }
-            },
-            {
-              "id": "body",
-              "cat": "body",
-              "title": "Flat segments, 1 pair each",
-              "text": "A long, flat body. Each segment has only 1 pair of legs.",
-              "hotspot": {
-                "x": 40,
-                "y": 45,
-                "r": 8,
-                "zoom": 2
-              }
-            },
-            {
-              "id": "antennae",
-              "cat": "antennae",
-              "title": "Long antennae",
-              "text": "Two long antennae on the head.",
-              "hotspot": {
-                "x": 8,
-                "y": 47,
-                "r": 6,
-                "zoom": 2
-              }
-            },
-            {
-              "id": "mouthparts",
-              "cat": "mouthparts",
-              "title": "Poison claws",
-              "text": "Claws behind the head give a painful bite: it hunts small animals.",
-              "hotspot": {
-                "x": 14,
-                "y": 61,
-                "r": 5,
-                "zoom": 2.5
-              }
-            },
-            {
-              "id": "habitat",
-              "cat": "habitat",
-              "title": "Habitat",
-              "text": "Hides under stones, logs and leaf litter."
-            }
-          ],
-          "answer": {
-            "kind": "myriapod"
-          },
-          "why": "One pair of legs per segment and venomous fangs: a centipede (class Chilopoda).",
-          "tip": "Millipede or centipede? Two pairs of legs per segment, or one.",
-          "dex": {
-            "id": "centipede",
-            "common": "Giant centipede",
-            "scientific": "Scolopendra subspinipes",
-            "order": "Scolopendromorpha (class Chilopoda)",
-            "keyClues": [
-              "1 pair of legs per segment",
-              "venomous fangs"
-            ],
-            "damage": "None to crops: a predator.",
-            "role": "other"
-          }
+          "illustration": null
         }
       ]
     },
     {
-      "lab": 3,
+      "lab": 4,
       "title": "Pest Identification: Name That Order",
       "topic": "The main orders of insect pests",
       "lesson": "Arthropod Pests",
@@ -672,13 +466,9 @@
       "instructions": "Zoom in on the wings and the mouthparts. The key asks how many pairs of wings there are, what the front wings are like and how the insect feeds.",
       "freeReveals": 99,
       "revealPenalty": 0,
-      "looksPerLevel": 3,
-      "lookPenalty": 1,
       "triesPerSpecimen": 3,
       "tryPenalty": 4,
       "maxTryPenalty": 20,
-      "hintPenalty": 5,
-      "hintsPerLevel": 2,
       "key": {
         "start": "pairs",
         "note": "These are all insects.",
@@ -857,170 +647,6 @@
           }
         },
         {
-          "id": "l2-weevil",
-          "card": "arthropod",
-          "photo": {
-            "file": "rice-weevil.webp",
-            "thumb": "thumbs/rice-weevil.webp"
-          },
-          "features": [
-            {
-              "id": "wings",
-              "cat": "wings",
-              "title": "Hard wing covers",
-              "text": "Hard, pitted front wings (elytra) meet in a straight line down the back.",
-              "hotspot": {
-                "x": 65,
-                "y": 38,
-                "r": 9,
-                "zoom": 1.5
-              }
-            },
-            {
-              "id": "mouthparts",
-              "cat": "mouthparts",
-              "title": "A long snout with jaws",
-              "text": "A long snout with tiny chewing jaws at the tip: it chews into grains.",
-              "hotspot": {
-                "x": 28,
-                "y": 66,
-                "r": 6,
-                "zoom": 2
-              }
-            },
-            {
-              "id": "antennae",
-              "cat": "antennae",
-              "title": "Elbowed antennae",
-              "text": "Bent, clubbed antennae on the snout.",
-              "hotspot": {
-                "x": 33,
-                "y": 70,
-                "r": 5,
-                "zoom": 2.5
-              }
-            },
-            {
-              "id": "legs",
-              "cat": "legs",
-              "title": "Six legs",
-              "text": "Six short, strong legs.",
-              "hotspot": {
-                "x": 52,
-                "y": 72,
-                "r": 6,
-                "zoom": 1.5
-              }
-            },
-            {
-              "id": "habitat",
-              "cat": "habitat",
-              "title": "Habitat",
-              "text": "Stored rice and corn grain."
-            }
-          ],
-          "answer": {
-            "kind": "coleoptera"
-          },
-          "why": "Hard front wings meeting in a straight line: a beetle (Coleoptera), a weevil.",
-          "tip": "Coleoptera is the largest order: beetles and weevils.",
-          "dex": {
-            "id": "rice-weevil",
-            "common": "Rice weevil",
-            "scientific": "Sitophilus oryzae",
-            "order": "Coleoptera",
-            "keyClues": [
-              "hard front wings (elytra)",
-              "chewing",
-              "long snout"
-            ],
-            "damage": "Damages stored grain.",
-            "role": "pest"
-          }
-        },
-        {
-          "id": "l2-diamondback",
-          "card": "arthropod",
-          "photo": {
-            "file": "diamondback-moth.webp",
-            "thumb": "thumbs/diamondback-moth.webp"
-          },
-          "features": [
-            {
-              "id": "wings",
-              "cat": "wings",
-              "title": "Scaly wings",
-              "text": "The wings are covered with tiny scales, like dust, and folded like a roof.",
-              "hotspot": {
-                "x": 32,
-                "y": 52,
-                "r": 8,
-                "zoom": 2
-              }
-            },
-            {
-              "id": "antennae",
-              "cat": "antennae",
-              "title": "Long thin antennae",
-              "text": "Two long, ringed antennae pointing forward.",
-              "hotspot": {
-                "x": 80,
-                "y": 42,
-                "r": 6,
-                "zoom": 1.5
-              }
-            },
-            {
-              "id": "mouthparts",
-              "cat": "mouthparts",
-              "title": "A coiled sucking tube",
-              "text": "A thin tube (proboscis) curled under the head: adults sip nectar.",
-              "hotspot": {
-                "x": 62,
-                "y": 50,
-                "r": 4,
-                "zoom": 3
-              }
-            },
-            {
-              "id": "legs",
-              "cat": "legs",
-              "title": "Long thin legs",
-              "text": "Thin legs under the folded wings.",
-              "hotspot": {
-                "x": 62,
-                "y": 63,
-                "r": 5,
-                "zoom": 2
-              }
-            },
-            {
-              "id": "lifecycle",
-              "cat": "lifecycle",
-              "title": "Life cycle",
-              "text": "Complete metamorphosis: the caterpillars are the stage that damages crops."
-            }
-          ],
-          "answer": {
-            "kind": "lepidoptera"
-          },
-          "why": "Wings covered with scales and a coiled tongue: a moth (Lepidoptera).",
-          "tip": "Control the larvae, not the adult moths.",
-          "dex": {
-            "id": "diamondback-moth",
-            "common": "Diamondback moth",
-            "scientific": "Plutella xylostella",
-            "order": "Lepidoptera",
-            "keyClues": [
-              "scaly wings",
-              "siphoning adult",
-              "chewing larva"
-            ],
-            "damage": "Caterpillars chew holes in cabbage leaves.",
-            "role": "pest"
-          }
-        },
-        {
           "id": "l2-fruit-fly",
           "card": "arthropod",
           "photo": {
@@ -1101,11 +727,123 @@
             "damage": "Maggots damage fruits such as mango.",
             "role": "pest"
           }
+        },
+        {
+          "id": "l2-weevil",
+          "card": "arthropod",
+          "photo": {
+            "file": "rice-weevil.webp",
+            "thumb": "thumbs/rice-weevil.webp"
+          },
+          "features": [
+            {
+              "id": "wings",
+              "cat": "wings",
+              "title": "Hard wing covers",
+              "text": "Hard, pitted front wings (elytra) meet in a straight line down the back.",
+              "hotspot": {
+                "x": 65,
+                "y": 38,
+                "r": 9,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "mouthparts",
+              "cat": "mouthparts",
+              "title": "A long snout with jaws",
+              "text": "A long snout with tiny chewing jaws at the tip: it chews into grains.",
+              "hotspot": {
+                "x": 28,
+                "y": 66,
+                "r": 6,
+                "zoom": 2
+              }
+            },
+            {
+              "id": "antennae",
+              "cat": "antennae",
+              "title": "Elbowed antennae",
+              "text": "Bent, clubbed antennae on the snout.",
+              "hotspot": {
+                "x": 33,
+                "y": 70,
+                "r": 5,
+                "zoom": 2.5
+              }
+            },
+            {
+              "id": "legs",
+              "cat": "legs",
+              "title": "Six legs",
+              "text": "Six short, strong legs.",
+              "hotspot": {
+                "x": 52,
+                "y": 72,
+                "r": 6,
+                "zoom": 1.5
+              }
+            },
+            {
+              "id": "habitat",
+              "cat": "habitat",
+              "title": "Habitat",
+              "text": "Stored rice and corn grain."
+            }
+          ],
+          "answer": {
+            "kind": "coleoptera"
+          },
+          "why": "Hard front wings meeting in a straight line: a beetle (Coleoptera), a weevil.",
+          "tip": "Coleoptera is the largest order: beetles and weevils.",
+          "dex": {
+            "id": "rice-weevil",
+            "common": "Rice weevil",
+            "scientific": "Sitophilus oryzae",
+            "order": "Coleoptera",
+            "keyClues": [
+              "hard front wings (elytra)",
+              "chewing",
+              "long snout"
+            ],
+            "damage": "Damages stored grain.",
+            "role": "pest"
+          }
+        }
+      ],
+      "retiredDex": [
+        {
+          "id": "diamondback-moth",
+          "common": "Diamondback moth",
+          "scientific": "Plutella xylostella",
+          "order": "Lepidoptera",
+          "group": "Insect: moth or butterfly (Lepidoptera)",
+          "keyClues": [
+            "scaly wings",
+            "siphoning adult",
+            "chewing larva"
+          ],
+          "features": [
+            "Scaly wings",
+            "Long thin antennae",
+            "A coiled sucking tube",
+            "Long thin legs",
+            "Life cycle"
+          ],
+          "damage": "Caterpillars chew holes in cabbage leaves.",
+          "enemies": [],
+          "tactics": [],
+          "role": "pest",
+          "photo": {
+            "file": "diamondback-moth.webp",
+            "thumb": "thumbs/diamondback-moth.webp"
+          },
+          "illustration": null
         }
       ]
     },
     {
-      "lab": 3,
+      "lab": 4,
       "title": "Pest Identification: Pests in the Field",
       "topic": "Representative insect pests of rice and corn",
       "lesson": "Representative Insect Pests",
@@ -1116,13 +854,9 @@
       "freeReveals": 4,
       "revealPenalty": 1,
       "maxRevealPenalty": 10,
-      "looksPerLevel": 3,
-      "lookPenalty": 2,
       "triesPerSpecimen": 3,
       "tryPenalty": 4,
       "maxTryPenalty": 20,
-      "hintPenalty": 5,
-      "hintsPerLevel": 2,
       "key": {
         "start": "winged",
         "note": "These are all insects.",
@@ -1623,114 +1357,11 @@
             ],
             "role": "pest"
           }
-        },
-        {
-          "id": "l3-crb",
-          "card": "arthropod",
-          "photo": {
-            "file": "rhinoceros-beetle.webp",
-            "thumb": "thumbs/rhinoceros-beetle.webp"
-          },
-          "features": [
-            {
-              "id": "wings",
-              "cat": "wings",
-              "title": "Hard wing covers",
-              "text": "Hard, shiny front wings (elytra) cover the back.",
-              "hotspot": {
-                "x": 22,
-                "y": 30,
-                "r": 10,
-                "zoom": 1.5
-              }
-            },
-            {
-              "id": "mouthparts",
-              "cat": "mouthparts",
-              "title": "Chewing jaws",
-              "text": "Strong jaws under the head for chewing.",
-              "hotspot": {
-                "x": 66,
-                "y": 45,
-                "r": 5,
-                "zoom": 2.5
-              }
-            },
-            {
-              "id": "antennae",
-              "cat": "antennae",
-              "title": "Short clubbed antennae",
-              "text": "Short antennae with a club at the tip, near the horn.",
-              "hotspot": {
-                "x": 61,
-                "y": 40,
-                "r": 4,
-                "zoom": 3.5
-              }
-            },
-            {
-              "id": "legs",
-              "cat": "legs",
-              "title": "Strong digging legs",
-              "text": "Six strong, spiny legs.",
-              "hotspot": {
-                "x": 63,
-                "y": 75,
-                "r": 7,
-                "zoom": 1.5
-              }
-            },
-            {
-              "id": "damage",
-              "cat": "damage",
-              "title": "Damage",
-              "text": "V-shaped damage on coconut fronds and early nut fall."
-            },
-            {
-              "id": "habitat",
-              "cat": "habitat",
-              "title": "Habitat",
-              "text": "Coconut palms: the most prevalent pest of coconut."
-            }
-          ],
-          "answer": {
-            "kind": "coleoptera",
-            "species": "rhinoceros-beetle"
-          },
-          "speciesChoices": [
-            "rhinoceros-beetle",
-            "rice-weevil",
-            "cutworm"
-          ],
-          "why": "A large beetle (hard front wings) that cuts V-shapes in coconut fronds: the coconut rhinoceros beetle.",
-          "tip": "Clean up its breeding sites, such as decaying coconut logs.",
-          "dex": {
-            "id": "rhinoceros-beetle",
-            "common": "Coconut rhinoceros beetle",
-            "scientific": "Oryctes rhinoceros",
-            "order": "Coleoptera",
-            "keyClues": [
-              "hard front wings",
-              "chewing",
-              "breeds in decaying coconut logs"
-            ],
-            "damage": "V-shaped cuts on fronds and early nut fall.",
-            "enemies": [
-              "Green muscardine fungus (Metarhizium)",
-              "Oryctes nudivirus"
-            ],
-            "tactics": [
-              "Sanitation of breeding sites (decaying logs)",
-              "Green muscardine fungus and the Oryctes nudivirus",
-              "Pheromone traps baited with food"
-            ],
-            "role": "pest"
-          }
         }
       ]
     },
     {
-      "lab": 3,
+      "lab": 4,
       "title": "Pest Identification: Pick the Tactic",
       "topic": "Representative pests and their management",
       "lesson": "Representative Insect Pests",
@@ -1741,13 +1372,9 @@
       "freeReveals": 4,
       "revealPenalty": 1,
       "maxRevealPenalty": 10,
-      "looksPerLevel": 3,
-      "lookPenalty": 2,
       "triesPerSpecimen": 3,
       "tryPenalty": 4,
       "maxTryPenalty": 20,
-      "hintPenalty": 5,
-      "hintsPerLevel": 2,
       "key": {
         "start": "winged",
         "note": "These are all insects.",
@@ -2158,109 +1785,6 @@
           }
         },
         {
-          "id": "l4-ysb",
-          "card": "arthropod",
-          "photo": {
-            "file": "yellow-stem-borer-2.webp",
-            "thumb": "thumbs/yellow-stem-borer-2.webp"
-          },
-          "features": [
-            {
-              "id": "wings",
-              "cat": "wings",
-              "title": "Scaly wings",
-              "text": "Pale scaly wings with a small dark dot on each, held like a tent.",
-              "hotspot": {
-                "x": 50,
-                "y": 60,
-                "r": 7,
-                "zoom": 2
-              }
-            },
-            {
-              "id": "antennae",
-              "cat": "antennae",
-              "title": "Thin antennae",
-              "text": "Two thin antennae.",
-              "hotspot": {
-                "x": 36,
-                "y": 17,
-                "r": 5,
-                "zoom": 2.5
-              }
-            },
-            {
-              "id": "mouthparts",
-              "cat": "mouthparts",
-              "title": "A coiled tube",
-              "text": "A sucking tube rolled under the head.",
-              "hotspot": {
-                "x": 40,
-                "y": 23,
-                "r": 4,
-                "zoom": 3.5
-              }
-            },
-            {
-              "id": "legs",
-              "cat": "legs",
-              "title": "Six thin legs",
-              "text": "Six thin, pale legs.",
-              "hotspot": {
-                "x": 33,
-                "y": 40,
-                "r": 5,
-                "zoom": 2
-              }
-            },
-            {
-              "id": "damage",
-              "cat": "damage",
-              "title": "Damage",
-              "text": "Deadheart in young rice; whitehead (empty panicles) later."
-            },
-            {
-              "id": "habitat",
-              "cat": "habitat",
-              "title": "Habitat",
-              "text": "Rice fields; some guides use egg-mass counts as an action threshold."
-            }
-          ],
-          "answer": {
-            "kind": "lepidoptera",
-            "species": "yellow-stem-borer"
-          },
-          "speciesChoices": [
-            "yellow-stem-borer",
-            "leaf-folder",
-            "cutworm"
-          ],
-          "why": "Against the yellow stem borer the lesson lists resistant varieties, changed every two to four seasons, plus conserving natural enemies.",
-          "tip": "Harvest before populations peak.",
-          "dex": {
-            "id": "yellow-stem-borer",
-            "common": "Yellow stem borer",
-            "scientific": "Scirpophaga incertulas",
-            "order": "Lepidoptera",
-            "keyClues": [
-              "scaly wings",
-              "larvae bore into tillers"
-            ],
-            "damage": "Deadheart in the vegetative stage, whitehead (empty panicles) in the reproductive stage.",
-            "enemies": [
-              "Egg parasitoid wasps",
-              "Ants",
-              "Ladybird beetles"
-            ],
-            "tactics": [
-              "Resistant varieties; change varieties every 2 to 4 seasons",
-              "Conserve natural enemies",
-              "Harvest before populations peak"
-            ],
-            "role": "pest"
-          }
-        },
-        {
           "id": "l4-thrips",
           "card": "arthropod",
           "photo": {
@@ -2399,25 +1923,6 @@
             "specimen": "l4-faw-moth"
           },
           {
-            "id": "ysb",
-            "label": "Yellow stem borer eggs and moths",
-            "photo": {
-              "file": "yellow-stem-borer-2.webp",
-              "thumb": "thumbs/yellow-stem-borer-2.webp",
-              "focus": [
-                44,
-                50
-              ],
-              "scale": 1.6
-            },
-            "plant": "rice",
-            "accept": [
-              "trichogramma",
-              "resistant"
-            ],
-            "specimen": "l4-ysb"
-          },
-          {
             "id": "thrips",
             "label": "Thrips in the flowers",
             "photo": {
@@ -2456,32 +1961,6 @@
             "whyNot": "Pheromone traps catch flying adult moths of one kind. Nothing happens here."
           },
           {
-            "id": "trichogramma",
-            "label": "Trichogramma wasp",
-            "kind": "enemy",
-            "photo": {
-              "file": "trichogramma.webp",
-              "thumb": "thumbs/trichogramma.webp",
-              "focus": [
-                52,
-                52
-              ],
-              "scale": 3
-            },
-            "motion": "fly",
-            "how": "The tiny wasp lays its eggs inside the moth's eggs, so no larvae hatch.",
-            "whyNot": "Trichogramma attacks moth eggs. Nothing happens here."
-          },
-          {
-            "id": "resistant",
-            "label": "Resistant variety",
-            "kind": "tactic",
-            "icon": "resistant",
-            "motion": "drop",
-            "how": "A resistant variety suffers less damage from this pest.",
-            "whyNot": "A resistant rice variety does not help against this pest."
-          },
-          {
             "id": "sticky",
             "label": "Sticky trap",
             "kind": "tactic",
@@ -2502,7 +1981,7 @@
       }
     },
     {
-      "lab": 3,
+      "lab": 4,
       "title": "Pest Identification: Rats and Rice Birds",
       "topic": "Vertebrate pests",
       "lesson": "Vertebrate Pests",
@@ -2512,13 +1991,9 @@
       "freeReveals": 4,
       "revealPenalty": 2,
       "maxRevealPenalty": 10,
-      "looksPerLevel": 3,
-      "lookPenalty": 2,
       "triesPerSpecimen": 3,
       "tryPenalty": 4,
       "maxTryPenalty": 20,
-      "hintPenalty": 5,
-      "hintsPerLevel": 2,
       "key": {
         "start": "cover",
         "note": "These all have a backbone: vertebrates.",
@@ -2950,103 +2425,6 @@
             ],
             "role": "pest"
           }
-        },
-        {
-          "id": "l5-munia",
-          "card": "vertebrate",
-          "photo": {
-            "file": "scaly-breasted-munia.webp",
-            "thumb": "thumbs/scaly-breasted-munia.webp"
-          },
-          "features": [
-            {
-              "id": "covering",
-              "cat": "covering",
-              "title": "Scaled feathers",
-              "text": "Feathers with a scaly pattern on the breast.",
-              "hotspot": {
-                "x": 60,
-                "y": 45,
-                "r": 6,
-                "zoom": 2
-              }
-            },
-            {
-              "id": "mouthparts",
-              "cat": "mouthparts",
-              "title": "Thick seed beak",
-              "text": "A short, thick, cone-shaped beak for husking rice grains.",
-              "hotspot": {
-                "x": 54,
-                "y": 28,
-                "r": 4,
-                "zoom": 2.5
-              }
-            },
-            {
-              "id": "feet",
-              "cat": "feet",
-              "title": "Gripping feet",
-              "text": "Small feet that grip rice stems.",
-              "hotspot": {
-                "x": 56,
-                "y": 66,
-                "r": 4,
-                "zoom": 2.5
-              }
-            },
-            {
-              "id": "tail",
-              "cat": "tail",
-              "title": "Pointed tail",
-              "text": "A short, pointed tail.",
-              "hotspot": {
-                "x": 80,
-                "y": 68,
-                "r": 5,
-                "zoom": 2
-              }
-            },
-            {
-              "id": "habitat",
-              "cat": "habitat",
-              "title": "Habitat",
-              "text": "Munias (Lonchura) are rice-eating birds called maya in the Philippines."
-            },
-            {
-              "id": "damage",
-              "cat": "damage",
-              "title": "Damage",
-              "text": "Eats rice mostly from the milky stage to early maturity of the crop."
-            }
-          ],
-          "answer": {
-            "kind": "seed-bird",
-            "species": "munia"
-          },
-          "speciesChoices": [
-            "munia",
-            "tree-sparrow",
-            "java-sparrow"
-          ],
-          "why": "A munia: planting and harvesting at the same time as neighbouring farms (and harvesting early) shortens the time birds can feed.",
-          "tip": "Most birds in rice fields do not eat rice: target only the ones that do.",
-          "dex": {
-            "id": "munia",
-            "common": "Scaly-breasted munia",
-            "scientific": "Lonchura punctulata",
-            "order": "Aves (Passeriformes)",
-            "keyClues": [
-              "seed-eating beak",
-              "scaly breast pattern"
-            ],
-            "damage": "Eats rice from the milky stage to early maturity.",
-            "tactics": [
-              "Plant and harvest with neighbours; harvest early",
-              "Vary scaring methods"
-            ],
-            "role": "pest"
-          }
         }
       ],
       "defense": {
@@ -3107,24 +2485,6 @@
               "scarer"
             ],
             "specimen": "l5-tree-sparrow"
-          },
-          {
-            "id": "munia",
-            "label": "Munias",
-            "photo": {
-              "file": "scaly-breasted-munia.webp",
-              "thumb": "thumbs/scaly-breasted-munia.webp",
-              "focus": [
-                56,
-                44
-              ],
-              "scale": 2.2
-            },
-            "plant": "rice",
-            "accept": [
-              "sync"
-            ],
-            "specimen": "l5-munia"
           }
         ],
         "tray": [
@@ -3164,15 +2524,6 @@
             "whyNot": "Bird scarers frighten birds, not this pest."
           },
           {
-            "id": "sync",
-            "label": "Plant together",
-            "kind": "tactic",
-            "icon": "sync-plant",
-            "motion": "drop",
-            "how": "Planting within about two weeks of the neighbours gives pests a short feeding time.",
-            "whyNot": "Planting together does not stop this pest by itself."
-          },
-          {
             "id": "stubble",
             "label": "Stubble management",
             "kind": "tactic",
@@ -3207,10 +2558,43 @@
             "whyNot": "Lady beetles eat aphids and other soft insects, not this pest."
           }
         ]
-      }
+      },
+      "retiredDex": [
+        {
+          "id": "munia",
+          "common": "Scaly-breasted munia",
+          "scientific": "Lonchura punctulata",
+          "order": "Aves (Passeriformes)",
+          "group": "Vertebrate pest: seed-eating bird",
+          "keyClues": [
+            "seed-eating beak",
+            "scaly breast pattern"
+          ],
+          "features": [
+            "Scaled feathers",
+            "Thick seed beak",
+            "Gripping feet",
+            "Pointed tail",
+            "Habitat",
+            "Damage"
+          ],
+          "damage": "Eats rice from the milky stage to early maturity.",
+          "enemies": [],
+          "tactics": [
+            "Plant and harvest with neighbours; harvest early",
+            "Vary scaring methods"
+          ],
+          "role": "pest",
+          "photo": {
+            "file": "scaly-breasted-munia.webp",
+            "thumb": "thumbs/scaly-breasted-munia.webp"
+          },
+          "illustration": null
+        }
+      ]
     },
     {
-      "lab": 3,
+      "lab": 4,
       "title": "Pest Identification: Friends of the Farmer",
       "topic": "Natural enemies",
       "lesson": "Natural Enemies",
@@ -3220,13 +2604,9 @@
       "freeReveals": 4,
       "revealPenalty": 2,
       "maxRevealPenalty": 10,
-      "looksPerLevel": 3,
-      "lookPenalty": 2,
       "triesPerSpecimen": 3,
       "tryPenalty": 4,
       "maxTryPenalty": 20,
-      "hintPenalty": 5,
-      "hintsPerLevel": 2,
       "key": {
         "start": "group",
         "nodes": {
@@ -3753,115 +3133,6 @@
             ],
             "role": "enemy"
           }
-        },
-        {
-          "id": "l6-dragonfly",
-          "card": "arthropod",
-          "photo": {
-            "file": "dragonfly.webp",
-            "thumb": "thumbs/dragonfly.webp"
-          },
-          "features": [
-            {
-              "id": "covering",
-              "cat": "covering",
-              "title": "Hard outer shell",
-              "text": "A hard outer shell on the thorax, and jointed legs.",
-              "hotspot": {
-                "x": 50,
-                "y": 43,
-                "r": 5,
-                "zoom": 1.5
-              }
-            },
-            {
-              "id": "wings",
-              "cat": "wings",
-              "title": "Net-veined wings held flat",
-              "text": "Two pairs of long, clear wings full of veins, held out flat.",
-              "hotspot": {
-                "x": 25,
-                "y": 30,
-                "r": 9,
-                "zoom": 1.5
-              }
-            },
-            {
-              "id": "body",
-              "cat": "body",
-              "title": "Long thin abdomen",
-              "text": "A long, thin abdomen like a stick.",
-              "hotspot": {
-                "x": 48,
-                "y": 75,
-                "r": 6,
-                "zoom": 1.5
-              }
-            },
-            {
-              "id": "antennae",
-              "cat": "antennae",
-              "title": "Huge eyes",
-              "text": "Huge eyes; the antennae are tiny bristles.",
-              "hotspot": {
-                "x": 50,
-                "y": 26,
-                "r": 5,
-                "zoom": 2
-              }
-            },
-            {
-              "id": "legs",
-              "cat": "legs",
-              "title": "Six legs for catching",
-              "text": "Six legs held like a basket to catch insects in the air.",
-              "hotspot": {
-                "x": 45,
-                "y": 21,
-                "r": 3,
-                "zoom": 3.5
-              }
-            },
-            {
-              "id": "lifecycle",
-              "cat": "lifecycle",
-              "title": "Life cycle",
-              "text": "Gradual metamorphosis; the nymphs live in water."
-            },
-            {
-              "id": "damage",
-              "cat": "damage",
-              "title": "What it eats",
-              "text": "None to crops: a predator of flying insects."
-            }
-          ],
-          "answer": {
-            "kind": "odonata",
-            "species": "dragonfly"
-          },
-          "speciesChoices": [
-            "dragonfly",
-            "lacewing",
-            "mirid"
-          ],
-          "why": "Long net-veined wings and very large eyes: a dragonfly (Odonata), a predator of flying insects.",
-          "tip": "Aquatic nymphs need clean water.",
-          "dex": {
-            "id": "dragonfly",
-            "common": "Globe skimmer dragonfly",
-            "scientific": "Pantala flavescens",
-            "order": "Odonata",
-            "keyClues": [
-              "long net-veined wings",
-              "very large eyes",
-              "aquatic nymphs"
-            ],
-            "damage": "None: catches flying insects.",
-            "enemies": [
-              "Flying insects"
-            ],
-            "role": "enemy"
-          }
         }
       ],
       "defense": {
@@ -4083,7 +3354,41 @@
             "whyNot": "Spraying on a calendar kills natural enemies and makes pests come back stronger. That is not IPM."
           }
         ]
-      }
+      },
+      "retiredDex": [
+        {
+          "id": "dragonfly",
+          "common": "Globe skimmer dragonfly",
+          "scientific": "Pantala flavescens",
+          "order": "Odonata",
+          "group": "Insect: dragonfly (Odonata)",
+          "keyClues": [
+            "long net-veined wings",
+            "very large eyes",
+            "aquatic nymphs"
+          ],
+          "features": [
+            "Hard outer shell",
+            "Net-veined wings held flat",
+            "Long thin abdomen",
+            "Huge eyes",
+            "Six legs for catching",
+            "Life cycle",
+            "What it eats"
+          ],
+          "damage": "None: catches flying insects.",
+          "enemies": [
+            "Flying insects"
+          ],
+          "tactics": [],
+          "role": "enemy",
+          "photo": {
+            "file": "dragonfly.webp",
+            "thumb": "thumbs/dragonfly.webp"
+          },
+          "illustration": null
+        }
+      ]
     }
   ]
 }

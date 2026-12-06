@@ -25,12 +25,9 @@ const serverApi = (attemptId) => {
   const act = (body) => pestAct(attemptId, { lab: LAB_VERSION, ...body });
   return {
     reveal: async (specimenId, feature) => act({ type: 'reveal', specimenId, feature }),
-    guide: (specimenId) => act({ type: 'guide', specimenId }),
-    look: (specimenId) => act({ type: 'look', specimenId }),
     key: (specimenId, node, option) => act({ type: 'key', specimenId, node, option }),
     species: (specimenId, pick) => act({ type: 'species', specimenId, pick }),
     defend: (pest, card) => act({ type: 'defend', pest, card }),
-    hint: (specimenId) => act({ type: 'hint', specimenId }),
   };
 };
 /** Ma'am Mila's first-use bubble in level 1 (shown until a question is unlocked once; remembered per user). */
@@ -107,7 +104,7 @@ function Section({ id, title, icon, open, onToggle, badge, children, tour }) {
   );
 }
 
-const emptyLab = () => ({ found: {}, key: { path: [] }, wrong: null, removed: {}, species: {}, why: null, tip: null });
+const emptyLab = () => ({ found: {}, key: { path: [] }, wrong: null, species: {}, why: null, tip: null });
 
 /**
  * Module 3: the Bug Lab. Each specimen is a real photo examined with a hand
@@ -135,12 +132,8 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
   const [selected, setSelected] = useState(saved?.selected ?? data.specimens[0]?.id ?? null);
   const [lab, setLab] = useState(saved?.lab_ ?? {});
   const [defense, setDefense] = useState(saved?.defense ?? {});
-  const [hintsLeft, setHintsLeft] = useState(saved?.hintsLeft ?? data.hintsPerLevel ?? 2);
-  const [looksLeft, setLooksLeft] = useState(saved?.looksLeft ?? data.looksPerLevel ?? 3);
   const [found, setFound] = useState(saved?.found ?? []);
   const [view, setView] = useState(saved?.view ?? 'lab');
-  const [look, setLook] = useState(null);
-  const [guide, setGuide] = useState(null);
   const [lit, setLit] = useState(null);
   const [stale, setStale] = useState(false);
   const [milaDone, setMilaDone] = useState(() => readMila(userId));
@@ -172,7 +165,7 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
   const defenseOver = !hasDefend || (data.defense?.pests ?? []).every((p) => defense[p.id]?.done || defense[p.id]?.shown);
   const finished = allIdentified && defenseOver;
   const foundCats = Object.values(st.found ?? {}).map((f) => f.cat);
-  // The current key question and the part it needs (for the slot it lights, "Go find" and Ma'am Mila).
+  // The current key question and the part it needs (for the slot it lights and Ma'am Mila).
   const keyAt = st.key?.done || st.key?.shown ? null : (st.key?.at ?? viewData.key.start);
   const needCat = keyAt ? viewData.key.nodes[keyAt]?.needs || null : null;
   const lockedNow = Boolean(needCat) && !foundCats.includes(needCat);
@@ -193,12 +186,12 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
     try {
       window.localStorage.setItem(autosave.key, JSON.stringify({
         v: AUTOSAVE_VERSION, attemptId: autosave.attemptId, seed: Number.isInteger(seed) ? seed : 1, log: [], week: doneCount, savedAt: Date.now(),
-        pest: { lab: LAB_VERSION, selected: selected === DEMO_ID ? null : selected, lab_: realLab, defense, hintsLeft, looksLeft, found, view },
+        pest: { lab: LAB_VERSION, selected: selected === DEMO_ID ? null : selected, lab_: realLab, defense, found, view },
       }));
     } catch {
       // Storage blocked: the level continues, it just cannot be resumed.
     }
-  }, [autosave, seed, selected, lab, defense, hintsLeft, looksLeft, found, view, submitted, doneCount]);
+  }, [autosave, seed, selected, lab, defense, found, view, submitted, doneCount]);
 
   const call = async (fn) => {
     if (busy) return null;
@@ -227,8 +220,6 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
     if (submitted) return;
     setSelected(id);
     setView('lab');
-    setLook(null);
-    setGuide(null);
     setError(null);
     sound.flip();
   };
@@ -252,29 +243,6 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
       setMilaDone(true);
       rememberMila(userId);
     }
-    if (look?.id === pid) setLook(null);
-    if (guide?.id === pid) setGuide(null);
-  });
-
-  /** "Go find" (free): the lens moves and zooms to the part the current question needs; a pulsing area marks it. */
-  const goFind = () => call(async () => {
-    const r = await api.guide(specimen.id);
-    if (!r) return;
-    setGuide({ ...r, specimenId: specimen.id, key: Date.now() });
-    if (r.kind === 'chip') openSection('card');
-    else if (compact) {
-      setSheet(null);
-      window.setTimeout(() => document.querySelector('.pid-stagebox')?.scrollIntoView?.({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }), 60);
-    }
-    sound.alert();
-  });
-
-  const lookAgain = () => call(async () => {
-    const r = await api.look(specimen.id);
-    setLook({ ...r, specimenId: specimen.id });
-    if (!isDemo) setLooksLeft(r.looksLeft);
-    if (r.kind === 'chip') openSection('card');
-    sound.alert();
   });
 
   const answerKey = (node, option) => call(async () => {
@@ -321,16 +289,6 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
     }
   });
 
-  const askHint = () => call(async () => {
-    if (hintsLeft <= 0 || isDemo) return;
-    const id = specimen.id;
-    const r = await api.hint(id);
-    if (r.where === 'key') update(id, (s) => ({ ...s, removed: { ...s.removed, [r.node]: [...(s.removed[r.node] ?? []), ...r.remove] } }));
-    else update(id, (s) => ({ ...s, species: { ...s.species, removed: [...(s.species.removed ?? []), ...r.remove] } }));
-    setHintsLeft(r.hintsLeft);
-    openSection('key');
-    sound.alert();
-  });
 
   const match = async (pest, card) => {
     const r = await call(() => api.defend(pest, card));
@@ -405,8 +363,6 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
     setSelected(data.specimens[0]?.id ?? null);
     setSheet(null);
     setOverlay(null);
-    setLook(null);
-    setGuide(null);
   }, [tour, userId, level, data.specimens]);
   const opened = useRef(false);
   useEffect(() => {
@@ -447,7 +403,7 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
   const cardPanel = specimen && (
     <>
       {error && <p className="pid-error" role="alert"><Icon name="alert" size={14} /> {error}</p>}
-      <FieldCard data={viewData} specimen={specimen} found={st.found} onChip={reveal} busy={busy || submitted} look={look?.specimenId === specimen.id ? look : guide?.specimenId === specimen.id && guide.kind === 'chip' ? guide : null} needCat={needCat} lit={lit} revealedCount={Object.keys(st.found ?? {}).length} />
+      <FieldCard data={viewData} specimen={specimen} found={st.found} onChip={reveal} busy={busy || submitted} needCat={needCat} lit={lit} revealedCount={Object.keys(st.found ?? {}).length} />
     </>
   );
   const keyPanel = specimen && (
@@ -460,11 +416,7 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
       onAnswer={answerKey}
       onBack={() => update(specimen.id, (s) => ({ ...s, wrong: null }))}
       onSpecies={pickSpecies}
-      onGoFind={goFind}
-      onShowMe={lookAgain}
       busy={busy || submitted}
-      looksLeft={isDemo ? 99 : looksLeft}
-      isDemo={isDemo}
     />
   );
   const defendPanel = hasDefend && (
@@ -512,10 +464,6 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
             <Icon name="book" size={20} />
             {found.length > 0 && <span className="pid-topbtn__n" aria-hidden="true">{found.length}</span>}
           </button>
-          <button type="button" className="pid-topbtn" onClick={askHint} disabled={busy || hintsLeft <= 0 || Boolean(tour) || isDemo || idDone(specimen?.id)} aria-label={`Hint: removes two wrong answers (${hintsLeft} left, ${data.hintPenalty} points each)`} title="Hint" data-tour="hint">
-            <Icon name="lightbulb" size={20} />
-            <span className="pid-topbtn__n" aria-hidden="true">{hintsLeft}</span>
-          </button>
           <button type="button" className="pid-topbtn" onClick={() => (tour ? null : startTour('full'))} aria-label="Tutorial: how to play" title="Tutorial" data-tour="help"><Icon name="help" size={20} /></button>
           {sound.enabled && (
             <button type="button" className="pid-topbtn pid-topbtn--sound" onClick={() => sound.setMuted(!sound.muted)} aria-pressed={!sound.muted} aria-label={sound.muted ? 'Sound off: turn on' : 'Sound on: turn off'} title="Sound">
@@ -535,16 +483,9 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
               specimen={specimen}
               found={st.found}
               onReveal={reveal}
-              look={look?.specimenId === specimen.id ? look : null}
-              guide={guide?.specimenId === specimen.id ? guide : null}
               busy={busy || submitted}
               sound={sound}
               calm={calm}
-              tour={(
-                <button type="button" className="pid-btn is-small" onClick={lookAgain} disabled={busy || (!isDemo && looksLeft <= 0) || keyOver(st) && Object.keys(st.found).length === (specimen.hotspots.length + specimen.chips.length)} data-tour="look" aria-label={`Show me where: a ring on the next part to find${isDemo ? '' : ` (${looksLeft} left, ${data.lookPenalty} points each)`}`}>
-                  <Icon name="eye" size={16} /> <span className="pid-btn__text">Show me where</span> <small>{isDemo ? '' : `−${data.lookPenalty} pts · ${looksLeft} left`}</small>
-                </button>
-              )}
             />
           )}
           {pop && view === 'lab' && (
@@ -553,7 +494,7 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
               <span><b>{pop.title}</b> {pop.text}<small>{pop.free ? ' Added to your Field Card.' : ` Added to your Field Card (−${pop.cost}).`}{pop.unlocks ? ' The question is unlocked!' : ''}</small></span>
             </div>
           )}
-          {level === 1 && !tour && !isDemo && !milaDone && !submitted && view === 'lab' && lockedNow && !pop && guide?.specimenId !== specimen.id && (
+          {level === 1 && !tour && !isDemo && !milaDone && !submitted && view === 'lab' && lockedNow && !pop && (
             <div className="pid-mila" role="note" data-mila>
               <CharacterBadge id="mila" expression="happy" />
               <p><strong>Ma&apos;am Mila:</strong> Zoom in on the {catLabel(needCat, group).toLowerCase()}, tap it, and the question unlocks!</p>

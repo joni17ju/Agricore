@@ -52,7 +52,7 @@ describe('routes that return student data refuse anonymous requests', () => {
     assert.equal((await ctx.call('GET', '/health')).status, 200);
     const options = await ctx.call('GET', '/sections/options');
     assert.equal(options.status, 200);
-    assert.deepEqual(Object.keys(options.body[0]).sort(), ['_id', 'instructorName', 'sectionName']);
+    assert.deepEqual(Object.keys(options.body[0]).sort(), ['_id', 'claimable', 'instructorName', 'isOpen', 'sectionName']);
   });
 });
 

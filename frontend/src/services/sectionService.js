@@ -109,6 +109,18 @@ export function listMySections() {
   return api.get('/sections/mine');
 }
 
+/** Sections with no instructor, which an instructor can claim. */
+export function listUnassignedSections() {
+  return api.get('/sections/unassigned');
+}
+
+/** Claims a section with no instructor and sets its new section password. */
+export function claimSection(sectionId, { joinPassword, confirmJoinPassword, sectionName }) {
+  checkSectionPassword(joinPassword, confirmJoinPassword, sectionName);
+  invalidateUser();
+  return api.post(`/sections/${sectionId}/claim`, { joinPassword, confirmJoinPassword });
+}
+
 /** Set or change a section password. Asks for the instructor's own account password too. */
 export function setSectionPassword(sectionId, { currentPassword, joinPassword, confirmJoinPassword, sectionName }) {
   if (isBlank(currentPassword)) throw new ServiceError('Type your own account password to confirm.');

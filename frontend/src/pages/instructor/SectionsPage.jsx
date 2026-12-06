@@ -6,11 +6,13 @@ import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import {
   assignInstructor,
+  claimSection,
   createSection,
   deleteSection,
   joinInstructions,
   listMySections,
   listSectionsWithDetails,
+  listUnassignedSections,
   setSectionPassword,
   updateSection,
 } from '../../services/sectionService.js';
@@ -20,8 +22,8 @@ import Card from '../../components/common/Card.jsx';
 import { Avatar, EmptyState, ErrorState, LoadingState, PageHeader, StatusPill } from '../../components/common/Display.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import { ConfirmDialog } from '../../components/common/Modal.jsx';
-import { AssignInstructorModal, SectionFormModal, SectionPasswordModal } from '../../components/instructor/ManagementModals.jsx';
-import { ClosedSectionsBanner } from '../../components/instructor/SectionPasswordNotice.jsx';
+import { AssignInstructorModal, ClaimSectionModal, SectionFormModal, SectionPasswordModal } from '../../components/instructor/ManagementModals.jsx';
+import { ClosedSectionsBanner, TemporaryPasswordBanner } from '../../components/instructor/SectionPasswordNotice.jsx';
 
 /** The register page students go to; shown in the join instructions. */
 const registerUrl = () => `${window.location.origin}/register`;
@@ -31,7 +33,7 @@ const registerUrl = () => `${window.location.origin}/register`;
  * student count, open or closed, "Change password" and "Copy join
  * instructions". The section password is never shown after it is saved.
  */
-function MySections({ mine, onCreate, onChangePassword }) {
+function MySections({ mine, unassigned, onCreate, onChangePassword, onClaim }) {
   const toast = useToast();
   const copy = async (section) => {
     const text = joinInstructions(section.sectionName, registerUrl());
@@ -70,6 +72,7 @@ function MySections({ mine, onCreate, onChangePassword }) {
                 <span className="section-status__dot" aria-hidden="true" />
                 {s.isOpen ? 'Open' : 'Closed: set a password'}
               </span>
+              {s.isTemporary && <span className="temporary-label">Temporary</span>}
               <div className="my-sections__actions">
                 <Button size="sm" variant={s.isOpen ? 'secondary' : 'primary'} icon="lock" onClick={() => onChangePassword(s)}>
                   {s.isOpen ? 'Change password' : 'Set password'}
@@ -82,6 +85,25 @@ function MySections({ mine, onCreate, onChangePassword }) {
           ))}
         </ul>
       )}
+      {unassigned.length > 0 && (
+        <div className="my-sections__unassigned">
+          <h3>Sections with no instructor</h3>
+          <p className="text-sm text-muted">Claim a section to look after its students. You choose its new section password.</p>
+          <ul className="my-sections__list">
+            {unassigned.map((s) => (
+              <li key={s._id} className="my-sections__row">
+                <div className="my-sections__name">
+                  <strong>{s.sectionName}</strong>
+                  <small>No instructor yet</small>
+                </div>
+                <div className="my-sections__actions">
+                  <Button size="sm" icon="user-check" onClick={() => onClaim(s)} aria-label={`Claim ${s.sectionName}`}>Claim</Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </Card>
   );
 }
@@ -92,8 +114,9 @@ export default function SectionsPage() {
   const [params, setParams] = useSearchParams();
   const sections = useAsync(listSectionsWithDetails, []);
   const mine = useAsync(listMySections, []);
+  const unassigned = useAsync(listUnassignedSections, []);
   const instructors = useAsync(() => listUsers({ role: ROLES.INSTRUCTOR, status: USER_STATUS.ACTIVE }), []);
-  const [modal, setModal] = useState(null); // { type: 'create' | 'rename' | 'assign' | 'delete' | 'password', section? }
+  const [modal, setModal] = useState(null); // { type: 'create' | 'rename' | 'assign' | 'delete' | 'password' | 'claim', section? }
 
   // "Set now" from a reminder (?set=<id>) opens that section's password dialog.
   const wanted = params.get('set');
@@ -110,6 +133,7 @@ export default function SectionsPage() {
     closeModal();
     sections.reload();
     mine.reload();
+    unassigned.reload();
     instructors.reload();
   };
 
@@ -117,6 +141,7 @@ export default function SectionsPage() {
   if (sections.error) return <ErrorState error={sections.error} onRetry={sections.reload} />;
 
   const closed = (mine.data ?? []).filter((s) => !s.isOpen);
+  const temporary = (mine.data ?? []).filter((s) => s.isOpen && s.isTemporary);
 
   return (
     <div className="page">
@@ -125,6 +150,7 @@ export default function SectionsPage() {
         subtitle="Your sections and their section passwords, then every section. A section can only be deleted once no students are enrolled in it."
       />
 
+      <TemporaryPasswordBanner sections={temporary} onChange={(section) => setModal({ type: 'password', section })} />
       <ClosedSectionsBanner sections={closed} />
 
       {mine.error ? (
@@ -132,8 +158,10 @@ export default function SectionsPage() {
       ) : (
         <MySections
           mine={mine.data ?? []}
+          unassigned={unassigned.data ?? []}
           onCreate={() => setModal({ type: 'create' })}
           onChangePassword={(section) => setModal({ type: 'password', section })}
+          onClaim={(section) => setModal({ type: 'claim', section })}
         />
       )}
 
@@ -200,6 +228,11 @@ export default function SectionsPage() {
         section={passwordSection}
         onClose={closeModal}
         onSubmit={(form) => run(() => setSectionPassword(passwordSection._id, form), 'Section password saved. Students can join with it now.')}
+      />
+      <ClaimSectionModal
+        section={modal?.type === 'claim' ? modal.section : null}
+        onClose={() => setModal(null)}
+        onSubmit={(form) => run(() => claimSection(modal.section._id, { ...form, sectionName: modal.section.sectionName }), `${modal.section.sectionName} is yours now. Share its new section password with your class.`)}
       />
       <AssignInstructorModal
         section={modal?.type === 'assign' ? modal.section : null}

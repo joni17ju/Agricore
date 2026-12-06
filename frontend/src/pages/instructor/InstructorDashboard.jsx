@@ -6,7 +6,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { getInstructorDashboard } from '../../services/analyticsService.js';
 import { listPendingStudents } from '../../services/userService.js';
 import { useClosedSections } from '../../hooks/useClosedSections.js';
-import { ClosedSectionsBanner } from '../../components/instructor/SectionPasswordNotice.jsx';
+import { ClosedSectionsBanner, TemporaryPasswordBanner } from '../../components/instructor/SectionPasswordNotice.jsx';
 import Button from '../../components/common/Button.jsx';
 import Card from '../../components/common/Card.jsx';
 import { Avatar, CountUp, ErrorState, LoadingState } from '../../components/common/Display.jsx';
@@ -31,7 +31,7 @@ export default function InstructorDashboard() {
    * sections' requests (and unassigned ones).
    */
   const pending = useAsync(listPendingStudents, []);
-  const { closed } = useClosedSections();
+  const { closed, temporary } = useClosedSections();
 
   if (isLoading && !data) return <LoadingState label="Loading dashboard…" />;
   if (error) return <ErrorState error={error} onRetry={reload} />;
@@ -45,6 +45,7 @@ export default function InstructorDashboard() {
         {data.sections.length > 1 && <SectionFilter sections={data.sections} value={sectionId} onChange={setSectionId} />}
       </div>
 
+      <TemporaryPasswordBanner sections={temporary} />
       <ClosedSectionsBanner sections={closed} />
 
       <section className="instructor-banner anim-fade-up">

@@ -16,20 +16,12 @@
       "fact": "Plants join together into mats so thick that no open water is left."
     },
     {
-      "id": "wall",
-      "text": "Concrete canal wall",
-      "x": 18,
-      "y": 63,
-      "side": "auto",
-      "fact": "Mats pile up against walls, banks and gates."
-    },
-    {
       "id": "distance",
-      "text": "Canal blocked far into the distance",
+      "text": "Blocked irrigation canal",
       "x": 47,
       "y": 24,
       "side": "auto",
-      "fact": "The mat fills the canal for a long way, so little water can flow."
+      "fact": "The mat fills the canal for a long way, so little water reaches the fields."
     },
     {
       "id": "land",
@@ -42,12 +34,12 @@
   ],
   "decoys": [
     {
-      "id": "weed-free",
-      "text": "Weed-free water"
+      "id": "tuber",
+      "text": "Tuber (nut)"
     },
     {
-      "id": "rice",
-      "text": "Rice seedlings"
+      "id": "ligule",
+      "text": "Ligule"
     }
   ]
 }

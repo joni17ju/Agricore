@@ -1,0 +1,45 @@
+{
+  "id": "cogon-stand",
+  "status": "ready",
+  "title": "Cogon taking over",
+  "intro": "Cogon invades upland farms, plantations and roadsides. It is hard to remove because of its rhizomes.",
+  "photo": "cogon-stand.jpg",
+  "credit": "Harry Rose, Wikimedia Commons",
+  "license": "CC BY 2.0",
+  "labels": [
+    {
+      "id": "stand",
+      "text": "Dense cogon stand",
+      "x": 62,
+      "y": 68,
+      "side": "auto",
+      "fact": "Underground rhizomes send up new shoots everywhere, so one plant becomes a thick stand that crowds out other plants."
+    },
+    {
+      "id": "spikes",
+      "text": "White flower spikes by the thousand",
+      "x": 45,
+      "y": 42,
+      "side": "auto",
+      "fact": "A stand in flower turns white. Every spike drops many wind-blown seeds."
+    },
+    {
+      "id": "leaves",
+      "text": "Upright narrow leaves",
+      "x": 21,
+      "y": 63,
+      "side": "auto",
+      "fact": "Upright grass leaves grow back quickly after cutting or burning, because the rhizomes below are still alive."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "mat",
+      "text": "Floating mat"
+    },
+    {
+      "id": "tuber",
+      "text": "Tuber (nut)"
+    }
+  ]
+}

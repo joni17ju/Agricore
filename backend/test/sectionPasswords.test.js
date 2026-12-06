@@ -170,7 +170,7 @@ describe('student registration with a section password', () => {
     assert.equal(r.body.message, WRONG_SECTION_PASSWORD);
   });
 
-  test('a closed section (no password) cannot be joined and is not offered', async () => {
+  test('a closed section (no password) cannot be joined; it is listed as not open, never as open', async () => {
     const closed = await ctx.models.Section.collection.insertOne({ sectionName: 'Old Section', instructorId: null, joinPasswordHash: null, joinPasswordSetAt: null });
     const users = await countUsers();
     for (const sectionPassword of ['', 'anything-1', TEST_SECTION_PASSWORD]) {
@@ -179,8 +179,10 @@ describe('student registration with a section password', () => {
     }
     assert.equal(await countUsers(), users);
     const options = await ctx.call('GET', '/sections/options');
-    assert.ok(!options.body.some((o) => o.sectionName === 'Old Section'));
-    assert.deepEqual(options.body.map((o) => o.instructorName).sort(), ['Prof. TeachA Tester', 'Prof. TeachB Tester']);
+    const old = options.body.find((o) => o.sectionName === 'Old Section');
+    assert.deepEqual([old.isOpen, old.claimable, old.instructorName], [false, true, null]);
+    assert.deepEqual(options.body.filter((o) => o.isOpen).map((o) => o.instructorName).sort(), ['Prof. TeachA Tester', 'Prof. TeachB Tester']);
+    assert.ok(!JSON.stringify(options.body).includes('joinPassword'), 'no hash or password field');
   });
 
   test('the right password creates a pending student in that section only, and tells only that section\'s instructor', async () => {

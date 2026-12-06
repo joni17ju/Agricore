@@ -41,6 +41,8 @@ export function prepareLevels(levels, { photoDir, credits }) {
       const { photo, ...rest } = s;
       return { ...rest, illustration: { kind: illustrationKind(s) } };
     }),
+    // Pest Dex cards of specimens taken out (kept for students who earned them).
+    ...(level.retiredDex ? { retiredDex: level.retiredDex.map((d) => ({ ...d, photo: credited(d.photo) })) } : {}),
     ...(level.defense ? {
       defense: {
         ...level.defense,

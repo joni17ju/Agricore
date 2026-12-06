@@ -84,7 +84,7 @@ try {
       const title = mission.scenarioData?.title;
       const attempts = await MissionAttempt.countDocuments({ missionId: mission._id });
       const label = `Level ${entry.level} "${title}" (${attempts} attempt(s))`;
-      if (title !== entry.currentTitle && title !== entry.title) {
+      if (title !== entry.currentTitle && title !== entry.title && !(entry.previousTitles ?? []).includes(title)) {
         console.log(`${label}: expected the title "${entry.currentTitle}": skipped, nothing changed.`);
       } else if (!built.scenarioData) {
         console.log(`${label}: waiting for photos — ${built.ready.length} of ${entry.rounds.length} rounds ready (needs 3). Left as it is.`);

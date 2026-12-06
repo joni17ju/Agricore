@@ -18,6 +18,12 @@ const sectionSchema = new Schema(
     joinPasswordHash: { type: String, default: null, select: false },
     joinPasswordSetAt: { type: Date, default: null },
     joinPasswordUpdatedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    /*
+     * True while the section uses the school's temporary password (1234, set
+     * by scripts/install-sections.js). The instructor is asked to change it;
+     * any password they choose clears it.
+     */
+    joinPasswordIsTemporary: { type: Boolean, default: false },
     isSeedData: { type: Boolean, default: false },
   },
   {

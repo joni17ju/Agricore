@@ -1,0 +1,45 @@
+{
+  "id": "cogon-field",
+  "status": "ready",
+  "title": "Cogon at the field edge",
+  "intro": "Cogon is a grass, a monocot. People use the dry leaves for roof thatch, but in farms it is a serious weed.",
+  "photo": "cogon-field.jpg",
+  "credit": "Apurv013, Wikimedia Commons",
+  "license": "CC0",
+  "labels": [
+    {
+      "id": "spike",
+      "text": "Silky flower spike",
+      "x": 61,
+      "y": 46,
+      "side": "auto",
+      "fact": "Seeds with silky hairs blow away from the spike and start new patches."
+    },
+    {
+      "id": "leaf",
+      "text": "Long narrow leaf",
+      "x": 88,
+      "y": 30,
+      "side": "auto",
+      "fact": "Long, narrow leaves with parallel veins show that cogon is a grass."
+    },
+    {
+      "id": "patch",
+      "text": "Cogon patch crowding the farm edge",
+      "x": 25,
+      "y": 78,
+      "side": "auto",
+      "fact": "Cogon spreads from field edges into crops. Pieces of rhizome left in the soil grow again."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "broad",
+      "text": "Broad leaf blade"
+    },
+    {
+      "id": "tuber",
+      "text": "Tuber (nut)"
+    }
+  ]
+}

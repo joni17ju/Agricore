@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { Section, User } from '../models/index.js';
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
-import { sectionIdsOf } from '../utils/instructorSections.js';
+import { sectionIdsOf, unassignedSectionIds } from '../utils/instructorSections.js';
 import { assertGoodSectionPassword, sectionPasswordFields } from '../utils/sectionPassword.js';
 import { assertSectionNameFree, cleanSectionName, createSectionFor } from '../utils/sectionSetup.js';
 
@@ -21,7 +21,9 @@ export async function listSections(req, res) {
  * shows: the id, the name and the instructor's name. No emails, no timestamps.
  */
 export async function listSectionOptions(req, res) {
-  const sections = await Section.find({ joinPasswordSetAt: { $ne: null } }).select('sectionName instructorId').sort({ sectionName: 1 }).lean();
+  // Every section: open ones can be joined; the others show as "not open yet".
+  const sections = await Section.find({}).select('sectionName instructorId joinPasswordSetAt').sort({ sectionName: 1 }).lean();
+  const unassigned = new Set((await unassignedSectionIds()).map(String));
   const ids = sections.map((s) => s._id);
   const instructors = await User.find({
     role: 'instructor',
@@ -33,7 +35,14 @@ export async function listSectionOptions(req, res) {
       ?? instructors.find((u) => (u.assignedSectionIds ?? []).some((id) => String(id) === String(section._id)));
     return teacher ? `Prof. ${teacher.firstName} ${teacher.lastName}` : null;
   };
-  res.json(sections.map((section) => ({ _id: section._id, sectionName: section.sectionName, instructorName: nameFor(section) })));
+  res.json(sections.map((section) => ({
+    _id: section._id,
+    sectionName: section.sectionName,
+    instructorName: nameFor(section),
+    isOpen: Boolean(section.joinPasswordSetAt),
+    // No instructor looks after it: a new instructor may claim it.
+    claimable: unassigned.has(String(section._id)),
+  })));
 }
 
 /** GET /api/sections/:id */
@@ -102,6 +111,7 @@ export async function listMySections(req, res) {
     _id: s._id,
     sectionName: s.sectionName,
     isOpen: Boolean(s.joinPasswordSetAt),
+    isTemporary: Boolean(s.joinPasswordSetAt && s.joinPasswordIsTemporary),
     joinPasswordSetAt: s.joinPasswordSetAt ?? null,
     studentCount: count(s._id, 'active') + count(s._id, 'inactive'),
     activeStudentCount: count(s._id, 'active'),
@@ -132,4 +142,43 @@ export async function setSectionPassword(req, res) {
   assertGoodSectionPassword(joinPassword, section.sectionName);
   await Section.updateOne({ _id: section._id }, { $set: await sectionPasswordFields(joinPassword, req.user._id) });
   res.json({ updated: true, isOpen: true, joinPasswordSetAt: (await Section.findById(section._id).lean()).joinPasswordSetAt });
+}
+
+/**
+ * GET /api/sections/unassigned (instructors)
+ *
+ * Sections no instructor looks after, so an instructor can claim one (for
+ * example BSA 1-A to 1-C made by scripts/install-sections.js). Names only.
+ */
+export async function listUnassignedSections(req, res) {
+  const ids = await unassignedSectionIds();
+  const sections = await Section.find({ _id: { $in: ids } }).select('sectionName joinPasswordSetAt').sort({ sectionName: 1 }).lean();
+  res.json(sections.map((s) => ({ _id: s._id, sectionName: s.sectionName, isOpen: Boolean(s.joinPasswordSetAt) })));
+}
+
+/**
+ * POST /api/sections/:id/claim { joinPassword, confirmJoinPassword }
+ *
+ * An instructor takes a section nobody looks after, and sets its new section
+ * password in the same step (a temporary password is replaced). Only an
+ * unassigned section can be claimed, and only once: the write checks that it
+ * still has no instructor. After that only its owner can change the password.
+ */
+export async function claimSection(req, res) {
+  const id = toObjectId(req.params.id, 'section id');
+  const { joinPassword, confirmJoinPassword } = req.body ?? {};
+  const free = (await unassignedSectionIds()).map(String);
+  const section = await Section.findById(id).lean();
+  if (!section || !free.includes(String(id))) throw httpError(409, 'This section already has an instructor, so it cannot be claimed.');
+  assertGoodSectionPassword(joinPassword, section.sectionName);
+  if (confirmJoinPassword !== undefined && String(confirmJoinPassword) !== String(joinPassword)) {
+    throw Object.assign(httpError(400, 'The two section passwords do not match.'), { code: 'section_password_mismatch' });
+  }
+  const done = await Section.updateOne(
+    { _id: id, instructorId: null },
+    { $set: { instructorId: req.user._id, ...(await sectionPasswordFields(joinPassword, req.user._id)) } },
+  );
+  if (done.modifiedCount !== 1) throw httpError(409, 'This section already has an instructor, so it cannot be claimed.');
+  await User.updateOne({ _id: req.user._id }, { $addToSet: { assignedSectionIds: id } });
+  res.json({ claimed: true, _id: id, sectionName: section.sectionName, isOpen: true });
 }

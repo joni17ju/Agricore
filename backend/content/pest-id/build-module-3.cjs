@@ -43,9 +43,10 @@ function S(id, from, file, card, answer, features, extra = {}) {
 }
 const chip = (from, cat, title) => C(cat, title, libClue(from, cat));
 
-const RULES_EARLY = { freeReveals: 99, revealPenalty: 0, looksPerLevel: 3, lookPenalty: 1 };
-const RULES_LATE = (pen) => ({ freeReveals: 4, revealPenalty: pen, maxRevealPenalty: 10, looksPerLevel: 3, lookPenalty: 2 });
-const TRIES = { triesPerSpecimen: 3, tryPenalty: 4, maxTryPenalty: 20, hintPenalty: 5, hintsPerLevel: 2 };
+// No hints of any kind (lab 4): a locked question just says which part to find.
+const RULES_EARLY = { freeReveals: 99, revealPenalty: 0 };
+const RULES_LATE = (pen) => ({ freeReveals: 4, revealPenalty: pen, maxRevealPenalty: 10 });
+const TRIES = { triesPerSpecimen: 3, tryPenalty: 4, maxTryPenalty: 20 };
 
 // ── Keys (one per level; instructors may edit them: questions, the feature each needs, answers and the reason a wrong answer is wrong) ──
 const Q = (q, needs, options) => ({ q, needs, options });
@@ -217,7 +218,7 @@ const SP = {
 };
 const speciesOptions = (...ids) => ids.map((id) => ({ id, label: SP[id][0], note: SP[id][1] }));
 
-// ── Level 1: Arthropod or vertebrate? (a mixed set: two vertebrate pests, four arthropods) ──
+// ── Level 1: Arthropod or vertebrate? (a mixed set; the 3 played are listed in KEEP below) ──
 const L1 = {
   title: 'Pest Identification: Arthropod or Vertebrate?',
   topic: 'Arthropod pests and vertebrate pests',
@@ -442,10 +443,9 @@ const L4 = {
     pests: [
       PEST('grub', 'Rhinoceros beetle grubs', 'rhinoceros-beetle-grub', [42, 52], 1.4, 'coconut', ['sanitation'], null, 'l4-crb-grub'),
       PEST('faw', 'Fall armyworm moths', 'fall-armyworm-moth', [50, 50], 1.2, 'corn', ['pheromone'], null, 'l4-faw-moth'),
-      PEST('ysb', 'Yellow stem borer eggs and moths', 'yellow-stem-borer-2', [44, 50], 1.6, 'rice', ['trichogramma', 'resistant'], null, 'l4-ysb'),
       PEST('thrips', 'Thrips in the flowers', 'thrips-2', [45, 50], 1.4, 'flower', ['sticky'], null, 'l4-thrips'),
     ],
-    tray: tray('sanitation', 'pheromone', 'trichogramma', 'resistant', 'sticky', 'calendar'),
+    tray: tray('sanitation', 'pheromone', 'sticky', 'calendar'),
   },
 };
 
@@ -502,9 +502,8 @@ const L5 = {
       PEST('field-rat', 'Rice-field rats', 'rice-field-rat', [68, 36], 1.6, 'rice', ['owl', 'stubble'], null, 'l5-field-rat'),
       PEST('mouse', 'House mice in the store', 'house-mouse', [55, 42], 1.5, 'store', ['storage'], null, 'l5-mouse'),
       PEST('sparrow', 'Tree sparrows', 'tree-sparrow', [55, 40], 1.5, 'rice', ['scarer'], null, 'l5-tree-sparrow'),
-      PEST('munia', 'Munias', 'scaly-breasted-munia', [56, 44], 2.2, 'rice', ['sync'], null, 'l5-munia'),
     ],
-    tray: tray('owl', 'storage', 'scarer', 'sync', 'stubble', 'calendar', 'ladyBeetle'),
+    tray: tray('owl', 'storage', 'scarer', 'stubble', 'calendar', 'ladyBeetle'),
   },
 };
 
@@ -572,11 +571,41 @@ const L6 = {
   },
 };
 
-const levels = [L1, L2, L3, L4, L5, L6].map((l) => ({ lab: 3, ...l }));
-const out = {
-  note: 'Module 3 Bug Lab: six levels (hand lens, identification key, field defence). Built by build-module-3.cjs from library-v1.json; installed by scripts/install-pest-identification.js. Photos: frontend/public/images/entomology/module-3/.',
-  lessonNumbers: lib.lessonNumbers,
-  levels,
-};
-fs.writeFileSync(path.join(__dirname, 'module-3.json'), `${JSON.stringify(out, null, 2)}\n`);
-console.log(`module-3.json: ${levels.length} levels, ${levels.reduce((n, l) => n + l.specimens.length, 0)} specimens`);
+/**
+ * Exactly 3 specimens a level (lab 4). Together they still reach every key
+ * question a level's specimens reached before, and Level 1 keeps one
+ * vertebrate and two arthropods. The specimens left out are kept below as
+ * `retiredDex`: their Pest Dex cards stay with students who earned them, and
+ * are hidden from everyone else (they cannot be earned any more).
+ */
+const KEEP = [
+  ['l1-field-rat', 'l1-grasshopper', 'l1-wolf-spider'],
+  ['l2-rice-bug', 'l2-fruit-fly', 'l2-weevil'],
+  ['l3-bph', 'l3-ysb', 'l3-faw'],
+  ['l4-crb-grub', 'l4-faw-moth', 'l4-thrips'],
+  ['l5-field-rat', 'l5-mouse', 'l5-tree-sparrow'],
+  ['l6-lady-beetle', 'l6-lacewing', 'l6-lynx-spider'],
+];
+
+(async () => {
+  const { dexOf } = await import('../../utils/pestId.js');
+  const all = [L1, L2, L3, L4, L5, L6];
+  const keptDex = new Set(all.flatMap((l, i) => l.specimens.filter((s) => KEEP[i].includes(s.id)).map((s) => dexOf(l, s).id)));
+  const levels = all.map((l, i) => {
+    const specimens = KEEP[i].map((id) => {
+      const s = l.specimens.find((x) => x.id === id);
+      if (!s) throw new Error(`Level ${i + 1} has no specimen ${id}`);
+      return s;
+    });
+    const retiredDex = l.specimens.filter((s) => !KEEP[i].includes(s.id)).map((s) => dexOf(l, s)).filter((d) => !keptDex.has(d.id));
+    for (const p of l.defense?.pests ?? []) if (p.specimen && !KEEP[i].includes(p.specimen)) throw new Error(`Level ${i + 1}: defence pest ${p.id} needs ${p.specimen}`);
+    return { lab: 4, ...l, specimens, ...(retiredDex.length ? { retiredDex } : {}) };
+  });
+  const out = {
+    note: 'Module 3 Bug Lab: six levels of 3 specimens (hand lens, identification key, field defence). Built by build-module-3.cjs from library-v1.json; installed by scripts/install-pest-identification.js. Photos: frontend/public/images/entomology/module-3/.',
+    lessonNumbers: lib.lessonNumbers,
+    levels,
+  };
+  fs.writeFileSync(path.join(__dirname, 'module-3.json'), `${JSON.stringify(out, null, 2)}\n`);
+  console.log(`module-3.json: ${levels.length} levels, ${levels.reduce((n, l) => n + l.specimens.length, 0)} specimens, ${levels.reduce((n, l) => n + (l.retiredDex?.length ?? 0), 0)} retired Pest Dex cards`);
+})();

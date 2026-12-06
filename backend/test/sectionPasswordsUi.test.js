@@ -11,7 +11,10 @@
  *   first and approves only the section shown;
  * - My sections: open or closed, Change password, Copy join instructions, and
  *   Create section refuses to send without a section password;
- * - the roster has no "Add student" any more.
+ * - the roster has no "Add student" any more;
+ * - every section in the register list ("(not open yet)" when closed), the
+ *   claimable section names, the temporary password banner, Claim, and the
+ *   section password Generate button (360 px and wider, icon only below).
  *
  * Skipped (not failed) on a machine without Chrome.
  */
@@ -555,5 +558,155 @@ describe('the roster', () => {
     assert.doesNotMatch(modals, /StudentFormModal/);
     const service = fs.readFileSync(path.join(FRONTEND, 'src/services/userService.js'), 'utf8');
     assert.doesNotMatch(service, /createStudent|api\.post\('\/users'/);
+  });
+});
+
+describe('BSA sections, claiming, the temporary password and Generate', { skip: !CHROME && 'Chrome not found' }, () => {
+  const OPTIONS = () => ({ status: 200, body: [
+    { _id: 'bsaA', sectionName: 'BSA 1-A', instructorName: null, isOpen: true, claimable: true },
+    { _id: 'bsaB', sectionName: 'BSA 1-B', instructorName: 'Prof. Ana Reyes', isOpen: true, claimable: false },
+    { _id: 'shut', sectionName: 'Old Section', instructorName: null, isOpen: false, claimable: true },
+  ] });
+  const registerRoutes = [['GET', '/sections/options', OPTIONS], ['POST', '/auth/register', () => ({ status: 201, body: { requiresApproval: true, approvalBy: 'school', token: null, user: { _id: 't1', status: 'pending' } } })]];
+  const startInstructor = async (page) => {
+    await waitText(page, 'Select account type');
+    await (await field(page, 'First name')).type('Maria');
+    await (await field(page, 'Last name')).type('Santos');
+    await (await field(page, 'Email address')).type('maria@example.test');
+    await (await field(page, 'Account type')).select('instructor');
+    await waitText(page, 'Your first section');
+  };
+
+  test('every section is listed; one without a password says "(not open yet)" and cannot be chosen', async () => {
+    const { page, errors } = await open('register', registerRoutes);
+    await waitText(page, 'Select account type');
+    await (await field(page, 'Account type')).select('student');
+    await waitText(page, 'School ID number');
+    const opts = await page.evaluate(() => [...document.querySelectorAll('select option')].filter((o) => o.value && o.value !== 'student' && o.value !== 'instructor').map((o) => ({ label: o.textContent, disabled: o.disabled })));
+    assert.deepEqual(opts, [
+      { label: 'BSA 1-A', disabled: false },
+      { label: 'BSA 1-B (Prof. Ana Reyes)', disabled: false },
+      { label: 'Old Section (not open yet)', disabled: true },
+    ]);
+    assert.ok(!(await textOf(page)).includes('No sections are open yet'));
+    // No Generate anywhere on the student's side.
+    await (await field(page, 'Section')).select('bsaA');
+    await waitText(page, 'Ask your instructor for this password.');
+    assert.equal(await page.$('.input-generate'), null);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  for (const width of [1366, 360, 340]) {
+    test(`Generate on the instructor's first section at ${width} px: fills and shows both fields, says to save it, copies it`, async () => {
+      const { page, errors } = await open('register', registerRoutes, { width, height: 900 });
+      for (const css of ['styles/tokens.css', 'styles/base.css', 'components/common/common.css', 'components/layout/layout.css']) await page.addStyleTag({ content: fs.readFileSync(path.join(FRONTEND, 'src', css), 'utf8') });
+      await startInstructor(page);
+      await (await field(page, 'Section name')).type('BSA 1-D');
+      const gen = await page.$('.input-generate');
+      const info = await gen.evaluate((b) => {
+        const r = b.getBoundingClientRect();
+        const text = b.querySelector('.input-generate__text');
+        return { type: b.type, label: b.getAttribute('aria-label'), w: r.width, h: r.height, right: r.right, textShown: Boolean(text && text.offsetParent), page: document.documentElement.scrollWidth };
+      });
+      assert.equal(info.type, 'button');
+      assert.equal(info.label, 'Generate a password');
+      assert.ok(info.w >= 44 && info.h >= 44, `${info.w}x${info.h}`);
+      assert.ok(info.right <= width, 'inside the window');
+      assert.ok(info.page <= width, 'no sideways scroll');
+      assert.equal(info.textShown, width >= 360, 'icon only below 360 px');
+      await gen.click();
+      await waitText(page, 'Save it now. You will not see it again later.');
+      const state = await page.evaluate(() => {
+        const get = (l) => document.getElementById([...document.querySelectorAll('label')].find((x) => x.textContent.replace(/\s*\*\s*$/, '').trim() === l).htmlFor);
+        const a = get('Section password');
+        const b = get('Confirm section password');
+        return { a: a.value, b: b.value, types: [a.type, b.type], live: [...document.querySelectorAll('[aria-live="polite"]')].map((n) => n.textContent).join('|') };
+      });
+      assert.match(state.a, /^[a-z]+-[a-z]+-\d{3}$/);
+      assert.equal(state.b, state.a);
+      assert.deepEqual(state.types, ['text', 'text']);
+      await page.waitForFunction(() => [...document.querySelectorAll('[aria-live="polite"]')].some((n) => n.textContent === 'Password generated'));
+      assert.ok(!(await page.evaluate(() => [...document.querySelectorAll('[aria-live], [role="status"]')].map((n) => n.textContent).join(' '))).includes(state.a), 'the password is never announced');
+      await clickButton(page, 'Copy');
+      await page.waitForFunction(() => window.__copied.length === 1);
+      assert.equal(await page.evaluate(() => window.__copied[0]), state.a);
+      assert.ok(!(await page.evaluate(() => location.href)).includes(state.a), 'not in the address');
+      assert.ok(!(await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }))).includes(state.a), 'not stored');
+      assert.deepEqual(errors, []);
+      await page.close();
+    });
+  }
+
+  test('the instructor\'s first section suggests sections with no instructor and says it will be theirs', async () => {
+    const { page } = await open('register', registerRoutes);
+    await startInstructor(page);
+    const list = await page.evaluate(() => [...document.querySelectorAll('#register-claimable-sections option')].map((o) => o.value));
+    assert.deepEqual(list, ['BSA 1-A', 'Old Section']);
+    await (await field(page, 'Section name')).type('bsa 1-a');
+    await waitText(page, 'BSA 1-A has no instructor yet. Once the school approves you, it becomes yours with the section password you choose here.');
+    await page.close();
+  });
+
+  test('My sections: the temporary password banner and label, and Claim with Generate', async () => {
+    const MINE = () => ({ status: 200, body: [
+      { _id: 'bsaA', sectionName: 'BSA 1-A', isOpen: true, isTemporary: true, studentCount: 0, activeStudentCount: 0, pendingCount: 0 },
+      { _id: 'secA', sectionName: 'Test A', isOpen: true, isTemporary: false, studentCount: 2, activeStudentCount: 2, pendingCount: 0 },
+    ] });
+    const routes = [
+      ['GET', '/auth/me', ME],
+      ['GET', '/sections/mine', MINE],
+      ['GET', '/sections/unassigned', () => ({ status: 200, body: [{ _id: 'bsaC', sectionName: 'BSA 1-C', isOpen: true }] })],
+      ['GET', '/sections', () => ({ status: 200, body: [] })],
+      ['GET', '/users', () => ({ status: 200, body: [] })],
+      ['POST', '/sections/bsaC/claim', () => ({ status: 200, body: { claimed: true } })],
+    ];
+    const { page, errors } = await open('sections', routes, { token: 'test-token' });
+    await waitText(page, 'Your section BSA 1-A uses the temporary password 1234. Change it before sharing it with students.');
+    const text = await textOf(page);
+    assert.ok(!text.includes('Your section Test A uses'), 'only the temporary one');
+    assert.equal(await page.evaluate(() => document.querySelectorAll('[data-temporary-banner] .temporary-label').length), 1);
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('.my-sections__row')].some((r) => r.textContent.includes('BSA 1-A') && r.textContent.includes('Temporary'))));
+    await page.evaluate(() => document.querySelector('[data-temporary-banner] button').click());
+    await waitText(page, 'Change section password');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+    await waitText(page, 'Sections with no instructor');
+    await clickButton(page, 'Claim BSA 1-C');
+    await waitText(page, 'Claim this section');
+    await page.evaluate(() => document.querySelector('[role="dialog"] .input-generate').click());
+    await waitText(page, 'Save it now. You will not see it again later.');
+    await clickButton(page, 'Claim section', '[role="dialog"]');
+    await page.waitForFunction(() => window.__calls.some((c) => c.method === 'POST' && c.path === '/sections/bsaC/claim'));
+    const call = await page.evaluate(() => window.__calls.find((c) => c.path === '/sections/bsaC/claim'));
+    assert.match(call.body.joinPassword, /^[a-z]+-[a-z]+-\d{3}$/);
+    assert.equal(call.body.confirmJoinPassword, call.body.joinPassword);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+});
+
+describe('the section password generator', () => {
+  test('farm words from crypto.getRandomValues, passes the rules, never the section name', async () => {
+    const { FARM_WORDS, generateSectionPassword, randomBelow } = await import(pathToFileURL(path.join(FRONTEND, 'src/utils/sectionPasswordGenerator.js')).href);
+    const { sectionPasswordProblems } = await import('../utils/sectionPassword.js');
+    assert.ok(FARM_WORDS.length >= 40 && new Set(FARM_WORDS).size === FARM_WORDS.length);
+    const seen = new Set();
+    for (let i = 0; i < 300; i += 1) {
+      const pw = generateSectionPassword('BSA 1-A');
+      assert.match(pw, /^([a-z]+)-([a-z]+)-([1-9]\d{2})$/);
+      const [a, b] = pw.split('-');
+      assert.notEqual(a, b);
+      assert.ok(FARM_WORDS.includes(a) && FARM_WORDS.includes(b));
+      assert.deepEqual(sectionPasswordProblems(pw, 'BSA 1-A'), [], 'passes the server rules');
+      seen.add(pw);
+    }
+    assert.ok(seen.size > 250, 'varied');
+    // A random source that would give the section name first is skipped.
+    let n = 0;
+    const fixed = (box) => { box[0] = n++; return box; };
+    assert.equal(randomBelow(10, fixed), 0);
+    const src = fs.readFileSync(path.join(FRONTEND, 'src/utils/sectionPasswordGenerator.js'), 'utf8');
+    assert.ok(src.includes('getRandomValues') && !/Math\.random\(/.test(src));
   });
 });

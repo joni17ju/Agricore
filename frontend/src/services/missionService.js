@@ -315,7 +315,7 @@ export async function deleteMission(missionId) {
 
 /**
  * Bug Lab (Module 3): one action, checked and counted on the server:
- * { lab, type: 'guide' | 'reveal' | 'look' | 'key' | 'species' | 'defend' | 'hint', ... } (see pestActRoute).
+ * { lab, type: 'reveal' | 'key' | 'species' | 'defend', ... } (see pestActRoute). The Bug Lab has no hints.
  */
 export async function pestAct(attemptId, body) {
   return api.post(`/missionAttempts/${attemptId}/pest/act`, body);

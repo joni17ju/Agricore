@@ -26,10 +26,18 @@ export function Field({ label, hint, error, children, htmlFor, required }) {
   );
 }
 
-export function TextInput({ label, hint, error, required, className = '', type, 'aria-describedby': ownDescribedBy, ...props }) {
+/**
+ * A text input with its label, hint and error. Password fields get a show/hide
+ * button; `revealed` and `onRevealedChange` control it from outside (so a
+ * password and its confirm field show together), and `action` puts one more
+ * button after the field (the section password's Generate).
+ */
+export function TextInput({ label, hint, error, required, className = '', type, 'aria-describedby': ownDescribedBy, revealed: shown, onRevealedChange, action = null, ...props }) {
   const id = useId();
   // Password fields get a show/hide button, so a long password typed on a phone can be checked.
-  const [revealed, setRevealed] = useState(false);
+  const [ownRevealed, setOwnRevealed] = useState(false);
+  const revealed = shown ?? ownRevealed;
+  const setRevealed = (next) => (onRevealedChange ? onRevealedChange(next) : setOwnRevealed(next));
   const isPassword = type === 'password';
   const input = (
     <input
@@ -45,18 +53,21 @@ export function TextInput({ label, hint, error, required, className = '', type, 
   return (
     <Field label={label} hint={hint} error={error} htmlFor={id} required={required}>
       {isPassword ? (
-        <div className="input-reveal">
-          {input}
-          <button
-            type="button"
-            className="input-reveal__toggle"
-            aria-label={revealed ? 'Hide password' : 'Show password'}
-            aria-pressed={revealed}
-            aria-controls={id}
-            onClick={() => setRevealed((value) => !value)}
-          >
-            <Icon name={revealed ? 'eye-off' : 'eye'} size={18} />
-          </button>
+        <div className={`input-reveal ${action ? 'has-action' : ''}`}>
+          <div className="input-reveal__box">
+            {input}
+            <button
+              type="button"
+              className="input-reveal__toggle"
+              aria-label={revealed ? 'Hide password' : 'Show password'}
+              aria-pressed={revealed}
+              aria-controls={id}
+              onClick={() => setRevealed(!revealed)}
+            >
+              <Icon name={revealed ? 'eye-off' : 'eye'} size={18} />
+            </button>
+          </div>
+          {action}
         </div>
       ) : input}
     </Field>

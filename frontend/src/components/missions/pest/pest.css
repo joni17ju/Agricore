@@ -115,8 +115,6 @@
 @keyframes pid-pulse { from { transform: scale(0.85); opacity: 0.9; } to { transform: scale(1.35); opacity: 0; } }
 .pid-hot-near { position: absolute; z-index: 3; border: 2px dashed rgba(255, 255, 255, 0.75); border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
 .pid-foundmark { position: absolute; z-index: 1; display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid #fff; border-radius: 50%; background: #45c06f; color: #fff; transform: translate(-50%, -50%); pointer-events: none; }
-.pid-lookmark { position: absolute; z-index: 1; width: 68px; height: 68px; border: 3px dashed var(--pid-gold); border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
-.pid-lookmark span { position: absolute; top: calc(100% + 4px); left: 50%; padding: 2px 8px; border-radius: 8px; background: var(--pid-gold); color: var(--pid-ink); font-size: 0.75rem; font-weight: 900; white-space: nowrap; transform: translateX(-50%); }
 .pid-lens-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; padding: 6px 10px; border-top: 2px solid rgba(47, 58, 42, 0.15); }
 .pid-zoom { flex: 1 1 110px; min-width: 90px; display: flex; align-items: center; min-height: 44px; }
 .pid-zoom input { width: 100%; accent-color: var(--pid-green); }
@@ -400,12 +398,10 @@
 .pid-keyopt span { min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
 .pid-lock { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 10px; align-items: center; padding: 10px; border: 2px dashed #b26a00; border-radius: 14px; background: #fff6e0; color: #5a4200; }
 .pid-lock p { margin: 0; }
+.pid-lock .pid-lock__how { margin-top: 2px; font-size: 0.92rem; }
 .pid-lock__icon { display: grid; place-items: center; width: 52px; height: 52px; border: 2px dashed #b26a00; border-radius: 14px; background: #fff; color: #b26a00; }
-.pid-lock__title { display: flex; align-items: center; gap: 4px; font-weight: 900; }
+.pid-lock__title { display: flex; align-items: center; gap: 4px; font-size: 1.05rem; font-weight: 900; }
 .pid-lock__count { font-size: 0.85rem; font-weight: 700; }
-.pid-gofind { grid-column: 1 / -1; width: 100%; min-height: 52px; font-size: 1.02rem; }
-.pid-showme { grid-column: 1 / -1; justify-self: center; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
-.pid-showme small { font-weight: 700; color: #6b5200; }
 .pid-keypath { border: 2px solid #d5dccd; border-radius: 12px; background: #fff; }
 .pid-keypath summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px; font-weight: 800; cursor: pointer; }
 .pid-keypath ol { display: grid; gap: 4px; margin: 0; padding: 0 10px 10px; list-style: none; }
@@ -413,12 +409,6 @@
 .pid-keypath__q { color: #4b5a4f; }
 .pid-keypath__a { display: inline-flex; align-items: center; gap: 4px; color: #1f5a2c; font-weight: 900; }
 
-/* ── "Go find" (a pulsing area with an arrow) and "Show me where" (a ring on the part) ── */
-.pid-guidemark { position: absolute; z-index: 3; border: 3px dashed #fff; border-radius: 50%; background: transparent; box-shadow: 0 0 0 3px rgba(255, 210, 63, 0.75); transform: translate(-50%, -50%); pointer-events: none; animation: pid-guidepulse 1.4s ease-in-out infinite; }
-.pid-guidemark__arrow { position: absolute; left: 50%; bottom: calc(100% + 2px); display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--pid-ink); border-radius: 50%; background: var(--pid-gold); color: var(--pid-ink); transform: translateX(-50%); animation: pid-guidebob 1.4s ease-in-out infinite; }
-@keyframes pid-guidepulse { 50% { opacity: 0.55; transform: translate(-50%, -50%) scale(1.08); } }
-@keyframes pid-guidebob { 50% { transform: translate(-50%, -6px); } }
-.pid-lookmark { animation: pid-guidepulse 1.2s ease-in-out infinite; }
 
 /* ── Ma'am Mila's first tip (level 1) ── */
 .pid-mila { position: absolute; left: 10px; top: 10px; z-index: 4; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; max-width: min(420px, calc(100% - 20px)); padding: 6px 6px 6px 8px; border: 3px solid var(--pid-ink); border-radius: 16px; background: #fffdf2; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25); animation: pid-popin 320ms cubic-bezier(.2, 1.5, .4, 1) both; }
@@ -512,8 +502,7 @@
 .pid[data-layout="landscape"] .pid-traybar { order: -1; flex-direction: column; align-items: stretch; min-height: 0; padding: 4px; }
 .pid[data-layout="landscape"] .pid-specimens { flex-direction: column; flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; padding: 2px; }
 .pid[data-layout="landscape"] .pid-finish { justify-content: center; }
-.pid[data-layout="phone"] .pid-btn__text, .pid[data-layout="phone"] [data-tour="look"] small { display: none; }
-.pid[data-layout="phone"] [data-tour="look"] { flex: none; width: 44px; min-width: 44px; padding: 0; }
+.pid[data-layout="phone"] .pid-btn__text { display: none; }
 .pid[data-layout="phone"] .pid-lens-bar { flex-wrap: nowrap; gap: 4px; }
 .pid[data-layout="phone"] .pid-zoom { min-width: 60px; }
 .pid[data-layout="landscape"] .pid-plant { max-height: 17dvh; }

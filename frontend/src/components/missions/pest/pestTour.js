@@ -9,7 +9,7 @@
  *
  * Steps: { id, target, title, text, since?, when?, before?, wait? }.
  */
-import { applyGuide, applyKey, applyLook, applyReveal, publicPest } from '../../../utils/pestId.js';
+import { applyKey, applyReveal, publicPest } from '../../../utils/pestId.js';
 
 export const DEMO_ID = 'practice';
 const STORAGE_PREFIX = 'agricore.pestTour.v2.';
@@ -87,15 +87,9 @@ export function demoApi() {
   };
   return {
     reveal: async (specimenId, feature) => run(applyReveal(DEMO_DATA, record, specimenId, feature)).feature,
-    guide: async (specimenId) => run(applyGuide(DEMO_DATA, record, specimenId)).guide,
-    look: async (specimenId) => {
-      const r = run(applyLook(DEMO_DATA, record, specimenId));
-      return { ...r.look, looksLeft: 99, penalty: 0 };
-    },
     key: async (specimenId, node, option) => run(applyKey(DEMO_DATA, record, specimenId, node, option)),
     species: async () => { throw new Error('The practice specimen has no species step.'); },
     defend: async () => { throw new Error('The practice specimen has no field.'); },
-    hint: async () => { throw new Error('Hints are not used in the tutorial.'); },
   };
 }
 
@@ -145,13 +139,11 @@ export function buildPestTour({ level, data, mode = 'full' }) {
       before: (c) => c.openSection('key'),
       wait: { done: (c) => c.demoKeySteps() >= 1, showMe: (c) => c.answerDemo('p-group', 'shell'), prompt: 'Answer the first question.' },
     },
-    { id: 'lock', since: 1, target: 'lock', title: 'Locked questions', text: 'This question needs the legs. Press "Go find the legs": the lens moves there. It is free.', before: (c) => c.openSection('key') },
-    { id: 'look', since: 1, target: 'look', title: 'Show me where', text: 'Still stuck? "Show me where" puts a ring right on the part. It costs points.', before: (c) => c.closeSheets() },
+    { id: 'lock', since: 1, target: 'lock', title: 'Locked questions', text: 'This question needs the legs. Zoom in on the legs with the lens and tap them. The question opens by itself.', before: (c) => c.openSection('key') },
     ...(data.species ? [{ id: 'species', since: 3, target: 'key', title: 'Name the pest', text: 'From level 3, after the key you pick the pest from 3 or 4 cards. Read the damage and the habitat on the Field Card to choose.', before: (c) => c.openSection('key') }] : []),
     ...(hasDefend ? [{ id: 'defend', since: 4, target: 'steps', title: 'Defend the field', text: 'When every specimen is identified, the field opens. Drag the right natural enemy or tactic onto each pest (or tap a card, then a pest). One or two cards fit nothing.', before: (c) => c.closeSheets() }] : []),
-    { id: 'hint', since: 1, target: 'hint', title: 'Hint', text: `A hint removes two wrong answers from the current question. Each costs ${data.hintPenalty ?? 5} points.`, before: (c) => c.closeSheets() },
     { id: 'dex', since: 1, target: 'dex', title: 'Your Pest Dex', text: 'Each specimen you identify goes into your Pest Dex with its photo, features, order, damage, enemies and tactics.' },
-    { id: 'finish', since: 1, target: 'finish', title: 'Finish the level', text: 'When every step is done, press Finish. You pass at 70%. Points come from the features you found, the key, ' + (data.species ? 'the species, ' : '') + (hasDefend ? 'the field defence, ' : '') + 'minus a little for extra reveals, wrong tries and hints.' },
+    { id: 'finish', since: 1, target: 'finish', title: 'Finish the level', text: 'When every step is done, press Finish. You pass at 70%. Points come from the features you found, the key, ' + (data.species ? 'the species, ' : '') + (hasDefend ? 'the field defence, ' : '') + 'minus a little for extra reveals and wrong tries.' },
     { id: 'done', since: 1, target: null, title: 'Ready', text: 'The practice locust goes away now. Good luck in the lab! Replay this tutorial any time with "?".' },
   ];
   if (mode === 'full') return steps;

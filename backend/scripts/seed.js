@@ -23,6 +23,8 @@ import { MOCK_SEED_ANCHOR_DAY } from '../constants/rules.js';
 import { addDays, calendarDaysBetween } from '../utils/dates.js';
 import { Lesson, Mission, Module, Notification, User } from '../models/index.js';
 import { completeCourseFor } from './lib/studentCompletion.js';
+import { TEMPORARY_SECTION_PASSWORD } from './lib/sectionsInstall.js';
+import { SALT_ROUNDS } from '../constants/auth.js';
 
 const DATA_DIR = path.resolve(process.cwd(), '..', 'frontend', 'src', 'data');
 const isDryRun = process.argv.includes('--dry');
@@ -36,12 +38,14 @@ const isDryRun = process.argv.includes('--dry');
 const SEED_PASSWORD = process.env.SEED_PASSWORD ?? 'agricore123';
 
 /**
- * DEMO ONLY: the section password (join password) of every seeded demo
- * section, so a student can register into a demo section right after a seed.
- * Set SEED_SECTION_PASSWORD to choose another one. Real sections get their own
- * password from their instructor (docs/section-passwords.md).
+ * DEMO ONLY: the section password (join password) of every seeded section
+ * (BSA 1-A to 1-C): the school's temporary password, the same one
+ * scripts/install-sections.js sets, flagged as temporary so each instructor is
+ * asked to change it. Set SEED_SECTION_PASSWORD to choose another one (it is
+ * then not flagged). See docs/section-passwords.md.
  */
-const SEED_SECTION_PASSWORD = process.env.SEED_SECTION_PASSWORD ?? 'demo-join-2026';
+const SEED_SECTION_PASSWORD = process.env.SEED_SECTION_PASSWORD ?? TEMPORARY_SECTION_PASSWORD;
+const SEED_SECTION_PASSWORD_IS_TEMPORARY = SEED_SECTION_PASSWORD === TEMPORARY_SECTION_PASSWORD;
 
 const COLLECTIONS = ['users', 'sections', 'modules', 'lessons', 'missions', 'missionAttempts', 'progress'];
 
@@ -131,10 +135,11 @@ function transform(data, idMap, passwordHash, sectionPasswordHash) {
       }
 
       if (name === 'sections') {
-        // Demo sections are open, with the demo section password (hashed).
+        // Seeded sections are open, with the temporary section password (hashed).
         doc.joinPasswordHash = sectionPasswordHash;
         doc.joinPasswordSetAt = seededAt;
         doc.joinPasswordUpdatedBy = null;
+        doc.joinPasswordIsTemporary = SEED_SECTION_PASSWORD_IS_TEMPORARY;
       }
 
       // Marks documents this script owns, matching the flag already in Atlas.
@@ -152,7 +157,7 @@ const data = await loadMockData();
 const idMap = buildIdMap(data);
 // One hash reused across the demo accounts: bcrypt is slow by design.
 const seedPasswordHash = await bcrypt.hash(SEED_PASSWORD, 10);
-const seedSectionPasswordHash = await bcrypt.hash(SEED_SECTION_PASSWORD, 10);
+const seedSectionPasswordHash = await bcrypt.hash(SEED_SECTION_PASSWORD, SALT_ROUNDS);
 const documents = transform(data, idMap, seedPasswordHash, seedSectionPasswordHash);
 
 console.log(

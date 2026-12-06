@@ -66,6 +66,23 @@ instructor who created it, unless they pick another active instructor.
 Hint shown to the instructor: "Students will type this to join your section. Share it
 only with your class."
 
+### Generate
+
+Every place an instructor sets a section password has a **Generate** button at the right
+end of the field, after the show/hide eye: the first section on the register form,
+**Create section**, **Change password** and **Claim**. Never on the student's box.
+
+* It makes a password from short farm words and a number, such as `seed-rice-482`
+  (`frontend/src/utils/sectionPasswordGenerator.js`: 40 words, built only with
+  `crypto.getRandomValues`). It always passes the rules and is never the section name.
+* It fills the password and its confirm field and shows both, then shows **Copy** and
+  "Save it now. You will not see it again later." Screen readers hear "Password
+  generated", never the password.
+* The password is never logged, stored in the browser or put in a URL.
+* The button is 44 px high. Below 360 px it shows only its icon (the name "Generate a
+  password" stays for screen readers and as a tooltip), and on phones it wraps under the
+  field cleanly.
+
 ## 4. My sections
 
 **Sections > My sections** lists only the signed-in instructor's own sections, each with:
@@ -84,6 +101,35 @@ Instructors with a closed section see a banner on the dashboard, Roster, Account
 and Sections pages ("Set a section password so students can join: BSA 1-A"), and once per
 sign-in a small dialog with **Set now** and **Later**. Nothing else is blocked.
 
+A section still on the school's **temporary password** has a **Temporary** label in My
+sections, and a banner on the dashboard and the Sections page: "Your section BSA 1-A uses
+the temporary password 1234. Change it before sharing it with students." with **Change
+password**. It goes away once the password is changed (any password the instructor sets
+clears `joinPasswordIsTemporary`). The server only sends `isTemporary`, never the
+password or its hash.
+
+### Claiming a section
+
+A section with no instructor (no `instructorId` and no active instructor with it in
+`assignedSectionIds`), such as BSA 1-A to 1-C made by `install-sections.js`, can be
+claimed:
+
+* **Existing instructors:** My sections lists "Sections with no instructor", each with
+  **Claim**. Claim asks for the new section password twice (with Generate). The server
+  (`POST /api/sections/:id/claim`) checks the section still has no instructor, sets the
+  password and the instructor in one write, so it can be claimed only once. The old
+  (temporary) password stops working at once.
+* **New instructors:** on the register form, the first section's name suggests the
+  sections with no instructor. Typing one (any case) shows "BSA 1-A has no instructor yet.
+  Once the school approves you, it becomes yours with the section password you choose
+  here." Approving the request then claims that section instead of making a new one. If
+  someone claimed it in the meantime, approval stops with a clear message and nothing
+  changes.
+* After that, only the owner can change the section password (as before).
+* Any approved instructor can claim any unassigned section. That is the same trust the
+  Sections page already gives with **Assign instructor**; a section that already has an
+  instructor can never be claimed.
+
 ## 5. Student registration
 
 The register form grows step by step. At first it shows only First name, Last name,
@@ -95,9 +141,11 @@ section is chosen), Password, Confirm password and the terms. Choosing Instructo
 the type keeps the name, email and passwords and clears every section field. The server
 refuses a missing or unknown account type with "Choose an account type." (400).
 
-The Section list shows **open sections only** (sections with a password), with the
-section name and the instructor's name (never an email). If no section is open it says
-"No sections are open yet. Please ask your instructor." and Create account is disabled.
+The Section list shows **every section**, with the section name and the instructor's
+name (never an email). A section with no password yet shows as "BSA 1-D (not open yet)"
+and cannot be chosen; the server refuses it anyway, as before. Only when there is no
+section at all does it say "No sections are open yet. Please ask your instructor." and
+Create account is disabled.
 
 The student types the section password in one of two ways. Both use the same server
 check and show the same error text:
@@ -165,6 +213,30 @@ node scripts/install-section-passwords.js --restore backups/section-passwords-be
   (that would also undo approvals made since the backup). Missing account-request
   notifications are added back; none is deleted.
 
+## 8A. BSA sections and the temporary password
+
+```
+cd backend
+node scripts/install-sections.js                                  # dry run: what would change
+node scripts/install-sections.js --apply                          # backup, then write
+node scripts/install-sections.js                                  # again: "Nothing to change."
+node scripts/install-sections.js --restore backups/sections-before-install-<time>.json --apply
+```
+
+* Makes **BSA 1-A, BSA 1-B and BSA 1-C** when no section has that name (case is
+  ignored). A new one has no instructor, so it can be claimed.
+* Gives every section that has **no password, or the temporary one**, the temporary
+  password **1234**, stored as a bcrypt hash at the normal cost and flagged
+  `joinPasswordIsTemporary: true`. This skips the 6 character minimum on purpose: it is
+  the school's shared starting password, and every instructor is asked to change it.
+* Never overwrites a password an instructor chose; it lists those sections.
+* A section that already has the temporary password is left as it is, so a second run
+  says "Nothing to change."
+* `--apply` first saves every section (with its hash) to
+  `backend/backups/sections-before-install-<time>.json` (never committed). `--restore`
+  puts each section's password and instructor back, and removes the sections it made
+  when no student or instructor uses them yet.
+
 ## 9. Security choices
 
 * **Hashed.** Only a bcrypt hash is stored (the same cost as user passwords). The hash
@@ -185,10 +257,11 @@ node scripts/install-section-passwords.js --restore backups/section-passwords-be
 
 ## 10. Demo data
 
-`scripts/seed.js` (demo data only, never run on the live database) makes every demo
-section open with the **demo section password `demo-join-2026`**, or the value of
-`SEED_SECTION_PASSWORD` if it is set. Use it only for demo sections. The tests use their
-own test password.
+`scripts/seed.js` (demo data only, never run on the live database) makes the demo
+sections BSA 1-A and 1-B (Prof. Reyes) and BSA 1-C (no instructor), all open with the
+same **temporary password `1234`**, flagged as temporary like `install-sections.js`
+does. If `SEED_SECTION_PASSWORD` is set, that value is used instead and not flagged. The
+tests use their own test password.
 
 ## Files
 
@@ -197,10 +270,12 @@ own test password.
 | Rules, hashing, the check and the wrong-try limit | `backend/utils/sectionPassword.js` |
 | Creating sections and instructors with their first section | `backend/utils/sectionSetup.js`, `backend/scripts/create-instructor.js` |
 | Which sections an instructor looks after | `backend/utils/instructorSections.js` |
-| Section routes (`/sections/options`, `/sections/mine`, `/sections/:id/password`) | `backend/controllers/section.controller.js` |
+| Section routes (`/sections/options`, `/sections/mine`, `/sections/unassigned`, `/sections/:id/password`, `/sections/:id/claim`) | `backend/controllers/section.controller.js` |
+| BSA sections and the temporary password | `backend/scripts/install-sections.js`, `backend/scripts/lib/sectionsInstall.js` |
+| Generate | `frontend/src/utils/sectionPasswordGenerator.js`, `frontend/src/components/common/PasswordGenerator.jsx` |
 | Account requests by section | `backend/controllers/accountRequest.controller.js` |
 | Registration | `backend/controllers/auth.controller.js`, `frontend/src/components/auth/RegisterForm.jsx` |
 | My sections, reminders | `frontend/src/pages/instructor/SectionsPage.jsx`, `frontend/src/components/instructor/SectionPasswordNotice.jsx` |
 | Requests page | `frontend/src/pages/instructor/AccountRequestsPage.jsx` |
 | Migration | `backend/scripts/install-section-passwords.js` |
-| Tests | `backend/test/sectionPasswords.test.js`, `backend/test/sectionPasswordsUi.test.js` |
+| Tests | `backend/test/sectionPasswords.test.js`, `backend/test/sectionPasswordsUi.test.js`, `backend/test/sectionsInstall.test.js` |
