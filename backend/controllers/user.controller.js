@@ -147,6 +147,21 @@ export async function updateUser(req, res) {
   const schoolIdRefusal = schoolIdChangeRefusal(req.body, user);
   if (schoolIdRefusal) throw httpError(403, schoolIdRefusal);
 
+  /*
+   * Instructors manage students only by status (approve, deactivate,
+   * reactivate). The roster Edit was removed, so a name, email, section or
+   * avatar change for a student is refused here too, even sent by hand.
+   * Fields sent with their current value are ignored, as before.
+   */
+  if (req.user.role === 'instructor' && String(req.user._id) !== String(user._id)) {
+    const changed = Object.keys(updates).filter((key) => key !== 'status' && String(updates[key] ?? '') !== String(user[key] ?? ''));
+    if (changed.length > 0) {
+      const error = httpError(403, STUDENT_EDIT_REMOVED);
+      error.code = 'student_edit_removed';
+      throw error;
+    }
+  }
+
   if (req.user.role === 'student') {
     const blocked = Object.keys(updates).filter(
       (key) => !STUDENT_SELF_EDITABLE.includes(key) && String(updates[key]) !== String(user[key]),
@@ -195,6 +210,9 @@ export async function deleteUser(req, res) {
   await user.deleteOne();
   res.json({ deleted: true });
 }
+
+/** Message for an instructor trying to change a student's details (the roster Edit was removed). */
+export const STUDENT_EDIT_REMOVED = "Instructors cannot change a student's name, email or section. You can still deactivate, reactivate or remove the student.";
 
 /** Message for the removed "Add student" route. */
 export const ADD_STUDENT_REMOVED = 'Adding students here was removed. Students now sign up on the register page with their section password, and you approve them under Account Requests.';

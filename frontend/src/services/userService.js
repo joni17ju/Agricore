@@ -82,11 +82,6 @@ export async function setUserStatus(userId, status) {
   return api.patch(`/users/${userId}`, { status }).finally(() => invalidateUser(userId));
 }
 
-export async function enrollStudent(studentId, sectionId) {
-  await requireUser(studentId, ROLES.STUDENT);
-  return api.patch(`/users/${studentId}`, { sectionId }).finally(() => invalidateUser(studentId));
-}
-
 /**
  * Permanently removes an account.
  *
@@ -156,29 +151,6 @@ export async function listRoster(instructorId, filters = {}) {
     .flat()
     .filter((student) => matchesSearch(student, filters.search))
     .sort(byName);
-}
-
-/** Instructor edits a student in one of their sections. */
-export async function updateRosterStudent(instructorId, studentId, changes) {
-  const student = await requireUser(studentId, ROLES.STUDENT);
-  await requireInstructorSection(instructorId, student.sectionId);
-
-  const updates = {};
-  for (const field of EDITABLE_FIELDS) {
-    if (field in changes) updates[field] = changes[field];
-  }
-  if ('firstName' in updates && isBlank(updates.firstName)) throw new ServiceError('First name is required.');
-  if ('lastName' in updates && isBlank(updates.lastName)) throw new ServiceError('Last name is required.');
-  if ('email' in updates) updates.email = validateEmail(updates.email);
-  if (changes.sectionId && String(changes.sectionId) !== String(student.sectionId)) {
-    await requireInstructorSection(instructorId, changes.sectionId);
-    updates.sectionId = changes.sectionId;
-  }
-  if (changes.status) {
-    if (!Object.values(USER_STATUS).includes(changes.status)) throw new ServiceError('Choose a valid status.');
-    updates.status = changes.status;
-  }
-  return api.patch(`/users/${studentId}`, updates).finally(() => invalidateUser(studentId));
 }
 
 /** Instructor removes a student from the course (the account is deactivated, not deleted). */

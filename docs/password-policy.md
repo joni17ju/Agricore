@@ -33,7 +33,7 @@ There is no uppercase or symbol requirement and no forced password changes.
 | Change password (student and instructor settings) | `PATCH /api/auth/change-password` | all rules |
 | New instructor (school script) | `scripts/create-instructor.js` | all rules, plus the section password rules for their first section |
 | Instructor Add Student | `POST /api/users` | removed: answers 410 (students join with a section password, see `section-passwords.md`) |
-| Instructor Edit Student | `PATCH /api/users/:id` | cannot set a password |
+| Instructor roster (Deactivate, Reactivate) | `PATCH /api/users/:id` | cannot set a password; the roster Edit was removed, so an instructor changing a student's name, email or section gets 403 (`student_edit_removed`) |
 | `scripts/set-passwords.js` (demo accounts) | — | warns when a password breaks the rules |
 | `scripts/seed.js` | — | unchanged (never run on the live data) |
 

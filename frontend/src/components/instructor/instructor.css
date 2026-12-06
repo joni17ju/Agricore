@@ -813,3 +813,10 @@ a.module-card:hover .module-card__edit { transform: scale(1.12); background: var
 }
 .my-sections__unassigned { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--border); }
 .my-sections__unassigned h3 { margin: 0 0 var(--space-1); font-size: var(--text-base); }
+
+/* Roster actions (Deactivate or Reactivate, Delete): 44 px targets on every screen. */
+.roster-actions { gap: 6px; }
+.roster-actions .icon-btn { width: 44px; height: 44px; }
+.roster-user { max-width: 100%; }
+.roster-user > span { min-width: 0; }
+.roster-user strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

@@ -2,8 +2,8 @@ import { useId } from 'react';
 
 /**
  * Podium trophy for the section leaderboard: cup, handles, stem and base drawn
- * in our flat-vector style with a gold gradient and a shine sweep (the sweep is
- * animated in CSS via .trophy-emblem__shine).
+ * in our flat-vector style with a gold gradient and one soft, still highlight.
+ * Nothing in it moves.
  */
 export default function TrophyEmblem({ size = 72, className = '' }) {
   const id = useId().replace(/:/g, '');
@@ -44,7 +44,7 @@ export default function TrophyEmblem({ size = 72, className = '' }) {
       {/* cup */}
       <path d="M28 20h44v18c0 16-9 27-22 27S28 54 28 38Z" fill={`url(#${gold})`} stroke="#a06c00" strokeWidth="2.5" strokeLinejoin="round" />
       <g clipPath={`url(#${cupClip})`}>
-        <rect className="trophy-emblem__shine" x="-40" y="10" width="18" height="70" fill="#fff" opacity="0.55" transform="skewX(-18)" />
+        <rect x="46" y="10" width="10" height="70" fill="#fff" opacity="0.3" transform="skewX(-18)" />
       </g>
 
       {/* rim */}

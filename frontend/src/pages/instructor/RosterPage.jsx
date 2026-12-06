@@ -10,15 +10,13 @@ import {
   listRoster,
   removeRosterStudent,
   setUserStatus,
-  updateRosterStudent,
 } from '../../services/userService.js';
 import Button, { IconButton } from '../../components/common/Button.jsx';
 import Card from '../../components/common/Card.jsx';
 import DataTable from '../../components/common/DataTable.jsx';
 import { Avatar, ErrorState, LoadingState, PageHeader, Skeleton, StatusPill } from '../../components/common/Display.jsx';
-import { ReadOnlyInput, SearchInput, SelectInput, TextInput } from '../../components/common/Form.jsx';
-import Icon from '../../components/common/Icon.jsx';
-import Modal, { ConfirmDialog } from '../../components/common/Modal.jsx';
+import { SearchInput, SelectInput } from '../../components/common/Form.jsx';
+import { ConfirmDialog } from '../../components/common/Modal.jsx';
 import { ProgressBar } from '../../components/common/Progress.jsx';
 import { SectionFilter } from '../../components/instructor/InstructorWidgets.jsx';
 import { ClosedSectionsBanner } from '../../components/instructor/SectionPasswordNotice.jsx';
@@ -34,7 +32,6 @@ export default function RosterPage() {
   const [sectionId, setSectionId] = useState('');
   const [status, setStatus] = useState('');
   const [selectedKeys, setSelectedKeys] = useState(new Set());
-  const [editing, setEditing] = useState(null);
   const [removing, setRemoving] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [bulkOpen, setBulkOpen] = useState(false);
@@ -132,7 +129,7 @@ export default function RosterPage() {
       header: 'Name',
       primary: true,
       render: (student) => (
-        <span className="cell-user">
+        <span className="cell-user roster-user">
           <Avatar firstName={student.firstName} lastName={student.lastName} size={34} src={student.avatarUrl} />
           <span>
             <strong>{student.firstName} {student.lastName}</strong>
@@ -164,8 +161,7 @@ export default function RosterPage() {
       key: 'actions',
       header: 'Actions',
       render: (s) => (
-        <div className="cell-actions">
-          <IconButton icon="edit" label={`Edit ${s.firstName}`} size="sm" onClick={() => setEditing(s)} />
+        <div className="cell-actions roster-actions">
           {s.status === USER_STATUS.INACTIVE ? (
             <IconButton
               icon="refresh"
@@ -230,17 +226,6 @@ export default function RosterPage() {
         />
       </Card>
 
-      <EditStudentModal
-        student={editing}
-        sections={sections}
-        onClose={() => setEditing(null)}
-        onSave={async (changes) => {
-          await updateRosterStudent(user._id, editing._id, changes);
-          toast.success('Student updated.');
-          setEditing(null);
-          refresh();
-        }}
-      />
       <ConfirmDialog
         isOpen={Boolean(deleting)}
         onClose={() => setDeleting(null)}
@@ -266,66 +251,5 @@ export default function RosterPage() {
         confirmLabel="Deactivate"
       />
     </div>
-  );
-}
-
-function EditStudentModal({ student, sections, onClose, onSave }) {
-  const [form, setForm] = useState(null);
-  const [error, setError] = useState('');
-  const [isSaving, setIsSaving] = useState(false);
-
-  if (student && (!form || form._id !== student._id)) {
-    setForm({ _id: student._id, firstName: student.firstName, lastName: student.lastName, email: student.email, schoolId: student.schoolId ?? '', sectionId: student.sectionId, status: student.status });
-    setError('');
-  }
-
-  const update = (field) => (event) => setForm({ ...form, [field]: event.target.value });
-
-  const save = async () => {
-    setIsSaving(true);
-    setError('');
-    try {
-      // The school ID is shown but never sent: it cannot be changed once the account exists.
-      const { _id, schoolId: _schoolId, ...changes } = form;
-      await onSave(changes);
-      setForm(null);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  return (
-    <Modal
-      isOpen={Boolean(student)}
-      onClose={() => { setForm(null); onClose(); }}
-      title="Edit student"
-      footer={
-        <>
-          <Button variant="secondary" onClick={() => { setForm(null); onClose(); }}>Cancel</Button>
-          <Button icon="save" onClick={save} isLoading={isSaving}>Save changes</Button>
-        </>
-      }
-    >
-      {form && (
-        <div className="stack">
-          {error && <div className="form-error"><Icon name="alert" size={16} /> {error}</div>}
-          <div className="form-grid">
-            <TextInput label="First name" value={form.firstName} onChange={update('firstName')} />
-            <TextInput label="Last name" value={form.lastName} onChange={update('lastName')} />
-            <div className="span-2"><TextInput label="Email address" type="email" value={form.email} onChange={update('email')} /></div>
-            <ReadOnlyInput label="School ID" value={form.schoolId} hint="School ID cannot be changed." />
-            <SelectInput label="Section" value={form.sectionId} onChange={update('sectionId')} options={sections.map((s) => ({ value: s._id, label: s.sectionName }))} />
-            <SelectInput
-              label="Status"
-              value={form.status}
-              onChange={update('status')}
-              options={[{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }]}
-            />
-          </div>
-        </div>
-      )}
-    </Modal>
   );
 }

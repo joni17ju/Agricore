@@ -11,7 +11,7 @@
  *   first and approves only the section shown;
  * - My sections: open or closed, Change password, Copy join instructions, and
  *   Create section refuses to send without a section password;
- * - the roster has no "Add student" any more;
+ * - the roster has no "Add student" and no "Edit" any more;
  * - every section in the register list ("(not open yet)" when closed), the
  *   claimable section names, the temporary password banner, Claim, and the
  *   section password Generate button (360 px and wider, icon only below).
@@ -558,6 +558,16 @@ describe('the roster', () => {
     assert.doesNotMatch(modals, /StudentFormModal/);
     const service = fs.readFileSync(path.join(FRONTEND, 'src/services/userService.js'), 'utf8');
     assert.doesNotMatch(service, /createStudent|api\.post\('\/users'/);
+  });
+
+  test('has no "Edit" action, dialog or form any more; Deactivate, Reactivate and Delete stay', () => {
+    const src = fs.readFileSync(path.join(FRONTEND, 'src/pages/instructor/RosterPage.jsx'), 'utf8');
+    assert.doesNotMatch(src, /EditStudentModal|setEditing|icon="edit"|Edit student|updateRosterStudent/);
+    assert.match(src, /Deactivate \$\{s\.firstName\}/);
+    assert.match(src, /Reactivate \$\{s\.firstName\}/);
+    assert.match(src, /Delete \$\{s\.firstName\}/);
+    const service = fs.readFileSync(path.join(FRONTEND, 'src/services/userService.js'), 'utf8');
+    assert.doesNotMatch(service, /updateRosterStudent|enrollStudent/);
   });
 });
 

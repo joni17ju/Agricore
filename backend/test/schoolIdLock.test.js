@@ -48,19 +48,11 @@ describe('an existing account keeps its school ID', () => {
     assert.equal(await stored(fx.ben), before);
   });
 
-  test('an instructor still edits name and section; repeating the same school ID is fine', async () => {
+  test('repeating the same school ID is fine (with a status change)', async () => {
     const id = await stored(fx.ana);
-    const r = await ctx.call('PATCH', `/users/${fx.ana._id}`, {
-      token: fx.tokens.teachA,
-      body: { firstName: 'Anabel', sectionId: String(fx.sectionB._id), schoolId: ` ${id} ` },
-    });
+    const r = await ctx.call('PATCH', `/users/${fx.ana._id}`, { token: fx.tokens.teachA, body: { status: 'active', schoolId: ` ${id} ` } });
     assert.equal(r.status, 200);
-    assert.equal(r.body.firstName, 'Anabel');
-    assert.equal(String(r.body.sectionId), String(fx.sectionB._id));
     assert.equal(r.body.schoolId, id);
-    // And without the field at all.
-    const r2 = await ctx.call('PATCH', `/users/${fx.ana._id}`, { token: fx.tokens.teachA, body: { lastName: 'Renamed', sectionId: String(fx.sectionA._id) } });
-    assert.equal(r2.status, 200);
     assert.equal(await stored(fx.ana), id);
   });
 
