@@ -27,7 +27,7 @@ export function isEmailConfigured() {
  * Throws on failure instead of resolving quietly: a reset code that was never
  * delivered must not look to the caller like one that was.
  */
-export async function sendEmail({ to, toName, subject, html, text }) {
+export async function sendEmail({ to, toName, fromName, subject, html, text }) {
   if (!isEmailConfigured()) {
     throw httpError(503, 'Email sending is not configured on the server.');
   }
@@ -42,7 +42,8 @@ export async function sendEmail({ to, toName, subject, html, text }) {
         accept: 'application/json',
       },
       body: JSON.stringify({
-        sender: { email: process.env.MAIL_FROM_EMAIL, name: process.env.MAIL_FROM_NAME ?? 'AgriCore' },
+        // The verified sender address; only the display name can be chosen per email.
+        sender: { email: process.env.MAIL_FROM_EMAIL, name: fromName ?? process.env.MAIL_FROM_NAME ?? 'AgriCore' },
         to: [{ email: to, ...(toName ? { name: toName } : {}) }],
         subject,
         htmlContent: html,
@@ -70,7 +71,8 @@ export async function sendEmail({ to, toName, subject, html, text }) {
      * expose how the deployment is configured. The caller sends a generic
      * message instead.
      */
-    console.error('[mail] Brevo rejected the send', response.status, payload ?? raw);
+    // Only the status and Brevo's error code: its message can repeat the recipient's address.
+    console.error('[mail] Brevo rejected the send', response.status, payload?.code ?? '');
     throw httpError(502, 'The email could not be sent. Please try again shortly.');
   }
 

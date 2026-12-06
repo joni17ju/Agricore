@@ -1,6 +1,14 @@
 import { useId, useState } from 'react';
 import Icon from './Icon.jsx';
 
+/** The id of a field's hint or error line, for aria-describedby. */
+const messageIdFor = (id) => `${id}-msg`;
+
+/** aria-describedby for a control: its own ids plus its hint or error line. */
+function describedBy(own, id, hint, error) {
+  return [own, error || hint ? messageIdFor(id) : null].filter(Boolean).join(' ') || undefined;
+}
+
 export function Field({ label, hint, error, children, htmlFor, required }) {
   return (
     <div className={`field ${error ? 'has-error' : ''}`}>
@@ -11,12 +19,14 @@ export function Field({ label, hint, error, children, htmlFor, required }) {
         </label>
       )}
       {children}
-      {error ? <span className="field__error">{error}</span> : hint && <span className="field__hint">{hint}</span>}
+      {error
+        ? <span className="field__error" id={htmlFor ? messageIdFor(htmlFor) : undefined}>{error}</span>
+        : hint && <span className="field__hint" id={htmlFor ? messageIdFor(htmlFor) : undefined}>{hint}</span>}
     </div>
   );
 }
 
-export function TextInput({ label, hint, error, required, className = '', type, ...props }) {
+export function TextInput({ label, hint, error, required, className = '', type, 'aria-describedby': ownDescribedBy, ...props }) {
   const id = useId();
   // Password fields get a show/hide button, so a long password typed on a phone can be checked.
   const [revealed, setRevealed] = useState(false);
@@ -27,6 +37,7 @@ export function TextInput({ label, hint, error, required, className = '', type, 
       type={isPassword && revealed ? 'text' : type}
       className={`input ${isPassword ? 'input--has-toggle' : ''} ${className}`}
       aria-invalid={Boolean(error)}
+      aria-describedby={describedBy(ownDescribedBy, id, hint, error)}
       required={required}
       {...props}
     />
@@ -95,12 +106,12 @@ export function TextArea({ label, hint, error, required, className = '', ...prop
 }
 
 /** @param {{ value: string, label: string }[]} options */
-export function SelectInput({ label, hint, error, options, placeholder, required, className = '', ...props }) {
+export function SelectInput({ label, hint, error, options, placeholder, required, className = '', 'aria-describedby': ownDescribedBy, ...props }) {
   const id = useId();
   return (
     <Field label={label} hint={hint} error={error} htmlFor={id} required={required}>
       <div className="select">
-        <select id={id} className={`input select__control ${className}`} aria-invalid={Boolean(error)} required={required} {...props}>
+        <select id={id} className={`input select__control ${className}`} aria-invalid={Boolean(error)} aria-describedby={describedBy(ownDescribedBy, id, hint, error)} required={required} {...props}>
           {placeholder !== undefined && <option value="">{placeholder}</option>}
           {options.map((option) => (
             <option key={option.value} value={option.value} disabled={option.disabled}>

@@ -37,8 +37,9 @@ server. The reason is logged to the terminal.
 | `JWT_EXPIRES_IN` | no | Token lifetime, default `7d` |
 | `PORT` | no | Listen port, default `5000` |
 | `CORS_ORIGINS` | no | Comma-separated browser origins allowed to call the API. Default `http://localhost:5173` |
-| `BREVO_API_KEY` | for password reset | Brevo API key used to send reset codes. Without it the reset endpoints return 503 |
-| `MAIL_FROM_EMAIL` | for password reset | Sender address, which must be verified in Brevo |
+| `BREVO_API_KEY` | for email | Brevo API key used to send reset codes and approval emails. Without it the reset endpoints return 503 and approval emails are skipped (approving still works) |
+| `MAIL_FROM_EMAIL` | for email | Sender address, which must be verified in Brevo |
+| `PUBLIC_APP_URL` | no | The frontend address used for links and logos in emails, for example `https://agricore-web.vercel.app`. Only an https address is used; otherwise the first https origin in `CORS_ORIGINS`, otherwise the live site |
 | `MAIL_FROM_NAME` | no | Sender display name, default `AgriCore` |
 
 `.env` is gitignored and must never be committed. `.env.example` documents the
@@ -55,6 +56,9 @@ shape without real values.
 | `node scripts/smoke-test.js` | End-to-end check against a running API: auth, role guards, data routes, the leaderboard aggregation, and that a tampered score is ignored. It submits one real attempt and deletes it again, so it leaves no trace. |
 | `node scripts/remove-test-attempts.js` | Clears zero-score attempts left by older smoke-test runs. Reports by default; pass `--apply` to delete. |
 | `node scripts/install-section-passwords.js` | Adds the section password fields to every section (no password yet: closed to new students). Dry run by default; `--apply` backs up to `backups/` first; a second run reports "already installed"; `--restore <file>` puts it back. |
+| `node scripts/approve-instructor.js [--email … [--reject] [--apply]]` | Instructor requests from the register page. With no email it lists them; with `--email` it shows what would happen; `--apply` approves (makes their first section, open with the section password they chose, and turns the account on) or, with `--reject`, removes the request. Only the school can approve: no route in the app can. |
+| `npm run email:preview` | Renders the approval email with sample data to `email-preview/` (HTML, text, and screenshots at 600 and 375 px, dark, forced dark and images off). Sends nothing. |
+| `npm run email:test-approval -- you@your-school.edu.ph` | Sends ONE sample approval email to that address through Brevo. Run by hand only. Needs `BREVO_API_KEY` and `MAIL_FROM_EMAIL`. |
 | `INSTRUCTOR_PASSWORD=… SECTION_PASSWORD=… node scripts/create-instructor.js --first … --last … --email … --section "…"` | Makes an instructor together with their first section and its section password. Dry run by default; `--apply` creates both or neither. |
 | `node --env-file=.env scripts/remove-admin-role.js` | Reports administrator and pending-instructor accounts left in the database. Add `--apply` to delete them and unassign any sections they held. |
 | `node --env-file=.env scripts/test-roles.js` | Checks student approval, the instructor's management powers, and the safety rules — that a student is refused on every instructor-only route, and that an instructor cannot promote a student, edit another instructor, or delete themselves. Removes everything it creates. |
@@ -82,7 +86,7 @@ does not have a session yet.
 | Method | Path | Access |
 |---|---|---|
 | POST | `/auth/login` | public — returns `{ token, user }` |
-| POST | `/auth/register` | public — students become active, instructors `pending` |
+| POST | `/auth/register` | public; `role` (account type) is required. Students and instructors both land as `pending` |
 | GET | `/auth/me` | any signed-in user |
 | POST | `/auth/change-password` | any signed-in user |
 | POST | `/auth/forgot-password` | public — emails a 6-digit code |
@@ -169,11 +173,21 @@ They cannot sign in until an instructor approves them; a correct password on a
 pending account returns 403 with "waiting for approval by your instructor"
 rather than a generic refusal, so the person knows it is not a typo.
 
-**Instructors are never self-registered.** `/auth/register` refuses any role
-but student, and `POST /users` (the old Add Student) is gone (410), so no route in
+**Only the school makes instructors.** The register form has an account type.
+An instructor sign-up (with the name and section password of their first
+section) only makes a `pending` instructor account that cannot sign in; it is
+hidden from other instructors, and no route in the app can approve it. The
+school approves it with `scripts/approve-instructor.js`, which then opens the
+first section. `POST /users` (the old Add Student) is gone (410), so no route in
 the app can mint an account with management permissions. Instructor accounts
-come from the seed or from `scripts/create-instructor.js`, which makes the instructor
-together with their first section and its section password. Students join a
+can also come from the seed or from `scripts/create-instructor.js`, which makes the instructor
+together with their first section and its section password.
+
+When an instructor approves a student (one by one, Approve all, or the user
+edit route), the student gets one "You're in!" email (`utils/approvalEmail.js`,
+`mail/approvalEmail.js`): in the background, one at a time, retried once, and
+never in the way of the approval. It is not sent to seed accounts or test
+addresses, and never twice (`approvalEmailSentAt`, `approvalEmailStatus`). Students join a
 section with its section password and wait for that section's instructor
 (see `docs/section-passwords.md`).
 

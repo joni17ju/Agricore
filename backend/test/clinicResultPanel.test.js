@@ -18,7 +18,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { publicClinic, scoreClinic } from '../utils/plantClinic.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const FRONTEND = path.resolve(HERE, '../../frontend');
+// The real path (true drive letter case), so Vite and this file load the same copy of React.
+const FRONTEND = fs.realpathSync.native(path.resolve(HERE, '../../frontend'));
 const L1 = JSON.parse(fs.readFileSync(path.resolve(HERE, '../content/plant-clinic/module-2.json'), 'utf8')).levels[0];
 
 /** The two clients' pages: the first right, the second with a wrong cause and disease; a clue pinned on each. */

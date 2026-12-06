@@ -106,12 +106,12 @@ try {
     method: 'POST',
     body: { firstName: 'No', lastName: 'Way', email: `inst.${stamp}@dorsu.edu.ph`, password: PASSWORD, role: 'instructor' },
   });
-  check('registering as an instructor is refused', asInstructor.status === 403, `${asInstructor.status}`);
+  check('registering as an instructor without a first section is refused', asInstructor.status === 400, `${asInstructor.status}`);
   const asAdmin = await call('/auth/register', {
     method: 'POST',
     body: { firstName: 'No', lastName: 'Way', email: `adm.${stamp}@dorsu.edu.ph`, password: PASSWORD, role: 'admin' },
   });
-  check('registering as an admin is refused', asAdmin.status === 403, `${asAdmin.status}`);
+  check('registering as an admin is refused', asAdmin.status === 400, `${asAdmin.status}`);
 
   // ── Pending sign-in ──
   console.log('\nPending sign-in:');

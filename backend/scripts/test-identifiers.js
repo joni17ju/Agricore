@@ -60,9 +60,9 @@ const created = await call('/auth/register', { method: 'POST', body: { ...base, 
 check('valid school ID → 201', created.status === 201, `${created.status} schoolId=${created.data?.user?.schoolId}`);
 check('stored ID matches what was sent', created.data?.user?.schoolId === NEW_ID, created.data?.user?.schoolId);
 
-// Instructor accounts are no longer self-registered; the route refuses them.
+// An instructor sign-up without a first section is refused; with one it is only a request the school approves.
 const instructor = await call('/auth/register', { method: 'POST', body: { role: 'instructor', firstName: 'Test', lastName: 'Instructor', email: 'id.instructor@dorsu.edu.ph', password: PASSWORD } });
-check('registering as an instructor → 403', instructor.status === 403, `${instructor.status}`);
+check('registering as an instructor without a first section → 400', instructor.status === 400, `${instructor.status}`);
 
 console.log('\nLogin — email or school ID:');
 const byEmail = await login(EXISTING_EMAIL, SEED_PASSWORD);

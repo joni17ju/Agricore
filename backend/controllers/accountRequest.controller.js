@@ -2,6 +2,7 @@ import { Section, User } from '../models/index.js';
 import { httpError, toObjectId } from '../utils/http.js';
 import { requestScope } from '../utils/instructorSections.js';
 import { notifyAccountApproved } from '../utils/notify.js';
+import { queueApprovalEmail } from '../utils/approvalEmail.js';
 
 /**
  * Account requests, per section.
@@ -25,11 +26,14 @@ async function findRequest(instructor, id) {
   return student;
 }
 
-async function approve(student) {
+async function approve(student, approver) {
   // Only the status changes; the section stays the one the student chose.
   const result = await User.updateOne({ _id: student._id, status: 'pending' }, { $set: { status: 'active' } });
-  if (result.modifiedCount === 1) await notifyAccountApproved(student);
-  return result.modifiedCount === 1;
+  if (result.modifiedCount !== 1) return false;
+  await notifyAccountApproved(student);
+  // In the background, after the approval is saved; it never fails the approval.
+  queueApprovalEmail(student._id, { approverId: approver._id });
+  return true;
 }
 
 /**
@@ -71,7 +75,7 @@ export async function listAccountRequests(req, res) {
 /** POST /api/account-requests/:id/approve */
 export async function approveAccountRequest(req, res) {
   const student = await findRequest(req.user, req.params.id);
-  await approve(student);
+  await approve(student, req.user);
   res.json({ approved: true, _id: student._id, sectionId: student.sectionId });
 }
 
@@ -94,6 +98,7 @@ export async function approveAllInSection(req, res) {
   if (!scope.own.has(String(sectionId))) throw httpError(404, 'Section not found.');
   const students = await User.find({ role: 'student', status: 'pending', sectionId }).select(REQUEST_FIELDS);
   let approved = 0;
-  for (const student of students) if (await approve(student)) approved += 1;
+  // One by one; the emails are queued and go out one at a time with a short pause.
+  for (const student of students) if (await approve(student, req.user)) approved += 1;
   res.json({ approved });
 }

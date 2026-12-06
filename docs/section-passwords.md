@@ -6,8 +6,28 @@ then waits for that section's instructor only.
 
 ## 1. Instructor accounts
 
-Instructors still cannot sign up on the website. The school sets them up, as before,
-but now every new instructor is made **together with their first section**:
+Only the school makes instructors. There are two ways, and both give the instructor
+their **first section** at the same time.
+
+**A. The instructor asks on the register page.** They choose the account type
+"Instructor" and fill in "Your first section" (section name, section password twice).
+This only makes a *pending* instructor account: it cannot sign in ("Your instructor
+account is waiting for approval by the school."), other instructors cannot see it, and
+no page or route in the app can approve it. At most 3 requests an hour come from one
+address. The school checks who it is, then:
+
+```
+cd backend
+node scripts/approve-instructor.js                                   # list waiting requests
+node scripts/approve-instructor.js --email maria.santos@dorsu.edu.ph # dry run
+node scripts/approve-instructor.js --email maria.santos@dorsu.edu.ph --apply           # approve
+node scripts/approve-instructor.js --email maria.santos@dorsu.edu.ph --reject --apply  # remove
+```
+
+Approving makes the first section (open, with the section password they chose, kept
+only as a hash) and turns the account on, together or not at all.
+
+**B. The school makes the account directly**, as before:
 
 ```
 cd backend
@@ -66,7 +86,16 @@ sign-in a small dialog with **Set now** and **Later**. Nothing else is blocked.
 
 ## 5. Student registration
 
-The register form lists **open sections only** (sections with a password), with the
+The register form grows step by step. At first it shows only First name, Last name,
+Email address and **Account type** ("Select account type", then Student or
+Instructor); Create account stays disabled with "Choose an account type to continue."
+Choosing Student shows, in order: School ID number, Section, Section password (once a
+section is chosen), Password, Confirm password and the terms. Choosing Instructor shows
+"Your first section" (see 1A), then Password, Confirm password and the terms. Changing
+the type keeps the name, email and passwords and clears every section field. The server
+refuses a missing or unknown account type with "Choose an account type." (400).
+
+The Section list shows **open sections only** (sections with a password), with the
 section name and the instructor's name (never an email). If no section is open it says
 "No sections are open yet. Please ask your instructor." and Create account is disabled.
 

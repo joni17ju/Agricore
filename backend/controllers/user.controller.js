@@ -3,6 +3,7 @@ import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { normalizeSchoolId } from '../utils/identifiers.js';
 import { isHiddenRequest, requestScope } from '../utils/instructorSections.js';
 import { notifyAccountApproved } from '../utils/notify.js';
+import { queueApprovalEmail } from '../utils/approvalEmail.js';
 
 /** Never send the password hash to a client. */
 const PUBLIC_FIELDS = '-passwordHash';
@@ -174,7 +175,11 @@ export async function updateUser(req, res) {
   Object.assign(user, updates);
   await user.save();
 
-  if (wasPending && user.status === 'active') await notifyAccountApproved(user);
+  if (wasPending && user.status === 'active') {
+    await notifyAccountApproved(user);
+    // In the background, after the approval is saved; it never fails the request.
+    queueApprovalEmail(user._id, { approverId: req.user._id });
+  }
 
   res.json(await User.findById(user._id).select(PUBLIC_FIELDS));
 }

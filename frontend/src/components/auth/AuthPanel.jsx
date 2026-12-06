@@ -40,6 +40,8 @@ export default function AuthPanel({ view, onChangeView, onClose }) {
   const [resetTitle, setResetTitle] = useState('Reset password');
   // The section the new student asked to join, for the "Request sent" screen.
   const [pendingSection, setPendingSection] = useState('');
+  // Whether that request was for an instructor account (approved by the school).
+  const [pendingInstructor, setPendingInstructor] = useState(false);
 
   /* Stable identity: the reset flow reports its title from an effect keyed on
      this callback, so a new function each render would loop. */
@@ -119,8 +121,9 @@ export default function AuthPanel({ view, onChangeView, onClose }) {
                   onClose?.();
                   navigate(ROLE_HOME[ROLES.STUDENT], { replace: true });
                 }}
-                onPendingApproval={(sectionName) => {
+                onPendingApproval={(sectionName, details) => {
                   setPendingSection(sectionName ?? '');
+                  setPendingInstructor(details?.role === ROLES.INSTRUCTOR);
                   onChangeView(AUTH_VIEWS.PENDING);
                 }}
               />
@@ -148,7 +151,9 @@ export default function AuthPanel({ view, onChangeView, onClose }) {
                 <Icon name="user-check" size={28} />
               </span>
               <p role="status">
-                {pendingSection
+                {pendingInstructor
+                  ? <>Request sent. Your instructor account is waiting for approval by the school. Once it is approved, your first section{pendingSection ? <> <strong>{pendingSection}</strong></> : ''} opens for your students.</>
+                  : pendingSection
                   ? <>Request sent. Your instructor for <strong>{pendingSection}</strong> will approve your account.</>
                   : 'Request sent. Your instructor will approve your account.'}{' '}
                 You can sign in as soon as it has been approved.

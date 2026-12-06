@@ -9,8 +9,18 @@ import { validatePassword } from '../utils/passwordPolicy.js';
 import { TOO_MANY_ATTEMPTS, accountKeyOf, loginGuard } from '../utils/loginGuard.js';
 import { notifyAccountRequest } from '../utils/notify.js';
 import { verifySectionJoin } from '../utils/sectionPassword.js';
+import { TEACHER_PENDING_MESSAGE, TOO_MANY_TEACHER_REQUESTS, teacherRequestFields, teacherRequestGuard } from '../utils/teacherRequest.js';
 
 const isBlankValue = (value) => value === undefined || value === null || String(value).trim() === '';
+
+/** The account types the register form offers. Stored as the role, unchanged. */
+const ACCOUNT_TYPES = ['student', 'instructor'];
+
+const codedError = (status, message, code) => {
+  const error = httpError(status, message);
+  error.code = code;
+  return error;
+};
 
 const publicUser = (user) => {
   const { passwordHash, ...rest } = user.toObject ? user.toObject() : user;
@@ -75,6 +85,9 @@ export async function login(req, res) {
    * different situations and get different wording — "waiting for approval"
    * is actionable, "contact your instructor" is not the same message.
    */
+  if (user.status === 'pending' && user.role === 'instructor') {
+    throw codedError(403, TEACHER_PENDING_MESSAGE, 'pending_approval');
+  }
   if (user.status === 'pending') {
     const section = user.sectionId ? await Section.findById(user.sectionId).select('sectionName').lean() : null;
     const error = httpError(403, section
@@ -93,9 +106,9 @@ export async function login(req, res) {
 /**
  * POST /api/auth/register  { firstName, lastName, email, password, schoolId, sectionId }
  *
- * Students only. Instructor accounts are set up by the school (from the seed or
- * scripts/create-instructor.js), never through this route, so an attempt to
- * register as one is refused rather than quietly downgraded to a student.
+ * `role` (the account type) is required: "student" or "instructor".
+ * An instructor sign-up is only a request the school approves (see
+ * registerTeacher below); it never makes a usable instructor account.
  *
  * The student must also send `sectionPassword`, the section's join password
  * from their instructor. A wrong or missing one creates nothing.
@@ -104,7 +117,7 @@ export async function login(req, res) {
  * approves them, so no token is issued here.
  */
 export async function register(req, res) {
-  const { firstName, lastName, email, password, role = 'student', schoolId = null, sectionId = null, sectionPassword, acceptedTerms, termsVersion } = req.body ?? {};
+  const { firstName, lastName, email, password, role, schoolId = null, sectionId = null, sectionPassword, acceptedTerms, termsVersion } = req.body ?? {};
 
   /*
    * The register form now requires agreeing to the Terms of Use and Privacy
@@ -118,15 +131,15 @@ export async function register(req, res) {
 
   if (!firstName?.trim() || !lastName?.trim()) throw httpError(400, 'First and last name are required.');
   if (!email?.trim()) throw httpError(400, 'Email is required.');
-  assertGoodPassword(password, { firstName, lastName, email, schoolId });
   /*
-   * Only students self-register. The role is still read from the body so a
-   * request asking for anything else gets a clear refusal instead of silently
-   * being granted a student account it did not ask for.
+   * The account type is required: the form asks for it first. A missing or
+   * unknown one gets a clear 400, never a default.
    */
-  if (role !== 'student') {
-    throw httpError(403, 'Only student accounts can be created here. Instructor accounts are set up by the school.');
-  }
+  if (isBlankValue(role)) throw codedError(400, 'Choose an account type.', 'account_type_required');
+  if (!ACCOUNT_TYPES.includes(role)) throw codedError(400, 'Choose Student or Instructor as the account type.', 'bad_account_type');
+  assertGoodPassword(password, { firstName, lastName, email, schoolId: role === 'student' ? schoolId : null });
+
+  if (role === 'instructor') return registerTeacher(req, res);
 
   // Students are identified by a school ID in the YYYY-NNNN format.
   const normalisedSchoolId = normalizeSchoolId(schoolId);
@@ -186,6 +199,59 @@ export async function register(req, res) {
   // No token: the account cannot be used until an instructor approves it.
   res.status(201).json({
     requiresApproval: true,
+    token: null,
+    user: publicUser(user),
+  });
+}
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * The instructor part of POST /api/auth/register.
+ *
+ * Who may become an instructor is unchanged: the school decides. This only
+ * makes a "pending" instructor account that cannot sign in, with the name of
+ * their first section and a hash of its section password. No route in the app
+ * can approve it (see utils/teacherRequest.js); the school uses
+ * scripts/approve-instructor.js. Nobody is notified in the app, and no token
+ * is issued. At most 3 requests an hour from one address.
+ */
+async function registerTeacher(req, res) {
+  const { firstName, lastName, email, password, sectionName, sectionPassword, confirmSectionPassword, acceptedTerms, termsVersion } = req.body ?? {};
+  const normalisedEmail = String(email).trim().toLowerCase();
+  if (!EMAIL_PATTERN.test(normalisedEmail)) throw httpError(400, 'Enter a valid email address.');
+
+  const wait = teacherRequestGuard.blockedFor(req.ip);
+  if (wait > 0) {
+    res.set('Retry-After', String(wait));
+    throw codedError(429, TOO_MANY_TEACHER_REQUESTS, 'too_many_teacher_requests');
+  }
+
+  const teacherRequest = await teacherRequestFields({ sectionName, sectionPassword, confirmSectionPassword });
+  if (await User.findOne({ email: normalisedEmail })) throw httpError(409, 'That email address is already registered.');
+
+  const user = await User.create({
+    role: 'instructor',
+    firstName: firstName.trim(),
+    lastName: lastName.trim(),
+    email: normalisedEmail,
+    passwordHash: await bcrypt.hash(String(password), SALT_ROUNDS),
+    schoolId: null,
+    sectionId: null,
+    assignedSectionIds: [],
+    status: 'pending',
+    earnedBadges: [],
+    teacherRequest,
+    ...(acceptedTerms === true
+      ? { termsAcceptance: { accepted: true, acceptedAt: new Date(), version: String(termsVersion ?? '').trim().slice(0, 40) || null } }
+      : {}),
+  });
+  teacherRequestGuard.made(req.ip);
+
+  res.status(201).json({
+    requiresApproval: true,
+    approvalBy: 'school',
+    message: TEACHER_PENDING_MESSAGE,
     token: null,
     user: publicUser(user),
   });

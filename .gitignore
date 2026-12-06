@@ -34,3 +34,6 @@ desktop.ini
 
 # Local backups made before data or file changes (database exports, file copies)
 backups/
+
+# Email previews made by backend/scripts/email-preview.js (HTML, text and screenshots)
+email-preview/

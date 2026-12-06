@@ -159,6 +159,8 @@ async function fillStudent(page) {
   await (await field(page, 'First name')).type('Rosa');
   await (await field(page, 'Last name')).type('Lim');
   await (await field(page, 'Email address')).type('rosa@example.test');
+  await (await field(page, 'Account type')).select('student');
+  await waitText(page, 'School ID number');
   await (await field(page, 'School ID number')).type('2025-1001');
   await (await field(page, 'Section')).select('secA');
   await (await field(page, 'Password')).type('my rice field 2026');
@@ -174,6 +176,8 @@ describe('student registration with a section password', { skip: !CHROME && 'Chr
         ? { status: 201, body: { requiresApproval: true, token: null, user: { _id: 'u1', status: 'pending' } } }
         : { status: 400, body: { message: 'That section password is not correct.', code: 'section_password_wrong' } })],
     ]);
+    await waitText(page, 'Select account type');
+    await (await field(page, 'Account type')).select('student');
     await waitText(page, 'Select your section');
     assert.ok(!(await textOf(page)).includes('Section password'), 'no box before a section is chosen');
     const options = await page.evaluate(() => [...document.querySelectorAll('select option')].map((o) => o.textContent));
@@ -210,7 +214,6 @@ describe('student registration with a section password', { skip: !CHROME && 'Chr
         ? { status: 201, body: { requiresApproval: true, token: null, user: { _id: 'u1', status: 'pending' } } }
         : { status: 400, body: { message: 'That section password is not correct.', code: 'section_password_wrong' } })],
     ]);
-    await waitText(page, 'Select your section');
     await fillStudent(page);
     await clickButton(page, 'Create account');
     await waitText(page, 'Enter the password for Test A');
@@ -241,9 +244,195 @@ describe('student registration with a section password', { skip: !CHROME && 'Chr
 
   test('with no open section: a plain message and Register disabled', async () => {
     const { page } = await open('register', [['GET', '/sections/options', () => ({ status: 200, body: [] })]]);
-    await waitText(page, 'No sections are open yet. Please ask your instructor.');
+    await waitText(page, 'Select account type');
     await fillStudent(page).catch(() => {});
+    await waitText(page, 'No sections are open yet. Please ask your instructor.');
     assert.deepEqual(await buttonState(page, 'Create account'), { disabled: true });
+    await page.close();
+  });
+});
+
+const clearField = async (page, label) => {
+  await (await field(page, label)).focus();
+  await page.keyboard.down('Control');
+  await page.keyboard.press('KeyA');
+  await page.keyboard.up('Control');
+  await page.keyboard.press('Backspace');
+};
+
+/** The labels shown in the register form, in screen order. */
+const shownLabels = (page) => page.evaluate(() => [...document.querySelectorAll('form.login-form label')]
+  .filter((l) => l.offsetParent !== null)
+  .map((l) => l.textContent.replace(/\s*\*\s*$/, '').replace(/\s+/g, ' ').trim())
+  .map((t) => (t.startsWith('I have read and agree') ? 'terms' : t)));
+
+describe('the register form, step by step by account type', { skip: !CHROME && 'Chrome not found' }, () => {
+  const routes = (onRegister) => [
+    ['GET', '/sections/options', SECTIONS],
+    ['POST', '/auth/register', onRegister ?? (() => ({ status: 201, body: { requiresApproval: true, approvalBy: 'school', token: null, user: { _id: 't1', status: 'pending' } } }))],
+  ];
+
+  test('at first only the name, email and account type; Create account disabled with a hint', async () => {
+    const { page, errors } = await open('register', routes());
+    await waitText(page, 'Select account type');
+    assert.deepEqual(await shownLabels(page), ['First name', 'Last name', 'Email address', 'Account type']);
+    assert.deepEqual(await buttonState(page, 'Create account'), { disabled: true });
+    assert.ok((await textOf(page)).includes('Choose an account type to continue.'));
+    const select = await field(page, 'Account type');
+    const info = await select.evaluate((el) => ({
+      tag: el.tagName,
+      value: el.value,
+      options: [...el.options].map((o) => o.textContent),
+      expanded: el.getAttribute('aria-expanded'),
+      controls: el.getAttribute('aria-controls'),
+      placeholderColor: getComputedStyle(el).color,
+    }));
+    assert.equal(info.tag, 'SELECT', 'a real select');
+    assert.equal(info.value, '');
+    assert.deepEqual(info.options, ['Select account type', 'Student', 'Instructor']);
+    assert.equal(info.expanded, 'false');
+    assert.ok(await page.evaluate((id) => document.getElementById(id)?.hidden === true, info.controls), 'the area exists and is hidden');
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  test('student: school ID, section, then the section password only after a section, then password, confirm, terms', async () => {
+    const { page, errors } = await open('register', routes());
+    await waitText(page, 'Select account type');
+    await (await field(page, 'Account type')).select('student');
+    await waitText(page, 'Student fields shown');
+    assert.deepEqual(await shownLabels(page), ['First name', 'Last name', 'Email address', 'Account type', 'School ID number', 'Section', 'Password', 'Confirm password', 'terms']);
+    assert.equal(await (await field(page, 'Account type')).evaluate((el) => el.getAttribute('aria-expanded')), 'true');
+    assert.ok((await textOf(page)).includes('Format: YYYY-NNNN'));
+    await (await field(page, 'Section')).select('secB');
+    await waitText(page, 'Ask your instructor for this password.');
+    assert.deepEqual(await shownLabels(page), ['First name', 'Last name', 'Email address', 'Account type', 'School ID number', 'Section', 'Section password', 'Password', 'Confirm password', 'terms']);
+    assert.deepEqual(await buttonState(page, 'Create account'), { disabled: false });
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  test('instructor: "Your first section" with name and two section passwords, then password, confirm, terms; the request goes to the school', async () => {
+    const { page, errors } = await open('register', routes());
+    await waitText(page, 'Select account type');
+    await (await field(page, 'First name')).type('Maria');
+    await (await field(page, 'Last name')).type('Santos');
+    await (await field(page, 'Email address')).type('maria@example.test');
+    await (await field(page, 'Account type')).select('instructor');
+    await waitText(page, 'Instructor fields shown');
+    assert.deepEqual(await shownLabels(page), ['First name', 'Last name', 'Email address', 'Account type', 'Section name', 'Section password', 'Confirm section password', 'Password', 'Confirm password', 'terms']);
+    const text = await textOf(page);
+    assert.ok(text.includes('Your first section'));
+    assert.ok(text.includes('Students will type this to join your section. Share it only with your class.'));
+    assert.ok(!text.includes('School ID number'));
+    await (await field(page, 'Section name')).type('BSA 4-A');
+    await (await field(page, 'Section password')).type('Corn field 44');
+    await (await field(page, 'Confirm section password')).type('Corn field 44');
+    await (await field(page, 'Password')).type('my rice field 2026');
+    await (await field(page, 'Confirm password')).type('my rice field 2026');
+    await page.click('.terms-check input');
+    await clickButton(page, 'Create account');
+    await waitText(page, 'Your instructor account is waiting for approval by the school.');
+    assert.ok((await textOf(page)).includes('BSA 4-A'));
+    const [call] = await page.evaluate(() => window.__calls.filter((c) => c.path === '/auth/register'));
+    assert.equal(call.body.role, 'instructor');
+    assert.equal(call.body.sectionName, 'BSA 4-A');
+    assert.equal(call.body.sectionPassword, 'Corn field 44');
+    assert.equal(call.body.confirmSectionPassword, 'Corn field 44');
+    assert.equal(call.body.sectionId, null);
+    assert.equal(call.body.schoolId, null);
+    assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + location.href)).includes('Corn field 44'));
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  test('switching the type keeps name, email and passwords, and clears the section fields', async () => {
+    const { page, errors } = await open('register', routes());
+    await fillStudent(page);
+    await (await field(page, 'Section password', 'form.login-form')).type('Rice-field');
+    await (await field(page, 'Account type')).select('instructor');
+    await waitText(page, 'Your first section');
+    await (await field(page, 'Section name')).type('BSA 4-B');
+    await (await field(page, 'Section password')).type('Corn field 44');
+    await (await field(page, 'Account type')).select('student');
+    await waitText(page, 'School ID number');
+    const values = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('form.login-form label')]
+      .filter((l) => l.offsetParent !== null && l.htmlFor)
+      .map((l) => [l.textContent.replace(/\s*\*\s*$/, '').trim(), document.getElementById(l.htmlFor).value])));
+    assert.equal(values['First name'], 'Rosa');
+    assert.equal(values['Last name'], 'Lim');
+    assert.equal(values['Email address'], 'rosa@example.test');
+    assert.equal(values.Password, 'my rice field 2026');
+    assert.equal(values['Confirm password'], 'my rice field 2026');
+    assert.equal(values['School ID number'], '', 'student-only field cleared');
+    assert.equal(values.Section, '', 'section cleared');
+    assert.ok(!('Section password' in values), 'no section password box until a section is chosen again');
+    await (await field(page, 'Section')).select('secA');
+    assert.equal(await (await field(page, 'Section password', 'form.login-form')).evaluate((el) => el.value), '', 'section password cleared');
+    await (await field(page, 'Account type')).select('instructor');
+    await waitText(page, 'Your first section');
+    assert.equal(await (await field(page, 'Section name')).evaluate((el) => el.value), '');
+    assert.equal(await (await field(page, 'Section password')).evaluate((el) => el.value), '');
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  test('Enter before a type is chosen does not send: "Choose an account type." under the select, with focus there', async () => {
+    const { page, errors } = await open('register', routes());
+    await waitText(page, 'Select account type');
+    await (await field(page, 'First name')).type('Rosa');
+    await page.keyboard.press('Enter');
+    await waitText(page, 'Choose an account type.');
+    const state = await page.evaluate(() => {
+      const select = document.activeElement;
+      const described = (select.getAttribute('aria-describedby') ?? '').split(' ').map((id) => document.getElementById(id)?.textContent);
+      return { focused: select.tagName, invalid: select.getAttribute('aria-invalid'), described };
+    });
+    assert.equal(state.focused, 'SELECT');
+    assert.equal(state.invalid, 'true');
+    assert.ok(state.described.includes('Choose an account type.'), 'the error is linked with aria-describedby');
+    assert.equal(await page.evaluate(() => window.__calls.filter((c) => c.path === '/auth/register').length), 0);
+    // The keyboard alone: choose the type with the arrow keys, then Tab into the new fields.
+    await page.keyboard.press('ArrowDown');
+    await waitText(page, 'Student fields shown');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.closest('.field')?.querySelector('label')?.textContent.replace(/\s*\*$/, '').trim()), 'School ID number');
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  test('the first problem is shown under its field, focused and scrolled into view; nothing is sent', async () => {
+    const { page, errors } = await open('register', routes(), { width: 390, height: 640 });
+    await fillStudent(page);
+    await clearField(page, 'School ID number');
+    await (await field(page, 'School ID number')).type('2025-1');
+    await clickButton(page, 'Create account');
+    await waitText(page, 'School ID number must be in the format');
+    const state = await page.evaluate(() => {
+      const el = document.activeElement;
+      const r = el.getBoundingClientRect();
+      return { label: el.closest('.field')?.querySelector('label')?.textContent.replace(/\s*\*$/, '').trim(), inView: r.top >= 0 && r.bottom <= window.innerHeight };
+    });
+    assert.deepEqual(state, { label: 'School ID number', inView: true });
+    assert.equal(await page.evaluate(() => window.__calls.filter((c) => c.path === '/auth/register').length), 0);
+    // Terms not ticked: the terms message, on the checkbox.
+    await clearField(page, 'School ID number');
+    await (await field(page, 'School ID number')).type('2025-1001');
+    await page.click('.terms-check input');
+    await clickButton(page, 'Create account');
+    await waitText(page, 'Please agree to the Terms and Conditions');
+    assert.equal(await page.evaluate(() => document.activeElement.type), 'checkbox');
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  test('the server refusing the account type shows the message under the select', async () => {
+    const { page } = await open('register', routes(() => ({ status: 400, body: { message: 'Choose an account type.', code: 'account_type_required' } })));
+    await fillStudent(page);
+    await (await field(page, 'Section password', 'form.login-form')).type('Rice-field');
+    await clickButton(page, 'Create account');
+    await waitText(page, 'Choose an account type.');
+    assert.equal(await page.evaluate(() => document.activeElement.tagName), 'SELECT');
     await page.close();
   });
 });

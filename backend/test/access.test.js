@@ -121,6 +121,7 @@ describe('student records', () => {
 
 describe('registration terms', () => {
   const details = (n) => ({
+    role: 'student',
     sectionPassword: TEST_SECTION_PASSWORD,
     firstName: 'New',
     lastName: `Student${n}`,

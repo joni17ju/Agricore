@@ -21,7 +21,8 @@ import { publicPest } from '../utils/pestId.js';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const FRONTEND = path.resolve(HERE, '../../frontend');
+// The real path (true drive letter case), so Vite and this file load the same copy of React.
+const FRONTEND = fs.realpathSync.native(path.resolve(HERE, '../../frontend'));
 const CONTENT = path.resolve(HERE, '../content');
 const SNAPSHOT = path.join(HERE, 'fixtures/intro-modules-4-5.json');
 const read = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));

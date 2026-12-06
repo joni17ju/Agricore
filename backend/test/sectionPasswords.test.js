@@ -8,6 +8,7 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import { TEST_SECTION_PASSWORD, seedFixture, startTestServer } from './helpers.js';
 import { SECTION_JOIN_LIMITS, sectionJoinGuard, sectionPasswordProblems, WRONG_SECTION_PASSWORD } from '../utils/sectionPassword.js';
 import { createInstructorWithSection } from '../utils/sectionSetup.js';
+import { teacherRequestGuard } from '../utils/teacherRequest.js';
 
 let ctx;
 let fx;
@@ -25,6 +26,7 @@ beforeEach(async () => {
   await Promise.all(Object.values(ctx.models).filter((m) => m?.deleteMany).map((m) => m.deleteMany({})));
   fx = await seedFixture(ctx);
   sectionJoinGuard.reset();
+  teacherRequestGuard.reset();
   sectionJoinGuard.now = () => Date.now();
   // A second instructor, for section B.
   teachB = await ctx.models.User.create({ role: 'instructor', firstName: 'TeachB', lastName: 'Tester', email: 'teachb@example.test', passwordHash: 'x', assignedSectionIds: [fx.sectionB._id] });
@@ -34,6 +36,7 @@ beforeEach(async () => {
 });
 
 const student = (n, extra = {}) => ({
+  role: 'student',
   firstName: 'Rosa',
   lastName: `Lim${n}`,
   email: `rosa${n}@example.test`,
@@ -123,9 +126,18 @@ describe('instructors are made with their first section', () => {
     assert.ok(section.joinPasswordSetAt);
   });
 
-  test('the public registration still refuses instructor accounts', async () => {
+  test('the public registration never makes a usable instructor account', async () => {
+    // Without a first section: refused, nothing made.
     const r = await register(student(1, { role: 'instructor' }));
-    assert.equal(r.status, 403);
+    assert.equal(r.status, 400);
+    assert.equal(await ctx.models.User.countDocuments({ email: 'rosa1@example.test' }), 0);
+    // With one: only a pending request (see registerAccountType.test.js).
+    const ok = await register(student(2, { role: 'instructor', sectionName: 'BSA 9-Z', sectionPassword: 'Corn field 9' }));
+    assert.equal(ok.status, 201);
+    assert.equal(ok.body.token, null);
+    const saved = await ctx.models.User.findOne({ email: ok.body.user.email }).lean();
+    assert.equal(saved.status, 'pending');
+    assert.equal(await ctx.models.Section.countDocuments({ sectionName: 'BSA 9-Z' }), 0);
   });
 });
 

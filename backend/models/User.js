@@ -2,6 +2,12 @@ import mongoose from 'mongoose';
 
 const { Schema } = mongoose;
 
+/** A section password hash must never leave the server, even if a query asks for it. */
+function stripTeacherSecret(ret) {
+  if (ret?.teacherRequest) delete ret.teacherRequest.joinPasswordHash;
+  return ret;
+}
+
 /**
  * Accounts for all three roles. Nothing derived is stored here: totalXP,
  * level, streak and rank are all computed from missionAttempts at query time.
@@ -75,9 +81,39 @@ const userSchema = new Schema(
       ),
       default: undefined,
     },
+    /*
+     * A teacher's request made on the register page. The account waits as
+     * "pending" and cannot sign in. Only the school can turn it on, with
+     * scripts/approve-instructor.js (no route in the app can). The first
+     * section is made from this at that moment. The section password is kept
+     * only as a bcrypt hash, never read unless asked for by name, and removed
+     * from every JSON answer.
+     */
+    teacherRequest: {
+      type: new Schema(
+        {
+          sectionName: { type: String, default: null },
+          joinPasswordHash: { type: String, default: null, select: false },
+          requestedAt: { type: Date, default: null },
+        },
+        { _id: false },
+      ),
+      default: undefined,
+    },
+    /*
+     * The "your account is approved" email, sent once when a student goes from
+     * pending to active (utils/approvalEmail.js). Once sent it is never sent again.
+     */
+    approvalEmailSentAt: { type: Date, default: null },
+    approvalEmailStatus: { type: String, enum: ['sending', 'sent', 'failed', null], default: null },
     isSeedData: { type: Boolean, default: false },
   },
-  { collection: 'users', timestamps: true },
+  {
+    collection: 'users',
+    timestamps: true,
+    toJSON: { transform: (_doc, ret) => stripTeacherSecret(ret) },
+    toObject: { transform: (_doc, ret) => stripTeacherSecret(ret) },
+  },
 );
 
 /*

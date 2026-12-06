@@ -87,20 +87,23 @@ export async function login({ identifier, email, password, role }) {
 }
 
 /**
- * Register a student or instructor (Proposal Figs 12–13).
- * Students are active immediately and signed in; instructors wait for approval.
+ * Register a student or an instructor. Both wait for approval: a student for
+ * the instructor of the section they join (with its section password), an
+ * instructor for the school, who then opens their first section.
  */
-export async function register({ role, firstName, lastName, email, password, confirmPassword, sectionId, sectionPassword, schoolId, acceptedTerms, termsVersion }) {
+export async function register({ role, firstName, lastName, email, password, confirmPassword, sectionId, sectionPassword, schoolId, sectionName, newSectionPassword, confirmSectionPassword, acceptedTerms, termsVersion }) {
   if (acceptedTerms !== true) {
     throw new ServiceError('Please agree to the Terms and Conditions and the Privacy Notice to create an account.');
   }
-  if (![ROLES.STUDENT, ROLES.INSTRUCTOR].includes(role)) throw new ServiceError('Choose Student or Instructor.');
+  if (![ROLES.STUDENT, ROLES.INSTRUCTOR].includes(role)) throw new ServiceError('Choose an account type.');
   if (isBlank(firstName) || isBlank(lastName)) throw new ServiceError('Enter your first and last name.');
   if (!isValidEmail(email)) throw new ServiceError('Enter a valid email address.');
-  checkNewPassword(password, { firstName, lastName, email, schoolId });
+  const isStudent = role === ROLES.STUDENT;
+  checkNewPassword(password, { firstName, lastName, email, schoolId: isStudent ? schoolId : '' });
   if (password !== confirmPassword) throw new ServiceError('Passwords do not match.');
-  if (role === ROLES.STUDENT && isBlank(sectionId)) throw new ServiceError('Select your section.');
-  if (role === ROLES.STUDENT) {
+  if (isStudent && isBlank(sectionId)) throw new ServiceError('Select your section.');
+  if (!isStudent && isBlank(sectionName)) throw new ServiceError('Type a section name.');
+  if (isStudent) {
     if (isBlank(schoolId)) throw new ServiceError('Enter your school ID number.');
     if (!isValidStudentId(schoolId)) {
       throw new ServiceError(`School ID number must be in the format ${SCHOOL_ID_FORMAT}.`);
@@ -113,10 +116,13 @@ export async function register({ role, firstName, lastName, email, password, con
     lastName: String(lastName).trim(),
     email: normalizeEmail(email),
     password,
-    schoolId: isBlank(schoolId) ? null : String(schoolId).trim(),
-    sectionId: role === ROLES.STUDENT ? sectionId : null,
+    schoolId: isStudent && !isBlank(schoolId) ? String(schoolId).trim() : null,
+    sectionId: isStudent ? sectionId : null,
     // Checked on the server only; never stored or kept in the browser.
-    sectionPassword: role === ROLES.STUDENT ? sectionPassword ?? '' : undefined,
+    // A student types the password of the section they join; an instructor
+    // chooses the password of their first section (twice).
+    sectionPassword: isStudent ? sectionPassword ?? '' : newSectionPassword ?? '',
+    ...(isStudent ? {} : { sectionName: String(sectionName).trim(), confirmSectionPassword: confirmSectionPassword ?? '' }),
     acceptedTerms: true,
     termsVersion,
   });
@@ -125,7 +131,7 @@ export async function register({ role, firstName, lastName, email, password, con
     setToken(result.token);
     clearLegacySession();
   }
-  return { user: result.user, requiresApproval: result.requiresApproval };
+  return { user: result.user, requiresApproval: result.requiresApproval, approvalBy: result.approvalBy ?? null };
 }
 
 /** Resolves with the signed-in user, or null when there is no valid session. */

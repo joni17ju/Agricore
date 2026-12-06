@@ -51,9 +51,15 @@ export async function requestScope(instructor) {
   };
 }
 
-/** Whether a user record is a pending student this instructor may not handle. */
+/**
+ * Whether a user record is a pending request this instructor may not handle: a
+ * pending student of another instructor's section, or any waiting instructor
+ * request (only the school approves those, with a script).
+ */
 export async function isHiddenRequest(instructor, user, scope) {
-  if (!user || user.role !== 'student' || user.status !== 'pending') return false;
+  if (!user || user.status !== 'pending') return false;
+  if (user.role === 'instructor') return String(user._id) !== String(instructor?._id);
+  if (user.role !== 'student') return false;
   return !(scope ?? (await requestScope(instructor))).allows(user.sectionId);
 }
 

@@ -98,7 +98,7 @@ describe('the rules on every route that sets a password', () => {
   const noEcho = (res, password) => assert.ok(!JSON.stringify(res.body).includes(password), 'the password is never sent back');
 
   test('registration: weak refused with every problem listed; a good one accepted', async () => {
-    const body = (password, n) => ({ firstName: 'Maria', lastName: 'Santos', email: `maria${n}@example.test`, password, schoolId: `2024-77${n}0`, sectionId: fx.sectionA._id, sectionPassword: TEST_SECTION_PASSWORD, acceptedTerms: true });
+    const body = (password, n) => ({ role: 'student', firstName: 'Maria', lastName: 'Santos', email: `maria${n}@example.test`, password, schoolId: `2024-77${n}0`, sectionId: fx.sectionA._id, sectionPassword: TEST_SECTION_PASSWORD, acceptedTerms: true });
     for (const [i, weak] of ['jjjjjjjj', '12345678', 'password1', 'short1', 'nonumbers', 'Maria2026x', 'santos20247710'].entries()) {
       const r = await ctx.call('POST', '/auth/register', { body: body(weak, 1) });
       assert.equal(r.status, 400, weak);
