@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Icon from '../common/Icon.jsx';
 import { LESSON_THEMES, lessonThemeAttributes, normalizeLessonTheme } from '../../constants/lessonThemes.js';
+import { readThemePanelOpen, saveThemePanelOpen } from './themePanelState.js';
 import './lessonThemes.css';
 
 /**
@@ -20,11 +21,23 @@ import './lessonThemes.css';
  *
  * Keyboard: each row/grid is a radio group with one tab stop. Arrow keys move
  * (and preview), Home/End jump, Enter or Space picks, Escape ends the
- * preview and closes the grid.
+ * preview and closes the grid; Escape anywhere else in the panel collapses it.
+ *
+ * A slim header ("Theme", the current theme name and a round chevron button)
+ * collapses the whole panel, so the editing area gets the space back. The
+ * choice is remembered per instructor (themePanelState.js); with nothing
+ * saved it starts collapsed below 1024 px and open from 1024 px.
+ *
+ * The full grid of themes sits in the page flow under the row, never on top
+ * of anything: it used to be an overlay that covered the editor toolbar.
  */
-export default function LessonThemeGallery({ value, onChange, onPreview }) {
+export default function LessonThemeGallery({ value, onChange, onPreview, userId }) {
   const selected = normalizeLessonTheme(value);
+  const selectedName = LESSON_THEMES.find((theme) => theme.key === selected)?.name ?? selected;
   const [isOpen, setIsOpen] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(() => readThemePanelOpen(userId));
+  const toggleRef = useRef(null);
+  const bodyId = useId();
   const [edges, setEdges] = useState({ start: true, end: false });
   const rowRef = useRef(null);
   const panelRef = useRef(null);
@@ -67,7 +80,8 @@ export default function LessonThemeGallery({ value, onChange, onPreview }) {
   const close = useCallback((returnFocus) => {
     setIsOpen(false);
     onPreview(null);
-    if (returnFocus) expandRef.current?.focus();
+    // After the row is shown again (it is hidden while the grid is open).
+    if (returnFocus) requestAnimationFrame(() => expandRef.current?.focus());
   }, [onPreview]);
 
   // The grid closes on a click outside the gallery.
@@ -85,6 +99,25 @@ export default function LessonThemeGallery({ value, onChange, onPreview }) {
     if (isOpen) panelRef.current?.querySelector('[aria-checked="true"]')?.focus();
   }, [isOpen]);
 
+  /** Open or collapse the whole panel, and remember the choice for this instructor. */
+  const setExpanded = (next, { focusToggle = false } = {}) => {
+    setIsExpanded(next);
+    saveThemePanelOpen(userId, next);
+    if (!next) {
+      setIsOpen(false);
+      onPreview(null);
+    }
+    if (focusToggle) toggleRef.current?.focus();
+  };
+
+  // Escape anywhere in the open panel collapses it (the grid handles its own Escape first).
+  const onKeyDown = (event) => {
+    if (event.key !== 'Escape' || event.defaultPrevented || !isExpanded) return;
+    if (event.target === toggleRef.current) return;
+    event.preventDefault();
+    setExpanded(false, { focusToggle: true });
+  };
+
   const pick = (key, fromPanel) => {
     onChange(key);
     onPreview(null);
@@ -92,7 +125,26 @@ export default function LessonThemeGallery({ value, onChange, onPreview }) {
   };
 
   return (
-    <section className="theme-ribbon" aria-label="Lesson formatting" ref={rootRef}>
+    <section className={`theme-ribbon${isExpanded ? '' : ' is-collapsed'}${isOpen ? ' has-grid' : ''}`} aria-label="Lesson theme" ref={rootRef} onKeyDown={onKeyDown}>
+      <div className="theme-ribbon__header">
+        <span className="theme-ribbon__title">Theme</span>
+        <span className="theme-ribbon__current" title={selectedName}>{selectedName}</span>
+        <button
+          type="button"
+          ref={toggleRef}
+          className="theme-ribbon__toggle"
+          aria-label={isExpanded ? 'Hide themes' : 'Show themes'}
+          title={isExpanded ? 'Hide themes' : 'Show themes'}
+          aria-expanded={isExpanded}
+          aria-controls={bodyId}
+          onClick={() => setExpanded(!isExpanded)}
+        >
+          <Icon name={isExpanded ? 'chevron-up' : 'chevron-down'} size={18} />
+        </button>
+      </div>
+      {/* Collapsed: out of the tab order and hidden from screen readers, and its height animates to 0. */}
+      <div id={bodyId} className="theme-ribbon__body" inert={!isExpanded} aria-hidden={!isExpanded || undefined}>
+      <div className="theme-ribbon__body-inner">
       <div className="theme-ribbon__group">
         <button
           type="button"
@@ -115,7 +167,7 @@ export default function LessonThemeGallery({ value, onChange, onPreview }) {
             selected={selected}
             onPick={(key) => pick(key, false)}
             onPreview={onPreview}
-            onEscape={() => onPreview(null)}
+            onEscape={() => setExpanded(false, { focusToggle: true })}
             onScroll={measure}
             orientation="horizontal"
           />
@@ -142,12 +194,16 @@ export default function LessonThemeGallery({ value, onChange, onPreview }) {
           </div>
         </div>
       </div>
-      <p className="theme-ribbon__caption">Lesson Formatting</p>
 
       <div id={panelId} className="theme-ribbon__panel" hidden={!isOpen} ref={panelRef}>
         {isOpen && (
           <>
-            <p className="theme-ribbon__panel-title">Lesson themes</p>
+            <div className="theme-ribbon__panel-head">
+              <p className="theme-ribbon__panel-title">All lesson themes</p>
+              <button type="button" className="theme-ribbon__panel-close" onClick={() => close(true)}>
+                <Icon name="x" size={16} /> Close
+              </button>
+            </div>
             <ThemeGroup
               className="theme-ribbon__grid"
               label="All lesson themes"
@@ -159,6 +215,8 @@ export default function LessonThemeGallery({ value, onChange, onPreview }) {
             />
           </>
         )}
+      </div>
+      </div>
       </div>
     </section>
   );

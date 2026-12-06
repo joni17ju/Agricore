@@ -10,36 +10,7 @@ import { ROLES, USER_STATUS } from '../constants/roles.js';
 import { isBlank } from '../utils/validation.js';
 import { api } from './apiClient.js';
 import { ServiceError } from './serviceError.js';
-import { invalidateUser, requireSection, requireUser } from './serviceContext.js';
-
-/**
- * Point a section at an instructor, keeping users.assignedSectionIds in step.
- * Both sides are written here because the API stores the link on both.
- */
-async function setSectionInstructor(section, instructorId) {
-  // Instructor records change below; drop any cached copy (the cache is short-lived anyway).
-  invalidateUser();
-  if (section.instructorId) {
-    const previous = await api.get(`/users/${section.instructorId}`).catch(() => null);
-    if (previous) {
-      await api.patch(`/users/${previous._id}`, {
-        assignedSectionIds: (previous.assignedSectionIds ?? []).filter((id) => String(id) !== String(section._id)),
-      });
-    }
-  }
-  if (instructorId) {
-    const instructor = await requireUser(instructorId, ROLES.INSTRUCTOR);
-    if (instructor.status !== USER_STATUS.ACTIVE) {
-      throw new ServiceError('Only active instructors can be assigned to a section.');
-    }
-    const assigned = (instructor.assignedSectionIds ?? []).map(String);
-    if (!assigned.includes(String(section._id))) {
-      await api.patch(`/users/${instructor._id}`, { assignedSectionIds: [...assigned, section._id] });
-    }
-  }
-  invalidateUser();
-  return api.patch(`/sections/${section._id}`, { instructorId: instructorId || null });
-}
+import { invalidateUser, requireSection } from './serviceContext.js';
 
 async function assertUniqueName(sectionName, ignoreId) {
   const name = sectionName.trim().toLowerCase();
@@ -163,15 +134,10 @@ export async function updateSection(sectionId, { sectionName }) {
 }
 
 /** Assign an instructor to a section, or pass null to unassign. */
-export async function assignInstructor(sectionId, instructorId) {
-  const section = await requireSection(sectionId);
-  return setSectionInstructor(section, instructorId);
-}
-
 export async function deleteSection(sectionId) {
-  const section = await requireSection(sectionId);
-  // Unlink the instructor first; the server refuses to delete a section that
-  // still has students enrolled.
-  await setSectionInstructor(section, null);
+  await requireSection(sectionId);
+  // The server refuses while students are enrolled, and clears the instructor's
+  // link to the section itself (the instructor of a section is never changed here).
+  invalidateUser();
   return api.del(`/sections/${sectionId}`);
 }

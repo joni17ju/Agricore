@@ -68,7 +68,10 @@ export async function createSection(req, res) {
   res.status(201).json(section);
 }
 
-/** PATCH /api/sections/:id — rename or reassign. The section password has its own route. */
+/** Message for any attempt to change a section's instructor (Change instructor was removed). */
+export const SECTION_INSTRUCTOR_LOCKED = "A section's instructor cannot be changed. It is set when an instructor creates or claims the section.";
+
+/** PATCH /api/sections/:id: rename only. The section password has its own route. */
 export async function updateSection(req, res) {
   const section = await findOr404(Section, req.params.id, 'Section');
   const { sectionName, instructorId } = req.body ?? {};
@@ -77,7 +80,17 @@ export async function updateSection(req, res) {
     await assertSectionNameFree(name, section._id);
     section.sectionName = name;
   }
-  if (instructorId !== undefined) section.instructorId = instructorId;
+  /*
+   * "Change instructor" was removed. A section's instructor is set when an
+   * instructor creates or claims it and never changes through this route, even
+   * sent by hand. Repeating the current value is fine (an older client may
+   * still send it). Scripts that fix data use the model directly.
+   */
+  if (instructorId !== undefined && String(instructorId ?? '') !== String(section.instructorId ?? '')) {
+    const error = httpError(403, SECTION_INSTRUCTOR_LOCKED);
+    error.code = 'section_instructor_locked';
+    throw error;
+  }
   await section.save();
   res.json(section);
 }

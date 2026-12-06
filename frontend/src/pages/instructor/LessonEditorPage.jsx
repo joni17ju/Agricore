@@ -1,5 +1,6 @@
 import { Suspense, lazy, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { useBreadcrumb } from '../../context/BreadcrumbContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
@@ -76,6 +77,7 @@ export default function LessonEditorPage() {
 
 /** Lesson Content Editor (Proposal Fig 25) — unchanged behaviour, now full page. */
 function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDeleted, toast }) {
+  const { user } = useAuth();
   const { module } = moduleEntry;
   const { lesson, missions } = lessonEntry;
   const [tab, setTab] = useState('content');
@@ -171,7 +173,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
         {tab === 'content' && (
           <div className="stack">
             {/* Ribbon: the Themes gallery. Below it the editor and, beside it, the live student preview. */}
-            <LessonThemeGallery value={theme} onChange={setTheme} onPreview={setPreviewTheme} />
+            <LessonThemeGallery value={theme} onChange={setTheme} onPreview={setPreviewTheme} userId={user?._id} />
             <div className="lesson-split">
               <div className="lesson-split__editor">
                 <Suspense fallback={<div className="rte rte--loading">Loading editor…</div>}>

@@ -213,36 +213,6 @@ export function SectionPasswordModal({ section, onClose, onSubmit }) {
   );
 }
 
-export function AssignInstructorModal({ section, instructors, onClose, onSubmit }) {
-  const { form, error, isSaving, submit, update } = useFormState(Boolean(section), { instructorId: section?.instructorId ?? '' });
-  return (
-    <Modal
-      isOpen={Boolean(section)}
-      onClose={onClose}
-      title="Assign instructor"
-      description={section?.sectionName}
-      size="sm"
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button icon="user-check" isLoading={isSaving} onClick={() => submit(() => onSubmit(form.instructorId || null))}>Save assignment</Button>
-        </>
-      }
-    >
-      <div className="stack">
-        <ErrorBanner error={error} />
-        <SelectInput
-          label="Instructor"
-          value={form.instructorId}
-          onChange={update('instructorId')}
-          options={[{ value: '', label: 'No instructor (unassigned)' }, ...instructors.map((i) => ({ value: i._id, label: `Prof. ${i.firstName} ${i.lastName}` }))]}
-        />
-        <p className="text-sm text-muted">Only active instructors are listed. Pending instructors must be approved first.</p>
-      </div>
-    </Modal>
-  );
-}
-
 /** Fills a section password and its confirm field with the same value (Generate). */
 function fillBoth(update, password) {
   update('joinPassword')({ target: { value: password } });

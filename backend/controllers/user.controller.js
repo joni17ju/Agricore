@@ -4,6 +4,7 @@ import { normalizeSchoolId } from '../utils/identifiers.js';
 import { isHiddenRequest, requestScope } from '../utils/instructorSections.js';
 import { notifyAccountApproved } from '../utils/notify.js';
 import { queueApprovalEmail } from '../utils/approvalEmail.js';
+import { SECTION_INSTRUCTOR_LOCKED } from './section.controller.js';
 
 /** Never send the password hash to a client. */
 const PUBLIC_FIELDS = '-passwordHash';
@@ -160,6 +161,21 @@ export async function updateUser(req, res) {
       error.code = 'student_edit_removed';
       throw error;
     }
+  }
+
+  /*
+   * The other half of a section's instructor link. "Change instructor" was
+   * removed, so nobody may rewrite it here either (not even on their own
+   * account): it is set only when a section is created or claimed.
+   */
+  if ('assignedSectionIds' in updates) {
+    const list = (value) => (Array.isArray(value) ? value.map(String).sort().join(',') : '');
+    if (list(updates.assignedSectionIds) !== list(user.assignedSectionIds)) {
+      const error = httpError(403, SECTION_INSTRUCTOR_LOCKED);
+      error.code = 'section_instructor_locked';
+      throw error;
+    }
+    delete updates.assignedSectionIds;
   }
 
   if (req.user.role === 'student') {

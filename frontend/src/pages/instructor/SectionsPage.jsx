@@ -5,7 +5,6 @@ import { ROLES, USER_STATUS } from '../../constants/roles.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import {
-  assignInstructor,
   claimSection,
   createSection,
   deleteSection,
@@ -22,7 +21,7 @@ import Card from '../../components/common/Card.jsx';
 import { Avatar, EmptyState, ErrorState, LoadingState, PageHeader, StatusPill } from '../../components/common/Display.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import { ConfirmDialog } from '../../components/common/Modal.jsx';
-import { AssignInstructorModal, ClaimSectionModal, SectionFormModal, SectionPasswordModal } from '../../components/instructor/ManagementModals.jsx';
+import { ClaimSectionModal, SectionFormModal, SectionPasswordModal } from '../../components/instructor/ManagementModals.jsx';
 import { ClosedSectionsBanner, TemporaryPasswordBanner } from '../../components/instructor/SectionPasswordNotice.jsx';
 
 /** The register page students go to; shown in the join instructions. */
@@ -116,7 +115,7 @@ export default function SectionsPage() {
   const mine = useAsync(listMySections, []);
   const unassigned = useAsync(listUnassignedSections, []);
   const instructors = useAsync(() => listUsers({ role: ROLES.INSTRUCTOR, status: USER_STATUS.ACTIVE }), []);
-  const [modal, setModal] = useState(null); // { type: 'create' | 'rename' | 'assign' | 'delete' | 'password' | 'claim', section? }
+  const [modal, setModal] = useState(null); // { type: 'create' | 'rename' | 'delete' | 'password' | 'claim', section? }
 
   // "Set now" from a reminder (?set=<id>) opens that section's password dialog.
   const wanted = params.get('set');
@@ -204,9 +203,6 @@ export default function SectionsPage() {
               </div>
               <footer className="section-card__footer">
                 {instructor ? <StatusPill tone="green" icon="user-check">Assigned</StatusPill> : <StatusPill tone="amber" icon="alert">Unassigned</StatusPill>}
-                <Button size="sm" variant="soft" icon="user-check" onClick={() => setModal({ type: 'assign', section })}>
-                  {instructor ? 'Change instructor' : 'Assign instructor'}
-                </Button>
               </footer>
             </article>
           ))}
@@ -233,12 +229,6 @@ export default function SectionsPage() {
         section={modal?.type === 'claim' ? modal.section : null}
         onClose={() => setModal(null)}
         onSubmit={(form) => run(() => claimSection(modal.section._id, { ...form, sectionName: modal.section.sectionName }), `${modal.section.sectionName} is yours now. Share its new section password with your class.`)}
-      />
-      <AssignInstructorModal
-        section={modal?.type === 'assign' ? modal.section : null}
-        instructors={instructors.data ?? []}
-        onClose={() => setModal(null)}
-        onSubmit={(instructorId) => run(() => assignInstructor(modal.section._id, instructorId), instructorId ? 'Instructor assigned.' : 'Instructor unassigned.')}
       />
       <ConfirmDialog
         isOpen={modal?.type === 'delete'}
