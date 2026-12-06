@@ -11,7 +11,8 @@ import Button from '../../components/common/Button.jsx';
 import { EmptyState, ErrorState, LoadingState, PageHeader } from '../../components/common/Display.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import { ProgressBar } from '../../components/common/Progress.jsx';
-import { StatePill, TopicCard, gameIcon } from '../../components/student/CourseMap.jsx';
+import { StatePill, TopicCard, gameIcon, moduleCoverSrc, moduleDescription } from '../../components/student/CourseMap.jsx';
+import { CoverCredit } from '../../components/student/CoverCredits.jsx';
 
 export default function ModuleDetailPage() {
   const { moduleId } = useParams();
@@ -40,7 +41,8 @@ export default function ModuleDetailPage() {
     <div className="page">
       <PageHeader title="Course Modules" backTo="/student/modules" backLabel="Back to modules" />
 
-      <section className="module-hero anim-fade-up">
+      {/* The module's cover photo behind a dark wash, so the white text stays readable; the green gradient shows if it cannot load. */}
+      <section className="module-hero module-hero--cover anim-fade-up" style={{ '--module-cover': `url("${moduleCoverSrc(module)}")` }}>
         <div className="module-hero__row">
           <div>
             <h1>Module {module.moduleNumber}: {module.title}</h1>
@@ -51,9 +53,11 @@ export default function ModuleDetailPage() {
         <ProgressBar value={entry.progressPercent} size="md" />
         <p>
           <Icon name={gameIcon(module.gameType)} size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /> {GAME_TYPE_INFO[module.gameType].label} game ·{' '}
-          {GAME_TYPE_INFO[module.gameType].shortDescription}
+          {moduleDescription(module)}
         </p>
       </section>
+
+      <CoverCredit module={module} />
 
       {/* A module an instructor has created but not filled in yet. */}
       {entry.lessons.length === 0 && (

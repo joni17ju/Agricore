@@ -2,7 +2,7 @@
  * Course map pieces: module cards (linear, locked path), topic cards
  * (Proposal Fig 17) and the Learn → Practice → Apply step indicator.
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { GAME_TYPE_INFO } from '../../constants/gameTypes.js';
 import { LESSON_STATE } from '../../constants/rules.js';
@@ -49,30 +49,48 @@ export function UnlockBurst({ play }) {
   );
 }
 
+/** The module's cover: an uploaded or installed one, else the file shipped for its number. */
+export const moduleCoverSrc = (module) => module.coverImage || `/images/modules/module-${module.moduleNumber}-cover.jpg`;
+
+/** The line under a module's title: its own description, else its game's. */
+export const moduleDescription = (module) => module.description || GAME_TYPE_INFO[module.gameType]?.shortDescription || '';
+
+// Shipped covers come in 1600 px and a 640 px copy (-sm) for phones.
+const SHIPPED_COVER = /^\/images\/modules\/module-\d+-cover\.jpg$/;
+
 /**
- * Cover image for a module card.
- * Drop your own file at: frontend/public/images/modules/module-<n>-cover.jpg
- * While a file is missing, a soft green gradient with the module's game icon
- * is shown so the grid keeps its shape.
+ * Cover photo of a module card (photos in frontend/public/images/modules,
+ * credits in credits.json there). A soft dark shade at the top and bottom
+ * keeps the white pill and the number circle readable. If the photo cannot
+ * load, a green gradient with the module's game icon takes its place; the
+ * 16:9 box is fixed, so nothing jumps while it loads.
  */
-export function ModuleCover({ module, isLocked = false }) {
-  // An instructor-uploaded cover wins; otherwise fall back to the file shipped
-  // with the app, and to the gradient if that is missing too.
-  const source = module.coverImage || `/images/modules/module-${module.moduleNumber}-cover.jpg`;
-  const [hasImage, setHasImage] = useState(true);
-  // A new cover must clear a previous load failure, or the gradient sticks.
-  useEffect(() => setHasImage(true), [source]);
+export function ModuleCover({ module, isLocked = false, eager = false }) {
+  // An instructor-uploaded cover wins; otherwise the file shipped with the app.
+  const source = moduleCoverSrc(module);
+  // Remembering which source failed means a new cover is tried again.
+  const [failed, setFailed] = useState(null);
+  const hasImage = failed !== source;
+  const srcSet = SHIPPED_COVER.test(source) ? `${source.replace(/\.jpg$/, '-sm.jpg')} 640w, ${source} 1600w` : undefined;
 
   return (
     <>
       {hasImage ? (
-        <img
-          className="module-card__image"
-          src={source}
-          alt=""
-          loading="lazy"
-          onError={() => setHasImage(false)}
-        />
+        <>
+          <img
+            className="module-card__image"
+            src={source}
+            srcSet={srcSet}
+            sizes={srcSet ? '(max-width: 680px) 100vw, (max-width: 1080px) 50vw, 33vw' : undefined}
+            alt={`Cover photo: ${module.title}`}
+            width="1600"
+            height="900"
+            loading={eager ? 'eager' : 'lazy'}
+            decoding="async"
+            onError={() => setFailed(source)}
+          />
+          <span className="module-card__shade" aria-hidden="true" />
+        </>
       ) : (
         // Five tints, cycled, so a sixth or later module still gets one.
         <span className={`module-card__image module-card__image--fallback tint-${((module.moduleNumber - 1) % 5) + 1}`}>
@@ -96,7 +114,7 @@ export function ModuleMapCard({ entry, index, playUnlock }) {
   const body = (
     <>
       <div className="module-card__cover">
-        <ModuleCover module={module} isLocked={isLocked} />
+        <ModuleCover module={module} isLocked={isLocked} eager={index < 3} />
         <span className={`module-card__number module-card__number--${state}`}>
           {state === LESSON_STATE.COMPLETED ? <Icon name="check" size={18} strokeWidth={2.8} /> : isLocked ? <Icon name="lock" size={15} /> : module.moduleNumber}
         </span>
@@ -110,7 +128,7 @@ export function ModuleMapCard({ entry, index, playUnlock }) {
           Module {module.moduleNumber} · {info.label}
         </span>
         <h3>{module.title}</h3>
-        <p className="module-card__desc">{info.shortDescription}</p>
+        <p className="module-card__desc">{moduleDescription(module)}</p>
 
         <div className="module-card__progress">
           <ProgressBar value={entry.progressPercent} size="sm" tone="green" />

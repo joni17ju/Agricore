@@ -16,9 +16,13 @@ const moduleSchema = new Schema(
     moduleNumber: { type: Number, required: true, unique: true, min: 1 },
     title: { type: String, required: true, trim: true },
     gameType: { type: String, enum: GAME_TYPES, required: true },
-    // Instructor-uploaded cover, stored as a data URL like avatars and lesson
-    // media. Null falls back to the static file, then to a gradient.
+    // The cover: a public path of a shipped photo (/images/modules/…, set by
+    // scripts/install-module-covers.js) or an instructor-uploaded data URL.
+    // Null falls back to the static file, then to a gradient.
     coverImage: { type: String, default: null },
+    // The one line under the title on the module card. Null falls back to the
+    // game type's own description (frontend constants/gameTypes.js).
+    description: { type: String, default: null, trim: true },
     isSeedData: { type: Boolean, default: false },
   },
   { collection: 'modules', timestamps: true },

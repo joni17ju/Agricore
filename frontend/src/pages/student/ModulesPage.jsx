@@ -7,6 +7,7 @@ import { useSeenUnlocks } from '../../hooks/useSeenUnlocks.js';
 import { getStudentCurriculumMap } from '../../services/progressService.js';
 import { ErrorState, LoadingState, PageHeader } from '../../components/common/Display.jsx';
 import { ModuleMapCard } from '../../components/student/CourseMap.jsx';
+import { CoverCredits } from '../../components/student/CoverCredits.jsx';
 
 export default function ModulesPage() {
   useDocumentTitle('Course Modules');
@@ -46,6 +47,7 @@ export default function ModulesPage() {
           />
         ))}
       </div>
+      <CoverCredits modules={curriculum.map((entry) => entry.module)} />
     </div>
   );
 }

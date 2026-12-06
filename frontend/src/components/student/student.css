@@ -301,7 +301,8 @@ a.module-card:active { transform: translateY(-1px); }
 .module-card--in-progress { border-color: var(--green-400); box-shadow: 0 0 0 3px rgba(var(--green-500-rgb), 0.12); }
 
 /* Cover: every card crops its image to the same 16:9 area. */
-.module-card__cover { position: relative; aspect-ratio: 16 / 9; background: var(--green-50); overflow: hidden; }
+/* The fixed 16:9 box and its soft placeholder keep the card steady while the photo loads. */
+.module-card__cover { position: relative; aspect-ratio: 16 / 9; background: linear-gradient(135deg, var(--green-100), var(--green-50)); overflow: hidden; }
 .module-card__image { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .module-card__image--fallback {
   display: grid;
@@ -315,6 +316,14 @@ a.module-card:active { transform: translateY(-1px); }
 .module-card__image--fallback.tint-5 { background: linear-gradient(135deg, #57c08a, var(--green-950)); }
 a.module-card:hover .module-card__image { transform: scale(1.04); }
 .module-card__image { transition: transform var(--duration-slow) var(--ease-out); }
+/* A soft dark shade at the top and bottom of a photo, so the white pill and the number circle stay readable. */
+.module-card__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(var(--ink-rgb), 0.42) 0%, rgba(var(--ink-rgb), 0) 34%, rgba(var(--ink-rgb), 0) 60%, rgba(var(--ink-rgb), 0.46) 100%);
+}
+.module-card--locked .module-card__image { filter: grayscale(0.5); }
 .module-card__veil { position: absolute; inset: 0; display: grid; place-items: center; color: var(--white); background: rgba(var(--ink-rgb), 0.55); backdrop-filter: grayscale(0.4); }
 .module-card__number {
   position: absolute;
@@ -385,6 +394,20 @@ a.module-card:hover .module-card__chevron { transform: translateX(4px); }
 .module-hero p { color: var(--green-100); font-size: var(--text-sm); }
 .module-hero .progress__track { background: rgba(var(--white-rgb), 0.2); border-color: transparent; }
 .module-hero .progress__fill { background: var(--white); }
+/* The module's cover photo behind a dark green wash; the plain gradient stays underneath if the photo cannot load. */
+.module-hero--cover {
+  background:
+    linear-gradient(100deg, rgba(8, 44, 26, 0.9) 0%, rgba(8, 44, 26, 0.78) 50%, rgba(8, 44, 26, 0.6) 100%),
+    var(--module-cover) center / cover no-repeat,
+    linear-gradient(120deg, var(--green-700), var(--green-800));
+}
+.module-hero--cover h1, .module-hero--cover p { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+
+/* Photo credits for the module covers: small print under the grid or the page header. */
+.cover-credits { margin-top: var(--space-5); font-size: var(--text-xs); color: var(--text-subtle); line-height: 1.6; overflow-wrap: anywhere; }
+.cover-credits a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.cover-credits a:hover { color: var(--green-700); }
+.cover-credits--single { margin-top: calc(var(--space-2) * -1); }
 .module-hero__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
 
 .topic-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }

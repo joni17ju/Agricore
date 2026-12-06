@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { GAME_TYPE_INFO } from '../../constants/gameTypes.js';
 import Icon from '../common/Icon.jsx';
-import { ModuleCover, gameIcon } from '../student/CourseMap.jsx';
+import { ModuleCover, gameIcon, moduleDescription } from '../student/CourseMap.jsx';
 
 /**
  * Module card for the instructor's modules overview.
@@ -19,7 +19,7 @@ export default function InstructorModuleCard({ module, lessonCount, missionCount
       aria-label={`Edit Module ${module.moduleNumber}: ${module.title}`}
     >
       <div className="module-card__cover">
-        <ModuleCover module={module} />
+        <ModuleCover module={module} eager={index < 3} />
         <span className="module-card__number module-card__number--available">{module.moduleNumber}</span>
         {/* Visual affordance only — the whole card is the link target. */}
         <span className="module-card__edit" aria-hidden="true">
@@ -33,7 +33,7 @@ export default function InstructorModuleCard({ module, lessonCount, missionCount
           Module {module.moduleNumber} · {info.label}
         </span>
         <h3>{module.title}</h3>
-        <p className="module-card__desc">{info.shortDescription}</p>
+        <p className="module-card__desc">{moduleDescription(module)}</p>
 
         <div className="module-card__progress">
           <div className="module-card__meta">

@@ -1,0 +1,105 @@
+/**
+ * Module cover photos (scripts/lib/moduleCovers.js, install-module-covers.js):
+ * the install plan writes only coverImage and description, is idempotent,
+ * leaves a renamed module and an uploaded cover alone, restores exactly; the
+ * shipped files, credits and seed data agree.
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, test } from 'node:test';
+import { ALLOWED_LICENCE, COVER_DIR, MODULE_COVERS, checkCovers, jpegSize, planCoverInstall, planCoverRestore, readCredits } from '../scripts/lib/moduleCovers.js';
+import seedModules from '../../frontend/src/data/modules.js';
+
+const before = () => [
+  { _id: 'a1', moduleNumber: 1, title: 'Introduction to Crop Protection', gameType: 'decision-making', coverImage: null },
+  { _id: 'a2', moduleNumber: 2, title: 'Plant Pathology', gameType: 'identification' },
+  { _id: 'a3', moduleNumber: 3, title: 'Agricultural Entomology', gameType: 'matching' },
+  { _id: 'a4', moduleNumber: 4, title: 'Weed Science', gameType: 'drag-and-drop' },
+  { _id: 'a5', moduleNumber: 5, title: 'Integrated Pest Management', gameType: 'strategy-management' },
+];
+const applyPlan = (modules, plan) => modules.map((m) => ({ ...m, ...(plan.find((r) => r._id === m._id && r.action === 'update')?.set ?? {}) }));
+
+describe('module cover install', () => {
+  test('sets only coverImage (all five) and description (Modules 2 and 3); a second run finds everything installed', () => {
+    const plan = planCoverInstall(before());
+    assert.deepEqual(plan.map((r) => r.action), ['update', 'update', 'update', 'update', 'update']);
+    for (const r of plan) {
+      assert.deepEqual(Object.keys(r.set).filter((k) => !['coverImage', 'description'].includes(k)), [], 'no other field');
+      assert.equal(r.set.coverImage, `/images/modules/module-${r.moduleNumber}-cover.jpg`);
+    }
+    assert.equal(plan[1].set.description, "Inspect each client's plant with tools, then diagnose healthy or sick and name the cause.");
+    assert.equal(plan[2].set.description, 'Use the hand lens and the key to find out what pest it is, then protect the field.');
+    for (const n of [0, 3, 4]) assert.equal(plan[n].set.description, undefined, 'other descriptions are kept');
+    const after = applyPlan(before(), plan);
+    assert.ok(planCoverInstall(after).every((r) => r.action === 'already'));
+  });
+
+  test('a module with another title, a missing module and an uploaded cover are left alone', () => {
+    const modules = before();
+    modules[3].title = 'Weeds';
+    modules[0].coverImage = 'data:image/jpeg;base64,AAAA';
+    const plan = planCoverInstall(modules.filter((m) => m.moduleNumber !== 5));
+    assert.equal(plan[0].action, 'already', 'module 1 keeps its uploaded cover');
+    assert.match(plan[0].notes.join(), /uploaded/);
+    assert.equal(plan[3].action, 'title-mismatch');
+    assert.deepEqual(plan[3].set, {});
+    assert.equal(plan[4].action, 'missing');
+  });
+
+  test('restore puts back coverImage and description exactly as backed up', () => {
+    const backup = { modules: before() };
+    const after = applyPlan(before(), planCoverInstall(before()));
+    const plan = planCoverRestore(after, backup);
+    assert.equal(plan[0].action, 'restore');
+    assert.deepEqual(plan[0].set, { coverImage: null });
+    assert.deepEqual(plan[1].unset, { coverImage: '', description: '' }, 'fields the module did not have are removed');
+    assert.ok(planCoverRestore(before(), backup).every((r) => r.action === 'already'));
+  });
+});
+
+describe('module cover files and credits', () => {
+  const credits = readCredits();
+
+  test('every module has its photo (1600 px, under 300 KB, 16:9), its 640 px copy and an allowed licence', () => {
+    assert.deepEqual(checkCovers({ credits }), []);
+    for (const w of MODULE_COVERS) {
+      const name = path.basename(w.coverImage);
+      assert.deepEqual(jpegSize(fs.readFileSync(path.join(COVER_DIR, name))), { width: 1600, height: 900 }, name);
+      assert.deepEqual(jpegSize(fs.readFileSync(path.join(COVER_DIR, name.replace('.jpg', '-sm.jpg')))), { width: 640, height: 360 });
+    }
+    for (const c of credits) assert.match(c.licence, ALLOWED_LICENCE);
+    for (const bad of ['CC BY-NC 4.0', 'CC BY-ND 4.0', 'CC BY-NC-SA 2.0', 'All rights reserved']) assert.doesNotMatch(bad, ALLOWED_LICENCE, bad);
+  });
+
+  test('the checker reports a missing credit, a wrong licence and a database path that differs', () => {
+    const broken = credits.filter((c) => c.module !== 2).map((c) => (c.module === 3 ? { ...c, licence: 'CC BY-NC 2.0' } : c));
+    const problems = checkCovers({ credits: broken, stored: { 1: '/images/modules/module-1-cover.jpg', 2: null, 3: 'data:image/png;base64,AA', 4: '/images/modules/module-4-cover.jpg', 5: '/images/modules/module-5-cover.jpg' } });
+    assert.ok(problems.some((p) => /Module 2: no entry/.test(p)));
+    assert.ok(problems.some((p) => /Module 3: licence "CC BY-NC 2.0"/.test(p)));
+    assert.ok(problems.some((p) => /Module 2: the database has coverImage null/.test(p)));
+    assert.ok(!problems.some((p) => /Module 3: the database/.test(p)), 'an uploaded cover is accepted');
+  });
+
+  test('the seed data keeps the covers and the new descriptions after a re-seed', () => {
+    for (const w of MODULE_COVERS) {
+      const m = seedModules.find((x) => x.moduleNumber === w.moduleNumber);
+      assert.equal(m.title, w.title);
+      assert.equal(m.coverImage, w.coverImage);
+      if (w.description) assert.equal(m.description, w.description);
+      else assert.equal(m.description, undefined);
+    }
+  });
+
+  test('the cards and the module page use the cover, its alt text, the shade and the module description', () => {
+    const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
+    const map = read('../../frontend/src/components/student/CourseMap.jsx');
+    assert.match(map, /alt=\{`Cover photo: \$\{module\.title\}`\}/);
+    assert.match(map, /width="1600"\s+height="900"/);
+    assert.match(map, /loading=\{eager \? 'eager' : 'lazy'\}/);
+    assert.match(map, /module-card__shade/);
+    assert.match(map, /moduleDescription\(module\)/);
+    assert.match(read('../../frontend/src/pages/student/ModuleDetailPage.jsx'), /--module-cover/);
+    assert.match(read('../models/Module.js'), /description: \{ type: String, default: null/);
+  });
+});
