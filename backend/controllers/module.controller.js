@@ -1,4 +1,4 @@
-import { Lesson, Module, GAME_TYPES } from '../models/index.js';
+import { Lesson, Mission, MissionAttempt, Module, GAME_TYPES } from '../models/index.js';
 import { findOr404, httpError } from '../utils/http.js';
 
 /** GET /api/modules */
@@ -76,7 +76,28 @@ export async function deleteModule(req, res) {
   res.json({ deleted: true, renumbered: remaining.length });
 }
 
-/** PATCH /api/modules/:id — title edits from the instructor CMS. */
+/** Message for a game change on a module that already has levels or student results. */
+export const GAME_LOCKED = 'This game cannot be changed because the module already has levels or student results.';
+
+/**
+ * Whether a module's mission game is fixed. Once the module has a mission
+ * level, or any student attempt, changing the game would break those levels
+ * and results, so the choice is locked.
+ */
+export async function moduleGameLock(moduleId) {
+  const lessonIds = await Lesson.find({ moduleId }).distinct('_id');
+  const missionIds = lessonIds.length ? await Mission.find({ lessonId: { $in: lessonIds } }).distinct('_id') : [];
+  const hasAttempts = missionIds.length ? Boolean(await MissionAttempt.exists({ missionId: { $in: missionIds } })) : false;
+  return { missionCount: missionIds.length, hasAttempts, locked: missionIds.length > 0 || hasAttempts };
+}
+
+/** GET /api/modules/:id/game-lock: whether the instructor may still change the module's game. */
+export async function getModuleGameLock(req, res) {
+  const module = await findOr404(Module, req.params.id, 'Module');
+  res.json(await moduleGameLock(module._id));
+}
+
+/** PATCH /api/modules/:id: title, cover and (while nothing depends on it) game edits from the instructor CMS. */
 export async function updateModule(req, res) {
   const module = await findOr404(Module, req.params.id, 'Module');
   const { title, gameType, coverImage } = req.body ?? {};
@@ -86,6 +107,11 @@ export async function updateModule(req, res) {
   }
   if (gameType !== undefined) {
     if (!GAME_TYPES.includes(gameType)) throw httpError(400, `gameType must be one of: ${GAME_TYPES.join(', ')}`);
+    if (gameType !== module.gameType && (await moduleGameLock(module._id)).locked) {
+      const error = httpError(409, GAME_LOCKED);
+      error.code = 'module_game_locked';
+      throw error;
+    }
     module.gameType = gameType;
   }
   // null clears the cover and returns the module to its static/gradient image.

@@ -18,6 +18,7 @@ import { IMAGE_LAYOUTS, isSafeLinkUrl, parseVideoUrl } from '../../utils/richTex
 import { useToast } from '../../context/ToastContext.jsx';
 import { cleanWordHtml, isWordHtml } from '../../utils/wordPaste.js';
 import { CALLOUT_LABELS } from '../common/Callout.jsx';
+import { SHOW_FIGURE_TOOLS } from '../../constants/editorFeatures.js';
 import ColorMenu from './ColorMenu.jsx';
 import {
   AgriHighlight,
@@ -88,7 +89,7 @@ export default function RichTextEditor({
   // Word refers to its pictures by a path on the author's computer, which no browser can read.
   const pasteNoticeRef = useRef(null);
   pasteNoticeRef.current = (count) =>
-    toast.info(`${count} picture${count === 1 ? '' : 's'} from Word could not be pasted. Add ${count === 1 ? 'it' : 'them'} with Insert → Figure with caption.`);
+    toast.info(`${count} picture${count === 1 ? '' : 's'} from Word could not be pasted. Add ${count === 1 ? 'it' : 'them'} with ${SHOW_FIGURE_TOOLS ? 'Insert → Figure with caption' : 'Insert image'}.`);
 
   const editor = useEditor(
     {
@@ -448,7 +449,8 @@ export default function RichTextEditor({
           <ToolButton icon="divider" label="Divider" onClick={() => editor.chain().focus().setHorizontalRule().run()} />
           <ToolButton icon="eraser" label="Clear formatting" onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()} />
 
-          {onInsertMedia && (
+          {/* The Media button opens the figure tools, hidden while SHOW_FIGURE_TOOLS is false. */}
+          {onInsertMedia && SHOW_FIGURE_TOOLS && (
             <>
               <span className="rte__divider" />
               <ToolButton icon="folder" label="Media library" wide onClick={onInsertMedia}>

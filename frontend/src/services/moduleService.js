@@ -86,7 +86,7 @@ export async function updateModuleCover(moduleId, file) {
  */
 export async function createModule({ title, gameType, coverFile = null }) {
   if (isBlank(title)) throw new ServiceError('Module title is required.');
-  if (!Object.values(GAME_TYPES).includes(gameType)) throw new ServiceError('Choose a mission game type for this module.');
+  if (!Object.values(GAME_TYPES).includes(gameType)) throw new ServiceError('Choose a mission game for this module.');
 
   const created = await api.post('/modules', {
     title: title.trim(),
@@ -127,4 +127,20 @@ export async function getCourseStructure() {
       })),
     };
   });
+}
+
+/**
+ * Whether a module's mission game can still be changed: it is locked once the
+ * module has a mission level or any student result (the server checks again).
+ */
+export async function getModuleGameLock(moduleId) {
+  return api.get(`/modules/${moduleId}/game-lock`);
+}
+
+/** Change a module's mission game. The server refuses it once the module has levels or results. */
+export async function updateModuleGame(moduleId, gameType) {
+  if (!Object.values(GAME_TYPES).includes(gameType)) throw new ServiceError('Choose a mission game for this module.');
+  const updated = await api.patch(`/modules/${moduleId}`, { gameType });
+  invalidateCourse();
+  return updated;
 }

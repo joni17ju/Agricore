@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { GAME_TYPE_INFO } from '../../constants/gameTypes.js';
+import { moduleGameLabel } from '../../constants/gameTypes.js';
 import Icon from '../common/Icon.jsx';
 import { ModuleCover, gameIcon, moduleDescription } from '../student/CourseMap.jsx';
 
@@ -9,7 +9,6 @@ import { ModuleCover, gameIcon, moduleDescription } from '../student/CourseMap.j
  * swapping student progress for authoring counts and an edit affordance.
  */
 export default function InstructorModuleCard({ module, lessonCount, missionCount, mediaCount, index }) {
-  const info = GAME_TYPE_INFO[module.gameType];
 
   return (
     <Link
@@ -30,7 +29,7 @@ export default function InstructorModuleCard({ module, lessonCount, missionCount
       <div className="module-card__content">
         <span className="module-card__eyebrow">
           <Icon name={gameIcon(module.gameType)} size={13} />
-          Module {module.moduleNumber} · {info.label}
+          Module {module.moduleNumber} · {moduleGameLabel(module.gameType)}
         </span>
         <h3>{module.title}</h3>
         <p className="module-card__desc">{moduleDescription(module)}</p>

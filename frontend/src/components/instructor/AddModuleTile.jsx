@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { GAME_TYPE_INFO, GAME_TYPES } from '../../constants/gameTypes.js';
+import { GAME_TYPES } from '../../constants/gameTypes.js';
 import { createModule } from '../../services/moduleService.js';
 import Button from '../common/Button.jsx';
-import { SelectInput, TextInput } from '../common/Form.jsx';
+import { TextInput } from '../common/Form.jsx';
 import Icon from '../common/Icon.jsx';
 import Modal from '../common/Modal.jsx';
+import ModuleGamePicker, { NO_LEVELS_WARNING } from './ModuleGamePicker.jsx';
 
 /**
  * The "+" slot at the end of the module grid, and the dialog it opens.
@@ -101,13 +102,10 @@ function AddModuleDialog({ isOpen, nextNumber, onClose, onCreated }) {
           required
           autoFocus
         />
-        <SelectInput
-          label="Mission game type"
+        <ModuleGamePicker
           value={form.gameType}
-          onChange={(event) => setForm({ ...form, gameType: event.target.value })}
-          options={Object.values(GAME_TYPES).map((value) => ({ value, label: GAME_TYPE_INFO[value].label }))}
-          hint={GAME_TYPE_INFO[form.gameType].shortDescription}
-          required
+          onChange={(gameType) => setForm({ ...form, gameType })}
+          warning={NO_LEVELS_WARNING}
         />
         {/* Reuses the form field wrapper so the label matches the inputs above. */}
         <div className="field">
@@ -135,7 +133,7 @@ function AddModuleDialog({ isOpen, nextNumber, onClose, onCreated }) {
           </span>
         </div>
         <p className="text-sm text-muted">
-          The module starts empty, so add its lessons next. Its game type is fixed for every mission inside it.
+          The module starts empty, so add its lessons next. You can change the game on its page until it has levels or student results.
         </p>
       </div>
     </Modal>

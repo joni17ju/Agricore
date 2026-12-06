@@ -2,17 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useBreadcrumb } from '../../context/BreadcrumbContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
-import { GAME_TYPE_INFO } from '../../constants/gameTypes.js';
+import { moduleGameLabel } from '../../constants/gameTypes.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { createLesson, reorderLessons } from '../../services/lessonService.js';
-import { deleteModule, getCourseStructure, updateModuleCover, updateModuleTitle } from '../../services/moduleService.js';
+import { deleteModule, getCourseStructure, getModuleGameLock, updateModuleCover, updateModuleGame, updateModuleTitle } from '../../services/moduleService.js';
 import Button from '../../components/common/Button.jsx';
 import Card from '../../components/common/Card.jsx';
 import { EmptyState, ErrorState, LoadingState, PageHeader, StatusPill } from '../../components/common/Display.jsx';
 import { TextArea, TextInput } from '../../components/common/Form.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import Modal, { ConfirmDialog } from '../../components/common/Modal.jsx';
+import ModuleGamePicker, { NO_LEVELS_WARNING } from '../../components/instructor/ModuleGamePicker.jsx';
 import ReorderableLessonList from '../../components/instructor/ReorderableLessonList.jsx';
 import { ModuleCover, gameIcon } from '../../components/student/CourseMap.jsx';
 
@@ -51,12 +52,12 @@ export default function ModuleLessonsPage() {
   if (!entry) return <ErrorState error={{ status: 404, message: 'Module not found.' }} backTo="/instructor/modules" />;
 
   const { module, lessons } = entry;
-  const info = GAME_TYPE_INFO[module.gameType];
+  const gameLabel = moduleGameLabel(module.gameType);
 
   return (
     <div className="page">
       <PageHeader
-        eyebrow={`${info.label} game`}
+        eyebrow={`${gameLabel} game`}
         title={`Module ${module.moduleNumber}: ${module.title}`}
         subtitle={`${lessons.length} lesson${lessons.length === 1 ? '' : 's'} · select a lesson to edit its content, media and missions`}
         backTo="/instructor/modules"
@@ -64,7 +65,7 @@ export default function ModuleLessonsPage() {
         actions={<Button icon="plus" onClick={() => setAddOpen(true)}>Add Lesson</Button>}
       />
 
-      <Card title="Lessons" icon="file" actions={<StatusPill tone="green" icon={gameIcon(module.gameType)}>{info.label}</StatusPill>}>
+      <Card title="Lessons" icon="file" actions={<StatusPill tone="green" icon={gameIcon(module.gameType)}>{gameLabel}</StatusPill>}>
         {lessons.length === 0 ? (
           <EmptyState
             icon="file"
@@ -117,7 +118,7 @@ export default function ModuleLessonsPage() {
   );
 }
 
-/** Module title is editable; its number and game type follow the syllabus. */
+/** Module title, cover and (until it has levels or results) its mission game are editable. */
 function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) {
   const [title, setTitle] = useState(module.title);
   const [isSaving, setIsSaving] = useState(false);
@@ -126,8 +127,29 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const coverInputRef = useRef(null);
+  const [game, setGame] = useState(module.gameType);
+  const [isSavingGame, setIsSavingGame] = useState(false);
+  const { data: gameLock, reload: reloadLock } = useAsync(() => getModuleGameLock(module._id), [module._id]);
+  // Until the server answers, treat the game as locked so nothing can be changed by mistake.
+  const gameLocked = gameLock ? gameLock.locked : true;
 
   useEffect(() => setTitle(module.title), [module.title]);
+  useEffect(() => setGame(module.gameType), [module.gameType]);
+
+  const saveGame = async () => {
+    setIsSavingGame(true);
+    try {
+      await updateModuleGame(module._id, game);
+      toast.success('Mission game saved.');
+      onSaved();
+    } catch (err) {
+      toast.error(err.message);
+      setGame(module.gameType);
+      reloadLock();
+    } finally {
+      setIsSavingGame(false);
+    }
+  };
 
   const remove = async () => {
     setConfirmDelete(false);
@@ -197,6 +219,20 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
         <Button icon="save" onClick={save} disabled={title === module.title} isLoading={isSaving}>Save title</Button>
       </div>
 
+      <h3 className="section-heading">Mission game</h3>
+      <ModuleGamePicker
+        hideLegend
+        value={game}
+        onChange={setGame}
+        locked={gameLocked}
+        warning={gameLock && gameLock.missionCount === 0 ? NO_LEVELS_WARNING : ''}
+      />
+      {!gameLocked && (
+        <div className="row game-picker__actions">
+          <Button icon="save" onClick={saveGame} disabled={game === module.gameType} isLoading={isSavingGame}>Save game</Button>
+        </div>
+      )}
+
       <h3 className="section-heading">Cover image</h3>
       <div className="module-cover-edit">
         <div className="module-cover-edit__preview">
@@ -222,7 +258,7 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
       </div>
       <p className="text-sm text-muted" style={{ marginTop: 'var(--space-3)' }}>
         <Icon name="info" size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /> A module&rsquo;s number comes from its
-        place in the course and its game type is fixed once missions exist, so neither can be changed here.
+        place in the course, so it cannot be changed here.
       </p>
 
       <h3 className="section-heading">Delete module</h3>

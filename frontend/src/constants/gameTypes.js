@@ -117,3 +117,21 @@ export const TACTIC_CATEGORIES = Object.freeze({
  * plays its module's game.
  */
 export const missionGameType = (module, mission) => mission?.gameType ?? module.gameType;
+
+/**
+ * The games an instructor can pick for a module, in the order the picker shows
+ * them, with a friendly name and a one line description in easy words. The
+ * stored value never changes: "matching" stays the stored value of the pest
+ * identification game, for example; only the name shown here is friendlier.
+ */
+export const MODULE_GAME_CHOICES = Object.freeze([
+  { value: GAME_TYPES.DECISION_MAKING, label: 'Decision-making', description: 'Read a farm scenario and choose the best of three decision cards.' },
+  { value: GAME_TYPES.IDENTIFICATION, label: 'Leaf inspection', description: 'Inspect plants with tools, then decide healthy or sick and name the cause.' },
+  { value: GAME_TYPES.MATCHING, label: 'Pest identification', description: 'Study a pest photo with a hand lens and follow a key to name the pest.' },
+  { value: GAME_TYPES.DRAG_AND_DROP, label: 'Drag-and-drop', description: 'Drag label cards onto the correct parts of a photo.' },
+  { value: GAME_TYPES.STRATEGY_MANAGEMENT, label: 'Strategy and management', description: 'Run a small farm and choose the best mix of pest control methods.' },
+]);
+
+/** The friendly name of a module's game for instructor screens (the stored value is unchanged). */
+export const moduleGameLabel = (gameType) =>
+  MODULE_GAME_CHOICES.find((choice) => choice.value === gameType)?.label ?? GAME_TYPE_INFO[gameType]?.label ?? gameType;

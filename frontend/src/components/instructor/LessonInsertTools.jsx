@@ -15,6 +15,7 @@ import { SelectInput, TextArea, TextInput } from '../common/Form.jsx';
 import Icon from '../common/Icon.jsx';
 import Modal from '../common/Modal.jsx';
 import { IMAGE_LAYOUTS, LESSON_LIST_STYLES } from '../../utils/richText.js';
+import { SHOW_FIGURE_TOOLS } from '../../constants/editorFeatures.js';
 import { insertLessonList } from './editorExtensions.jsx';
 
 const MAX_IMAGE_BYTES = 1.5 * 1024 * 1024;
@@ -29,12 +30,13 @@ export function InsertMenu({ editor, onOpenDialog }) {
   const items = [
     { key: 'objectives', icon: 'check-circle', label: 'Learning objectives', hint: 'Numbered box at the top of the lesson', run: () => onOpenDialog('objectives') },
     { key: 'terms', icon: 'list', label: 'Key terms', hint: 'Term and meaning pairs', run: () => onOpenDialog('terms') },
-    { key: 'figure', icon: 'image', label: 'Figure with caption', hint: 'Picture numbered “Figure N.”', run: () => onOpenDialog('figure') },
+    // Hidden while SHOW_FIGURE_TOOLS is false (constants/editorFeatures.js).
+    SHOW_FIGURE_TOOLS && { key: 'figure', icon: 'image', label: 'Figure with caption', hint: 'Picture numbered “Figure N.”', run: () => onOpenDialog('figure') },
     { key: 'tip', icon: 'sprout', label: `${CALLOUT_LABELS.tip} box`, hint: 'The one point to remember', run: () => editor.chain().focus().toggleCallout('tip').run() },
     { key: 'info', icon: 'info', label: `${CALLOUT_LABELS.info} box`, hint: 'Local example or observation', run: () => editor.chain().focus().toggleCallout('info').run() },
     { key: 'warning', icon: 'alert', label: `${CALLOUT_LABELS.warning} box`, hint: 'Safety or common mistake', run: () => editor.chain().focus().toggleCallout('warning').run() },
     { key: 'divider', icon: 'divider', label: 'Divider line', hint: 'Thin rule between parts', run: () => editor.chain().focus().setHorizontalRule().run() },
-  ];
+  ].filter(Boolean);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -342,11 +344,11 @@ const HELP = [
   { element: 'Learning objectives', how: 'Insert → Learning objectives. Type one per line. Place it first in the lesson.' },
   { element: 'Key terms', how: 'Insert → Key terms. Type each term and its meaning; shown as a two-column list.' },
   { element: `${CALLOUT_LABELS.tip}, ${CALLOUT_LABELS.info}, ${CALLOUT_LABELS.warning}`, how: 'Put the caret in a paragraph, then Insert → the box you want. Choose it again to remove the box.' },
-  { element: 'Figure with caption', how: 'Insert → Figure with caption. Upload or choose a picture and type the caption; “Figure N.” is added for you.' },
+  SHOW_FIGURE_TOOLS && { element: 'Figure with caption', how: 'Insert → Figure with caption. Upload or choose a picture and type the caption; “Figure N.” is added for you.' },
   { element: 'Quotation', how: 'Toolbar: Quote. Shown as a marginal note labelled “Key idea”.' },
   { element: 'Divider', how: 'Insert → Divider line, between two parts of a lesson.' },
-  { element: 'Pasting from Word', how: 'Headings, lists, bold, italic and links are kept; Word colours and fonts are removed. Add Word pictures with Insert → Figure.' },
-];
+  { element: 'Pasting from Word', how: `Headings, lists, bold, italic and links are kept; Word colours and fonts are removed. Add Word pictures with ${SHOW_FIGURE_TOOLS ? 'Insert → Figure' : 'Insert image'}.` },
+].filter(Boolean);
 
 /** Collapsible "How to format a lesson" panel shown above the editor. */
 export function FormattingHelp() {
@@ -364,7 +366,7 @@ export function FormattingHelp() {
           </div>
         ))}
       </dl>
-      <p className="rte-help__note">The Student view tab shows the lesson exactly as students will read it.</p>
+      <p className="rte-help__note">The Preview tab shows the lesson exactly as students will read it.</p>
     </details>
   );
 }

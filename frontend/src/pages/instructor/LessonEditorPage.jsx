@@ -21,6 +21,7 @@ import { UploadModal } from '../../components/instructor/MediaManager.jsx';
 import { MissionManager } from '../../components/instructor/MissionManager.jsx';
 import { gameIcon } from '../../components/student/CourseMap.jsx';
 import LessonDocument, { LessonFooter } from '../../components/common/lesson/LessonDocument.jsx';
+import { SHOW_FIGURE_TOOLS } from '../../constants/editorFeatures.js';
 import { GAME_TYPE_INFO } from '../../constants/gameTypes.js';
 import { normalizeLessonTheme } from '../../constants/lessonThemes.js';
 import { missionCode } from '../../utils/format.js';
@@ -158,10 +159,11 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
           onChange={changeTab}
           tabs={[
             { value: 'content', label: 'Lesson Content Editor', icon: 'file' },
-            { value: 'preview', label: 'Student view', icon: 'eye' },
-            { value: 'media', label: 'Figures and photos', icon: 'image', count: lesson.mediaAssets.length },
+            { value: 'preview', label: 'Preview', icon: 'eye' },
+            // The figure tools are hidden while SHOW_FIGURE_TOOLS is false (constants/editorFeatures.js).
+            SHOW_FIGURE_TOOLS && { value: 'media', label: 'Figures and photos', icon: 'image', count: lesson.mediaAssets.length },
             { value: 'missions', label: 'Missions', icon: 'target', count: missions.length },
-          ]}
+          ].filter(Boolean)}
         />
       </div>
 
@@ -216,6 +218,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
             />
             {lesson.mediaAssets.length > 0 && (
               <div className="embed-list">
+                {!SHOW_FIGURE_TOOLS && <span className="embed-list__label">Figures in this lesson:</span>}
                 {lesson.mediaAssets.map((asset) => (
                   <span key={asset.assetId} className="embed-list__item"><Icon name={asset.type === 'image' ? 'image' : 'video'} size={14} /> {asset.title}</span>
                 ))}
@@ -224,7 +227,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
           </div>
         )}
         {tab === 'preview' && (
-          <StudentViewPreview
+          <LessonPreview
             structure={structure}
             moduleEntry={moduleEntry}
             lesson={lesson}
@@ -237,7 +240,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
             onEditMissions={() => setTab('missions')}
           />
         )}
-        {tab === 'media' && <MediaManager lesson={lesson} onChanged={onChanged} uploadOpen={uploadOpen} onUploadOpenChange={setUploadOpen} />}
+        {SHOW_FIGURE_TOOLS && tab === 'media' && <MediaManager lesson={lesson} onChanged={onChanged} uploadOpen={uploadOpen} onUploadOpenChange={setUploadOpen} />}
         {tab === 'missions' && (
           <MissionManager
             lesson={lesson}
@@ -291,7 +294,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
  * and the mission side panel — are left out; the lesson's missions are
  * listed under the content instead, with instructor actions in the footer.
  */
-function StudentViewPreview({ structure, moduleEntry, lesson, missions, title, html, theme, isDirty, onEditLesson, onEditMissions }) {
+function LessonPreview({ structure, moduleEntry, lesson, missions, title, html, theme, isDirty, onEditLesson, onEditMissions }) {
   const { module, lessons } = moduleEntry;
   const index = lessons.findIndex((item) => item.lesson._id === lesson._id);
   const neighbour = (item, owner = module) => (item ? { to: `/instructor/modules/${owner._id}/lessons/${item.lesson._id}`, title: item.lesson.title } : null);
@@ -307,6 +310,10 @@ function StudentViewPreview({ structure, moduleEntry, lesson, missions, title, h
 
   return (
     <div className="lesson-surface lesson-preview">
+      <div className="lesson-preview-banner" role="status">
+        <span className="lesson-preview-banner__text"><Icon name="eye" size={16} /> You are previewing this lesson as a student.</span>
+        <Button variant="secondary" size="sm" icon="edit" onClick={onEditLesson}>Back to editing</Button>
+      </div>
       <p className="lesson-preview__note">
         <Icon name="eye" size={15} />
         {isDirty ? 'Your unsaved changes, exactly as students will see them once saved.' : 'This lesson exactly as students see it.'}

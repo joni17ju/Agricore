@@ -820,3 +820,31 @@ a.module-card:hover .module-card__edit { transform: scale(1.12); background: var
 .roster-user { max-width: 100%; }
 .roster-user > span { min-width: 0; }
 .roster-user strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* Mission game picker: one picture card per game, a native radio group. */
+.game-picker { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: var(--space-2); }
+.game-picker__legend { padding: 0; margin-bottom: 2px; }
+.game-picker__help { margin: 0; }
+.game-picker__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-2); }
+.game-card { position: relative; display: flex; align-items: flex-start; gap: var(--space-3); min-height: 44px; padding: var(--space-3); padding-right: 40px; border: 1.5px solid var(--border, #d9e2d5); border-radius: var(--radius-md, 10px); background: var(--surface, #fff); cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease; }
+.game-card:hover { border-color: var(--green-300, #9fd39a); }
+.game-card__input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.game-card:has(.game-card__input:focus-visible) { outline: 3px solid var(--green-500, #2f9e44); outline-offset: 2px; }
+.game-card.is-selected { border-color: var(--green-600, #2b8a3e); background: var(--green-50, #f1f9ef); }
+.game-card__art { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--green-100, #e3f3df); color: var(--green-700, #237032); }
+.game-card__text { display: grid; gap: 2px; min-width: 0; }
+.game-card__name { font-weight: 700; color: var(--text); }
+.game-card__desc { font-size: 0.85rem; line-height: 1.35; color: var(--text-muted, #556); }
+.game-card__check { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--border, #d9e2d5); background: var(--surface, #fff); color: #fff; }
+.game-card.is-selected .game-card__check { background: var(--green-600, #2b8a3e); border-color: var(--green-600, #2b8a3e); }
+.game-picker:disabled .game-card { cursor: not-allowed; }
+.game-picker:disabled .game-card:not(.is-selected) { opacity: 0.6; }
+.game-picker:disabled .game-card:hover { border-color: var(--border, #d9e2d5); }
+.game-picker:disabled .game-card.is-selected:hover { border-color: var(--green-600, #2b8a3e); }
+.game-picker__note, .game-picker__warning { display: flex; align-items: flex-start; gap: 6px; margin: 0; font-size: 0.875rem; line-height: 1.4; }
+.game-picker__note { color: var(--text-muted, #556); }
+.game-picker__warning { color: #8a5a00; background: #fff6e0; border: 1px solid #f0d58c; border-radius: 8px; padding: 8px 10px; }
+.game-picker__note svg, .game-picker__warning svg { flex: none; margin-top: 2px; }
+@media (max-width: 640px) { .game-picker__grid { grid-template-columns: 1fr; } }
+.game-picker__actions { margin-top: var(--space-2); justify-content: flex-end; }
+.embed-list__label { align-self: center; font-size: var(--text-xs); font-weight: 600; color: var(--text-muted); }

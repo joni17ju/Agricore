@@ -1,6 +1,6 @@
 /*
  * Lesson reading style — one stylesheet for every place lesson content is
- * shown: the student lesson page, the instructor "Student view", and the
+ * shown: the student lesson page, the instructor "Preview", and the
  * instructor editor surface (which carries the same .lesson-prose class, so
  * authors see numbered headings, figure plates and callouts while typing).
  *

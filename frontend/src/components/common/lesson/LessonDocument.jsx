@@ -9,7 +9,7 @@ import { prepareLessonContent, renderLessonContent } from './lessonContent.jsx';
 
 /**
  * The lesson reading layout, shared by the student lesson page and the
- * instructor's "Student view".
+ * instructor's "Preview".
  *
  * A container query (not the viewport) picks the grid, because the app
  * sidebar and the mission panel both change the width available:
