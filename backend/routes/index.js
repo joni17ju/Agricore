@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import accountRequestRoutes from './accountRequest.routes.js';
 import authRoutes from './auth.routes.js';
 import dashboardRoutes from './dashboard.routes.js';
 import healthRoutes from './health.routes.js';
@@ -17,6 +18,7 @@ const router = Router();
 router.use(healthRoutes);
 router.use(authRoutes);
 router.use(userRoutes);
+router.use(accountRequestRoutes);
 router.use(sectionRoutes);
 router.use(moduleRoutes);
 router.use(lessonRoutes);

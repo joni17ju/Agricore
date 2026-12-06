@@ -1,4 +1,5 @@
 import { Notification, NOTIFICATION_TYPES, User } from '../models/index.js';
+import { instructorsOfSection } from './instructorSections.js';
 
 /**
  * Creating notifications.
@@ -115,20 +116,28 @@ export async function notifyStudentAtRisk(student, { reason, averageScore }) {
 /**
  * A student registered and is waiting to be approved.
  *
- * Goes to every active instructor, not only those assigned to the chosen
- * section: a section with no assigned instructor would otherwise leave the
- * request invisible, and the account would sit pending forever.
+ * Goes only to the instructor(s) of the section the student chose. If nobody
+ * looks after that section, it goes to every active instructor instead (there
+ * is no admin role), where it shows in the "Unassigned" group, so the request
+ * is never lost.
  */
 export async function notifyAccountRequest(student, section) {
-  const instructors = await activeInstructors();
+  let instructors = [];
+  try {
+    instructors = await instructorsOfSection(section?._id ?? student.sectionId);
+  } catch (error) {
+    console.error('[notify] could not resolve section instructors', error.message);
+  }
+  if (instructors.length === 0) instructors = await activeInstructors();
+  const sectionName = section?.sectionName ?? 'a section';
   return create(
     instructors.map((instructor) => ({
       userId: instructor._id,
       type: NOTIFICATION_TYPES.ACCOUNT_REQUEST,
       title: 'New account request',
-      body: `${student.firstName} ${student.lastName} signed up for ${section?.sectionName ?? 'a section'} and is waiting for approval.`,
-      link: '/instructor/requests',
-      meta: { studentId: String(student._id) },
+      body: `${student.firstName} ${student.lastName} asked to join ${sectionName}.`,
+      link: section?._id ? `/instructor/requests?section=${section._id}` : '/instructor/requests',
+      meta: { studentId: String(student._id), sectionId: section?._id ? String(section._id) : null },
     })),
   );
 }

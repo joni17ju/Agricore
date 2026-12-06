@@ -38,6 +38,8 @@ export default function AuthPanel({ view, onChangeView, onClose }) {
   const navigate = useNavigate();
   // The reset flow owns its step titles and reports them up.
   const [resetTitle, setResetTitle] = useState('Reset password');
+  // The section the new student asked to join, for the "Request sent" screen.
+  const [pendingSection, setPendingSection] = useState('');
 
   /* Stable identity: the reset flow reports its title from an effect keyed on
      this callback, so a new function each render would loop. */
@@ -117,7 +119,10 @@ export default function AuthPanel({ view, onChangeView, onClose }) {
                   onClose?.();
                   navigate(ROLE_HOME[ROLES.STUDENT], { replace: true });
                 }}
-                onPendingApproval={() => onChangeView(AUTH_VIEWS.PENDING)}
+                onPendingApproval={(sectionName) => {
+                  setPendingSection(sectionName ?? '');
+                  onChangeView(AUTH_VIEWS.PENDING);
+                }}
               />
               <p className="auth-switch">
                 Already have an account?{' '}
@@ -142,9 +147,11 @@ export default function AuthPanel({ view, onChangeView, onClose }) {
               <span className="auth-pending__icon">
                 <Icon name="user-check" size={28} />
               </span>
-              <p>
-                Your account is waiting for approval by an instructor. You can sign in as soon as it has been
-                approved.
+              <p role="status">
+                {pendingSection
+                  ? <>Request sent. Your instructor for <strong>{pendingSection}</strong> will approve your account.</>
+                  : 'Request sent. Your instructor will approve your account.'}{' '}
+                You can sign in as soon as it has been approved.
               </p>
               <div className="auth-view__actions">
                 <Button onClick={() => onChangeView(AUTH_VIEWS.LOGIN)}>Back to sign in</Button>

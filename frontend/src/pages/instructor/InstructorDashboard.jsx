@@ -5,6 +5,8 @@ import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { getInstructorDashboard } from '../../services/analyticsService.js';
 import { listPendingStudents } from '../../services/userService.js';
+import { useClosedSections } from '../../hooks/useClosedSections.js';
+import { ClosedSectionsBanner } from '../../components/instructor/SectionPasswordNotice.jsx';
 import Button from '../../components/common/Button.jsx';
 import Card from '../../components/common/Card.jsx';
 import { Avatar, CountUp, ErrorState, LoadingState } from '../../components/common/Display.jsx';
@@ -24,10 +26,12 @@ export default function InstructorDashboard() {
     [user._id, sectionId],
   );
   /*
-   * Separate from the dashboard analytics on purpose: account requests are not
-   * section-scoped, so the section filter above must not hide them.
+   * Separate from the dashboard analytics on purpose: the section filter above
+   * must not hide requests. The server returns only this instructor's own
+   * sections' requests (and unassigned ones).
    */
   const pending = useAsync(listPendingStudents, []);
+  const { closed } = useClosedSections();
 
   if (isLoading && !data) return <LoadingState label="Loading dashboard…" />;
   if (error) return <ErrorState error={error} onRetry={reload} />;
@@ -40,6 +44,8 @@ export default function InstructorDashboard() {
         <h1 className="page-header__title anim-fade-up">Dashboard Overview</h1>
         {data.sections.length > 1 && <SectionFilter sections={data.sections} value={sectionId} onChange={setSectionId} />}
       </div>
+
+      <ClosedSectionsBanner sections={closed} />
 
       <section className="instructor-banner anim-fade-up">
         <div>
@@ -70,13 +76,13 @@ export default function InstructorDashboard() {
           icon="user-check"
           className="anim-fade-up pending-approvals"
           actions={
-            <Button size="sm" to="/instructor/requests" iconRight="arrow-right">
+            <Button size="sm" className="btn-touch" to="/instructor/requests" iconRight="arrow-right">
               Review {pending.data.length} request{pending.data.length === 1 ? '' : 's'}
             </Button>
           }
         >
           <p className="text-sm text-muted pending-approvals__intro">
-            These students cannot sign in until you approve them.
+            These students asked to join your sections. They cannot sign in until you approve them.
           </p>
           <ul className="pending-approvals__list">
             {pending.data.slice(0, 4).map((student) => (
@@ -84,7 +90,7 @@ export default function InstructorDashboard() {
                 <Avatar firstName={student.firstName} lastName={student.lastName} size={30} src={student.avatarUrl} />
                 <span>
                   <strong>{student.firstName} {student.lastName}</strong>
-                  <small>{student.email}</small>
+                  <small>{student.sectionName} · {student.email}</small>
                 </span>
               </li>
             ))}

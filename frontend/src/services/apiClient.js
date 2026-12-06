@@ -237,5 +237,6 @@ export const api = {
   get: (path, params) => call(`${path}${query(params)}`),
   post: (path, body) => call(path, { method: 'POST', body }),
   patch: (path, body) => call(path, { method: 'PATCH', body }),
+  put: (path, body) => call(path, { method: 'PUT', body }),
   del: (path) => call(path, { method: 'DELETE' }),
 };

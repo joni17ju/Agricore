@@ -8,6 +8,7 @@ import { assertGoodPassword, passwordContext } from '../utils/passwordCheck.js';
 import { validatePassword } from '../utils/passwordPolicy.js';
 import { TOO_MANY_ATTEMPTS, accountKeyOf, loginGuard } from '../utils/loginGuard.js';
 import { notifyAccountRequest } from '../utils/notify.js';
+import { verifySectionJoin } from '../utils/sectionPassword.js';
 
 const isBlankValue = (value) => value === undefined || value === null || String(value).trim() === '';
 
@@ -75,7 +76,12 @@ export async function login(req, res) {
    * is actionable, "contact your instructor" is not the same message.
    */
   if (user.status === 'pending') {
-    throw httpError(403, 'Your account is waiting for approval by your instructor.');
+    const section = user.sectionId ? await Section.findById(user.sectionId).select('sectionName').lean() : null;
+    const error = httpError(403, section
+      ? `Waiting for approval from your instructor in ${section.sectionName}.`
+      : 'Your account is waiting for approval by your instructor.');
+    error.code = 'pending_approval';
+    throw error;
   }
   if (user.status !== 'active') {
     throw httpError(403, 'This account has been deactivated. Please contact your instructor.');
@@ -87,15 +93,18 @@ export async function login(req, res) {
 /**
  * POST /api/auth/register  { firstName, lastName, email, password, schoolId, sectionId }
  *
- * Students only. Instructor accounts are created from the seed or directly in
- * the database, never through this route, so an attempt to register as one is
- * refused rather than quietly downgraded to a student.
+ * Students only. Instructor accounts are set up by the school (from the seed or
+ * scripts/create-instructor.js), never through this route, so an attempt to
+ * register as one is refused rather than quietly downgraded to a student.
+ *
+ * The student must also send `sectionPassword`, the section's join password
+ * from their instructor. A wrong or missing one creates nothing.
  *
  * A new student lands as `pending` and cannot sign in until an instructor
  * approves them, so no token is issued here.
  */
 export async function register(req, res) {
-  const { firstName, lastName, email, password, role = 'student', schoolId = null, sectionId = null, acceptedTerms, termsVersion } = req.body ?? {};
+  const { firstName, lastName, email, password, role = 'student', schoolId = null, sectionId = null, sectionPassword, acceptedTerms, termsVersion } = req.body ?? {};
 
   /*
    * The register form now requires agreeing to the Terms of Use and Privacy
@@ -119,29 +128,33 @@ export async function register(req, res) {
     throw httpError(403, 'Only student accounts can be created here. Instructor accounts are set up by the school.');
   }
 
-  const normalisedEmail = String(email).trim().toLowerCase();
-  if (await User.findOne({ email: normalisedEmail })) throw httpError(409, 'That email address is already registered.');
-
-  // Students are identified by a school ID in the YYYY-NNNN format, and it
-  // must be unique.
+  // Students are identified by a school ID in the YYYY-NNNN format.
   const normalisedSchoolId = normalizeSchoolId(schoolId);
   if (!normalisedSchoolId) throw httpError(400, 'School ID number is required.');
   if (!isValidStudentId(normalisedSchoolId)) {
     throw httpError(400, `School ID number must be in the format ${SCHOOL_ID_FORMAT}.`);
   }
+
+  /*
+   * The section and its password, checked before anything is looked up or
+   * written. toObjectId turns a junk id into a 400. verifySectionJoin gives
+   * one answer for a wrong password, a closed section and a section that does
+   * not exist, and counts wrong tries (429 after too many).
+   */
+  if (isBlankValue(sectionId)) throw httpError(400, 'Select your section.');
+  let section;
+  try {
+    section = await verifySectionJoin({ sectionId: toObjectId(sectionId, 'section id'), password: sectionPassword, address: req.ip });
+  } catch (error) {
+    if (error.retryAfter) res.set('Retry-After', String(error.retryAfter));
+    throw error;
+  }
+
+  const normalisedEmail = String(email).trim().toLowerCase();
+  if (await User.findOne({ email: normalisedEmail })) throw httpError(409, 'That email address is already registered.');
   if (await User.findOne({ schoolId: normalisedSchoolId })) {
     throw httpError(409, 'That school ID number is already registered.');
   }
-
-  /*
-   * The section comes from a dropdown of real sections, so it is a controlled
-   * value and treated as one: resolved against the collection rather than
-   * trusted as a string. toObjectId is what turns a junk value into a 400 —
-   * Section.findById would raise a CastError and surface as a 500 instead.
-   */
-  if (isBlankValue(sectionId)) throw httpError(400, 'Select your section.');
-  const section = await Section.findById(toObjectId(sectionId, 'section id'));
-  if (!section) throw httpError(400, 'That section does not exist.');
 
   const user = await User.create({
     role: 'student',

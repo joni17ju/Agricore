@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
-import { seedFixture, startTestServer } from './helpers.js';
+import { TEST_SECTION_PASSWORD, seedFixture, startTestServer } from './helpers.js';
 
 let ctx;
 let fx;
@@ -52,7 +52,7 @@ describe('routes that return student data refuse anonymous requests', () => {
     assert.equal((await ctx.call('GET', '/health')).status, 200);
     const options = await ctx.call('GET', '/sections/options');
     assert.equal(options.status, 200);
-    assert.deepEqual(Object.keys(options.body[0]).sort(), ['_id', 'sectionName']);
+    assert.deepEqual(Object.keys(options.body[0]).sort(), ['_id', 'instructorName', 'sectionName']);
   });
 });
 
@@ -121,6 +121,7 @@ describe('student records', () => {
 
 describe('registration terms', () => {
   const details = (n) => ({
+    sectionPassword: TEST_SECTION_PASSWORD,
     firstName: 'New',
     lastName: `Student${n}`,
     email: `new${n}@example.test`,

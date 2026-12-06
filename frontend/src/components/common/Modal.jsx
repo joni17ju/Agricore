@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Button, { IconButton } from './Button.jsx';
 
 const CLOSE_ANIMATION_MS = 180;
+// Open dialogs, newest last: only the top one answers Esc and Tab (a dialog can open over another).
+const openDialogs = [];
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
  * Accessible modal with fade/scale transitions.
@@ -28,6 +31,8 @@ export default function Modal({
   label,
 }) {
   const [isRendered, setIsRendered] = useState(isOpen);
+  // Unique per dialog, so two dialogs open at once never share a title id.
+  const titleId = useId();
   const dialogRef = useRef(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -47,14 +52,39 @@ export default function Modal({
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     dialogRef.current?.focus();
+    const me = dialogRef;
+    openDialogs.push(me);
 
     const onKeyDown = (event) => {
-      if (event.key === 'Escape' && dismissible) onCloseRef.current?.();
+      if (openDialogs[openDialogs.length - 1] !== me) return;
+      if (event.key === 'Escape' && dismissible) {
+        onCloseRef.current?.();
+        return;
+      }
+      // Keep Tab inside the dialog (a focus trap), so keyboard users never land behind it.
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+      const focusable = [...dialogRef.current.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null || el === document.activeElement);
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialogRef.current.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const inside = dialogRef.current.contains(document.activeElement);
+      if (event.shiftKey && (document.activeElement === first || !inside || document.activeElement === dialogRef.current)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !inside)) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', onKeyDown);
+      openDialogs.splice(openDialogs.indexOf(me), 1);
       previousFocus?.focus?.();
     };
   }, [isOpen, dismissible]);
@@ -74,13 +104,13 @@ export default function Modal({
         role="dialog"
         aria-modal="true"
         // Without a rendered title there is nothing to point aria-labelledby at.
-        {...(bare ? { 'aria-label': label ?? 'Dialog' } : { 'aria-labelledby': 'modal-title' })}
+        {...(bare ? { 'aria-label': label ?? 'Dialog' } : { 'aria-labelledby': titleId })}
         tabIndex={-1}
       >
         {!bare && (
           <header className="modal__header">
             <div>
-              <h2 id="modal-title" className="modal__title">{title}</h2>
+              <h2 id={titleId} className="modal__title">{title}</h2>
               {description && <p className="modal__description">{description}</p>}
             </div>
             {dismissible && <IconButton icon="x" label="Close" onClick={onClose} />}

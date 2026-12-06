@@ -42,7 +42,8 @@ const sections = await sectionsRes.json();
 const sectionId = sections[0]?._id;
 
 console.log('Registration — school ID rules:');
-const base = { role: 'student', firstName: 'Test', lastName: 'Student', password: PASSWORD, sectionId };
+// The demo section password set by scripts/seed.js (docs/section-passwords.md).
+const base = { role: 'student', firstName: 'Test', lastName: 'Student', password: PASSWORD, sectionId, sectionPassword: process.env.SEED_SECTION_PASSWORD ?? 'demo-join-2026' };
 
 const missing = await call('/auth/register', { method: 'POST', body: { ...base, email: 'id.test1@dorsu.edu.ph' } });
 check('missing school ID → 400', missing.status === 400, `"${missing.data?.message}"`);

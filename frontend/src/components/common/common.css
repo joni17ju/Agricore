@@ -783,3 +783,7 @@ body:has(.scroll-top.is-visible) .toast-region { bottom: calc(var(--space-4) + 4
   background: var(--white);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
 }
+
+/* 44 px touch targets for dialog buttons and for buttons marked btn-touch. */
+.modal__footer .btn, .btn.btn-touch { min-height: 44px; }
+.modal__header .icon-btn { min-width: 44px; min-height: 44px; }

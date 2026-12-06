@@ -1,5 +1,5 @@
 /**
- * Instructor management forms: add and edit students, move them between
+ * Instructor management forms: move students between
  * sections, and create, rename and assign sections.
  *
  * These were the administrator's forms before that role was removed. Roles can
@@ -8,11 +8,10 @@
  */
 import { useEffect, useState } from 'react';
 import Button from '../common/Button.jsx';
-import { ReadOnlyInput, SelectInput, TextInput } from '../common/Form.jsx';
+import { SelectInput, TextInput } from '../common/Form.jsx';
 import Icon from '../common/Icon.jsx';
 import Modal from '../common/Modal.jsx';
-import PasswordFeedback, { passwordReady } from '../common/PasswordFeedback.jsx';
-import { suggestPassword } from '../../utils/passwordSuggest.js';
+import { SECTION_PASSWORD_HINT, SECTION_PASSWORD_MAX } from '../../services/sectionService.js';
 
 
 function useFormState(isOpen, initial) {
@@ -47,87 +46,8 @@ function useFormState(isOpen, initial) {
   return { form, setForm, error, errorCode, isSaving, submit, update: (field) => (event) => setForm((f) => ({ ...f, [field]: event.target.value })) };
 }
 
-/** Edits never send the school ID: it cannot be changed once the account exists. */
-const withoutSchoolId = ({ schoolId: _schoolId, ...rest }) => rest;
 
 const ErrorBanner = ({ error }) => (error ? <div className="form-error"><Icon name="alert" size={16} /> {error}</div> : null);
-
-/** Add a student, or edit an existing one's details. */
-export function StudentFormModal({ isOpen, student, sections, onClose, onSubmit }) {
-  const isEdit = Boolean(student);
-  const { form, setForm, error, errorCode, isSaving, submit, update } = useFormState(isOpen, {
-    firstName: student?.firstName ?? '',
-    lastName: student?.lastName ?? '',
-    email: student?.email ?? '',
-    schoolId: student?.schoolId ?? '',
-    sectionId: student?.sectionId ?? sections[0]?._id ?? '',
-    // Adding: a starting password the student can change later (a suggestion, which the instructor may replace).
-    ...(student ? {} : { password: suggestPassword() }),
-  });
-  const person = { firstName: form.firstName, lastName: form.lastName, email: form.email, schoolId: form.schoolId };
-  const passwordProblem = errorCode === 'weak_password' ? error : '';
-  const canAdd = isEdit || passwordReady(form.password, undefined, person);
-
-  return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title={isEdit ? 'Edit student' : 'Add student'}
-      description={
-        isEdit
-          ? 'Update their details or move them to another section.'
-          : 'The account is active straight away, because adding it here counts as approving it.'
-      }
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button icon={isEdit ? 'save' : 'user-plus'} isLoading={isSaving} disabled={!canAdd} onClick={() => submit(() => onSubmit(isEdit ? withoutSchoolId(form) : form))}>
-            {isEdit ? 'Save changes' : 'Add student'}
-          </Button>
-        </>
-      }
-    >
-      <div className="stack">
-        <ErrorBanner error={passwordProblem ? '' : error} />
-        <div className="form-grid">
-          <TextInput label="First name" value={form.firstName} onChange={update('firstName')} required />
-          <TextInput label="Last name" value={form.lastName} onChange={update('lastName')} required />
-          <div className="span-2"><TextInput label="Email address" type="email" value={form.email} onChange={update('email')} required /></div>
-          {isEdit ? (
-            <ReadOnlyInput label="School ID" value={form.schoolId} hint="School ID cannot be changed." />
-          ) : (
-            <TextInput label="School ID" value={form.schoolId} onChange={update('schoolId')} placeholder="2023-0795" hint="Set once. It cannot be changed later." />
-          )}
-          <SelectInput
-            label="Section"
-            value={form.sectionId}
-            onChange={update('sectionId')}
-            options={sections.map((section) => ({ value: section._id, label: section.sectionName }))}
-          />
-          {!isEdit && (
-            <div className="span-2">
-              <TextInput
-                label="Starting password"
-                type="password"
-                autoComplete="new-password"
-                value={form.password}
-                onChange={update('password')}
-                aria-describedby="add-student-password-help"
-                aria-invalid={Boolean(passwordProblem)}
-                required
-              />
-              <div className="pw-temp">
-                <Button variant="secondary" size="sm" icon="refresh" onClick={() => setForm((f) => ({ ...f, password: suggestPassword(person) }))}>Suggest another</Button>
-                <span className="text-muted text-sm">Give it to the student; they can change it in their settings.</span>
-              </div>
-              <PasswordFeedback id="add-student-password-help" password={form.password} context={person} serverError={passwordProblem} />
-            </div>
-          )}
-        </div>
-      </div>
-    </Modal>
-  );
-}
 
 /** Move a student to another section. */
 export function EnrollModal({ student, sections, onClose, onSubmit }) {
@@ -154,9 +74,14 @@ export function EnrollModal({ student, sections, onClose, onSubmit }) {
   );
 }
 
-export function SectionFormModal({ isOpen, section, instructors, onClose, onSubmit }) {
+/**
+ * Create a section (name and the required section password, typed twice) or
+ * rename one. The section password is never shown again after it is saved.
+ */
+export function SectionFormModal({ isOpen, section, instructors = [], onClose, onSubmit }) {
   const isEdit = Boolean(section);
-  const { form, error, isSaving, submit, update } = useFormState(isOpen, { sectionName: section?.sectionName ?? '', instructorId: '' });
+  const { form, error, isSaving, submit, update } = useFormState(isOpen, { sectionName: section?.sectionName ?? '', instructorId: '', joinPassword: '', confirmJoinPassword: '' });
+  const mismatch = !isEdit && form.confirmJoinPassword !== '' && form.joinPassword !== form.confirmJoinPassword;
   return (
     <Modal
       isOpen={isOpen}
@@ -170,18 +95,105 @@ export function SectionFormModal({ isOpen, section, instructors, onClose, onSubm
         </>
       }
     >
-      <div className="stack">
+      <form className="stack" onSubmit={(event) => { event.preventDefault(); submit(() => onSubmit(form)); }} noValidate>
         <ErrorBanner error={error} />
-        <TextInput label="Section name" value={form.sectionName} onChange={update('sectionName')} placeholder="BSA 1-D" required />
+        <TextInput label="Section name" value={form.sectionName} onChange={update('sectionName')} placeholder="BSA 1-D" maxLength={60} required />
         {!isEdit && (
-          <SelectInput
-            label="Instructor (optional)"
-            value={form.instructorId}
-            onChange={update('instructorId')}
-            options={[{ value: '', label: 'Assign later' }, ...instructors.map((i) => ({ value: i._id, label: `Prof. ${i.firstName} ${i.lastName}` }))]}
-          />
+          <>
+            <TextInput
+              label="Section password"
+              type="password"
+              autoComplete="new-password"
+              value={form.joinPassword}
+              onChange={update('joinPassword')}
+              hint={SECTION_PASSWORD_HINT}
+              maxLength={SECTION_PASSWORD_MAX}
+              required
+            />
+            <TextInput
+              label="Type the section password again"
+              type="password"
+              autoComplete="new-password"
+              value={form.confirmJoinPassword}
+              onChange={update('confirmJoinPassword')}
+              error={mismatch ? 'The two section passwords do not match.' : undefined}
+              maxLength={SECTION_PASSWORD_MAX}
+              required
+            />
+            {instructors.length > 0 && (
+              <SelectInput
+                label="Instructor"
+                value={form.instructorId}
+                onChange={update('instructorId')}
+                options={[{ value: '', label: 'Me' }, ...instructors.map((i) => ({ value: i._id, label: `Prof. ${i.firstName} ${i.lastName}` }))]}
+              />
+            )}
+          </>
         )}
-      </div>
+        {/* Lets Enter submit; the visible buttons are in the footer. */}
+        <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
+      </form>
+    </Modal>
+  );
+}
+
+/**
+ * Set or change a section password. Asks for the instructor's own account
+ * password first, then the new section password twice.
+ */
+export function SectionPasswordModal({ section, onClose, onSubmit }) {
+  const isOpen = Boolean(section);
+  const { form, error, isSaving, submit, update } = useFormState(isOpen, { currentPassword: '', joinPassword: '', confirmJoinPassword: '' });
+  const mismatch = form.confirmJoinPassword !== '' && form.joinPassword !== form.confirmJoinPassword;
+  const send = () => submit(() => onSubmit({ ...form, sectionName: section?.sectionName }));
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={section?.isOpen ? 'Change section password' : 'Set section password'}
+      description={section?.sectionName}
+      size="sm"
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button icon="save" isLoading={isSaving} onClick={send}>Save password</Button>
+        </>
+      }
+    >
+      <form className="stack" onSubmit={(event) => { event.preventDefault(); send(); }} noValidate>
+        <ErrorBanner error={error} />
+        <TextInput
+          label="Your account password"
+          type="password"
+          autoComplete="current-password"
+          value={form.currentPassword}
+          onChange={update('currentPassword')}
+          hint="To confirm it is you."
+          required
+        />
+        <TextInput
+          label="New section password"
+          type="password"
+          autoComplete="new-password"
+          value={form.joinPassword}
+          onChange={update('joinPassword')}
+          hint={SECTION_PASSWORD_HINT}
+          maxLength={SECTION_PASSWORD_MAX}
+          required
+        />
+        <TextInput
+          label="Type the new section password again"
+          type="password"
+          autoComplete="new-password"
+          value={form.confirmJoinPassword}
+          onChange={update('confirmJoinPassword')}
+          error={mismatch ? 'The two section passwords do not match.' : undefined}
+          maxLength={SECTION_PASSWORD_MAX}
+          required
+        />
+        <p className="text-sm text-muted">Students already in this section, or waiting for approval, stay as they are.</p>
+        <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
+      </form>
     </Modal>
   );
 }

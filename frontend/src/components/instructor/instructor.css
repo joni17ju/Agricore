@@ -757,3 +757,44 @@ a.module-card:hover .module-card__edit { transform: scale(1.12); background: var
 .rte-help__row dd { margin: 0; color: var(--text-muted); }
 .rte-help__note { margin: 0; padding: 0 var(--space-5) var(--space-3); color: var(--text-muted); }
 @media (max-width: 640px) { .rte-help__row { grid-template-columns: 1fr; gap: 2px; } }
+
+/* ───────── Section passwords: reminders, My sections, requests by section ───────── */
+.closed-sections-banner { display: flex; flex-direction: column; gap: var(--space-2); margin-bottom: var(--space-4); }
+.closed-sections-banner__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: 10px 14px; border: 1px solid var(--amber-200); border-radius: var(--radius-md); background: var(--amber-100); color: var(--amber-700); }
+.closed-sections-banner__row .icon { flex-shrink: 0; color: var(--amber-600); }
+.closed-sections-banner__row p { flex: 1 1 14rem; min-width: 0; margin: 0; color: #5c3a06; overflow-wrap: anywhere; }
+.closed-sections-banner__row .btn { min-height: 44px; }
+.closed-sections-list { margin: var(--space-2) 0; padding-left: 1.2rem; }
+
+.my-sections { margin-bottom: var(--space-5); }
+.my-sections__intro { margin: 0 0 var(--space-3); }
+.my-sections__list { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.my-sections__row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-3); padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+.my-sections__name { display: flex; flex-direction: column; min-width: 0; }
+.my-sections__name strong { overflow-wrap: anywhere; }
+.my-sections__name small { color: var(--text-muted); }
+.my-sections__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: flex-end; }
+.my-sections__actions .btn { min-height: 44px; }
+.section-status { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
+.section-status__dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+.section-status.is-open { color: var(--green-700); }
+.section-status.is-open .section-status__dot { background: var(--green-500); box-shadow: 0 0 0 3px var(--green-100); }
+.section-status.is-closed { color: var(--amber-700); }
+.section-status.is-closed .section-status__dot { background: var(--amber-500); }
+.sections-all-title { margin: var(--space-2) 0 var(--space-3); font-size: var(--text-lg); }
+@media (max-width: 720px) {
+  .my-sections__row { grid-template-columns: minmax(0, 1fr); }
+  .my-sections__actions { justify-content: flex-start; }
+  .my-sections__actions .btn { flex: 1 1 12rem; }
+}
+
+.request-views { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+.request-view { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%; padding: 6px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink-soft, #2c3a31); font: inherit; font-weight: 600; cursor: pointer; }
+.request-view span:first-child { overflow-wrap: anywhere; }
+.request-view:hover { border-color: var(--green-400); }
+.request-view:focus-visible { outline: 3px solid var(--green-400); outline-offset: 2px; }
+.request-view.is-active { border-color: var(--green-700); background: var(--green-700); color: #fff; }
+.request-view__count { min-width: 1.6em; padding: 0 6px; border-radius: 999px; background: var(--surface-muted, #f2efe6); color: var(--text-muted); font-size: var(--text-sm); text-align: center; }
+.request-view__count.has-some { background: var(--amber-100); color: var(--amber-700); }
+.request-view.is-active .request-view__count { background: #fff; color: var(--green-800); }
+.request-note { margin: 0 0 var(--space-3); }

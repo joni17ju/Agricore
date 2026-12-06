@@ -1,19 +1,17 @@
 /**
  * The password policy (utils/passwordPolicy.js, the same file on the
  * frontend): the rules themselves, the same rules on every route that sets a
- * password (registration, password reset, change password, the instructor's
- * Add Student), existing accounts still signing in, and the light limit on
+ * password (registration, password reset, change password), existing accounts still signing in, and the light limit on
  * failed sign-ins (429, then back to normal).
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import bcrypt from 'bcryptjs';
 import { after, before, beforeEach, describe, test } from 'node:test';
-import { seedFixture, startTestServer } from './helpers.js';
+import { TEST_SECTION_PASSWORD, seedFixture, startTestServer } from './helpers.js';
 import { PASSWORD_MESSAGES, validatePassword } from '../utils/passwordPolicy.js';
 import * as browserPolicy from '../../frontend/src/utils/passwordPolicy.js';
 import { LOGIN_LIMITS, loginGuard } from '../utils/loginGuard.js';
-import { temporaryPassword } from '../utils/passwordCheck.js';
 import { issueResetToken } from '../middleware/auth.js';
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -78,9 +76,6 @@ describe('the password rules', () => {
     for (const p of samples) assert.deepEqual(browserPolicy.validatePassword(p, PERSON), validatePassword(p, PERSON), p);
   });
 
-  test('a server-made temporary password always meets the rules', () => {
-    for (let i = 0; i < 200; i += 1) assert.ok(validatePassword(temporaryPassword(PERSON), PERSON).ok);
-  });
 });
 
 let ctx;
@@ -103,7 +98,7 @@ describe('the rules on every route that sets a password', () => {
   const noEcho = (res, password) => assert.ok(!JSON.stringify(res.body).includes(password), 'the password is never sent back');
 
   test('registration: weak refused with every problem listed; a good one accepted', async () => {
-    const body = (password, n) => ({ firstName: 'Maria', lastName: 'Santos', email: `maria${n}@example.test`, password, schoolId: `2024-77${n}0`, sectionId: fx.sectionA._id, acceptedTerms: true });
+    const body = (password, n) => ({ firstName: 'Maria', lastName: 'Santos', email: `maria${n}@example.test`, password, schoolId: `2024-77${n}0`, sectionId: fx.sectionA._id, sectionPassword: TEST_SECTION_PASSWORD, acceptedTerms: true });
     for (const [i, weak] of ['jjjjjjjj', '12345678', 'password1', 'short1', 'nonumbers', 'Maria2026x', 'santos20247710'].entries()) {
       const r = await ctx.call('POST', '/auth/register', { body: body(weak, 1) });
       assert.equal(r.status, 400, weak);
@@ -139,20 +134,6 @@ describe('the rules on every route that sets a password', () => {
     }
     assert.equal((await reset('correct horse battery staple 7')).status, 200);
     assert.equal((await login(fx.ben.email, 'correct horse battery staple 7')).status, 200);
-  });
-
-  test('instructor Add Student: a typed password follows the rules; none given means a random one, shown once', async () => {
-    const add = (n, extra) => ctx.call('POST', '/users', { token: fx.tokens.teachA, body: { firstName: 'Lito', lastName: 'Reyes', email: `lito${n}@example.test`, schoolId: `2024-55${n}0`, sectionId: fx.sectionA._id, ...extra } });
-    for (const weak of ['jjjjjjjj', 'password1', 'agricore123', 'Lito2026x']) assert.equal((await add(1, { password: weak })).status, 400, weak);
-    const typed = await add(2, { password: 'Harvest 2026' });
-    assert.equal(typed.status, 201, JSON.stringify(typed.body));
-    assert.equal(typed.body.temporaryPassword, undefined, 'a typed password is not sent back');
-    assert.equal((await login('lito2@example.test', 'Harvest 2026')).status, 200);
-    const made = await add(3, {});
-    assert.equal(made.status, 201);
-    assert.ok(validatePassword(made.body.temporaryPassword).ok, 'the server-made password meets the rules');
-    assert.equal((await login('lito3@example.test', made.body.temporaryPassword)).status, 200);
-    assert.notEqual((await login('lito3@example.test', 'agricore123')).status, 200, 'no shared default any more');
   });
 
   test('existing accounts keep signing in, even with a weak password; the settings tip flag follows', async () => {

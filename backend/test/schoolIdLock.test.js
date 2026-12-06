@@ -1,6 +1,5 @@
 /**
- * A student's school ID is set once (registration, or an instructor adding the
- * student) and can never be changed afterwards, by an instructor or by the
+ * A student's school ID is set once (at registration) and can never be changed afterwards, by an instructor or by the
  * student. Runs on an in-memory MongoDB only (see helpers.js).
  */
 import assert from 'node:assert/strict';
@@ -78,41 +77,5 @@ describe('an existing account keeps its school ID', () => {
     const id = await stored(fx.cara);
     const r = await ctx.call('POST', '/auth/login', { body: { identifier: id, password: 'secret-pass-1' } });
     assert.equal(r.status, 200);
-  });
-});
-
-describe('creating a student still takes a school ID', () => {
-  test('an instructor adds a student with a school ID', async () => {
-    const r = await ctx.call('POST', '/users', {
-      token: fx.tokens.teachA,
-      body: { firstName: 'New', lastName: 'Student', email: 'new.student@example.test', schoolId: '2025-0101', sectionId: String(fx.sectionA._id) },
-    });
-    assert.equal(r.status, 201);
-    assert.equal(r.body.schoolId, '2025-0101');
-  });
-
-  test('a duplicate school ID is refused on creation', async () => {
-    const r = await ctx.call('POST', '/users', {
-      token: fx.tokens.teachA,
-      body: { firstName: 'Dup', lastName: 'Student', email: 'dup.student@example.test', schoolId: '2025-0101', sectionId: String(fx.sectionA._id) },
-    });
-    assert.equal(r.status, 409);
-  });
-
-  test('a badly formatted school ID is refused on creation', async () => {
-    const r = await ctx.call('POST', '/users', {
-      token: fx.tokens.teachA,
-      body: { firstName: 'Bad', lastName: 'Format', email: 'bad.format@example.test', schoolId: 'ABC', sectionId: String(fx.sectionA._id) },
-    });
-    assert.equal(r.status, 400);
-  });
-
-  test('a student may still be added without a school ID', async () => {
-    const r = await ctx.call('POST', '/users', {
-      token: fx.tokens.teachA,
-      body: { firstName: 'Blank', lastName: 'Id', email: 'blank.id@example.test', schoolId: '', sectionId: String(fx.sectionA._id) },
-    });
-    assert.equal(r.status, 201);
-    assert.equal(r.body.schoolId, null);
   });
 });

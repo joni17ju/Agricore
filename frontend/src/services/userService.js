@@ -7,7 +7,6 @@
  * touches only their own record through PATCH /users/:id.
  */
 import { ROLES, USER_STATUS } from '../constants/roles.js';
-import { passwordMessage, validatePassword } from '../utils/passwordPolicy.js';
 import { MAX_MOCK_UPLOAD_BYTES } from '../constants/rules.js';
 import { isBlank, isValidEmail, normalizeEmail } from '../utils/validation.js';
 import { api } from './apiClient.js';
@@ -44,36 +43,6 @@ export async function listUsers(filters = {}) {
 
 export function getUser(userId) {
   return requireUser(userId);
-}
-
-/**
- * An instructor adds a student directly.
- *
- * Students only — instructor accounts come from the seed or the database, and
- * the server refuses anything else here. An account made this way is active
- * straight away: an instructor creating it is the approval.
- *
- * The starting password is the one the instructor chose (it follows the same
- * password rules as any other), or, when none is given, one the server makes
- * and returns once as `temporaryPassword`.
- */
-export async function createStudent({ firstName, lastName, email, schoolId, sectionId, password }) {
-  if (isBlank(firstName) || isBlank(lastName)) throw new ServiceError('First and last name are required.');
-  if (isBlank(sectionId)) throw new ServiceError('Choose a section.');
-  if (!isBlank(password)) {
-    const result = validatePassword(String(password), { firstName, lastName, email, schoolId });
-    if (!result.ok) throw new ServiceError(passwordMessage(result), 400, 'weak_password', result.problems.map((p) => p.message));
-  }
-  return api.post('/users', {
-    ...(isBlank(password) ? {} : { password: String(password) }),
-    role: ROLES.STUDENT,
-    firstName: String(firstName).trim(),
-    lastName: String(lastName).trim(),
-    email: validateEmail(email),
-    schoolId: isBlank(schoolId) ? null : String(schoolId).trim(),
-    sectionId,
-    status: USER_STATUS.ACTIVE,
-  });
 }
 
 export async function updateUser(userId, changes) {
@@ -132,36 +101,38 @@ export async function deleteUser(userId) {
 // ───────── Account requests ─────────
 
 /**
- * Students waiting to be approved.
+ * Account requests, per section: students who typed their section's password
+ * and wait for an instructor of that section. The server returns only this
+ * instructor's sections (and unassigned requests, which every instructor sees).
  *
- * Every pending student, not only those in the instructor's own sections: a
- * section with no assigned instructor would otherwise leave its requests
- * invisible and the accounts stuck pending forever.
+ * @returns {Promise<{ sections: { _id: string, sectionName: string, pendingCount: number }[],
+ *   unassigned: { pendingCount: number }, requests: object[] }>}
  */
-export function listPendingStudents() {
-  return api.get('/users', { role: ROLES.STUDENT, status: USER_STATUS.PENDING });
+export function listAccountRequests() {
+  return api.get('/account-requests');
 }
 
-/** Approve a pending student. The server notifies them. */
-export async function approveStudent(studentId) {
-  await requireUser(studentId, ROLES.STUDENT);
-  return api.patch(`/users/${studentId}`, { status: USER_STATUS.ACTIVE }).finally(() => invalidateUser(studentId));
+/** The pending requests as a flat list (dashboard and the nav badge). */
+export async function listPendingStudents() {
+  return (await listAccountRequests()).requests;
+}
+
+/** Approve one request. The section stays the one the student chose; the server notifies them. */
+export function approveStudent(studentId) {
+  return api.post(`/account-requests/${studentId}/approve`).finally(() => invalidateUser(studentId));
+}
+
+/** Approve every request for one of this instructor's own sections. */
+export function approveAllInSection(sectionId) {
+  return api.post('/account-requests/approve-all', { sectionId });
 }
 
 /**
- * Reject a request by deleting the pending record.
- *
- * Deliberately a delete rather than a "rejected" status: the account was never
- * usable, nothing references it, and removing it frees the email and school ID
- * so the person can register again after fixing whatever was wrong. A rejected
- * row would sit in the table forever blocking both.
+ * Reject a request: the pending record is removed, so the person can sign up
+ * again (with the right section) after fixing whatever was wrong.
  */
-export async function rejectStudent(studentId) {
-  const student = await requireUser(studentId, ROLES.STUDENT);
-  if (student.status !== USER_STATUS.PENDING) {
-    throw new ServiceError('Only a pending request can be rejected.', 409);
-  }
-  return api.del(`/users/${studentId}`).finally(() => invalidateUser(studentId));
+export function rejectStudent(studentId) {
+  return api.del(`/account-requests/${studentId}`).finally(() => invalidateUser(studentId));
 }
 
 // ───────── Instructor roster (Proposal Fig 26) ─────────

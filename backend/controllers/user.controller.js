@@ -1,15 +1,18 @@
-import bcrypt from 'bcryptjs';
 import { User } from '../models/index.js';
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
-import { SCHOOL_ID_FORMAT, isValidStudentId, normalizeSchoolId } from '../utils/identifiers.js';
+import { normalizeSchoolId } from '../utils/identifiers.js';
+import { isHiddenRequest, requestScope } from '../utils/instructorSections.js';
 import { notifyAccountApproved } from '../utils/notify.js';
-import { assertGoodPassword, temporaryPassword } from '../utils/passwordCheck.js';
 
 /** Never send the password hash to a client. */
 const PUBLIC_FIELDS = '-passwordHash';
 
-
-/** GET /api/users?role=&sectionId=&status=&search= */
+/**
+ * GET /api/users?role=&sectionId=&status=&search=
+ *
+ * A pending account request for another instructor's section is left out:
+ * an instructor sees only requests for their own sections (and unassigned ones).
+ */
 export async function listUsers(req, res) {
   const { role, sectionId, status, search } = req.query;
   const filter = {};
@@ -20,7 +23,16 @@ export async function listUsers(req, res) {
     const term = new RegExp(search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
     filter.$or = [{ firstName: term }, { lastName: term }, { email: term }, { schoolId: term }];
   }
-  res.json(await User.find(filter).select(PUBLIC_FIELDS).sort({ lastName: 1, firstName: 1 }));
+  const users = await User.find(filter).select(PUBLIC_FIELDS).sort({ lastName: 1, firstName: 1 });
+  const scope = await requestScope(req.user);
+  const visible = [];
+  for (const user of users) if (!(await isHiddenRequest(req.user, user, scope))) visible.push(user);
+  res.json(visible);
+}
+
+/** 404 for a pending request this instructor may not handle (it is not theirs to know about). */
+async function assertRequestVisible(actor, target) {
+  if (actor.role === 'instructor' && (await isHiddenRequest(actor, target))) throw httpError(404, 'User not found.');
 }
 
 /**
@@ -38,6 +50,7 @@ export async function getUser(req, res) {
   }
   const user = await User.findById(id).select(PUBLIC_FIELDS);
   if (!user) throw httpError(404, 'User not found.');
+  await assertRequestVisible(req.user, user);
   res.json(user);
 }
 
@@ -50,8 +63,8 @@ export async function getUser(req, res) {
  * mission-attempt controller, from stored attempts, and this route will not
  * write them at all.
  *
- * `schoolId` is absent too: it is set once, at registration or when an
- * instructor adds the student, and never changed afterwards (see
+ * `schoolId` is absent too: it is set once, at registration, and never
+ * changed afterwards (see
  * schoolIdChangeRefusal).
  */
 const EDITABLE = ['firstName', 'lastName', 'email', 'sectionId', 'assignedSectionIds', 'avatarUrl', 'status', 'role'];
@@ -116,10 +129,19 @@ function isDeactivating(updates, target) {
 /** PATCH /api/users/:id — the instructor management screens, and avatar upload. */
 export async function updateUser(req, res) {
   const user = await findOr404(User, req.params.id, 'User');
+  await assertRequestVisible(req.user, user);
   const updates = Object.fromEntries(Object.entries(req.body ?? {}).filter(([key]) => EDITABLE.includes(key)));
 
   const refusal = managementRefusal(req.user, user, { isDestructive: isDeactivating(updates, user) });
   if (refusal) throw httpError(403, refusal);
+
+  /*
+   * A pending student asked to join one section with its password. Approving
+   * them must not move them: the section of a request cannot be changed.
+   */
+  if (user.status === 'pending' && 'sectionId' in updates && String(updates.sectionId ?? '') !== String(user.sectionId ?? '')) {
+    throw httpError(403, 'A request stays in the section the student chose. Reject it if it is in the wrong section.');
+  }
 
   const schoolIdRefusal = schoolIdChangeRefusal(req.body, user);
   if (schoolIdRefusal) throw httpError(403, schoolIdRefusal);
@@ -160,6 +182,7 @@ export async function updateUser(req, res) {
 /** DELETE /api/users/:id — instructors removing a student account. */
 export async function deleteUser(req, res) {
   const user = await findOr404(User, req.params.id, 'User');
+  await assertRequestVisible(req.user, user);
 
   const refusal = managementRefusal(req.user, user, { isDestructive: true });
   if (refusal) throw httpError(403, refusal);
@@ -168,58 +191,19 @@ export async function deleteUser(req, res) {
   res.json({ deleted: true });
 }
 
+/** Message for the removed "Add student" route. */
+export const ADD_STUDENT_REMOVED = 'Adding students here was removed. Students now sign up on the register page with their section password, and you approve them under Account Requests.';
+
 /**
- * POST /api/users — an instructor adds a student directly.
+ * POST /api/users — removed.
  *
- * Students added this way skip the approval queue, because an instructor
- * creating the account *is* the approval. They get the shared starting
- * password so they can sign in; a real deployment would email an invite or
- * force a reset instead.
- *
- * Only students can be created here. Instructor accounts come from the seed or
- * the database, so this route cannot be used to grant management permissions.
+ * Instructors used to add students directly with a starting password. Students
+ * now join a section themselves with its section password and are approved per
+ * section, so this route answers 410 Gone with a clear message. There is no
+ * admin role, so no other version of this route remains.
  */
-export async function createUser(req, res) {
-  const { role = 'student', firstName, lastName, email, schoolId = null, sectionId = null, status = 'active', password = null } = req.body ?? {};
-  if (role !== 'student') throw httpError(403, 'Only student accounts can be created here.');
-  if (!firstName?.trim() || !lastName?.trim()) throw httpError(400, 'First and last name are required.');
-  if (!email?.trim()) throw httpError(400, 'Email is required.');
-
-  const normalised = String(email).trim().toLowerCase();
-  if (await User.findOne({ email: normalised })) throw httpError(409, 'That email address is already in use.');
-
-  // Optional here (an instructor may not have it yet), but when given it gets
-  // the same format and uniqueness checks as registration: it cannot be
-  // corrected later.
-  const normalisedSchoolId = normalizeSchoolId(schoolId) || null;
-  if (normalisedSchoolId) {
-    if (!isValidStudentId(normalisedSchoolId)) throw httpError(400, `School ID number must be in the format ${SCHOOL_ID_FORMAT}.`);
-    if (await User.findOne({ schoolId: normalisedSchoolId })) throw httpError(409, 'That school ID number is already registered.');
-  }
-
-  /*
-   * The starting password: the one the instructor typed (it must meet the
-   * same rules as any other), or else a random one that does, returned once
-   * so the instructor can pass it on. There is no shared default any more.
-   */
-  const context = { firstName, lastName, email: normalised, schoolId: normalisedSchoolId };
-  const typed = typeof password === 'string' && password !== '';
-  if (typed) assertGoodPassword(password, context);
-  const startingPassword = typed ? password : temporaryPassword(context);
-
-  const user = await User.create({
-    role,
-    firstName: firstName.trim(),
-    lastName: lastName.trim(),
-    email: normalised,
-    passwordHash: await bcrypt.hash(startingPassword, 10),
-    schoolId: normalisedSchoolId,
-    sectionId: role === 'student' ? sectionId : null,
-    assignedSectionIds: [],
-    status,
-    earnedBadges: [],
-  });
-  const created = (await User.findById(user._id).select(PUBLIC_FIELDS)).toObject();
-  // Shown once to the instructor who added the student (only when the server chose it).
-  res.status(201).json(typed ? created : { ...created, temporaryPassword: startingPassword });
+export function createUser() {
+  const error = httpError(410, ADD_STUDENT_REMOVED);
+  error.code = 'add_student_removed';
+  throw error;
 }

@@ -5,6 +5,7 @@
  * startTestServer() refuses to run if MONGODB_URI is set to anything but the
  * in-memory server it just created.
  */
+import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 
@@ -51,10 +52,17 @@ export async function startTestServer({ corsOrigins = 'http://localhost:5173' } 
   return { call, stop, models, issueToken, base };
 }
 
+/** The section password of the fixture's sections (test data only). */
+export const TEST_SECTION_PASSWORD = 'join-test-1';
+// bcrypt of TEST_SECTION_PASSWORD at a low cost, made once (bcrypt is slow on purpose).
+const TEST_SECTION_PASSWORD_HASH = bcrypt.hashSync(TEST_SECTION_PASSWORD, 4);
+
 /** Two sections, two students in each, one instructor per section, and one decision mission. */
 export async function seedFixture({ models, issueToken }) {
   const { Section, User, Module, Lesson, Mission } = models;
-  const [sectionA, sectionB] = await Section.create([{ sectionName: 'Test A' }, { sectionName: 'Test B' }]);
+  // Both test sections are open, with TEST_SECTION_PASSWORD.
+  const open = { joinPasswordHash: TEST_SECTION_PASSWORD_HASH, joinPasswordSetAt: new Date() };
+  const [sectionA, sectionB] = await Section.create([{ sectionName: 'Test A', ...open }, { sectionName: 'Test B', ...open }]);
   const make = (role, name, extra) =>
     User.create({
       role,

@@ -14,6 +14,8 @@ const stamp = Date.now();
 
 const BASE = process.argv[2] ?? 'http://localhost:5000/api';
 const PASSWORD = 'agricore123';
+// The demo section password set by scripts/seed.js (docs/section-passwords.md).
+const SECTION_PASSWORD = process.env.SEED_SECTION_PASSWORD ?? 'demo-join-2026';
 const INSTRUCTOR = 'c.reyes@dorsu.edu.ph';
 /*
  * A second instructor is needed to prove one instructor cannot touch another's
@@ -92,7 +94,7 @@ try {
   console.log('Registration:');
   const registered = await call('/auth/register', {
     method: 'POST',
-    body: { ...NEW_STUDENT, role: 'student', sectionId },
+    body: { ...NEW_STUDENT, role: 'student', sectionId, sectionPassword: SECTION_PASSWORD },
   });
   check('a student can register', registered.status === 201, `${registered.status}`);
   check('no token is issued', registered.data?.token === null);
@@ -163,20 +165,21 @@ try {
 
   // ── Instructor management ──
   console.log('\nInstructor management:');
-  const added = await call('/users', {
+  // "Add student" was removed: students join with a section password instead.
+  const addRemoved = await call('/users', {
     method: 'POST',
     token: instructor.token,
-    body: { role: 'student', firstName: 'Added', lastName: 'Directly', email: `added.${stamp}@dorsu.edu.ph`, schoolId: `2024-${String(stamp).slice(-4)}1`, sectionId },
+    body: { role: 'student', firstName: 'Added', lastName: 'Directly', email: `added.${stamp}@dorsu.edu.ph`, sectionId },
   });
-  check('instructor can add a student', added.status === 201 && added.data.status === 'active', `${added.status}`);
-  if (added.data?._id) createdIds.push(added.data._id);
+  check('the removed Add student route answers 410', addRemoved.status === 410, `${addRemoved.status}`);
+  const added = { data: registered.data?.user ?? {} };
 
   const addedInstructor = await call('/users', {
     method: 'POST',
     token: instructor.token,
     body: { role: 'instructor', firstName: 'Nope', lastName: 'Nope', email: `nope.${stamp}@dorsu.edu.ph` },
   });
-  check('instructor cannot create another instructor', addedInstructor.status === 403, `${addedInstructor.status}`);
+  check('instructor cannot create another instructor', [403, 410].includes(addedInstructor.status), `${addedInstructor.status}`);
 
   const moved = await call(`/users/${added.data._id}`, {
     method: 'PATCH',
@@ -212,7 +215,7 @@ try {
 
   // ── Sections ──
   console.log('\nSections:');
-  const createdSection = await call('/sections', { method: 'POST', token: instructor.token, body: { sectionName: `Probe ${stamp}` } });
+  const createdSection = await call('/sections', { method: 'POST', token: instructor.token, body: { sectionName: `Probe ${stamp}`, joinPassword: `Probe-${stamp}` } });
   check('instructor can create a section', createdSection.status === 201, `${createdSection.status}`);
   if (createdSection.data?._id) createdSectionIds.push(createdSection.data._id);
   const renamed = await call(`/sections/${createdSection.data._id}`, { method: 'PATCH', token: instructor.token, body: { sectionName: `Probe ${stamp} renamed` } });

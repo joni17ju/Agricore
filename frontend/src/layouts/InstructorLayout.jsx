@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import AppShell from '../components/layout/AppShell.jsx';
 import { StatusPill } from '../components/common/Display.jsx';
+import { ClosedSectionsPrompt } from '../components/instructor/SectionPasswordNotice.jsx';
 import { listPendingStudents } from '../services/userService.js';
 
 /**
@@ -65,10 +66,14 @@ export default function InstructorLayout() {
   }, [refresh]);
 
   return (
-    <AppShell
-      navGroups={navGroups(pendingCount)}
-      homePath="/instructor"
-      topbarRight={<StatusPill tone="green" icon="user-check">Instructor</StatusPill>}
-    />
+    <>
+      <AppShell
+        navGroups={navGroups(pendingCount)}
+        homePath="/instructor"
+        topbarRight={<StatusPill tone="green" icon="user-check">Instructor</StatusPill>}
+      />
+      {/* Once after sign-in, when some of this instructor's sections have no section password. */}
+      <ClosedSectionsPrompt />
+    </>
   );
 }

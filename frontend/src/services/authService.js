@@ -90,7 +90,7 @@ export async function login({ identifier, email, password, role }) {
  * Register a student or instructor (Proposal Figs 12–13).
  * Students are active immediately and signed in; instructors wait for approval.
  */
-export async function register({ role, firstName, lastName, email, password, confirmPassword, sectionId, schoolId, acceptedTerms, termsVersion }) {
+export async function register({ role, firstName, lastName, email, password, confirmPassword, sectionId, sectionPassword, schoolId, acceptedTerms, termsVersion }) {
   if (acceptedTerms !== true) {
     throw new ServiceError('Please agree to the Terms and Conditions and the Privacy Notice to create an account.');
   }
@@ -115,6 +115,8 @@ export async function register({ role, firstName, lastName, email, password, con
     password,
     schoolId: isBlank(schoolId) ? null : String(schoolId).trim(),
     sectionId: role === ROLES.STUDENT ? sectionId : null,
+    // Checked on the server only; never stored or kept in the browser.
+    sectionPassword: role === ROLES.STUDENT ? sectionPassword ?? '' : undefined,
     acceptedTerms: true,
     termsVersion,
   });

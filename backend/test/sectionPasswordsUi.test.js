@@ -1,0 +1,370 @@
+/**
+ * The section password screens, rendered for real in headless Chrome (the
+ * React components built with the frontend's own bundler, the API stubbed):
+ *
+ * - student registration, option 1 (the "Section password" box under the
+ *   section) and option 2 (the dialog when the box is empty or the password
+ *   is wrong), with the same server answer; Esc and the focus trap;
+ * - no open sections: a plain message and Register disabled;
+ * - Account Requests per section: the first section with requests is shown,
+ *   "All my sections" shows the section on every request, Approve all asks
+ *   first and approves only the section shown;
+ * - My sections: open or closed, Change password, Copy join instructions, and
+ *   Create section refuses to send without a section password;
+ * - the roster has no "Add student" any more.
+ *
+ * Skipped (not failed) on a machine without Chrome.
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import { after, before, describe, test } from 'node:test';
+
+const FRONTEND = fs.realpathSync.native(path.resolve(new URL('../../frontend', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')));
+const CHROME = [
+  process.env.CHROME_PATH,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+].find((p) => p && fs.existsSync(p));
+
+let browser;
+let bundle;
+
+const ENTRY = `import { useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from '../../../src/context/AuthContext.jsx';
+import { ToastProvider } from '../../../src/context/ToastContext.jsx';
+import AuthPanel from '../../../src/components/auth/AuthPanel.jsx';
+import AccountRequestsPage from '../../../src/pages/instructor/AccountRequestsPage.jsx';
+import SectionsPage from '../../../src/pages/instructor/SectionsPage.jsx';
+
+function Register() {
+  const [view, setView] = useState('register');
+  return <AuthPanel view={view} onChangeView={setView} />;
+}
+const VIEWS = { register: Register, requests: AccountRequestsPage, sections: SectionsPage };
+window.__mount = (name, path = '/') => {
+  const View = VIEWS[name];
+  createRoot(document.getElementById('root')).render(
+    <MemoryRouter initialEntries={[path]}>
+      <AuthProvider>
+        <ToastProvider>
+          <Routes><Route path="*" element={<View />} /></Routes>
+        </ToastProvider>
+      </AuthProvider>
+    </MemoryRouter>,
+  );
+};
+`;
+
+before(async () => {
+  if (!CHROME) return;
+  const { build } = await import(pathToFileURL(path.join(FRONTEND, 'node_modules/rolldown/dist/index.mjs')).href);
+  const dir = path.join(FRONTEND, 'node_modules/.cache/agricore-tests');
+  fs.mkdirSync(dir, { recursive: true });
+  const entry = path.join(dir, 'section-passwords-entry.jsx');
+  fs.writeFileSync(entry, ENTRY);
+  const out = path.join(os.tmpdir(), `agricore-section-passwords-${process.pid}.js`);
+  await build({
+    input: entry,
+    platform: 'browser',
+    logLevel: 'silent',
+    moduleTypes: { '.css': 'empty', '.png': 'empty', '.svg': 'empty', '.webp': 'empty', '.jpg': 'empty', '.mp3': 'empty' },
+    transform: { define: { 'import.meta.env.DEV': 'false', 'import.meta.env.VITE_API_URL': '"http://api.test/api"', 'process.env.NODE_ENV': '"production"' } },
+    output: { file: out, format: 'iife', codeSplitting: false },
+  });
+  bundle = fs.readFileSync(out, 'utf8');
+  fs.rmSync(out, { force: true });
+  fs.rmSync(entry, { force: true });
+  const puppeteer = createRequire(path.join(FRONTEND, 'package.json'))('puppeteer-core');
+  browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
+});
+after(async () => {
+  await browser?.close();
+});
+
+/**
+ * A page with the app mounted and the API answered by `routes`:
+ * [method, path regex source, handler(body, calls) -> { status, body }].
+ */
+async function open(view, routes, { path: at = '/', token = null, width = 1024, height = 900 } = {}) {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.setViewport({ width, height });
+  // A real origin (served from memory, nothing on the network), so storage works.
+  await page.setRequestInterception(true);
+  page.on('request', (request) => {
+    if (request.url().startsWith('http://app.test/')) request.respond({ status: 200, contentType: 'text/html', body: '<!doctype html><html><body><div id="root"></div></body></html>' });
+    else request.abort();
+  });
+  await page.goto('http://app.test/');
+  await page.evaluate((routesSource, tokenValue) => {
+    if (tokenValue) localStorage.setItem('agricore.token', tokenValue);
+    else localStorage.clear();
+    window.__calls = [];
+    window.__copied = [];
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.__copied.push(t); } }, configurable: true });
+    // eslint-disable-next-line no-new-func
+    const routes = new Function(`return ${routesSource}`)();
+    window.fetch = async (url, options = {}) => {
+      const u = new URL(url);
+      const method = (options.method ?? 'GET').toUpperCase();
+      const body = options.body ? JSON.parse(options.body) : null;
+      window.__calls.push({ method, path: u.pathname.replace(/^\/api/, ''), search: u.search, body });
+      const route = routes.find(([m, re]) => m === method && new RegExp(`^${re}$`).test(u.pathname.replace(/^\/api/, '')));
+      const answer = route ? route[2](body, window.__calls) : { status: 404, body: { message: 'not stubbed' } };
+      return new Response(JSON.stringify(answer.body), { status: answer.status ?? 200, headers: { 'Content-Type': 'application/json' } });
+    };
+  }, `[${routes.map(([m, re, fn]) => `[${JSON.stringify(m)}, ${JSON.stringify(re)}, ${fn.toString()}]`).join(',')}]`, token);
+  await page.addScriptTag({ content: bundle });
+  await page.evaluate((v, p) => window.__mount(v, p), view, at);
+  return { page, errors };
+}
+
+const textOf = (page) => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
+const waitText = (page, text, timeout = 5000) => page.waitForFunction((t) => document.body.innerText.replace(/\s+/g, ' ').includes(t), { timeout }, text);
+/** The form control whose label starts with `label` (within `scope`, default the page). */
+async function field(page, label, scope = 'body') {
+  const handle = await page.evaluateHandle((l, s) => {
+    const root = document.querySelector(s);
+    const found = [...root.querySelectorAll('label')].find((el) => el.textContent.replace(/\s*\*\s*$/, '').trim().startsWith(l));
+    return found ? document.getElementById(found.htmlFor) : null;
+  }, label, scope);
+  const el = handle.asElement();
+  assert.ok(el, `field "${label}"`);
+  return el;
+}
+const clickButton = (page, name, scope = 'body') => page.evaluate((n, s) => {
+  const b = [...document.querySelector(s).querySelectorAll('button')].find((x) => x.textContent.replace(/\s+/g, ' ').trim() === n || x.getAttribute('aria-label') === n);
+  if (!b) throw new Error(`no button ${n}`);
+  b.click();
+}, name, scope);
+const buttonState = (page, name) => page.evaluate((n) => {
+  const b = [...document.querySelectorAll('button')].find((x) => x.textContent.replace(/\s+/g, ' ').trim() === n);
+  return b ? { disabled: b.disabled } : null;
+}, name);
+
+const SECTIONS = () => ({ status: 200, body: [{ _id: 'secA', sectionName: 'Test A', instructorName: 'Prof. Ana Reyes' }, { _id: 'secB', sectionName: 'Test B', instructorName: null }] });
+const ME = () => ({ status: 200, body: { user: { _id: 'inst1', role: 'instructor', status: 'active', firstName: 'Ana', lastName: 'Reyes', email: 'ana@example.test', assignedSectionIds: ['secA', 'secB'] } } });
+
+async function fillStudent(page) {
+  await (await field(page, 'First name')).type('Rosa');
+  await (await field(page, 'Last name')).type('Lim');
+  await (await field(page, 'Email address')).type('rosa@example.test');
+  await (await field(page, 'School ID number')).type('2025-1001');
+  await (await field(page, 'Section')).select('secA');
+  await (await field(page, 'Password')).type('my rice field 2026');
+  await (await field(page, 'Confirm password')).type('my rice field 2026');
+  await page.click('.terms-check input');
+}
+
+describe('student registration with a section password', { skip: !CHROME && 'Chrome not found' }, () => {
+  test('option 1: the box appears under the chosen section; a wrong password opens the dialog; the right one sends the request', async () => {
+    const { page, errors } = await open('register', [
+      ['GET', '/sections/options', SECTIONS],
+      ['POST', '/auth/register', (body) => (body.sectionPassword === 'Rice-field'
+        ? { status: 201, body: { requiresApproval: true, token: null, user: { _id: 'u1', status: 'pending' } } }
+        : { status: 400, body: { message: 'That section password is not correct.', code: 'section_password_wrong' } })],
+    ]);
+    await waitText(page, 'Select your section');
+    assert.ok(!(await textOf(page)).includes('Section password'), 'no box before a section is chosen');
+    const options = await page.evaluate(() => [...document.querySelectorAll('select option')].map((o) => o.textContent));
+    assert.ok(options.includes('Test A (Prof. Ana Reyes)') && options.includes('Test B'), options.join('|'));
+    await fillStudent(page);
+    await waitText(page, 'Ask your instructor for this password.');
+    const box = await field(page, 'Section password', 'form.login-form');
+    assert.equal(await box.evaluate((el) => el.type), 'password');
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('form.login-form label')].some((l) => /^Section password\s*\*$/.test(l.textContent.trim()))), 'label "Section password *"');
+    assert.ok(await box.evaluate((el) => el.parentElement.querySelector('button[aria-label="Show password"]') !== null), 'show or hide eye button');
+
+    await box.type('wrong-one');
+    await clickButton(page, 'Create account');
+    await waitText(page, 'Enter the password for Test A');
+    const dialog = '[role="dialog"]';
+    assert.ok((await textOf(page)).includes('That section password is not correct.'));
+    const calls = await page.evaluate(() => window.__calls.filter((c) => c.path === '/auth/register'));
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].body.sectionPassword, 'wrong-one');
+    assert.equal(calls[0].search, '', 'never in the address');
+
+    await (await field(page, 'Section password', dialog)).type('Rice-field');
+    await clickButton(page, 'Join', dialog);
+    await waitText(page, 'Request sent. Your instructor for Test A will approve your account.');
+    assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + location.href)).includes('Rice-field'), 'not stored, not in the URL');
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  test('option 2: an empty box opens the dialog without sending; Esc closes it; Tab stays inside; Join with the right password works', async () => {
+    const { page, errors } = await open('register', [
+      ['GET', '/sections/options', SECTIONS],
+      ['POST', '/auth/register', (body) => (body.sectionPassword === 'Rice-field'
+        ? { status: 201, body: { requiresApproval: true, token: null, user: { _id: 'u1', status: 'pending' } } }
+        : { status: 400, body: { message: 'That section password is not correct.', code: 'section_password_wrong' } })],
+    ]);
+    await waitText(page, 'Select your section');
+    await fillStudent(page);
+    await clickButton(page, 'Create account');
+    await waitText(page, 'Enter the password for Test A');
+    assert.equal(await page.evaluate(() => window.__calls.filter((c) => c.path === '/auth/register').length), 0, 'nothing sent yet');
+    assert.ok((await textOf(page)).includes('Ask your instructor for this password.'));
+    // Focus starts in the dialog's password box; Tab never leaves the dialog.
+    await page.waitForFunction(() => document.activeElement?.closest('[role="dialog"]') && document.activeElement.type === 'password');
+    for (let i = 0; i < 8; i += 1) {
+      await page.keyboard.press('Tab');
+      assert.ok(await page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"]'))), `tab ${i} stays inside`);
+    }
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+    assert.ok((await textOf(page)).includes('Create account'), 'the form is still there');
+
+    await clickButton(page, 'Create account');
+    await waitText(page, 'Enter the password for Test A');
+    // A wrong password in the dialog: same server check, same text, the dialog stays.
+    await (await field(page, 'Section password', '[role="dialog"]')).type('nope-nope');
+    await clickButton(page, 'Join', '[role="dialog"]');
+    await waitText(page, 'That section password is not correct.');
+    await (await field(page, 'Section password', '[role="dialog"]')).type('Rice-field');
+    await page.keyboard.press('Enter');
+    await waitText(page, 'Request sent. Your instructor for Test A will approve your account.');
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  test('with no open section: a plain message and Register disabled', async () => {
+    const { page } = await open('register', [['GET', '/sections/options', () => ({ status: 200, body: [] })]]);
+    await waitText(page, 'No sections are open yet. Please ask your instructor.');
+    await fillStudent(page).catch(() => {});
+    assert.deepEqual(await buttonState(page, 'Create account'), { disabled: true });
+    await page.close();
+  });
+});
+
+describe('account requests by section', { skip: !CHROME && 'Chrome not found' }, () => {
+  const DATA = () => ({
+    status: 200,
+    body: {
+      sections: [{ _id: 'secA', sectionName: 'Test A', pendingCount: 0 }, { _id: 'secB', sectionName: 'Test B', pendingCount: 2 }],
+      unassigned: { pendingCount: 1 },
+      requests: [
+        { _id: 'r1', firstName: 'Rosa', lastName: 'Lim', email: 'rosa@example.test', schoolId: '2025-1001', sectionId: 'secB', sectionName: 'Test B', unassigned: false, createdAt: '2026-12-01T00:00:00Z' },
+        { _id: 'r2', firstName: 'Leo', lastName: 'Cruz', email: 'leo@example.test', schoolId: '2025-1002', sectionId: 'secB', sectionName: 'Test B', unassigned: false, createdAt: '2026-12-02T00:00:00Z' },
+        { _id: 'r3', firstName: 'Mia', lastName: 'Tan', email: 'mia@example.test', schoolId: '2025-1003', sectionId: 'secX', sectionName: 'Old C', unassigned: true, createdAt: '2026-12-03T00:00:00Z' },
+      ],
+    },
+  });
+
+  test('opens on the first section with requests; All my sections shows each section; Approve all confirms and approves only that section', async () => {
+    const { page, errors } = await open('requests', [
+      ['GET', '/auth/me', ME],
+      ['GET', '/account-requests', DATA],
+      ['GET', '/sections/mine', () => ({ status: 200, body: [] })],
+      ['POST', '/account-requests/approve-all', () => ({ status: 200, body: { approved: 2 } })],
+    ], { token: 'test-token' });
+    await waitText(page, 'Approve all (2)');
+    const pressed = await page.evaluate(() => [...document.querySelectorAll('.request-view')].map((b) => [b.textContent.replace(/\s+/g, ' ').trim(), b.getAttribute('aria-pressed')]));
+    assert.deepEqual(pressed, [['Test A0', 'false'], ['Test B2', 'true'], ['Unassigned1', 'false'], ['All my sections3', 'false']]);
+    let text = await textOf(page);
+    assert.ok(text.includes('Rosa Lim') && text.includes('Leo Cruz') && !text.includes('Mia Tan'));
+
+    await clickButton(page, 'All my sections3');
+    await waitText(page, 'Mia Tan');
+    text = await textOf(page);
+    assert.ok(text.includes('Old C (unassigned)') && text.includes('Test B'));
+    assert.ok(!text.includes('Approve all'), 'Approve all is for one section at a time');
+
+    await clickButton(page, 'Test B2');
+    await clickButton(page, 'Approve all (2)');
+    await waitText(page, 'Approve all requests for Test B?');
+    assert.equal(await page.evaluate(() => window.__calls.filter((c) => c.method === 'POST').length), 0, 'asks first');
+    await clickButton(page, 'Approve all', '[role="dialog"]');
+    await page.waitForFunction(() => window.__calls.some((c) => c.path === '/account-requests/approve-all'));
+    const call = await page.evaluate(() => window.__calls.find((c) => c.path === '/account-requests/approve-all'));
+    assert.deepEqual(call.body, { sectionId: 'secB' });
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+});
+
+describe('My sections', { skip: !CHROME && 'Chrome not found' }, () => {
+  const MINE = () => ({ status: 200, body: [
+    { _id: 'secA', sectionName: 'Test A', isOpen: true, studentCount: 12, activeStudentCount: 12, pendingCount: 1 },
+    { _id: 'secB', sectionName: 'Test B', isOpen: false, studentCount: 3, activeStudentCount: 3, pendingCount: 0 },
+  ] });
+  const routes = [
+    ['GET', '/auth/me', ME],
+    ['GET', '/sections/mine', MINE],
+    ['GET', '/sections', () => ({ status: 200, body: [{ _id: 'secA', sectionName: 'Test A', instructorId: 'inst1', joinPasswordSetAt: '2026-12-01' }, { _id: 'secB', sectionName: 'Test B', instructorId: 'inst1', joinPasswordSetAt: null }] })],
+    ['GET', '/users', () => ({ status: 200, body: [] })],
+    ['POST', '/sections', () => ({ status: 201, body: { _id: 'secC', sectionName: 'Test C' } })],
+  ];
+
+  test('open or closed, the closed reminder, copy join instructions, and the password is never shown', async () => {
+    const { page, errors } = await open('sections', routes, { token: 'test-token' });
+    await waitText(page, 'My sections');
+    const text = await textOf(page);
+    assert.ok(text.includes('Set a section password so students can join: Test B'));
+    assert.ok(text.includes('12 students · 1 waiting') && text.includes('Open') && text.includes('Closed: set a password'));
+    assert.ok(text.includes('Change password') && text.includes('Set password'));
+    await clickButton(page, 'Copy join instructions');
+    await page.waitForFunction(() => window.__copied.length === 1);
+    const copied = await page.evaluate(() => window.__copied[0]);
+    assert.match(copied, /^Join Test A on AgriCore: go to .*\/register, choose Test A, then type the section password I gave you\.$/);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  test('Change password asks for the account password and the new one twice', async () => {
+    const { page } = await open('sections', [...routes, ['PUT', '/sections/secA/password', () => ({ status: 200, body: { updated: true } })]], { token: 'test-token' });
+    await waitText(page, 'My sections');
+    await clickButton(page, 'Change password');
+    await waitText(page, 'Change section password');
+    const d = '[role="dialog"]';
+    await (await field(page, 'Your account password', d)).type('Teacher pass 2026');
+    await (await field(page, 'New section password', d)).type('Field-day');
+    await (await field(page, 'Type the new section password again', d)).type('Field-day');
+    await clickButton(page, 'Save password', d);
+    await page.waitForFunction(() => window.__calls.some((c) => c.method === 'PUT'));
+    const call = await page.evaluate(() => window.__calls.find((c) => c.method === 'PUT'));
+    assert.deepEqual(call.body, { currentPassword: 'Teacher pass 2026', joinPassword: 'Field-day' });
+    await page.close();
+  });
+
+  test('Create section refuses to send without a section password', async () => {
+    const { page } = await open('sections', routes, { token: 'test-token' });
+    await waitText(page, 'My sections');
+    await clickButton(page, 'Create section');
+    await waitText(page, 'Students will type this to join your section. Share it only with your class.');
+    const d = '[role="dialog"]';
+    await (await field(page, 'Section name', d)).type('Test C');
+    await page.evaluate(() => [...document.querySelectorAll('[role="dialog"] button')].find((b) => b.textContent.trim() === 'Create section').click());
+    await waitText(page, 'Section password: Type a section password.');
+    assert.equal(await page.evaluate(() => window.__calls.filter((c) => c.method === 'POST').length), 0);
+    await (await field(page, 'Section password', d)).type('Field-day');
+    await (await field(page, 'Type the section password again', d)).type('Field-day');
+    await page.evaluate(() => [...document.querySelectorAll('[role="dialog"] button')].find((b) => b.textContent.trim() === 'Create section').click());
+    await page.waitForFunction(() => window.__calls.some((c) => c.method === 'POST' && c.path === '/sections'));
+    const call = await page.evaluate(() => window.__calls.find((c) => c.method === 'POST' && c.path === '/sections'));
+    assert.deepEqual(call.body, { sectionName: 'Test C', joinPassword: 'Field-day' });
+    await page.close();
+  });
+});
+
+describe('the roster', () => {
+  test('has no "Add student" button, dialog or form any more', () => {
+    const src = fs.readFileSync(path.join(FRONTEND, 'src/pages/instructor/RosterPage.jsx'), 'utf8');
+    assert.doesNotMatch(src, /Add student|createStudent|StudentFormModal|isAdding|temporaryPassword/);
+    const modals = fs.readFileSync(path.join(FRONTEND, 'src/components/instructor/ManagementModals.jsx'), 'utf8');
+    assert.doesNotMatch(modals, /StudentFormModal/);
+    const service = fs.readFileSync(path.join(FRONTEND, 'src/services/userService.js'), 'utf8');
+    assert.doesNotMatch(service, /createStudent|api\.post\('\/users'/);
+  });
+});

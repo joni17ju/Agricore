@@ -54,6 +54,8 @@ shape without real values.
 | `node scripts/set-passwords.js` | Resets account passwords. `seed.js` already sets them, so this is only needed to change a password or repair an account. Defaults to `agricore123`; pass `--password "…"`, `--email "…"` or `--all`. |
 | `node scripts/smoke-test.js` | End-to-end check against a running API: auth, role guards, data routes, the leaderboard aggregation, and that a tampered score is ignored. It submits one real attempt and deletes it again, so it leaves no trace. |
 | `node scripts/remove-test-attempts.js` | Clears zero-score attempts left by older smoke-test runs. Reports by default; pass `--apply` to delete. |
+| `node scripts/install-section-passwords.js` | Adds the section password fields to every section (no password yet: closed to new students). Dry run by default; `--apply` backs up to `backups/` first; a second run reports "already installed"; `--restore <file>` puts it back. |
+| `INSTRUCTOR_PASSWORD=… SECTION_PASSWORD=… node scripts/create-instructor.js --first … --last … --email … --section "…"` | Makes an instructor together with their first section and its section password. Dry run by default; `--apply` creates both or neither. |
 | `node --env-file=.env scripts/remove-admin-role.js` | Reports administrator and pending-instructor accounts left in the database. Add `--apply` to delete them and unassign any sections they held. |
 | `node --env-file=.env scripts/test-roles.js` | Checks student approval, the instructor's management powers, and the safety rules — that a student is refused on every instructor-only route, and that an instructor cannot promote a student, edit another instructor, or delete themselves. Removes everything it creates. |
 | `node --env-file=.env scripts/test-notifications.js` | Submits a real mission attempt for a throwaway student and checks that badges are awarded, notifications are written, replays do not duplicate, marking read works and one user cannot touch another's rows. Removes everything it created. |
@@ -92,10 +94,15 @@ does not have a session yet.
 |---|---|---|
 | GET | `/users?role=&sectionId=&status=&search=` | instructor |
 | GET/PATCH | `/users/:id` | any signed-in user |
-| POST | `/users` | instructor — students only |
+| POST | `/users` | removed: 410 Gone (students join with a section password) |
+| GET | `/account-requests` | instructor: requests for own sections and unassigned ones |
+| POST | `/account-requests/:id/approve`, `/account-requests/approve-all` | instructor: own sections only |
+| DELETE | `/account-requests/:id` | instructor: own sections only (reject) |
+| GET | `/sections/mine` | instructor: own sections, open or closed |
+| PUT | `/sections/:id/password` | instructor: own section, with their account password |
 | DELETE | `/users/:id` | instructor — students only |
 | GET | `/sections`, `/sections/:id` | any signed-in user |
-| GET | `/sections/options` | public — `{ _id, sectionName }` only, for the registration dropdown |
+| GET | `/sections/options` | public: open sections only (they have a section password), as `{ _id, sectionName, instructorName }`, for the registration dropdown |
 | POST/PATCH/DELETE | `/sections`, `/sections/:id` | instructor |
 | GET | `/modules`, `/modules/:id` | any |
 | POST/PATCH | `/modules`, `/modules/:id` | instructor |
@@ -163,9 +170,12 @@ pending account returns 403 with "waiting for approval by your instructor"
 rather than a generic refusal, so the person knows it is not a typo.
 
 **Instructors are never self-registered.** `/auth/register` refuses any role
-but student, and `POST /users` refuses any role but student, so no route in
+but student, and `POST /users` (the old Add Student) is gone (410), so no route in
 the app can mint an account with management permissions. Instructor accounts
-come from the seed or directly from the database.
+come from the seed or from `scripts/create-instructor.js`, which makes the instructor
+together with their first section and its section password. Students join a
+section with its section password and wait for that section's instructor
+(see `docs/section-passwords.md`).
 
 Three rules guard the management routes, enforced per target in
 `controllers/user.controller.js`:

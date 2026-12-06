@@ -35,6 +35,14 @@ const isDryRun = process.argv.includes('--dry');
  */
 const SEED_PASSWORD = process.env.SEED_PASSWORD ?? 'agricore123';
 
+/**
+ * DEMO ONLY: the section password (join password) of every seeded demo
+ * section, so a student can register into a demo section right after a seed.
+ * Set SEED_SECTION_PASSWORD to choose another one. Real sections get their own
+ * password from their instructor (docs/section-passwords.md).
+ */
+const SEED_SECTION_PASSWORD = process.env.SEED_SECTION_PASSWORD ?? 'demo-join-2026';
+
 const COLLECTIONS = ['users', 'sections', 'modules', 'lessons', 'missions', 'missionAttempts', 'progress'];
 
 /**
@@ -96,7 +104,7 @@ function resolve(map, collection, value, field, sourceCollection) {
   return found;
 }
 
-function transform(data, idMap, passwordHash) {
+function transform(data, idMap, passwordHash, sectionPasswordHash) {
   const seededAt = new Date();
   const out = {};
   for (const name of COLLECTIONS) {
@@ -122,6 +130,13 @@ function transform(data, idMap, passwordHash) {
         }));
       }
 
+      if (name === 'sections') {
+        // Demo sections are open, with the demo section password (hashed).
+        doc.joinPasswordHash = sectionPasswordHash;
+        doc.joinPasswordSetAt = seededAt;
+        doc.joinPasswordUpdatedBy = null;
+      }
+
       // Marks documents this script owns, matching the flag already in Atlas.
       doc.isSeedData = true;
       // Written explicitly because insertMany bypasses Mongoose's timestamps.
@@ -137,7 +152,8 @@ const data = await loadMockData();
 const idMap = buildIdMap(data);
 // One hash reused across the demo accounts: bcrypt is slow by design.
 const seedPasswordHash = await bcrypt.hash(SEED_PASSWORD, 10);
-const documents = transform(data, idMap, seedPasswordHash);
+const seedSectionPasswordHash = await bcrypt.hash(SEED_SECTION_PASSWORD, 10);
+const documents = transform(data, idMap, seedPasswordHash, seedSectionPasswordHash);
 
 console.log(
   `Loaded from frontend/src/data — any dated content shifted ${SEED_DATE_OFFSET_DAYS} day(s) ` +

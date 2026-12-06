@@ -1,7 +1,7 @@
 /**
  * The password rules of AgriCore: simple and friendly, the same everywhere a
- * password is set (registration, password reset, change password, the
- * instructor's Add Student).
+ * password is set (registration, password reset, change password, and the
+ * school's create-instructor script).
  *
  * IDENTICAL COPIES live in backend/utils/passwordPolicy.js and
  * frontend/src/utils/passwordPolicy.js (a test compares them), so a form never
