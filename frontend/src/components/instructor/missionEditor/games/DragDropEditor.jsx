@@ -172,7 +172,7 @@ export default function DragDropEditor({ data, update, at }) {
                   icon="trash"
                   size="sm"
                   variant="danger"
-                  label={zone >= 0 ? `Zone ${zone + 1} uses this label — remove or relabel the zone first` : `Remove ${label.text || `label ${i + 1}`}`}
+                  label={zone >= 0 ? `Zone ${zone + 1} uses this label. Remove or relabel the zone first` : `Remove ${label.text || `label ${i + 1}`}`}
                   disabled={zone >= 0}
                   onClick={() => update('labels', removeItem(labels, i))}
                 />

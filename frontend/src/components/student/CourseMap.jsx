@@ -159,7 +159,7 @@ export function TopicCard({ entry, index, playUnlock }) {
   // Topics are read; the module's one mission (below the topics) unlocks when every topic is finished.
   let status;
   if (state === LESSON_STATE.COMPLETED) status = <span className="topic-card__status is-cleared"><Icon name="check-circle" size={16} /> Topic finished</span>;
-  else if (isLocked) status = <span className="topic-card__status is-locked"><Icon name="lock" size={16} /> Locked — finish the previous topic first</span>;
+  else if (isLocked) status = <span className="topic-card__status is-locked"><Icon name="lock" size={16} /> Locked. Finish the previous topic first</span>;
   else if (state === LESSON_STATE.IN_PROGRESS) status = <span className="topic-card__status is-progress"><Icon name="clock" size={16} /> Reading</span>;
   else status = <span className="topic-card__status is-ready"><Icon name="book" size={16} /> Ready to read</span>;
 

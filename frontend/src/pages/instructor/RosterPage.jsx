@@ -49,7 +49,7 @@ export default function RosterPage() {
     [performance.data],
   );
   const sections = performance.data?.sections ?? [];
-  const sectionName = (id) => sections.find((s) => s._id === id)?.sectionName ?? '—';
+  const sectionName = (id) => sections.find((s) => s._id === id)?.sectionName ?? 'No section';
 
   /*
    * The roster list and the per-student analytics load independently, and the
@@ -150,7 +150,7 @@ export default function RosterPage() {
         </span>
       ),
     },
-    { key: 'schoolId', header: 'School ID', render: (s) => s.schoolId ?? '—' },
+    { key: 'schoolId', header: 'School ID', render: (s) => s.schoolId ?? 'Not set' },
     {
       key: 'section',
       header: 'Section',

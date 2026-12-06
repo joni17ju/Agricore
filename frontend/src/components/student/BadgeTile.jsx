@@ -8,7 +8,7 @@ export default function BadgeTile({ badge, index = 0, compact = false, reveal = 
     <div
       className={`badge-tile ${earned ? 'is-earned' : 'is-locked'} ${compact ? 'badge-tile--compact' : ''} ${reveal ? 'anim-pop' : 'anim-scale-in'}`}
       style={{ '--i': index }}
-      title={`${badge.name} — ${badge.description}`}
+      title={`${badge.name}: ${badge.description}`}
     >
       <BadgeEmblem badge={badge} size={compact ? 58 : 84} isEarned={earned} reveal={reveal} />
       <strong className="badge-tile__name">{badge.name}</strong>

@@ -22,7 +22,7 @@ export const worldPopulationAndFoodSupply = `
 <figure data-layout="center"><img src="/images/lessons/module-1/w02-fig2-world-population-past-present-future.png" alt="Line chart of world population that stays nearly flat for centuries and then rises steeply after 1900 to about 8 billion"><figcaption>World population: past, present, and future.</figcaption></figure>
 <h2>Population growth vs food production</h2>
 <ul>
-  <li>About <strong>673 million people (8.2% of the world population)</strong> experienced hunger in 2024, down slightly from 8.5% in 2023 and 8.7% in 2022 (the plausible range is 638–720 million).</li>
+  <li>About <strong>673 million people (8.2% of the world population)</strong> experienced hunger in 2024, down slightly from 8.5% in 2023 and 8.7% in 2022 (the plausible range is 638 to 720 million).</li>
   <li>About <strong>2.3 billion people</strong> experienced moderate or severe food insecurity.</li>
   <li>Hunger was rising in much of Africa, where about 307 million people (over 20% of the population) were affected, and in Western Asia.</li>
   <li>About <strong>2.6 billion people (31.9%)</strong> could not afford a healthy diet.</li>

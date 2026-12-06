@@ -268,7 +268,7 @@ export const pestManagementConcepts = `
   <li><strong>1959</strong>: Stern, Smith, van den Bosch and Hagen publish the integrated control concept, the foundation of modern IPM [5, 6].</li>
   <li><strong>1962</strong>: Rachel Carson’s Silent Spring exposed environmental and health side effects of organochlorine and organophosphate insecticides and became part of a movement for tighter regulation and safer pesticides. Many of its ideas are compatible with IPM theory [4].</li>
   <li><strong>1967</strong>: The FAO Panel of Experts on Integrated Pest Control was formed, with Ray F. Smith leading it from 1967 to 1982 [7]; FAO’s adoption and support of IPM is described as a major factor in its development [12].</li>
-  <li><strong>1969–1972</strong>: The term “Integrated Pest Management” was formally accepted by the US National Academy of Sciences (1969) and was widely used in the scientific literature by 1972 [12].</li>
+  <li><strong>1969 to 1972</strong>: The term “Integrated Pest Management” was formally accepted by the US National Academy of Sciences (1969) and was widely used in the scientific literature by 1972 [12].</li>
 </ul>
 <h3>The Philippine experience</h3>
 <ul>
@@ -439,7 +439,7 @@ export const planningPestManagementPrograms = `
 <p><strong>Partial budget:</strong> added returns = ₱2,800 (200 kg × ₱14); reduced costs = ₱1,600 (₱8,400 − ₱6,800); added costs = 0 and reduced returns = 0 in the totals shown. <strong>Net change = +₱4,400 per hectare</strong> in favour of the IPM practice.</p>
 <ul>
   <li>A higher yield does not always mean a higher profit. Higher yields from a disease-control method did not necessarily lead to higher net profit in one Florida tomato study [29]. Always count the added costs.</li>
-  <li>Real field comparisons exist. A 2022–24 farmer-participatory maize IPM validation in India reported a 20% higher grain yield, a higher benefit-cost ratio (2.39 versus 1.87) and more than 83% less chemical pesticide than farmers’ practice [31]. Results in the Philippines will differ and should be measured locally.</li>
+  <li>Real field comparisons exist. A 2022 to 2024 farmer-participatory maize IPM validation in India reported a 20% higher grain yield, a higher benefit-cost ratio (2.39 versus 1.87) and more than 83% less chemical pesticide than farmers’ practice [31]. Results in the Philippines will differ and should be measured locally.</li>
   <li><strong>Include non-market costs</strong> (health, environment) in your judgment even when they are not in the budget. The environmental EIL idea from Week 16 adds an environmental cost to the control cost.</li>
 </ul>
 <h2>Putting the four considerations together</h2>
@@ -458,7 +458,7 @@ export const planningPestManagementPrograms = `
   <li><strong>Pest density</strong>: Number of pests per plant, per sample unit or per area; record the life stage</li>
   <li><strong>Natural enemy ratio</strong>: Number of natural enemies compared with the number of pests in the same sample</li>
 </ul>
-<div data-callout="info"><p><strong>Worked example (hypothetical data)</strong></p><p>50 plants assessed on a 0–4 damage scale: rating 0 = 20 plants, 1 = 15, 2 = 8, 3 = 5, 4 = 2.</p><p><strong>Incidence</strong> = (50 − 20) ÷ 50 × 100 = <strong>60%</strong>.</p><p>Sum of ratings × plants = (0×20) + (1×15) + (2×8) + (3×5) + (4×2) = 0 + 15 + 16 + 15 + 8 = 54.</p><p><strong>Severity index</strong> = 54 ÷ (4 × 50) × 100 = 54 ÷ 200 × 100 = <strong>27%</strong>.</p><p>Interpretation: many plants are affected (high incidence), but most damage is light (moderate severity). Compare with the action threshold recommended for the crop before deciding on action.</p></div>
+<div data-callout="info"><p><strong>Worked example (hypothetical data)</strong></p><p>50 plants assessed on a 0 to 4 damage scale: rating 0 = 20 plants, 1 = 15, 2 = 8, 3 = 5, 4 = 2.</p><p><strong>Incidence</strong> = (50 − 20) ÷ 50 × 100 = <strong>60%</strong>.</p><p>Sum of ratings × plants = (0×20) + (1×15) + (2×8) + (3×5) + (4×2) = 0 + 15 + 16 + 15 + 8 = 54.</p><p><strong>Severity index</strong> = 54 ÷ (4 × 50) × 100 = 54 ÷ 200 × 100 = <strong>27%</strong>.</p><p>Interpretation: many plants are affected (high incidence), but most damage is light (moderate severity). Compare with the action threshold recommended for the crop before deciding on action.</p></div>
 <h4>Procedure</h4>
 <ol>
   <li>Return to your Week 16 field or the plot assigned by your instructor. Review your diagnosis and revise it if new evidence appears.</li>

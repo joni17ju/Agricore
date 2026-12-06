@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AuthModal, { AUTH_VIEWS } from '../components/auth/AuthModal.jsx';
 import Button from '../components/common/Button.jsx';
 import Icon from '../components/common/Icon.jsx';
 import BrandLockup from '../components/common/BrandLockup.jsx';
 import ScrollToTopButton from '../components/common/ScrollToTopButton.jsx';
+import DeviceFrames from '../components/landing/DeviceFrames.jsx';
 import { ROLE_HOME } from '../constants/roles.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
@@ -40,7 +41,7 @@ const FEATURES = [
   {
     icon: 'sparkles',
     title: 'Earn XP as you go',
-    body: 'Finish an activity and earn XP. Improve on an earlier attempt and earn the difference — so coming back to something is always worth it.',
+    body: 'Finish an activity and earn XP. Improve on an earlier attempt and earn the difference, so coming back to something is always worth it.',
   },
   {
     icon: 'medal',
@@ -55,7 +56,7 @@ const FEATURES = [
   {
     icon: 'trophy',
     title: 'Friendly competition',
-    body: 'Section leaderboards show where you stand among your classmates — motivating, not intimidating.',
+    body: 'Section leaderboards show where you stand among your classmates. It is motivating, not intimidating.',
   },
   {
     icon: 'leaf',
@@ -166,43 +167,27 @@ function LandingNav() {
   );
 }
 
-/** Laptop, tablet and phone frames holding real screenshots of the app. */
+/**
+ * Laptop, tablet and phone, each showing one real part of AgriCore, animated
+ * (components/landing/HeroDevices.jsx). It loads in its own chunk after the
+ * hero text; until then the same frames stand empty, so nothing moves.
+ */
+const HeroDevices = lazy(() => import('../components/landing/HeroDevices.jsx'));
+
 function DeviceMockup() {
   return (
-    <div className="device-stack" aria-label="AgriCore running on a laptop, tablet and phone">
-      <div className="device device--laptop">
-        <div className="device__screen">
-          {/* Above the fold, so it loads straight away; the other two are lazy. */}
-          <img
-            src="/images/landing/app-dashboard.webp"
-            alt="The AgriCore student dashboard, showing XP, current module and achievements."
-            width="1400"
-            height="766"
-            fetchPriority="high"
-            decoding="async"
-          />
-        </div>
-        <span className="device__base" aria-hidden="true" />
-      </div>
-
-      <div className="device device--tablet">
-        <div className="device__screen">
-          <img src="/images/landing/app-achievements.webp" alt="The achievements screen, showing earned badges and personal records." width="700" height="918" loading="lazy" decoding="async" />
-        </div>
-      </div>
-
-      <div className="device device--phone">
-        <div className="device__screen">
-          <img src="/images/landing/app-mission.webp" alt="A mission screen on a phone, ready to play." width="480" height="1029" loading="lazy" decoding="async" />
-        </div>
-      </div>
-    </div>
+    <>
+      <p className="sr-only">Preview of the AgriCore dashboard, a Bug Lab game screen and the rewards screen</p>
+      <Suspense fallback={<DeviceFrames />}>
+        <HeroDevices />
+      </Suspense>
+    </>
   );
 }
 
 export default function LandingPage() {
   const { user } = useAuth();
-  useDocumentTitle('AgriCore — gamified learning for Principles of Crop Protection I');
+  useDocumentTitle('AgriCore: gamified learning for Principles of Crop Protection I');
   /*
    * Which auth view is showing, or null for none. Plain state rather than the
    * URL: /login and /register are real pages of their own, so there is nothing
@@ -278,7 +263,7 @@ export default function LandingPage() {
             </span>
             <h2 className="anim-fade-up" style={{ '--i': 1 }}>Built to keep you coming back</h2>
             <p className="anim-fade-up" style={{ '--i': 2 }}>
-              Reading about crop protection only takes you so far. AgriCore is built around doing it — and keeping
+              Reading about crop protection only takes you so far. AgriCore is built around doing it, and keeping
               track of how far you have come.
             </p>
           </header>
@@ -299,9 +284,8 @@ export default function LandingPage() {
         {/* ── Get started ── */}
         <Section id="get-started" className="landing-cta">
           <div className="landing-cta__card">
-            <span className="landing-cta__sprout" aria-hidden="true">
-              <Icon name="sprout" size={30} />
-            </span>
+            {/* The site icon itself (public/favicon.svg), so the two never differ. */}
+            <img className="landing-cta__icon" src="/favicon.svg" alt="" aria-hidden="true" width="72" height="72" decoding="async" />
             <h2 className="anim-fade-up" style={{ '--i': 0 }}>Ready to get started?</h2>
             <p className="anim-fade-up" style={{ '--i': 1 }}>
               Sign in with your student account, or create one in about a minute.

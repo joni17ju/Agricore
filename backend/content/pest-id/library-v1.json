@@ -898,7 +898,7 @@
               "Ladybird beetles"
             ],
             "tactics": [
-              "Resistant varieties; change varieties every 2–4 seasons",
+              "Resistant varieties; change varieties every 2 to 4 seasons",
               "Conserve natural enemies",
               "Harvest before populations peak"
             ],
@@ -1240,7 +1240,7 @@
           },
           {
             "id": "resistant",
-            "label": "Host-plant resistance: grow resistant varieties, changed every 2–4 seasons"
+            "label": "Host-plant resistance: grow resistant varieties, changed every 2 to 4 seasons"
           },
           {
             "id": "conserve",
@@ -1515,7 +1515,7 @@
               "Ladybird beetles"
             ],
             "tactics": [
-              "Resistant varieties; change varieties every 2–4 seasons",
+              "Resistant varieties; change varieties every 2 to 4 seasons",
               "Conserve natural enemies",
               "Harvest before populations peak"
             ],

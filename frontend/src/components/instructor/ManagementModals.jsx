@@ -76,7 +76,7 @@ export function StudentFormModal({ isOpen, student, sections, onClose, onSubmit 
       description={
         isEdit
           ? 'Update their details or move them to another section.'
-          : 'The account is active straight away — adding it here counts as approving it.'
+          : 'The account is active straight away, because adding it here counts as approving it.'
       }
       footer={
         <>

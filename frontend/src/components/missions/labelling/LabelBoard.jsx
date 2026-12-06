@@ -451,7 +451,7 @@ export default function LabelBoard({
               <div className="lab-tray__cards" ref={trayCardsRef} onScroll={updateTrayScroll}>
                 {tray.map((c) => renderCard(c))}
                 {tray.length === 0 && (
-                  <p className="lab-tray__done"><Icon name="check-circle" size={18} /> All labels placed - press Check</p>
+                  <p className="lab-tray__done"><Icon name="check-circle" size={18} /> All labels placed. Press Check</p>
                 )}
               </div>
               {trayScroll.right && (

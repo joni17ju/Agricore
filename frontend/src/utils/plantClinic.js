@@ -606,8 +606,8 @@ export function fieldTotals(review) {
 /** The page-by-page review after submitting (the key is shown only now). */
 export function reviewClinic(data, answers, marksByPlant = {}) {
   const pages = isObj(answers?.pages) ? answers.pages : {};
-  const causeName = (id) => CLINIC_CAUSES.find((c) => c.id === id)?.name ?? '—';
-  const diseaseName = (id) => (id === 'none' ? 'None (healthy)' : arr(data?.diseaseOptions).find((o) => o?.id === id)?.name ?? '—');
+  const causeName = (id) => CLINIC_CAUSES.find((c) => c.id === id)?.name ?? 'Unknown';
+  const diseaseName = (id) => (id === 'none' ? 'None (healthy)' : arr(data?.diseaseOptions).find((o) => o?.id === id)?.name ?? 'Unknown');
   const symptomName = (id) => arr(data?.symptomOptions).find((o) => o?.id === id)?.label ?? id;
   const ids = new Set([...Object.keys(pages), ...arr(data?.requests).map((q) => q?.answer?.plantId)]);
   const clientName = (id) => arr(data?.requests).find((q) => q?.id === id)?.from || 'a client';
@@ -655,7 +655,7 @@ export function reviewClinic(data, answers, marksByPlant = {}) {
       answered: { status: pg.status ?? null, cause: pg.cause ? causeName(pg.cause) : null, disease: pg.disease ? diseaseName(pg.disease) : null },
       correct: {
         status: d.status ?? 'healthy',
-        cause: d.status === 'sick' ? causeName(d.cause) : '—',
+        cause: d.status === 'sick' ? causeName(d.cause) : 'None',
         disease: d.status === 'sick' ? diseaseName(d.disease) : 'None (healthy)',
         pathogen: str(d.pathogen),
         symptoms: arr(d.symptoms).map(symptomName),

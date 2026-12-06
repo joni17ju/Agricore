@@ -78,7 +78,7 @@ export default function PreviewModal({ onClose, draft, maxXP, module, levelNumbe
             <span className="text-muted">
               Pass mark {PASSING_SCORE}%. A first attempt like this would earn {result.passed ? result.xp : 0} XP.
             </span>
-            <span className="me-note"><Icon name="shield" size={14} /> Preview only — no attempt was recorded.</span>
+            <span className="me-note"><Icon name="shield" size={14} /> Preview only. No attempt was recorded.</span>
           </div>
         ) : Game ? (
           <Suspense fallback={<p className="text-muted">Loading the game…</p>}>

@@ -103,7 +103,7 @@ export default function Strategy3D({ mission, module, onComplete, calm }) {
     if (locked) return;
     setWarning('');
     if (tacticIds.includes(id)) setTacticIds(tacticIds.filter((t) => t !== id));
-    else if (tacticIds.length >= required) setWarning(`Select only ${required} tactics — deselect one first.`);
+    else if (tacticIds.length >= required) setWarning(`Select only ${required} tactics. Deselect one first.`);
     else setTacticIds([...tacticIds, id]);
   };
 

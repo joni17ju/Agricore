@@ -59,7 +59,7 @@ export function Podium({ rows, highlightId }) {
 }
 
 export function RankChange({ value }) {
-  if (!value) return <span className="rank-change rank-change--same" title="No change this week">—</span>;
+  if (!value) return <span className="rank-change rank-change--same" title="No change this week">Same</span>;
   const up = value > 0;
   return (
     <span className={`rank-change rank-change--${up ? 'up' : 'down'}`} title={`${up ? 'Up' : 'Down'} ${Math.abs(value)} this week`}>

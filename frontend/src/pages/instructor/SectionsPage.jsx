@@ -106,7 +106,7 @@ export default function SectionsPage() {
         onClose={() => setModal(null)}
         onConfirm={() => run(() => deleteSection(modal.section._id), 'Section deleted.').catch((err) => { toast.error(err.message); setModal(null); })}
         title="Delete section?"
-        message={`${modal?.section?.sectionName} will be removed. A section can only be deleted once every student in it has been moved somewhere else — the server refuses otherwise and will tell you how many are left.`}
+        message={`${modal?.section?.sectionName} will be removed. A section can only be deleted once every student in it has been moved somewhere else. Otherwise the server refuses and tells you how many are left.`}
         confirmLabel="Delete section"
       />
     </div>

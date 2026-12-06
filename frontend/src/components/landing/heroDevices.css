@@ -1,0 +1,302 @@
+/* ═════════ Home page hero: the three animated device screens (HeroDevices.jsx) ═════════
+ *
+ * Each screen is laid out on a fixed grid of "em" units and scaled with the
+ * device: 1em is a fixed fraction of the screen's width (container query
+ * units), so the scene looks the same at every size.
+ *   laptop  64em × 35em     (1400 × 766)
+ *   tablet  30em × 39.34em  (700 × 918)
+ *   phone   18em × 38.59em  (480 × 1029)
+ * Motion: transform and opacity only, never more than three things at once
+ * per device. Steps are classes (is-s1 … is-s5) set by the storyboard in
+ * HeroDevices.jsx; is-reset puts a scene back with no transition while it is
+ * faded out; is-still (reduced motion) shows the final frame with no motion.
+ */
+
+.hd-screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+  font-family: var(--font-sans);
+  text-align: left;
+}
+
+.hd-screen * { box-sizing: border-box; }
+.hd-screen p, .hd-screen h4, .hd-screen ol, .hd-screen ul, .hd-screen li { margin: 0; padding: 0; list-style: none; }
+.hd-screen .icon { flex: none; width: 1.15em; height: 1.15em; }
+.hd-screen img { display: block; max-width: none; }
+
+/* The badge artwork's own sparkle and halo loops stay off here: the mockup has its own motion budget. */
+.hd .badge-emblem::before { animation: none; }
+.hd .badge-emblem__spark { display: none; }
+
+.hd-chip { display: inline-block; padding: 0.2em 0.65em; border: 1px solid var(--green-200); border-radius: 99em; background: var(--green-50); color: var(--green-800); font-size: 0.65em; font-weight: 700; white-space: nowrap; }
+.hd-muted { color: var(--gray-600); font-size: 0.72em; }
+
+/* A label that changes: both texts sit in one cell and cross-fade. */
+.hd-swap { display: inline-grid; }
+.hd-swap > span { grid-area: 1 / 1; transition: opacity 0.35s ease; }
+.hd-swap__b { opacity: 0; }
+.hd-swap--end { justify-items: end; }
+
+/* ───────── Laptop: the student dashboard ───────── */
+
+.hd-dash {
+  display: grid;
+  grid-template-columns: 11em minmax(0, 1fr);
+  width: 64em;
+  height: 35em;
+  font-size: calc(100cqw / 64);
+  line-height: 1.3;
+  color: var(--gray-900);
+  background: var(--gray-50);
+}
+
+.hd-dash__side { display: flex; flex-direction: column; gap: 0.3em; padding: 1.2em 0.8em; background: linear-gradient(180deg, var(--green-800), var(--green-950)); color: var(--on-dark-muted); }
+.hd-dash__brand { display: flex; align-items: center; gap: 0.45em; margin: 0 0 0.5em 0.2em !important; color: #fff; font-size: 1.25em; font-weight: 800; }
+.hd-dash__brand img { width: 1.4em; height: 1.4em; }
+.hd-dash__label { margin: 0.9em 0 0.1em 0.6em !important; color: var(--on-dark-subtle); font-size: 0.6em; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.hd-dash__nav { display: flex; align-items: center; gap: 0.6em; padding: 0.55em 0.7em !important; border-radius: 0.6em; font-size: 0.82em; font-weight: 600; }
+.hd-dash__nav.is-on { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.hd-dash__me { display: flex; align-items: center; gap: 0.6em; margin-top: auto !important; padding-top: 0.8em !important; border-top: 1px solid rgba(255, 255, 255, 0.14); font-size: 0.72em; }
+.hd-dash__me b { display: block; color: #fff; }
+.hd-avatar { display: grid; place-items: center; flex: none; width: 2.4em; height: 2.4em; border-radius: 50%; background: #c2416b; color: #fff; font-weight: 800; }
+
+.hd-dash__main { display: flex; flex-direction: column; min-width: 0; }
+.hd-dash__top { display: flex; align-items: center; gap: 0.7em; height: 3.4em; padding: 0 1.6em; border-bottom: 1px solid var(--gray-200); background: #fff; }
+.hd-dash__crumbs { flex: 1; min-width: 0; color: var(--gray-600); font-size: 0.82em; white-space: nowrap; }
+.hd-dash__crumbs b { color: var(--gray-900); }
+.hd-bell { position: relative; display: grid; place-items: center; width: 2.2em; height: 2.2em; border: 1px solid var(--gray-200); border-radius: 0.6em; color: var(--gray-700); }
+.hd-bell__dot { position: absolute; top: 0.25em; right: 0.25em; width: 0.6em; height: 0.6em; border-radius: 50%; background: #e5484d; }
+.hd-bell__dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #e5484d; opacity: 0; }
+.hd-pill { display: inline-flex; align-items: center; gap: 0.35em; padding: 0.35em 0.8em; border: 1px solid var(--green-200); border-radius: 99em; background: var(--green-50); font-size: 0.78em; font-weight: 800; white-space: nowrap; }
+.hd-pill .icon { color: #f5b301; fill: currentColor; }
+.hd-pill--dark { border-color: transparent; background: var(--green-900); color: #fff; }
+
+.hd-banner { display: flex; align-items: center; gap: 0.9em; margin: 1.2em 1.6em 0; padding: 1.3em 1.6em; border-radius: 1.2em; background: linear-gradient(120deg, var(--green-700), var(--green-500) 62%, var(--green-800)); color: #fff; }
+.hd-banner__text { display: grid; flex: 1; gap: 0.45em; min-width: 0; }
+.hd-banner__hi { display: flex; align-items: center; gap: 0.3em; font-size: 1.6em; font-weight: 800; }
+.hd-banner__hi .icon { color: var(--gold-400, #ffd23f); }
+.hd-banner__text > p:nth-child(2) { font-size: 0.8em; opacity: 0.92; }
+.hd-banner__level { display: flex; align-items: center; gap: 0.6em; font-size: 0.72em; }
+.hd-bar { flex: 0 1 14em; height: 0.6em; overflow: hidden; border-radius: 99em; background: rgba(255, 255, 255, 0.25); }
+.hd-bar > span { display: block; height: 100%; background: linear-gradient(90deg, #ffd23f, #f5b301); transform-origin: left; }
+.hd-stat { display: grid; justify-items: center; gap: 0.15em; min-width: 6.4em; padding: 0.7em 0.9em; border-radius: 0.9em; background: #fff; color: var(--gray-900); }
+.hd-stat strong { display: flex; align-items: center; gap: 0.15em; font-size: 1.7em; font-weight: 800; line-height: 1.15; }
+.hd-stat strong .icon { width: 0.8em; height: 0.8em; color: #f08a24; }
+.hd-stat small { color: var(--gray-600); font-size: 0.58em; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+
+/* Total XP: a strip of numbers that rolls up once and stops on the total. */
+.hd-reel { display: block; height: 1.15em; overflow: hidden; font-size: 1.7em; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.hd-reel__strip { display: flex; flex-direction: column; align-items: center; transform: translateY(-12.65em); }
+.hd-reel__strip > span { display: block; height: 1.15em; }
+
+.hd-cards { display: grid; flex: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1em; min-height: 0; margin: 1.2em 1.6em 1.4em; }
+.hd-card { display: flex; flex-direction: column; gap: 0.6em; min-width: 0; padding: 1em; overflow: hidden; border: 1px solid var(--gray-200); border-radius: 1em; background: #fff; box-shadow: 0 0.2em 0.6em rgba(var(--ink-rgb), 0.05); }
+.hd-card h4 { display: flex; align-items: center; gap: 0.45em; font-size: 0.95em; font-weight: 800; }
+.hd-card h4 .icon { color: var(--green-700); }
+.hd-module { display: flex; align-items: center; gap: 0.9em; }
+.hd-module__title { margin-top: 0.35em !important; font-size: 0.85em; font-weight: 800; line-height: 1.25; }
+.hd-btn { align-self: flex-start; margin-top: auto; padding: 0.55em 1.1em; border-radius: 0.6em; background: var(--green-700); color: #fff; font-size: 0.78em; font-weight: 800; }
+
+/* The progress ring fills with two rotating half-covers over a fixed 60% arc (transform only). */
+.hd-ring { position: relative; flex: none; width: 5.6em; height: 5.6em; border-radius: 50%; background: conic-gradient(var(--green-600) 0 216deg, var(--green-100) 216deg 360deg); }
+.hd-ring__half { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; }
+.hd-ring__half--r { clip-path: inset(0 0 0 50%); }
+.hd-ring__half--l { clip-path: inset(0 50% 0 0); }
+.hd-ring__cover { position: absolute; inset: -2px; border-radius: 50%; }
+.hd-ring__half--r .hd-ring__cover { background: linear-gradient(90deg, transparent 50%, var(--green-100) 50%); transform: rotate(180deg); }
+.hd-ring__half--l .hd-ring__cover { background: linear-gradient(90deg, var(--green-100) 50%, transparent 50%); transform: rotate(36deg); }
+.hd-ring__hole { position: absolute; inset: 0.7em; display: grid; place-items: center; border-radius: 50%; background: #fff; font-size: 1.05em; font-weight: 800; }
+
+.hd-badges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5em; }
+.hd-badge-tile { display: grid; justify-items: center; gap: 0.3em; padding: 0.6em 0.2em; border: 1px solid var(--gray-200); border-radius: 0.8em; background: var(--gray-50); text-align: center; }
+.hd-badge-tile b { font-size: 0.62em; line-height: 1.2; }
+.hd-badge-tile .badge-emblem, .hd-badge-tile .badge-emblem svg { width: 3.4em !important; height: 3.4em !important; }
+
+.hd-ranks { display: grid; gap: 0.3em; }
+.hd-ranks li { display: flex; align-items: center; gap: 0.5em; padding: 0.35em 0.5em !important; border: 1px solid transparent; border-radius: 0.6em; font-size: 0.75em; }
+.hd-ranks li.is-me { border-color: var(--green-200); background: var(--green-50); font-weight: 700; }
+.hd-ranks__name { flex: 1; min-width: 0; }
+.hd-medal { display: grid; place-items: center; flex: none; width: 1.8em; height: 1.8em; border-radius: 50%; background: var(--gray-150); color: var(--gray-700); font-size: 0.85em; font-weight: 800; }
+.hd-medal--1 { background: #e0a800; color: #fff; }
+.hd-medal--2 { background: #9aa5b1; color: #fff; }
+.hd-medal--3 { background: #c47a3d; color: #fff; }
+
+/* Laptop motion: armed (start values), then run once when first seen. */
+.hd-laptop.is-armed .hd-reel__strip { transform: translateY(0); }
+.hd-laptop.is-armed .hd-ring__cover { transform: rotate(0deg); }
+.hd-laptop.is-run .hd-reel__strip { animation: hd-count 1.4s steps(12, jump-none) 0.9s both; }
+.hd-laptop.is-run .hd-ring__half--r .hd-ring__cover { animation: hd-ring-r 0.9s linear 1.1s both; }
+.hd-laptop.is-run .hd-ring__half--l .hd-ring__cover { animation: hd-ring-l 0.18s linear 2s both; }
+.hd-laptop.is-run .hd-bell__dot::after { animation: hd-ping 2.6s ease-out 2.6s infinite; }
+
+@keyframes hd-count { from { transform: translateY(0); } to { transform: translateY(-12.65em); } }
+@keyframes hd-ring-r { from { transform: rotate(0deg); } to { transform: rotate(180deg); } }
+@keyframes hd-ring-l { from { transform: rotate(0deg); } to { transform: rotate(36deg); } }
+@keyframes hd-ping { 0% { opacity: 0.55; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(2.6); } }
+
+/* ───────── Phone: the Bug Lab game area (Module 3) ───────── */
+
+.hd-lab {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  width: 18em;
+  height: 38.59em;
+  padding: 0.7em 0.6em;
+  font-size: calc(100cqw / 18);
+  font-weight: 600;
+  line-height: 1.3;
+  color: #2f3a2a;
+  background: linear-gradient(180deg, #cdeeb6, #9ad785);
+  transition: opacity 0.4s ease;
+}
+
+.hd-lab__top { display: flex; align-items: center; gap: 0.5em; padding: 0.45em 0.6em; border: 0.16em solid #2f3a2a; border-radius: 0.9em; background: rgba(255, 253, 246, 0.92); }
+.hd-lab__top p { display: grid; flex: 1; min-width: 0; font-size: 0.78em; line-height: 1.2; }
+.hd-lab__top p span { color: #4b5a4f; font-size: 0.85em; }
+.hd-lab__top b.hd-lab__count { padding: 0.25em 0.6em; border: 0.12em solid #2f3a2a; border-radius: 99em; background: #e3f7e6; font-size: 0.7em; }
+
+/* The stage keeps the photo's 3:2 shape, so the lens maths below is exact. */
+.hd-lab__stage { position: relative; flex: none; box-sizing: content-box !important; width: 16.4em; height: 10.933em; overflow: hidden; border: 0.2em solid #2f3a2a; border-radius: 1em; background: #1d2a22; }
+.hd-lab__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hd-lab__credit { margin-top: -0.35em !important; font-size: 0.55em; opacity: 0.85; }
+
+/* The lens (5.4em) shows the photo at 2×: lens at (c − 2.7), picture at (2.7 − 2c). */
+.hd-lens { position: absolute; left: 0; top: 0; z-index: 2; width: 5.4em; height: 5.4em; overflow: hidden; border-radius: 50%; background: #1d2a22; box-shadow: 0 0 0 0.2em #2f3a2a, 0 0.5em 1.1em rgba(0, 0, 0, 0.45); transform: translate(0.91em, 5.17em); }
+.hd-lens__zoom { position: absolute; left: 0; top: 0; width: 32.8em; height: 21.867em; transform: translate(-4.52em, -13.04em); }
+.hd-lens__rim { position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 0.2em #fff, inset 0 0 1.4em rgba(0, 0, 0, 0.3); }
+.hd-lens, .hd-lens__zoom { transition: transform 1.5s cubic-bezier(0.45, 0, 0.25, 1); }
+.hd-lab__hotspot { position: absolute; left: 7.59em; top: 4.79em; z-index: 3; width: 2.4em; height: 2.4em; margin: -1.2em 0 0 -1.2em; border: 0.22em solid #ffd23f; border-radius: 50%; opacity: 0; }
+
+.hd-lab__card { position: relative; display: grid; gap: 0.5em; padding: 0.65em 0.7em; border: 0.16em solid #2f3a2a; border-radius: 1em; background: #fffdf6; box-shadow: 0 0.22em 0 rgba(47, 58, 42, 0.2); }
+.hd-lab__card h4 { display: flex; align-items: center; gap: 0.4em; font-size: 0.85em; font-weight: 900; }
+
+.hd-slot { display: grid; grid-template-columns: 2.6em minmax(0, 1fr); gap: 0.6em; align-items: center; padding: 0.45em 0.5em; border-radius: 0.8em; background: #f5f3ea; }
+.hd-slot__icon { position: relative; display: grid; place-items: center; width: 2.6em; height: 2.6em; border: 0.12em dashed #9aa59a; border-radius: 0.75em; background: #fff; color: #8a948a; }
+.hd-slot__ok { position: absolute; inset: -0.12em; display: grid; place-items: center; border-radius: 0.75em; background: #45c06f; color: #fff; opacity: 0; transform: scale(0.6); transition: transform 0.5s cubic-bezier(0.2, 1.6, 0.4, 1), opacity 0.25s ease; }
+.hd-slot__icon .hd-slot__spark { position: absolute; top: -0.9em; right: -0.9em; width: 1.5em; height: 1.5em; color: #f5b301; opacity: 0; }
+.hd-slot__body { display: grid; gap: 0.1em; min-width: 0; font-size: 0.78em; }
+.hd-slot__body b { font-weight: 900; }
+.hd-slot .hd-swap__a { color: #6b766b; }
+.hd-slot .hd-swap__b { color: #1f5a2c; font-weight: 800; }
+
+.hd-key__q { display: grid; gap: 0.45em; opacity: 0.35; transition: opacity 0.4s ease; }
+.hd-key__q p { font-size: 0.85em; font-weight: 900; }
+.hd-keyopt { position: relative; display: block; padding: 0.6em 0.75em; border: 0.12em solid #2f3a2a; border-radius: 0.75em; background: #fffbea; font-size: 0.75em; font-weight: 800; }
+.hd-keyopt.is-right::after { content: ''; position: absolute; inset: -0.4em; border-radius: 1em; box-shadow: 0 0 0 0.25em #ffd23f; opacity: 0; transition: opacity 0.4s ease 0.35s; }
+.hd-key__lock { position: absolute; top: 0.5em; right: 0.6em; display: grid; place-items: center; width: 2em; height: 2em; border-radius: 50%; background: #2f3a2a; color: #fff; transition: opacity 0.3s ease, transform 0.3s ease; }
+.hd-key__lock .icon { width: 1em; height: 1em; }
+.hd-stamp { position: absolute; right: 0.8em; bottom: 0.9em; display: grid; justify-items: center; padding: 0.25em 0.7em; border: 0.2em solid #1f8a45; border-radius: 0.45em; background: rgba(255, 253, 246, 0.95); color: #1f8a45; font-size: 1.1em; font-weight: 900; letter-spacing: 0.04em; line-height: 1.15; opacity: 0; transform: rotate(-8deg) scale(2); }
+.hd-stamp small { color: #2f3a2a; font-size: 0.55em; letter-spacing: 0.02em; }
+
+/* Phone steps: 1 lens slides to the head, 2 hotspot pulses, 3 Field Card slot lights up, 4 key unlocks, 5 stamp lands. */
+.hd-phone.is-s1 .hd-lens { transform: translate(4.89em, 2.09em); }
+.hd-phone.is-s1 .hd-lens__zoom { transform: translate(-12.48em, -6.88em); }
+.hd-phone.is-s2 .hd-lab__hotspot { animation: hd-hotspot 0.65s ease-out 2; }
+.hd-phone.is-s3 .hd-slot__ok { opacity: 1; transform: none; }
+.hd-phone.is-s3 .hd-slot__spark { animation: hd-spark 0.9s ease-out; }
+.hd-phone.is-s3 .hd-slot .hd-swap__a { opacity: 0; }
+.hd-phone.is-s3 .hd-slot .hd-swap__b { opacity: 1; }
+.hd-phone.is-s4 .hd-key__q { opacity: 1; }
+.hd-phone.is-s4 .hd-key__lock { opacity: 0; transform: scale(0.4) rotate(-20deg); }
+.hd-phone.is-s4 .hd-keyopt.is-right::after { opacity: 1; }
+.hd-phone.is-s5 .hd-stamp { opacity: 1; transform: rotate(-8deg); animation: hd-stamp 0.42s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.hd-phone.is-out .hd-lab { opacity: 0; }
+
+@keyframes hd-hotspot { 0% { opacity: 0; transform: scale(0.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.8); } }
+@keyframes hd-spark { 0% { opacity: 0; transform: scale(0.3) rotate(0deg); } 40% { opacity: 1; transform: scale(1.1) rotate(20deg); } 100% { opacity: 0; transform: scale(0.8) rotate(45deg); } }
+@keyframes hd-stamp { from { opacity: 0; transform: rotate(-8deg) scale(2); } to { opacity: 1; transform: rotate(-8deg); } }
+
+/* ───────── Tablet: the rewards moment after a mission ───────── */
+
+.hd-win {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+  width: 30em;
+  height: 39.34em;
+  padding: 1.5em 1.6em;
+  font-size: calc(100cqw / 30);
+  line-height: 1.3;
+  color: var(--gray-900);
+  background: linear-gradient(180deg, var(--green-50), #fff 45%);
+  transition: opacity 0.4s ease;
+}
+
+.hd-win__eyebrow { color: var(--green-700); font-size: 0.78em; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.hd-win__title { margin-top: -0.5em !important; font-size: 1.9em; font-weight: 800; }
+.hd-win__score { display: flex; align-items: center; gap: 0.6em; }
+.hd-win__score b { color: var(--green-700); font-size: 2.3em; font-weight: 800; line-height: 1; }
+.hd-win__score .hd-chip { font-size: 0.8em; }
+
+.hd-win__xp { position: relative; display: grid; gap: 0.55em; padding: 0.9em 1em; border: 1px solid var(--gray-200); border-radius: 1em; background: #fff; }
+.hd-win__xp p { display: flex; justify-content: space-between; font-size: 0.9em; }
+.hd-xpbar { display: block; height: 0.8em; overflow: hidden; border-radius: 99em; background: var(--gray-150); }
+.hd-xpbar__fill { display: block; height: 100%; background: linear-gradient(90deg, var(--green-500), var(--green-700)); transform: scaleX(0.6); transform-origin: left; transition: transform 1.1s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.hd-plus { position: absolute; top: -1.1em; right: 1em; padding: 0.3em 0.8em; border-radius: 99em; background: linear-gradient(180deg, #ffd23f, #f5b301); color: #3d2c00; font-weight: 900; box-shadow: 0 0.3em 0.8em rgba(245, 179, 1, 0.4); opacity: 0; transform: translateY(1.4em) scale(0.8); transition: transform 0.7s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.4s ease; }
+
+.hd-newbadge { display: flex; align-items: center; gap: 1em; padding: 0.8em 1em; border: 1px solid #f1dc8f; border-radius: 1em; background: #fffbea; opacity: 0; transition: opacity 0.35s ease; }
+.hd-newbadge__art { position: relative; display: grid; flex: none; place-items: center; width: 5.6em; height: 5.6em; opacity: 0; transform: scale(0.3); transition: transform 0.6s cubic-bezier(0.2, 1.6, 0.4, 1), opacity 0.25s ease; }
+.hd-newbadge__glow { position: absolute; inset: -1.3em; border-radius: 50%; background: radial-gradient(circle, rgba(63, 95, 192, 0.38), transparent 65%); opacity: 0; transition: opacity 0.8s ease 0.3s; }
+.hd-newbadge .badge-emblem, .hd-newbadge .badge-emblem svg { width: 5.6em !important; height: 5.6em !important; }
+.hd-newbadge p { display: grid; gap: 0.1em; color: var(--gray-700); font-size: 0.82em; }
+.hd-newbadge small { color: #9a5b00; font-size: 0.85em; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.hd-newbadge b { color: var(--gray-900); font-size: 1.4em; }
+
+.hd-class { padding: 0.8em 1em; border: 1px solid var(--gray-200); border-radius: 1em; background: #fff; }
+.hd-class__head { display: flex; align-items: center; gap: 0.4em; margin-bottom: 0.55em !important; font-size: 0.92em; font-weight: 800; }
+.hd-class__head .icon { color: var(--green-700); }
+.hd-rankup { margin-left: auto; padding: 0.2em 0.7em; border-radius: 99em; background: var(--green-700); color: #fff; font-size: 0.8em; opacity: 0; transform: translateY(0.5em); transition: opacity 0.4s ease 0.5s, transform 0.4s ease 0.5s; }
+.hd-class__rows { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); gap: 0.5em; }
+.hd-class__n li { display: grid; place-items: center; width: 2.2em; height: 2.2em; margin-bottom: 0.4em !important; border-radius: 50%; background: var(--gray-150); font-weight: 800; }
+.hd-class__n li:nth-child(1) { background: #e0a800; color: #fff; }
+.hd-class__n li:nth-child(2) { background: #9aa5b1; color: #fff; }
+.hd-class__n li:nth-child(3) { background: #c47a3d; color: #fff; }
+.hd-class__who li { position: relative; display: flex; align-items: center; justify-content: space-between; height: 2.2em; margin-bottom: 0.4em !important; padding: 0 0.8em !important; border-radius: 0.7em; transition: transform 0.6s cubic-bezier(0.45, 0, 0.25, 1); }
+.hd-class__who li span { font-size: 0.9em; }
+.hd-class__who li b { font-size: 0.85em; }
+.hd-class__me { z-index: 1; background: var(--green-50); box-shadow: inset 0 0 0 1px var(--green-200); font-weight: 800; }
+.hd-class__b { background: #fff; }
+.hd-win__next { display: flex; align-self: stretch; justify-content: center; align-items: center; gap: 0.4em; padding: 0.75em; border-radius: 0.8em; font-size: 0.9em; }
+
+/* Tablet steps: 1 +25 XP floats up, 2 XP bar fills, 3 Sharp Eye pops in, 4 your XP updates, 5 you move up one place. */
+.hd-tablet.is-s1 .hd-plus { opacity: 1; transform: none; }
+.hd-tablet.is-s2 .hd-xpbar__fill { transform: scaleX(0.725); }
+.hd-tablet.is-s2 .hd-win__xp .hd-swap__a { opacity: 0; }
+.hd-tablet.is-s2 .hd-win__xp .hd-swap__b { opacity: 1; }
+.hd-tablet.is-s3 .hd-newbadge { opacity: 1; }
+.hd-tablet.is-s3 .hd-newbadge__art { opacity: 1; transform: none; }
+.hd-tablet.is-s3 .hd-newbadge__glow { opacity: 1; }
+.hd-tablet.is-s4 .hd-class__me .hd-swap__a { opacity: 0; }
+.hd-tablet.is-s4 .hd-class__me .hd-swap__b { opacity: 1; }
+.hd-tablet.is-s5 .hd-class__me { transform: translateY(-2.6em); }
+.hd-tablet.is-s5 .hd-class__b { transform: translateY(2.6em); }
+.hd-tablet.is-s5 .hd-rankup { opacity: 1; transform: none; }
+.hd-tablet.is-out .hd-win { opacity: 0; }
+
+/* Back to the start while the scene is faded out: no transitions inside it. */
+.hd-phone.is-reset .hd-lab *,
+.hd-phone.is-reset .hd-lab *::after,
+.hd-tablet.is-reset .hd-win *,
+.hd-tablet.is-reset .hd-win *::after { transition: none !important; }
+
+/* Off screen or a hidden tab: every loop holds where it is. */
+.hd.is-paused *,
+.hd.is-paused *::after,
+.hd .device-stack.is-paused { animation-play-state: paused !important; }
+
+/* Reduced motion: the final frame, still. */
+.hd.is-still *,
+.hd.is-still *::before,
+.hd.is-still *::after { animation: none !important; transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hd *,
+  .hd *::before,
+  .hd *::after { animation: none !important; transition: none !important; }
+}

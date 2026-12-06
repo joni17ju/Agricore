@@ -202,16 +202,18 @@ html:has(.landing) {
   padding-bottom: clamp(2rem, 6vw, 3.5rem);
 }
 
+/* Each screen keeps the proportions of the app's own screens (the scenes
+   inside are drawn to the same sizes), so the hero never changes size. */
 .device__screen {
+  position: relative;
+  box-sizing: content-box;
   overflow: hidden;
   background: var(--green-950);
 }
 
-.device__screen img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
+.device--laptop .device__screen { aspect-ratio: 1400 / 766; }
+.device--tablet .device__screen { aspect-ratio: 700 / 918; }
+.device--phone .device__screen { aspect-ratio: 480 / 1029; }
 
 .device--laptop {
   position: relative;
@@ -262,6 +264,14 @@ html:has(.landing) {
   border: 7px solid var(--gray-900);
   border-radius: 20px;
   box-shadow: 0 18px 38px rgba(var(--ink-rgb), 0.28);
+}
+
+/* Below 640 px the three-device arrangement is too dense to read: the
+   tablet drops out, leaving the laptop and the phone. */
+@media (max-width: 639.98px) {
+  .device--tablet {
+    display: none;
+  }
 }
 
 /* ───────── About ───────── */
@@ -404,15 +414,14 @@ html:has(.landing) {
   text-align: center;
 }
 
-.landing-cta__sprout {
-  display: grid;
-  place-items: center;
-  width: 62px;
-  height: 62px;
+/* The favicon has its own rounded green square, so no circle behind it. */
+.landing-cta__icon {
+  display: block;
+  width: 72px;
+  height: 72px;
   margin: 0 auto var(--space-5);
-  border-radius: var(--radius-full);
-  background: var(--green-700);
-  color: var(--white);
+  object-fit: contain;
+  border-radius: 22%; /* matches the icon corners, so the shadow follows its shape */
   box-shadow: 0 12px 28px rgba(var(--green-700-rgb), 0.28);
 }
 
@@ -545,12 +554,7 @@ html:has(.landing) {
     padding-inline: var(--space-4);
   }
 
-  /* The three-device arrangement is too dense to read on a phone; the tablet
-     drops out and the phone tucks against the laptop's corner. */
-  .device--tablet {
-    display: none;
-  }
-
+  /* The phone tucks against the laptop's corner. */
   .device--phone {
     width: 26%;
     left: -2%;

@@ -26,7 +26,7 @@ export default function AccountRequestsPage() {
   const [rejecting, setRejecting] = useState(null);
   const [busyId, setBusyId] = useState(null);
 
-  const sectionName = (id) => sections.data?.find((section) => section._id === id)?.sectionName ?? '—';
+  const sectionName = (id) => sections.data?.find((section) => section._id === id)?.sectionName ?? 'No section';
 
   const approve = async (student) => {
     setBusyId(student._id);
@@ -70,12 +70,12 @@ export default function AccountRequestsPage() {
       ),
     },
     { key: 'email', header: 'Email Address' },
-    { key: 'schoolId', header: 'School ID', render: (student) => student.schoolId ?? '—' },
+    { key: 'schoolId', header: 'School ID', render: (student) => student.schoolId ?? 'Not set' },
     { key: 'section', header: 'Section', render: (student) => sectionName(student.sectionId) },
     {
       key: 'requested',
       header: 'Requested',
-      render: (student) => (student.createdAt ? formatDate(student.createdAt) : '—'),
+      render: (student) => (student.createdAt ? formatDate(student.createdAt) : 'Not set'),
     },
     {
       key: 'actions',

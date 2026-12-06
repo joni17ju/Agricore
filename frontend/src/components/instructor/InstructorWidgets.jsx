@@ -179,11 +179,11 @@ export function MasteryHeatmap({ lessonMastery }) {
                 key={lesson.lessonId}
                 className={`heatmap__cell heat--${lesson.band?.key ?? 'none'} anim-scale-in`}
                 style={{ '--i': index }}
-                title={`${lesson.title}: ${lesson.averageScore ?? '—'}% average · ${lesson.studentsAttempted} students`}
+                title={`${lesson.title}: ${lesson.averageScore !== null ? `${lesson.averageScore}% average` : 'no attempts yet'} · ${lesson.studentsAttempted} students`}
               >
                 <strong>Lesson {group.module.moduleNumber}.{lesson.lessonNumber}</strong>
                 <span>{lesson.title}</span>
-                <em>{lesson.averageScore !== null ? `${lesson.averageScore}%` : '—'}</em>
+                <em>{lesson.averageScore !== null ? `${lesson.averageScore}%` : 'None'}</em>
               </div>
             ))}
           </div>

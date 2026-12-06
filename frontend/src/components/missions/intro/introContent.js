@@ -271,7 +271,7 @@ function farm(d) {
     ],
     goals,
     challenges,
-    keys: '1–6 tools · arrows and Enter on the map · Space pause · N next day · G guide · H hint',
+    keys: '1 to 6 tools · arrows and Enter on the map · Space pause · N next day · G guide · H hint',
     picture: { kind: 'farm', params: p, label: `Picture of this level's farm: ${p.plots.length} plots of ${crops} crops, with a house, a pond, some pests and helpful insects.` },
     tutorial: true,
     primaryLabel: 'Start the season',

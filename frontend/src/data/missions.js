@@ -55,7 +55,7 @@ const module1Missions = [
               icon: 'clock',
               title: 'Maintain Current Output',
               description: 'Keep food production levels the same despite population growth.',
-              outcome: 'Supply stays flat while demand keeps rising — the shortage gets worse.',
+              outcome: 'Supply stays flat while demand keeps rising, so the shortage gets worse.',
               points: 0,
             },
             {
@@ -68,7 +68,7 @@ const module1Missions = [
             },
           ],
           explanation:
-            'A growing population needs more food. Increasing production — and protecting it from losses — is the direct response.',
+            'A growing population needs more food. Increasing production, and protecting it from losses, is the direct response.',
         },
         {
           id: 's2',
@@ -215,7 +215,7 @@ const module1Missions = [
               icon: 'search',
               title: 'Identify First',
               description: 'Check what the insects are before acting.',
-              outcome: 'Lady beetles are natural enemies — keeping them helps control aphids.',
+              outcome: 'Lady beetles are natural enemies. Keeping them helps control aphids.',
               points: 100,
             },
             {
@@ -240,7 +240,7 @@ const module1Missions = [
               icon: 'check',
               title: 'They Are Pests',
               description: 'They damage the crop, so they are pests.',
-              outcome: 'Correct — mollusks that injure crops are pests and need management.',
+              outcome: 'Correct. Mollusks that injure crops are pests and need management.',
               points: 100,
             },
             {
@@ -248,7 +248,7 @@ const module1Missions = [
               icon: 'x',
               title: 'Not Pests',
               description: 'Only insects can be pests.',
-              outcome: 'Pests include mollusks, vertebrates, weeds and pathogens — not only insects.',
+              outcome: 'Pests include mollusks, vertebrates, weeds and pathogens, not only insects.',
               points: 0,
             },
             {
@@ -366,7 +366,7 @@ const module1Missions = [
               icon: 'microscope',
               title: 'Plant Pathologist',
               description: 'Studies plant diseases and their causes.',
-              outcome: 'Vascular discoloration and wilting point to a disease — the right expert.',
+              outcome: 'Vascular discoloration and wilting point to a disease, so this is the right expert.',
               points: 100,
             },
             {
@@ -419,7 +419,7 @@ const module1Missions = [
               points: 30,
             },
           ],
-          explanation: 'Changing farm practices needs extension — bringing research-based IPM to farmers.',
+          explanation: 'Changing farm practices needs extension, which brings research-based IPM to farmers.',
         },
       ],
     },
@@ -532,7 +532,7 @@ const module2Missions = [
       ],
       correctPathogenId: 'p2',
       explanation:
-        'White powdery colonies on the upper surface are spores of powdery mildew — a polycyclic disease spread by wind.',
+        'White powdery colonies on the upper surface are spores of powdery mildew, a polycyclic disease spread by wind.',
     },
   },
   {
@@ -586,7 +586,7 @@ const module2Missions = [
       ],
       correctPathogenId: 'p1',
       explanation:
-        'Water-soaked lesions with white sporulation under cool, humid conditions are late blight — a classic epidemic disease.',
+        'Water-soaked lesions with white sporulation under cool, humid conditions are late blight, a classic epidemic disease.',
     },
   },
   {
@@ -1328,7 +1328,7 @@ const module5Missions = [
         'Ragged holes and window-pane feeding on young leaves',
         'Sawdust-like frass in the whorl',
         'Egg masses covered with scales on the leaves',
-        'Neighboring farms planted 3–4 weeks apart',
+        'Neighboring farms planted 3 to 4 weeks apart',
       ],
       pestOptions: [
         { id: 'p1', name: 'Fall Armyworm', scientificName: 'Spodoptera frugiperda', imageKey: 'fall-armyworm' },

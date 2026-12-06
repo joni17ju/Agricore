@@ -80,7 +80,7 @@ export async function requireAuth(req, res, next) {
     payload = jwt.verify(token, secret());
   } catch (error) {
     const expired = error.name === 'TokenExpiredError';
-    return next(sessionError(expired ? 'Session expired — please sign in again.' : 'Invalid session token.'));
+    return next(sessionError(expired ? 'Session expired. Please sign in again.' : 'Invalid session token.'));
   }
 
   // Single-purpose tokens (a verified password reset, say) are not sessions.

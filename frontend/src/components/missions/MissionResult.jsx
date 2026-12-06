@@ -69,7 +69,7 @@ export default function MissionResult({ result, answers, mission, module, onRetr
         <p className="text-muted">
           {isPassed
             ? 'Great work protecting the crops. Your progress has been saved.'
-            : 'You need 70% to pass. Review the feedback below and try again — only improvements earn more XP.'}
+            : 'You need 70% to pass. Review the feedback below and try again. Only improvements earn more XP.'}
         </p>
 
         <div className="mission-result__scores">

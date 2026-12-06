@@ -14,13 +14,13 @@ export function formatClock(totalSeconds) {
 }
 
 export function formatDate(value, options = { month: 'short', day: 'numeric', year: 'numeric' }) {
-  return value ? new Date(value).toLocaleDateString('en-US', options) : '—';
+  return value ? new Date(value).toLocaleDateString('en-US', options) : 'Not set';
 }
 
 export function formatDateTime(value) {
   return value
     ? new Date(value).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
-    : '—';
+    : 'Not set';
 }
 
 export function formatRelativeDays(days) {

@@ -142,7 +142,7 @@ export default function MissionEditor({ source, isNew, lesson, module, levelNumb
   };
   const closeJson = () => {
     if (jsonError) {
-      setJsonNote('Fix the JSON error first — the visual editor can only show content it can read.');
+      setJsonNote('Fix the JSON error first. The visual editor can only show content it can read.');
       return;
     }
     const check = visualEditability(gameType, draft);
@@ -294,7 +294,7 @@ export default function MissionEditor({ source, isNew, lesson, module, levelNumb
         )}
         <div className="me-bar__row">
           <span className={`me-bar__status ${isDirty ? 'is-dirty' : ''}`} aria-live="polite">
-            {isNew ? '● New level — not saved yet' : isDirty ? '● Unsaved changes' : 'No changes'}
+            {isNew ? '● New level, not saved yet' : isDirty ? '● Unsaved changes' : 'No changes'}
           </span>
           {problemCount > 0 && (
             <button

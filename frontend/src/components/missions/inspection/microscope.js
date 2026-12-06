@@ -183,7 +183,7 @@ export function paintPlaceholderMicrograph(micrograph, key) {
   g.fillStyle = 'rgba(20, 40, 70, 0.78)';
   g.font = 'bold 34px system-ui, sans-serif';
   g.textAlign = 'center';
-  g.fillText('PLACEHOLDER micrograph — add your image', SIZE / 2, SIZE - 70);
+  g.fillText('PLACEHOLDER micrograph: add your image', SIZE / 2, SIZE - 70);
   return canvas;
 }
 

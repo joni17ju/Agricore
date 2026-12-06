@@ -56,7 +56,7 @@ export default function DecisionEditor({ data, update, at, maxXP }) {
           <Icon name="target" size={16} /> {scenarios.length} scenario{scenarios.length === 1 ? '' : 's'}
         </span>
         <span className={`me-summary__item ${best !== null && best < 100 ? 'is-warning' : ''}`}>
-          <Icon name="trophy" size={16} /> Maximum possible score: <strong>{best ?? '—'}%</strong>
+          <Icon name="trophy" size={16} /> Maximum possible score: <strong>{best !== null ? `${best}%` : 'not set yet'}</strong>
           {best !== null && Number.isFinite(maxXP) && <> · {xpForScore(maxXP, best)} XP</>}
         </span>
       </div>

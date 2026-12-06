@@ -135,7 +135,7 @@ function paintPlaceholder(round) {
   g.fillStyle = 'rgba(31, 81, 54, 0.85)';
   g.font = 'bold 40px system-ui, sans-serif';
   g.textAlign = 'center';
-  g.fillText('PLACEHOLDER — add your photo', w / 2, h - 50);
+  g.fillText('PLACEHOLDER: add your photo', w / 2, h - 50);
   return canvas;
 }
 
@@ -400,7 +400,7 @@ export function createInspectionGame(container, options) {
           ? `<ul class="insp__features">${micro.features
               .map((ft) => {
                 const seen = state.featuresFound.has(featureKey(f, ft));
-                return `<li class="${seen ? 'is-done' : ''}"><span aria-hidden="true">${seen ? '✓' : '🔬'}</span> ${seen ? `<strong>${escapeHtml(ft.name)}</strong>${ft.description ? `<small>${escapeHtml(ft.description)}</small>` : ''}` : `${ft.required === false ? 'Optional microscope feature' : 'Microscope feature'} — not yet marked`}</li>`;
+                return `<li class="${seen ? 'is-done' : ''}"><span aria-hidden="true">${seen ? '✓' : '🔬'}</span> ${seen ? `<strong>${escapeHtml(ft.name)}</strong>${ft.description ? `<small>${escapeHtml(ft.description)}</small>` : ''}` : `${ft.required === false ? 'Optional microscope feature' : 'Microscope feature'}, not yet marked`}</li>`;
               })
               .join('')}</ul>${done && state.phase === 'inspect' && !inMicro() ? `<button type="button" class="insp__look" data-micro="${escapeHtml(f.id)}">🔬 Look closer</button>` : ''}`
           : '';
@@ -409,7 +409,7 @@ export function createInspectionGame(container, options) {
           : f.deep || calibrate
             ? `<em class="insp__zoomtag is-challenge">Needs ${formatZoom(minZoomOf(f))}</em>`
             : '';
-        return `<li class="${done ? 'is-done' : ''}"><span class="insp__dot">${done ? '✓' : i + 1}</span><span>${done ? `<strong>${escapeHtml(f.name)}</strong>${zoomTag}<small>${escapeHtml(f.description ?? '')}</small>` : `${f.required === false ? 'Optional finding' : 'Finding'} — not yet marked ${zoomTag}`}${features}</span></li>`;
+        return `<li class="${done ? 'is-done' : ''}"><span class="insp__dot">${done ? '✓' : i + 1}</span><span>${done ? `<strong>${escapeHtml(f.name)}</strong>${zoomTag}<small>${escapeHtml(f.description ?? '')}</small>` : `${f.required === false ? 'Optional finding' : 'Finding'}, not yet marked ${zoomTag}`}${features}</span></li>`;
       })
       .join('');
     let question = '';
@@ -580,7 +580,7 @@ export function createInspectionGame(container, options) {
     if (calibrate) {
       const text = `"x": ${x.toFixed(1)}, "y": ${y.toFixed(1)}`;
       navigator.clipboard?.writeText(text).catch(() => {});
-      say(`Micrograph ${text} — copied`, 'info');
+      say(`Micrograph ${text} copied`, 'info');
       return;
     }
     if (state.phase !== 'inspect') return;
@@ -1119,7 +1119,7 @@ export function createInspectionGame(container, options) {
     const featuresDone = requiredFeatures(r).every(({ finding, feature }) => state.featuresFound.has(featureKey(finding, feature)));
     if ((leafDone && featuresDone) || state.triesLeft <= 0) {
       state.phase = 'identify';
-      if (!(leafDone && featuresDone)) say('No tries left for this sample — answer the question.', 'warn');
+      if (!(leafDone && featuresDone)) say('No tries left for this sample. Answer the question.', 'warn');
       else say('All required findings marked. Now identify the cause.', 'ok');
       return true;
     }
@@ -1133,7 +1133,7 @@ export function createInspectionGame(container, options) {
       const suggested = [...NICE_ZOOMS].reverse().find((z) => z <= state.zoom + 0.01) ?? 1;
       const text = `"x": ${(fx * 100).toFixed(1)}, "y": ${(fy * 100).toFixed(1)}, "minZoom": ${suggested}`;
       navigator.clipboard?.writeText(text).catch(() => {});
-      say(`${text} — copied`, 'info');
+      say(`${text} copied`, 'info');
       requestDraw();
       return;
     }
@@ -1208,7 +1208,7 @@ export function createInspectionGame(container, options) {
     state.hint = { finding: target, until: performance.now() + 3200 };
     if (unfound.length) {
       const need = minZoomOf(target);
-      const advice = state.zoom < need - 0.01 ? `Try a higher magnification here — about ${formatZoom(need)}. ` : 'Look around the pulsing circle. ';
+      const advice = state.zoom < need - 0.01 ? `Try a higher magnification here, about ${formatZoom(need)}. ` : 'Look around the pulsing circle. ';
       say(`${advice}${target.clue ?? ''}`.trim(), 'info');
     } else say(`Look closer at “${pending.finding.name}” under the microscope.`, 'info');
     renderHud();

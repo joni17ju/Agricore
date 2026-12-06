@@ -64,8 +64,8 @@ export default function ClinicReview({ breakdown, mission }) {
                   )) : (
                     <>
                       <tr><th scope="row">Status</th><td><Mark ok={r.right.status} /> {r.answered.status ?? 'not written'}</td><td>{r.correct.status}</td></tr>
-                      {r.correct.status === 'sick' && <tr><th scope="row">Cause</th><td><Mark ok={r.right.cause} /> {r.answered.cause ?? '—'}</td><td>{r.correct.cause}</td></tr>}
-                      {r.correct.status === 'sick' && <tr><th scope="row">Disease</th><td><Mark ok={r.right.disease} /> {r.answered.disease ?? '—'}</td><td>{r.correct.disease}</td></tr>}
+                      {r.correct.status === 'sick' && <tr><th scope="row">Cause</th><td><Mark ok={r.right.cause} /> {r.answered.cause ?? 'not written'}</td><td>{r.correct.cause}</td></tr>}
+                      {r.correct.status === 'sick' && <tr><th scope="row">Disease</th><td><Mark ok={r.right.disease} /> {r.answered.disease ?? 'not written'}</td><td>{r.correct.disease}</td></tr>}
                     </>
                   )}
                 </tbody>

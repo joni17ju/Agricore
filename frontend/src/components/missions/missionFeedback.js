@@ -44,7 +44,7 @@ function matchingFeedback(scenarioData, breakdown) {
     return {
       ok: result.isCorrect,
       title: `${column.title}: ${chosen ? chosen.label : 'no answer'}`,
-      detail: result.isCorrect ? correct.sublabel : `Correct match: ${correct.label} — ${correct.sublabel}`,
+      detail: result.isCorrect ? correct.sublabel : `Correct match: ${correct.label} (${correct.sublabel})`,
     };
   });
   lines.push({
@@ -86,7 +86,7 @@ function strategyFeedback(scenarioData, breakdown, answers) {
     {
       ok: breakdown.goals.environmentalGoalMet,
       title: `Environmental score: ${breakdown.environmentalScore}% (${breakdown.environmentalGrade})`,
-      detail: breakdown.goals.environmentalGoalMet ? 'A+ environmental goal achieved.' : 'Goal not met — the plan harms beneficial organisms or the environment.',
+      detail: breakdown.goals.environmentalGoalMet ? 'A+ environmental goal achieved.' : 'Goal not met. The plan harms beneficial organisms or the environment.',
     },
     { ok: true, title: 'Why', detail: scenarioData.explanation },
   ];

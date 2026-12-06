@@ -106,7 +106,7 @@ export const causesOfPlantDiseases = `
 export const diseaseCycle = `
 <ul class="lesson-objectives"><li><p>Discuss the concepts of plant diseases.</p></li></ul>
 <h2>The disease cycle</h2>
-<figure data-layout="center"><img src="${IMG}/w05-fig1-disease-cycle.png" alt="Disease cycle diagram: inoculation, penetration, infection, colonization, reproduction and dissemination, with survival between seasons"><figcaption>The disease cycle. Secondary cycles repeat steps 1–6 within a season in polycyclic diseases; the pathogen survives between seasons in residue, soil, seed and weeds.</figcaption></figure>
+<figure data-layout="center"><img src="${IMG}/w05-fig1-disease-cycle.png" alt="Disease cycle diagram: inoculation, penetration, infection, colonization, reproduction and dissemination, with survival between seasons"><figcaption>The disease cycle. Secondary cycles repeat steps 1 to 6 within a season in polycyclic diseases; the pathogen survives between seasons in residue, soil, seed and weeds.</figcaption></figure>
 <ul>
   <li><strong>Inoculation:</strong> Inoculum is any part of a pathogen, such as a spore, bacterial cell or virus particle, that can start an infection when it reaches a host.</li>
   <li><strong>Penetration:</strong> Penetration is when the pathogen gets inside the plant. Some pathogens break in on their own using enzymes, while others enter through wounds or natural openings like stomata, or are carried in by insects, tools or rain.</li>

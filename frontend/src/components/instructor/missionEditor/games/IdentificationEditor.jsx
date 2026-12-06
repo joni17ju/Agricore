@@ -250,9 +250,9 @@ export default function IdentificationEditor({ data, update, at }) {
         {penalties && (
           <p className="me-penalties">
             <strong>Scoring:</strong>
-            <span>Wrong pathogen guess −{penalties.wrongGuess ?? '—'}</span>
-            <span>Mark off target −{penalties.misplacedMark ?? '—'}</span>
-            <span>Missed symptom −{penalties.missedSpot ?? '—'}</span>
+            <span>Wrong pathogen guess {penalties.wrongGuess != null ? `−${penalties.wrongGuess}` : 'not set'}</span>
+            <span>Mark off target {penalties.misplacedMark != null ? `−${penalties.misplacedMark}` : 'not set'}</span>
+            <span>Missed symptom {penalties.missedSpot != null ? `−${penalties.missedSpot}` : 'not set'}</span>
             <span>Never naming the right pathogen scores {penalties.wrongPathogenScore ?? 0}</span>
           </p>
         )}

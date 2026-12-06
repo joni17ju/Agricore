@@ -109,7 +109,7 @@ export default function ModuleLessonsPage() {
             // also what students see as the topic summary.
             contentBody: description.trim() ? `<p>${description.trim()}</p>` : '<p>Write the lesson content here.</p>',
           });
-          toast.success('Lesson created — now add its content.');
+          toast.success('Lesson created. Now add its content.');
           navigate(`/instructor/modules/${moduleId}/lessons/${lesson._id}`);
         }}
       />
@@ -230,7 +230,7 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
         <p className="text-sm text-muted" style={{ flex: 1, minWidth: 220 }}>
           {lessonCount === 0
             ? 'This module is empty, so it can be removed. Later modules are renumbered to close the gap.'
-            : `This module has ${lessonCount} lesson${lessonCount === 1 ? '' : 's'}. Delete them first — removing the module
+            : `This module has ${lessonCount} lesson${lessonCount === 1 ? '' : 's'}. Delete them first, because removing the module
                would take their missions, student attempts and progress with it.`}
         </p>
         <Button

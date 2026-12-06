@@ -78,7 +78,7 @@
           "micrograph": {
             "image": "/images/inspection/module-2/micro/round-1-oomycete.jpg",
             "imageHiRes": "/images/inspection/module-2/micro/round-1-oomycete@2x.jpg",
-            "credit": "Placeholder micrograph — replace with your own (see docs/inspection-game.md)",
+            "credit": "Placeholder micrograph: replace with your own (see docs/inspection-game.md)",
             "fieldWidthUm": 400,
             "focus": 52,
             "placeholder": {
@@ -143,7 +143,7 @@
         }
       ],
       "correctChoiceId": "oomycete",
-      "explanation": "This is late blight of tomato. Its pathogen, Phytophthora infestans, is an oomycete (water mold): the pathogen is the organism, late blight is the disease it causes (Lesson 2.2). Oomycetes are an important pathogen group of their own, apart from the true fungi (Lesson 2.3). The symptoms are necrosis and blight — dead brown tissue spreading through the leaf — and the sign is the spore masses at the edge of the lesions."
+      "explanation": "This is late blight of tomato. Its pathogen, Phytophthora infestans, is an oomycete (water mold): the pathogen is the organism, late blight is the disease it causes (Lesson 2.2). Oomycetes are an important pathogen group of their own, apart from the true fungi (Lesson 2.3). The symptoms are necrosis and blight (dead brown tissue spreading through the leaf), and the sign is the spore masses at the edge of the lesions."
     },
     {
       "id": "r2",
@@ -151,7 +151,7 @@
       "subject": "Mottled leaf from a stunted plant",
       "image": "/images/inspection/module-2/round-2.jpg",
       "imageHiRes": "/images/inspection/module-2/round-2@2x.jpg",
-      "credit": "Placeholder drawing — replace with your own photo (see docs/inspection-game.md)",
+      "credit": "Placeholder drawing: replace with your own photo (see docs/inspection-game.md)",
       "placeholder": {
         "shape": "broad-leaf",
         "color": "#5c9a42"
@@ -169,7 +169,7 @@
           "micrograph": {
             "image": "/images/inspection/module-2/micro/round-2-virus.jpg",
             "imageHiRes": "/images/inspection/module-2/micro/round-2-virus@2x.jpg",
-            "credit": "Placeholder micrograph — replace with your own (see docs/inspection-game.md)",
+            "credit": "Placeholder micrograph: replace with your own (see docs/inspection-game.md)",
             "fieldWidthUm": 500,
             "focus": 60,
             "placeholder": {
@@ -243,7 +243,7 @@
         }
       ],
       "correctChoiceId": "virus",
-      "explanation": "Viruses are tiny particles that live inside plant cells and cause mottled, curled or stunted growth, and they are often spread by insects. Under the microscope the cells show light and dark (mosaic) patches but no fungal threads, spores or ooze — as in tungro-infected rice, the cause is a virus.",
+      "explanation": "Viruses are tiny particles that live inside plant cells and cause mottled, curled or stunted growth, and they are often spread by insects. Under the microscope the cells show light and dark (mosaic) patches but no fungal threads, spores or ooze. As in tungro-infected rice, the cause is a virus.",
       "imageUltra": "/images/inspection/module-2/round-2@4x.jpg",
       "photoWidthMm": 70
     },
@@ -253,7 +253,7 @@
       "subject": "Rice leaf with spreading lesions",
       "image": "/images/inspection/module-2/round-3.jpg",
       "imageHiRes": "/images/inspection/module-2/round-3@2x.jpg",
-      "credit": "Placeholder drawing — replace with your own photo (see docs/inspection-game.md)",
+      "credit": "Placeholder drawing: replace with your own photo (see docs/inspection-game.md)",
       "placeholder": {
         "shape": "narrow-leaf",
         "color": "#5f9a3c"
@@ -262,7 +262,7 @@
         {
           "id": "f1",
           "name": "Leaf spot (necrosis)",
-          "description": "A lesion of dead tissue — necrosis, shown as leaf spots, blights, cankers or rots.",
+          "description": "A lesion of dead tissue (necrosis), shown as leaf spots, blights, cankers or rots.",
           "x": 32,
           "y": 50,
           "radius": 7,
@@ -283,7 +283,7 @@
           "micrograph": {
             "image": "/images/inspection/module-2/micro/round-3-fungus.jpg",
             "imageHiRes": "/images/inspection/module-2/micro/round-3-fungus@2x.jpg",
-            "credit": "Placeholder micrograph — replace with your own (see docs/inspection-game.md)",
+            "credit": "Placeholder micrograph: replace with your own (see docs/inspection-game.md)",
             "fieldWidthUm": 400,
             "focus": 52,
             "placeholder": {
@@ -357,7 +357,7 @@
         }
       ],
       "correctChoiceId": "fungus",
-      "explanation": "Fungi are thread-like organisms that cause spots, rusts, mildews, rots and wilts, and they spread by spores. Under the microscope the lesion shows fungal threads (mycelium) and spores — signs of the pathogen — so the cause is a fungus, as in rice blast lesions.",
+      "explanation": "Fungi are thread-like organisms that cause spots, rusts, mildews, rots and wilts, and they spread by spores. Under the microscope the lesion shows fungal threads (mycelium) and spores (signs of the pathogen), so the cause is a fungus, as in rice blast lesions.",
       "imageUltra": "/images/inspection/module-2/round-3@4x.jpg",
       "photoWidthMm": 45
     },
@@ -367,7 +367,7 @@
       "subject": "Rice leaf blighted from the tip after rain",
       "image": "/images/inspection/module-2/round-4.jpg",
       "imageHiRes": "/images/inspection/module-2/round-4@2x.jpg",
-      "credit": "Placeholder drawing — replace with your own photo (see docs/inspection-game.md)",
+      "credit": "Placeholder drawing: replace with your own photo (see docs/inspection-game.md)",
       "placeholder": {
         "shape": "narrow-leaf",
         "color": "#6aa043"
@@ -397,7 +397,7 @@
           "micrograph": {
             "image": "/images/inspection/module-2/micro/round-4-bacteria.jpg",
             "imageHiRes": "/images/inspection/module-2/micro/round-4-bacteria@2x.jpg",
-            "credit": "Placeholder micrograph — replace with your own (see docs/inspection-game.md)",
+            "credit": "Placeholder micrograph: replace with your own (see docs/inspection-game.md)",
             "fieldWidthUm": 300,
             "focus": 47,
             "placeholder": {
@@ -459,7 +459,7 @@
         }
       ],
       "correctChoiceId": "bacterium",
-      "explanation": "Bacteria are single-celled organisms that cause leaf spots, blights, wilts and soft rots, especially in wet conditions. Bacterial ooze — a sticky or milky liquid from cut or diseased tissue — is a sign of bacteria, and under the microscope the single cells stream out of the cut tissue.",
+      "explanation": "Bacteria are single-celled organisms that cause leaf spots, blights, wilts and soft rots, especially in wet conditions. Bacterial ooze (a sticky or milky liquid from cut or diseased tissue) is a sign of bacteria, and under the microscope the single cells stream out of the cut tissue.",
       "imageUltra": "/images/inspection/module-2/round-4@4x.jpg",
       "photoWidthMm": 45
     }

@@ -9,7 +9,7 @@ export const XP_TIERS = Object.freeze([100, 150, 200, 250]);
 /** "rice-bacterial-blight" → "Rice bacterial blight" */
 export function humanize(key) {
   const text = String(key ?? '').replace(/[-_]+/g, ' ').trim();
-  return text ? text[0].toUpperCase() + text.slice(1) : '—';
+  return text ? text[0].toUpperCase() + text.slice(1) : 'None';
 }
 
 /**
@@ -33,9 +33,9 @@ export function describeJsonError(text, error) {
     }
   }
   const reason = /Unexpected end/i.test(message)
-    ? 'The JSON ends too early — a closing } or ] is probably missing'
+    ? 'The JSON ends too early. A closing } or ] is probably missing'
     : /Unexpected token|Unexpected non-whitespace|Expected/i.test(message)
-      ? 'There is an unexpected character — often a missing or extra comma, or a missing quote'
+      ? 'There is an unexpected character, often a missing or extra comma, or a missing quote'
       : 'The JSON could not be read';
   return line ? `${reason} (line ${line}, column ${column}).` : `${reason}.`;
 }

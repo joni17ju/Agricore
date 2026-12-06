@@ -44,9 +44,9 @@ export default function StudentPerformancePage() {
         </span>
       ),
     },
-    { key: 'schoolId', header: 'School ID', render: (row) => row.student.schoolId ?? '—', hideOnMobile: true },
-    { key: 'section', header: 'Section', render: (row) => row.section?.sectionName ?? '—' },
-    { key: 'weighted', header: 'Overall Weighted', render: (row) => (row.metrics.overallWeightedScore !== null ? `${row.metrics.overallWeightedScore}%` : '—') },
+    { key: 'schoolId', header: 'School ID', render: (row) => row.student.schoolId ?? 'Not set', hideOnMobile: true },
+    { key: 'section', header: 'Section', render: (row) => row.section?.sectionName ?? 'No section' },
+    { key: 'weighted', header: 'Overall Weighted', render: (row) => (row.metrics.overallWeightedScore !== null ? `${row.metrics.overallWeightedScore}%` : 'No score yet') },
     { key: 'time', header: 'Time Spent', render: (row) => formatDuration(row.metrics.timeSpentSeconds) },
     {
       key: 'best',
@@ -57,7 +57,7 @@ export default function StudentPerformancePage() {
             <strong>{row.metrics.bestLesson.score}%</strong>
             <small>on {lessonLabels.get(row.metrics.bestLesson.lessonId)}</small>
           </span>
-        ) : '—',
+        ) : 'None yet',
     },
     { key: 'status', header: 'Status', render: (row) => <PerformancePill status={row.status} /> },
     { key: 'attempted', header: 'Lessons Attempted', render: (row) => row.metrics.lessonsAttempted },
@@ -95,7 +95,7 @@ export default function StudentPerformancePage() {
             Class Performance Overview · Topic Mastery Heatmap{' '}
             <InfoTooltip
               label="How to read the Topic Mastery Heatmap"
-              text="Each cell is one topic, grouped by module, colored by your class's average best score on that topic — from Mastered down to Struggling, with a neutral color where no one has attempted it yet. Look for topics marked Struggling or No attempts to see what may need reteaching before moving on."
+              text="Each cell is one topic, grouped by module, colored by your class's average best score on that topic, from Mastered down to Struggling, with a neutral color where no one has attempted it yet. Look for topics marked Struggling or No attempts to see what may need reteaching before moving on."
             />
           </span>
         }

@@ -135,7 +135,7 @@ function AddModuleDialog({ isOpen, nextNumber, onClose, onCreated }) {
           </span>
         </div>
         <p className="text-sm text-muted">
-          The module starts empty — add its lessons next. Its game type is fixed for every mission inside it.
+          The module starts empty, so add its lessons next. Its game type is fixed for every mission inside it.
         </p>
       </div>
     </Modal>

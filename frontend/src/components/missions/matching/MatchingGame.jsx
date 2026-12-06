@@ -105,7 +105,7 @@ export default function MatchingGame({ mission, module, totalLevels, onComplete 
               return (
                 <li key={column.key} className={`match-chain__slot ${option ? (ok ? 'is-ok' : 'is-wrong') : ''}`}>
                   <span>{index + 1}</span>
-                  {option ? option.label : '—'}
+                  {option ? option.label : 'Empty'}
                 </li>
               );
             })}

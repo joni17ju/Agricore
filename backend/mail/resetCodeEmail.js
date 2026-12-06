@@ -96,8 +96,8 @@ export function resetCodeText({ firstName, code, expiryMinutes }) {
     '',
     `This code expires in ${expiryMinutes} minutes and can only be used once.`,
     '',
-    'If you did not ask to reset your password, you can ignore this email —',
-    'your password stays as it is.',
+    'If you did not ask to reset your password, you can ignore this email.',
+    'Your password stays as it is.',
     '',
     'AgriCore',
     'Principles of Crop Protection I',
@@ -169,7 +169,7 @@ Your verification code is ${code}. It expires in ${expiryMinutes} minutes.
         This code expires in <strong style="color:${INK};">${expiryMinutes} minutes</strong> and can only be used once.
       </p>
       <p style="margin:14px 0 0 0; font-size:14px; line-height:1.6; color:${MUTED};">
-        Did not request this? You can safely ignore this email — your password will stay as it is.
+        Did not request this? You can safely ignore this email. Your password will stay as it is.
       </p>
     </td>
   </tr>

@@ -30,7 +30,7 @@ export const weedScience = `
 </ul>
 <h3>What is weed science?</h3>
 <p><strong>Weed science</strong> is the study of weeds: where they come from, how they grow, reproduce and spread, how they interact with crops and the environment, and how they can be managed. The first step in controlling weeds is to understand their origins, biology and evolution in farming systems (Sosnoskie, n.d.). Management decisions that skip this step tend to treat symptoms instead of causes.</p>
-<p>Weed science is one of the disciplines within crop protection, alongside plant pathology and entomology (Week 1–2 of this course). It draws on several fields:</p>
+<p>Weed science is one of the disciplines within crop protection, alongside plant pathology and entomology (Weeks 1 and 2 of this course). It draws on several fields:</p>
 <ul>
   <li><strong>Botany and plant taxonomy</strong>: Naming and identifying weed species</li>
   <li><strong>Plant physiology and ecology</strong>: Germination, growth, competition, response to environment</li>
@@ -62,7 +62,7 @@ export const weedScience = `
 </ul>
 <p><em>Adapted and condensed from Baker (1965) as summarized in Lau and Funk (2023). Several traits are combined here for teaching purposes; consult the original sources for Baker’s complete list.</em></p>
 <h3>The weed seed bank</h3>
-<p>The <strong>seed bank</strong> is the store of viable weed seeds in the soil. Weeds that combine dormancy, long seed life and high seed output build very large seed banks. This explains why a field can look clean after one weeding yet fill with seedlings after the next rain or tillage. Managing the seed bank (by preventing seed set and by stimulating germination before planting, for example the stale seedbed method that PhilRice researchers recommend against purple nutsedge) is a core idea you will meet again in Weeks 14–17.</p>
+<p>The <strong>seed bank</strong> is the store of viable weed seeds in the soil. Weeds that combine dormancy, long seed life and high seed output build very large seed banks. This explains why a field can look clean after one weeding yet fill with seedlings after the next rain or tillage. Managing the seed bank (by preventing seed set and by stimulating germination before planting, for example the stale seedbed method that PhilRice researchers recommend against purple nutsedge) is a core idea you will meet again in Weeks 14 to 17.</p>
 <h3>Vegetative reproduction</h3>
 <p>Many perennial weeds do not rely on seed alone. They multiply through underground or creeping structures that store food and can regrow when the above-ground plant is cut or pulled. Figure 2 shows the main types. Tilling a field infested with tuber-forming weeds can spread pieces and make the problem worse.</p>
 <img src="/images/lessons/module-4/w13-fig2-vegetative-propagules.png" alt="Vegetative propagules of creeping perennial weeds: rhizomes, stolons, tubers and bulbs" data-layout="center">
@@ -77,10 +77,10 @@ export const weedScience = `
 <h3>Weeds as one of the major pest groups</h3>
 <p>A <strong>pest</strong> is any organism that reduces the quantity or quality of a crop or otherwise interferes with human interests. Weeds are plants, so they are pests in a different way from insects or pathogens. In this course the major pest groups are covered in sequence:</p>
 <ul>
-  <li><p><strong>Plant pathogens</strong></p><ul><li><strong>Type of organism:</strong> Fungi, bacteria, viruses, nematodes</li><li><strong>Main way it harms crops:</strong> Cause disease that damages plant tissue</li><li><strong>Weeks:</strong> 3–5</li></ul></li>
-  <li><p><strong>Arthropods</strong></p><ul><li><strong>Type of organism:</strong> Insects and mites</li><li><strong>Main way it harms crops:</strong> Feed on or damage plants; some transmit disease</li><li><strong>Weeks:</strong> 7–11</li></ul></li>
-  <li><p><strong>Vertebrates</strong></p><ul><li><strong>Type of organism:</strong> Birds and rodents</li><li><strong>Main way it harms crops:</strong> Eat seed, grain and plants</li><li><strong>Weeks:</strong> 7–11</li></ul></li>
-  <li><p><strong>Weeds</strong></p><ul><li><strong>Type of organism:</strong> Unwanted plants</li><li><strong>Main way it harms crops:</strong> Compete with the crop and interfere with farming</li><li><strong>Weeks:</strong> 13–15</li></ul></li>
+  <li><p><strong>Plant pathogens</strong></p><ul><li><strong>Type of organism:</strong> Fungi, bacteria, viruses, nematodes</li><li><strong>Main way it harms crops:</strong> Cause disease that damages plant tissue</li><li><strong>Weeks:</strong> 3 to 5</li></ul></li>
+  <li><p><strong>Arthropods</strong></p><ul><li><strong>Type of organism:</strong> Insects and mites</li><li><strong>Main way it harms crops:</strong> Feed on or damage plants; some transmit disease</li><li><strong>Weeks:</strong> 7 to 11</li></ul></li>
+  <li><p><strong>Vertebrates</strong></p><ul><li><strong>Type of organism:</strong> Birds and rodents</li><li><strong>Main way it harms crops:</strong> Eat seed, grain and plants</li><li><strong>Weeks:</strong> 7 to 11</li></ul></li>
+  <li><p><strong>Weeds</strong></p><ul><li><strong>Type of organism:</strong> Unwanted plants</li><li><strong>Main way it harms crops:</strong> Compete with the crop and interfere with farming</li><li><strong>Weeks:</strong> 13 to 15</li></ul></li>
 </ul>
 <img src="/images/lessons/module-4/w13-fig3-pest-groups-weed-injury.png" alt="Weeds are one of several pest groups affecting a crop, and they injure crops in several ways" data-layout="center">
 <p><em>Figure 3. Weeds are one of several pest groups affecting a crop, and they injure crops in several ways.</em></p>
@@ -101,7 +101,7 @@ export const weedScience = `
   <li><p><strong>Damage pattern</strong></p><ul><li><strong>Insects and pathogens:</strong> Often visible as feeding injury or symptoms</li><li><strong>Weeds:</strong> Often shown as reduced growth and yield with few visible symptoms</li></ul></li>
   <li><p><strong>Basis for control</strong></p><ul><li><strong>Insects and pathogens:</strong> Life cycle of the pest and natural enemies</li><li><strong>Weeds:</strong> Biology, timing and density of the weed relative to the crop</li></ul></li>
 </ul>
-<div data-callout="info"><p><strong>Link to Integrated Pest Management</strong></p><p>Weeds, insects and diseases interact: a weed can host a pest, and a crop weakened by weeds may be more affected by disease. This is why weed management is treated as one part of integrated pest management (Weeks 16–17), not as a separate activity.</p></div>
+<div data-callout="info"><p><strong>Link to Integrated Pest Management</strong></p><p>Weeds, insects and diseases interact: a weed can host a pest, and a crop weakened by weeds may be more affected by disease. This is why weed management is treated as one part of integrated pest management (Weeks 16 and 17), not as a separate activity.</p></div>
 <h2>Key terms</h2>
 <ul>
   <li><strong>Allelopathy</strong>: Release of chemicals by a plant that harm or inhibit neighbouring plants</li>

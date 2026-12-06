@@ -61,7 +61,7 @@ export default function StrategyGame({ mission, module, totalLevels, onComplete 
     if (tacticIds.includes(tacticId)) {
       setTacticIds(tacticIds.filter((id) => id !== tacticId));
     } else if (tacticIds.length >= required) {
-      setWarning(`Select only ${required} tactics — deselect one first.`);
+      setWarning(`Select only ${required} tactics. Deselect one first.`);
     } else {
       setTacticIds([...tacticIds, tacticId]);
     }

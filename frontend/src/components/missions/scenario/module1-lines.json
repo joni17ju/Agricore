@@ -72,7 +72,7 @@
         {
           "decisionId": "c2",
           "title": "Maintain Current Output",
-          "text": "Supply stays flat while demand keeps rising — the shortage gets worse."
+          "text": "Supply stays flat while demand keeps rising, so the shortage gets worse."
         },
         {
           "decisionId": "c3",
@@ -182,7 +182,7 @@
         {
           "decisionId": "c2",
           "title": "Identify First",
-          "text": "Lady beetles are natural enemies — keeping them helps control aphids."
+          "text": "Lady beetles are natural enemies. Keeping them helps control aphids."
         },
         {
           "decisionId": "c3",
@@ -204,12 +204,12 @@
         {
           "decisionId": "c1",
           "title": "They Are Pests",
-          "text": "Correct — mollusks that injure crops are pests and need management."
+          "text": "Correct. Mollusks that injure crops are pests and need management."
         },
         {
           "decisionId": "c2",
           "title": "Not Pests",
-          "text": "Pests include mollusks, vertebrates, weeds and pathogens — not only insects."
+          "text": "Pests include mollusks, vertebrates, weeds and pathogens, not only insects."
         },
         {
           "decisionId": "c3",
@@ -231,7 +231,7 @@
         {
           "decisionId": "c1",
           "title": "Plant Pathologist",
-          "text": "Vascular discoloration and wilting point to a disease — the right expert."
+          "text": "Vascular discoloration and wilting point to a disease, so this is the right expert."
         },
         {
           "decisionId": "c2",

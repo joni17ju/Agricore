@@ -100,7 +100,7 @@ export default function DataTable({
       {pageSize && rows.length > 0 && (
         <div className="pagination">
           <span className="text-muted text-sm">
-            {(page - 1) * perPage + 1}–{Math.min(page * perPage, rows.length)} of {rows.length}
+            {(page - 1) * perPage + 1} to {Math.min(page * perPage, rows.length)} of {rows.length}
           </span>
           <div className="pagination__pages">
             <IconButton icon="chevron-left" label="Previous page" size="sm" onClick={() => setPage((p) => p - 1)} disabled={page === 1} />

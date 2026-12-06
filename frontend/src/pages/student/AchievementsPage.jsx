@@ -76,7 +76,7 @@ export default function AchievementsPage() {
             index={3}
             icon="trophy"
             tone="rank"
-            value={records.rank ? `#${records.rank}` : '—'}
+            value={records.rank ? `#${records.rank}` : 'Not ranked'}
             label="Section Rank"
             hint={records.sectionSize ? `of ${records.sectionSize} students` : 'Not enrolled'}
           />
