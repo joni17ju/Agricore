@@ -6,7 +6,7 @@ import { SCHOOL_ID_FORMAT, buildIdentifierQuery, isValidStudentId, normalizeScho
 import { PLACEHOLDER_HASH, SALT_ROUNDS } from '../constants/auth.js';
 import { assertGoodPassword, passwordContext } from '../utils/passwordCheck.js';
 import { validatePassword } from '../utils/passwordPolicy.js';
-import { TOO_MANY_ATTEMPTS, accountKeyOf, loginGuard } from '../utils/loginGuard.js';
+import { accountKeyOf, demoSkipEnabled, loginGuard, tooManyAttemptsMessage } from '../utils/loginGuard.js';
 import { notifyAccountRequest } from '../utils/notify.js';
 import { verifySectionJoin } from '../utils/sectionPassword.js';
 import { TEACHER_PENDING_MESSAGE, TOO_MANY_TEACHER_REQUESTS, teacherRequestFields, teacherRequestGuard } from '../utils/teacherRequest.js';
@@ -41,23 +41,30 @@ export async function login(req, res) {
     throw httpError(400, 'Email or school ID and password are required.');
   }
 
-  // Failed sign-ins are counted per account and per address (utils/loginGuard.js); while paused, nothing is checked.
+  /*
+   * Failed sign-ins are counted per account and address, with a higher
+   * ceiling per address (utils/loginGuard.js); while paused, nothing is
+   * checked. With DEMO_SKIP_LOGIN_LIMIT=true, seed/demo accounts (isSeedData)
+   * skip the guard for user testing; every other account, and every unknown
+   * email, is treated exactly the same as without the flag.
+   */
   const accountKey = accountKeyOf(signIn);
-  const wait = loginGuard.blockedFor(accountKey, req.ip);
+  const query = buildIdentifierQuery(signIn);
+  const skipGuard = demoSkipEnabled() && query ? Boolean((await User.findOne(query).select('isSeedData').lean())?.isSeedData) : false;
+  const wait = skipGuard ? 0 : loginGuard.blockedFor(accountKey, req.ip);
   if (wait > 0) {
     res.set('Retry-After', String(wait));
-    const error = httpError(429, TOO_MANY_ATTEMPTS);
+    const error = httpError(429, tooManyAttemptsMessage(wait));
     error.code = 'too_many_attempts';
     throw error;
   }
 
-  const query = buildIdentifierQuery(signIn);
   const user = query ? await User.findOne(query) : null;
   // One message for an unknown identifier and a wrong password alike, so this
   // cannot be used to discover which emails or IDs exist.
   const invalid = httpError(401, 'Incorrect email/school ID or password.');
   if (!user) {
-    loginGuard.failed(accountKey, req.ip);
+    if (!skipGuard) loginGuard.failed(accountKey, req.ip);
     throw invalid;
   }
 
@@ -65,10 +72,10 @@ export async function login(req, res) {
     throw httpError(403, 'This account has no password yet. Run scripts/set-passwords.js to set one.');
   }
   if (!(await bcrypt.compare(String(password), user.passwordHash))) {
-    loginGuard.failed(accountKey, req.ip);
+    if (!skipGuard) loginGuard.failed(accountKey, req.ip);
     throw invalid;
   }
-  loginGuard.succeeded(accountKey);
+  loginGuard.succeeded(accountKey, req.ip);
   /*
    * The password is known to be right here, the only moment it is in memory:
    * remember whether it would fail today's rules, only to show a friendly

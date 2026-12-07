@@ -157,7 +157,7 @@ describe('the rules on every route that sets a password', () => {
     }
     const blocked = await login(fx.ana.email, 'Sunflower2026');
     assert.equal(blocked.status, 429, 'paused, even with the right password');
-    assert.equal(blocked.body.message, 'Too many attempts. Try again in a few minutes.');
+    assert.match(blocked.body.message, /^Too many attempts. Please try again in [1-5] minutes?.$/);
     // An unknown account is counted the same way (no hint about which accounts exist).
     for (let i = 0; i < LOGIN_LIMITS.perAccount; i += 1) await login('nobody@example.test', 'whatever 1');
     assert.equal((await login('nobody@example.test', 'whatever 1')).status, 429);

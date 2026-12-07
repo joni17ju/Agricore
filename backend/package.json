@@ -16,6 +16,7 @@
     "check:lesson-figures": "node scripts/check-lesson-figures.js",
     "check:no-dashes": "node scripts/check-no-dashes.js",
     "check:mission-counts": "node scripts/check-mission-counts.js",
+    "unlock-login": "node scripts/unlock-login.js",
     "email:preview": "node scripts/email-preview.js",
     "email:test-approval": "node scripts/email-test-approval.js"
   },

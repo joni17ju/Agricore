@@ -30,17 +30,18 @@ export async function startTestServer({ corsOrigins = 'http://localhost:5173' } 
   });
   const base = `http://127.0.0.1:${server.address().port}/api`;
 
-  async function call(method, path, { token, body } = {}) {
+  async function call(method, path, { token, body, headers = {} } = {}) {
     const response = await fetch(`${base}${path}`, {
       method,
       headers: {
         ...(body ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...headers,
       },
       body: body ? JSON.stringify(body) : undefined,
     });
     const text = await response.text();
-    return { status: response.status, body: text ? JSON.parse(text) : null };
+    return { status: response.status, body: text ? JSON.parse(text) : null, headers: response.headers };
   }
 
   async function stop() {

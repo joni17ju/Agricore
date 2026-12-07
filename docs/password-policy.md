@@ -79,12 +79,42 @@ typing. Pasting is allowed, and the autocomplete attributes are
 
 In memory (`utils/loginGuard.js`), counting only failed sign-ins:
 
-- 10 for one account (the email or school ID typed) within 15 minutes pause
-  that account's sign-in for 5 minutes;
-- 50 from one network address within 15 minutes pause that address, a higher
-  number because a whole computer lab can share one address.
+- **Per account and network address** (what was typed, lowercased, plus the
+  address): 10 failures within 15 minutes pause that account on that address
+  for 5 minutes. One person's wrong tries never block anyone else, even on the
+  same school network, and the same account can still sign in from another
+  address.
+- **Per network address only:** 100 failures within 15 minutes (any accounts)
+  pause that address for 5 minutes. This stops mass guessing.
 
-While paused, the answer is `429` "Too many attempts. Try again in a few
-minutes.", whatever the password. A successful sign-in clears the account's
-count, and other accounts are not affected. The usual "Incorrect email/school
-ID or password." never says which part was wrong.
+A successful sign-in clears that account's count. While paused, the answer is
+`429` "Too many attempts. Please try again in N minutes." with the real
+minutes left and a `Retry-After` header, whatever the password. Unknown emails
+get exactly the same answers, so nobody learns which accounts exist. The usual
+"Incorrect email/school ID or password." never says which part was wrong.
+
+Old entries are forgotten after the window and the number kept is capped, so
+memory stays small. A server restart clears every lockout (it only ever
+unlocks people).
+
+### Settings (environment variables, optional)
+
+| Name | Default | Meaning |
+|---|---|---|
+| `LOGIN_MAX_FAILED` | 10 | failures per account and address |
+| `LOGIN_WINDOW_MINUTES` | 15 | the counting window |
+| `LOGIN_IP_MAX_FAILED` | 100 | failures per address, all accounts |
+| `DEMO_SKIP_LOGIN_LIMIT` | false | `true`: seed and demo accounts (`isSeedData`) skip the lockout |
+
+**DEMO_SKIP_LOGIN_LIMIT is for user testing only.** It never affects real
+accounts or unknown emails, and the server log prints a warning at start-up
+while it is on. **Set it back to `false` (or remove it) before real classes
+begin.**
+
+### Unlocking an account
+
+`npm run unlock-login -- <email>` (or `-- --all`) from `backend/` explains
+what to do and says whether the account is a seed account. Because the
+counters are in memory, the way to unlock at once is to restart the API
+service on Render (or the local server); otherwise the pause ends by itself
+after 5 minutes. The script changes nothing and never prints passwords.
