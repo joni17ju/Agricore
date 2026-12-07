@@ -28,6 +28,7 @@ export async function listSectionOptions(req, res) {
   const instructors = await User.find({
     role: 'instructor',
     status: 'active',
+    emailVerified: { $ne: false },
     $or: [{ _id: { $in: sections.map((s) => s.instructorId).filter(Boolean) } }, { assignedSectionIds: { $in: ids } }],
   }).select('firstName lastName assignedSectionIds').lean();
   const nameFor = (section) => {
@@ -39,7 +40,8 @@ export async function listSectionOptions(req, res) {
     _id: section._id,
     sectionName: section.sectionName,
     instructorName: nameFor(section),
-    isOpen: Boolean(section.joinPasswordSetAt),
+    // Open only with a password and, when it names an instructor, one who is active with a confirmed email.
+    isOpen: Boolean(section.joinPasswordSetAt) && (!section.instructorId || instructors.some((u) => String(u._id) === String(section.instructorId))),
     // No instructor looks after it: a new instructor may claim it.
     claimable: unassigned.has(String(section._id)),
   })));

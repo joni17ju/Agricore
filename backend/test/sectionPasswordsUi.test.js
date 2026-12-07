@@ -272,7 +272,7 @@ const shownLabels = (page) => page.evaluate(() => [...document.querySelectorAll(
 describe('the register form, step by step by account type', { skip: !CHROME && 'Chrome not found' }, () => {
   const routes = (onRegister) => [
     ['GET', '/sections/options', SECTIONS],
-    ['POST', '/auth/register', onRegister ?? (() => ({ status: 201, body: { requiresApproval: true, approvalBy: 'school', token: null, user: { _id: 't1', status: 'pending' } } }))],
+    ['POST', '/auth/register', onRegister ?? (() => ({ status: 201, body: { verificationRequired: true, email: 'm***@example.test', cooldownSeconds: 60, token: null } }))],
   ];
 
   test('at first only the name, email and account type; Create account disabled with a hint', async () => {
@@ -315,7 +315,7 @@ describe('the register form, step by step by account type', { skip: !CHROME && '
     await page.close();
   });
 
-  test('instructor: "Your first section" with name and two section passwords, then password, confirm, terms; the request goes to the school', async () => {
+  test('instructor: "Your first section" with name and two section passwords, then password, confirm, terms; then the email code screen', async () => {
     const { page, errors } = await open('register', routes());
     await waitText(page, 'Select account type');
     await (await field(page, 'First name')).type('Maria');
@@ -335,8 +335,8 @@ describe('the register form, step by step by account type', { skip: !CHROME && '
     await (await field(page, 'Confirm password')).type('my rice field 2026');
     await page.click('.terms-check input');
     await clickButton(page, 'Create account');
-    await waitText(page, 'Your instructor account is waiting for approval by the school.');
-    assert.ok((await textOf(page)).includes('BSA 4-A'));
+    await waitText(page, 'We sent a 6-digit code to m***@example.test');
+    assert.ok(!(await textOf(page)).includes('approval by the school'));
     const [call] = await page.evaluate(() => window.__calls.filter((c) => c.path === '/auth/register'));
     assert.equal(call.body.role, 'instructor');
     assert.equal(call.body.sectionName, 'BSA 4-A');
@@ -577,7 +577,7 @@ describe('BSA sections, claiming, the temporary password and Generate', { skip: 
     { _id: 'bsaB', sectionName: 'BSA 1-B', instructorName: 'Prof. Ana Reyes', isOpen: true, claimable: false },
     { _id: 'shut', sectionName: 'Old Section', instructorName: null, isOpen: false, claimable: true },
   ] });
-  const registerRoutes = [['GET', '/sections/options', OPTIONS], ['POST', '/auth/register', () => ({ status: 201, body: { requiresApproval: true, approvalBy: 'school', token: null, user: { _id: 't1', status: 'pending' } } })]];
+  const registerRoutes = [['GET', '/sections/options', OPTIONS], ['POST', '/auth/register', () => ({ status: 201, body: { verificationRequired: true, email: 'm***@example.test', cooldownSeconds: 60, token: null } })]];
   const startInstructor = async (page) => {
     await waitText(page, 'Select account type');
     await (await field(page, 'First name')).type('Maria');
@@ -654,7 +654,7 @@ describe('BSA sections, claiming, the temporary password and Generate', { skip: 
     const list = await page.evaluate(() => [...document.querySelectorAll('#register-claimable-sections option')].map((o) => o.value));
     assert.deepEqual(list, ['BSA 1-A', 'Old Section']);
     await (await field(page, 'Section name')).type('bsa 1-a');
-    await waitText(page, 'BSA 1-A has no instructor yet. Once the school approves you, it becomes yours with the section password you choose here.');
+    await waitText(page, 'BSA 1-A has no instructor yet. Once you confirm your email, it becomes yours with the section password you choose here.');
     await page.close();
   });
 

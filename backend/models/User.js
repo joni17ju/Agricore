@@ -2,9 +2,13 @@ import mongoose from 'mongoose';
 
 const { Schema } = mongoose;
 
-/** A section password hash must never leave the server, even if a query asks for it. */
+/**
+ * A section password hash and the email code state must never leave the
+ * server, even if a query asks for them.
+ */
 function stripTeacherSecret(ret) {
   if (ret?.teacherRequest) delete ret.teacherRequest.joinPasswordHash;
+  if (ret) delete ret.emailVerification;
   return ret;
 }
 
@@ -82,10 +86,45 @@ const userSchema = new Schema(
       default: undefined,
     },
     /*
-     * A teacher's request made on the register page. The account waits as
-     * "pending" and cannot sign in. Only the school can turn it on, with
-     * scripts/approve-instructor.js (no route in the app can). The first
-     * section is made from this at that moment. The section password is kept
+     * Instructor email check. A teacher who registers gets a 6-digit code by
+     * email and is "pending" with emailVerified false until they type it.
+     * A missing value means verified (every account made before this check).
+     */
+    emailVerified: { type: Boolean, default: undefined },
+    /*
+     * May this instructor edit the shared course content (modules, lessons,
+     * missions, themes)? A missing value means yes (instructors made before
+     * this flag). New teachers get INSTRUCTOR_DEFAULT_CONTENT_EDIT (default
+     * false). Changed only with scripts/set-content-edit.js.
+     */
+    canEditCourseContent: { type: Boolean, default: undefined },
+    /*
+     * The outstanding email code: only its SHA-256 hash, never the code. Not
+     * read unless asked for by name, and removed from every JSON answer.
+     */
+    emailVerification: {
+      type: new Schema(
+        {
+          codeHash: { type: String, default: null },
+          expiresAt: { type: Date, default: null },
+          attemptCount: { type: Number, default: 0 },
+          sendCount: { type: Number, default: 0 },
+          windowStartedAt: { type: Date, default: null },
+          lastSentAt: { type: Date, default: null },
+          verifiedAt: { type: Date, default: null },
+          // When the teacher registered: unverified accounts are removed 24 hours later.
+          registeredAt: { type: Date, default: null },
+        },
+        { _id: false },
+      ),
+      default: undefined,
+      select: false,
+    },
+    /*
+     * A teacher's request made on the register page: the name of their first
+     * section and its password. The account waits as "pending" until the
+     * teacher types the code sent to their email; the first section is made
+     * from this at that moment (utils/teacherRequest.js). The section password is kept
      * only as a bcrypt hash, never read unless asked for by name, and removed
      * from every JSON answer.
      */

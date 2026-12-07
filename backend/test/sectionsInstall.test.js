@@ -19,7 +19,8 @@ import bcrypt from 'bcryptjs';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { seedFixture, startTestServer } from './helpers.js';
 import { sectionJoinGuard } from '../utils/sectionPassword.js';
-import { approveTeacherRequest, teacherRequestGuard } from '../utils/teacherRequest.js';
+import { teacherRequestGuard } from '../utils/teacherRequest.js';
+import { mockMail } from './mailMock.js';
 import { DEFAULT_SECTIONS, TEMPORARY_SECTION_PASSWORD, applySections, planIsEmpty, planSections, restoreSections } from '../scripts/lib/sectionsInstall.js';
 
 let ctx;
@@ -147,17 +148,19 @@ describe('sections on the register page and for instructors', () => {
     assert.equal(other.status, 404, 'only the owner can change it');
   });
 
-  test('a teacher request naming an unassigned section claims it on approval, with the password they chose', async () => {
+  test('a teacher request naming an unassigned section claims it once the email code is typed, with the password they chose', async () => {
     await install();
+    const mail = mockMail();
+    after(() => mail.restore());
     const r = await ctx.call('POST', '/auth/register', { body: { role: 'instructor', firstName: 'Maria', lastName: 'Santos', email: 'maria@example.test', password: 'my corn field 2026', sectionName: 'bsa 1-c', sectionPassword: 'Corn field 44', confirmSectionPassword: 'Corn field 44', acceptedTerms: true } });
     assert.equal(r.status, 201, JSON.stringify(r.body));
     noSecrets(r.body);
-    assert.equal((await S().findOne({ sectionName: 'BSA 1-C' }).lean()).instructorId, null, 'nothing changes before approval');
-    const made = await approveTeacherRequest(r.body.user._id);
-    assert.equal(made.claimed, true);
-    assert.equal(made.sectionName, 'BSA 1-C');
+    assert.equal((await S().findOne({ sectionName: 'BSA 1-C' }).lean()).instructorId, null, 'nothing changes before the code is typed');
+    const done = await ctx.call('POST', '/auth/verify-email', { body: { email: 'maria@example.test', code: mail.codeFor('maria@example.test') } });
+    assert.equal(done.status, 200, JSON.stringify(done.body));
+    mail.restore();
     const s = await S().findOne({ sectionName: 'BSA 1-C' }).select('+joinPasswordHash').lean();
-    assert.equal(String(s.instructorId), String(r.body.user._id));
+    assert.equal(String(s.instructorId), String(done.body.user._id));
     assert.equal(s.joinPasswordIsTemporary, false);
     assert.ok(await bcrypt.compare('Corn field 44', s.joinPasswordHash));
     assert.equal(await S().countDocuments({ sectionName: /^bsa 1-c$/i }), 1, 'no second section');

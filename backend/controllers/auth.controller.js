@@ -9,7 +9,10 @@ import { validatePassword } from '../utils/passwordPolicy.js';
 import { accountKeyOf, demoSkipEnabled, loginGuard, tooManyAttemptsMessage } from '../utils/loginGuard.js';
 import { notifyAccountRequest } from '../utils/notify.js';
 import { verifySectionJoin } from '../utils/sectionPassword.js';
-import { TEACHER_PENDING_MESSAGE, TOO_MANY_TEACHER_REQUESTS, teacherRequestFields, teacherRequestGuard } from '../utils/teacherRequest.js';
+import { TOO_MANY_TEACHER_REQUESTS, teacherRequestFields, teacherRequestGuard } from '../utils/teacherRequest.js';
+import { awaitingEmailCode, canDeliverCodes, defaultContentEdit, emailDomainAllowed, maskEmail, sendVerificationCode } from '../utils/instructorVerification.js';
+import { unverifiedLoginError } from './emailVerification.controller.js';
+import { RESEND_COOLDOWN_SECONDS } from '../utils/emailCode.js';
 
 const isBlankValue = (value) => value === undefined || value === null || String(value).trim() === '';
 
@@ -23,7 +26,7 @@ const codedError = (status, message, code) => {
 };
 
 const publicUser = (user) => {
-  const { passwordHash, ...rest } = user.toObject ? user.toObject() : user;
+  const { passwordHash, emailVerification, ...rest } = user.toObject ? user.toObject() : user;
   return rest;
 };
 
@@ -88,13 +91,12 @@ export async function login(req, res) {
     await User.updateOne({ _id: user._id }, { $set: { passwordIsWeak: weak } });
   }
   /*
-   * Correct credentials but not usable yet. Pending and deactivated are
-   * different situations and get different wording — "waiting for approval"
-   * is actionable, "contact your instructor" is not the same message.
+   * Correct credentials but not usable yet. A teacher who has not typed their
+   * email code is sent to the code screen (only now, after the right
+   * password, so a wrong password reveals nothing). Pending students and
+   * deactivated accounts get their own wording.
    */
-  if (user.status === 'pending' && user.role === 'instructor') {
-    throw codedError(403, TEACHER_PENDING_MESSAGE, 'pending_approval');
-  }
+  if (awaitingEmailCode(user)) throw unverifiedLoginError(user);
   if (user.status === 'pending') {
     const section = user.sectionId ? await Section.findById(user.sectionId).select('sectionName').lean() : null;
     const error = httpError(403, section
@@ -114,8 +116,8 @@ export async function login(req, res) {
  * POST /api/auth/register  { firstName, lastName, email, password, schoolId, sectionId }
  *
  * `role` (the account type) is required: "student" or "instructor".
- * An instructor sign-up is only a request the school approves (see
- * registerTeacher below); it never makes a usable instructor account.
+ * An instructor sign-up waits for the 6-digit code sent to their email (see
+ * registerTeacher below).
  *
  * The student must also send `sectionPassword`, the section's join password
  * from their instructor. A wrong or missing one creates nothing.
@@ -216,17 +218,22 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /**
  * The instructor part of POST /api/auth/register.
  *
- * Who may become an instructor is unchanged: the school decides. This only
- * makes a "pending" instructor account that cannot sign in, with the name of
- * their first section and a hash of its section password. No route in the app
- * can approve it (see utils/teacherRequest.js); the school uses
- * scripts/approve-instructor.js. Nobody is notified in the app, and no token
- * is issued. At most 3 requests an hour from one address.
+ * Makes an instructor account that waits for its email check ("pending",
+ * emailVerified false) with the name of their first section and a hash of its
+ * section password, then sends a 6-digit code to the email. No token is
+ * issued: the account cannot use any protected route until the code is typed
+ * (POST /api/auth/verify-email), which makes the first section and signs the
+ * teacher in. Registering again with the email of an account still waiting
+ * replaces it. INSTRUCTOR_EMAIL_DOMAINS, when set, limits which emails may
+ * register. At most 3 requests an hour from one address.
  */
 async function registerTeacher(req, res) {
   const { firstName, lastName, email, password, sectionName, sectionPassword, confirmSectionPassword, acceptedTerms, termsVersion } = req.body ?? {};
   const normalisedEmail = String(email).trim().toLowerCase();
   if (!EMAIL_PATTERN.test(normalisedEmail)) throw httpError(400, 'Enter a valid email address.');
+  if (!emailDomainAllowed(normalisedEmail)) {
+    throw codedError(400, 'Please use your school email address to register as an instructor.', 'instructor_domain');
+  }
 
   const wait = teacherRequestGuard.blockedFor(req.ip);
   if (wait > 0) {
@@ -234,8 +241,16 @@ async function registerTeacher(req, res) {
     throw codedError(429, TOO_MANY_TEACHER_REQUESTS, 'too_many_teacher_requests');
   }
 
-  const teacherRequest = await teacherRequestFields({ sectionName, sectionPassword, confirmSectionPassword });
-  if (await User.findOne({ email: normalisedEmail })) throw httpError(409, 'That email address is already registered.');
+  // An account with this email that never typed its code is replaced.
+  const existing = await User.findOne({ email: normalisedEmail }).select('_id role status emailVerified').lean();
+  const replace = existing && existing.role === 'instructor' && existing.status === 'pending' && existing.emailVerified === false ? existing : null;
+  if (existing && !replace) throw httpError(409, 'That email address is already registered.');
+
+  const teacherRequest = await teacherRequestFields({ sectionName, sectionPassword, confirmSectionPassword }, { ignoreUserId: replace?._id ?? null });
+  if (!canDeliverCodes()) {
+    throw codedError(503, 'Instructor sign up is not available right now because email is not set up. Please try again later.', 'email_not_configured');
+  }
+  if (replace) await User.deleteOne({ _id: replace._id, emailVerified: false, status: 'pending' });
 
   const user = await User.create({
     role: 'instructor',
@@ -247,6 +262,9 @@ async function registerTeacher(req, res) {
     sectionId: null,
     assignedSectionIds: [],
     status: 'pending',
+    emailVerified: false,
+    canEditCourseContent: defaultContentEdit(),
+    emailVerification: { registeredAt: new Date() },
     earnedBadges: [],
     teacherRequest,
     ...(acceptedTerms === true
@@ -255,12 +273,19 @@ async function registerTeacher(req, res) {
   });
   teacherRequestGuard.made(req.ip);
 
+  try {
+    await sendVerificationCode(user);
+  } catch (error) {
+    // No code went out: remove the account so the teacher can simply try again.
+    await User.deleteOne({ _id: user._id, emailVerified: false });
+    throw error;
+  }
+
   res.status(201).json({
-    requiresApproval: true,
-    approvalBy: 'school',
-    message: TEACHER_PENDING_MESSAGE,
+    verificationRequired: true,
+    email: maskEmail(normalisedEmail),
+    cooldownSeconds: RESEND_COOLDOWN_SECONDS,
     token: null,
-    user: publicUser(user),
   });
 }
 

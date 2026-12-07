@@ -128,6 +128,11 @@ function transform(data, idMap, passwordHash, sectionPasswordHash) {
 
       if (name === 'users') {
         doc.passwordHash = passwordHash;
+        // Seeded instructors have a confirmed email and may edit course content.
+        if (doc.role === 'instructor') {
+          doc.emailVerified = true;
+          doc.canEditCourseContent = true;
+        }
         doc.earnedBadges = (source.earnedBadges ?? []).map((badge) => ({
           ...badge,
           earnedAt: shiftDate(badge.earnedAt),

@@ -15,11 +15,16 @@ import Icon from '../../components/common/Icon.jsx';
 import Modal, { ConfirmDialog } from '../../components/common/Modal.jsx';
 import ModuleGamePicker, { NO_LEVELS_WARNING } from '../../components/instructor/ModuleGamePicker.jsx';
 import ReorderableLessonList from '../../components/instructor/ReorderableLessonList.jsx';
+import ContentManagedNote from '../../components/instructor/ContentManagedNote.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { canEditCourseContent } from '../../utils/contentPermission.js';
 import { ModuleCover, gameIcon } from '../../components/student/CourseMap.jsx';
 
 /** Step 2: the lessons inside one module. */
 export default function ModuleLessonsPage() {
   const { moduleId } = useParams();
+  const { user } = useAuth();
+  const canEdit = canEditCourseContent(user);
   const toast = useToast();
   const navigate = useNavigate();
   const { data: structure, error, isLoading, reload } = useAsync(getCourseStructure, []);
@@ -62,16 +67,18 @@ export default function ModuleLessonsPage() {
         subtitle={`${lessons.length} lesson${lessons.length === 1 ? '' : 's'} · select a lesson to edit its content, media and missions`}
         backTo="/instructor/modules"
         backLabel="Back to modules"
-        actions={<Button icon="plus" onClick={() => setAddOpen(true)}>Add Lesson</Button>}
+        actions={canEdit ? <Button icon="plus" onClick={() => setAddOpen(true)}>Add Lesson</Button> : null}
       />
+
+      {!canEdit && <ContentManagedNote />}
 
       <Card title="Lessons" icon="file" actions={<StatusPill tone="green" icon={gameIcon(module.gameType)}>{gameLabel}</StatusPill>}>
         {lessons.length === 0 ? (
           <EmptyState
             icon="file"
             title="No lessons yet"
-            message="Add the first lesson for this module."
-            action={<Button icon="plus" onClick={() => setAddOpen(true)}>Add Lesson</Button>}
+            message={canEdit ? 'Add the first lesson for this module.' : 'This module has no lessons yet.'}
+            action={canEdit ? <Button icon="plus" onClick={() => setAddOpen(true)}>Add Lesson</Button> : null}
           />
         ) : (
           <ReorderableLessonList
@@ -79,10 +86,11 @@ export default function ModuleLessonsPage() {
             lessons={lessons}
             isSaving={isReordering}
             onReorder={saveOrder}
+            readOnly={!canEdit}
           />
 
         )}
-        {lessons.length > 1 && (
+        {canEdit && lessons.length > 1 && (
           <p className="text-muted text-xs lesson-rows__hint">
             <Icon name="menu" size={12} /> Press and hold a lesson to drag it into a new position, or focus the
             handle and use the arrow keys.
@@ -90,13 +98,13 @@ export default function ModuleLessonsPage() {
         )}
       </Card>
 
-      <ModuleSettingsCard
+      {canEdit && <ModuleSettingsCard
         module={module}
         lessonCount={lessons.length}
         onSaved={reload}
         onDeleted={() => navigate('/instructor/modules')}
         toast={toast}
-      />
+      />}
 
       <AddLessonModal
         isOpen={addOpen}

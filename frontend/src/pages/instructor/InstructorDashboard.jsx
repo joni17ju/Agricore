@@ -7,7 +7,8 @@ import { getInstructorDashboard } from '../../services/analyticsService.js';
 import { listPendingStudents } from '../../services/userService.js';
 import { useClosedSections } from '../../hooks/useClosedSections.js';
 import { ClosedSectionsBanner, TemporaryPasswordBanner } from '../../components/instructor/SectionPasswordNotice.jsx';
-import Button from '../../components/common/Button.jsx';
+import Button, { IconButton } from '../../components/common/Button.jsx';
+import Icon from '../../components/common/Icon.jsx';
 import Card from '../../components/common/Card.jsx';
 import { Avatar, CountUp, ErrorState, LoadingState } from '../../components/common/Display.jsx';
 import {
@@ -19,7 +20,7 @@ import {
 
 export default function InstructorDashboard() {
   useDocumentTitle('Instructor Dashboard');
-  const { user } = useAuth();
+  const { user, welcomeNotice, clearWelcomeNotice } = useAuth();
   const [sectionId, setSectionId] = useState('');
   const { data, error, isLoading, reload } = useAsync(
     () => getInstructorDashboard(user._id, { sectionId: sectionId || undefined }),
@@ -44,6 +45,14 @@ export default function InstructorDashboard() {
         <h1 className="page-header__title anim-fade-up">Dashboard Overview</h1>
         {data.sections.length > 1 && <SectionFilter sections={data.sections} value={sectionId} onChange={setSectionId} />}
       </div>
+
+      {welcomeNotice && (
+        <div className="welcome-notice" role="status">
+          <Icon name="check" size={18} />
+          <p>{welcomeNotice}</p>
+          <IconButton icon="x" label="Close the welcome message" size="sm" onClick={clearWelcomeNotice} />
+        </div>
+      )}
 
       <TemporaryPasswordBanner sections={temporary} />
       <ClosedSectionsBanner sections={closed} />

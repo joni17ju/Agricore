@@ -28,9 +28,10 @@ import { ACCOUNT_TYPES, EMPTY_FORM, MESSAGES, registerProblems, switchAccountTyp
  * every section password).
  *
  * Nobody gets a session here. A student waits for the instructor of the
- * section they joined; an instructor waits for the school, which opens their
- * first section. `onPendingApproval(sectionName, { role })` shows the
- * "Request sent" view.
+ * section they joined (`onPendingApproval(sectionName, { role })` shows the
+ * "Request sent" view). An instructor gets a 6-digit code by email
+ * (`onVerificationRequired({ email, maskedEmail, cooldownSeconds })` shows
+ * the "Check your email" view); typing it opens their first section.
  *
  * A student types the section password in the box under the section, or in a
  * dialog that opens when Create account is pressed with that box empty, or
@@ -38,7 +39,7 @@ import { ACCOUNT_TYPES, EMPTY_FORM, MESSAGES, registerProblems, switchAccountTyp
  * ever sent in the register request body: never stored, logged or put in the
  * address bar.
  *
- * @param {{ onSuccess: () => void, onPendingApproval: (sectionName: string, details: { role: string }) => void }} props
+ * @param {{ onSuccess: () => void, onPendingApproval: (sectionName: string, details: { role: string }) => void, onVerificationRequired: (info: object) => void }} props
  */
 
 const SECTION_PASSWORD_ASK = 'Ask your instructor for this password.';
@@ -76,7 +77,7 @@ function Reveal({ children }) {
   );
 }
 
-export default function RegisterForm({ onSuccess, onPendingApproval }) {
+export default function RegisterForm({ onSuccess, onPendingApproval, onVerificationRequired }) {
   const { register } = useAuth();
   // Public endpoint: whoever is filling this in has no account yet. Open sections only.
   const sections = useAsync(listSectionOptions, []);
@@ -194,7 +195,9 @@ export default function RegisterForm({ onSuccess, onPendingApproval }) {
       // Forget the passwords as soon as they are no longer needed.
       setForm(EMPTY_FORM);
       setDialog({ open: false, password: '', error: '' });
-      if (result.requiresApproval) onPendingApproval?.(sectionName, { role });
+      if (result.verificationRequired) {
+        onVerificationRequired?.({ email: result.email, maskedEmail: result.maskedEmail, cooldownSeconds: result.cooldownSeconds });
+      } else if (result.requiresApproval) onPendingApproval?.(sectionName, { role });
       else onSuccess?.();
       return true;
     } catch (err) {
@@ -463,7 +466,7 @@ export default function RegisterForm({ onSuccess, onPendingApproval }) {
                   {claiming && (
                     <p className="register-hint" role="status">
                       <Icon name="info" size={14} />
-                      {claiming.sectionName} has no instructor yet. Once the school approves you, it becomes yours with the section password you choose here.
+                      {claiming.sectionName} has no instructor yet. Once you confirm your email, it becomes yours with the section password you choose here.
                     </p>
                   )}
                 </div>
@@ -510,7 +513,7 @@ export default function RegisterForm({ onSuccess, onPendingApproval }) {
 
               <p className="register-hint">
                 <Icon name="info" size={14} />
-                The school checks every instructor account before it can be used. Your first section opens once you are approved.
+                We will send a 6-digit code to your email. Your account and your first section open as soon as you type it.
               </p>
 
               {termsField}

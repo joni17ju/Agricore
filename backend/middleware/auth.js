@@ -91,6 +91,8 @@ export async function requireAuth(req, res, next) {
   const user = await User.findById(payload.sub).select('-passwordHash');
   if (!user) return next(sessionError('Account no longer exists.'));
   if (user.status !== 'active') return next(httpError(403, 'This account is not active.'));
+  // A teacher who has not typed their email code cannot use any protected route.
+  if (user.role === 'instructor' && user.emailVerified === false) return next(httpError(403, 'Please confirm your email first.'));
 
   req.user = user;
   req.tokenPayload = payload;
@@ -110,6 +112,26 @@ export function requireRole(...roles) {
     }
     return next();
   };
+}
+
+export const CONTENT_MANAGED_MESSAGE = 'Course content is managed by the course owner.';
+
+/** Missing means yes: instructors made before the flag keep editing. */
+export const canEditCourseContent = (user) => user?.role === 'instructor' && user.canEditCourseContent !== false;
+
+/**
+ * Shared course content (modules, lessons, missions, themes): used after
+ * requireRole('instructor'). An instructor with canEditCourseContent false
+ * gets 403 with a clear message. Change it with scripts/set-content-edit.js.
+ */
+export function requireContentEditor(req, res, next) {
+  if (!req.user) return next(httpError(401, 'Authentication required.'));
+  if (!canEditCourseContent(req.user)) {
+    const error = httpError(403, CONTENT_MANAGED_MESSAGE);
+    error.code = 'content_edit_off';
+    return next(error);
+  }
+  return next();
 }
 
 /**

@@ -4,10 +4,15 @@ import { getCourseStructure } from '../../services/moduleService.js';
 import { ErrorState, LoadingState, PageHeader } from '../../components/common/Display.jsx';
 import AddModuleTile from '../../components/instructor/AddModuleTile.jsx';
 import InstructorModuleCard from '../../components/instructor/InstructorModuleCard.jsx';
+import ContentManagedNote from '../../components/instructor/ContentManagedNote.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { canEditCourseContent } from '../../utils/contentPermission.js';
 
 /** Step 1 of module management: pick a module to edit. */
 export default function ModulesOverviewPage() {
   useDocumentTitle('Manage Modules');
+  const { user } = useAuth();
+  const canEdit = canEditCourseContent(user);
   const { data: structure, error, isLoading, reload } = useAsync(getCourseStructure, []);
 
   if (isLoading && !structure) return <LoadingState label="Loading modules…" />;
@@ -24,6 +29,7 @@ export default function ModulesOverviewPage() {
         title="Manage Modules"
         subtitle={`${structure.length} modules · ${totalLessons} lessons in total. Select a module to manage its lessons.`}
       />
+      {!canEdit && <ContentManagedNote />}
       <div className="module-grid">
         {structure.map((entry, index) => (
           <InstructorModuleCard
@@ -36,7 +42,7 @@ export default function ModulesOverviewPage() {
           />
         ))}
         {/* Last grid slot, so it wraps to the next row with the cards. */}
-        <AddModuleTile nextNumber={nextNumber} onCreated={reload} />
+        {canEdit && <AddModuleTile nextNumber={nextNumber} onCreated={reload} />}
       </div>
     </div>
   );

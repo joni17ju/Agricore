@@ -87,9 +87,10 @@ export async function login({ identifier, email, password, role }) {
 }
 
 /**
- * Register a student or an instructor. Both wait for approval: a student for
- * the instructor of the section they join (with its section password), an
- * instructor for the school, who then opens their first section.
+ * Register a student or an instructor. A student waits for the instructor of
+ * the section they join (with its section password). An instructor gets a
+ * 6-digit code by email (`verificationRequired`); typing it (verifyEmail)
+ * turns the account on and opens their first section.
  */
 export async function register({ role, firstName, lastName, email, password, confirmPassword, sectionId, sectionPassword, schoolId, sectionName, newSectionPassword, confirmSectionPassword, acceptedTerms, termsVersion }) {
   if (acceptedTerms !== true) {
@@ -131,7 +132,34 @@ export async function register({ role, firstName, lastName, email, password, con
     setToken(result.token);
     clearLegacySession();
   }
-  return { user: result.user, requiresApproval: result.requiresApproval, approvalBy: result.approvalBy ?? null };
+  return {
+    user: result.user ?? null,
+    requiresApproval: Boolean(result.requiresApproval),
+    verificationRequired: Boolean(result.verificationRequired),
+    // The full address stays in the browser (the code screen sends it back); the screen shows the masked one.
+    email: normalizeEmail(email),
+    maskedEmail: result.email ?? '',
+    cooldownSeconds: result.cooldownSeconds ?? 60,
+  };
+}
+
+/** Length of the instructor email code. */
+export const EMAIL_CODE_LENGTH = 6;
+
+/** Types the email code. On success the teacher is signed in. */
+export async function verifyEmail({ email, code }) {
+  const clean = String(code ?? '').replace(/\D/g, '');
+  if (clean.length !== EMAIL_CODE_LENGTH) throw new ServiceError('Type all 6 digits of the code.');
+  const result = await api.post('/auth/verify-email', { email: normalizeEmail(email), code: clean });
+  setToken(result.token);
+  clearLegacySession();
+  return { user: result.user, welcome: result.welcome ?? null };
+}
+
+/** Asks for a new email code. Resolves with the seconds to wait before the next one. */
+export async function resendVerification(email) {
+  const result = await api.post('/auth/resend-verification', { email: normalizeEmail(email) });
+  return { cooldownSeconds: result.cooldownSeconds ?? 60 };
 }
 
 /** Resolves with the signed-in user, or null when there is no valid session. */

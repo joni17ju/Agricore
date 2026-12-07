@@ -218,7 +218,12 @@ async function request(path, { method = 'GET', body } = {}) {
       if (hadToken) window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT, { detail: { message: data?.message } }));
     }
     const message = (data && typeof data === 'object' && data.message) || 'Something went wrong.';
-    throw new ServiceError(message, response.status, data?.code, Array.isArray(data?.problems) ? data.problems : undefined);
+    const error = new ServiceError(message, response.status, data?.code, Array.isArray(data?.problems) ? data.problems : undefined);
+    // A few safe extra fields some answers carry (a masked email, seconds to wait).
+    if (data && typeof data === 'object') {
+      for (const key of ['email', 'cooldownSeconds', 'retryAfter']) if (data[key] !== undefined) error[key] = data[key];
+    }
+    throw error;
   }
 
   return data;

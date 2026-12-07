@@ -1,7 +1,7 @@
 /**
- * Instructor requests made on the register page. Only the school can approve
- * them: this script needs database access (backend/.env), and no page or route
- * in the app can do it.
+ * Instructor requests made on the register page. Teachers now confirm their
+ * email with a 6-digit code (docs/instructor-verification.md); this script is
+ * the school's fallback. It needs database access (backend/.env).
  *
  *   node scripts/approve-instructor.js                                 list waiting requests
  *   node scripts/approve-instructor.js --email maria@dorsu.edu.ph      dry run: what would happen

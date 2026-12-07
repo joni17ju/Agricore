@@ -32,7 +32,7 @@ const CANCEL_SLOP_PX = 10;
  * to suppress the click that would otherwise navigate. The grip button gives
  * mouse users an obvious target and keyboard users ArrowUp/ArrowDown.
  */
-export default function ReorderableLessonList({ module, lessons, onReorder, isSaving }) {
+export default function ReorderableLessonList({ module, lessons, onReorder, isSaving, readOnly = false }) {
   const [order, setOrder] = useState(lessons);
   const [draggingId, setDraggingId] = useState(null);
   const [overIndex, setOverIndex] = useState(null);
@@ -170,7 +170,7 @@ export default function ReorderableLessonList({ module, lessons, onReorder, isSa
   };
 
   return (
-    <ul className={`lesson-rows lesson-rows--sortable ${draggingId ? 'is-dragging' : ''}`} ref={listRef}>
+    <ul className={`lesson-rows ${readOnly ? '' : 'lesson-rows--sortable'} ${draggingId ? 'is-dragging' : ''}`} ref={listRef}>
       {order.map(({ lesson, missions }, index) => (
         <li
           key={lesson._id}
@@ -179,9 +179,10 @@ export default function ReorderableLessonList({ module, lessons, onReorder, isSa
             draggingId && overIndex === index && draggingId !== lesson._id ? 'is-drop-target' : ''
           }`}
           style={{ '--i': index }}
-          onPointerDown={(event) => startPress(event, lesson._id)}
+          onPointerDown={readOnly ? undefined : (event) => startPress(event, lesson._id)}
         >
-          <span
+          {/* Read only (no course content editing): no drag handle. */}
+          {!readOnly && <span
             className="lesson-row__grip"
             role="button"
             tabIndex={0}
@@ -189,7 +190,7 @@ export default function ReorderableLessonList({ module, lessons, onReorder, isSa
             onKeyDown={(event) => onGripKeyDown(event, lesson._id)}
           >
             <Icon name="menu" size={16} />
-          </span>
+          </span>}
           <Link
             to={`/instructor/modules/${module._id}/lessons/${lesson._id}`}
             className="lesson-row"
@@ -206,7 +207,7 @@ export default function ReorderableLessonList({ module, lessons, onReorder, isSa
                 <span><Icon name="image" size={13} /> {lesson.mediaAssets.length} media</span>
               </span>
             </span>
-            <span className="lesson-row__edit" aria-hidden="true"><Icon name="edit" size={17} /></span>
+            <span className="lesson-row__edit" aria-hidden="true"><Icon name={readOnly ? 'eye' : 'edit'} size={17} /></span>
           </Link>
         </li>
       ))}

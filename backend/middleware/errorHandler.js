@@ -17,5 +17,7 @@ export function errorHandler(error, req, res, next) {
     ...(error.code ? { code: error.code } : {}),
     // Every validation problem, not just the first (client errors only).
     ...(status < 500 && Array.isArray(error.problems) ? { problems: error.problems } : {}),
+    // A few safe extra fields some answers carry (a masked email, seconds to wait).
+    ...(status < 500 && error.details && typeof error.details === 'object' ? error.details : {}),
   });
 }

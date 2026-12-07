@@ -759,6 +759,109 @@ html:has(.landing) {
 
 .auth-pending .auth-view__actions { justify-content: center; }
 
+/* ── Instructor email code ("Check your email") ── */
+.verify-email {
+  align-items: center;
+  text-align: center;
+}
+
+.verify-email .auth-pending__icon { margin-inline: auto; }
+
+.verify-email__lead {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.verify-email__boxes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(4px, 2vw, 10px);
+  width: 100%;
+  max-width: 360px;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+}
+
+.verify-email__box {
+  width: 100%;
+  min-width: 0;
+  height: 56px;
+  min-height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface, #fff);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.verify-email__box:focus-visible {
+  outline: 3px solid rgba(var(--green-700-rgb), 0.35);
+  outline-offset: 1px;
+  border-color: var(--green-700);
+}
+
+.verify-email__box[aria-invalid='true'] { border-color: var(--danger-fg); }
+
+.verify-email__live {
+  min-height: 1.5em;
+  font-size: 0.95rem;
+  color: var(--green-700);
+}
+
+.verify-email__error {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--danger-fg);
+}
+
+.verify-email .btn { min-height: 44px; }
+
+.verify-email__more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.verify-email__link {
+  min-height: 44px;
+  padding-inline: 8px;
+}
+
+.verify-email__hint {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 360px) {
+  .verify-email__box { height: 48px; font-size: 1.25rem; }
+}
+
+.welcome-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--green-100, #dcf5e4);
+  border-radius: var(--radius-md, 10px);
+  background: var(--green-50);
+  color: var(--green-800, #0e4d2c);
+}
+
+.welcome-notice p { margin: 0; flex: 1; line-height: 1.55; }
+
 /* ── Standalone /login and /register ── */
 
 .auth-page {
@@ -1187,3 +1290,19 @@ html:has(.landing) {
 .landing-footer__legal { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-2); font-size: var(--text-sm); }
 .landing-footer__legal a { display: inline-flex; align-items: center; min-height: 44px; color: var(--forest); font-weight: 600; text-underline-offset: 3px; }
 .landing-footer__legal span { color: var(--ink-muted); }
+
+/* "Course content is managed by the course owner." (instructors without content editing) */
+.content-managed-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface-muted, #faf7f0);
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.workspace-note { padding: var(--space-3) var(--space-4) 0; }
+.workspace-note .content-managed-note { margin-bottom: 0; }

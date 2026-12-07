@@ -10,6 +10,7 @@ import { ROLE_HOME, ROLES } from '../../constants/roles.js';
 import LoginForm from './LoginForm.jsx';
 import PasswordResetFlow from './PasswordResetFlow.jsx';
 import RegisterForm from './RegisterForm.jsx';
+import VerifyEmailScreen from './VerifyEmailScreen.jsx';
 
 /**
  * The split sign-in surface: brand panel on the left, form on the right.
@@ -26,12 +27,13 @@ import RegisterForm from './RegisterForm.jsx';
  * }} props
  */
 
-export const AUTH_VIEWS = { LOGIN: 'login', REGISTER: 'register', FORGOT: 'forgot', PENDING: 'pending' };
+export const AUTH_VIEWS = { LOGIN: 'login', REGISTER: 'register', FORGOT: 'forgot', PENDING: 'pending', VERIFY: 'verify' };
 
 const HEADINGS = {
   [AUTH_VIEWS.LOGIN]: { title: 'Welcome back', subtitle: 'Sign in to your AgriCore account.' },
   [AUTH_VIEWS.REGISTER]: { title: 'Create your account', subtitle: 'Join AgriCore for Principles of Crop Protection I.' },
   [AUTH_VIEWS.PENDING]: { title: 'Request sent', subtitle: null },
+  [AUTH_VIEWS.VERIFY]: { title: 'Check your email', subtitle: null },
 };
 
 export default function AuthPanel({ view, onChangeView, onClose }) {
@@ -40,8 +42,12 @@ export default function AuthPanel({ view, onChangeView, onClose }) {
   const [resetTitle, setResetTitle] = useState('Reset password');
   // The section the new student asked to join, for the "Request sent" screen.
   const [pendingSection, setPendingSection] = useState('');
-  // Whether that request was for an instructor account (approved by the school).
-  const [pendingInstructor, setPendingInstructor] = useState(false);
+  // A teacher who has to type the code sent to their email (from registering or signing in).
+  const [verifyInfo, setVerifyInfo] = useState(null);
+  const askForCode = (info) => {
+    setVerifyInfo(info);
+    onChangeView(AUTH_VIEWS.VERIFY);
+  };
 
   /* Stable identity: the reset flow reports its title from an effect keyed on
      this callback, so a new function each render would loop. */
@@ -103,7 +109,11 @@ export default function AuthPanel({ view, onChangeView, onClose }) {
                   <Icon name="info" size={16} /> {sessionNotice}
                 </p>
               )}
-              <LoginForm onSuccess={goHome} onForgotPassword={() => onChangeView(AUTH_VIEWS.FORGOT)} />
+              <LoginForm
+                onSuccess={goHome}
+                onForgotPassword={() => onChangeView(AUTH_VIEWS.FORGOT)}
+                onEmailUnverified={(info) => askForCode({ ...info, fromLogin: true, cooldownSeconds: 0 })}
+              />
               <p className="auth-switch">
                 Don&apos;t have an account?{' '}
                 <button type="button" className="auth-switch__link" onClick={() => onChangeView(AUTH_VIEWS.REGISTER)}>
@@ -121,11 +131,11 @@ export default function AuthPanel({ view, onChangeView, onClose }) {
                   onClose?.();
                   navigate(ROLE_HOME[ROLES.STUDENT], { replace: true });
                 }}
-                onPendingApproval={(sectionName, details) => {
+                onPendingApproval={(sectionName) => {
                   setPendingSection(sectionName ?? '');
-                  setPendingInstructor(details?.role === ROLES.INSTRUCTOR);
                   onChangeView(AUTH_VIEWS.PENDING);
                 }}
+                onVerificationRequired={(info) => askForCode({ ...info, fromLogin: false })}
               />
               <p className="auth-switch">
                 Already have an account?{' '}
@@ -145,15 +155,41 @@ export default function AuthPanel({ view, onChangeView, onClose }) {
             />
           )}
 
+          {view === AUTH_VIEWS.VERIFY && verifyInfo && (
+            <VerifyEmailScreen
+              key={`${verifyInfo.email}-${verifyInfo.fromLogin}`}
+              email={verifyInfo.email}
+              maskedEmail={verifyInfo.maskedEmail}
+              cooldownSeconds={verifyInfo.cooldownSeconds}
+              fromLogin={verifyInfo.fromLogin}
+              onVerified={(user) => {
+                setVerifyInfo(null);
+                onClose?.();
+                navigate(ROLE_HOME[user.role] ?? ROLE_HOME[ROLES.INSTRUCTOR], { replace: true });
+              }}
+              onUseDifferentEmail={() => {
+                setVerifyInfo(null);
+                onChangeView(verifyInfo.fromLogin ? AUTH_VIEWS.LOGIN : AUTH_VIEWS.REGISTER);
+              }}
+            />
+          )}
+
+          {view === AUTH_VIEWS.VERIFY && !verifyInfo && (
+            <div className="auth-view auth-pending">
+              <p role="status">Sign in with your email and password to get a new code.</p>
+              <div className="auth-view__actions">
+                <Button onClick={() => onChangeView(AUTH_VIEWS.LOGIN)}>Back to sign in</Button>
+              </div>
+            </div>
+          )}
+
           {view === AUTH_VIEWS.PENDING && (
             <div className="auth-view auth-pending">
               <span className="auth-pending__icon">
                 <Icon name="user-check" size={28} />
               </span>
               <p role="status">
-                {pendingInstructor
-                  ? <>Request sent. Your instructor account is waiting for approval by the school. Once it is approved, your first section{pendingSection ? <> <strong>{pendingSection}</strong></> : ''} opens for your students.</>
-                  : pendingSection
+                {pendingSection
                   ? <>Request sent. Your instructor for <strong>{pendingSection}</strong> will approve your account.</>
                   : 'Request sent. Your instructor will approve your account.'}{' '}
                 You can sign in as soon as it has been approved.

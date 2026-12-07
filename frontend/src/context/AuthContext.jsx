@@ -38,6 +38,8 @@ export function AuthProvider({ children }) {
   const [startupError, setStartupError] = useState(null);
   // Shown on the sign-in page after a session expired mid-use.
   const [sessionNotice, setSessionNotice] = useState(null);
+  // A short welcome for a teacher who just confirmed their email (shown once on the dashboard).
+  const [welcomeNotice, setWelcomeNotice] = useState(null);
 
   const checkSession = useCallback(() => {
     setStartupError(null);
@@ -91,9 +93,21 @@ export function AuthProvider({ children }) {
 
   const register = useCallback(async (details) => {
     const result = await authService.register(details);
-    if (!result.requiresApproval) setUser(result.user);
+    if (!result.requiresApproval && !result.verificationRequired && result.user) setUser(result.user);
     return result;
   }, []);
+
+  const verifyEmail = useCallback(async (details) => {
+    clearSessionCaches();
+    const { user: verified, welcome } = await authService.verifyEmail(details);
+    warmHome({ id: verified._id, role: verified.role });
+    setSessionNotice(null);
+    setWelcomeNotice(welcome);
+    setUser(verified);
+    return verified;
+  }, []);
+
+  const clearWelcomeNotice = useCallback(() => setWelcomeNotice(null), []);
 
   /*
    * The token is gone the moment this is called. Clearing `user` is a
@@ -119,8 +133,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, isReady, startupError, retryStartup: checkSession, sessionNotice, login, register, logout, refreshUser }),
-    [user, isReady, startupError, checkSession, sessionNotice, login, register, logout, refreshUser],
+    () => ({ user, isReady, startupError, retryStartup: checkSession, sessionNotice, welcomeNotice, clearWelcomeNotice, login, register, verifyEmail, logout, refreshUser }),
+    [user, isReady, startupError, checkSession, sessionNotice, welcomeNotice, clearWelcomeNotice, login, register, verifyEmail, logout, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

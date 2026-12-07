@@ -6,15 +6,15 @@ then waits for that section's instructor only.
 
 ## 1. Instructor accounts
 
-Only the school makes instructors. There are two ways, and both give the instructor
-their **first section** at the same time.
+There are two ways to make an instructor, and both give the instructor their
+**first section** at the same time.
 
-**A. The instructor asks on the register page.** They choose the account type
+**A. The instructor registers on the register page.** They choose the account type
 "Instructor" and fill in "Your first section" (section name, section password twice).
-This only makes a *pending* instructor account: it cannot sign in ("Your instructor
-account is waiting for approval by the school."), other instructors cannot see it, and
-no page or route in the app can approve it. At most 3 requests an hour come from one
-address. The school checks who it is, then:
+They then confirm their email with a 6-digit code, and the account and first section
+open right away (see [instructor-verification.md](instructor-verification.md)). At most
+3 requests an hour come from one address. The school can still approve a waiting
+account by hand as a fallback:
 
 ```
 cd backend
@@ -121,8 +121,8 @@ claimed:
   (temporary) password stops working at once.
 * **New instructors:** on the register form, the first section's name suggests the
   sections with no instructor. Typing one (any case) shows "BSA 1-A has no instructor yet.
-  Once the school approves you, it becomes yours with the section password you choose
-  here." Approving the request then claims that section instead of making a new one. If
+  Once you confirm your email, it becomes yours with the section password you choose
+  here." Confirming the email then claims that section instead of making a new one. If
   someone claimed it in the meantime, approval stops with a clear message and nothing
   changes.
 * After that, only the owner can change the section password (as before).

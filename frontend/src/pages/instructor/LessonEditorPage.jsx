@@ -25,6 +25,8 @@ import LessonDocument, { LessonFooter } from '../../components/common/lesson/Les
 import { SHOW_FIGURE_TOOLS } from '../../constants/editorFeatures.js';
 import { GAME_TYPE_INFO } from '../../constants/gameTypes.js';
 import { normalizeLessonTheme } from '../../constants/lessonThemes.js';
+import ContentManagedNote from '../../components/instructor/ContentManagedNote.jsx';
+import { canEditCourseContent } from '../../utils/contentPermission.js';
 import { missionCode } from '../../utils/format.js';
 
 /**
@@ -80,7 +82,9 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
   const { user } = useAuth();
   const { module } = moduleEntry;
   const { lesson, missions } = lessonEntry;
-  const [tab, setTab] = useState('content');
+  // Without course content editing the lesson opens on Preview only.
+  const canEdit = canEditCourseContent(user);
+  const [tab, setTab] = useState(canEdit ? 'content' : 'preview');
   const [title, setTitle] = useState(lesson.title);
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [html, setHtml] = useState(lesson.contentBody);
@@ -149,13 +153,17 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
         ) : (
           <h2 className="workspace-header__title">{title}</h2>
         )}
-        <div className="row">
-          <Button variant="secondary" size="sm" icon="edit" onClick={() => setIsEditingTitle((v) => !v)}>{isEditingTitle ? 'Done' : 'Edit Title'}</Button>
-          <Button variant="ghost" size="sm" icon="trash" onClick={() => setConfirmDelete(true)}>Delete</Button>
-        </div>
+        {canEdit && (
+          <div className="row">
+            <Button variant="secondary" size="sm" icon="edit" onClick={() => setIsEditingTitle((v) => !v)}>{isEditingTitle ? 'Done' : 'Edit Title'}</Button>
+            <Button variant="ghost" size="sm" icon="trash" onClick={() => setConfirmDelete(true)}>Delete</Button>
+          </div>
+        )}
       </div>
 
-      <div className="workspace-tabs">
+      {!canEdit && <div className="workspace-note"><ContentManagedNote /></div>}
+
+      {canEdit && <div className="workspace-tabs">
         <Tabs
           value={tab}
           onChange={changeTab}
@@ -167,10 +175,10 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
             { value: 'missions', label: 'Missions', icon: 'target', count: missions.length },
           ].filter(Boolean)}
         />
-      </div>
+      </div>}
 
       <div className="workspace-body">
-        {tab === 'content' && (
+        {canEdit && tab === 'content' && (
           <div className="stack">
             {/* Ribbon: the Themes gallery. Below it the editor and, beside it, the live student preview. */}
             <LessonThemeGallery value={theme} onChange={setTheme} onPreview={setPreviewTheme} userId={user?._id} />
@@ -238,12 +246,12 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
             html={html}
             theme={theme}
             isDirty={isDirty}
-            onEditLesson={() => setTab('content')}
-            onEditMissions={() => setTab('missions')}
+            onEditLesson={canEdit ? () => setTab('content') : null}
+            onEditMissions={canEdit ? () => setTab('missions') : null}
           />
         )}
-        {SHOW_FIGURE_TOOLS && tab === 'media' && <MediaManager lesson={lesson} onChanged={onChanged} uploadOpen={uploadOpen} onUploadOpenChange={setUploadOpen} />}
-        {tab === 'missions' && (
+        {canEdit && SHOW_FIGURE_TOOLS && tab === 'media' && <MediaManager lesson={lesson} onChanged={onChanged} uploadOpen={uploadOpen} onUploadOpenChange={setUploadOpen} />}
+        {canEdit && tab === 'missions' && (
           <MissionManager
             lesson={lesson}
             module={module}
@@ -256,7 +264,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
         )}
       </div>
 
-      {(tab === 'content' || isDirty) && (
+      {canEdit && (tab === 'content' || isDirty) && (
         <footer className="workspace-footer">
           <span className={`text-sm ${isDirty ? 'workspace-footer__dirty' : 'text-muted'}`}>
             {isDirty ? '● Unsaved changes' : 'All changes saved'}
@@ -314,7 +322,7 @@ function LessonPreview({ structure, moduleEntry, lesson, missions, title, html, 
     <div className="lesson-surface lesson-preview">
       <div className="lesson-preview-banner" role="status">
         <span className="lesson-preview-banner__text"><Icon name="eye" size={16} /> You are previewing this lesson as a student.</span>
-        <Button variant="secondary" size="sm" icon="edit" onClick={onEditLesson}>Back to editing</Button>
+        {onEditLesson && <Button variant="secondary" size="sm" icon="edit" onClick={onEditLesson}>Back to editing</Button>}
       </div>
       <p className="lesson-preview__note">
         <Icon name="eye" size={15} />
@@ -334,7 +342,7 @@ function LessonPreview({ structure, moduleEntry, lesson, missions, title, html, 
             {missions.length === 0 ? (
               <p className="lesson-missions__empty">
                 No mission yet. Students cannot complete a lesson without one.{' '}
-                <button type="button" className="lesson-missions__link" onClick={onEditMissions}>Add a mission</button>
+                {onEditMissions && <button type="button" className="lesson-missions__link" onClick={onEditMissions}>Add a mission</button>}
               </p>
             ) : (
               <ol className="mission-levels">
@@ -345,9 +353,11 @@ function LessonPreview({ structure, moduleEntry, lesson, missions, title, html, 
                     <span className="mission-levels__meta">
                       {GAME_TYPE_INFO[mission.gameType ?? module.gameType]?.label} game · {mission.maxXP} XP
                     </span>
-                    <button type="button" className="mission-levels__play" onClick={onEditMissions} aria-label={`Edit ${mission.scenarioData.title}`}>
-                      Edit
-                    </button>
+                    {onEditMissions && (
+                      <button type="button" className="mission-levels__play" onClick={onEditMissions} aria-label={`Edit ${mission.scenarioData.title}`}>
+                        Edit
+                      </button>
+                    )}
                   </li>
                 ))}
               </ol>
@@ -360,7 +370,7 @@ function LessonPreview({ structure, moduleEntry, lesson, missions, title, html, 
             next={next}
             previousLabel="Previous lesson"
             nextLabel="Next lesson"
-            action={<Button variant="secondary" icon="edit" onClick={onEditLesson}>Edit lesson</Button>}
+            action={onEditLesson ? <Button variant="secondary" icon="edit" onClick={onEditLesson}>Edit lesson</Button> : null}
           />
         )}
       />

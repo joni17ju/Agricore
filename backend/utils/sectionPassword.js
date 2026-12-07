@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { SALT_ROUNDS } from '../constants/auth.js';
-import { Section } from '../models/index.js';
+import { Section, User } from '../models/index.js';
 import { httpError } from './http.js';
 
 /**
@@ -103,6 +103,17 @@ export const sectionJoinGuard = createSectionJoinGuard();
 const DUMMY_HASH = bcrypt.hashSync(`no-section-${Math.random()}`, SALT_ROUNDS);
 
 /**
+ * A section is open only when it has a password AND, if it names an
+ * instructor, that instructor is active with a confirmed email. A section
+ * with no instructor keeps the old rule (open when it has a password).
+ */
+export async function instructorReady(section) {
+  if (!section?.instructorId) return true;
+  const teacher = await User.findById(section.instructorId).select('status emailVerified').lean();
+  return Boolean(teacher && teacher.status === 'active' && teacher.emailVerified !== false);
+}
+
+/**
  * Checks a student's section password. Resolves with the section when it is
  * right; otherwise throws 400 (missing or wrong, one message for every wrong
  * case) or 429 (too many wrong tries). `sectionId` must already be a valid id.
@@ -125,7 +136,7 @@ export async function verifySectionJoin({ sectionId, password, address }) {
   const hash = section?.joinPasswordHash || DUMMY_HASH;
   // bcrypt compare takes the same time whatever the input; the dummy hash keeps
   // a missing or closed section from answering faster than a wrong password.
-  const right = (await bcrypt.compare(password.slice(0, 200), hash)) && Boolean(section?.joinPasswordHash);
+  const right = (await bcrypt.compare(password.slice(0, 200), hash)) && Boolean(section?.joinPasswordHash) && (await instructorReady(section));
   if (!right) {
     sectionJoinGuard.failed(sectionKey, address);
     const error = httpError(400, WRONG_SECTION_PASSWORD);

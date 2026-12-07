@@ -23,7 +23,7 @@ const ROLE_OPTIONS = [
   { value: ROLES.INSTRUCTOR, label: 'Instructor', icon: 'user-check' },
 ];
 
-export default function LoginForm({ onSuccess, onForgotPassword }) {
+export default function LoginForm({ onSuccess, onForgotPassword, onEmailUnverified }) {
   const { login } = useAuth();
   const [role, setRole] = useState(ROLES.STUDENT);
   const [form, setForm] = useState({ identifier: '', password: '' });
@@ -45,6 +45,11 @@ export default function LoginForm({ onSuccess, onForgotPassword }) {
     try {
       onSuccess(await login(form));
     } catch (err) {
+      // Right password, but the teacher has not typed their email code yet.
+      if (err.code === 'email_unverified' && onEmailUnverified) {
+        onEmailUnverified({ email: form.identifier.trim(), maskedEmail: err.email ?? '' });
+        return;
+      }
       setError(err.message);
       setIsSubmitting(false);
     }

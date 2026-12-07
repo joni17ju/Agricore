@@ -19,6 +19,7 @@ import {
   isWellFormedCode,
   minutesFromNow,
 } from '../utils/passwordReset.js';
+import { nextSendCount, sendLimitReached } from '../utils/emailCode.js';
 
 /**
  * Forgotten-password flow: request a code, verify it, set a new password.
@@ -45,28 +46,9 @@ const GENERIC_REQUEST_MESSAGE =
 /** One message for a wrong code, an expired code and an unknown account alike. */
 const badCode = () => httpError(400, 'That code is incorrect or has expired. Request a new one to continue.');
 
-/**
- * Has this account already been sent its allowance of codes?
- *
- * The window is a fixed block rather than a rolling one: the first request
- * starts it, and the counter resets once RATE_LIMIT_WINDOW_MINUTES have passed
- * since then. Simpler than a sliding window and enough to stop someone using
- * the endpoint to flood a real inbox.
- */
-function isRateLimited(reset) {
-  if (!reset?.windowStartedAt) return false;
-  const windowEnds = reset.windowStartedAt.getTime() + RATE_LIMIT_WINDOW_MINUTES * 60 * 1000;
-  if (Date.now() >= windowEnds) return false;
-  return (reset.requestCount ?? 0) >= MAX_REQUESTS_PER_WINDOW;
-}
-
-/** Starts a new counting window, or continues the current one. */
-function nextRequestCount(reset) {
-  if (!reset?.windowStartedAt) return { requestCount: 1, windowStartedAt: new Date() };
-  const windowEnds = reset.windowStartedAt.getTime() + RATE_LIMIT_WINDOW_MINUTES * 60 * 1000;
-  if (Date.now() >= windowEnds) return { requestCount: 1, windowStartedAt: new Date() };
-  return { requestCount: (reset.requestCount ?? 0) + 1, windowStartedAt: reset.windowStartedAt };
-}
+/** Has this account already been sent its allowance of codes? (utils/emailCode.js) */
+const isRateLimited = (reset) => sendLimitReached(reset, 'requestCount');
+const nextRequestCount = (reset) => nextSendCount(reset, 'requestCount');
 
 /**
  * POST /api/auth/forgot-password  { identifier }

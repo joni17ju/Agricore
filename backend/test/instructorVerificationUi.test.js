@@ -1,0 +1,321 @@
+/**
+ * The instructor email check in the browser, with every API call answered by
+ * the test (nothing on the network): the "Check your email" screen after
+ * registering (six boxes, number keyboard, one-time-code, paste, Backspace
+ * and arrows, the countdown, the one-line errors, the polite live region,
+ * 44 px targets, 320 px wide), the screen after signing in with the right
+ * password, and the course content controls hidden for a teacher who cannot
+ * edit course content. Skipped when Chrome is not installed.
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { after, before, describe, test } from 'node:test';
+
+const FRONTEND = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../frontend');
+const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => fs.existsSync(p));
+let browser;
+let bundle;
+let styles;
+
+const ENTRY = `import { useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from '../../../src/context/AuthContext.jsx';
+import { ToastProvider } from '../../../src/context/ToastContext.jsx';
+import AuthPanel from '../../../src/components/auth/AuthPanel.jsx';
+import ModulesOverviewPage from '../../../src/pages/instructor/ModulesOverviewPage.jsx';
+import ModuleLessonsPage from '../../../src/pages/instructor/ModuleLessonsPage.jsx';
+
+function Panel({ start }) {
+  const [view, setView] = useState(start);
+  return <AuthPanel view={view} onChangeView={setView} />;
+}
+window.__mount = (name, at = '/') => {
+  createRoot(document.getElementById('root')).render(
+    <MemoryRouter initialEntries={[at]}>
+      <AuthProvider>
+        <ToastProvider>
+          <Routes>
+            <Route path="/instructor" element={<p>Instructor home</p>} />
+            <Route path="/instructor/modules" element={<ModulesOverviewPage />} />
+            <Route path="/instructor/modules/:moduleId" element={<ModuleLessonsPage />} />
+            <Route path="*" element={<Panel start={name} />} />
+          </Routes>
+        </ToastProvider>
+      </AuthProvider>
+    </MemoryRouter>,
+  );
+};
+`;
+
+before(async () => {
+  if (!CHROME) return;
+  const { build } = await import(pathToFileURL(path.join(FRONTEND, 'node_modules/rolldown/dist/index.mjs')).href);
+  const dir = path.join(FRONTEND, 'node_modules/.cache/agricore-tests');
+  fs.mkdirSync(dir, { recursive: true });
+  const entry = path.join(dir, 'instructor-verification-entry.jsx');
+  fs.writeFileSync(entry, ENTRY);
+  const out = path.join(os.tmpdir(), `agricore-instructor-verification-${process.pid}.js`);
+  await build({
+    input: entry,
+    platform: 'browser',
+    logLevel: 'silent',
+    moduleTypes: { '.css': 'empty', '.png': 'empty', '.svg': 'empty', '.webp': 'empty', '.jpg': 'empty', '.mp3': 'empty' },
+    transform: { define: { 'import.meta.env.DEV': 'false', 'import.meta.env.VITE_API_URL': '"http://api.test/api"', 'process.env.NODE_ENV': '"production"' } },
+    output: { file: out, format: 'iife', codeSplitting: false },
+  });
+  bundle = fs.readFileSync(out, 'utf8');
+  // The real stylesheets, so sizes and layout can be checked.
+  styles = ['styles/tokens.css', 'styles/base.css', 'pages/landing.css', 'styles/touch.css'].map((f) => fs.readFileSync(path.join(FRONTEND, 'src', f), 'utf8')).join('\n');
+  fs.rmSync(out, { force: true });
+  fs.rmSync(entry, { force: true });
+  const puppeteer = createRequire(path.join(FRONTEND, 'package.json'))('puppeteer-core');
+  browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
+});
+after(async () => {
+  await browser?.close();
+});
+
+/** A page with the app mounted and the API answered by `routes` ([method, path regex, handler]). */
+async function open(view, given, { at = '/', token = null, width = 1024, height = 900 } = {}) {
+  const routes = [['GET', '/health', () => ({ status: 200, body: { status: 'ok' } })], ...given];
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.setViewport({ width, height });
+  await page.setRequestInterception(true);
+  page.on('request', (request) => {
+    if (request.url().startsWith('http://app.test/')) request.respond({ status: 200, contentType: 'text/html', body: '<!doctype html><html><body><div id="root"></div></body></html>' });
+    else request.abort();
+  });
+  await page.goto('http://app.test/');
+  await page.evaluate((routesSource, tokenValue) => {
+    if (tokenValue) localStorage.setItem('agricore.token', tokenValue);
+    else localStorage.clear();
+    window.__calls = [];
+    // eslint-disable-next-line no-new-func
+    const routes = new Function(`return ${routesSource}`)();
+    window.fetch = async (url, options = {}) => {
+      const u = new URL(url);
+      const method = (options.method ?? 'GET').toUpperCase();
+      const body = options.body ? JSON.parse(options.body) : null;
+      const p = u.pathname.replace(/^\/api/, '');
+      window.__calls.push({ method, path: p, body });
+      const route = routes.find(([m, re]) => m === method && new RegExp(`^${re}$`).test(p));
+      const answer = route ? route[2](body, window.__calls) : { status: 404, body: { message: 'not stubbed' } };
+      return new Response(JSON.stringify(answer.body), { status: answer.status ?? 200, headers: { 'Content-Type': 'application/json' } });
+    };
+  }, `[${routes.map(([m, re, fn]) => `[${JSON.stringify(m)}, ${JSON.stringify(re)}, ${fn.toString()}]`).join(',')}]`, token);
+  await page.addStyleTag({ content: styles });
+  await page.addScriptTag({ content: bundle });
+  await page.evaluate((v, a) => window.__mount(v, a), view, at);
+  return { page, errors };
+}
+
+const textOf = (page) => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
+const waitText = (page, text, timeout = 5000) => page.waitForFunction((t) => document.body.innerText.replace(/\s+/g, ' ').includes(t), { timeout }, text);
+const clickButton = (page, name) => page.evaluate((n) => {
+  const b = [...document.querySelectorAll('button')].find((x) => x.textContent.replace(/\s+/g, ' ').trim() === n);
+  if (!b) throw new Error(`no button ${n}`);
+  b.click();
+}, name);
+const buttonLike = (page, re) => page.evaluate((source) => {
+  const b = [...document.querySelectorAll('button')].find((x) => new RegExp(source).test(x.textContent.replace(/\s+/g, ' ').trim()));
+  return b ? { text: b.textContent.replace(/\s+/g, ' ').trim(), disabled: b.disabled } : null;
+}, re.source);
+const boxValues = (page) => page.$$eval('.verify-email__box', (els) => els.map((e) => e.value).join(''));
+const paste = (page, index, text) => page.evaluate((i, t) => {
+  const el = document.querySelectorAll('.verify-email__box')[i];
+  el.focus();
+  const data = new DataTransfer();
+  data.setData('text', t);
+  el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+}, index, text);
+
+const VERIFY = (body) => (body.code === '123456'
+  ? { status: 200, body: { token: 'tok', welcome: 'Welcome to AgriCore!', user: { _id: 't1', role: 'instructor', status: 'active', firstName: 'Maria', lastName: 'Santos', emailVerified: true } } }
+  : { status: 400, body: { message: 'That code is not correct.', code: 'code_wrong' } });
+const RESEND = () => ({ status: 200, body: { message: 'ok', cooldownSeconds: 60 } });
+
+async function registerTeacher(page) {
+  await page.waitForFunction(() => document.body.innerText.includes('Select account type'));
+  const type = async (label, value) => {
+    const id = await page.evaluate((l) => [...document.querySelectorAll('label')].find((el) => el.textContent.trim().startsWith(l))?.htmlFor, label);
+    await page.type(`[id="${id}"]`, value);
+  };
+  await type('First name', 'Maria');
+  await type('Last name', 'Santos');
+  await type('Email address', 'maria@example.test');
+  const select = await page.evaluate(() => [...document.querySelectorAll('label')].find((el) => el.textContent.trim().startsWith('Account type'))?.htmlFor);
+  await page.select(`[id="${select}"]`, 'instructor');
+  await page.waitForFunction(() => document.body.innerText.includes('Section name'));
+  await type('Section name', 'BSA 4-A');
+  await type('Section password', 'Corn field 44');
+  await type('Confirm section password', 'Corn field 44');
+  await type('Password', 'my rice field 2026');
+  await type('Confirm password', 'my rice field 2026');
+  await page.click('.terms-check input');
+  await clickButton(page, 'Create account');
+}
+
+describe('the "Check your email" screen', { skip: !CHROME && 'Chrome not found' }, () => {
+  const routes = [
+    ['GET', '/sections/options', () => ({ status: 200, body: [] })],
+    ['POST', '/auth/register', () => ({ status: 201, body: { verificationRequired: true, email: 'm***@example.test', cooldownSeconds: 60, token: null } })],
+    ['POST', '/auth/verify-email', VERIFY],
+    ['POST', '/auth/resend-verification', RESEND],
+  ];
+
+  test('after registering: six boxes, paste, keys, countdown, errors, then signed in', async () => {
+    const { page, errors } = await open('register', routes);
+    await registerTeacher(page);
+    await waitText(page, 'We sent a 6-digit code to m***@example.test');
+    assert.ok((await textOf(page)).includes('Check your email'));
+    assert.ok(!(await textOf(page)).includes('approval'), 'no approval step');
+
+    const boxes = await page.$$eval('.verify-email__box', (els) => els.map((e) => ({ mode: e.inputMode, auto: e.autocomplete, h: e.getBoundingClientRect().height, w: e.getBoundingClientRect().width })));
+    assert.equal(boxes.length, 6);
+    assert.ok(boxes.every((b) => b.mode === 'numeric'));
+    assert.equal(boxes[0].auto, 'one-time-code');
+    assert.ok(boxes.every((b) => b.h >= 44 && b.w >= 30), JSON.stringify(boxes[0]));
+    assert.equal(await page.$eval('.verify-email__live', (e) => e.getAttribute('aria-live')), 'polite');
+
+    // The countdown: the resend button waits and counts down.
+    const first = await buttonLike(page, /^Resend code in \d+s$/);
+    assert.ok(first?.disabled, JSON.stringify(first));
+    await new Promise((r) => setTimeout(r, 1300));
+    const later = await buttonLike(page, /^Resend code in \d+s$/);
+    assert.ok(Number(later.text.match(/\d+/)[0]) < Number(first.text.match(/\d+/)[0]), `${first.text} then ${later.text}`);
+
+    // Pasting the whole code into the first box fills every box.
+    await paste(page, 0, ' 12-34 56 ');
+    assert.equal(await boxValues(page), '123456');
+    // Backspace clears, then moves back; arrows move.
+    await page.focus('.verify-email__box:nth-child(7)');
+    await page.keyboard.press('Backspace');
+    assert.equal(await boxValues(page), '12345');
+    await page.keyboard.press('Backspace');
+    assert.equal(await boxValues(page), '1234');
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll('.verify-email__box')].indexOf(document.activeElement)), 4);
+    await page.keyboard.press('ArrowLeft');
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll('.verify-email__box')].indexOf(document.activeElement)), 3);
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.type('9');
+    assert.equal(await boxValues(page), '12349');
+
+    // A wrong code: one line in the live region.
+    await paste(page, 0, '111111');
+    await clickButton(page, 'Verify');
+    await waitText(page, 'That code is not correct.');
+    assert.equal(await boxValues(page), '', 'the boxes are cleared for another try');
+
+    // The right code signs the teacher in.
+    await paste(page, 0, '123456');
+    await clickButton(page, 'Verify');
+    await waitText(page, 'Instructor home');
+    const call = await page.evaluate(() => window.__calls.find((c) => c.path === '/auth/verify-email' && c.body.code === '123456'));
+    assert.deepEqual(call.body, { email: 'maria@example.test', code: '123456' });
+    assert.equal(await page.evaluate(() => localStorage.getItem('agricore.token')), 'tok');
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  test('fits a 320 px screen with nothing cut off; "Use a different email" goes back to the form', async () => {
+    const { page, errors } = await open('register', routes, { width: 320, height: 720 });
+    await registerTeacher(page);
+    await waitText(page, 'We sent a 6-digit code');
+    const fit = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth > window.innerWidth,
+      boxes: [...document.querySelectorAll('.verify-email__box')].every((b) => b.getBoundingClientRect().right <= window.innerWidth && b.getBoundingClientRect().height >= 44),
+    }));
+    assert.deepEqual(fit, { overflow: false, boxes: true });
+    await clickButton(page, 'Use a different email');
+    await waitText(page, 'Create account');
+    assert.ok(await page.$('.verify-email') === null);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+});
+
+describe('signing in before the code is typed', { skip: !CHROME && 'Chrome not found' }, () => {
+  test('the right password shows the same screen with "Send a new code"; a wrong one just says so', async () => {
+    const { page, errors } = await open('login', [
+      ['POST', '/auth/login', (body) => (body.password === 'my rice field 2026'
+        ? { status: 403, body: { message: 'Please confirm your email to finish creating your account.', code: 'email_unverified', email: 'm***@example.test', cooldownSeconds: 0 } }
+        : { status: 401, body: { message: 'Incorrect email/school ID or password.' } })],
+      ['POST', '/auth/resend-verification', RESEND],
+      ['POST', '/auth/verify-email', VERIFY],
+    ]);
+    await page.waitForSelector('input[type="password"]');
+    await page.type('input[autocomplete="username"]', 'maria@example.test');
+    await page.type('input[type="password"]', 'wrong password');
+    await page.click('button[type="submit"]');
+    await waitText(page, 'the password is incorrect');
+    assert.ok(await page.$('.verify-email') === null, 'nothing revealed for a wrong password');
+
+    await page.$eval('input[type="password"]', (el) => { el.value = ''; });
+    await page.click('input[type="password"]', { clickCount: 3 });
+    await page.keyboard.press('Backspace');
+    await page.type('input[type="password"]', 'my rice field 2026');
+    await page.click('button[type="submit"]');
+    await waitText(page, 'Check your email');
+    const send = await buttonLike(page, /^Send a new code$/);
+    assert.deepEqual(send, { text: 'Send a new code', disabled: false });
+    assert.equal(await page.evaluate(() => window.__calls.filter((c) => c.path === '/auth/resend-verification').length), 0, 'no code is sent by itself');
+    await clickButton(page, 'Send a new code');
+    await waitText(page, 'We sent a new code to m***@example.test.');
+    assert.ok((await buttonLike(page, /^Send a new code in \d+s$/))?.disabled);
+    const call = await page.evaluate(() => window.__calls.find((c) => c.path === '/auth/resend-verification'));
+    assert.deepEqual(call.body, { email: 'maria@example.test' });
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+});
+
+describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () => {
+  const course = (canEdit) => [
+    ['GET', '/auth/me', canEdit
+      ? () => ({ status: 200, body: { user: { _id: 'i1', role: 'instructor', status: 'active', firstName: 'Ana', lastName: 'Reyes', assignedSectionIds: [] } } })
+      : () => ({ status: 200, body: { user: { _id: 'i1', role: 'instructor', status: 'active', firstName: 'Ana', lastName: 'Reyes', assignedSectionIds: [], canEditCourseContent: false } } })],
+    ['GET', '/modules', () => ({ status: 200, body: [{ _id: 'm1', moduleNumber: 1, title: 'Insects', description: 'About insects', gameType: 'scenario', isPublished: true }] })],
+    ['GET', '/lessons', () => ({ status: 200, body: [
+      { _id: 'l1', moduleId: 'm1', lessonNumber: 1, title: 'First lesson', contentBody: '<p>One</p>', mediaAssets: [], isPublished: true },
+      { _id: 'l2', moduleId: 'm1', lessonNumber: 2, title: 'Second lesson', contentBody: '<p>Two</p>', mediaAssets: [], isPublished: true },
+    ] })],
+    ['GET', '/missions', () => ({ status: 200, body: [] })],
+  ];
+
+  test('without content editing: no Add Module, Add Lesson, reorder or module settings; the note instead', async () => {
+    const { page, errors } = await open('login', course(false), { at: '/instructor/modules/m1', token: 'tok' });
+    await waitText(page, 'First lesson');
+    let text = await textOf(page);
+    assert.ok(text.includes('Course content is managed by the course owner.'));
+    assert.equal(await buttonLike(page, /^Add Lesson$/), null);
+    assert.equal(await page.$('.lesson-row__grip'), null, 'no reorder handle');
+    assert.ok(!/Delete module|Module settings/i.test(text));
+    await page.close();
+
+    const overview = await open('login', course(false), { at: '/instructor/modules', token: 'tok' });
+    await waitText(overview.page, 'Manage Modules');
+    text = await textOf(overview.page);
+    assert.ok(text.includes('Course content is managed by the course owner.'));
+    assert.ok(!/Add (a )?module/i.test(text), 'no Add Module tile');
+    assert.deepEqual([...errors, ...overview.errors], []);
+    await overview.page.close();
+  });
+
+  test('existing instructors (no flag) keep every control', async () => {
+    const { page, errors } = await open('login', course(true), { at: '/instructor/modules/m1', token: 'tok' });
+    await waitText(page, 'First lesson');
+    assert.ok(!(await textOf(page)).includes('Course content is managed by the course owner.'));
+    assert.ok(await buttonLike(page, /^Add Lesson$/));
+    assert.ok(await page.$('.lesson-row__grip'));
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+});

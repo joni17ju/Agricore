@@ -1,11 +1,19 @@
 import { Router } from 'express';
 import { changePassword, login, me, register } from '../controllers/auth.controller.js';
 import { requestPasswordReset, resetPassword, verifyResetCode } from '../controllers/passwordReset.controller.js';
+import { resendVerification, verifyEmail } from '../controllers/emailVerification.controller.js';
 import { requireAuth } from '../middleware/auth.js';
+import { rateLimit } from '../middleware/rateLimit.js';
 
 const router = Router();
+// The instructor email check. Per-account limits live in the controller;
+// these per-address ceilings stop one machine trying many accounts.
+const verifyLimit = rateLimit({ name: 'verify-email', windowMs: 15 * 60 * 1000, max: 40, message: 'Too many tries. Please wait a few minutes and try again.' });
+const resendLimit = rateLimit({ name: 'resend-verification', windowMs: 15 * 60 * 1000, max: 20, message: 'Too many tries. Please wait a few minutes and try again.' });
 router.post('/auth/login', login);
 router.post('/auth/register', register);
+router.post('/auth/verify-email', verifyLimit, verifyEmail);
+router.post('/auth/resend-verification', resendLimit, resendVerification);
 // Public by necessity: someone who has forgotten their password cannot hold
 // a session. Abuse is bounded by the per-account limits in the controller.
 router.post('/auth/forgot-password', requestPasswordReset);

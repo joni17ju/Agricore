@@ -10,17 +10,15 @@ import { assertSectionNameFree, cleanSectionName } from './sectionSetup.js';
 /**
  * Teacher (instructor) requests from the register page.
  *
- * Who may become an instructor is unchanged: the school decides. A request
- * only makes a "pending" instructor account that cannot sign in, holding the
- * name of their first section and a bcrypt hash of its section password. No
- * route in the app can approve it: instructors can only manage students, and
- * the request is hidden from them. The school turns it on with
- * scripts/approve-instructor.js, which needs database access.
+ * A request makes a "pending" instructor account holding the name of their
+ * first section and a bcrypt hash of its section password. It turns on when
+ * the teacher types the 6-digit code sent to their email
+ * (controllers/emailVerification.controller.js calls approveTeacherRequest).
+ * scripts/approve-instructor.js still works for the school as a fallback.
  */
 
 const escapeRegex = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-export const TEACHER_PENDING_MESSAGE = 'Your instructor account is waiting for approval by the school.';
 export const TOO_MANY_TEACHER_REQUESTS = 'Too many requests. Please wait and try again.';
 
 /**
@@ -61,7 +59,7 @@ export const teacherRequestGuard = createTeacherRequestGuard();
  * name. A section with this name that no instructor looks after is not a
  * clash: it is returned, and approving the request claims it.
  */
-async function assertFirstSectionNameFree(name) {
+async function assertFirstSectionNameFree(name, ignoreUserId = null) {
   const existing = await Section.findOne({ sectionName: new RegExp(`^${escapeRegex(name)}$`, 'i') }).select('_id instructorId').lean();
   const claim = existing && !existing.instructorId && (await unassignedSectionIds()).map(String).includes(String(existing._id)) ? existing : null;
   if (!claim) await assertSectionNameFree(name);
@@ -69,6 +67,7 @@ async function assertFirstSectionNameFree(name) {
     role: 'instructor',
     status: 'pending',
     'teacherRequest.sectionName': new RegExp(`^${escapeRegex(name)}$`, 'i'),
+    ...(ignoreUserId ? { _id: { $ne: ignoreUserId } } : {}),
   }).select('_id');
   if (waiting) throw httpError(409, 'A section with this name already exists.');
   return claim;
@@ -78,7 +77,7 @@ async function assertFirstSectionNameFree(name) {
  * Checks the first-section part of a teacher request and returns the fields to
  * store. The section password must be typed twice and match.
  */
-export async function teacherRequestFields({ sectionName, sectionPassword, confirmSectionPassword }) {
+export async function teacherRequestFields({ sectionName, sectionPassword, confirmSectionPassword }, { ignoreUserId = null } = {}) {
   const name = cleanSectionName(sectionName);
   assertGoodSectionPassword(sectionPassword, name);
   if (confirmSectionPassword !== undefined && String(confirmSectionPassword) !== String(sectionPassword)) {
@@ -86,7 +85,7 @@ export async function teacherRequestFields({ sectionName, sectionPassword, confi
     error.code = 'section_password_mismatch';
     throw error;
   }
-  const claim = await assertFirstSectionNameFree(name);
+  const claim = await assertFirstSectionNameFree(name, ignoreUserId);
   return {
     sectionName: name,
     joinPasswordHash: await bcrypt.hash(String(sectionPassword), SALT_ROUNDS),
@@ -129,7 +128,7 @@ export async function approveTeacherRequest(userId) {
       if (!claimed) throw httpError(409, `${name} already has an instructor now. Reject this request, or ask the teacher to choose another section name.`);
       const linked = await User.updateOne(
         { _id: user._id, status: 'pending' },
-        { $set: { status: 'active' }, $addToSet: { assignedSectionIds: claimed._id }, $unset: { teacherRequest: 1 } },
+        { $set: { status: 'active', emailVerified: true }, $addToSet: { assignedSectionIds: claimed._id }, $unset: { teacherRequest: 1 } },
         options,
       );
       if (linked.modifiedCount !== 1) throw httpError(409, 'The request changed while it was being approved. Nothing was changed.');
@@ -144,7 +143,7 @@ export async function approveTeacherRequest(userId) {
     }], options);
     const done = await User.updateOne(
       { _id: user._id, status: 'pending' },
-      { $set: { status: 'active' }, $addToSet: { assignedSectionIds: section._id }, $unset: { teacherRequest: 1 } },
+      { $set: { status: 'active', emailVerified: true }, $addToSet: { assignedSectionIds: section._id }, $unset: { teacherRequest: 1 } },
       options,
     );
     if (done.modifiedCount !== 1) throw httpError(409, 'The request changed while it was being approved. Nothing was changed.');
