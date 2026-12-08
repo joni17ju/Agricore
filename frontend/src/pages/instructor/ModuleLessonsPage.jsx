@@ -16,6 +16,8 @@ import Modal, { ConfirmDialog } from '../../components/common/Modal.jsx';
 import ModuleGamePicker, { NO_LEVELS_WARNING } from '../../components/instructor/ModuleGamePicker.jsx';
 import ReorderableLessonList from '../../components/instructor/ReorderableLessonList.jsx';
 import ContentManagedNote from '../../components/instructor/ContentManagedNote.jsx';
+import HistoryDrawer from '../../components/history/HistoryDrawer.jsx';
+import ArchivedList from '../../components/history/ArchivedList.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { canEditCourseContent } from '../../utils/contentPermission.js';
 import { ModuleCover, gameIcon } from '../../components/student/CourseMap.jsx';
@@ -106,6 +108,8 @@ export default function ModuleLessonsPage() {
         toast={toast}
       />}
 
+      {canEdit && <ArchivedList kind="lesson" moduleId={module._id} onChanged={reload} />}
+
       <AddLessonModal
         isOpen={addOpen}
         moduleTitle={`Module ${module.moduleNumber}: ${module.title}`}
@@ -133,6 +137,7 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
   const [isUploading, setIsUploading] = useState(false);
   const [coverError, setCoverError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const coverInputRef = useRef(null);
   const [game, setGame] = useState(module.gameType);
@@ -164,7 +169,7 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
     setIsDeleting(true);
     try {
       await deleteModule(module._id);
-      toast.success(`Module ${module.moduleNumber} deleted.`);
+      toast.success(`Module ${module.moduleNumber} archived. You can bring it back from the Modules page.`);
       onDeleted();
     } catch (err) {
       // The server refuses a module that still has lessons; show its reason.
@@ -219,7 +224,7 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
   };
 
   return (
-    <Card title="Module settings" icon="settings">
+    <Card title="Module settings" icon="settings" actions={<Button variant="secondary" size="sm" icon="clock" onClick={() => setHistoryOpen(true)}>History</Button>}>
       <div className="row" style={{ alignItems: 'flex-end' }}>
         <div style={{ flex: 1, minWidth: 220 }}>
           <TextInput label="Module title" value={title} onChange={(event) => setTitle(event.target.value)} />
@@ -269,13 +274,12 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
         place in the course, so it cannot be changed here.
       </p>
 
-      <h3 className="section-heading">Delete module</h3>
+      <h3 className="section-heading">Archive module</h3>
       <div className="row">
         <p className="text-sm text-muted" style={{ flex: 1, minWidth: 220 }}>
           {lessonCount === 0
-            ? 'This module is empty, so it can be removed. Later modules are renumbered to close the gap.'
-            : `This module has ${lessonCount} lesson${lessonCount === 1 ? '' : 's'}. Delete them first, because removing the module
-               would take their missions, student attempts and progress with it.`}
+            ? 'This module has no lessons, so it can be archived. Students no longer see it, nothing is deleted, and you can bring it back from the Modules page. Later modules are renumbered.'
+            : `This module has ${lessonCount} lesson${lessonCount === 1 ? '' : 's'}. Archive them first.`}
         </p>
         <Button
           variant="danger"
@@ -284,7 +288,7 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
           isLoading={isDeleting}
           onClick={() => setConfirmDelete(true)}
         >
-          Delete module
+          Archive module
         </Button>
       </div>
 
@@ -292,10 +296,11 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
         isOpen={confirmDelete}
         onClose={() => setConfirmDelete(false)}
         onConfirm={remove}
-        title="Delete this module?"
-        message={`Module ${module.moduleNumber}: ${module.title} will be removed and the modules after it renumbered. It has no lessons, so no student records are affected.`}
-        confirmLabel="Delete module"
+        title="Archive this module?"
+        message={`Module ${module.moduleNumber}: ${module.title} will be hidden from students and the modules after it renumbered. Nothing is deleted, and its history is kept.`}
+        confirmLabel="Archive module"
       />
+      <HistoryDrawer isOpen={historyOpen} onClose={() => setHistoryOpen(false)} kind="module" id={module._id} title={module.title} onRestored={onSaved} />
     </Card>
   );
 }

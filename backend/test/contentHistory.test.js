@@ -1,0 +1,244 @@
+/**
+ * Version history and the activity log for lessons and modules
+ * (utils/contentHistory.js): every write path makes a version and a log
+ * entry, the original never changes, the 10 minute merge rule, restore makes
+ * a new version, archive and unarchive keep everything, permissions, the
+ * baseline install is idempotent, and the log holds no content or secrets.
+ */
+import assert from 'node:assert/strict';
+import { after, before, beforeEach, describe, test } from 'node:test';
+import { seedFixture, startTestServer } from './helpers.js';
+import { withArchived } from '../models/archivable.js';
+import { MERGE_WINDOW_MS } from '../utils/contentHistory.js';
+import { applyHistory, planHistory } from '../scripts/lib/historyInstall.js';
+import { csvCell } from '../controllers/activityLog.controller.js';
+
+let ctx;
+let fx;
+let other;
+let otherToken;
+let admin;
+let adminToken;
+
+before(async () => {
+  ctx = await startTestServer();
+});
+after(async () => {
+  await ctx?.stop();
+});
+beforeEach(async () => {
+  await Promise.all(Object.values(ctx.models).filter((m) => m?.deleteMany).map((m) => (m.collection ? m.collection.deleteMany({}) : m.deleteMany({}))));
+  fx = await seedFixture(ctx);
+  other = await ctx.models.User.create({ role: 'instructor', firstName: 'No', lastName: 'Edit', email: 'noedit@example.test', passwordHash: 'x', canEditCourseContent: false });
+  otherToken = ctx.issueToken(other);
+  admin = await ctx.models.User.create({ role: 'instructor', firstName: 'Ada', lastName: 'Admin', email: 'admin@example.test', passwordHash: 'x', canEditCourseContent: false, isAdmin: true });
+  adminToken = ctx.issueToken(admin);
+});
+
+const T = () => fx.tokens.teachA;
+const versions = (lessonId = fx.lesson._id) => ctx.models.LessonVersion.find({ lessonId }).sort({ versionNumber: 1 }).lean();
+const logs = (filter = {}) => ctx.models.ActivityLog.find(filter).sort({ at: 1 }).lean();
+const editLesson = (body, token = T(), id = fx.lesson._id) => ctx.call('PATCH', `/lessons/${id}`, { token, body });
+/** Moves every version and log entry back in time, as if the last save was long ago. */
+const ageHistory = (ms = MERGE_WINDOW_MS + 1000) => Promise.all([
+  ctx.models.LessonVersion.collection.updateMany({}, [{ $set: { editedAt: { $subtract: ['$editedAt', ms] } } }]),
+  ctx.models.ModuleVersion.collection.updateMany({}, [{ $set: { editedAt: { $subtract: ['$editedAt', ms] } } }]),
+  ctx.models.ActivityLog.collection.updateMany({}, [{ $set: { at: { $subtract: ['$at', ms] } } }]),
+]);
+
+describe('lesson versions', () => {
+  test('creating a lesson makes version 1 (original) and a log entry', async () => {
+    const r = await ctx.call('POST', '/lessons', { token: T(), body: { moduleId: String(fx.module._id), title: 'New one', contentBody: '<p>Hello</p>' } });
+    assert.equal(r.status, 201);
+    const [v1] = await versions(r.body._id);
+    assert.deepEqual([v1.versionNumber, v1.changeType, v1.isOriginal, v1.editorName, v1.contentBody], [1, 'created', true, 'TeachA Tester', '<p>Hello</p>']);
+    const [log] = await logs({ entityId: v1.lessonId });
+    assert.deepEqual([log.action, log.entityType, log.actorName, log.actorRole], ['create', 'lesson', 'TeachA Tester', 'instructor']);
+  });
+
+  test('editing a lesson made before history first saves the original, then the edit', async () => {
+    const r = await editLesson({ title: 'Renamed', contentBody: '<p>New text</p>' });
+    assert.equal(r.status, 200);
+    const list = await versions();
+    assert.deepEqual(list.map((v) => [v.versionNumber, v.changeType, v.isOriginal]), [[1, 'baseline', true], [2, 'edited', false]]);
+    assert.equal(list[0].title, 'Test lesson');
+    assert.equal(list[1].title, 'Renamed');
+    const [log] = await logs({ action: 'edit' });
+    assert.deepEqual(log.changedFields.sort(), ['content', 'title']);
+  });
+
+  test('a save that changes nothing makes no version', async () => {
+    await editLesson({ title: 'Test lesson' });
+    assert.equal((await versions()).length, 0);
+  });
+
+  test('the same editor within 10 minutes updates their latest version; later it adds one', async () => {
+    await editLesson({ contentBody: '<p>One</p>' });
+    await editLesson({ contentBody: '<p>Two</p>' });
+    await editLesson({ theme: 'meadow' });
+    let list = await versions();
+    assert.equal(list.length, 2, 'original plus one merged edit');
+    assert.equal(list[1].contentBody, '<p>Two</p>');
+    assert.equal((await logs({ action: 'edit' })).length, 1, 'one log entry for the burst');
+    await ageHistory();
+    await editLesson({ contentBody: '<p>Three</p>' });
+    list = await versions();
+    assert.deepEqual(list.map((v) => v.versionNumber), [1, 2, 3]);
+    // Another editor never merges into someone else's version.
+    await editLesson({ contentBody: '<p>Four</p>' }, adminToken);
+    assert.equal((await versions()).length, 4);
+  });
+
+  test('restore makes a NEW version; the original never changes after many edits and restores', async () => {
+    for (let i = 0; i < 4; i += 1) {
+      await editLesson({ contentBody: `<p>Edit ${i}</p>` });
+      await ageHistory();
+    }
+    const original = (await versions())[0];
+    const r = await ctx.call('POST', `/lessons/${fx.lesson._id}/versions/1/restore`, { token: T() });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    let list = await versions();
+    const last = list.at(-1);
+    assert.deepEqual([last.changeType, last.changeNote, last.contentBody], ['restored', 'Restored version 1', original.contentBody]);
+    // An edit right after a restore is a new version, not merged into the restore.
+    await editLesson({ contentBody: '<p>After restore</p>' });
+    list = await versions();
+    assert.equal(list.at(-1).changeType, 'edited');
+    assert.equal(list.at(-2).changeType, 'restored');
+    // The original is exactly as it was, and cannot be changed or removed even directly.
+    await ctx.models.LessonVersion.updateOne({ _id: original._id }, { $set: { title: 'Hacked' } });
+    await ctx.models.LessonVersion.deleteOne({ _id: original._id });
+    assert.deepEqual(await ctx.models.LessonVersion.findById(original._id).lean(), original);
+    assert.ok((await logs({ action: 'restore' })).length === 1);
+  });
+
+  test('version list is light, a version opens in full, and unknown numbers are 404', async () => {
+    await editLesson({ contentBody: '<p>Body</p>' });
+    const list = await ctx.call('GET', `/lessons/${fx.lesson._id}/versions`, { token: T() });
+    assert.equal(list.status, 200);
+    assert.equal(list.body.versions.length, 2);
+    assert.ok(!('contentBody' in list.body.versions[0]));
+    const one = await ctx.call('GET', `/lessons/${fx.lesson._id}/versions/2`, { token: T() });
+    assert.equal(one.body.contentBody, '<p>Body</p>');
+    assert.equal((await ctx.call('GET', `/lessons/${fx.lesson._id}/versions/9`, { token: T() })).status, 404);
+  });
+});
+
+describe('archive instead of delete', () => {
+  test('a lesson is archived: hidden from students and counts, data kept, then brought back', async () => {
+    const second = await ctx.models.Lesson.create({ moduleId: fx.module._id, lessonNumber: 2, title: 'Second' });
+    await ctx.models.Progress.create({ studentId: fx.ana._id, lessonId: fx.lesson._id, status: 'in_progress' }).catch(() => null);
+    const r = await ctx.call('DELETE', `/lessons/${fx.lesson._id}`, { token: T() });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.equal(r.body.archived, true);
+    // Students no longer see it, and the other lesson is now number 1.
+    const seen = await ctx.call('GET', '/lessons', { token: fx.tokens.ana });
+    assert.deepEqual(seen.body.map((l) => l.title), ['Second']);
+    assert.equal((await ctx.models.Lesson.findById(second._id).lean()).lessonNumber, 1);
+    assert.equal(await ctx.models.Lesson.countDocuments({ moduleId: fx.module._id }), 1);
+    assert.equal((await ctx.call('GET', `/lessons/${fx.lesson._id}`, { token: fx.tokens.ana })).status, 404);
+    // Nothing was deleted: the lesson, its mission and history are kept.
+    const kept = await ctx.models.Lesson.findOne({ _id: fx.lesson._id }).setOptions(withArchived).lean();
+    assert.equal(kept.isArchived, true);
+    assert.equal(kept.archivedNumber, 1);
+    assert.equal(await ctx.models.Mission.countDocuments({ lessonId: fx.lesson._id }), 1);
+    const archived = await ctx.call('GET', `/lessons/archived?moduleId=${fx.module._id}`, { token: T() });
+    assert.deepEqual(archived.body.map((l) => l.title), ['Test lesson']);
+    // History still opens for an archived lesson.
+    assert.equal((await ctx.call('GET', `/lessons/${fx.lesson._id}/versions`, { token: T() })).status, 200);
+    // Back again, at the end.
+    const back = await ctx.call('POST', `/lessons/${fx.lesson._id}/unarchive`, { token: T() });
+    assert.equal(back.status, 200);
+    assert.equal(back.body.lessonNumber, 2);
+    assert.deepEqual((await logs({ entityId: fx.lesson._id })).map((l) => l.action), ['archive', 'unarchive']);
+  });
+
+  test('a module is archived only when it has no live lessons, and can be brought back', async () => {
+    const blocked = await ctx.call('DELETE', `/modules/${fx.module._id}`, { token: T() });
+    assert.equal(blocked.status, 409);
+    const extra = await ctx.call('POST', '/modules', { token: T(), body: { title: 'Extra', gameType: 'decision-making' } });
+    assert.equal(extra.status, 201);
+    assert.equal((await ctx.models.ModuleVersion.find({ moduleId: extra.body._id }).lean())[0].isOriginal, true);
+    const r = await ctx.call('DELETE', `/modules/${extra.body._id}`, { token: T() });
+    assert.equal(r.status, 200);
+    assert.deepEqual((await ctx.call('GET', '/modules', { token: fx.tokens.ana })).body.map((m) => m.title), ['Test module']);
+    assert.equal((await ctx.call('GET', '/modules/archived', { token: T() })).body.length, 1);
+    const back = await ctx.call('POST', `/modules/${extra.body._id}/unarchive`, { token: T() });
+    assert.equal(back.body.moduleNumber, 2);
+  });
+
+  test('module edits and restores make versions; cover changes are listed as "cover"', async () => {
+    await ctx.call('PATCH', `/modules/${fx.module._id}`, { token: T(), body: { title: 'Pests' } });
+    await ageHistory();
+    await ctx.call('PATCH', `/modules/${fx.module._id}`, { token: T(), body: { coverImage: '/images/c.webp' } });
+    const list = await ctx.models.ModuleVersion.find({ moduleId: fx.module._id }).sort({ versionNumber: 1 }).lean();
+    assert.deepEqual(list.map((v) => v.changeType), ['baseline', 'edited', 'edited']);
+    assert.deepEqual((await logs({ entityType: 'module', action: 'edit' })).map((l) => l.changedFields), [['title'], ['cover']]);
+    const r = await ctx.call('POST', `/modules/${fx.module._id}/versions/1/restore`, { token: T() });
+    assert.equal(r.body.module.title, 'Test module');
+    assert.equal(r.body.module.coverImage, null);
+  });
+});
+
+describe('permissions', () => {
+  test('without content editing: 403 on history, restore, archive and the log; the admin may', async () => {
+    for (const [method, path] of [
+      ['GET', `/lessons/${fx.lesson._id}/versions`],
+      ['POST', `/lessons/${fx.lesson._id}/versions/1/restore`],
+      ['DELETE', `/lessons/${fx.lesson._id}`],
+      ['GET', '/activity-log'],
+      ['GET', `/modules/${fx.module._id}/versions`],
+    ]) {
+      assert.equal((await ctx.call(method, path, { token: otherToken })).status, 403, `${method} ${path} (no edit)`);
+      assert.equal((await ctx.call(method, path, { token: fx.tokens.ana })).status, 403, `${method} ${path} (student)`);
+    }
+    assert.equal((await ctx.call('GET', '/activity-log', { token: adminToken })).status, 200);
+    assert.equal((await ctx.call('GET', `/lessons/${fx.lesson._id}/versions`, { token: adminToken })).status, 200);
+  });
+});
+
+describe('the activity log', () => {
+  test('filters, paging, CSV, and never any content or secrets', async () => {
+    await editLesson({ contentBody: '<p>Secret answer text: CHOICE-B</p>' });
+    await ctx.call('PATCH', `/modules/${fx.module._id}`, { token: T(), body: { title: 'Pests' } });
+    const all = await ctx.call('GET', '/activity-log?limit=1', { token: T() });
+    assert.deepEqual([all.body.total, all.body.items.length, all.body.pages], [2, 1, 2]);
+    assert.equal((await ctx.call('GET', '/activity-log?entityType=module', { token: T() })).body.total, 1);
+    assert.equal((await ctx.call('GET', `/activity-log?actorId=${fx.teachA._id}&action=edit`, { token: T() })).body.total, 2);
+    assert.equal((await ctx.call('GET', '/activity-log?q=pests', { token: T() })).body.total, 1);
+    assert.equal((await ctx.call('GET', '/activity-log?from=2999-01-01', { token: T() })).body.total, 0);
+    assert.equal((await ctx.call('GET', '/activity-log?from=bad', { token: T() })).status, 400);
+    const text = JSON.stringify(await logs());
+    assert.ok(!/CHOICE-B|<p>|passwordHash|\$2[aby]\$|joinPassword/.test(text), 'field names only');
+    const csv = await fetch(`${ctx.base}/activity-log/export`, { headers: { Authorization: `Bearer ${T()}` } });
+    assert.match(csv.headers.get('content-type'), /text\/csv/);
+    const body = await csv.text();
+    assert.match(body, /"Date","User","Role","Action"/);
+    assert.ok(!body.includes('CHOICE-B'));
+    assert.equal(csvCell('=SUM(A1)'), `"'=SUM(A1)"`, 'spreadsheet formulas are made harmless');
+  });
+});
+
+describe('the baseline install', () => {
+  test('makes version 1 from the current content without changing anything, and is idempotent', async () => {
+    await ctx.models.Lesson.updateOne({ _id: fx.lesson._id }, { $set: { contentBody: '<p>Today</p>' } });
+    const beforeLesson = await ctx.models.Lesson.findById(fx.lesson._id).lean();
+    const plan = await planHistory(ctx.models);
+    assert.deepEqual([plan.modules.length, plan.lessons.length], [1, 1]);
+    assert.equal(await applyHistory(ctx.models, plan), 2);
+    const [v1] = await versions();
+    assert.deepEqual([v1.versionNumber, v1.isOriginal, v1.changeType, v1.editorName, v1.contentBody, v1.changeNote], [1, true, 'baseline', 'System', '<p>Today</p>', 'Original version at the time history was added']);
+    assert.deepEqual(await ctx.models.Lesson.findById(fx.lesson._id).lean(), beforeLesson, 'the lesson is unchanged');
+    assert.equal((await logs({ action: 'baseline' })).length, 2);
+    const again = await planHistory(ctx.models);
+    assert.deepEqual([again.modules.length, again.lessons.length], [0, 0], 'nothing to change');
+  });
+
+  test('a change made outside the editor is kept as its own version before the next edit', async () => {
+    await applyHistory(ctx.models, await planHistory(ctx.models));
+    await ctx.models.Lesson.updateOne({ _id: fx.lesson._id }, { $set: { contentBody: '<p>By a script</p>' } });
+    await editLesson({ contentBody: '<p>By the editor</p>' });
+    const list = await versions();
+    assert.deepEqual(list.map((v) => [v.changeType, v.contentBody]), [['baseline', ''], ['baseline', '<p>By a script</p>'], ['edited', '<p>By the editor</p>']]);
+  });
+});

@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { archiveFields, hideArchived } from './archivable.js';
 
 const { Schema } = mongoose;
 
@@ -24,8 +25,10 @@ const moduleSchema = new Schema(
     // game type's own description (frontend constants/gameTypes.js).
     description: { type: String, default: null, trim: true },
     isSeedData: { type: Boolean, default: false },
+    ...archiveFields,
   },
   { collection: 'modules', timestamps: true },
 );
+hideArchived(moduleSchema);
 
 export default mongoose.model('Module', moduleSchema);

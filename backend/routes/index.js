@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import accountRequestRoutes from './accountRequest.routes.js';
+import activityLogRoutes from './activityLog.routes.js';
 import authRoutes from './auth.routes.js';
 import dashboardRoutes from './dashboard.routes.js';
 import healthRoutes from './health.routes.js';
@@ -29,4 +30,5 @@ router.use(pestDexRoutes);
 router.use(leaderboardRoutes);
 router.use(notificationRoutes);
 router.use(dashboardRoutes);
+router.use(activityLogRoutes);
 export default router;

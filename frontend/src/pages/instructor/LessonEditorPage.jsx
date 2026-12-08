@@ -26,6 +26,7 @@ import { SHOW_FIGURE_TOOLS } from '../../constants/editorFeatures.js';
 import { GAME_TYPE_INFO } from '../../constants/gameTypes.js';
 import { normalizeLessonTheme } from '../../constants/lessonThemes.js';
 import ContentManagedNote from '../../components/instructor/ContentManagedNote.jsx';
+import HistoryDrawer from '../../components/history/HistoryDrawer.jsx';
 import { canEditCourseContent } from '../../utils/contentPermission.js';
 import { missionCode } from '../../utils/format.js';
 
@@ -94,6 +95,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
   const [previewTheme, setPreviewTheme] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   // An open mission editor with unsaved edits; switching tabs would unmount it.
   const [missionDirty, setMissionDirty] = useState(false);
   const [pendingTab, setPendingTab] = useState(null);
@@ -127,7 +129,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
   const remove = async () => {
     try {
       const result = await deleteLesson(lesson._id);
-      toast.success(`Lesson deleted${result.removedMissions ? ` with ${result.removedMissions} mission level(s)` : ''}.`);
+      toast.success(`Lesson archived. Students no longer see it${result.keptMissions ? `, and its ${result.keptMissions} mission level(s) and results are kept` : ''}. You can bring it back from the module page.`);
       onDeleted();
     } catch (err) {
       toast.error(err.message);
@@ -156,7 +158,8 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
         {canEdit && (
           <div className="row">
             <Button variant="secondary" size="sm" icon="edit" onClick={() => setIsEditingTitle((v) => !v)}>{isEditingTitle ? 'Done' : 'Edit Title'}</Button>
-            <Button variant="ghost" size="sm" icon="trash" onClick={() => setConfirmDelete(true)}>Delete</Button>
+            <Button variant="secondary" size="sm" icon="clock" onClick={() => setHistoryOpen(true)} disabled={isDirty} title={isDirty ? 'Save or discard your changes first' : undefined}>History</Button>
+            <Button variant="ghost" size="sm" icon="trash" onClick={() => setConfirmDelete(true)}>Archive</Button>
           </div>
         )}
       </div>
@@ -286,13 +289,31 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
         message="The mission you are editing has unsaved changes. Switching tabs throws them away."
         confirmLabel="Discard changes"
       />
+      {canEdit && (
+        <HistoryDrawer
+          isOpen={historyOpen}
+          onClose={() => setHistoryOpen(false)}
+          kind="lesson"
+          id={lesson._id}
+          title={lesson.title}
+          onRestored={({ lesson: restored }) => {
+            // Show the restored content in the editor right away.
+            setTitle(restored.title);
+            setHtml(restored.contentBody);
+            setTheme(normalizeLessonTheme(restored.theme));
+            setRevision((r) => r + 1);
+            onChanged();
+          }}
+        />
+      )}
+
       <ConfirmDialog
         isOpen={confirmDelete}
         onClose={() => setConfirmDelete(false)}
         onConfirm={remove}
-        title="Delete this lesson?"
-        message="The lesson, its mission levels, student attempts on those levels and progress records will be deleted. Remaining lessons are renumbered."
-        confirmLabel="Delete lesson"
+        title="Archive this lesson?"
+        message="Students will no longer see this lesson. Nothing is deleted: its versions, mission levels and student results are kept, and you can bring it back from the module page. The other lessons are renumbered."
+        confirmLabel="Archive lesson"
       />
     </Card>
   );

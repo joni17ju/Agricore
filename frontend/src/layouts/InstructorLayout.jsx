@@ -4,6 +4,8 @@ import AppShell from '../components/layout/AppShell.jsx';
 import { StatusPill } from '../components/common/Display.jsx';
 import { ClosedSectionsPrompt } from '../components/instructor/SectionPasswordNotice.jsx';
 import { listPendingStudents } from '../services/userService.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import { canEditCourseContent } from '../utils/contentPermission.js';
 
 /**
  * Instructor navigation.
@@ -11,7 +13,7 @@ import { listPendingStudents } from '../services/userService.js';
  * Section and account management used to live under the administrator role;
  * they sit here now that the programme head does that job as an instructor.
  */
-const navGroups = (pendingCount) => [
+const navGroups = (pendingCount, canEdit = false) => [
   { label: 'Overview', items: [{ to: '/instructor', label: 'Dashboard', icon: 'dashboard', end: true }] },
   {
     label: 'Management',
@@ -20,6 +22,8 @@ const navGroups = (pendingCount) => [
       { to: '/instructor/roster', label: 'Roster and Enrollment', icon: 'users' },
       { to: '/instructor/requests', label: 'Account Requests', icon: 'user-check', badge: pendingCount },
       { to: '/instructor/sections', label: 'Sections', icon: 'layers' },
+      // Course content editors and the admin only.
+      ...(canEdit ? [{ to: '/instructor/activity', label: 'Activity log', icon: 'clock' }] : []),
     ],
   },
   {
@@ -41,6 +45,7 @@ const PENDING_POLL_MS = 45000;
 export default function InstructorLayout() {
   const [pendingCount, setPendingCount] = useState(0);
   const location = useLocation();
+  const { user } = useAuth();
 
   const refresh = useCallback(async () => {
     try {
@@ -68,7 +73,7 @@ export default function InstructorLayout() {
   return (
     <>
       <AppShell
-        navGroups={navGroups(pendingCount)}
+        navGroups={navGroups(pendingCount, canEditCourseContent(user))}
         homePath="/instructor"
         topbarRight={<StatusPill tone="green" icon="user-check">Instructor</StatusPill>}
       />

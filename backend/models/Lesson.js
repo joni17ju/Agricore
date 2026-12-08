@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { archiveFields, hideArchived } from './archivable.js';
 import { DEFAULT_LESSON_THEME, normalizeLessonTheme } from '../constants/lessonThemes.js';
 
 const { Schema } = mongoose;
@@ -39,9 +40,11 @@ const lessonSchema = new Schema(
     // Unknown values are stored as Classic; lessons saved before themes existed read as Classic too.
     theme: { type: String, default: DEFAULT_LESSON_THEME, set: normalizeLessonTheme },
     isSeedData: { type: Boolean, default: false },
+    ...archiveFields,
   },
   { collection: 'lessons', timestamps: true },
 );
+hideArchived(lessonSchema);
 
 // Lessons are numbered within their module, not globally.
 lessonSchema.index({ moduleId: 1, lessonNumber: 1 }, { unique: true });

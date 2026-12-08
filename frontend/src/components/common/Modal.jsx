@@ -29,6 +29,8 @@ export default function Modal({
   dismissible = true,
   bare = false,
   label,
+  // "drawer": slides in from the right edge, full height (same focus trap and Esc).
+  placement = 'center',
 }) {
   const [isRendered, setIsRendered] = useState(isOpen);
   // Unique per dialog, so two dialogs open at once never share a title id.
@@ -47,7 +49,8 @@ export default function Modal({
   }, [isOpen]);
 
   useEffect(() => {
-    if (!isOpen) return undefined;
+    // Waits for the dialog to be in the page (it mounts one render after isOpen), so it can take the focus.
+    if (!isOpen || !isRendered) return undefined;
     const previousFocus = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -87,20 +90,20 @@ export default function Modal({
       openDialogs.splice(openDialogs.indexOf(me), 1);
       previousFocus?.focus?.();
     };
-  }, [isOpen, dismissible]);
+  }, [isOpen, isRendered, dismissible]);
 
   if (!isRendered) return null;
 
   return createPortal(
     <div
-      className={`modal-backdrop ${isOpen ? 'is-open' : 'is-closing'}`}
+      className={`modal-backdrop ${placement === 'drawer' ? 'modal-backdrop--drawer' : ''} ${isOpen ? 'is-open' : 'is-closing'}`}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && dismissible) onClose?.();
       }}
     >
       <div
         ref={dialogRef}
-        className={`modal modal--${size} ${bare ? 'modal--bare' : ''}`}
+        className={`modal modal--${size} ${placement === 'drawer' ? 'modal--drawer' : ''} ${bare ? 'modal--bare' : ''}`}
         role="dialog"
         aria-modal="true"
         // Without a rendered title there is nothing to point aria-labelledby at.

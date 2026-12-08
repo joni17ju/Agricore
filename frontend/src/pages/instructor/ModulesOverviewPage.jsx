@@ -5,6 +5,7 @@ import { ErrorState, LoadingState, PageHeader } from '../../components/common/Di
 import AddModuleTile from '../../components/instructor/AddModuleTile.jsx';
 import InstructorModuleCard from '../../components/instructor/InstructorModuleCard.jsx';
 import ContentManagedNote from '../../components/instructor/ContentManagedNote.jsx';
+import ArchivedList from '../../components/history/ArchivedList.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { canEditCourseContent } from '../../utils/contentPermission.js';
 
@@ -44,6 +45,7 @@ export default function ModulesOverviewPage() {
         {/* Last grid slot, so it wraps to the next row with the cards. */}
         {canEdit && <AddModuleTile nextNumber={nextNumber} onCreated={reload} />}
       </div>
+      {canEdit && <div style={{ marginTop: 'var(--space-6)' }}><ArchivedList kind="module" onChanged={reload} /></div>}
     </div>
   );
 }

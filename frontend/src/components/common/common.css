@@ -530,6 +530,28 @@
   .modal__footer .btn { flex: 1; }
 }
 
+/* A 44 px touch target for a button that would otherwise be smaller. */
+.btn.touch-44 { min-height: 44px; }
+
+/* A drawer: the same dialog, full height at the right edge (History). */
+.modal-backdrop--drawer { place-items: stretch end; padding: 0; }
+.modal--drawer {
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  max-width: min(720px, 100vw);
+  border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+  animation: drawer-in 220ms var(--ease-out, ease) both;
+}
+.modal-backdrop--drawer.is-closing .modal--drawer { animation: drawer-in 180ms ease reverse both; }
+.modal--drawer .modal__body { flex: 1; min-height: 0; }
+@keyframes drawer-in { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (max-width: 560px) {
+  .modal-backdrop--drawer { place-items: stretch; }
+  .modal--drawer { max-width: 100vw; border-radius: 0; padding-bottom: var(--safe-bottom); }
+}
+@media (prefers-reduced-motion: reduce) { .modal--drawer { animation: none; } }
+
 /* ───────── Toasts ───────── */
 .toast-region { position: fixed; right: calc(var(--space-4) + var(--safe-right)); bottom: calc(var(--space-4) + var(--safe-bottom)); z-index: 200; display: flex; flex-direction: column; gap: var(--space-2); max-width: min(380px, calc(100vw - 32px)); }
 .toast {

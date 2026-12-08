@@ -10,3 +10,6 @@ export { default as Progress, PROGRESS_STATUSES } from './Progress.js';
 export { default as MissionSession, SESSION_STATUS } from './MissionSession.js';
 // Eighth collection: an event log, not derived state. See Notification.js.
 export { default as Notification, NOTIFICATION_TYPES } from './Notification.js';
+// Version history of lessons and modules, and the activity log (utils/contentHistory.js).
+export { LessonVersion, ModuleVersion, CHANGE_TYPES } from './ContentVersion.js';
+export { default as ActivityLog, ACTIVITY_ENTITIES } from './ActivityLog.js';

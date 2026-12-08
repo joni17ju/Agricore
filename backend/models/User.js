@@ -99,6 +99,13 @@ const userSchema = new Schema(
      */
     canEditCourseContent: { type: Boolean, default: undefined },
     /*
+     * The course administrator (an instructor). Missing means no. Admins can
+     * edit course content, see the history and activity log, change game
+     * settings for any section and start a new term. Set only with
+     * scripts/set-admin.js.
+     */
+    isAdmin: { type: Boolean, default: undefined },
+    /*
      * The outstanding email code: only its SHA-256 hash, never the code. Not
      * read unless asked for by name, and removed from every JSON answer.
      */

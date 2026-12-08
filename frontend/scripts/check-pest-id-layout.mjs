@@ -237,6 +237,13 @@ async function main() {
         await page.click('.mi__start');
         await page.waitForSelector('.pid', { timeout: 60000 });
         await sleep(900);
+        // The lab clock (lab 5) waits behind a Start panel: press Start, as a student does.
+        const startButton = await page.$('.pid-start .pid-btn.is-primary');
+        if (startButton) {
+          await startButton.click();
+          await page.waitForFunction(() => !document.querySelector('.pid-start'), { timeout: 15000 });
+          await sleep(300);
+        }
         const shot = async (name) => SHOTS && page.screenshot({ path: path.join(SHOTS, `${w}x${h}-L${levelNo}-${name}.png`) });
         const report = (m) => {
           check(`${tag} ${m.state} [${m.layout}]: no page scroll, no sideways scrollbar in a panel`, !m.pageScroll && !m.scrollX.length, m.scrollX.join(', '));

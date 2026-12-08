@@ -625,6 +625,8 @@ describe('BSA sections, claiming, the temporary password and Generate', { skip: 
       assert.ok(info.right <= width, 'inside the window');
       assert.ok(info.page <= width, 'no sideways scroll');
       assert.equal(info.textShown, width >= 360, 'icon only below 360 px');
+      // Let entrance animations finish first, so the click lands on the button and not where it was a moment ago.
+      await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))));
       await gen.click();
       await waitText(page, 'Save it now. You will not see it again later.');
       const state = await page.evaluate(() => {

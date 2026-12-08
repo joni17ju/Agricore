@@ -117,7 +117,21 @@ export function requireRole(...roles) {
 export const CONTENT_MANAGED_MESSAGE = 'Course content is managed by the course owner.';
 
 /** Missing means yes: instructors made before the flag keep editing. */
-export const canEditCourseContent = (user) => user?.role === 'instructor' && user.canEditCourseContent !== false;
+export const canEditCourseContent = (user) => user?.role === 'instructor' && (user.isAdmin === true || user.canEditCourseContent !== false);
+
+/** The course administrator: an instructor with isAdmin. */
+export const isAdmin = (user) => user?.role === 'instructor' && user.isAdmin === true;
+
+/** Admin only (used after requireAuth). */
+export function requireAdmin(req, res, next) {
+  if (!req.user) return next(httpError(401, 'Authentication required.'));
+  if (!isAdmin(req.user)) {
+    const error = httpError(403, 'Only the course administrator can do this.');
+    error.code = 'admin_only';
+    return next(error);
+  }
+  return next();
+}
 
 /**
  * Shared course content (modules, lessons, missions, themes): used after

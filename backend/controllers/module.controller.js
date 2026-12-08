@@ -1,5 +1,7 @@
 import { Lesson, Mission, MissionAttempt, Module, GAME_TYPES } from '../models/index.js';
-import { findOr404, httpError } from '../utils/http.js';
+import { findOr404, httpError, toObjectId } from '../utils/http.js';
+import { ARCHIVED_NUMBER_BASE, withArchived } from '../models/archivable.js';
+import { actorOf, getVersion, listVersions, logActivity, moduleSnapshot, recordModuleChange } from '../utils/contentHistory.js';
 
 /** GET /api/modules */
 export async function listModules(req, res) {
@@ -38,42 +40,90 @@ export async function createModule(req, res) {
   }
 
   const created = await Module.create({ moduleNumber: number, title: title.trim(), gameType, coverImage });
+  await recordModuleChange({ id: created._id, title: created.title, before: null, after: moduleSnapshot(created), actor: actorOf(req.user), changeType: 'created' });
   res.status(201).json(created);
 }
 
+/** Renumbers the live modules 1, 2, 3 in order, one at a time (moduleNumber is unique). */
+async function renumberModules() {
+  const remaining = await Module.find().sort({ moduleNumber: 1 }).select('_id moduleNumber');
+  for (const [index, item] of remaining.entries()) {
+    if (item.moduleNumber !== index + 1) await Module.updateOne({ _id: item._id }, { $set: { moduleNumber: index + 1 } });
+  }
+  return remaining.length;
+}
+
+async function findAnyModule(id) {
+  const module = await Module.findOne({ _id: toObjectId(id, 'module id') }).setOptions(withArchived);
+  if (!module) throw httpError(404, 'Module not found.');
+  return module;
+}
+
 /**
- * DELETE /api/modules/:id — instructor CMS.
- *
- * Only an empty module may go. A module with lessons owns missions, student
- * attempts and progress rows underneath it, and deleting that cascade would
- * silently rewrite students' records and break the unlock chain; the
- * instructor is told to remove the lessons first instead.
+ * DELETE /api/modules/:id archives the module (nothing is deleted). Only a
+ * module with no live lessons can be archived. It keeps its versions and
+ * data, is hidden from students and counts, and can be brought back.
  */
 export async function deleteModule(req, res) {
   const module = await findOr404(Module, req.params.id, 'Module');
   const lessonCount = await Lesson.countDocuments({ moduleId: module._id });
   if (lessonCount > 0) {
-    throw httpError(
-      409,
-      `This module still has ${lessonCount} lesson${lessonCount === 1 ? '' : 's'}. Delete its lessons first.`,
-    );
+    throw httpError(409, `This module still has ${lessonCount} lesson${lessonCount === 1 ? '' : 's'}. Archive its lessons first.`);
   }
+  const parked = await Module.findOne().setOptions(withArchived).sort({ moduleNumber: -1 }).select('moduleNumber').lean();
+  await Module.updateOne({ _id: module._id }, {
+    $set: {
+      isArchived: true,
+      archivedBy: req.user?._id ?? null,
+      archivedAt: new Date(),
+      archivedNumber: module.moduleNumber,
+      moduleNumber: Math.max(ARCHIVED_NUMBER_BASE, parked?.moduleNumber ?? 0) + 1,
+    },
+  });
+  const renumbered = await renumberModules();
+  await logActivity({ entityType: 'module', entityId: module._id, entityTitle: module.title, action: 'archive', actor: actorOf(req.user), summary: `Archived the module "${module.title}". Its versions are kept.` });
+  res.json({ archived: true, renumbered });
+}
 
-  await module.deleteOne();
+/** POST /api/modules/:id/unarchive: back as the last module. */
+export async function unarchiveModule(req, res) {
+  const module = await findAnyModule(req.params.id);
+  if (!module.isArchived) throw httpError(400, 'This module is not archived.');
+  const last = await Module.findOne().sort({ moduleNumber: -1 }).select('moduleNumber').lean();
+  await Module.updateOne({ _id: module._id }, { $set: { isArchived: false, moduleNumber: (last?.moduleNumber ?? 0) + 1, archivedBy: null, archivedAt: null, archivedNumber: null } });
+  await logActivity({ entityType: 'module', entityId: module._id, entityTitle: module.title, action: 'unarchive', actor: actorOf(req.user), summary: `Brought back the module "${module.title}".` });
+  res.json(await Module.findById(module._id));
+}
 
-  /*
-   * Renumber what is left so the sequence stays 1..n with no hole. The unlock
-   * chain walks modules in number order, and a gap would leave every later
-   * module permanently locked behind a module that no longer exists.
-   */
-  const remaining = await Module.find().sort({ moduleNumber: 1 });
-  await Promise.all(
-    remaining.map((item, index) =>
-      item.moduleNumber === index + 1 ? null : Module.updateOne({ _id: item._id }, { moduleNumber: index + 1 }),
-    ),
-  );
+/** GET /api/modules/archived (content editors). */
+export async function listArchivedModules(req, res) {
+  res.json(await Module.find({ isArchived: true }).select('title gameType archivedAt archivedNumber').sort({ archivedAt: -1 }).lean());
+}
 
-  res.json({ deleted: true, renumbered: remaining.length });
+export async function listModuleVersions(req, res) {
+  const module = await findAnyModule(req.params.id);
+  res.json({ module: { _id: module._id, title: module.title, isArchived: Boolean(module.isArchived) }, versions: await listVersions('module', module._id) });
+}
+
+export async function getModuleVersion(req, res) {
+  const module = await findAnyModule(req.params.id);
+  const version = await getVersion('module', module._id, Number(req.params.number));
+  if (!version) throw httpError(404, 'Version not found.');
+  res.json(version);
+}
+
+/** Puts that version's title and cover back, saved as a NEW version. */
+export async function restoreModuleVersion(req, res) {
+  const module = await findAnyModule(req.params.id);
+  const number = Number(req.params.number);
+  const version = await getVersion('module', module._id, number);
+  if (!version) throw httpError(404, 'Version not found.');
+  const before = moduleSnapshot(module);
+  module.title = version.title || module.title;
+  module.coverImage = version.coverImage ?? null;
+  await module.save();
+  const result = await recordModuleChange({ id: module._id, title: module.title, before, after: moduleSnapshot(module), actor: actorOf(req.user), changeType: 'restored', changeNote: `Restored version ${number}` });
+  res.json({ module, version: result?.version ?? null });
 }
 
 /** Message for a game change on a module that already has levels or student results. */
@@ -85,7 +135,8 @@ export const GAME_LOCKED = 'This game cannot be changed because the module alrea
  * and results, so the choice is locked.
  */
 export async function moduleGameLock(moduleId) {
-  const lessonIds = await Lesson.find({ moduleId }).distinct('_id');
+  // Archived lessons count too: their levels and results are kept.
+  const lessonIds = await Lesson.find({ moduleId }).setOptions(withArchived).distinct('_id');
   const missionIds = lessonIds.length ? await Mission.find({ lessonId: { $in: lessonIds } }).distinct('_id') : [];
   const hasAttempts = missionIds.length ? Boolean(await MissionAttempt.exists({ missionId: { $in: missionIds } })) : false;
   return { missionCount: missionIds.length, hasAttempts, locked: missionIds.length > 0 || hasAttempts };
@@ -100,6 +151,8 @@ export async function getModuleGameLock(req, res) {
 /** PATCH /api/modules/:id: title, cover and (while nothing depends on it) game edits from the instructor CMS. */
 export async function updateModule(req, res) {
   const module = await findOr404(Module, req.params.id, 'Module');
+  const before = moduleSnapshot(module);
+  const oldGame = module.gameType;
   const { title, gameType, coverImage } = req.body ?? {};
   if (title !== undefined) {
     if (!String(title).trim()) throw httpError(400, 'title cannot be empty.');
@@ -117,5 +170,10 @@ export async function updateModule(req, res) {
   // null clears the cover and returns the module to its static/gradient image.
   if (coverImage !== undefined) module.coverImage = coverImage;
   await module.save();
+  const actor = actorOf(req.user);
+  await recordModuleChange({ id: module._id, title: module.title, before, after: moduleSnapshot(module), actor, changeType: 'edited' });
+  if (module.gameType !== oldGame) {
+    await logActivity({ entityType: 'module', entityId: module._id, entityTitle: module.title, action: 'edit', actor, summary: `Changed the game of "${module.title}".`, changedFields: ['game'] });
+  }
   res.json(module);
 }
