@@ -1,6 +1,10 @@
 import { normalizeLessonTheme } from '../constants/lessonThemes.js';
 import { Lesson, Mission } from '../models/index.js';
-import { ARCHIVED_NUMBER_BASE, withArchived } from '../models/archivable.js';
+import { ARCHIVED_NUMBER_BASE, EDITOR_SELECT, withArchived } from '../models/archivable.js';
+import { withActorNames, withEditorNames } from '../utils/editorNames.js';
+
+/** Staff (instructors) see who created and last edited an item; students never do. */
+const isStaff = (user) => Boolean(user) && user.role !== 'student';
 import { actorOf, getVersion, lessonSnapshot, listVersions, logActivity, recordLessonChange } from '../utils/contentHistory.js';
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { sanitizeLessonHtml } from '../utils/lessonHtml.js';
@@ -79,7 +83,9 @@ export async function listLessons(req, res) {
   const filter = {};
   if (req.query.moduleId) filter.moduleId = toObjectId(req.query.moduleId, 'moduleId');
   if (req.query.fields === 'summary') return res.json(await listLessonOutlines(filter));
-  const lessons = await Lesson.find(filter).sort({ moduleId: 1, lessonNumber: 1 }).lean();
+  const staff = isStaff(req.user);
+  const found = await Lesson.find(filter).select(staff ? EDITOR_SELECT : '').sort({ moduleId: 1, lessonNumber: 1 }).lean();
+  const lessons = staff ? await withEditorNames(found) : found;
   // Lessons saved before themes existed have no theme field: they read as Classic.
   // Students never receive empty figure slots, only figures with a picture or video.
   return res.json(lessons.map((lesson) => forViewer({ ...lesson, theme: normalizeLessonTheme(lesson.theme) }, req.user)));
@@ -87,7 +93,10 @@ export async function listLessons(req, res) {
 
 /** GET /api/lessons/:id — students receive only the figures that have a picture or video. */
 export async function getLesson(req, res) {
-  res.json(forViewer(await findOr404(Lesson, req.params.id, 'Lesson'), req.user));
+  if (!isStaff(req.user)) return res.json(forViewer(await findOr404(Lesson, req.params.id, 'Lesson'), req.user));
+  const lesson = await Lesson.findById(toObjectId(req.params.id, 'Lesson id')).select(EDITOR_SELECT).lean();
+  if (!lesson) throw httpError(404, 'Lesson not found.');
+  res.json(forViewer(await withEditorNames(lesson), req.user));
 }
 
 /** POST /api/lessons — instructor CMS. Numbering continues from the module's last lesson. */
@@ -231,7 +240,7 @@ export async function listArchivedLessons(req, res) {
 /** GET /api/lessons/:id/versions: newest first, without the content. */
 export async function listLessonVersions(req, res) {
   const lesson = await findAnyLesson(req.params.id);
-  res.json({ lesson: { _id: lesson._id, title: lesson.title, isArchived: Boolean(lesson.isArchived) }, versions: await listVersions('lesson', lesson._id) });
+  res.json({ lesson: { _id: lesson._id, title: lesson.title, isArchived: Boolean(lesson.isArchived) }, versions: await withActorNames(await listVersions('lesson', lesson._id), { idKey: 'editedBy', nameKey: 'editorName' }) });
 }
 
 /** GET /api/lessons/:id/versions/:number: one version in full (read only). */

@@ -6,6 +6,7 @@ import Button from '../../components/common/Button.jsx';
 import Card from '../../components/common/Card.jsx';
 import { EmptyState, ErrorState, LoadingState, PageHeader } from '../../components/common/Display.jsx';
 import ContentManagedNote from '../../components/instructor/ContentManagedNote.jsx';
+import { RoleBadge } from '../../components/instructor/EditorLine.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { activityOptions, downloadActivityCsv, listActivity } from '../../services/historyService.js';
 import { canEditCourseContent } from '../../utils/contentPermission.js';
@@ -128,7 +129,7 @@ export default function ActivityLogPage() {
                   {data.items.map((row) => (
                     <tr key={row._id}>
                       <td data-label="Date"><time dateTime={row.at}>{formatDateTime(row.at)}</time></td>
-                      <td data-label="User">{row.actorName}</td>
+                      <td data-label="User"><span className="activity-user">{row.actorName} <RoleBadge role={row.role ?? row.actorRole} name={row.actorName} /></span></td>
                       <td data-label="Action">{ACTION_LABEL[row.action] ?? row.action}</td>
                       <td data-label="Item">{ITEM_LABEL[row.entityType] ?? row.entityType}: {row.entityTitle}</td>
                       <td data-label="Summary">{row.summary}{row.changedFields?.length ? <span className="text-muted"> Changed: {row.changedFields.join(', ')}.</span> : null}</td>

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { moduleGameLabel } from '../../constants/gameTypes.js';
 import Icon from '../common/Icon.jsx';
+import { EditorLineCompact } from './EditorLine.jsx';
 import { ModuleCover, gameIcon, moduleDescription } from '../student/CourseMap.jsx';
 
 /**
@@ -33,6 +34,7 @@ export default function InstructorModuleCard({ module, lessonCount, missionCount
         </span>
         <h3>{module.title}</h3>
         <p className="module-card__desc">{moduleDescription(module)}</p>
+        <EditorLineCompact item={module} />
 
         <div className="module-card__progress">
           <div className="module-card__meta">

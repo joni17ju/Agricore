@@ -27,6 +27,7 @@ import { GAME_TYPE_INFO } from '../../constants/gameTypes.js';
 import { normalizeLessonTheme } from '../../constants/lessonThemes.js';
 import ContentManagedNote from '../../components/instructor/ContentManagedNote.jsx';
 import HistoryDrawer from '../../components/history/HistoryDrawer.jsx';
+import { EditorLineFull } from '../../components/instructor/EditorLine.jsx';
 import { canEditCourseContent } from '../../utils/contentPermission.js';
 import { missionCode } from '../../utils/format.js';
 
@@ -155,6 +156,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
         ) : (
           <h2 className="workspace-header__title">{title}</h2>
         )}
+        <EditorLineFull item={lesson} />
         {canEdit && (
           <div className="row">
             <Button variant="secondary" size="sm" icon="edit" onClick={() => setIsEditingTitle((v) => !v)}>{isEditingTitle ? 'Done' : 'Edit Title'}</Button>

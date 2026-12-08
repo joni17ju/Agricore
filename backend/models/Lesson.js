@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { archiveFields, hideArchived } from './archivable.js';
+import { archiveFields, editorFields, hideArchived } from './archivable.js';
 import { DEFAULT_LESSON_THEME, normalizeLessonTheme } from '../constants/lessonThemes.js';
 
 const { Schema } = mongoose;
@@ -41,6 +41,7 @@ const lessonSchema = new Schema(
     theme: { type: String, default: DEFAULT_LESSON_THEME, set: normalizeLessonTheme },
     isSeedData: { type: Boolean, default: false },
     ...archiveFields,
+    ...editorFields,
   },
   { collection: 'lessons', timestamps: true },
 );

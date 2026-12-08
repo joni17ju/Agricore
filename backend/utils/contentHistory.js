@@ -1,4 +1,4 @@
-import { ActivityLog, LessonVersion, ModuleVersion } from '../models/index.js';
+import { ActivityLog, Lesson, LessonVersion, Module, ModuleVersion } from '../models/index.js';
 import { normalizeLessonTheme } from '../constants/lessonThemes.js';
 
 /**
@@ -66,6 +66,21 @@ export function moduleChangedFields(before, after) {
   if (before.title !== after.title) fields.push('title');
   if ((before.coverImage ?? null) !== (after.coverImage ?? null)) fields.push('cover');
   return fields;
+}
+
+/* ── Who created and last edited the item itself ── */
+
+/**
+ * Writes createdBy/createdByName (on create) and updatedBy/updatedByName on
+ * the lesson or module, with the name as it is now. Only this service calls
+ * it, so no route can skip it. The item's own timestamps are left alone.
+ */
+export async function stampEditor(kind, id, actor, { created = false } = {}) {
+  const Model = kind === 'module' ? Module : Lesson;
+  const who = { id: actor?._id ?? null, name: actor?.name ?? SYSTEM.name };
+  const $set = { updatedBy: who.id, updatedByName: who.name };
+  if (created) Object.assign($set, { createdBy: who.id, createdByName: who.name });
+  await Model.updateOne({ _id: id }, { $set }, { timestamps: false });
 }
 
 /* ── The log ── */
@@ -149,6 +164,7 @@ async function recordChange(kind, { id, title, before, after, actor, changeType,
   if (changeType === 'created') {
     const version = await addVersion(kind, id, after, { actor, changeType: 'created', changeNote: changeNote || 'First version', isOriginal: true });
     await logActivity({ entityType: kind, entityId: id, entityTitle: title, action: 'create', actor, summary: `Created the ${kind} "${title}".`, changedFields: [] });
+    await stampEditor(kind, id, actor, { created: true });
     return { version, merged: false };
   }
 
@@ -174,6 +190,7 @@ async function recordChange(kind, { id, title, before, after, actor, changeType,
       } else {
         await logActivity({ entityType: kind, entityId: id, entityTitle: title, action: 'edit', actor, summary: `Edited the ${kind} "${title}" (version ${latest.versionNumber}).`, changedFields: fields });
       }
+      await stampEditor(kind, id, actor);
       return { version: { ...latest, ...after }, merged: true };
     }
   }
@@ -184,6 +201,7 @@ async function recordChange(kind, { id, title, before, after, actor, changeType,
     ? `Restored the ${kind} "${title}" (${changeNote}), saved as version ${version.versionNumber}.`
     : `Edited the ${kind} "${title}" (version ${version.versionNumber}).`;
   await logActivity({ entityType: kind, entityId: id, entityTitle: title, action, actor, summary, changedFields: fields });
+  await stampEditor(kind, id, actor);
   void key;
   return { version, merged: false };
 }

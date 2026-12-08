@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../common/Icon.jsx';
+import { EditorLineCompact } from './EditorLine.jsx';
 import { summarizeHtml } from '../common/SafeHtml.jsx';
 
 /**
@@ -206,6 +207,7 @@ export default function ReorderableLessonList({ module, lessons, onReorder, isSa
                 <span><Icon name="target" size={13} /> {missions.length} mission{missions.length === 1 ? '' : 's'}</span>
                 <span><Icon name="image" size={13} /> {lesson.mediaAssets.length} media</span>
               </span>
+              <EditorLineCompact item={lesson} />
             </span>
             <span className="lesson-row__edit" aria-hidden="true"><Icon name={readOnly ? 'eye' : 'edit'} size={17} /></span>
           </Link>

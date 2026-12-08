@@ -156,6 +156,11 @@ try {
         contentBody,
         mediaAssets: seed.mediaAssets ?? [],
         isSeedData: true,
+        // Made by this script: shown as created and last edited by "System".
+        createdBy: null,
+        createdByName: 'System',
+        updatedBy: null,
+        updatedByName: 'System',
       });
       created.set(seed.title, doc);
     }

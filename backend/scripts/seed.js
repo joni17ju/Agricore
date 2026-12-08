@@ -147,6 +147,14 @@ function transform(data, idMap, passwordHash, sectionPasswordHash) {
         doc.joinPasswordIsTemporary = SEED_SECTION_PASSWORD_IS_TEMPORARY;
       }
 
+      // Seeded lessons and modules were made by a script: they show "System" as creator and last editor.
+      if (name === 'lessons' || name === 'modules') {
+        doc.createdBy = null;
+        doc.createdByName = 'System';
+        doc.updatedBy = null;
+        doc.updatedByName = 'System';
+      }
+
       // Marks documents this script owns, matching the flag already in Atlas.
       doc.isSeedData = true;
       // Written explicitly because insertMany bypasses Mongoose's timestamps.

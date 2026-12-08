@@ -1,4 +1,5 @@
-import { Lesson, Mission, MissionSetting, Module, Section } from '../models/index.js';
+import { ActivityLog, Lesson, Mission, MissionSetting, Module, Section } from '../models/index.js';
+import { accountsById, shownName } from '../utils/editorNames.js';
 import { missionGameType } from '../constants/gameTypes.js';
 import { GAME_SETTINGS, settingsForGame } from '../constants/gameSettings.js';
 import { isAdmin } from '../middleware/auth.js';
@@ -47,6 +48,20 @@ export async function getSectionSettings(req, res) {
   const rows = await MissionSetting.find({ sectionId: section._id, missionId: { $in: missions.map((m) => m._id) } }).lean();
   const rowOf = new Map(rows.map((r) => [String(r.missionId), r]));
   const lessonOrder = new Map(lessons.map((l, i) => [String(l._id), i]));
+  /*
+   * Who last changed each level's saved settings for this section, from the
+   * activity log (the name only, shown as the account's current name).
+   */
+  const logs = await ActivityLog.find({ entityType: 'gameSettings', 'details.sectionId': section._id, entityId: { $in: rows.map((r) => r.missionId) } })
+    .select('entityId actorId actorName actorRole at').sort({ at: -1 }).lean();
+  const lastLog = new Map();
+  for (const l of logs) if (!lastLog.has(String(l.entityId))) lastLog.set(String(l.entityId), l);
+  const accounts = await accountsById([...logs.map((l) => l.actorId), ...rows.map((r) => r.updatedBy)]);
+  const lastChangeOf = (missionId, row) => {
+    const l = lastLog.get(String(missionId));
+    if (l) return { name: shownName(l.actorId, l.actorName, accounts) ?? 'System', at: l.at };
+    return row ? { name: shownName(row.updatedBy, null, accounts) ?? 'System', at: row.updatedAt } : null;
+  };
   const out = modules.map((module) => {
     const ids = new Set(lessons.filter((l) => String(l.moduleId) === String(module._id)).map((l) => String(l._id)));
     const levels = missions
@@ -67,6 +82,7 @@ export async function getSectionSettings(req, res) {
           overrides,
           values: { ...defaults, ...overrides },
           updatedAt: row?.updatedAt ?? null,
+          lastChange: Object.keys(overrides).length ? lastChangeOf(m._id, row) : null,
         };
       });
     return { _id: module._id, moduleNumber: module.moduleNumber, title: module.title, gameType: module.gameType, levels };

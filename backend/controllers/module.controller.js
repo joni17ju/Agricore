@@ -1,16 +1,24 @@
 import { Lesson, Mission, MissionAttempt, Module, GAME_TYPES } from '../models/index.js';
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
-import { ARCHIVED_NUMBER_BASE, withArchived } from '../models/archivable.js';
-import { actorOf, getVersion, listVersions, logActivity, moduleSnapshot, recordModuleChange } from '../utils/contentHistory.js';
+import { ARCHIVED_NUMBER_BASE, EDITOR_SELECT, withArchived } from '../models/archivable.js';
+import { withActorNames, withEditorNames } from '../utils/editorNames.js';
+
+/** Staff (instructors) see who created and last edited an item; students never do. */
+const isStaff = (user) => Boolean(user) && user.role !== 'student';
+import { actorOf, stampEditor, getVersion, listVersions, logActivity, moduleSnapshot, recordModuleChange } from '../utils/contentHistory.js';
 
 /** GET /api/modules */
 export async function listModules(req, res) {
-  res.json(await Module.find().sort({ moduleNumber: 1 }).lean());
+  if (!isStaff(req.user)) return res.json(await Module.find().sort({ moduleNumber: 1 }).lean());
+  res.json(await withEditorNames(await Module.find().select(EDITOR_SELECT).sort({ moduleNumber: 1 }).lean()));
 }
 
 /** GET /api/modules/:id */
 export async function getModule(req, res) {
-  res.json(await findOr404(Module, req.params.id, 'Module'));
+  if (!isStaff(req.user)) return res.json(await findOr404(Module, req.params.id, 'Module'));
+  const module = await Module.findById(toObjectId(req.params.id, 'Module id')).select(EDITOR_SELECT).lean();
+  if (!module) throw httpError(404, 'Module not found.');
+  res.json(await withEditorNames(module));
 }
 
 /**
@@ -102,7 +110,7 @@ export async function listArchivedModules(req, res) {
 
 export async function listModuleVersions(req, res) {
   const module = await findAnyModule(req.params.id);
-  res.json({ module: { _id: module._id, title: module.title, isArchived: Boolean(module.isArchived) }, versions: await listVersions('module', module._id) });
+  res.json({ module: { _id: module._id, title: module.title, isArchived: Boolean(module.isArchived) }, versions: await withActorNames(await listVersions('module', module._id), { idKey: 'editedBy', nameKey: 'editorName' }) });
 }
 
 export async function getModuleVersion(req, res) {
@@ -174,6 +182,7 @@ export async function updateModule(req, res) {
   await recordModuleChange({ id: module._id, title: module.title, before, after: moduleSnapshot(module), actor, changeType: 'edited' });
   if (module.gameType !== oldGame) {
     await logActivity({ entityType: 'module', entityId: module._id, entityTitle: module.title, action: 'edit', actor, summary: `Changed the game of "${module.title}".`, changedFields: ['game'] });
+    await stampEditor('module', module._id, actor);
   }
   res.json(module);
 }

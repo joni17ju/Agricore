@@ -7,6 +7,7 @@ import LessonDocument from '../common/lesson/LessonDocument.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { getVersion, listVersions, restoreVersion } from '../../services/historyService.js';
 import { formatDateTime } from '../../utils/format.js';
+import { RoleBadge } from '../instructor/EditorLine.jsx';
 
 // Only loaded when "Compare with current" is pressed.
 const CompareView = lazy(() => import('./CompareView.jsx'));
@@ -99,7 +100,7 @@ export default function HistoryDrawer({ isOpen, onClose, kind, id, title, canRes
                       {v.isOriginal && <StatusPill tone="green">Original</StatusPill>}
                       {v.versionNumber === latest && <StatusPill tone="blue">Current</StatusPill>}
                     </span>
-                    <span className="history-list__meta">{v.editorName} · <time dateTime={v.editedAt}>{formatDateTime(v.editedAt)}</time></span>
+                    <span className="history-list__meta">{v.editorName} <RoleBadge role={v.role} name={v.editorName} /> · <time dateTime={v.editedAt}>{formatDateTime(v.editedAt)}</time></span>
                     {v.changeNote && <span className="history-list__note">{v.changeNote}</span>}
                   </button>
                 </li>
@@ -116,7 +117,7 @@ export default function HistoryDrawer({ isOpen, onClose, kind, id, title, canRes
             {selected.isOriginal && <StatusPill tone="green">Original</StatusPill>}
             {isCurrent && <StatusPill tone="blue">Current</StatusPill>}
           </div>
-          <p className="text-muted text-sm">{selected.editorName} · {formatDateTime(selected.editedAt)}{selected.changeNote ? ` · ${selected.changeNote}` : ''}</p>
+          <p className="text-muted text-sm">{selected.editorName} <RoleBadge role={selected.role ?? versions?.find((x) => x.versionNumber === selected.versionNumber)?.role} name={selected.editorName} /> · {formatDateTime(selected.editedAt)}{selected.changeNote ? ` · ${selected.changeNote}` : ''}</p>
           <div className="history-view__actions" role="group" aria-label="Version actions">
             <Button variant={mode === 'preview' ? 'primary' : 'secondary'} size="sm" icon="eye" onClick={() => setMode('preview')} aria-pressed={mode === 'preview'}>Read only view</Button>
             {!isCurrent && (

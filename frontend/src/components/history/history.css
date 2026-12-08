@@ -71,3 +71,4 @@
 .term-snapshot ul { padding-left: var(--space-4); }
 .term-snapshot__module, .term-snapshot__lesson { min-height: 44px; width: 100%; text-align: left; background: none; border: 0; padding: var(--space-2); border-radius: var(--radius-md); color: inherit; cursor: pointer; overflow-wrap: anywhere; }
 .term-snapshot__module:hover, .term-snapshot__lesson:hover { background: var(--surface-muted); }
+.activity-user { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35em; }

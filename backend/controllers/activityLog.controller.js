@@ -1,5 +1,6 @@
 import { ActivityLog } from '../models/index.js';
 import { httpError, toObjectId } from '../utils/http.js';
+import { withActorNames } from '../utils/editorNames.js';
 
 /**
  * GET /api/activity-log           filters: action, actorId, entityType, q (item), from, to, page, limit
@@ -43,7 +44,9 @@ export async function listActivity(req, res) {
     ActivityLog.countDocuments(filter),
     ActivityLog.find(filter).select(FIELDS).sort({ at: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).lean(),
   ]);
-  res.json({ items, total, page, limit, pages: Math.max(1, Math.ceil(total / limit)) });
+  // The current account name when it still exists, and a role badge (Admin, Instructor, System).
+  const named = await withActorNames(items, { idKey: 'actorId', nameKey: 'actorName', roleKey: 'actorRole' });
+  res.json({ items: named, total, page, limit, pages: Math.max(1, Math.ceil(total / limit)) });
 }
 
 export async function activityOptions(req, res) {

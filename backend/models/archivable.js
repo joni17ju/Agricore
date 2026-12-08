@@ -36,3 +36,20 @@ export function hideArchived(schema) {
 }
 
 export const withArchived = { includeArchived: true };
+
+/**
+ * Who created and who last edited a lesson or module, written only by the
+ * shared history service (utils/contentHistory.js). The names are snapshots
+ * taken at the time ("Maria Santos", or "System" for scripts and the
+ * original content). select: false keeps them out of every query unless an
+ * instructor route asks for them, so students never receive them.
+ */
+export const editorFields = {
+  createdBy: { type: Schema.Types.ObjectId, ref: 'User', default: undefined, select: false },
+  createdByName: { type: String, default: undefined, select: false },
+  updatedBy: { type: Schema.Types.ObjectId, ref: 'User', default: undefined, select: false },
+  updatedByName: { type: String, default: undefined, select: false },
+};
+
+/** The projection that adds the editor fields back (instructor routes only). */
+export const EDITOR_SELECT = '+createdBy +createdByName +updatedBy +updatedByName';

@@ -65,3 +65,41 @@ node scripts/install-history.js --restore backups/<file> --apply   # undo the in
 ```
 
 No module or lesson is changed by the install.
+
+## Who created and who last edited
+
+Every module and lesson keeps `createdBy`, `createdByName`, `updatedBy` and
+`updatedByName` next to `createdAt` and `updatedAt`.
+
+* The shared history save (`recordChange` in `utils/contentHistory.js`) sets them,
+  so every route that creates, edits or restores an item fills them in. The first
+  save sets `createdBy` and it never changes after that.
+* The name is saved as it was at the time of the change.
+* Shown name: the account's current name if the account still exists, else the
+  saved name, else "Former user". Scripts and the original content show "System".
+* The fields are hidden by default (`select: false`). Only instructor and admin
+  routes ask for them, so students never receive them. Only the name and a role
+  badge (Admin, Instructor, System) are shown, never an email or school ID.
+
+Where they show (instructor side only):
+
+* Lesson editor header: "Created by ... on ... · Last edited by ... on ...".
+* Lesson list in a module and the Manage modules cards: "Last edited by ..., 2 days
+  ago", with the full date when you hover.
+* History drawer and Activity log: the name and a role badge.
+* Game settings: "Last changed by ... on ..." under each level with saved changes,
+  taken from the activity log.
+
+Archiving, unarchiving and reordering do not change "last edited by", but they do
+move `updatedAt`.
+
+Fill in existing items (version 1 gives "created by", the newest version gives
+"last edited by"; nothing else changes):
+
+```
+cd backend
+node scripts/install-editor-names.js                      # dry run
+node scripts/install-editor-names.js --apply              # backup, then fill in
+node scripts/install-editor-names.js                      # "Nothing to change."
+node scripts/install-editor-names.js --restore backups/<file> --apply   # undo
+```

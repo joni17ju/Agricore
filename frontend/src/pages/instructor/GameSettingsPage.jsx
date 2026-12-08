@@ -7,6 +7,7 @@ import Icon from '../../components/common/Icon.jsx';
 import { SelectInput } from '../../components/common/Form.jsx';
 import { EmptyState, ErrorState, LoadingState, PageHeader, StatusPill } from '../../components/common/Display.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
+import { formatDay, formatWhen } from '../../components/instructor/EditorLine.jsx';
 import { CHANGES_NOTE, GAME_SETTINGS } from '../../constants/gameSettings.js';
 import { getSectionSettings, listSettingSections, saveLevelSettings } from '../../services/gameSettingsService.js';
 
@@ -167,6 +168,11 @@ export default function GameSettingsPage() {
                               {Object.keys(l.overrides).length > 0 ? <StatusPill tone="blue">Changed</StatusPill> : <StatusPill tone="neutral">Default</StatusPill>}
                             </span>
                           </button>
+                          {l.lastChange && (
+                            <p className="editor-line gs-last-change">
+                              Last changed by <span className="editor-line__name" title={l.lastChange.name} tabIndex={0}>{l.lastChange.name}</span> on <time dateTime={l.lastChange.at} title={formatWhen(l.lastChange.at)}>{formatDay(l.lastChange.at)}</time>
+                            </p>
+                          )}
                           {String(l.missionId) === missionId && level && <LevelForm level={level} sectionId={sectionId} onSaved={load} />}
                         </li>
                       ))}
