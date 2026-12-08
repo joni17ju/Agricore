@@ -20,6 +20,7 @@
     "set-content-edit": "node scripts/set-content-edit.js",
     "set-admin": "node scripts/set-admin.js",
     "install:history": "node scripts/install-history.js",
+    "install:terms": "node scripts/install-terms.js",
     "install:instructor-verification": "node scripts/install-instructor-verification.js",
     "email:preview": "node scripts/email-preview.js",
     "email:test-approval": "node scripts/email-test-approval.js"

@@ -38,6 +38,8 @@ const missionAttemptSchema = new Schema(
     },
     // The game settings this run was played with (snapshot at start, constants/gameSettings.js). Absent on older attempts.
     settingsUsed: { type: Schema.Types.Mixed, default: undefined },
+    // The term of the game (from its session). A pass-through: never changes score, pass or XP. Absent on older attempts.
+    termId: { type: Schema.Types.ObjectId, default: undefined },
   },
   { collection: 'missionAttempts', timestamps: true },
 );
@@ -46,5 +48,6 @@ const missionAttemptSchema = new Schema(
 missionAttemptSchema.index({ studentId: 1, attemptedAt: -1 });
 // Replays and lesson completion read one student's attempts at one mission.
 missionAttemptSchema.index({ studentId: 1, missionId: 1 });
+missionAttemptSchema.index({ termId: 1 });
 
 export default mongoose.model('MissionAttempt', missionAttemptSchema);

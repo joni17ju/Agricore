@@ -58,3 +58,16 @@
   .activity-table td::before { content: attr(data-label) ': '; font-weight: 700; }
 }
 
+
+/* Terms page (pages/instructor/TermsPage.jsx). */
+.terms-page { display: grid; gap: var(--space-4); }
+.terms-start { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; }
+.terms-start > :first-child { flex: 1 1 260px; }
+.terms-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.terms-list__item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.terms-list__item p { margin: var(--space-1) 0 0; }
+.term-snapshot, .term-snapshot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+.term-snapshot > li { padding: var(--space-2) 0; border-bottom: 1px solid var(--border); }
+.term-snapshot ul { padding-left: var(--space-4); }
+.term-snapshot__module, .term-snapshot__lesson { min-height: 44px; width: 100%; text-align: left; background: none; border: 0; padding: var(--space-2); border-radius: var(--radius-md); color: inherit; cursor: pointer; overflow-wrap: anywhere; }
+.term-snapshot__module:hover, .term-snapshot__lesson:hover { background: var(--surface-muted); }

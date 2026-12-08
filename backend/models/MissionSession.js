@@ -63,6 +63,8 @@ const missionSessionSchema = new Schema(
     /* The effective game settings for this play, copied at start (utils/gameSettings.js). Scoring, the pass, tries and the clock read only this. */
     settingsUsed: { type: Schema.Types.Mixed, default: undefined },
     sectionId: { type: Schema.Types.ObjectId, default: undefined },
+    // The term that was current at start (a pass-through, utils/terms.js).
+    termId: { type: Schema.Types.ObjectId, default: undefined },
     /** Bug Lab only: when the student pressed Start. Set once (pressing again never restarts the clock); the server measures time from it. */
     timerStartedAt: { type: Date, default: undefined },
   },

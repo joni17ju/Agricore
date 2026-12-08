@@ -33,6 +33,7 @@ const SESSION_GAMES = [...SEEDED_GAMES, ...LABELLING_GAMES, ...CLINIC_GAMES, ...
 import { httpError, toObjectId } from '../utils/http.js';
 import { isPlayable as isPublished, playableLessonMissions } from '../utils/playableMissions.js';
 import { applySettings, effectiveSettings, hiddenMissionIds, isPassedWith } from '../utils/gameSettings.js';
+import { currentTermId, termFilter } from '../utils/terms.js';
 
 /** Attempts longer than this are treated as an idle tab, not real play time. */
 const MAX_TIME_SECONDS = 60 * 60;
@@ -68,6 +69,8 @@ export async function listMissionAttempts(req, res) {
   const filter = {};
   if (req.query.studentId) filter.studentId = toObjectId(req.query.studentId, 'studentId');
   if (req.query.missionId) filter.missionId = toObjectId(req.query.missionId, 'missionId');
+  // Records by term (the first term also holds attempts from before terms existed).
+  if (req.query.termId) Object.assign(filter, await termFilter(toObjectId(req.query.termId, 'termId')));
   res.json(await MissionAttempt.find(filter).sort({ attemptedAt: -1 }).lean());
 }
 
@@ -94,6 +97,7 @@ export async function startMissionAttempt(req, res) {
   if ((await hiddenMissionIds(sectionId)).has(String(mission._id))) throw httpError(404, 'Mission not found.');
   // The effective settings are copied into the session now: a later change never touches this play.
   const { values: settingsUsed } = await effectiveSettings(mission, gameType, sectionId);
+  const termId = await currentTermId();
 
   const studentId = req.user._id;
   const sessionId = new mongoose.Types.ObjectId();
@@ -126,6 +130,7 @@ export async function startMissionAttempt(req, res) {
       const session = await MissionSession.create({
         _id: sessionId, studentId, missionId, startedAt: now, seed, settingsUsed,
         ...(sectionId ? { sectionId } : {}),
+        ...(termId ? { termId } : {}),
         ...(dealt ? { labelling: { key: dealt.key, rounds: {} } } : {}),
         ...(CLINIC_GAMES.includes(gameType) ? { clinic: { v: 0, uses: {}, seen: {}, hints: 0, hinted: [] } } : {}),
         ...(PEST_GAMES.includes(gameType) ? { pest: { v: 0, ...recOf(null) } } : {}),
@@ -423,6 +428,7 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
     ...(PEST_GAMES.includes(gameType) && Array.isArray(breakdown?.discovered) ? { discovered: breakdown.discovered } : {}),
     ...(timer ? { timer } : {}),
     ...(session?.settingsUsed ? { settingsUsed: session.settingsUsed } : {}),
+    ...(session?.termId ? { termId: session.termId } : {}),
   });
 
   if (session) {

@@ -14,3 +14,4 @@ export { default as Notification, NOTIFICATION_TYPES } from './Notification.js';
 export { LessonVersion, ModuleVersion, CHANGE_TYPES } from './ContentVersion.js';
 export { default as ActivityLog, ACTIVITY_ENTITIES } from './ActivityLog.js';
 export { default as MissionSetting } from './MissionSetting.js';
+export { Term, TermSnapshot } from './Term.js';

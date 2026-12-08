@@ -53,6 +53,20 @@ async function loadActivityByStudent() {
   return (studentId) => byStudent.get(String(studentId)) ?? { attempts: [], progress: [] };
 }
 
+/**
+ * The activity lookup with only one term's attempts. Attempts from before
+ * terms existed (no termId) count in the first term.
+ */
+async function termActivity(termId) {
+  const [lookup, terms] = await Promise.all([loadActivityByStudent(), api.get('/terms/names')]);
+  const first = [...terms].sort((a, b) => new Date(a.startedAt) - new Date(b.startedAt))[0];
+  const inTerm = (a) => String(a.termId ?? first?._id ?? '') === String(termId);
+  return (studentId) => {
+    const entry = lookup(studentId);
+    return { ...entry, attempts: entry.attempts.filter(inTerm) };
+  };
+}
+
 /** Metrics, statuses and course-level analytics for a group of students. */
 async function analyzeStudents(students, course, { activityOf, sectionList: knownSections } = {}, now = new Date()) {
   const [lookup, sectionList, hiddenBySection] = await Promise.all([
@@ -157,10 +171,10 @@ export async function getInstructorDashboard(instructorId, { sectionId } = {}) {
  * Student Performance page: mastery heatmap and individual records.
  * @param {{ sectionId?: string, search?: string, status?: string }} filters
  */
-export async function getStudentPerformance(instructorId, { sectionId, search, status } = {}) {
+export async function getStudentPerformance(instructorId, { sectionId, search, status, termId } = {}) {
   {
     const { instructor, students } = await instructorStudents(instructorId, sectionId);
-    const analysis = await analyzeStudents(students, await getCourse());
+    const analysis = await analyzeStudents(students, await getCourse(), termId ? { activityOf: await termActivity(termId) } : {});
     const term = search?.trim().toLowerCase();
     const rows = analysis.rows.filter(
       (row) =>

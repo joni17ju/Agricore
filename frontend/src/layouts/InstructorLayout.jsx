@@ -24,7 +24,7 @@ const navGroups = (pendingCount, canEdit = false) => [
       { to: '/instructor/sections', label: 'Sections', icon: 'layers' },
       { to: '/instructor/game-settings', label: 'Game settings', icon: 'settings' },
       // Course content editors and the admin only.
-      ...(canEdit ? [{ to: '/instructor/activity', label: 'Activity log', icon: 'clock' }] : []),
+      ...(canEdit ? [{ to: '/instructor/activity', label: 'Activity log', icon: 'clock' }, { to: '/instructor/terms', label: 'Terms', icon: 'folder' }] : []),
     ],
   },
   {

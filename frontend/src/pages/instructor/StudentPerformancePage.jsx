@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { listTermNames } from '../../services/termService.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { PERFORMANCE_STATUS, PERFORMANCE_STATUS_LABELS } from '../../constants/rules.js';
 import { useAsync } from '../../hooks/useAsync.js';
@@ -21,9 +22,12 @@ export default function StudentPerformancePage() {
   const [status, setStatus] = useState('');
   const [search, setSearch] = useState('');
   const [viewing, setViewing] = useState(null);
+  const [termId, setTermId] = useState('');
+  const [terms, setTerms] = useState([]);
+  useEffect(() => { listTermNames().then(setTerms).catch(() => setTerms([])); }, []);
   const { data, error, isLoading, reload } = useAsync(
-    () => getStudentPerformance(user._id, { sectionId: sectionId || undefined, status: status || undefined, search }),
-    [user._id, sectionId, status, search],
+    () => getStudentPerformance(user._id, { sectionId: sectionId || undefined, status: status || undefined, search, termId: termId || undefined }),
+    [user._id, sectionId, status, search, termId],
   );
 
   if (isLoading && !data) return <LoadingState label="Loading performance…" />;
@@ -76,7 +80,21 @@ export default function StudentPerformancePage() {
     <div className="page">
       <PageHeader
         title="Student Performance Dashboard"
-        actions={<SectionFilter sections={data.sections} value={sectionId} onChange={setSectionId} allLabel="Filter by Section" />}
+        actions={(
+          <>
+            {terms.length > 0 && (
+              <div className="inline-select">
+                <SelectInput
+                  aria-label="Filter by term"
+                  value={termId}
+                  onChange={(event) => setTermId(event.target.value)}
+                  options={[{ value: '', label: 'All terms' }, ...terms.map((t) => ({ value: t._id, label: t.isCurrent ? `${t.name} (current)` : t.name }))]}
+                />
+              </div>
+            )}
+            <SectionFilter sections={data.sections} value={sectionId} onChange={setSectionId} allLabel="Filter by Section" />
+          </>
+        )}
       />
 
       <div className="stat-grid">
