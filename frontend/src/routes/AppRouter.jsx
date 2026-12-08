@@ -49,6 +49,7 @@ const PestLabCalibratePage = lazy(() => import('../pages/PestLabCalibratePage.js
 const RosterPage = lazy(() => import('../pages/instructor/RosterPage.jsx'));
 const AccountRequestsPage = lazy(() => import('../pages/instructor/AccountRequestsPage.jsx'));
 const ActivityLogPage = lazy(() => import('../pages/instructor/ActivityLogPage.jsx'));
+const GameSettingsPage = lazy(() => import('../pages/instructor/GameSettingsPage.jsx'));
 const SectionsPage = lazy(() => import('../pages/instructor/SectionsPage.jsx'));
 const StudentPerformancePage = lazy(() => import('../pages/instructor/StudentPerformancePage.jsx'));
 const InstructorLeaderboardPage = lazy(() => import('../pages/instructor/InstructorLeaderboardPage.jsx'));
@@ -107,6 +108,7 @@ export default function AppRouter() {
               <Route path="roster" element={<RosterPage />} />
               <Route path="requests" element={<AccountRequestsPage />} />
               <Route path="activity" element={<ActivityLogPage />} />
+              <Route path="game-settings" element={<GameSettingsPage />} />
               <Route path="sections" element={<SectionsPage />} />
               <Route path="performance" element={<StudentPerformancePage />} />
               <Route path="leaderboard" element={<InstructorLeaderboardPage />} />

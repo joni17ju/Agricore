@@ -429,6 +429,7 @@ function MissionPlayScreen() {
         {phase === 'intro' && (
           <MissionIntro
             intro={intro}
+            settings={mission.settings ?? null}
             lessonTo={`/student/lessons/${lesson._id}`}
             backTo={mapPath}
             bestScore={bestScore}

@@ -36,6 +36,8 @@ const missionAttemptSchema = new Schema(
       type: new Schema({ limitSeconds: Number, speedFactor: Number, accuracyXP: Number, speedBonusXP: Number, totalXP: Number }, { _id: false }),
       default: undefined,
     },
+    // The game settings this run was played with (snapshot at start, constants/gameSettings.js). Absent on older attempts.
+    settingsUsed: { type: Schema.Types.Mixed, default: undefined },
   },
   { collection: 'missionAttempts', timestamps: true },
 );

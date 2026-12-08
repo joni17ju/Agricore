@@ -4,6 +4,7 @@ import { rankSection } from './leaderboard.controller.js';
 import { listLessonOutlines } from './lesson.controller.js';
 import { missionForStudent } from '../utils/missionView.js';
 import { PLAYABLE } from '../utils/playableMissions.js';
+import { forStudentSection } from '../utils/gameSettings.js';
 
 /** How many of the top ranks the dashboard's leaderboard card shows. */
 const PREVIEW_ROWS = 5;
@@ -55,7 +56,8 @@ export async function getDashboard(req, res) {
   res.json({
     user: account,
     section: section ? { _id: section._id, sectionName: section.sectionName } : null,
-    course: { modules, lessons, missions: missions.map(missionForStudent) },
+    // Levels hidden for the student's section are left out (game settings).
+    course: { modules, lessons, missions: (await forStudentSection(missions, user.sectionId)).map(missionForStudent) },
     attempts,
     progress,
     leaderboard: { period: 'overall', totalStudents: ranking.length, rows },

@@ -55,13 +55,19 @@ async function loadActivityByStudent() {
 
 /** Metrics, statuses and course-level analytics for a group of students. */
 async function analyzeStudents(students, course, { activityOf, sectionList: knownSections } = {}, now = new Date()) {
-  const [lookup, sectionList] = await Promise.all([
+  const [lookup, sectionList, hiddenBySection] = await Promise.all([
     activityOf ?? loadActivityByStudent(),
     knownSections ?? api.get('/sections'),
+    // Levels a section hides (game settings) do not count for its students.
+    api.get('/game-settings/hidden').catch(() => ({})),
   ]);
+  const missionsFor = (sectionId) => {
+    const hidden = new Set(hiddenBySection?.[String(sectionId)] ?? []);
+    return hidden.size ? course.missions.filter((m) => !hidden.has(String(m._id))) : course.missions;
+  };
   const studentData = students.map((student) => {
     const { attempts, progress } = lookup(student._id);
-    const curriculum = buildStudentCurriculum({ ...course, attempts, progress });
+    const curriculum = buildStudentCurriculum({ ...course, missions: missionsFor(student.sectionId), attempts, progress });
     const metrics = computeStudentMetrics({ attempts, curriculum, missionsById: course.missionsById, now });
     return { student, attempts, curriculum, metrics };
   });
@@ -182,7 +188,8 @@ export async function getStudentPerformanceDetail(instructorId, studentId) {
     const sectionAnalysis = await analyzeStudents(peers, course);
     const row = sectionAnalysis.rows.find((item) => String(item.student._id) === String(studentId));
     const { attempts, progress } = await getStudentActivity(studentId);
-    const curriculum = buildStudentCurriculum({ ...course, attempts, progress });
+    const hidden = new Set(((await api.get('/game-settings/hidden').catch(() => ({})))?.[String(student.sectionId)]) ?? []);
+    const curriculum = buildStudentCurriculum({ ...course, missions: course.missions.filter((m) => !hidden.has(String(m._id))), attempts, progress });
 
     return {
       ...row,

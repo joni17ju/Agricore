@@ -2,6 +2,7 @@ import { BADGES_BY_CODE } from '../constants/badges.js';
 import { PERFORMANCE_RULES } from '../constants/rules.js';
 import { Mission, MissionAttempt, User } from '../models/index.js';
 import { playableModuleMissions } from './playableMissions.js';
+import { hiddenMissionIds } from './gameSettings.js';
 import { getBestAttemptsByMission, rankStudentsByXP } from './gamification.js';
 import { evaluateNewBadges } from './badgeRules.js';
 
@@ -20,15 +21,17 @@ import { evaluateNewBadges } from './badgeRules.js';
  * excludeAttemptId leaves one attempt out, to tell "you have just cleared this
  * module" from "you replayed a level in a module you cleared last week".
  */
-export async function findClearedModuleNumbers(studentId, modules, { excludeAttemptId = null } = {}) {
+export async function findClearedModuleNumbers(studentId, modules, { excludeAttemptId = null, sectionId = null } = {}) {
   const filter = { studentId, isPassed: true, ...(excludeAttemptId ? { _id: { $ne: excludeAttemptId } } : {}) };
   const passedIds = new Set((await MissionAttempt.distinct('missionId', filter)).map(String));
   if (passedIds.size === 0) return [];
 
+  // Levels hidden for the student's section (game settings) do not count.
+  const hidden = await hiddenMissionIds(sectionId);
   const cleared = [];
   for (const module of modules) {
     // Only playable levels count: an unpublished level never blocks or gives a clear.
-    const missions = await playableModuleMissions(module._id, { _id: 1 });
+    const missions = (await playableModuleMissions(module._id, { _id: 1 })).filter((m) => !hidden.has(String(m._id)));
     // A module with no missions is not "cleared" — there was nothing to clear.
     if (missions.length === 0) continue;
     if (missions.every((mission) => passedIds.has(String(mission._id)))) {

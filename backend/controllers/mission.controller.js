@@ -4,13 +4,16 @@ import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { validateMaxXP, validateScenario } from '../utils/missionValidation.js';
 import { missionForViewer } from '../utils/missionView.js';
 import { PLAYABLE as PUBLISHED, isPlayable as isPublished } from '../utils/playableMissions.js';
+import { forStudentSection } from '../utils/gameSettings.js';
 
 /** GET /api/missions?lessonId=... */
 export async function listMissions(req, res) {
   const filter = {};
   if (req.query.lessonId) filter.lessonId = toObjectId(req.query.lessonId, 'lessonId');
   // Students see published levels only; instructors see every level (unpublished ones are marked).
-  const missions = await Mission.find(req.user?.role === 'student' ? { ...filter, ...PUBLISHED } : filter).sort({ lessonId: 1, levelNumber: 1 }).lean();
+  const found = await Mission.find(req.user?.role === 'student' ? { ...filter, ...PUBLISHED } : filter).sort({ lessonId: 1, levelNumber: 1 }).lean();
+  // Students: levels hidden for their section are left out, and each carries its section's game settings.
+  const missions = req.user?.role === 'student' ? await forStudentSection(found, req.user.sectionId) : found;
   // Students never receive a photo-labelling answer key.
   res.json(missions.map((m) => missionForViewer(m, req.user)));
 }
@@ -18,8 +21,11 @@ export async function listMissions(req, res) {
 /** GET /api/missions/:id */
 export async function getMission(req, res) {
   const mission = await findOr404(Mission, req.params.id, 'Mission');
-  if (req.user?.role === 'student' && !isPublished(mission)) throw httpError(404, 'Mission not found.');
-  res.json(missionForViewer(mission, req.user));
+  if (req.user?.role !== 'student') return res.json(mission);
+  if (!isPublished(mission)) throw httpError(404, 'Mission not found.');
+  const [shown] = await forStudentSection([mission], req.user.sectionId);
+  if (!shown) throw httpError(404, 'Mission not found.');
+  res.json(missionForViewer(shown, req.user));
 }
 
 /**

@@ -36,6 +36,7 @@ export default function MissionIntro({
   onStart, startLabel = null, isStarting = false,
   resume = null, // { label, onResume }
   onTutorial = null,
+  settings = null, // the section's effective game settings (constants/gameSettings.js)
 }) {
   const uid = useId().replace(/:/g, '');
   const [skip, setSkip] = useHowtoSkip();
@@ -136,7 +137,14 @@ export default function MissionIntro({
               </div>
             )}
 
-            <p className="mi__pass"><Icon name="award" size={16} /> Score {PASSING_SCORE}% or more to pass and unlock the next level.</p>
+            <p className="mi__pass"><Icon name="award" size={16} /> Score {settings?.passMark ?? PASSING_SCORE}% or more to pass and unlock the next level.</p>
+            {(settings?.timePerSpecimenSeconds || settings?.maxTries) && (
+              <p className="mi__pass mi__settings">
+                <Icon name="settings" size={16} />
+                {settings.timePerSpecimenSeconds ? ` ${settings.timePerSpecimenSeconds} seconds on the clock for each specimen.` : ''}
+                {settings.maxTries ? ` ${settings.maxTries} ${settings.maxTries === 1 ? 'try' : 'tries'} for each photo.` : ''}
+              </p>
+            )}
 
             {intro.keys && (
               <details className="mi__keys">

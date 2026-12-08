@@ -13,3 +13,4 @@ export { default as Notification, NOTIFICATION_TYPES } from './Notification.js';
 // Version history of lessons and modules, and the activity log (utils/contentHistory.js).
 export { LessonVersion, ModuleVersion, CHANGE_TYPES } from './ContentVersion.js';
 export { default as ActivityLog, ACTIVITY_ENTITIES } from './ActivityLog.js';
+export { default as MissionSetting } from './MissionSetting.js';

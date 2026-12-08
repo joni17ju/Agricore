@@ -32,6 +32,7 @@ const LAB_STALE = 'The Bug Lab was updated with a clock and a speed bonus. Pleas
 const SESSION_GAMES = [...SEEDED_GAMES, ...LABELLING_GAMES, ...CLINIC_GAMES, ...PEST_GAMES];
 import { httpError, toObjectId } from '../utils/http.js';
 import { isPlayable as isPublished, playableLessonMissions } from '../utils/playableMissions.js';
+import { applySettings, effectiveSettings, hiddenMissionIds, isPassedWith } from '../utils/gameSettings.js';
 
 /** Attempts longer than this are treated as an idle tab, not real play time. */
 const MAX_TIME_SECONDS = 60 * 60;
@@ -88,6 +89,11 @@ export async function startMissionAttempt(req, res) {
   const mission = await Mission.findById(missionId).lean();
   if (!mission || !isPublished(mission)) throw httpError(404, 'Mission not found.');
   const gameType = await gameTypeOf(mission);
+  // A level hidden for the student's section cannot be played (game settings).
+  const sectionId = req.user.sectionId ?? null;
+  if ((await hiddenMissionIds(sectionId)).has(String(mission._id))) throw httpError(404, 'Mission not found.');
+  // The effective settings are copied into the session now: a later change never touches this play.
+  const { values: settingsUsed } = await effectiveSettings(mission, gameType, sectionId);
 
   const studentId = req.user._id;
   const sessionId = new mongoose.Types.ObjectId();
@@ -118,7 +124,8 @@ export async function startMissionAttempt(req, res) {
         ? dealCards(mission.scenarioData, seed, () => crypto.randomBytes(6).toString('hex'))
         : null;
       const session = await MissionSession.create({
-        _id: sessionId, studentId, missionId, startedAt: now, seed,
+        _id: sessionId, studentId, missionId, startedAt: now, seed, settingsUsed,
+        ...(sectionId ? { sectionId } : {}),
         ...(dealt ? { labelling: { key: dealt.key, rounds: {} } } : {}),
         ...(CLINIC_GAMES.includes(gameType) ? { clinic: { v: 0, uses: {}, seen: {}, hints: 0, hinted: [] } } : {}),
         ...(PEST_GAMES.includes(gameType) ? { pest: { v: 0, ...recOf(null) } } : {}),
@@ -129,6 +136,7 @@ export async function startMissionAttempt(req, res) {
         startedAt: session.startedAt,
         minSeconds: MIN_PLAY_SECONDS,
         seed: session.seed,
+        settings: settingsUsed,
         ...(dealt ? { labelling: { cards: dealt.cards } } : {}),
       });
     } catch (error) {
@@ -348,19 +356,24 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
   const elapsedSeconds = session
     ? (submittedAt - clockFrom.getTime()) / 1000
     : Number(timeSpentSeconds) || 0;
-  const limit = Number(mission.scenarioData?.timeLimitSeconds);
+  // The scenario as this play sees it: tries and the clock from the session's settings snapshot.
+  const playData = applySettings(gameType, mission.scenarioData, session?.settingsUsed);
+  const limit = Number(playData?.timeLimitSeconds);
   if (session && Number.isFinite(limit) && limit > 0 && 'timeRemainingSeconds' in answers) {
     const allowed = Math.max(0, limit - elapsedSeconds + 2);
     answers = { ...answers, timeRemainingSeconds: Math.min(Number(answers.timeRemainingSeconds) || 0, allowed) };
   }
 
   // Authoritative scoring, from the stored scenario rather than the request.
-  const { score, isPassed, breakdown } = scoreMission({
+  const scored = scoreMission({
     gameType,
-    scenarioData: mission.scenarioData,
+    scenarioData: playData,
     answers,
     context: { seed: session?.seed ?? null, labelling: session?.labelling ?? null, clinic: session?.clinic ?? null, pest: session?.pest ?? null },
   });
+  const { score, breakdown } = scored;
+  // The pass mark from the snapshot (70, exactly as before, when there is none).
+  const isPassed = isPassedWith(score, session?.settingsUsed);
   // A replay that fails (an action the season did not allow) records nothing.
   if (breakdown?.invalid) throw httpError(400, `These moves could not be checked: ${breakdown.error}`);
 
@@ -371,7 +384,7 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
    */
   const timer = PEST_GAMES.includes(gameType) && session
     ? (() => {
-      const limitSeconds = timeLimitOf(mission.scenarioData);
+      const limitSeconds = timeLimitOf(playData);
       const factor = session.timerStartedAt ? speedFactor(elapsedSeconds, limitSeconds) : 0;
       return { limitSeconds, speedFactor: Math.round(factor * 1000) / 1000, ...speedXp({ maxXP: mission.maxXP, score, factor }) };
     })()
@@ -409,6 +422,7 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
     // Pest Identification: the Pest Dex cards identified correctly (the server's scoring, never the browser).
     ...(PEST_GAMES.includes(gameType) && Array.isArray(breakdown?.discovered) ? { discovered: breakdown.discovered } : {}),
     ...(timer ? { timer } : {}),
+    ...(session?.settingsUsed ? { settingsUsed: session.settingsUsed } : {}),
   });
 
   if (session) {
@@ -423,7 +437,9 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
    * attempt, otherwise in-progress. Lock state is not written here — it stays
    * derived from prior-lesson completion on the client.
    */
-  const levels = await playableLessonMissions(lesson._id, { _id: 1 });
+  // Levels hidden for the student's section do not count.
+  const hidden = await hiddenMissionIds(student.sectionId);
+  const levels = (await playableLessonMissions(lesson._id, { _id: 1 })).filter((l) => !hidden.has(String(l._id)));
   const passed = await MissionAttempt.distinct('missionId', {
     studentId: student._id,
     missionId: { $in: levels.map((l) => l._id) },
@@ -455,7 +471,7 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
   try {
     const attempts = await MissionAttempt.find({ studentId: student._id });
     const modules = await Module.find().select('_id moduleNumber title');
-    const clearedModuleNumbers = await findClearedModuleNumbers(student._id, modules);
+    const clearedModuleNumbers = await findClearedModuleNumbers(student._id, modules, { sectionId: student.sectionId });
 
     // First pass of this mission: replays should not notify again.
     if (isPassed && !previousAttempts.some((a) => a.isPassed)) {
@@ -464,7 +480,7 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
 
     // Module cleared, only on the attempt that completed it.
     const clearedBefore = new Set(
-      await findClearedModuleNumbers(student._id, modules, { excludeAttemptId: attempt._id }),
+      await findClearedModuleNumbers(student._id, modules, { excludeAttemptId: attempt._id, sectionId: student.sectionId }),
     );
     for (const moduleNumber of clearedModuleNumbers) {
       if (clearedBefore.has(moduleNumber)) continue;
@@ -552,7 +568,7 @@ async function labellingSession(req) {
   if (!roundsOf(mission.scenarioData).some((r) => r.id === roundId)) throw httpError(400, 'Unknown round.');
   const rec = session.labelling.rounds?.[roundId] ?? {};
   if (rec.solved || rec.revealed) throw httpError(409, 'This round is already finished.');
-  return { session, mission, roundId, rec, rules: labellingRules(mission.scenarioData) };
+  return { session, mission, roundId, rec, rules: labellingRules(applySettings(GAME_TYPES.PHOTO_LABELLING, mission.scenarioData, session.settingsUsed)) };
 }
 
 /*
@@ -836,7 +852,7 @@ export async function pestTimerRoute(req, res) {
     await MissionSession.updateOne({ _id: session._id, status: SESSION_STATUS.IN_PROGRESS, timerStartedAt: { $exists: false } }, { $set: { timerStartedAt: now } });
     startedAt = (await MissionSession.findById(session._id).select('timerStartedAt').lean())?.timerStartedAt ?? null;
   }
-  const limitSeconds = timeLimitOf(mission.scenarioData);
+  const limitSeconds = timeLimitOf(applySettings(GAME_TYPES.PEST_ID, mission.scenarioData, session.settingsUsed));
   const now = Date.now();
   const elapsedSeconds = startedAt ? Math.max(0, (now - new Date(startedAt).getTime()) / 1000) : 0;
   res.json({
