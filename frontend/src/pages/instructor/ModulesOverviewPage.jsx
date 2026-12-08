@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { getCourseStructure } from '../../services/moduleService.js';
@@ -6,6 +7,7 @@ import AddModuleTile from '../../components/instructor/AddModuleTile.jsx';
 import InstructorModuleCard from '../../components/instructor/InstructorModuleCard.jsx';
 import ContentManagedNote from '../../components/instructor/ContentManagedNote.jsx';
 import ArchivedList from '../../components/history/ArchivedList.jsx';
+import ModuleHistoryDrawer from '../../components/history/ModuleHistoryDrawer.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { canEditCourseContent } from '../../utils/contentPermission.js';
 
@@ -15,6 +17,7 @@ export default function ModulesOverviewPage() {
   const { user } = useAuth();
   const canEdit = canEditCourseContent(user);
   const { data: structure, error, isLoading, reload } = useAsync(getCourseStructure, []);
+  const [historyOf, setHistoryOf] = useState(null);
 
   if (isLoading && !structure) return <LoadingState label="Loading modules…" />;
   if (error) return <ErrorState error={error} onRetry={reload} />;
@@ -40,12 +43,14 @@ export default function ModulesOverviewPage() {
             lessonCount={entry.lessons.length}
             missionCount={entry.lessons.reduce((sum, item) => sum + item.missions.length, 0)}
             mediaCount={entry.lessons.reduce((sum, item) => sum + item.lesson.mediaAssets.length, 0)}
+            onHistory={canEdit ? (module) => setHistoryOf(module) : undefined}
           />
         ))}
         {/* Last grid slot, so it wraps to the next row with the cards. */}
         {canEdit && <AddModuleTile nextNumber={nextNumber} onCreated={reload} />}
       </div>
       {canEdit && <div style={{ marginTop: 'var(--space-6)' }}><ArchivedList kind="module" onChanged={reload} /></div>}
+      {canEdit && historyOf && <ModuleHistoryDrawer isOpen={Boolean(historyOf)} onClose={() => setHistoryOf(null)} module={historyOf} onRestored={reload} />}
     </div>
   );
 }

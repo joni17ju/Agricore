@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import ErrorBoundary from '../components/common/ErrorBoundary.jsx';
 import { PageLoader } from '../components/common/Display.jsx';
 import { ROLES } from '../constants/roles.js';
@@ -48,7 +48,6 @@ const LabellingCalibratePage = lazy(() => import('../pages/LabellingCalibratePag
 const PestLabCalibratePage = lazy(() => import('../pages/PestLabCalibratePage.jsx'));
 const RosterPage = lazy(() => import('../pages/instructor/RosterPage.jsx'));
 const AccountRequestsPage = lazy(() => import('../pages/instructor/AccountRequestsPage.jsx'));
-const ActivityLogPage = lazy(() => import('../pages/instructor/ActivityLogPage.jsx'));
 const GameSettingsPage = lazy(() => import('../pages/instructor/GameSettingsPage.jsx'));
 const TermsPage = lazy(() => import('../pages/instructor/TermsPage.jsx'));
 const SectionsPage = lazy(() => import('../pages/instructor/SectionsPage.jsx'));
@@ -108,7 +107,8 @@ export default function AppRouter() {
               <Route path="modules/:moduleId/lessons/:lessonId" element={<LessonEditorPage />} />
               <Route path="roster" element={<RosterPage />} />
               <Route path="requests" element={<AccountRequestsPage />} />
-              <Route path="activity" element={<ActivityLogPage />} />
+              {/* The activity log now lives in each module's History button. */}
+              <Route path="activity" element={<Navigate to="/instructor/modules" replace />} />
               <Route path="game-settings" element={<GameSettingsPage />} />
               <Route path="terms" element={<TermsPage />} />
               <Route path="sections" element={<SectionsPage />} />

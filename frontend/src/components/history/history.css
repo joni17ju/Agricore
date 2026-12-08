@@ -1,4 +1,4 @@
-/* Version history drawer, comparison and the activity log page. */
+/* Version history drawer, comparison, the archived list and a module's History drawer. */
 .history-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
 .history-list__item {
   display: grid;
@@ -43,21 +43,6 @@
 .archived-list li:first-child { border-top: 0; }
 .archived-list .btn { min-height: 44px; }
 
-.activity-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-3); align-items: end; margin-bottom: var(--space-4); }
-.activity-filters select, .activity-filters input { min-height: 44px; }
-.activity-table-wrap { overflow-x: auto; }
-.activity-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
-.activity-table th, .activity-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-.activity-table th { font-weight: 700; white-space: nowrap; }
-.activity-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-4); }
-.activity-pager .btn { min-height: 44px; }
-@media (max-width: 640px) {
-  .activity-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .activity-table tr { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--border); }
-  .activity-table td { border: 0; padding: 2px 0; }
-  .activity-table td::before { content: attr(data-label) ': '; font-weight: 700; }
-}
-
 
 /* Terms page (pages/instructor/TermsPage.jsx). */
 .terms-page { display: grid; gap: var(--space-4); }
@@ -71,4 +56,3 @@
 .term-snapshot ul { padding-left: var(--space-4); }
 .term-snapshot__module, .term-snapshot__lesson { min-height: 44px; width: 100%; text-align: left; background: none; border: 0; padding: var(--space-2); border-radius: var(--radius-md); color: inherit; cursor: pointer; overflow-wrap: anywhere; }
 .term-snapshot__module:hover, .term-snapshot__lesson:hover { background: var(--surface-muted); }
-.activity-user { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35em; }

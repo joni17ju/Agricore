@@ -18,6 +18,7 @@ import ReorderableLessonList from '../../components/instructor/ReorderableLesson
 import ContentManagedNote from '../../components/instructor/ContentManagedNote.jsx';
 import HistoryDrawer from '../../components/history/HistoryDrawer.jsx';
 import ArchivedList from '../../components/history/ArchivedList.jsx';
+import ModuleHistoryDrawer from '../../components/history/ModuleHistoryDrawer.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { canEditCourseContent } from '../../utils/contentPermission.js';
 import { ModuleCover, gameIcon } from '../../components/student/CourseMap.jsx';
@@ -32,6 +33,7 @@ export default function ModuleLessonsPage() {
   const { data: structure, error, isLoading, reload } = useAsync(getCourseStructure, []);
   const [addOpen, setAddOpen] = useState(false);
   const [isReordering, setIsReordering] = useState(false);
+  const [moduleHistoryOpen, setModuleHistoryOpen] = useState(false);
   const entry = structure?.find((item) => item.module._id === moduleId);
 
   /** Persist a new lesson order, then refresh so numbering comes from the server. */
@@ -69,7 +71,12 @@ export default function ModuleLessonsPage() {
         subtitle={`${lessons.length} lesson${lessons.length === 1 ? '' : 's'} · select a lesson to edit its content, media and missions`}
         backTo="/instructor/modules"
         backLabel="Back to modules"
-        actions={canEdit ? <Button icon="plus" onClick={() => setAddOpen(true)}>Add Lesson</Button> : null}
+        actions={canEdit ? (
+          <>
+            <Button variant="secondary" icon="clock" onClick={() => setModuleHistoryOpen(true)}>History</Button>
+            <Button icon="plus" onClick={() => setAddOpen(true)}>Add Lesson</Button>
+          </>
+        ) : null}
       />
 
       {!canEdit && <ContentManagedNote />}
@@ -109,6 +116,7 @@ export default function ModuleLessonsPage() {
       />}
 
       {canEdit && <ArchivedList kind="lesson" moduleId={module._id} onChanged={reload} />}
+      {canEdit && <ModuleHistoryDrawer isOpen={moduleHistoryOpen} onClose={() => setModuleHistoryOpen(false)} module={module} onRestored={reload} />}
 
       <AddLessonModal
         isOpen={addOpen}
@@ -224,7 +232,7 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
   };
 
   return (
-    <Card title="Module settings" icon="settings" actions={<Button variant="secondary" size="sm" icon="clock" onClick={() => setHistoryOpen(true)}>History</Button>}>
+    <Card title="Module settings" icon="settings" actions={<Button variant="secondary" size="sm" icon="layers" onClick={() => setHistoryOpen(true)}>Versions</Button>}>
       <div className="row" style={{ alignItems: 'flex-end' }}>
         <div style={{ flex: 1, minWidth: 220 }}>
           <TextInput label="Module title" value={title} onChange={(event) => setTitle(event.target.value)} />

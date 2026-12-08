@@ -8,14 +8,21 @@ import { ModuleCover, gameIcon, moduleDescription } from '../student/CourseMap.j
  * Module card for the instructor's modules overview.
  * Reuses the student module card's shape, cover and styling (.module-card*),
  * swapping student progress for authoring counts and an edit affordance.
+ * With `onHistory` (only for people who may see the history) a "History"
+ * button sits on the cover, next to the card link rather than inside it.
  */
-export default function InstructorModuleCard({ module, lessonCount, missionCount, mediaCount, index }) {
+export default function InstructorModuleCard({ module, lessonCount, missionCount, mediaCount, index, onHistory }) {
 
   return (
+    <div className="module-card-wrap anim-fade-up" style={{ '--i': index }}>
+    {onHistory && (
+      <button type="button" className="module-card__history" onClick={(event) => onHistory(module, event.currentTarget)} aria-label={`History of Module ${module.moduleNumber}: ${module.title}`}>
+        <Icon name="clock" size={16} /> History
+      </button>
+    )}
     <Link
       to={`/instructor/modules/${module._id}`}
-      className="module-card module-card--available anim-fade-up"
-      style={{ '--i': index }}
+      className="module-card module-card--available"
       aria-label={`Edit Module ${module.moduleNumber}: ${module.title}`}
     >
       <div className="module-card__cover">
@@ -46,5 +53,6 @@ export default function InstructorModuleCard({ module, lessonCount, missionCount
         </div>
       </div>
     </Link>
+    </div>
   );
 }

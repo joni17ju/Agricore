@@ -186,36 +186,86 @@ describe('permissions', () => {
       ['GET', `/lessons/${fx.lesson._id}/versions`],
       ['POST', `/lessons/${fx.lesson._id}/versions/1/restore`],
       ['DELETE', `/lessons/${fx.lesson._id}`],
-      ['GET', '/activity-log'],
+      ['GET', `/modules/${fx.module._id}/activity`],
+      ['GET', `/modules/${fx.module._id}/activity/export`],
       ['GET', `/modules/${fx.module._id}/versions`],
     ]) {
       assert.equal((await ctx.call(method, path, { token: otherToken })).status, 403, `${method} ${path} (no edit)`);
       assert.equal((await ctx.call(method, path, { token: fx.tokens.ana })).status, 403, `${method} ${path} (student)`);
     }
-    assert.equal((await ctx.call('GET', '/activity-log', { token: adminToken })).status, 200);
+    assert.equal((await ctx.call('GET', `/modules/${fx.module._id}/activity`, { token: adminToken })).status, 200);
     assert.equal((await ctx.call('GET', `/lessons/${fx.lesson._id}/versions`, { token: adminToken })).status, 200);
   });
 });
 
-describe('the activity log', () => {
-  test('filters, paging, CSV, and never any content or secrets', async () => {
+describe('the history of one module', () => {
+  const url = (q = '') => `/modules/${fx.module._id}/activity${q}`;
+  test('only this module, its lessons and its levels; filters, paging and CSV; never content', async () => {
     await editLesson({ contentBody: '<p>Secret answer text: CHOICE-B</p>' });
     await ctx.call('PATCH', `/modules/${fx.module._id}`, { token: T(), body: { title: 'Pests' } });
-    const all = await ctx.call('GET', '/activity-log?limit=1', { token: T() });
-    assert.deepEqual([all.body.total, all.body.items.length, all.body.pages], [2, 1, 2]);
-    assert.equal((await ctx.call('GET', '/activity-log?entityType=module', { token: T() })).body.total, 1);
-    assert.equal((await ctx.call('GET', `/activity-log?actorId=${fx.teachA._id}&action=edit`, { token: T() })).body.total, 2);
-    assert.equal((await ctx.call('GET', '/activity-log?q=pests', { token: T() })).body.total, 1);
-    assert.equal((await ctx.call('GET', '/activity-log?from=2999-01-01', { token: T() })).body.total, 0);
-    assert.equal((await ctx.call('GET', '/activity-log?from=bad', { token: T() })).status, 400);
-    const text = JSON.stringify(await logs());
-    assert.ok(!/CHOICE-B|<p>|passwordHash|\$2[aby]\$|joinPassword/.test(text), 'field names only');
-    const csv = await fetch(`${ctx.base}/activity-log/export`, { headers: { Authorization: `Bearer ${T()}` } });
+    await ctx.call('PUT', `/game-settings/${fx.mission._id}`, { token: T(), body: { sectionId: fx.sectionA._id, values: { passMark: 80 } } });
+    // Another module's entry never shows here.
+    const otherModule = new ctx.models.Module.base.Types.ObjectId();
+    await ctx.models.ActivityLog.create({ entityType: 'module', entityId: otherModule, entityTitle: 'Other', action: 'edit', actorName: 'X', actorRole: 'instructor' });
+
+    const all = (await ctx.call('GET', url(), { token: T() })).body;
+    assert.equal(all.total, 3);
+    assert.deepEqual(all.items.map((e) => e.type), ['settings', 'edited', 'edited']);
+    assert.match(all.items[0].sentence, /^changed the pass mark of Level 1 to 80 for /);
+    assert.equal(all.items[2].sentence, `edited the lesson ${fx.lesson.title}`);
+    assert.equal(String(all.items[2].lessonId), String(fx.lesson._id));
+    assert.ok(all.lessons.some((l) => String(l._id) === String(fx.lesson._id)));
+    assert.deepEqual(all.people.map((p) => p.name), ['TeachA Tester']);
+    assert.ok(!all.items.some((e) => e.entityTitle === 'Other'));
+
+    const count = async (q) => (await ctx.call('GET', url(q), { token: T() })).body.total;
+    assert.equal(await count('?kind=module'), 1);
+    assert.equal(await count('?kind=lessons'), 1);
+    assert.equal(await count(`?kind=lessons&lessonId=${fx.lesson._id}`), 1);
+    assert.equal(await count('?kind=settings'), 1);
+    assert.equal(await count(`?actorId=${fx.teachA._id}`), 3);
+    assert.equal(await count('?actorId=system'), 0);
+    assert.equal((await ctx.call('GET', url('?kind=bad'), { token: T() })).status, 400);
+    assert.equal((await ctx.call('GET', url(`?kind=lessons&lessonId=${otherModule}`), { token: T() })).status, 400);
+    assert.equal((await ctx.call('GET', `/modules/${otherModule}/activity`, { token: T() })).status, 404);
+
+    // "Load more": two pages with no gap and no repeat.
+    const first = (await ctx.call('GET', url('?limit=2'), { token: T() })).body;
+    assert.equal(first.items.length, 2);
+    assert.ok(first.nextCursor);
+    const second = (await ctx.call('GET', url(`?limit=2&cursor=${first.nextCursor}`), { token: T() })).body;
+    assert.deepEqual([...first.items, ...second.items].map((e) => String(e._id)), all.items.map((e) => String(e._id)));
+    assert.equal(second.nextCursor, null);
+    assert.equal(second.lessons, undefined);
+
+    const text = JSON.stringify(all) + JSON.stringify(await logs());
+    assert.ok(!/CHOICE-B|<p>|passwordHash|\$2[aby]\$|joinPassword|@/.test(text), 'field names only, no emails');
+
+    const csv = await fetch(`${ctx.base}/modules/${fx.module._id}/activity/export?kind=settings`, { headers: { Authorization: `Bearer ${T()}` } });
     assert.match(csv.headers.get('content-type'), /text\/csv/);
     const body = await csv.text();
-    assert.match(body, /"Date","User","Role","Action"/);
+    const lines = body.trim().split('\r\n');
+    assert.match(lines[0], /"Date","User","Role","Type","What happened"/);
+    assert.equal(lines.length, 2, 'the CSV has the same filter as the list');
+    assert.match(lines[1], /"Setting changed","TeachA Tester changed the pass mark/);
     assert.ok(!body.includes('CHOICE-B'));
     assert.equal(csvCell('=SUM(A1)'), `"'=SUM(A1)"`, 'spreadsheet formulas are made harmless');
+  });
+
+  test('created, restored, archived and original entries read in easy words', async () => {
+    await applyHistory(ctx.models, await planHistory(ctx.models));
+    await editLesson({ title: 'Renamed' });
+    await ageHistory();
+    await editLesson({ title: 'Renamed again' });
+    await ctx.call('POST', `/lessons/${fx.lesson._id}/versions/1/restore`, { token: T() });
+    await ctx.call('DELETE', `/lessons/${fx.lesson._id}`, { token: T() });
+    const items = (await ctx.call('GET', url('?kind=lessons'), { token: T() })).body.items;
+    const types = items.map((e) => e.type);
+    assert.equal(types[0], 'archived');
+    assert.match(items[0].sentence, /^archived the lesson /);
+    assert.ok(items.some((e) => e.type === 'restored' && /^restored version 1 of the lesson /.test(e.sentence)));
+    const original = items.find((e) => e.type === 'original');
+    assert.ok(original && original.actorName === 'System' && original.role === 'system');
   });
 });
 

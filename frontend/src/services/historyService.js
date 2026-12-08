@@ -32,19 +32,24 @@ const query = (filters = {}) => {
   return text ? `?${text}` : '';
 };
 
-export const listActivity = (filters) => api.get(`/activity-log${query(filters)}`);
-export const activityOptions = () => api.get('/activity-log/options');
+/**
+ * The history of one module: the module, its lessons and its levels' game
+ * settings, newest first. filters: kind (all, module, lessons, settings),
+ * lessonId, actorId, cursor (for "Load more").
+ */
+export const moduleActivity = (moduleId, filters) => api.get(`/modules/${moduleId}/activity${query(filters)}`);
 
-/** Downloads the filtered log as a CSV file. */
-export async function downloadActivityCsv(filters) {
+/** Downloads the filtered history of one module as a CSV file. */
+export async function downloadModuleActivityCsv(moduleId, filters, title = 'module') {
   const root = (import.meta.env.VITE_API_URL ?? 'http://localhost:5000/api').replace(/\/$/, '');
-  const response = await fetch(`${root}/activity-log/export${query(filters)}`, { headers: { Authorization: `Bearer ${getToken()}` } });
+  const response = await fetch(`${root}/modules/${moduleId}/activity/export${query(filters)}`, { headers: { Authorization: `Bearer ${getToken()}` } });
   if (!response.ok) throw new ServiceError('We could not make the CSV file. Please try again.', response.status);
   const blob = await response.blob();
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `agricore-activity-${new Date().toISOString().slice(0, 10)}.csv`;
+  const slug = String(title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'module';
+  link.download = `agricore-history-${slug}-${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.append(link);
   link.click();
   link.remove();

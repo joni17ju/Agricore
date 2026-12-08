@@ -17,15 +17,27 @@ const TYPE_TONE = { created: 'green', edited: 'blue', restored: 'amber', baselin
 
 /**
  * The version history of a lesson or module, in a drawer at the right edge
- * (close button, Esc and a focus trap come from Modal). Pick a version to see
- * it read only, rendered exactly as students see a lesson; compare it with
- * the current version; or restore it (saved as a NEW version, nothing is
- * deleted). Restore is shown only when `canRestore`.
+ * (close button, Esc and a focus trap come from Modal).
  *
  * @param {{ isOpen: boolean, onClose: () => void, kind: 'lesson' | 'module', id: string,
  *   title: string, canRestore?: boolean, onRestored?: (result) => void }} props
  */
 export default function HistoryDrawer({ isOpen, onClose, kind, id, title, canRestore = true, onRestored }) {
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} placement="drawer" size="lg" title={`History: ${title}`} description="Every saved version. Nothing is ever deleted.">
+      <VersionsPanel active={isOpen} kind={kind} id={id} canRestore={canRestore} onRestored={onRestored} />
+    </Modal>
+  );
+}
+
+/**
+ * The versions of one lesson or module. Pick a version to see it read only,
+ * rendered exactly as students see a lesson; compare it with the current
+ * version; or restore it (saved as a NEW version, nothing is deleted).
+ * Restore is shown only when `canRestore`. Also used inside a module's
+ * History drawer ("View versions").
+ */
+export function VersionsPanel({ active = true, kind, id, canRestore = true, onRestored }) {
   const toast = useToast();
   const [versions, setVersions] = useState(null);
   const [error, setError] = useState('');
@@ -47,11 +59,11 @@ export default function HistoryDrawer({ isOpen, onClose, kind, id, title, canRes
   }, [kind, id]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!active) return;
     setSelected(null);
     setMode('preview');
     load();
-  }, [isOpen, load]);
+  }, [active, load]);
 
   const open = async (number) => {
     setMode('preview');
@@ -82,7 +94,7 @@ export default function HistoryDrawer({ isOpen, onClose, kind, id, title, canRes
   const isCurrent = selected && selected.versionNumber === latest;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} placement="drawer" size="lg" title={`History: ${title}`} description="Every saved version. Nothing is ever deleted.">
+    <>
       {error && <p className="form-error" role="alert">{error}</p>}
       {!versions && !error && <LoadingState compact label="Loading history…" />}
 
@@ -164,6 +176,6 @@ export default function HistoryDrawer({ isOpen, onClose, kind, id, title, canRes
         message="Its content becomes the current version. It is saved as a new version, so nothing is lost and you can go back again."
         confirmLabel="Restore"
       />
-    </Modal>
+    </>
   );
 }
