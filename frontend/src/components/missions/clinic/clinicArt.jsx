@@ -9,7 +9,7 @@
  *   LeafSpecimen      one leaf (or a photo) with its spots, for the zoom scope
  *   UndersideView, RootsView, MicroscopeView, CompareView   what the tools show
  */
-import { memo, useId } from 'react';
+import { memo, useEffect, useId, useState } from 'react';
 
 export const INK = '#2f3a2a';
 const S = { stroke: INK, strokeWidth: 3, strokeLinejoin: 'round', strokeLinecap: 'round' };
@@ -120,11 +120,53 @@ function PlantSpots({ spots = [], box }) {
   return seen.map((s, i) => <circle key={s.id} cx={box[0] + (s.x / 100) * box[2]} cy={box[1] + ((s.y / 100) * box[3] + i * 3)} r="3.2" fill={color(s.look)} stroke={INK} strokeWidth="1" />);
 }
 
+/** A leaf photo (from the hand lens clue) in the shape LeafSpecimen takes; the same picture is base and reveal. */
+export const leafShot = (ph) => (ph?.src ? { base: ph.src, reveal: ph.src } : null);
+
+/*
+ * Where a real plant photo sits in the pot (viewBox units). The cut-out is
+ * fitted in a box above the pot, its stem base (anchor) put on the soil just
+ * behind the rim, so the pot's front edge hides the cut.
+ */
+export const PHOTO_BOX = Object.freeze({ cx: 60, base: 106, maxW: 104, maxH: 100 });
+export function photoPlacement(photo) {
+  const ar = photo?.w > 0 && photo?.h > 0 ? photo.w / photo.h : 0.8;
+  const k = photo?.scale ?? 1;
+  let h = PHOTO_BOX.maxH * k;
+  let w = h * ar;
+  if (w > PHOTO_BOX.maxW * k) {
+    w = PHOTO_BOX.maxW * k;
+    h = w / ar;
+  }
+  // A mirrored photo is flipped around the pot centre, so its anchor still lands there.
+  const [ax, ay] = photo?.anchor ?? [0.5, 1];
+  const r = (v) => Math.round(v * 100) / 100;
+  return { x: r(PHOTO_BOX.cx - ax * w), y: r(PHOTO_BOX.base - ay * h), w: r(w), h: r(h) };
+}
+
 /**
  * A plant in its pot (viewBox 0 0 120 150). look: healthy | wilted | yellow |
- * mottled | stunted | pale | scorched.
+ * mottled | stunted | pale | scorched. With photo (a real cut-out), the photo
+ * is the plant; the drawing comes back if the photo cannot load.
  */
-export const PottedPlant = memo(function PottedPlant({ crop, look = 'healthy', spots = [], fruit = true, className = '', title }) {
+export const PottedPlant = memo(function PottedPlant({ crop, look = 'healthy', spots = [], fruit = true, className = '', title, photo = null, big = false }) {
+  const pid = useId().replace(/:/g, '');
+  const [shot, setShot] = useState({ src: null, state: 'loading' });
+  const src = photo ? (big ? photo.src : photo.small || photo.src) : null;
+  const state = shot.src === src ? shot.state : 'loading';
+  const usePhoto = Boolean(src) && state !== 'failed';
+  // The photo shows once it has loaded; if it cannot load, the drawing comes back.
+  useEffect(() => {
+    if (!src) return undefined;
+    let live = true;
+    const img = new Image();
+    img.onload = () => live && setShot({ src, state: 'ok' });
+    img.onerror = () => live && setShot({ src, state: 'failed' });
+    img.src = src;
+    return () => {
+      live = false;
+    };
+  }, [src]);
   const c = cropOf(crop);
   const col = leafColors(look);
   const droop = look === 'wilted' ? 1 : 0;
@@ -182,14 +224,47 @@ export const PottedPlant = memo(function PottedPlant({ crop, look = 'healthy', s
       </g>
     );
   }
+  const at = usePhoto ? photoPlacement(photo) : null;
   return (
-    <svg className={`pc-plant ${look === 'wilted' ? 'is-wilted' : ''} ${className}`} viewBox="0 0 120 150" role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : 'true'} focusable="false">
+    <svg className={`pc-plant ${look === 'wilted' && !usePhoto ? 'is-wilted' : ''} ${usePhoto ? 'is-photo' : ''} ${className}`} viewBox="0 0 120 150" role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : 'true'} focusable="false">
       <ellipse cx="60" cy="144" rx="36" ry="5" fill="#000" opacity="0.12" />
-      <g className="pc-plant__body" style={{ transformOrigin: '60px 104px', transform: `scale(${scale})` }}>
-        {body}
-        <MottleDots look={look} box={[30, 30, 60, 60]} />
-        <PlantSpots spots={spots} box={[34, 34, 52, 56]} />
-      </g>
+      {usePhoto ? (
+        <g className="pc-plant__photo">
+          <defs>
+            {/* A very light warm grade and a thin soft light edge, so the photo sits in the drawn scene */}
+            <filter id={`pw${pid}`} x="-4%" y="-4%" width="108%" height="108%" colorInterpolationFilters="sRGB">
+              <feColorMatrix type="matrix" values="1.03 0.02 0 0 0.01  0 1.01 0 0 0.005  0 0.01 0.95 0 0  0 0 0 1 0" result="warm" />
+              <feMorphology in="SourceAlpha" operator="dilate" radius="0.3" result="grow" />
+              <feGaussianBlur in="grow" stdDeviation="0.35" result="soft" />
+              <feFlood floodColor="#fff6dc" floodOpacity="0.55" />
+              <feComposite in2="soft" operator="in" result="edge" />
+              <feMerge><feMergeNode in="edge" /><feMergeNode in="warm" /></feMerge>
+            </filter>
+            <filter id={`ps${pid}`} x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="1.6" /></filter>
+          </defs>
+          {/* A neutral placeholder until the photo has loaded */}
+          {state !== 'ok' && <path className="pc-plant__wait" d="M60 104 C30 100 30 40 60 30 C90 40 90 100 60 104 Z" fill="#cfdcc4" opacity="0.55" />}
+          {/* The soft contact shadow on the soil */}
+          <ellipse cx="60" cy="100" rx="22" ry="3.4" fill="#2b1d10" opacity="0.32" filter={`url(#ps${pid})`} />
+          <image
+            href={src}
+            x={at.x}
+            y={at.y}
+            width={at.w}
+            height={at.h}
+            preserveAspectRatio="none"
+            filter={`url(#pw${pid})`}
+            transform={photo.flip ? `translate(${2 * PHOTO_BOX.cx} 0) scale(-1 1)` : undefined}
+            opacity={state === 'ok' ? 1 : 0}
+          />
+        </g>
+      ) : (
+        <g className="pc-plant__body" style={{ transformOrigin: '60px 104px', transform: `scale(${scale})` }}>
+          {body}
+          <MottleDots look={look} box={[30, 30, 60, 60]} />
+          <PlantSpots spots={spots} box={[34, 34, 52, 56]} />
+        </g>
+      )}
       {/* The pot */}
       <path d="M32 104 H88 L82 142 H38 Z" fill="#e0794a" {...S} />
       <rect x="28" y="98" width="64" height="12" rx="4" fill="#ef8b58" {...S} />
@@ -294,6 +369,40 @@ export function LeafSpecimen({ crop, look = 'healthy', spots = [], zoom = 1, pho
       <path d={leafPathFor(crop)} fill="none" stroke={INK} strokeWidth="1.4" strokeLinejoin="round" />
       {review}
     </svg>
+  );
+}
+
+/**
+ * A close-up photo from a tool (stem or roots). Neutral placeholder while it
+ * loads; the drawing (fallback) if it cannot load.
+ */
+export function ViewPhoto({ photo, alt, fallback = null }) {
+  const [shot, setShot] = useState({ src: null, state: 'loading' });
+  const state = shot.src === photo?.src ? shot.state : 'loading';
+  if (!photo?.src || state === 'failed') return fallback;
+  return (
+    <div className={`pc-viewphoto ${state === 'ok' ? 'is-ready' : ''}`}>
+      <img src={photo.src} width={photo.w || undefined} height={photo.h || undefined} alt={alt} decoding="async" onLoad={() => setShot({ src: photo.src, state: 'ok' })} onError={() => setShot({ src: photo.src, state: 'failed' })} />
+    </div>
+  );
+}
+
+const VIEW_NAME = { plant: 'Plant', leaf: 'Leaf', stem: 'Stem and roots' };
+/** Who took the real photos of a plant (shown only after the level). */
+export function PhotoCredits({ credits, className = '' }) {
+  if (!credits?.length) return null;
+  return (
+    <p className={`pc-credits ${className}`}>
+      <strong>Photos:</strong>{' '}
+      {credits.map((c, i) => (
+        <span key={i}>
+          {i > 0 ? '; ' : ''}
+          {VIEW_NAME[c.view] ?? 'Photo'} by {c.author || 'unknown'},{' '}
+          {c.licenceUrl ? <a href={c.licenceUrl} target="_blank" rel="noreferrer">{c.licence}</a> : c.licence}
+          {c.source ? <>, <a href={c.source} target="_blank" rel="noreferrer">source</a></> : null}
+        </span>
+      ))}
+    </p>
   );
 }
 

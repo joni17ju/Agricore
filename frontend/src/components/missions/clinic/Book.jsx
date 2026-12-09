@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Icon from '../../common/Icon.jsx';
 import { CharacterBadge } from '../scenario/Characters.jsx';
 import { NO_REQUEST, pageMissing } from '../../../utils/plantClinic.js';
-import { LeafSpecimen, PottedPlant } from './clinicArt.jsx';
+import { LeafSpecimen, PottedPlant, leafShot } from './clinicArt.jsx';
 
 const TOOL_LABEL = { scope: 'Closer Inspection', underside: 'Underside', stem: 'Stem & Roots', microscope: 'Microscope', notes: 'Field Notes' };
 
@@ -98,7 +98,7 @@ function NotesPage({ plant, page, result, pts = null }) {
         <div className="pc-page__tag"><strong>{plant.tag}</strong></div>
         {result && <ResultBadge r={result} className="pc-page__result" />}
       </div>
-      <PottedPlant crop={plant.crop} look={plant.art.look} spots={plant.art.spots} className="pc-page__sketch" />
+      <PottedPlant crop={plant.crop} look={plant.art.look} spots={plant.art.spots} className="pc-page__sketch" photo={plant.plantPhoto} />
       <h4>Clues</h4>
       {(page.clues ?? []).length ? (
         <ul className="pc-clues">{page.clues.map((c, i) => <li key={i}><span className="pc-clues__tool">{TOOL_LABEL[c.tool] ?? c.tool}</span> {c.text}</li>)}</ul>
@@ -111,6 +111,7 @@ function NotesPage({ plant, page, result, pts = null }) {
               look={plant.art.look}
               spots={plant.art.spots}
               zoom={20}
+              photo={leafShot(plant.leafShot)}
               review={[
                 ...marks.map((m, i) => <circle key={`m${i}`} cx={m.x} cy={m.y} r="4" fill="none" stroke="#e0402f" strokeWidth="1.4" />),
                 ...(result ? symptoms.filter((s) => !s.found).map((s) => <circle key={s.spot} className="pc-missed" cx={s.x} cy={s.y} r={s.r + 3} fill="none" stroke="#7a5a00" strokeWidth="1.2" strokeDasharray="2 1.5" />) : []),
@@ -368,7 +369,7 @@ export default function Book({
           const tone = results ? resultTone(r) : null;
           return (
             <button key={id} type="button" className={`pc-ribbon ${key === id ? 'is-on' : ''} ${sent ? 'is-done' : ''} ${tone ? `is-${tone}` : ''}`} onClick={() => onPage(id)} aria-current={key === id ? 'page' : undefined} aria-label={`${p?.tag}${sent ? ', submitted' : ''}${r?.submitted ? `, ${r.rightCount} of ${r.fields.length} correct` : ''}`} title={p?.tag}>
-              <PottedPlant crop={p?.crop} look={p?.art.look} className="pc-ribbon__pic" />
+              <PottedPlant crop={p?.crop} look={p?.art.look} className="pc-ribbon__pic" photo={p?.plantPhoto} />
               {sent && <Icon name="check" size={12} className="pc-ribbon__check" />}
             </button>
           );

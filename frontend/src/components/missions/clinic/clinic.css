@@ -1001,3 +1001,15 @@ button.pc-book__todo { min-height: 44px; }
 .pcr-why { padding: 8px 10px; border-radius: 10px; background: #eef7ff; }
 .pcr-tip { padding: 8px 10px; border-radius: 10px; background: #fff7d6; }
 @media (max-width: 420px) { .pcr-leaf { grid-template-columns: 1fr; justify-items: center; } }
+
+/* Real plant photos */
+.pc-plant.is-photo image { transition: opacity .25s ease; }
+.pc-leaf--wait { background: #e4ebdd; border-radius: 6px; animation: pc-wait 1.2s ease-in-out infinite alternate; }
+.pc-plant__wait { animation: pc-wait 1.2s ease-in-out infinite alternate; }
+@keyframes pc-wait { from { opacity: .45; } to { opacity: .8; } }
+.pc-viewphoto { width: 100%; height: 100%; display: grid; place-items: center; background: #e4ebdd; border-radius: 50%; overflow: hidden; }
+.pc-viewphoto img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s ease; }
+.pc-viewphoto.is-ready img { opacity: 1; }
+.pc-credits { font-size: .8rem; color: #5b6656; margin: .4rem 0 0; }
+.pc-credits a { color: inherit; }
+@media (prefers-reduced-motion: reduce) { .pc-leaf--wait, .pc-plant__wait { animation: none; } }

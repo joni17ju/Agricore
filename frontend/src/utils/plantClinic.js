@@ -111,6 +111,35 @@ const isSick = (plant) => plant?.diagnosis?.status === 'sick';
 const findingsOf = (plant) => arr(plant?.findings).filter((f) => isObj(f) && spotsOf(plant).some((s) => s.id === f.spot));
 const spotMinZoom = (spot) => clamp(num(spot?.minZoom, 1), 1, 20);
 
+/**
+ * Real plant photos. Files have opaque names (8 random hex digits) so a path
+ * never tells the answer. The whole plant is public; a close-up (leaf, stem
+ * or roots) is sent only with the clue of the tool that reveals it.
+ */
+export const CLINIC_PHOTO_PATH = /^\/images\/inspection\/module-2\/c\/[a-f0-9]{8}(-s)?\.webp$/;
+export const CLINIC_PHOTO_VIEWS = Object.freeze(['plant', 'leaf', 'stem']);
+const TOOL_VIEW = { scope: 'leaf', stem: 'stem' };
+export function clinicPhoto(v) {
+  if (!isObj(v) || !CLINIC_PHOTO_PATH.test(str(v.src))) return null;
+  const out = { src: v.src, w: num(v.w, 0), h: num(v.h, 0) };
+  if (CLINIC_PHOTO_PATH.test(str(v.small))) out.small = v.small;
+  return out;
+}
+/** The whole-plant cut-out, with where its stem base sits (anchor, 0 to 1 of the picture) and its size in the pot. */
+export function clinicPlantPhoto(plant) {
+  const v = plant?.photos?.plant;
+  const ph = clinicPhoto(v);
+  if (!ph) return null;
+  const a = arr(v.anchor);
+  return { ...ph, anchor: [clamp(num(a[0], 0.5), 0, 1), clamp(num(a[1], 1), 0, 1)], scale: clamp(num(v.scale, 1), 0.4, 1.2), flip: Boolean(v.flip) };
+}
+/** Photo credits, shown only after the level (they name the source pages). */
+export function clinicCredits(plant) {
+  return arr(plant?.photos?.credits)
+    .filter(isObj)
+    .map((c) => ({ view: str(c.view), author: str(c.author), licence: str(c.licence), licenceUrl: str(c.licenceUrl), source: str(c.source) }));
+}
+
 /** What a student's browser receives: the scene, never the key. */
 export function publicClinic(data) {
   const rules = clinicRules(data);
@@ -139,6 +168,9 @@ export function publicClinic(data) {
         // Every spot is drawn (symptoms and harmless marks alike); which is which stays here.
         spots: spotsOf(p).map((s) => ({ id: s.id, x: num(s.x, 50), y: num(s.y, 50), r: num(s.r, 3), look: str(s.look) || 'brown-spot', minZoom: spotMinZoom(s) })),
       },
+      ...(clinicPlantPhoto(p) ? { plantPhoto: clinicPlantPhoto(p) } : {}),
+      // Only that a leaf photo exists (every plant of a level has one); the file comes with the hand lens clue.
+      ...(clinicPhoto(p.photos?.leaf) ? { leafPhoto: true } : {}),
       ...(isObj(p.photo) && p.photo.base ? { photo: { base: str(p.photo.base), reveal: str(p.photo.reveal) || str(p.photo.base) } } : {}),
     })),
   };
@@ -155,10 +187,12 @@ export function toolClue(data, plantId, tool) {
   if (!plant || !CLINIC_TOOLS.includes(tool)) return null;
   const own = isObj(plant.tools) ? plant.tools[tool] : null;
   const clue = typeof own === 'string' ? { text: own } : isObj(own) ? own : null;
+  const photo = TOOL_VIEW[tool] ? clinicPhoto(plant.photos?.[TOOL_VIEW[tool]]) : null;
   return {
     text: str(clue?.text) || NEUTRAL[tool] || NEUTRAL_CLUE,
     visual: str(clue?.visual) || NEUTRAL_VISUAL[tool] || null,
     ...(clue?.image ? { image: str(clue.image) } : {}),
+    ...(photo ? { photo } : {}),
     neutral: !clue,
   };
 }
@@ -671,6 +705,8 @@ export function reviewClinic(data, answers, marksByPlant = {}) {
       }),
       why: str(p.why),
       tip: str(p.tip),
+      photos: { plant: clinicPlantPhoto(p), leaf: clinicPhoto(p.photos?.leaf) },
+      credits: clinicCredits(p),
     };
   });
 }
@@ -678,6 +714,22 @@ export function reviewClinic(data, answers, marksByPlant = {}) {
 export const CLINIC_LIMITS = Object.freeze({ minPlants: 2, maxPlants: 12, minRequests: 1, maxRequests: 4, maxSpots: 12, maxText: 500 });
 export const SPOT_LOOKS = Object.freeze(['brown-spot', 'dark-lesion', 'diamond', 'white-powder', 'orange-pustule', 'water-soaked', 'canker', 'yellow-streak', 'necrotic-edge', 'dusty-brown', 'mosaic-patch', 'ooze-drop', 'tear', 'insect-bite', 'dust', 'water-drop']);
 export const PLANT_LOOKS = Object.freeze(['healthy', 'wilted', 'yellow', 'mottled', 'stunted', 'pale', 'scorched']);
+
+/**
+ * True when saved journal pages name a plant, disease, symptom or client that
+ * the level no longer has (the level was updated during the play). Such a
+ * play is restarted with a clear message, never scored against the new key.
+ */
+export function clinicPagesStale(data, pages) {
+  const diseases = new Set(arr(data?.diseaseOptions).map((o) => o?.id));
+  const symptoms = new Set(arr(data?.symptomOptions).map((o) => o?.id));
+  const requests = new Set(arr(data?.requests).map((q) => q?.id));
+  return Object.entries(isObj(pages) ? pages : {}).some(([plantId, p]) =>
+    !plantById(data, plantId)
+    || (isObj(p) && p.disease && p.disease !== 'none' && !diseases.has(p.disease))
+    || (isObj(p) && arr(p.symptoms).some((x) => !symptoms.has(x)))
+    || (isObj(p) && p.request && p.request !== NO_REQUEST && !requests.has(p.request)));
+}
 
 /** What a level's data must contain for the game to run (the mission editor shows these messages). */
 export function validateClinicScenario(data) {
@@ -716,6 +768,15 @@ export function validateClinicScenario(data) {
       if (s?.look && !SPOT_LOOKS.includes(s.look)) warnings.push({ path: `${at}.art.spots.${k}.look`, message: `Unknown spot look "${s.look}": it is drawn as a brown spot.` });
     });
     for (const f of arr(p.findings)) if (!spots.some((s) => s?.id === f?.spot)) err(`${at}.findings`, `Plant ${i + 1}: a symptom refers to a spot that does not exist.`);
+    if (p.photos !== undefined) {
+      if (!isObj(p.photos)) err(`${at}.photos`, `Plant ${i + 1}: photos must be an object.`);
+      else {
+        for (const v of CLINIC_PHOTO_VIEWS) {
+          if (p.photos[v] !== undefined && !clinicPhoto(p.photos[v])) err(`${at}.photos.${v}`, `Plant ${i + 1}: the ${v} photo must be a .webp file in /images/inspection/module-2/c/ with an 8 letter id.`);
+        }
+        for (const k of Object.keys(p.photos)) if (![...CLINIC_PHOTO_VIEWS, 'credits'].includes(k)) err(`${at}.photos.${k}`, `Plant ${i + 1}: unknown photo view "${k}".`);
+      }
+    }
     if (p.tools !== undefined && !isObj(p.tools)) err(`${at}.tools`, `Plant ${i + 1}: tools must be an object of clues.`);
     for (const [t, v] of Object.entries(isObj(p.tools) ? p.tools : {})) {
       if (!CLINIC_TOOLS.includes(t)) err(`${at}.tools.${t}`, `Plant ${i + 1}: unknown tool "${t}".`);

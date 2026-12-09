@@ -8,7 +8,7 @@ import { CharacterBadge } from '../scenario/Characters.jsx';
 import { clinicHint, clinicPageSubmit, clinicState, clinicToolUse, getClinicResult } from '../../../services/missionService.js';
 import ClinicResultPanel from './ClinicResultPanel.jsx';
 import { NO_REQUEST, clinicProgress, legacyUnmatched, pageMissing } from '../../../utils/plantClinic.js';
-import { Greenhouse, MicroscopeView, PottedPlant, RootsView, UndersideView } from './clinicArt.jsx';
+import { Greenhouse, MicroscopeView, PottedPlant, RootsView, UndersideView, ViewPhoto } from './clinicArt.jsx';
 import Book, { ClosedBook } from './Book.jsx';
 import RequestsBar, { Bell, RequestList, byStatus } from './Notifications.jsx';
 import ZoomScope from './ZoomScope.jsx';
@@ -246,8 +246,19 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
   const sideRef = useRef(null);
   const shelvesRef = useRef(null);
 
-  const plants = useMemo(() => (tour ? [PRACTICE_PLANT, ...data.plants] : data.plants), [tour, data.plants]);
+  // A plant's leaf photo arrives with its hand lens clue (never before): it is kept with the plant.
+  const plants = useMemo(() => {
+    const list = tour ? [PRACTICE_PLANT, ...data.plants] : data.plants;
+    return list.map((p) => (clues[`${p.id}:scope`]?.photo ? { ...p, leafShot: clues[`${p.id}:scope`].photo } : p));
+  }, [tour, data.plants, clues]);
   const plant = plants.find((p) => p.id === selected) ?? null;
+  // Preload only the next plant's full size photo; the others load when they are opened.
+  const nextPhoto = plants[plants.findIndex((p) => p.id === selected) + 1]?.plantPhoto?.src;
+  useEffect(() => {
+    if (!nextPhoto) return;
+    const img = new Image();
+    img.src = nextPhoto;
+  }, [nextPhoto]);
   const toolsOn = TOOLS.filter((t) => data.tools.includes(t.id));
   const fit = useShelfFit(shelvesRef, plants.length, layout === 'desktop' || layout === 'tablet');
   const journalShown = compact ? sheet === 'journal' : bookOpen;
@@ -343,7 +354,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
     setBusy(true);
     try {
       const r = await api.tool(plant.id, t.id);
-      const c = { text: r.text, visual: r.visual, image: r.image ?? null, neutral: r.neutral };
+      const c = { text: r.text, visual: r.visual, image: r.image ?? null, photo: r.photo ?? null, neutral: r.neutral };
       setClues((x) => ({ ...x, [key]: c }));
       if (r.left) setLeft(r.left);
       setClue({ ...c, tool: t.id, plantId: plant.id });
@@ -806,7 +817,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
                 data-own-sound
                 data-tour={p.id === PRACTICE_ID ? 'shelf-practice' : undefined}
               >
-                <PottedPlant crop={p.crop} look={p.art.look} spots={p.art.spots} />
+                <PottedPlant crop={p.crop} look={p.art.look} spots={p.art.spots} photo={p.plantPhoto} />
                 <span className="pc-tag">{p.tag}</span>
                 {stateOf(p.id) === 'diagnosed' && <span className="pc-badge is-diagnosed" aria-hidden="true"><Icon name="check" size={12} /><span className="pc-badge__text">Diagnosed</span></span>}
                 {stateOf(p.id) === 'examined' && <span className="pc-badge is-examined" aria-hidden="true"><Icon name="search" size={12} /></span>}
@@ -828,18 +839,18 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
               )}
               {plant && tool === 'scope' && (
                 <div className="pc-table is-scope" key={`${plant.id}-scope-${anim}`} data-tour="stage">
-                  <ZoomScope plant={plant} marks={marks} onMarks={setMarks} disabled={submitted || Boolean(pages[plant.id]?.locked)} />
+                  <ZoomScope plant={plant} photo={plant.leafShot ?? null} waiting={Boolean(plant.leafPhoto && !plant.leafShot && busy)} marks={marks} onMarks={setMarks} disabled={submitted || Boolean(pages[plant.id]?.locked)} />
                 </div>
               )}
               {plant && tool !== 'scope' && (
                 <div className={`pc-table ${tool ? `is-${tool}` : ''}`} key={`${plant.id}-${tool}-${anim}`}>
                   <div className="pc-table__round" data-tour="stage">
                     {tool === 'underside' && clue && <UndersideView crop={plant.crop} visual={clue.visual} />}
-                    {tool === 'stem' && clue && <RootsView visual={clue.visual} />}
+                    {tool === 'stem' && clue && <ViewPhoto photo={clue.photo} alt="Stem and roots of the client's plant" fallback={<RootsView visual={clue.visual} />} />}
                     {tool === 'microscope' && clue && <MicroscopeView visual={clue.visual} image={clue.image} />}
                     {(!tool || tool === 'notes' || !clue) && (
                       <div className="pc-table__plant">
-                        <PottedPlant crop={plant.crop} look={plant.art.look} spots={plant.art.spots} title={plant.tag} />
+                        <PottedPlant crop={plant.crop} look={plant.art.look} spots={plant.art.spots} title={plant.tag} photo={plant.plantPhoto} big />
                         {tool === 'notes' && <span className="pc-fx pc-fx--notes" aria-hidden="true"><Icon name="clipboard" size={34} /></span>}
                       </div>
                     )}

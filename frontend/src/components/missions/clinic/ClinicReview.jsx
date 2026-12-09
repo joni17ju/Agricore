@@ -1,5 +1,5 @@
 import Icon from '../../common/Icon.jsx';
-import { LeafSpecimen, PottedPlant } from './clinicArt.jsx';
+import { LeafSpecimen, PhotoCredits, PottedPlant, leafShot } from './clinicArt.jsx';
 import { ResultBadge } from './Book.jsx';
 import './clinic.css';
 
@@ -45,7 +45,7 @@ export default function ClinicReview({ breakdown, mission }) {
           return (
             <li key={r.plantId} className="pcr-page">
               <header>
-                {plant && <PottedPlant crop={plant.crop} look={plant.art.look} spots={plant.art.spots} className="pcr-pic" />}
+                {plant && <PottedPlant crop={plant.crop} look={plant.art.look} spots={plant.art.spots} className="pcr-pic" photo={r.photos?.plant ?? plant.plantPhoto} />}
                 <div>
                   <h3>{r.tag}</h3>
                   {q && <p className="pc-muted">The plant of {q.from}</p>}
@@ -80,7 +80,7 @@ export default function ClinicReview({ breakdown, mission }) {
                       look={plant.art.look}
                       spots={plant.art.spots}
                       zoom={20}
-                      photo={plant.photo ?? null}
+                      photo={leafShot(r.photos?.leaf) ?? plant.photo ?? null}
                       review={r.symptoms.map((s) => (
                         <g key={s.spot}>
                           <circle cx={s.x} cy={s.y} r={s.r + 3} fill="none" stroke={s.found ? '#1f8a45' : '#e0402f'} strokeWidth="1.2" strokeDasharray={s.found ? undefined : '2 1.5'} />
@@ -96,6 +96,7 @@ export default function ClinicReview({ breakdown, mission }) {
               )}
               {r.why && <p className="pcr-why"><strong>Why?</strong> {r.why}</p>}
               {r.tip && <p className="pcr-tip"><Icon name="lightbulb" size={16} /> <strong>Management tip:</strong> {r.tip}</p>}
+              <PhotoCredits credits={r.credits} />
             </li>
           );
         })}

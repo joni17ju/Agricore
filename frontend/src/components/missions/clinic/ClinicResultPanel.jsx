@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import Icon from '../../common/Icon.jsx';
 import { ProgressRing } from '../../common/Progress.jsx';
 import LevelActions from '../labelling/LevelActions.jsx';
-import { LeafSpecimen, PottedPlant } from './clinicArt.jsx';
+import { LeafSpecimen, PhotoCredits, PottedPlant, leafShot } from './clinicArt.jsx';
 import { Pts, ResultBadge, SymptomLines } from './Book.jsx';
 import { xpShares } from '../../../utils/plantClinic.js';
 import { useDialog } from './clinicLayout.js';
@@ -79,7 +79,7 @@ function DiagnosisCard({ r, plant, client, pts, xp, onOpen, btnRef }) {
   return (
     <li className="pcp-card">
       <button type="button" className="pcp-card__btn" onClick={onOpen} aria-label={name} ref={btnRef} data-plant={r.plantId}>
-        {plant && <PottedPlant crop={plant.crop} look={plant.art.look} spots={plant.art.spots} className="pcp-card__pic" />}
+        {plant && <PottedPlant crop={plant.crop} look={plant.art.look} spots={plant.art.spots} className="pcp-card__pic" photo={plant.plantPhoto} />}
         <span className="pcp-card__main">
           <span className="pcp-card__name">{r.tag}</span>
           <span className="pcp-card__client">{client ? `for ${client}` : 'extra practice'}</span>
@@ -121,7 +121,7 @@ function DetailView({ r, plant, page, client, pts, xp, xpTotal, index, count, on
       </div>
       <div className="pcp-drawer__body">
         <header className="pcp-drawer__head">
-          {plant && <PottedPlant crop={plant.crop} look={plant.art.look} spots={plant.art.spots} className="pcp-drawer__pic" />}
+          {plant && <PottedPlant crop={plant.crop} look={plant.art.look} spots={plant.art.spots} className="pcp-drawer__pic" photo={plant.plantPhoto} />}
           <div className="pcp-drawer__title">
             <h3 id={headId} ref={headRef} tabIndex={-1}>{r.tag}</h3>
             <span className="pcp-card__client">{client ? `for ${client}` : 'extra practice (no client)'}</span>
@@ -178,7 +178,7 @@ function DetailView({ r, plant, page, client, pts, xp, xpTotal, index, count, on
                 look={plant.art.look}
                 spots={plant.art.spots}
                 zoom={20}
-                photo={plant.photo ?? null}
+                photo={leafShot(r.photos?.leaf) ?? plant.photo ?? null}
                 review={[
                   ...marks.map((m, i) => <circle key={`m${i}`} cx={m.x} cy={m.y} r="4" fill="none" stroke="#e0402f" strokeWidth="1.4" />),
                   ...r.symptoms.map((s) => <circle key={s.spot} className={s.found ? '' : 'pc-missed'} cx={s.x} cy={s.y} r={s.r + 3} fill="none" stroke={s.found ? '#1f8a45' : '#7a5a00'} strokeWidth="1.2" strokeDasharray={s.found ? undefined : '2 1.5'} />),
@@ -190,6 +190,7 @@ function DetailView({ r, plant, page, client, pts, xp, xpTotal, index, count, on
         )}
 
         {r.why && wrong.length > 0 && <p className="pc-why"><strong>Why?</strong> {r.why}</p>}
+        <PhotoCredits credits={r.credits} />
         <p className="pc-muted pcp-share">XP share: +{xp} of the +{xpTotal} XP earned, in proportion to this diagnosis&apos;s points.</p>
         {tips.length > 0 && (
           <section className="pcp-block pcp-moretips">

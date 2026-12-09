@@ -1,5 +1,7 @@
 # Module 2 inspection photos
 
+> **Plant Clinic photos** are in `c/` (opaque file names). See "Real plant photos" in `docs/plant-clinic.md`. The files below are for the older inspection game.
+
 Put the photos for the Module 2 mission "Diagnose the Field Samples" here.
 Until a file exists, the game draws a placeholder labelled "PLACEHOLDER — add
 your photo".

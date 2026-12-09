@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from '../../common/Icon.jsx';
 import { ZOOM_STEPS } from '../../../utils/plantClinic.js';
-import { LeafSpecimen } from './clinicArt.jsx';
+import { LeafSpecimen, leafShot } from './clinicArt.jsx';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
@@ -12,26 +12,31 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
  * magnification it was made at: the server counts a mark only at or above
  * the symptom's own magnification.
  */
-export default function ZoomScope({ plant, marks, onMarks, onZoom, disabled = false }) {
+export default function ZoomScope({ plant, photo = null, waiting = false, marks, onMarks, onZoom, disabled = false }) {
   const [zi, setZi] = useState(0);
   const [center, setCenter] = useState({ x: 50, y: 50 });
-  const [photoOk, setPhotoOk] = useState(Boolean(plant.photo));
+  // The leaf photo (from the hand lens clue), or an older level's photo pair.
+  const leaf = leafShot(photo) ?? (plant.photo?.base ? plant.photo : null);
+  const leafSrc = leaf?.base ?? null;
+  const [shot, setShot] = useState({ src: null, ok: false, done: false });
+  const photoOk = Boolean(leafSrc) && shot.src === leafSrc && shot.ok;
+  const loading = waiting || (Boolean(leafSrc) && !(shot.src === leafSrc && shot.done));
   const boxRef = useRef(null);
   const drag = useRef(null);
   const zoom = ZOOM_STEPS[zi];
 
   // A photo is used only if it loads; otherwise the drawing (photos are optional).
   useEffect(() => {
-    if (!plant.photo) return undefined;
+    if (!leafSrc) return undefined;
     let live = true;
     const img = new Image();
-    img.onload = () => live && setPhotoOk(true);
-    img.onerror = () => live && setPhotoOk(false);
-    img.src = plant.photo.base;
+    img.onload = () => live && setShot({ src: leafSrc, ok: true, done: true });
+    img.onerror = () => live && setShot({ src: leafSrc, ok: false, done: true });
+    img.src = leafSrc;
     return () => {
       live = false;
     };
-  }, [plant.photo]);
+  }, [leafSrc]);
 
   useEffect(() => onZoom?.(zoom), [zoom, onZoom]);
   const half = 50 / zoom;
@@ -99,7 +104,7 @@ export default function ZoomScope({ plant, marks, onMarks, onZoom, disabled = fa
           className="pc-scope__lens"
           role="application"
           tabIndex={0}
-          aria-label={`Zoom scope at ${zoom} times. Drag or use the arrow keys to move, plus and minus to zoom, Enter to mark the centre. ${marks.length} marks.`}
+          aria-label={`${photoOk ? "Leaf of the client's plant. " : ''}Zoom scope at ${zoom} times. Drag or use the arrow keys to move, plus and minus to zoom, Enter to mark the centre. ${marks.length} marks.`}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -111,7 +116,9 @@ export default function ZoomScope({ plant, marks, onMarks, onZoom, disabled = fa
             className="pc-scope__content"
             style={{ width: size, height: size, transform: `translate(${50 / zoom - center.x}%, ${50 / zoom - center.y}%)`, '--zoom': zoom }}
           >
-            <LeafSpecimen crop={plant.crop} look={plant.art.look} spots={plant.art.spots} zoom={zoom} photo={photoOk ? plant.photo : null} />
+            {loading
+              ? <div className="pc-leaf pc-leaf--wait" aria-hidden="true" />
+              : <LeafSpecimen crop={plant.crop} look={plant.art.look} spots={plant.art.spots} zoom={zoom} photo={photoOk ? leaf : null} />}
             <svg className="pc-scope__marks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               {marks.map((m, i) => <circle key={i} cx={m.x} cy={m.y} r={markR} className="pc-mark" strokeWidth={Math.max(0.12, 0.7 / zoom)} />)}
             </svg>

@@ -146,27 +146,43 @@
             "spots": [
               {
                 "id": "s1",
-                "x": 38,
-                "y": 40,
+                "x": 39,
+                "y": 31,
                 "r": 5,
                 "look": "brown-spot",
                 "minZoom": 1
               },
               {
                 "id": "s2",
-                "x": 62,
-                "y": 58,
+                "x": 61,
+                "y": 36,
                 "r": 4.5,
                 "look": "brown-spot",
                 "minZoom": 1
               },
               {
                 "id": "s3",
-                "x": 50,
-                "y": 30,
-                "r": 2,
+                "x": 20,
+                "y": 19,
+                "r": 3.5,
                 "look": "brown-spot",
                 "minZoom": 3
+              },
+              {
+                "id": "s4",
+                "x": 26,
+                "y": 77,
+                "r": 5,
+                "look": "brown-spot",
+                "minZoom": 1
+              },
+              {
+                "id": "s5",
+                "x": 94,
+                "y": 66,
+                "r": 4,
+                "look": "brown-spot",
+                "minZoom": 1
               },
               {
                 "id": "d1",
@@ -199,7 +215,17 @@
             },
             {
               "spot": "s3",
-              "name": "A young spot, only visible at 3×"
+              "name": "A young spot, clearer at 3×"
+            },
+            {
+              "spot": "s4",
+              "name": "Another brown leaf spot",
+              "required": false
+            },
+            {
+              "spot": "s5",
+              "name": "Another brown leaf spot",
+              "required": false
             }
           ],
           "tools": {
@@ -215,7 +241,24 @@
             "notes": "Planted in the same field as last season's peanuts. Weeks of rain and warm nights. Spots began on the oldest, lowest leaves."
           },
           "why": "Round brown spots with yellow halos, starting on older leaves, are Cercospora leaf spot, a fungal disease. The dark tufts are a sign: the spores. The disease triangle is complete: a susceptible host, the fungus surviving in old peanut residue, and warm, wet weather.",
-          "tip": "Rotate peanut with a non-legume crop, remove infected residue after harvest, and plant clean seed."
+          "tip": "Rotate peanut with a non-legume crop, remove infected residue after harvest, and plant clean seed.",
+          "photos": {
+            "credits": [
+              {
+                "view": "leaf",
+                "author": "Crap Fou",
+                "licence": "CC BY 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+                "source": "https://www.inaturalist.org/observations/230990642"
+              }
+            ],
+            "leaf": {
+              "src": "/images/inspection/module-2/c/4922a8ac.webp",
+              "small": "/images/inspection/module-2/c/4922a8ac-s.webp",
+              "w": 1152,
+              "h": 1152
+            }
+          }
         },
         {
           "id": "p2",
@@ -248,7 +291,24 @@
           },
           "findings": [],
           "why": "Peanut B is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting.",
+          "photos": {
+            "credits": [
+              {
+                "view": "leaf",
+                "author": "Ira Gershenhorn",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://www.inaturalist.org/observations/14531248"
+              }
+            ],
+            "leaf": {
+              "src": "/images/inspection/module-2/c/11a97ee4.webp",
+              "small": "/images/inspection/module-2/c/11a97ee4-s.webp",
+              "w": 1536,
+              "h": 1536
+            }
+          }
         },
         {
           "id": "p3",
@@ -273,7 +333,43 @@
           },
           "findings": [],
           "why": "Bean A is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "Datadoggieein",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg"
+              },
+              {
+                "view": "leaf",
+                "author": "Datadoggieein",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/e052065b.webp",
+              "small": "/images/inspection/module-2/c/e052065b-s.webp",
+              "w": 1600,
+              "h": 1010,
+              "anchor": [
+                0.536,
+                1
+              ],
+              "scale": 1,
+              "flip": false
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/b36fa727.webp",
+              "small": "/images/inspection/module-2/c/b36fa727-s.webp",
+              "w": 1190,
+              "h": 1190
+            }
+          }
         },
         {
           "id": "p4",
@@ -285,34 +381,66 @@
             "spots": [
               {
                 "id": "s1",
-                "x": 40,
-                "y": 46,
-                "r": 2,
-                "look": "yellow-streak",
-                "minZoom": 2
+                "x": 30,
+                "y": 45,
+                "r": 13,
+                "look": "orange-pustule",
+                "minZoom": 1
               },
               {
                 "id": "s2",
-                "x": 58,
-                "y": 56,
-                "r": 2,
+                "x": 62,
+                "y": 72,
+                "r": 13,
                 "look": "orange-pustule",
-                "minZoom": 3
+                "minZoom": 1
               },
               {
                 "id": "s3",
-                "x": 50,
-                "y": 36,
-                "r": 1.2,
+                "x": 78,
+                "y": 30,
+                "r": 8,
                 "look": "orange-pustule",
                 "minZoom": 20
               },
               {
-                "id": "d1",
-                "x": 70,
-                "y": 40,
-                "r": 2.5,
-                "look": "water-drop",
+                "id": "s4",
+                "x": 50,
+                "y": 50,
+                "r": 14,
+                "look": "orange-pustule",
+                "minZoom": 1
+              },
+              {
+                "id": "s5",
+                "x": 20,
+                "y": 20,
+                "r": 12,
+                "look": "orange-pustule",
+                "minZoom": 1
+              },
+              {
+                "id": "s6",
+                "x": 85,
+                "y": 85,
+                "r": 10,
+                "look": "orange-pustule",
+                "minZoom": 1
+              },
+              {
+                "id": "s7",
+                "x": 45,
+                "y": 15,
+                "r": 10,
+                "look": "orange-pustule",
+                "minZoom": 1
+              },
+              {
+                "id": "s8",
+                "x": 15,
+                "y": 80,
+                "r": 10,
+                "look": "orange-pustule",
                 "minZoom": 1
               }
             ]
@@ -330,19 +458,44 @@
           "findings": [
             {
               "spot": "s1",
-              "name": "Pale yellow fleck above a pustule"
+              "name": "Rust-brown pustules"
             },
             {
               "spot": "s2",
-              "name": "Rust pustule"
+              "name": "Rust-brown pustules"
             },
             {
               "spot": "s3",
-              "name": "A tiny new pustule, visible only at 20×"
+              "name": "Tiny new pustules near the edge, seen at 20×"
+            },
+            {
+              "spot": "s4",
+              "name": "Rust-brown pustules",
+              "required": false
+            },
+            {
+              "spot": "s5",
+              "name": "Rust-brown pustules",
+              "required": false
+            },
+            {
+              "spot": "s6",
+              "name": "Rust-brown pustules",
+              "required": false
+            },
+            {
+              "spot": "s7",
+              "name": "Rust-brown pustules",
+              "required": false
+            },
+            {
+              "spot": "s8",
+              "name": "Rust-brown pustules",
+              "required": false
             }
           ],
           "tools": {
-            "scope": "From above the leaf looks almost normal. Zoom in on the pale flecks: small raised dots are breaking through. The newest one needs 20×.",
+            "scope": "Rust-brown, raised dots (pustules) all over the leaf. Zoom right in near the edge: the newest pustules need 20×.",
             "underside": {
               "text": "The underside is covered with small, raised, reddish-orange pustules. A rusty powder rubs off on your finger: spores of the rust fungus.",
               "visual": "rust"
@@ -354,7 +507,43 @@
             "notes": "Dew on the leaves every morning. The rust appeared first in the corner nearest the neighbour's bean field, then spread."
           },
           "why": "Orange-brown pustules that leave a rusty powder are a sign of a rust fungus. The spores blow in the wind to other bean plants, which is why it spread from one corner.",
-          "tip": "Plant resistant varieties, avoid wetting the leaves late in the day, and remove badly infected leaves early."
+          "tip": "Plant resistant varieties, avoid wetting the leaves late in the day, and remove badly infected leaves early.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "Datadoggieein",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg"
+              },
+              {
+                "view": "leaf",
+                "author": "Jan Sheppard",
+                "licence": "CC BY 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+                "source": "https://www.inaturalist.org/observations/181404426"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/e052065b.webp",
+              "small": "/images/inspection/module-2/c/e052065b-s.webp",
+              "w": 1600,
+              "h": 1010,
+              "anchor": [
+                0.536,
+                1
+              ],
+              "scale": 1,
+              "flip": true
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/4c44e443.webp",
+              "small": "/images/inspection/module-2/c/4c44e443-s.webp",
+              "w": 1600,
+              "h": 1600
+            }
+          }
         },
         {
           "id": "p5",
@@ -379,7 +568,43 @@
           },
           "findings": [],
           "why": "Tomato is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "Ljiljana Sundać",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg"
+              },
+              {
+                "view": "leaf",
+                "author": "Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you want to use this picture out of the Wik",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/0c7a39be.webp",
+              "small": "/images/inspection/module-2/c/0c7a39be-s.webp",
+              "w": 1542,
+              "h": 1600,
+              "anchor": [
+                0.33,
+                1
+              ],
+              "scale": 1,
+              "flip": false
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/134b9459.webp",
+              "small": "/images/inspection/module-2/c/134b9459-s.webp",
+              "w": 1190,
+              "h": 1190
+            }
+          }
         },
         {
           "id": "p6",
@@ -404,7 +629,43 @@
           },
           "findings": [],
           "why": "Pepper is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "Jeff Kwapil",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Hungarian_wax_pepper_plant.jpg"
+              },
+              {
+                "view": "leaf",
+                "author": "Dacnoh",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_clorosis.jpg"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/1ab20bfa.webp",
+              "small": "/images/inspection/module-2/c/1ab20bfa-s.webp",
+              "w": 1420,
+              "h": 942,
+              "anchor": [
+                0.368,
+                1
+              ],
+              "scale": 1,
+              "flip": false
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/2d54e6e5.webp",
+              "small": "/images/inspection/module-2/c/2d54e6e5-s.webp",
+              "w": 1200,
+              "h": 1200
+            }
+          }
         }
       ]
     },
@@ -536,8 +797,8 @@
           "from": "Mang Ramon",
           "role": "vegetable farmer",
           "avatar": "ramon",
-          "text": "My eggplants stay small and yellow, and wilt on hot days even after watering. Which plant is like mine?",
-          "history": "Sandy soil; eggplant and tomato grown here for years.",
+          "text": "My tomatoes stay small and pale, and wilt on hot days even after watering. Which plant is like mine?",
+          "history": "Sandy soil; tomato and eggplant grown here for years.",
           "answer": {
             "plantId": "p4"
           }
@@ -545,9 +806,9 @@
         {
           "id": "q3",
           "from": "Mang Ramon",
-          "role": "rice farmer, Mati City",
+          "role": "vegetable farmer, Mati City",
           "avatar": "ramon",
-          "text": "My young rice is short, with dusty brown spots on the upper leaves, all across the low, wet corner of the field. Is it a disease?",
+          "text": "My young peppers are short, and the new leaves turn yellow between green veins, all across the low, wet corner of the garden. Is it a disease?",
           "history": "The low corner stays flooded; nothing spreads plant to plant.",
           "answer": {
             "plantId": "p6"
@@ -598,7 +859,37 @@
             "notes": "The soil is moist, not dry. Tomatoes have been planted here three seasons in a row. Two plants in the row wilted this week, one after the other."
           },
           "why": "Sudden wilting of a green plant in moist soil, brown streaks inside the stem and milky ooze streaming from the cut stem are bacterial wilt. The bacteria block the plant's water vessels.",
-          "tip": "Remove and destroy wilted plants, rotate with non-host crops such as corn, and use grafted or resistant seedlings."
+          "tip": "Remove and destroy wilted plants, rotate with non-host crops such as corn, and use grafted or resistant seedlings.",
+          "photos": {
+            "credits": [
+              {
+                "view": "leaf",
+                "author": "Clemson University, USDA Cooperative Extension Slide Series",
+                "licence": "Public domain",
+                "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Ralstonis_wilt_symptom.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Clemson University, USDA Cooperative Extension Slide Series, Bugwood.org",
+                "licence": "Public domain",
+                "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Ralstonia_solanacearum_symptoms.jpg"
+              }
+            ],
+            "leaf": {
+              "src": "/images/inspection/module-2/c/24810690.webp",
+              "small": "/images/inspection/module-2/c/24810690-s.webp",
+              "w": 1478,
+              "h": 1478
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/b82f169e.webp",
+              "small": "/images/inspection/module-2/c/b82f169e-s.webp",
+              "w": 1600,
+              "h": 1600
+            }
+          }
         },
         {
           "id": "p2",
@@ -623,7 +914,43 @@
           },
           "findings": [],
           "why": "Tomato B is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "Ljiljana Sundać",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg"
+              },
+              {
+                "view": "leaf",
+                "author": "Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you want to use this picture out of the Wik",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/0c7a39be.webp",
+              "small": "/images/inspection/module-2/c/0c7a39be-s.webp",
+              "w": 1542,
+              "h": 1600,
+              "anchor": [
+                0.33,
+                1
+              ],
+              "scale": 1,
+              "flip": false
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/134b9459.webp",
+              "small": "/images/inspection/module-2/c/134b9459-s.webp",
+              "w": 1190,
+              "h": 1190
+            }
+          }
         },
         {
           "id": "p3",
@@ -652,25 +979,33 @@
             "notes": "The water pump broke last week. The plant droops at midday and recovers in the evening."
           },
           "why": "Wilting with dry soil and a clean stem and roots is water stress, not a disease: nothing living is attacking the plant.",
-          "tip": "Water deeply in the early morning and mulch the soil."
+          "tip": "Water deeply in the early morning and mulch the soil.",
+          "photos": {
+            "credits": [
+              {
+                "view": "leaf",
+                "author": "Clemson University, USDA Cooperative Extension Slide Series",
+                "licence": "Public domain",
+                "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Ralstonis_wilt_symptom.jpg"
+              }
+            ],
+            "leaf": {
+              "src": "/images/inspection/module-2/c/6433ad5c.webp",
+              "small": "/images/inspection/module-2/c/6433ad5c-s.webp",
+              "w": 1355,
+              "h": 1355
+            }
+          }
         },
         {
           "id": "p4",
-          "tag": "Eggplant A",
-          "crop": "eggplant",
+          "tag": "Tomato D",
+          "crop": "tomato",
           "shelf": 1,
           "art": {
             "look": "stunted",
-            "spots": [
-              {
-                "id": "s1",
-                "x": 46,
-                "y": 50,
-                "r": 1.2,
-                "look": "mosaic-patch",
-                "minZoom": 20
-              }
-            ]
+            "spots": []
           },
           "diagnosis": {
             "status": "sick",
@@ -684,14 +1019,9 @@
               "wilting"
             ]
           },
-          "findings": [
-            {
-              "spot": "s1",
-              "name": "Faint yellowing between the veins, visible only at 20×"
-            }
-          ],
+          "findings": [],
           "tools": {
-            "scope": "Pale yellow-green leaves, small for the plant's age. Zoom right in: faint yellowing between the veins.",
+            "scope": "The leaves are a little pale and small for the plant's age. No spots, no fuzz, no powder.",
             "underside": {
               "text": "Clean underneath.",
               "visual": "clean"
@@ -700,14 +1030,63 @@
               "text": "Lifted from the pot, the roots are covered with knobby swellings (galls) that are part of the root: they do not rub off.",
               "visual": "galls"
             },
-            "notes": "Sandy soil. Eggplant and tomato have been grown here for years without a break. The poor plants are in patches."
+            "notes": "Sandy soil. Tomato and eggplant have been grown here for years without a break. The poor plants are in patches."
           },
           "why": "Stunting, yellowing and wilting in heat, with galls on the roots, are caused by root-knot nematodes: microscopic worms that feed inside the roots, so water and nutrients cannot move up.",
-          "tip": "Rotate with non-host crops, add organic matter, and use resistant varieties or clean, nematode-free seedlings."
+          "tip": "Rotate with non-host crops, add organic matter, and use resistant varieties or clean, nematode-free seedlings.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "Ljiljana Sundać",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg"
+              },
+              {
+                "view": "leaf",
+                "author": "Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you want to use this picture out of the Wik",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG"
+              },
+              {
+                "view": "stem",
+                "author": "division, CSIRO",
+                "licence": "CC BY 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_6949_Roots_of_tomato_plant_affected_with_rootknot_nematodes.jpg"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/0c7a39be.webp",
+              "small": "/images/inspection/module-2/c/0c7a39be-s.webp",
+              "w": 1542,
+              "h": 1600,
+              "anchor": [
+                0.33,
+                1
+              ],
+              "scale": 0.74,
+              "flip": true
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/82fedb7b.webp",
+              "small": "/images/inspection/module-2/c/82fedb7b-s.webp",
+              "w": 1056,
+              "h": 1056
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/f6281ef4.webp",
+              "small": "/images/inspection/module-2/c/f6281ef4-s.webp",
+              "w": 1600,
+              "h": 1600
+            }
+          }
         },
         {
           "id": "p5",
-          "tag": "Eggplant B",
+          "tag": "Eggplant",
           "crop": "eggplant",
           "shelf": 1,
           "art": {
@@ -727,40 +1106,73 @@
             "status": "healthy"
           },
           "findings": [],
-          "why": "Eggplant B is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
+          "why": "The eggplant is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting.",
+          "photos": {
+            "credits": [
+              {
+                "view": "leaf",
+                "author": "Wee Hong",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Leaf_of_Solanum_melongena.jpg"
+              }
+            ],
+            "leaf": {
+              "src": "/images/inspection/module-2/c/d6517d02.webp",
+              "small": "/images/inspection/module-2/c/d6517d02-s.webp",
+              "w": 1300,
+              "h": 1300
+            }
+          }
         },
         {
           "id": "p6",
-          "tag": "Rice A",
-          "crop": "rice",
+          "tag": "Pepper B",
+          "crop": "pepper",
           "shelf": 2,
           "art": {
             "look": "stunted",
             "spots": [
               {
                 "id": "s1",
-                "x": 30,
-                "y": 49,
-                "r": 3,
-                "look": "dusty-brown",
+                "x": 35,
+                "y": 45,
+                "r": 10,
+                "look": "yellow-streak",
                 "minZoom": 1
               },
               {
                 "id": "s2",
-                "x": 52,
-                "y": 51,
-                "r": 3,
-                "look": "dusty-brown",
+                "x": 65,
+                "y": 62,
+                "r": 10,
+                "look": "yellow-streak",
                 "minZoom": 1
               },
               {
                 "id": "s3",
-                "x": 74,
-                "y": 49,
-                "r": 1.2,
-                "look": "dusty-brown",
+                "x": 78,
+                "y": 25,
+                "r": 7,
+                "look": "yellow-streak",
                 "minZoom": 20
+              },
+              {
+                "id": "s4",
+                "x": 25,
+                "y": 75,
+                "r": 10,
+                "look": "yellow-streak",
+                "minZoom": 1
+              },
+              {
+                "id": "s5",
+                "x": 50,
+                "y": 15,
+                "r": 10,
+                "look": "yellow-streak",
+                "minZoom": 1
               }
             ]
           },
@@ -770,38 +1182,84 @@
             "disease": "zinc-deficiency",
             "pathogen": "No pathogen: too little zinc in the soil",
             "symptoms": [
-              "leaf-spots",
+              "chlorosis",
               "stunting"
             ]
           },
           "findings": [
             {
               "spot": "s1",
-              "name": "Dusty brown spot"
+              "name": "Yellow leaf tissue between green veins"
             },
             {
               "spot": "s2",
-              "name": "Dusty brown spot"
+              "name": "Yellow leaf tissue between green veins"
             },
             {
               "spot": "s3",
-              "name": "Tiny dusty spot, visible only at 20×"
+              "name": "Fine yellow net between the smallest veins, seen at 20×"
+            },
+            {
+              "spot": "s4",
+              "name": "Yellow between the veins",
+              "required": false
+            },
+            {
+              "spot": "s5",
+              "name": "Yellow between the veins",
+              "required": false
             }
           ],
           "tools": {
-            "scope": "Many small, dusty brown spots on the upper leaves, all alike. No grey centres, no fuzz.",
+            "scope": "The young leaves are yellow between the veins, while the veins stay green. Zoom right in: a fine yellow net shows between the smallest veins. No spots, no fuzz, no powder.",
             "underside": {
-              "text": "The same dusty spots, but no spores or growth anywhere.",
-              "visual": "spots-through"
+              "text": "The same yellow pattern underneath, but no spores or growth anywhere.",
+              "visual": "clean"
             },
             "stem": {
               "text": "Short but white, clean roots. The soil is waterlogged and grey.",
               "visual": "healthy"
             },
-            "notes": "The whole low, flooded corner looks the same; nothing spreads from plant to plant. No new fertiliser this season."
+            "notes": "The whole low, flooded corner of the garden looks the same; nothing spreads from plant to plant. No new fertiliser this season."
           },
-          "why": "Dusty brown spots on the upper leaves of stunted rice, the same across a whole waterlogged area, with no sign of a pathogen and no spread, point to zinc deficiency: an abiotic cause.",
-          "tip": "Apply zinc (for example zinc sulfate) as advised, and drain waterlogged fields from time to time."
+          "why": "Young leaves yellow between green veins on short plants, the same across a whole waterlogged area, with no sign of a pathogen and no spread, point to zinc deficiency: an abiotic cause.",
+          "tip": "Apply zinc (for example zinc sulfate) as advised, and drain waterlogged fields from time to time.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "Jeff Kwapil",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Hungarian_wax_pepper_plant.jpg"
+              },
+              {
+                "view": "leaf",
+                "author": "Dacnoh",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_clorosis.jpg"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/1ab20bfa.webp",
+              "small": "/images/inspection/module-2/c/1ab20bfa-s.webp",
+              "w": 1420,
+              "h": 942,
+              "anchor": [
+                0.368,
+                1
+              ],
+              "scale": 0.8,
+              "flip": true
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/5326ffa7.webp",
+              "small": "/images/inspection/module-2/c/5326ffa7-s.webp",
+              "w": 1078,
+              "h": 1078
+            }
+          }
         },
         {
           "id": "p7",
@@ -813,9 +1271,17 @@
             "spots": [
               {
                 "id": "s1",
-                "x": 40,
-                "y": 42,
-                "r": 6,
+                "x": 58,
+                "y": 22,
+                "r": 10,
+                "look": "mosaic-patch",
+                "minZoom": 1
+              },
+              {
+                "id": "s2",
+                "x": 60,
+                "y": 62,
+                "r": 12,
                 "look": "mosaic-patch",
                 "minZoom": 1
               }
@@ -835,7 +1301,12 @@
           "findings": [
             {
               "spot": "s1",
-              "name": "Light and dark green mosaic patch"
+              "name": "Light and dark green mosaic on a puckered leaf"
+            },
+            {
+              "spot": "s2",
+              "name": "Puckered, mottled leaf",
+              "required": false
             }
           ],
           "tools": {
@@ -846,7 +1317,43 @@
             "notes": "Aphids were on the peppers last month. The mottled plants are scattered through the row."
           },
           "why": "A light and dark green mosaic with curled leaves on a small plant, after aphids, points to a virus. Viruses live inside cells and are spread by insects.",
-          "tip": "Remove infected plants early, control aphids, and plant virus-free seedlings."
+          "tip": "Remove infected plants early, control aphids, and plant virus-free seedlings.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "USDAgov",
+                "licence": "Public domain",
+                "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Pepper_infected_with_the_tomato_chlorotic_spot_virus_(TCSV)_used_by_U_S_Department_of_Agriculture_(USDA)_Agricultural_Research_Service_(ARS)_scientists_from_the_U_S_Horticultural_Research_Laboratory,_in_Fort_(20210225-ARS-LSC-1552).jpg"
+              },
+              {
+                "view": "leaf",
+                "author": "USDAgov",
+                "licence": "Public domain",
+                "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Pepper_infected_with_the_tomato_chlorotic_spot_virus_(TCSV)_used_by_U_S_Department_of_Agriculture_(USDA)_Agricultural_Research_Service_(ARS)_scientists_from_the_U_S_Horticultural_Research_Laboratory,_in_Fort_(20210225-ARS-LSC-1552).jpg"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/5dca1c3f.webp",
+              "small": "/images/inspection/module-2/c/5dca1c3f-s.webp",
+              "w": 1455,
+              "h": 1566,
+              "anchor": [
+                0.373,
+                1
+              ],
+              "scale": 1,
+              "flip": false
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/f52b7f59.webp",
+              "small": "/images/inspection/module-2/c/f52b7f59-s.webp",
+              "w": 971,
+              "h": 971
+            }
+          }
         },
         {
           "id": "p8",
@@ -871,7 +1378,43 @@
           },
           "findings": [],
           "why": "Rice B is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "余世文",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://www.inaturalist.org/observations/275434427"
+              },
+              {
+                "view": "leaf",
+                "author": "余世文",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://www.inaturalist.org/observations/275434427"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/0f996acf.webp",
+              "small": "/images/inspection/module-2/c/0f996acf-s.webp",
+              "w": 1454,
+              "h": 1600,
+              "anchor": [
+                0.171,
+                1
+              ],
+              "scale": 1,
+              "flip": false
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/5da3d72f.webp",
+              "small": "/images/inspection/module-2/c/5da3d72f-s.webp",
+              "w": 1152,
+              "h": 1152
+            }
+          }
         }
       ]
     },
@@ -959,8 +1502,8 @@
           "name": "Powdery mildew"
         },
         {
-          "id": "sheath-blight",
-          "name": "Rice sheath blight"
+          "id": "rice-brown-spot",
+          "name": "Rice brown spot"
         },
         {
           "id": "anthracnose",
@@ -1000,8 +1543,8 @@
           "from": "Mang Ramon",
           "role": "rice farmer",
           "avatar": "ramon",
-          "text": "Grey-green patches on the rice stems near the water, and hard brown balls like mustard seeds. What is it?",
-          "history": "Thick planting, lots of nitrogen; the same field had it last year.",
+          "text": "My rice leaves are covered with oval brown spots with grey centres. I used seed saved from last season's spotted crop. What is it?",
+          "history": "Poor soil, no fertiliser; seed saved from a spotted crop.",
           "answer": {
             "plantId": "p4"
           }
@@ -1077,7 +1620,30 @@
             "notes": "The neighbour's field, where the disease started two weeks ago."
           },
           "why": "White powdery patches that wipe off are a sign of powdery mildew, a fungus that lives on the leaf surface and makes new spores every few days.",
-          "tip": "Remove the worst leaves, space plants for air flow, and use resistant varieties."
+          "tip": "Remove the worst leaves, space plants for air flow, and use resistant varieties.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "Philafrenzy",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Dar_cucumber_seedling.jpg"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/07cbe9b7.webp",
+              "small": "/images/inspection/module-2/c/07cbe9b7-s.webp",
+              "w": 610,
+              "h": 1058,
+              "anchor": [
+                0.508,
+                1
+              ],
+              "scale": 1,
+              "flip": false
+            }
+          }
         },
         {
           "id": "p2",
@@ -1157,7 +1723,30 @@
             "notes": "The neighbour's infected field is upwind. Dry, breezy days carry the spores across."
           },
           "why": "Spores from the neighbour's field (the inoculum) were blown in and infected this plant. During the incubation (latent) period the colonies are too small to see without magnification. Powdery mildew repeats its cycle many times a season (polycyclic).",
-          "tip": "Scout often with a hand lens, remove the first infected leaves, and protect the crop early when a neighbouring field is infected."
+          "tip": "Scout often with a hand lens, remove the first infected leaves, and protect the crop early when a neighbouring field is infected.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "Philafrenzy",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Dar_cucumber_seedling.jpg"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/07cbe9b7.webp",
+              "small": "/images/inspection/module-2/c/07cbe9b7-s.webp",
+              "w": 610,
+              "h": 1058,
+              "anchor": [
+                0.508,
+                1
+              ],
+              "scale": 1,
+              "flip": true
+            }
+          }
         },
         {
           "id": "p3",
@@ -1182,7 +1771,30 @@
           },
           "findings": [],
           "why": "Cucumber C is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "Philafrenzy",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Dar_cucumber_seedling.jpg"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/07cbe9b7.webp",
+              "small": "/images/inspection/module-2/c/07cbe9b7-s.webp",
+              "w": 610,
+              "h": 1058,
+              "anchor": [
+                0.508,
+                1
+              ],
+              "scale": 1,
+              "flip": false
+            }
+          }
         },
         {
           "id": "p4",
@@ -1194,68 +1806,103 @@
             "spots": [
               {
                 "id": "s1",
-                "x": 24,
-                "y": 50,
-                "r": 5,
-                "look": "water-soaked",
+                "x": 44,
+                "y": 37,
+                "r": 4,
+                "look": "brown-spot",
                 "minZoom": 1
               },
               {
                 "id": "s2",
-                "x": 48,
-                "y": 50,
+                "x": 43,
+                "y": 72,
                 "r": 4,
-                "look": "water-soaked",
+                "look": "brown-spot",
                 "minZoom": 1
               },
               {
                 "id": "s3",
-                "x": 30,
-                "y": 47,
-                "r": 1.6,
-                "look": "dark-lesion",
-                "minZoom": 5
+                "x": 53,
+                "y": 88,
+                "r": 3.5,
+                "look": "brown-spot",
+                "minZoom": 20
               }
             ]
           },
           "diagnosis": {
             "status": "sick",
             "cause": "fungus",
-            "disease": "sheath-blight",
-            "pathogen": "Rhizoctonia solani, a fungus",
+            "disease": "rice-brown-spot",
+            "pathogen": "Bipolaris oryzae (also called Helminthosporium oryzae), a fungus",
             "symptoms": [
-              "leaf-spots",
-              "sclerotia"
+              "leaf-spots"
             ]
           },
           "findings": [
             {
               "spot": "s1",
-              "name": "Oval grey-green lesion with a brown edge"
+              "name": "Oval brown spot with a grey centre"
             },
             {
               "spot": "s2",
-              "name": "Oval grey-green lesion"
+              "name": "Oval brown spot"
             },
             {
               "spot": "s3",
-              "name": "A sclerotium on the lesion, visible at 5×"
+              "name": "A tiny young spot, seen at 20×"
             }
           ],
           "tools": {
-            "scope": "Oval grey-green lesions with brown edges on the sheath near the water line. Zoom in: small round brown bodies sit on the lesion.",
+            "scope": "Oval brown spots on the leaves, many with a grey centre. Zoom right in: tiny young spots are starting too.",
             "stem": {
-              "text": "The lesions run up the sheath from the water line; hard brown balls come off easily: sclerotia. Roots are fine.",
+              "text": "The stems and roots are clean. Nothing unusual.",
               "visual": "healthy"
             },
             "microscope": {
-              "text": "Thick brown fungal threads branching at right angles, and a sclerotium: a hard knot of threads that survives in soil and water.",
-              "visual": "sclerotia"
+              "text": "Long, slightly curved dark spores with several cross walls: spores of a fungus.",
+              "visual": "conidia-needle"
             },
-            "notes": "Planted thickly with plenty of nitrogen. The same field had the problem last season; floating debris collects at the field edges."
+            "notes": "Poor, sandy soil and no fertiliser this season. The seed was saved from last season's spotted crop. Warm, humid mornings with heavy dew."
           },
-          "why": "Sheath blight survives between seasons as sclerotia (hard resting bodies) in the soil and floating in irrigation water. They are the inoculum that starts new infections near the water line, the first step of the disease cycle.",
-          "tip": "Remove floating debris, avoid dense planting and too much nitrogen, and remove or plough under infected stubble."
+          "why": "Oval brown spots with grey centres are brown spot, a fungal disease. The fungus survives on infected seed and in old stubble: that is the inoculum that starts the next season's disease cycle. Weak, poorly fed plants suffer most.",
+          "tip": "Use clean or treated seed, feed the soil with balanced fertiliser, and remove or plough under infected stubble.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "余世文",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://www.inaturalist.org/observations/275434427"
+              },
+              {
+                "view": "leaf",
+                "author": "William M. Brown Jr., Bugwood.org",
+                "licence": "CC BY 3.0 US",
+                "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+                "source": "https://commons.wikimedia.org/wiki/File:Helminthosporium_oryzae_at_Oryza_sativa_(01).jpg"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/0f996acf.webp",
+              "small": "/images/inspection/module-2/c/0f996acf-s.webp",
+              "w": 1454,
+              "h": 1600,
+              "anchor": [
+                0.171,
+                1
+              ],
+              "scale": 1,
+              "flip": false
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/30509d88.webp",
+              "small": "/images/inspection/module-2/c/30509d88-s.webp",
+              "w": 1600,
+              "h": 1600
+            }
+          }
         },
         {
           "id": "p5",
@@ -1280,7 +1927,43 @@
           },
           "findings": [],
           "why": "Rice B is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "余世文",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://www.inaturalist.org/observations/275434427"
+              },
+              {
+                "view": "leaf",
+                "author": "余世文",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://www.inaturalist.org/observations/275434427"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/0f996acf.webp",
+              "small": "/images/inspection/module-2/c/0f996acf-s.webp",
+              "w": 1454,
+              "h": 1600,
+              "anchor": [
+                0.171,
+                1
+              ],
+              "scale": 1,
+              "flip": true
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/08f05ffe.webp",
+              "small": "/images/inspection/module-2/c/08f05ffe-s.webp",
+              "w": 921,
+              "h": 921
+            }
+          }
         },
         {
           "id": "p6",
@@ -1292,27 +1975,43 @@
             "spots": [
               {
                 "id": "s1",
-                "x": 38,
-                "y": 48,
-                "r": 5,
+                "x": 43,
+                "y": 52,
+                "r": 6,
                 "look": "dark-lesion",
                 "minZoom": 1
               },
               {
                 "id": "s2",
-                "x": 62,
+                "x": 56,
                 "y": 52,
-                "r": 4,
+                "r": 5,
                 "look": "dark-lesion",
                 "minZoom": 1
               },
               {
                 "id": "s3",
-                "x": 50,
-                "y": 44,
-                "r": 1.4,
-                "look": "orange-pustule",
-                "minZoom": 20
+                "x": 39,
+                "y": 43,
+                "r": 4,
+                "look": "dark-lesion",
+                "minZoom": 3
+              },
+              {
+                "id": "s4",
+                "x": 47,
+                "y": 63,
+                "r": 7,
+                "look": "dark-lesion",
+                "minZoom": 1
+              },
+              {
+                "id": "s5",
+                "x": 47,
+                "y": 78,
+                "r": 9,
+                "look": "dark-lesion",
+                "minZoom": 1
               }
             ]
           },
@@ -1337,11 +2036,21 @@
             },
             {
               "spot": "s3",
-              "name": "Pinkish-orange spore mass, visible only at 20×"
+              "name": "A small new lesion, clearer at 3×"
+            },
+            {
+              "spot": "s4",
+              "name": "Dark anthracnose lesion",
+              "required": false
+            },
+            {
+              "spot": "s5",
+              "name": "Dark anthracnose lesion",
+              "required": false
             }
           ],
           "tools": {
-            "scope": "Irregular dark brown to black spots. Zoom right in on a spot centre: tiny pinkish-orange spore masses.",
+            "scope": "Irregular dark brown to black lesions along the leaf edge, where the leaf is dying. Zoom in: small new lesions are starting.",
             "underside": {
               "text": "The dark spots show through; no powder or fuzz.",
               "visual": "spots-through"
@@ -1353,7 +2062,24 @@
             "notes": "It rained almost every day while the trees flowered. Dead twigs and old flower stalks were left on the trees from last year."
           },
           "why": "Mango anthracnose survives on dead twigs, leaves and old flower stalks. In wet weather its spores are splashed by rain onto new leaves and flowers: that is how it spreads.",
-          "tip": "Prune and burn dead twigs and old flower stalks, and protect flowers in rainy weather as advised."
+          "tip": "Prune and burn dead twigs and old flower stalks, and protect flowers in rainy weather as advised.",
+          "photos": {
+            "credits": [
+              {
+                "view": "leaf",
+                "author": "Swarochi Tathagath",
+                "licence": "CC BY 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+                "source": "https://www.inaturalist.org/observations/137280243"
+              }
+            ],
+            "leaf": {
+              "src": "/images/inspection/module-2/c/290ca041.webp",
+              "small": "/images/inspection/module-2/c/290ca041-s.webp",
+              "w": 921,
+              "h": 921
+            }
+          }
         },
         {
           "id": "p7",
@@ -1378,7 +2104,24 @@
           },
           "findings": [],
           "why": "Mango B is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting.",
+          "photos": {
+            "credits": [
+              {
+                "view": "leaf",
+                "author": "Elayabharathi Saravanan",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Mango_leaf_2.jpg"
+              }
+            ],
+            "leaf": {
+              "src": "/images/inspection/module-2/c/1e026517.webp",
+              "small": "/images/inspection/module-2/c/1e026517-s.webp",
+              "w": 1152,
+              "h": 1152
+            }
+          }
         },
         {
           "id": "p8",
@@ -1403,7 +2146,43 @@
           },
           "findings": [],
           "why": "Pepper is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "Jeff Kwapil",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Hungarian_wax_pepper_plant.jpg"
+              },
+              {
+                "view": "leaf",
+                "author": "Dacnoh",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_clorosis.jpg"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/1ab20bfa.webp",
+              "small": "/images/inspection/module-2/c/1ab20bfa-s.webp",
+              "w": 1420,
+              "h": 942,
+              "anchor": [
+                0.368,
+                1
+              ],
+              "scale": 1,
+              "flip": false
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/2d54e6e5.webp",
+              "small": "/images/inspection/module-2/c/2d54e6e5-s.webp",
+              "w": 1200,
+              "h": 1200
+            }
+          }
         }
       ]
     },
@@ -1495,8 +2274,8 @@
           "name": "Bacterial leaf blight of rice"
         },
         {
-          "id": "herbicide-injury",
-          "name": "Herbicide (spray drift) injury"
+          "id": "sunscald",
+          "name": "Sunscald (sun and heat injury)"
         },
         {
           "id": "corn-rust",
@@ -1547,8 +2326,8 @@
           "from": "Aling Nena",
           "role": "vegetable grower",
           "avatar": "nena",
-          "text": "Only the tomato row next to my neighbour's corn field has twisted, cupped leaves, the day after he sprayed. Is it a disease?",
-          "history": "Sudden, along one edge only, the day after a spray.",
+          "text": "My pepper seedlings went pale and papery on the side facing the sun, two days after I moved them out of the nursery. Is it a disease?",
+          "history": "Sudden, on the sunny side only, after the move into full sun.",
           "answer": {
             "plantId": "p3"
           }
@@ -1565,49 +2344,37 @@
             "spots": [
               {
                 "id": "s1",
-                "x": 62,
-                "y": 33,
-                "r": 9,
+                "x": 35,
+                "y": 30,
+                "r": 11,
                 "look": "dark-lesion",
-                "minZoom": 2
+                "minZoom": 1
               },
               {
                 "id": "s2",
-                "x": 43,
-                "y": 50,
-                "r": 6,
+                "x": 62,
+                "y": 57,
+                "r": 9,
                 "look": "dark-lesion",
-                "minZoom": 3
+                "minZoom": 1
               },
               {
                 "id": "s3",
-                "x": 42,
-                "y": 69,
+                "x": 77,
+                "y": 82,
                 "r": 6,
                 "look": "dark-lesion",
-                "minZoom": 3
+                "minZoom": 1
               },
               {
                 "id": "s4",
-                "x": 67,
-                "y": 43,
-                "r": 3,
+                "x": 45,
+                "y": 38,
+                "r": 4,
                 "look": "white-powder",
                 "minZoom": 20
-              },
-              {
-                "id": "d1",
-                "x": 29,
-                "y": 46,
-                "r": 4,
-                "look": "tear",
-                "minZoom": 3
               }
             ]
-          },
-          "photo": {
-            "base": "/images/inspection/module-2/round-1-base.jpg",
-            "reveal": "/images/inspection/module-2/round-1-reveal.jpg"
           },
           "diagnosis": {
             "status": "sick",
@@ -1623,23 +2390,24 @@
           "findings": [
             {
               "spot": "s1",
-              "name": "Large dead area spreading from the leaf stem (blight)"
+              "name": "Large brown dead area (blight)"
             },
             {
               "spot": "s2",
-              "name": "Dark lesion beside the midrib"
+              "name": "Brown lesion on the leaf"
             },
             {
               "spot": "s3",
-              "name": "Lower dark lesion"
+              "name": "Lower brown lesion",
+              "required": false
             },
             {
               "spot": "s4",
-              "name": "Spore masses at the lesion edge, visible only at 20×"
+              "name": "Pale mould where the lesion meets the green leaf, seen at 20×"
             }
           ],
           "tools": {
-            "scope": "Large, dark, greasy-looking dead areas. Zoom in to 20× where the dead tissue meets the green leaf.",
+            "scope": "Large, brown, greasy-looking dead areas. Zoom in to 20× where the dead tissue meets the green leaf.",
             "underside": {
               "text": "In the morning dampness, a white, downy fuzz grows at the edge of the dark patches: spore-bearing growth.",
               "visual": "white-fuzz"
@@ -1655,7 +2423,43 @@
             "notes": "A week of cool nights (about 15 °C) with rain and fog. On Monday a few plants had spots; by Friday most of the field was blighted."
           },
           "why": "Late blight is polycyclic: in cool, wet weather each lesion makes masses of sporangia every few days, carried by wind and rain. The right environment turns a few infected plants into an epidemic within days.",
-          "tip": "Remove infected plants at once, avoid overhead watering, protect the crop before cool rainy spells, and plant resistant varieties."
+          "tip": "Remove infected plants at once, avoid overhead watering, protect the crop before cool rainy spells, and plant resistant varieties.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "Ljiljana Sundać",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg"
+              },
+              {
+                "view": "leaf",
+                "author": "Scot Nelson from Honolulu, Hawaii, USA",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Tomato_late_blight_leaf_sporulating_lesions_1_(5816170621).jpg"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/0c7a39be.webp",
+              "small": "/images/inspection/module-2/c/0c7a39be-s.webp",
+              "w": 1542,
+              "h": 1600,
+              "anchor": [
+                0.33,
+                1
+              ],
+              "scale": 1,
+              "flip": false
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/941aba34.webp",
+              "small": "/images/inspection/module-2/c/941aba34-s.webp",
+              "w": 1600,
+              "h": 1600
+            }
+          }
         },
         {
           "id": "p2",
@@ -1680,12 +2484,48 @@
           },
           "findings": [],
           "why": "Tomato B is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "Ljiljana Sundać",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg"
+              },
+              {
+                "view": "leaf",
+                "author": "Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you want to use this picture out of the Wik",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/0c7a39be.webp",
+              "small": "/images/inspection/module-2/c/0c7a39be-s.webp",
+              "w": 1542,
+              "h": 1600,
+              "anchor": [
+                0.33,
+                1
+              ],
+              "scale": 1,
+              "flip": true
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/82fedb7b.webp",
+              "small": "/images/inspection/module-2/c/82fedb7b-s.webp",
+              "w": 1056,
+              "h": 1056
+            }
+          }
         },
         {
           "id": "p3",
-          "tag": "Tomato C",
-          "crop": "tomato",
+          "tag": "Pepper A",
+          "crop": "pepper",
           "shelf": 0,
           "art": {
             "look": "scorched",
@@ -1694,15 +2534,15 @@
           "diagnosis": {
             "status": "sick",
             "cause": "abiotic",
-            "disease": "herbicide-injury",
-            "pathogen": "No pathogen: herbicide drift from a nearby spray",
+            "disease": "sunscald",
+            "pathogen": "No pathogen: too much sun and heat on tender leaves",
             "symptoms": [
-              "leaf-curl"
+              "chlorosis"
             ]
           },
           "findings": [],
           "tools": {
-            "scope": "The young leaves are twisted and cupped, with no spots, no fuzz and no powder.",
+            "scope": "The leaves facing the sun are bleached pale, almost white and papery. No spots with rings, no fuzz and no powder.",
             "stem": {
               "text": "Clean stem and healthy roots. Nothing unusual.",
               "visual": "healthy"
@@ -1711,10 +2551,46 @@
               "text": "No pathogen: no threads, spores or bacteria.",
               "visual": "empty"
             },
-            "notes": "The neighbour sprayed weedkiller on his corn on a windy afternoon. The next day only the row along that edge had twisted leaves; rows further away are normal, and nothing has spread since."
+            "notes": "The seedlings were moved from a shaded nursery into full sun during a hot, dry week. Two days later only the leaves facing the afternoon sun were pale; leaves underneath are green, and nothing has spread since."
           },
-          "why": "Damage that appears suddenly, along one edge, right after a nearby spray, with no pathogen and no spread, points to an abiotic cause: herbicide drift.",
-          "tip": "Ask neighbours to spray on calm days, and keep a buffer strip between fields."
+          "why": "Damage that appears suddenly, only on the side facing the sun, right after a move into strong sun and heat, with no pathogen and no spread, points to an abiotic cause: sunscald.",
+          "tip": "Harden seedlings off slowly before full sun, give light shade in very hot weeks, and water well.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "Schlaghecken Josef",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg"
+              },
+              {
+                "view": "leaf",
+                "author": "Schlaghecken Josef",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/12a1a347.webp",
+              "small": "/images/inspection/module-2/c/12a1a347-s.webp",
+              "w": 1312,
+              "h": 897,
+              "anchor": [
+                0.591,
+                0.998
+              ],
+              "scale": 1,
+              "flip": false
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/3d249f9d.webp",
+              "small": "/images/inspection/module-2/c/3d249f9d-s.webp",
+              "w": 1464,
+              "h": 1464
+            }
+          }
         },
         {
           "id": "p4",
@@ -1726,27 +2602,27 @@
             "spots": [
               {
                 "id": "s1",
-                "x": 86,
-                "y": 50,
-                "r": 6,
+                "x": 22,
+                "y": 45,
+                "r": 8,
                 "look": "necrotic-edge",
                 "minZoom": 1
               },
               {
                 "id": "s2",
-                "x": 70,
-                "y": 46,
-                "r": 3,
-                "look": "yellow-streak",
+                "x": 75,
+                "y": 72,
+                "r": 8,
+                "look": "necrotic-edge",
                 "minZoom": 1
               },
               {
                 "id": "s3",
-                "x": 58,
-                "y": 52,
-                "r": 1.4,
-                "look": "ooze-drop",
-                "minZoom": 10
+                "x": 25,
+                "y": 22,
+                "r": 6,
+                "look": "yellow-streak",
+                "minZoom": 3
               }
             ]
           },
@@ -1764,19 +2640,19 @@
           "findings": [
             {
               "spot": "s1",
-              "name": "Leaf tip blighted, with wavy edges"
+              "name": "Long yellow-white stripe on the leaf"
             },
             {
               "spot": "s2",
-              "name": "Yellow streak along the edge"
+              "name": "Long yellow-white stripe on the leaf"
             },
             {
               "spot": "s3",
-              "name": "Droplet of bacterial ooze, visible at 10×"
+              "name": "Wavy yellow edge of the stripe, clearer at 3×"
             }
           ],
           "tools": {
-            "scope": "Yellow to white lesions from the leaf tip down the edges, with wavy borders. Zoom in to 10× on the lesion edge.",
+            "scope": "Long yellow to white stripes down the leaves, with wavy borders. Zoom in on the edge of a stripe.",
             "underside": {
               "text": "Tiny sticky yellowish droplets in the morning: bacterial ooze.",
               "visual": "ooze"
@@ -1788,7 +2664,43 @@
             "notes": "A typhoon flooded the field and tore the leaves. In the week after, the blight showed up downstream of the flooded part first, then everywhere the water went."
           },
           "why": "Bacterial leaf blight spreads in floodwater and wind-driven rain, entering through wounds that storms make. After a typhoon the environment favours a fast epidemic.",
-          "tip": "Plant resistant varieties, use balanced fertiliser, and drain flooded fields when possible."
+          "tip": "Plant resistant varieties, use balanced fertiliser, and drain flooded fields when possible.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "余世文",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://www.inaturalist.org/observations/275434427"
+              },
+              {
+                "view": "leaf",
+                "author": "Donald Groth, Louisiana State University AgCenter, Bugwood.org",
+                "licence": "CC BY 3.0 US",
+                "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+                "source": "https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/0f996acf.webp",
+              "small": "/images/inspection/module-2/c/0f996acf-s.webp",
+              "w": 1454,
+              "h": 1600,
+              "anchor": [
+                0.171,
+                1
+              ],
+              "scale": 1,
+              "flip": false
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/5c54e4b2.webp",
+              "small": "/images/inspection/module-2/c/5c54e4b2-s.webp",
+              "w": 1069,
+              "h": 1069
+            }
+          }
         },
         {
           "id": "p5",
@@ -1813,7 +2725,43 @@
           },
           "findings": [],
           "why": "Rice B is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "余世文",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://www.inaturalist.org/observations/275434427"
+              },
+              {
+                "view": "leaf",
+                "author": "余世文",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://www.inaturalist.org/observations/275434427"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/0f996acf.webp",
+              "small": "/images/inspection/module-2/c/0f996acf-s.webp",
+              "w": 1454,
+              "h": 1600,
+              "anchor": [
+                0.171,
+                1
+              ],
+              "scale": 1,
+              "flip": true
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/5da3d72f.webp",
+              "small": "/images/inspection/module-2/c/5da3d72f-s.webp",
+              "w": 1152,
+              "h": 1152
+            }
+          }
         },
         {
           "id": "p6",
@@ -1825,19 +2773,59 @@
             "spots": [
               {
                 "id": "s1",
-                "x": 30,
-                "y": 48,
-                "r": 2.5,
+                "x": 40,
+                "y": 45,
+                "r": 12,
                 "look": "orange-pustule",
                 "minZoom": 1
               },
               {
                 "id": "s2",
-                "x": 64,
-                "y": 47,
-                "r": 1.5,
+                "x": 75,
+                "y": 40,
+                "r": 10,
                 "look": "orange-pustule",
-                "minZoom": 5
+                "minZoom": 3
+              },
+              {
+                "id": "s3",
+                "x": 20,
+                "y": 30,
+                "r": 12,
+                "look": "orange-pustule",
+                "minZoom": 1
+              },
+              {
+                "id": "s4",
+                "x": 60,
+                "y": 75,
+                "r": 12,
+                "look": "orange-pustule",
+                "minZoom": 1
+              },
+              {
+                "id": "s5",
+                "x": 85,
+                "y": 75,
+                "r": 10,
+                "look": "orange-pustule",
+                "minZoom": 1
+              },
+              {
+                "id": "s6",
+                "x": 40,
+                "y": 15,
+                "r": 10,
+                "look": "orange-pustule",
+                "minZoom": 1
+              },
+              {
+                "id": "s7",
+                "x": 15,
+                "y": 70,
+                "r": 10,
+                "look": "orange-pustule",
+                "minZoom": 1
               }
             ]
           },
@@ -1853,11 +2841,36 @@
           "findings": [
             {
               "spot": "s1",
-              "name": "Rust pustule"
+              "name": "Rust pustules"
             },
             {
               "spot": "s2",
-              "name": "Small pustule, visible at 5×"
+              "name": "Small pustules, clearer at 3×"
+            },
+            {
+              "spot": "s3",
+              "name": "Rust pustules",
+              "required": false
+            },
+            {
+              "spot": "s4",
+              "name": "Rust pustules",
+              "required": false
+            },
+            {
+              "spot": "s5",
+              "name": "Rust pustules",
+              "required": false
+            },
+            {
+              "spot": "s6",
+              "name": "Rust pustules",
+              "required": false
+            },
+            {
+              "spot": "s7",
+              "name": "Rust pustules",
+              "required": false
             }
           ],
           "tools": {
@@ -1872,7 +2885,43 @@
             "notes": "It started on the side of the field facing the wind and moved across in two weeks."
           },
           "why": "Rust spores are light and blow far, so the disease starts on the windward side and moves across the field.",
-          "tip": "Plant resistant hybrids and scout the windward side first."
+          "tip": "Plant resistant hybrids and scout the windward side first.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "swords",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://www.inaturalist.org/observations/334914399"
+              },
+              {
+                "view": "leaf",
+                "author": "Senna Bryce Robeson",
+                "licence": "CC BY 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+                "source": "https://www.inaturalist.org/observations/180535915"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/d535727a.webp",
+              "small": "/images/inspection/module-2/c/d535727a-s.webp",
+              "w": 926,
+              "h": 1075,
+              "anchor": [
+                0.504,
+                1
+              ],
+              "scale": 1,
+              "flip": false
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/773b4a71.webp",
+              "small": "/images/inspection/module-2/c/773b4a71-s.webp",
+              "w": 1536,
+              "h": 1536
+            }
+          }
         },
         {
           "id": "p7",
@@ -1897,7 +2946,43 @@
           },
           "findings": [],
           "why": "Corn B is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "swords",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://www.inaturalist.org/observations/334914399"
+              },
+              {
+                "view": "leaf",
+                "author": "Forest and Kim Starr",
+                "licence": "CC BY 3.0 US",
+                "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+                "source": "https://commons.wikimedia.org/wiki/File:Starr-080914-9918-Zea_mays-leaf-Makawao-Maui_(24899276416).jpg"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/d535727a.webp",
+              "small": "/images/inspection/module-2/c/d535727a-s.webp",
+              "w": 926,
+              "h": 1075,
+              "anchor": [
+                0.504,
+                1
+              ],
+              "scale": 1,
+              "flip": true
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/c69c58d9.webp",
+              "small": "/images/inspection/module-2/c/c69c58d9-s.webp",
+              "w": 1600,
+              "h": 1600
+            }
+          }
         },
         {
           "id": "p8",
@@ -1922,7 +3007,24 @@
           },
           "findings": [],
           "why": "Eggplant is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting.",
+          "photos": {
+            "credits": [
+              {
+                "view": "leaf",
+                "author": "Wee Hong",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Leaf_of_Solanum_melongena.jpg"
+              }
+            ],
+            "leaf": {
+              "src": "/images/inspection/module-2/c/d6517d02.webp",
+              "small": "/images/inspection/module-2/c/d6517d02-s.webp",
+              "w": 1300,
+              "h": 1300
+            }
+          }
         }
       ]
     },
@@ -2070,7 +3172,7 @@
           "from": "Mang Ramon",
           "role": "rice farmer",
           "avatar": "ramon",
-          "text": "Another \"blast-resistant\" variety now has tiny grey spots after three seasons in the same field.",
+          "text": "Another \"blast-resistant\" variety now has black, rotting joints on the stems after three seasons in the same field.",
           "history": "Three seasons of the same variety; heavy nitrogen this year.",
           "answer": {
             "plantId": "p6"
@@ -2099,17 +3201,17 @@
             "spots": [
               {
                 "id": "s1",
-                "x": 86,
-                "y": 50,
-                "r": 6,
+                "x": 22,
+                "y": 85,
+                "r": 10,
                 "look": "necrotic-edge",
                 "minZoom": 1
               },
               {
                 "id": "s2",
-                "x": 20,
-                "y": 44,
-                "r": 4,
+                "x": 58,
+                "y": 40,
+                "r": 10,
                 "look": "yellow-streak",
                 "minZoom": 1
               }
@@ -2133,7 +3235,7 @@
             },
             {
               "spot": "s2",
-              "name": "Yellow streak on an older leaf"
+              "name": "Yellow leaf blade on an older leaf"
             }
           ],
           "tools": {
@@ -2153,7 +3255,37 @@
             "notes": "Cavendish, which resisted the older race of this wilt for decades. Workers walk between farms in the same boots. The dying patch grows every month."
           },
           "why": "Fusarium oxysporum f. sp. cubense is a forma specialis that attacks banana. The virulent Tropical Race 4, found in Mindanao in 2005, kills Cavendish bananas that resisted the older race. It survives in soil for decades and moves with soil on boots and tools.",
-          "tip": "Quarantine infected areas, disinfect boots and tools, never move soil or planting material from infected farms, and plant tolerant varieties."
+          "tip": "Quarantine infected areas, disinfect boots and tools, never move soil or planting material from infected farms, and plant tolerant varieties.",
+          "photos": {
+            "credits": [
+              {
+                "view": "leaf",
+                "author": "Plant pests and diseases",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Banana_(Variety-_Koa_e_Kea)-_Fusarium_wilt_(Panama_disease)_-_40318106271.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Scot Nelson",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Banana_(variety-_Koa_e%27_Kea)-_Fusarium_wilt_(Panama_disease).jpg"
+              }
+            ],
+            "leaf": {
+              "src": "/images/inspection/module-2/c/bdad5ba9.webp",
+              "small": "/images/inspection/module-2/c/bdad5ba9-s.webp",
+              "w": 1600,
+              "h": 1600
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/5e55bbec.webp",
+              "small": "/images/inspection/module-2/c/5e55bbec-s.webp",
+              "w": 1600,
+              "h": 1600
+            }
+          }
         },
         {
           "id": "p2",
@@ -2186,7 +3318,24 @@
             "notes": "No rain for three weeks and the irrigation line is blocked."
           },
           "why": "Drooping leaves in dry soil, with a clean trunk inside, are water stress, not Fusarium wilt: a look-alike.",
-          "tip": "Irrigate in dry spells and mulch."
+          "tip": "Irrigate in dry spells and mulch.",
+          "photos": {
+            "credits": [
+              {
+                "view": "leaf",
+                "author": "Pkraemer",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Leaf_of_a_banana_tree.jpg"
+              }
+            ],
+            "leaf": {
+              "src": "/images/inspection/module-2/c/b2dfe41d.webp",
+              "small": "/images/inspection/module-2/c/b2dfe41d-s.webp",
+              "w": 1600,
+              "h": 1600
+            }
+          }
         },
         {
           "id": "p3",
@@ -2198,27 +3347,51 @@
             "spots": [
               {
                 "id": "s1",
-                "x": 34,
-                "y": 42,
-                "r": 4,
+                "x": 30,
+                "y": 40,
+                "r": 12,
                 "look": "yellow-streak",
                 "minZoom": 1
               },
               {
                 "id": "s2",
-                "x": 60,
-                "y": 56,
-                "r": 5,
+                "x": 65,
+                "y": 55,
+                "r": 12,
                 "look": "brown-spot",
                 "minZoom": 1
               },
               {
                 "id": "s3",
-                "x": 76,
-                "y": 40,
-                "r": 1.2,
+                "x": 80,
+                "y": 25,
+                "r": 8,
                 "look": "yellow-streak",
                 "minZoom": 20
+              },
+              {
+                "id": "s4",
+                "x": 25,
+                "y": 75,
+                "r": 12,
+                "look": "brown-spot",
+                "minZoom": 1
+              },
+              {
+                "id": "s5",
+                "x": 75,
+                "y": 85,
+                "r": 10,
+                "look": "brown-spot",
+                "minZoom": 1
+              },
+              {
+                "id": "s6",
+                "x": 15,
+                "y": 15,
+                "r": 10,
+                "look": "yellow-streak",
+                "minZoom": 1
               }
             ]
           },
@@ -2235,15 +3408,30 @@
           "findings": [
             {
               "spot": "s1",
-              "name": "Streak"
+              "name": "Dark streaks on the leaf"
             },
             {
               "spot": "s2",
-              "name": "Spot with a grey centre"
+              "name": "Dark streaks on the leaf"
             },
             {
               "spot": "s3",
-              "name": "First streak, visible only at 20×"
+              "name": "Young streaks, seen at 20×"
+            },
+            {
+              "spot": "s4",
+              "name": "Dark streaks",
+              "required": false
+            },
+            {
+              "spot": "s5",
+              "name": "Dark streaks",
+              "required": false
+            },
+            {
+              "spot": "s6",
+              "name": "Dark streaks",
+              "required": false
             }
           ],
           "tools": {
@@ -2262,7 +3450,43 @@
             "notes": "Old leaves are left hanging on the plants; wet, windy weather."
           },
           "why": "Streaks and grey-centred spots on the leaves, with a clean trunk inside, are Sigatoka leaf spot, not Fusarium wilt. Look-alike problems need different management.",
-          "tip": "Remove spotted leaves regularly and keep good drainage."
+          "tip": "Remove spotted leaves regularly and keep good drainage.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "Banana patrol (Wikimedia Commons user)",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG"
+              },
+              {
+                "view": "leaf",
+                "author": "Plant pests and diseases",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Banana-_Black_leaf_streak_(black_Sigatoka).jpg"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/1bc9bf33.webp",
+              "small": "/images/inspection/module-2/c/1bc9bf33-s.webp",
+              "w": 1080,
+              "h": 841,
+              "anchor": [
+                0.433,
+                1
+              ],
+              "scale": 1,
+              "flip": false
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/be7c0a8e.webp",
+              "small": "/images/inspection/module-2/c/be7c0a8e-s.webp",
+              "w": 1600,
+              "h": 1600
+            }
+          }
         },
         {
           "id": "p4",
@@ -2274,27 +3498,27 @@
             "spots": [
               {
                 "id": "s1",
-                "x": 88,
-                "y": 50,
-                "r": 5,
+                "x": 42,
+                "y": 52,
+                "r": 9,
                 "look": "necrotic-edge",
                 "minZoom": 1
               },
               {
                 "id": "s2",
-                "x": 70,
-                "y": 46,
-                "r": 2,
+                "x": 30,
+                "y": 40,
+                "r": 7,
                 "look": "yellow-streak",
-                "minZoom": 3
+                "minZoom": 1
               },
               {
                 "id": "s3",
-                "x": 60,
-                "y": 53,
-                "r": 1.2,
-                "look": "ooze-drop",
-                "minZoom": 20
+                "x": 55,
+                "y": 65,
+                "r": 6,
+                "look": "yellow-streak",
+                "minZoom": 3
               }
             ]
           },
@@ -2312,19 +3536,19 @@
           "findings": [
             {
               "spot": "s1",
-              "name": "Blighted tip with a wavy edge"
+              "name": "Blighted yellow-white leaf"
             },
             {
               "spot": "s2",
-              "name": "Yellow streak, visible at 3×"
+              "name": "Yellow stripe along the leaf"
             },
             {
               "spot": "s3",
-              "name": "Ooze droplet, visible only at 20×"
+              "name": "Wavy edge of the stripe, clearer at 3×"
             }
           ],
           "tools": {
-            "scope": "Yellow-white lesions from the tip down the edges. Zoom right in on the lesion edge for droplets.",
+            "scope": "Yellow-white, dried leaves with wavy borders. Zoom in on the edge of a stripe.",
             "underside": {
               "text": "Sticky droplets in the morning.",
               "visual": "ooze"
@@ -2336,7 +3560,43 @@
             "notes": "The same \"resistant\" variety planted for five seasons in a row. Neighbours with other varieties have less blight."
           },
           "why": "Xanthomonas oryzae pv. oryzae has many races. A variety resistant to one race can be attacked by another race that has become common, so resistance can stop working.",
-          "tip": "Rotate varieties with different resistance genes, use clean seed, and combine resistance with balanced fertiliser and sanitation."
+          "tip": "Rotate varieties with different resistance genes, use clean seed, and combine resistance with balanced fertiliser and sanitation.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "余世文",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://www.inaturalist.org/observations/275434427"
+              },
+              {
+                "view": "leaf",
+                "author": "Donald Groth, Louisiana State University AgCenter, Bugwood.org",
+                "licence": "CC BY 3.0 US",
+                "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+                "source": "https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/0f996acf.webp",
+              "small": "/images/inspection/module-2/c/0f996acf-s.webp",
+              "w": 1454,
+              "h": 1600,
+              "anchor": [
+                0.171,
+                1
+              ],
+              "scale": 1,
+              "flip": false
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/f0f2ee31.webp",
+              "small": "/images/inspection/module-2/c/f0f2ee31-s.webp",
+              "w": 962,
+              "h": 962
+            }
+          }
         },
         {
           "id": "p5",
@@ -2352,7 +3612,43 @@
           },
           "findings": [],
           "why": "Rice B is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "余世文",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://www.inaturalist.org/observations/275434427"
+              },
+              {
+                "view": "leaf",
+                "author": "余世文",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://www.inaturalist.org/observations/275434427"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/0f996acf.webp",
+              "small": "/images/inspection/module-2/c/0f996acf-s.webp",
+              "w": 1454,
+              "h": 1600,
+              "anchor": [
+                0.171,
+                1
+              ],
+              "scale": 1,
+              "flip": true
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/08f05ffe.webp",
+              "small": "/images/inspection/module-2/c/08f05ffe-s.webp",
+              "w": 921,
+              "h": 921
+            }
+          }
         },
         {
           "id": "p6",
@@ -2364,27 +3660,35 @@
             "spots": [
               {
                 "id": "s1",
-                "x": 40,
-                "y": 50,
-                "r": 1.6,
-                "look": "diamond",
-                "minZoom": 10
+                "x": 35,
+                "y": 57,
+                "r": 7,
+                "look": "dark-lesion",
+                "minZoom": 1
               },
               {
                 "id": "s2",
-                "x": 70,
-                "y": 49,
-                "r": 1.2,
-                "look": "diamond",
-                "minZoom": 20
+                "x": 52,
+                "y": 64,
+                "r": 6,
+                "look": "dark-lesion",
+                "minZoom": 1
               },
               {
-                "id": "d1",
-                "x": 20,
-                "y": 50,
-                "r": 2,
-                "look": "dust",
-                "minZoom": 3
+                "id": "s3",
+                "x": 72,
+                "y": 55,
+                "r": 6,
+                "look": "dark-lesion",
+                "minZoom": 1
+              },
+              {
+                "id": "s4",
+                "x": 30,
+                "y": 20,
+                "r": 6,
+                "look": "dark-lesion",
+                "minZoom": 1
               }
             ]
           },
@@ -2400,23 +3704,69 @@
           "findings": [
             {
               "spot": "s1",
-              "name": "Small diamond-shaped lesion, visible at 10×"
+              "name": "Black, rotted joint (node) on the stem"
             },
             {
               "spot": "s2",
-              "name": "Young lesion, visible only at 20×"
+              "name": "Another blackened node"
+            },
+            {
+              "spot": "s3",
+              "name": "Brown node lesion",
+              "required": false
+            },
+            {
+              "spot": "s4",
+              "name": "Brown streak above a node",
+              "required": false
             }
           ],
           "tools": {
-            "scope": "At first sight the leaf looks clean. Zoom in: tiny spindle-shaped spots with grey centres.",
+            "scope": "Black, rotted joints (nodes) on the stems, with brown streaks above them. A stem like this can break at the node.",
             "microscope": {
               "text": "Pear-shaped spores with two cross-walls (three cells).",
               "visual": "conidia-pear"
             },
-            "notes": "The same blast-resistant variety for three seasons, with heavy nitrogen this year. A few neighbouring fields of the same variety report spots too."
+            "notes": "The same blast-resistant variety for three seasons, with heavy nitrogen this year. A few neighbouring fields of the same variety report the same damage."
           },
           "why": "Planting the same resistant variety for many seasons lets a race of the blast fungus that can attack it build up. That is why breeders look for durable resistance and farmers rotate varieties.",
-          "tip": "Rotate varieties, avoid excess nitrogen, and do not rely on a single tactic."
+          "tip": "Rotate varieties, avoid excess nitrogen, and do not rely on a single tactic.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "余世文",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://www.inaturalist.org/observations/275434427"
+              },
+              {
+                "view": "leaf",
+                "author": "Donald Groth, Louisiana State University AgCenter, Bugwood.org",
+                "licence": "Public domain",
+                "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Rice_blast_symptoms.jpg"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/0f996acf.webp",
+              "small": "/images/inspection/module-2/c/0f996acf-s.webp",
+              "w": 1454,
+              "h": 1600,
+              "anchor": [
+                0.171,
+                1
+              ],
+              "scale": 1,
+              "flip": false
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/5bc90e0e.webp",
+              "small": "/images/inspection/module-2/c/5bc90e0e-s.webp",
+              "w": 1600,
+              "h": 1600
+            }
+          }
         },
         {
           "id": "p7",
@@ -2428,18 +3778,34 @@
             "spots": [
               {
                 "id": "s1",
-                "x": 42,
-                "y": 44,
-                "r": 4,
+                "x": 55,
+                "y": 50,
+                "r": 10,
                 "look": "canker",
                 "minZoom": 1
               },
               {
-                "id": "d1",
-                "x": 66,
-                "y": 40,
-                "r": 4,
-                "look": "insect-bite",
+                "id": "s2",
+                "x": 45,
+                "y": 30,
+                "r": 8,
+                "look": "canker",
+                "minZoom": 1
+              },
+              {
+                "id": "s3",
+                "x": 48,
+                "y": 72,
+                "r": 9,
+                "look": "canker",
+                "minZoom": 1
+              },
+              {
+                "id": "s4",
+                "x": 30,
+                "y": 48,
+                "r": 6,
+                "look": "canker",
                 "minZoom": 1
               }
             ]
@@ -2458,6 +3824,21 @@
             {
               "spot": "s1",
               "name": "Raised corky canker with a yellow halo"
+            },
+            {
+              "spot": "s2",
+              "name": "Raised corky canker",
+              "required": false
+            },
+            {
+              "spot": "s3",
+              "name": "Raised corky canker",
+              "required": false
+            },
+            {
+              "spot": "s4",
+              "name": "Raised corky canker",
+              "required": false
             }
           ],
           "tools": {
@@ -2472,7 +3853,43 @@
             "notes": "Leafminers tunnelled in the leaves earlier, then came wind-driven rain. (A mixed case: insect wounds let the bacteria in.)"
           },
           "why": "Citrus canker bacteria enter through stomata and wounds such as leafminer tunnels: a mixed case of an insect and a disease together.",
-          "tip": "Control leafminers, prune and burn infected twigs, and plant windbreaks."
+          "tip": "Control leafminers, prune and burn infected twigs, and plant windbreaks.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "H. Zell",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Citrofortunella_mitis_001.JPG"
+              },
+              {
+                "view": "leaf",
+                "author": "vinicius_s_domingues",
+                "licence": "CC BY 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+                "source": "https://www.inaturalist.org/observations/330055544"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/653b4b1c.webp",
+              "small": "/images/inspection/module-2/c/653b4b1c-s.webp",
+              "w": 1000,
+              "h": 864,
+              "anchor": [
+                0.636,
+                1
+              ],
+              "scale": 1,
+              "flip": false
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/9d0845d4.webp",
+              "small": "/images/inspection/module-2/c/9d0845d4-s.webp",
+              "w": 1533,
+              "h": 1533
+            }
+          }
         },
         {
           "id": "p8",
@@ -2497,7 +3914,43 @@
           },
           "findings": [],
           "why": "Banana D (Cavendish) is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "Banana patrol (Wikimedia Commons user)",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG"
+              },
+              {
+                "view": "leaf",
+                "author": "Pkraemer",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Leaf_of_a_banana_tree.jpg"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/1bc9bf33.webp",
+              "small": "/images/inspection/module-2/c/1bc9bf33-s.webp",
+              "w": 1080,
+              "h": 841,
+              "anchor": [
+                0.433,
+                1
+              ],
+              "scale": 1,
+              "flip": true
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/3001aff2.webp",
+              "small": "/images/inspection/module-2/c/3001aff2-s.webp",
+              "w": 1600,
+              "h": 1600
+            }
+          }
         },
         {
           "id": "p9",
@@ -2522,7 +3975,43 @@
           },
           "findings": [],
           "why": "Corn is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting.",
+          "photos": {
+            "credits": [
+              {
+                "view": "plant",
+                "author": "swords",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://www.inaturalist.org/observations/334914399"
+              },
+              {
+                "view": "leaf",
+                "author": "Forest and Kim Starr",
+                "licence": "CC BY 3.0 US",
+                "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+                "source": "https://commons.wikimedia.org/wiki/File:Starr-080914-9918-Zea_mays-leaf-Makawao-Maui_(24899276416).jpg"
+              }
+            ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/d535727a.webp",
+              "small": "/images/inspection/module-2/c/d535727a-s.webp",
+              "w": 926,
+              "h": 1075,
+              "anchor": [
+                0.504,
+                1
+              ],
+              "scale": 1,
+              "flip": false
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/fc59a4d4.webp",
+              "small": "/images/inspection/module-2/c/fc59a4d4-s.webp",
+              "w": 1600,
+              "h": 1600
+            }
+          }
         },
         {
           "id": "p10",
@@ -2538,7 +4027,24 @@
           },
           "findings": [],
           "why": "Mango is healthy: firm green leaves, a clean stem and roots, and nothing under the microscope. Small marks such as tears or dust are ordinary wear, not symptoms.",
-          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting."
+          "tip": "Keep healthy plants healthy: clean tools, good spacing, balanced fertiliser and regular scouting.",
+          "photos": {
+            "credits": [
+              {
+                "view": "leaf",
+                "author": "Elayabharathi Saravanan",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Mango_leaf_2.jpg"
+              }
+            ],
+            "leaf": {
+              "src": "/images/inspection/module-2/c/b2af7237.webp",
+              "small": "/images/inspection/module-2/c/b2af7237-s.webp",
+              "w": 960,
+              "h": 960
+            }
+          }
         }
       ]
     }

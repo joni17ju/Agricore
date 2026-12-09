@@ -15,7 +15,7 @@ import { scoreMission } from '../utils/scoring.js';
 import { validateActions } from '../utils/populationSim.js';
 import { validateFarmLog } from '../utils/ipmFarm.js';
 import { checkRound, dealCards, factsFor, hintFor, labellingRules, revealRound, roundsOf } from '../utils/photoLabelling.js';
-import { checkClinicAnswers, clinicProgress, clinicReady, clinicRules, hintFor as clinicHintFor, applyToolUse, submitClinicPage, submittedPages } from '../utils/plantClinic.js';
+import { checkClinicAnswers, clinicPagesStale, clinicProgress, clinicReady, clinicRules, hintFor as clinicHintFor, applyToolUse, submitClinicPage, submittedPages } from '../utils/plantClinic.js';
 import { speedFactor, speedXp, timeLimitOf } from '../utils/speedBonus.js';
 import { LAB_VERSION, applyDefend, applyKey, applyReveal, applySpecies, checkPestAnswers, pestFinished, recOf } from '../utils/pestId.js';
 
@@ -271,6 +271,8 @@ export async function createMissionAttempt(req, res) {
      * older page, checked as before.)
      */
     const pages = await lockedClinicPages(attemptId, req.user._id);
+    // Pages locked before the level was updated (a replaced plant or disease): restart safely.
+    if (pages && clinicPagesStale(mission.scenarioData, pages)) throw sessionError(409, 'attempt_invalid', 'This try was started before an update. Please restart the mission.');
     if (pages) answers = { pages };
     // Unfinished, malformed or tampered journals are refused before anything is recorded.
     const checked = checkClinicAnswers(mission.scenarioData, answers);
