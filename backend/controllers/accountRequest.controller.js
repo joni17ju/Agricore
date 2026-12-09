@@ -28,7 +28,7 @@ async function findRequest(instructor, id) {
 
 async function approve(student, approver) {
   // Only the status changes; the section stays the one the student chose.
-  const result = await User.updateOne({ _id: student._id, status: 'pending' }, { $set: { status: 'active' } });
+  const result = await User.updateOne({ _id: student._id, status: 'pending' }, { $set: { status: 'active', enrolledAt: new Date() } });
   if (result.modifiedCount !== 1) return false;
   await notifyAccountApproved(student);
   // In the background, after the approval is saved; it never fails the approval.

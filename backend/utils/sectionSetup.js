@@ -5,6 +5,7 @@ import { Section, User } from '../models/index.js';
 import { httpError } from './http.js';
 import { assertGoodPassword } from './passwordCheck.js';
 import { assertGoodSectionPassword, sectionPasswordFields } from './sectionPassword.js';
+import { sectionYearFilter } from './terms.js';
 
 const escapeRegex = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -18,10 +19,15 @@ export function cleanSectionName(sectionName) {
   return name;
 }
 
-/** 409 when another section already has this name (any letter case). */
-export async function assertSectionNameFree(sectionName, ignoreId = null) {
+/**
+ * 409 when another section of the same school year (the current one unless
+ * termId is given) already has this name (any letter case). A name used in an
+ * earlier school year may be used again.
+ */
+export async function assertSectionNameFree(sectionName, ignoreId = null, termId = undefined) {
   const clash = await Section.findOne({
     sectionName: new RegExp(`^${escapeRegex(sectionName)}$`, 'i'),
+    ...(await sectionYearFilter(termId)),
     ...(ignoreId ? { _id: { $ne: ignoreId } } : {}),
   }).select('_id');
   if (clash) throw httpError(409, 'A section with this name already exists.');

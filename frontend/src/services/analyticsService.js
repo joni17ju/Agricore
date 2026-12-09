@@ -175,16 +175,21 @@ export async function getStudentPerformance(instructorId, { sectionId, search, s
   {
     const { instructor, students } = await instructorStudents(instructorId, sectionId);
     const analysis = await analyzeStudents(students, await getCourse(), termId ? { activityOf: await termActivity(termId) } : {});
+    // A school year: its own sections only (sections from before school years belong to the first one).
+    const years = termId ? await api.get('/terms/names').catch(() => []) : [];
+    const firstYear = [...years].sort((a, b) => new Date(a.startedAt) - new Date(b.startedAt))[0];
+    const inYear = (section) => !termId || String(section?.termId ?? firstYear?._id ?? '') === String(termId);
     const term = search?.trim().toLowerCase();
     const rows = analysis.rows.filter(
       (row) =>
+        inYear(row.section) &&
         (!status || row.status === status) &&
         (isBlank(term) ||
           fullName(row.student).toLowerCase().includes(term) ||
           (row.student.schoolId ?? '').toLowerCase().includes(term)),
     );
     return {
-      sections: (await Promise.all((instructor.assignedSectionIds ?? []).map((id) => api.get('/sections/' + id).catch(() => null)))).filter(Boolean),
+      sections: (await Promise.all((instructor.assignedSectionIds ?? []).map((id) => api.get('/sections/' + id).catch(() => null)))).filter((s) => s && inYear(s)),
       summary: analysis.summary,
       lessonMastery: analysis.lessonMastery,
       rows: sortBySeverity(rows),

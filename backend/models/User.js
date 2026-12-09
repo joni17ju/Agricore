@@ -35,6 +35,8 @@ const userSchema = new Schema(
     schoolId: { type: String, default: null },
     // Students belong to one section; instructors are assigned many.
     sectionId: { type: Schema.Types.ObjectId, ref: 'Section', default: null },
+    // When an instructor approved the student into their section (the start of their batch).
+    enrolledAt: { type: Date, default: null },
     assignedSectionIds: [{ type: Schema.Types.ObjectId, ref: 'Section' }],
     status: { type: String, enum: ['active', 'inactive', 'pending'], default: 'active' },
     earnedBadges: [{ _id: false, code: { type: String, required: true }, earnedAt: { type: Date, required: true } }],

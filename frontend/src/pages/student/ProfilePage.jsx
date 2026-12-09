@@ -14,6 +14,7 @@ import { ErrorState, LoadingState, StatTile } from '../../components/common/Disp
 import Icon from '../../components/common/Icon.jsx';
 import { ProgressBar } from '../../components/common/Progress.jsx';
 import BadgeTile from '../../components/student/BadgeTile.jsx';
+import BatchLine from '../../components/student/BatchLine.jsx';
 
 export default function ProfilePage() {
   useDocumentTitle('Profile');
@@ -39,6 +40,7 @@ export default function ProfilePage() {
           <div className="profile-hero__info">
             <h1>{user.firstName} {user.lastName}</h1>
             <span className="profile-hero__role">{ROLE_LABELS[user.role]}</span>
+            <BatchLine className="batch-line--profile" />
             <div style={{ maxWidth: 420, marginTop: 8 }}>
               <ProgressBar
                 value={dashboard.level.progressPercent}

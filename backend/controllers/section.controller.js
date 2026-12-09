@@ -4,12 +4,25 @@ import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { sectionIdsOf, unassignedSectionIds } from '../utils/instructorSections.js';
 import { assertGoodSectionPassword, sectionPasswordFields } from '../utils/sectionPassword.js';
 import { assertSectionNameFree, cleanSectionName, createSectionFor } from '../utils/sectionSetup.js';
+import { sectionYearFilter } from '../utils/terms.js';
+import { Term } from '../models/index.js';
+
+/** Each section with its school year's name and whether that year is the current one. */
+async function withSchoolYear(sections) {
+  const terms = await Term.find().select('name isCurrent startedAt').sort({ startedAt: 1 }).lean();
+  const first = terms[0];
+  return sections.map((s) => {
+    const plain = typeof s.toJSON === 'function' ? s.toJSON() : s;
+    const term = terms.find((t) => String(t._id) === String(plain.termId ?? first?._id ?? ''));
+    return { ...plain, schoolYear: term ? { _id: term._id, name: term.name, isCurrent: term.isCurrent } : null };
+  });
+}
 
 
 /** GET /api/sections */
 export async function listSections(req, res) {
   const sections = await Section.find().sort({ sectionName: 1 });
-  res.json(sections);
+  res.json(await withSchoolYear(sections));
 }
 
 /**
@@ -21,9 +34,9 @@ export async function listSections(req, res) {
  * shows: the id, the name and the instructor's name. No emails, no timestamps.
  */
 export async function listSectionOptions(req, res) {
-  // Every section: open ones can be joined; the others show as "not open yet".
-  const sections = await Section.find({}).select('sectionName instructorId joinPasswordSetAt').sort({ sectionName: 1 }).lean();
-  const unassigned = new Set((await unassignedSectionIds()).map(String));
+  // The sections of the current school year: open ones can be joined; the others show as "not open yet".
+  const sections = await Section.find(await sectionYearFilter()).select('sectionName instructorId joinPasswordSetAt').sort({ sectionName: 1 }).lean();
+  const unassigned = new Set((await unassignedSectionIds({ currentYearOnly: true })).map(String));
   const ids = sections.map((s) => s._id);
   const instructors = await User.find({
     role: 'instructor',
@@ -79,7 +92,7 @@ export async function updateSection(req, res) {
   const { sectionName, instructorId } = req.body ?? {};
   if (sectionName !== undefined) {
     const name = cleanSectionName(sectionName);
-    await assertSectionNameFree(name, section._id);
+    await assertSectionNameFree(name, section._id, section.termId ?? undefined);
     section.sectionName = name;
   }
   /*
@@ -122,16 +135,17 @@ export async function listMySections(req, res) {
     { $group: { _id: { sectionId: '$sectionId', status: '$status' }, n: { $sum: 1 } } },
   ]);
   const count = (id, status) => counts.filter((c) => String(c._id.sectionId) === String(id) && (!status || c._id.status === status)).reduce((sum, c) => sum + c.n, 0);
-  res.json(sections.map((s) => ({
+  res.json(await withSchoolYear(sections.map((s) => ({
     _id: s._id,
     sectionName: s.sectionName,
+    termId: s.termId ?? null,
     isOpen: Boolean(s.joinPasswordSetAt),
     isTemporary: Boolean(s.joinPasswordSetAt && s.joinPasswordIsTemporary),
     joinPasswordSetAt: s.joinPasswordSetAt ?? null,
     studentCount: count(s._id, 'active') + count(s._id, 'inactive'),
     activeStudentCount: count(s._id, 'active'),
     pendingCount: count(s._id, 'pending'),
-  })));
+  }))));
 }
 
 /**
@@ -166,7 +180,7 @@ export async function setSectionPassword(req, res) {
  * example BSA 1-A to 1-C made by scripts/install-sections.js). Names only.
  */
 export async function listUnassignedSections(req, res) {
-  const ids = await unassignedSectionIds();
+  const ids = await unassignedSectionIds({ currentYearOnly: true });
   const sections = await Section.find({ _id: { $in: ids } }).select('sectionName joinPasswordSetAt').sort({ sectionName: 1 }).lean();
   res.json(sections.map((s) => ({ _id: s._id, sectionName: s.sectionName, isOpen: Boolean(s.joinPasswordSetAt) })));
 }
@@ -182,7 +196,7 @@ export async function listUnassignedSections(req, res) {
 export async function claimSection(req, res) {
   const id = toObjectId(req.params.id, 'section id');
   const { joinPassword, confirmJoinPassword } = req.body ?? {};
-  const free = (await unassignedSectionIds()).map(String);
+  const free = (await unassignedSectionIds({ currentYearOnly: true })).map(String);
   const section = await Section.findById(id).lean();
   if (!section || !free.includes(String(id))) throw httpError(409, 'This section already has an instructor, so it cannot be claimed.');
   assertGoodSectionPassword(joinPassword, section.sectionName);

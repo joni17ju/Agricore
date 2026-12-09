@@ -192,3 +192,18 @@ export function MasteryHeatmap({ lessonMastery }) {
     </div>
   );
 }
+
+/** "School year" filter (the current one is marked). value '' means every school year. */
+export function SchoolYearFilter({ years, value, onChange }) {
+  if (!years.length) return null;
+  return (
+    <div className="inline-select">
+      <SelectInput
+        aria-label="Filter by school year"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        options={[{ value: '', label: 'All school years' }, ...years.map((y) => ({ value: y._id, label: y.isCurrent ? `${y.name} (current)` : y.name }))]}
+      />
+    </div>
+  );
+}

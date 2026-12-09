@@ -4,6 +4,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { getCachedDashboard, loadDashboard } from '../../services/progressService.js';
 import { LEADERBOARD_PERIODS, getStudentLeaderboard } from '../../services/leaderboardService.js';
 import { ErrorState, SproutLoader } from '../../components/common/Display.jsx';
+import BatchLine from '../../components/student/BatchLine.jsx';
 import {
   AchievementsCard,
   ActiveObjectives,
@@ -81,6 +82,7 @@ export default function StudentDashboard() {
         level={dashboard.level}
         currentModule={dashboard.currentModule}
       />
+      <BatchLine className="batch-line--dashboard" />
       <div className="dashboard-grid">
         <div className="span-4"><CurrentModuleCard moduleEntry={dashboard.currentModule} nextStep={dashboard.nextStep} index={1} /></div>
         <div className="span-4"><AchievementsCard badges={badges} index={2} /></div>

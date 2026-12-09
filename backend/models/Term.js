@@ -3,7 +3,8 @@ import mongoose from 'mongoose';
 const { Schema } = mongoose;
 
 /**
- * A semester term. Exactly one term is current (a partial unique index), so
+ * A school year (the course runs once a year). Stored as a "term" so the
+ * database names stay the same. Exactly one is current (a partial unique index), so
  * two "Start a new term" clicks can never leave two current terms.
  */
 const termSchema = new Schema(
@@ -21,7 +22,7 @@ termSchema.index({ isCurrent: 1 }, { unique: true, partialFilterExpression: { is
 
 /**
  * A read-only record of what a module and its lessons were (their version
- * numbers) when a term ended. The content itself stays in the version
+ * numbers) when a school year ended. The content itself stays in the version
  * history, which is never changed.
  */
 const termSnapshotSchema = new Schema(

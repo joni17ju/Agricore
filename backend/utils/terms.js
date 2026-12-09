@@ -2,7 +2,78 @@ import { Lesson, LessonVersion, Module, ModuleVersion, Term, TermSnapshot } from
 import { actorOf, baselineIfMissing, logActivity } from './contentHistory.js';
 import { httpError } from './http.js';
 
+/** The name the first install gave the first school year, before school year names. */
 export const DEFAULT_TERM_NAME = 'Current term';
+
+export const SCHOOL_YEAR_NAME_MIN = 3;
+export const SCHOOL_YEAR_NAME_MAX = 40;
+
+/**
+ * The school year for a date: from June to December it is this year to the
+ * next ("A.Y. 2026-2027"), from January to May the year before to this year.
+ * SCHOOL_YEAR_NAME (backend/.env) overrides it.
+ */
+export function schoolYearName(now = new Date(), env = process.env) {
+  const override = String(env.SCHOOL_YEAR_NAME ?? '').trim();
+  if (override) return override.slice(0, SCHOOL_YEAR_NAME_MAX);
+  const start = now.getMonth() >= 5 ? now.getFullYear() : now.getFullYear() - 1;
+  return `A.Y. ${start}-${start + 1}`;
+}
+
+const escapeRegex = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** A clean school year name of 3 to 40 characters, or a 400. */
+export function cleanSchoolYearName(name) {
+  const clean = String(name ?? '').trim().replace(/\s+/g, ' ');
+  if (clean.length < SCHOOL_YEAR_NAME_MIN || clean.length > SCHOOL_YEAR_NAME_MAX) {
+    throw httpError(400, `Give the school year a name of ${SCHOOL_YEAR_NAME_MIN} to ${SCHOOL_YEAR_NAME_MAX} characters.`);
+  }
+  return clean;
+}
+
+async function assertSchoolYearNameFree(name, ignoreId = null) {
+  const clash = await Term.exists({ name: new RegExp(`^${escapeRegex(name)}$`, 'i'), ...(ignoreId ? { _id: { $ne: ignoreId } } : {}) });
+  if (clash) throw httpError(409, 'A school year with this name already exists. Choose another name.');
+}
+
+/** The current school year { _id, name }, or null (before the install). */
+export async function currentTerm() {
+  return Term.findOne({ isCurrent: true }).select('_id name').lean();
+}
+
+/**
+ * A sections filter for one school year (the current one by default).
+ * Sections made before school years (no termId) count as the first one,
+ * which is the current one until a new school year starts.
+ */
+export async function sectionYearFilter(termId) {
+  const id = termId ?? (await currentTermId());
+  if (!id) return {};
+  const first = await Term.findOne().sort({ startedAt: 1, _id: 1 }).select('_id').lean();
+  return first && String(first._id) === String(id) ? { termId: { $in: [id, null] } } : { termId: id };
+}
+
+/** The admin renames a school year (logged in the activity log). */
+export async function renameTerm({ id, name, user }) {
+  const clean = cleanSchoolYearName(name);
+  const term = await Term.findById(id);
+  if (!term) throw httpError(404, 'School year not found.');
+  if (term.name === clean) return term.toObject();
+  await assertSchoolYearNameFree(clean, term._id);
+  const before = term.name;
+  term.name = clean;
+  await term.save();
+  await logActivity({
+    entityType: 'term',
+    entityId: term._id,
+    entityTitle: clean,
+    action: 'rename-term',
+    actor: actorOf(user),
+    summary: `Renamed the school year "${before}" to "${clean}".`,
+    changedFields: ['name'],
+  });
+  return term.toObject();
+}
 
 /** The current term's id, or null (before the install). New sessions and attempts carry it. */
 export async function currentTermId() {
@@ -56,25 +127,25 @@ export async function snapshotTerm(termId, user) {
  * one request can close that term, the other gets 409.
  */
 export async function startNewTerm({ name, expectedCurrentId, user }) {
-  const clean = String(name ?? '').trim();
-  if (clean.length < 2 || clean.length > 80) throw httpError(400, 'Give the new term a name of 2 to 80 characters.');
-  if (await Term.exists({ name: clean })) throw httpError(409, 'A term with this name already exists. Choose another name.');
+  // No name given: named from today's date ("A.Y. 2027-2028").
+  const clean = cleanSchoolYearName(String(name ?? '').trim() || schoolYearName());
+  await assertSchoolYearNameFree(clean);
   const current = await Term.findOne({ isCurrent: true }).lean();
-  if (!current) throw httpError(409, 'There is no current term yet. Run the terms install first.');
+  if (!current) throw httpError(409, 'There is no current school year yet. Run the school year install first.');
   if (String(current._id) !== String(expectedCurrentId ?? '')) {
-    throw httpError(409, 'The term has already changed. Reload the page to see the current term.');
+    throw httpError(409, 'The school year has already changed. Reload the page to see the current school year.');
   }
   const now = new Date();
   // The atomic claim: only one request can close this term.
   const closed = await Term.findOneAndUpdate({ _id: current._id, isCurrent: true }, { $set: { isCurrent: false, endedAt: now } }, { returnDocument: 'after' });
-  if (!closed) throw httpError(409, 'The term has already changed. Reload the page to see the current term.');
+  if (!closed) throw httpError(409, 'The school year has already changed. Reload the page to see the current school year.');
   let modules;
   let term;
   try {
     modules = await snapshotTerm(current._id, user);
     term = await Term.create({ name: clean, startedAt: now, isCurrent: true, startedBy: user?._id ?? null });
   } catch (error) {
-    // Put the old term back, so a failed start leaves things as they were.
+    // Put the old school year back, so a failed start leaves things as they were.
     await Term.updateOne({ _id: current._id }, { $set: { isCurrent: true, endedAt: null } }).catch(() => {});
     throw error;
   }

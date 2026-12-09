@@ -61,7 +61,7 @@ function MySections({ mine, unassigned, onCreate, onChangePassword, onClaim }) {
           {mine.map((s) => (
             <li key={s._id} className="my-sections__row">
               <div className="my-sections__name">
-                <strong>{s.sectionName}</strong>
+                <strong>{s.sectionName} <SchoolYearChip year={s.schoolYear} /></strong>
                 <small>
                   {s.studentCount} student{s.studentCount === 1 ? '' : 's'}
                   {s.pendingCount > 0 ? ` · ${s.pendingCount} waiting` : ''}
@@ -105,6 +105,12 @@ function MySections({ mine, unassigned, onCreate, onChangePassword, onClaim }) {
       )}
     </Card>
   );
+}
+
+/** The school year a section belongs to (a quiet chip; the current one in green). */
+function SchoolYearChip({ year }) {
+  if (!year) return null;
+  return <span className={`year-chip ${year.isCurrent ? 'year-chip--current' : ''}`} title={year.isCurrent ? 'This school year' : 'An earlier school year'}>{year.name}</span>;
 }
 
 export default function SectionsPage() {
@@ -175,6 +181,7 @@ export default function SectionsPage() {
                 <span className="section-card__icon"><Icon name="layers" size={22} /></span>
                 <div>
                   <h2>{section.sectionName}</h2>
+                  <SchoolYearChip year={section.schoolYear} />
                   <p className="text-sm text-muted">{studentCount} students · {activeStudentCount} active · {section.joinPasswordSetAt ? 'Open' : 'Closed'}</p>
                 </div>
                 <div className="cell-actions">

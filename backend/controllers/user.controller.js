@@ -1,4 +1,4 @@
-import { User } from '../models/index.js';
+import { Section, Term, User } from '../models/index.js';
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { normalizeSchoolId } from '../utils/identifiers.js';
 import { isHiddenRequest, requestScope } from '../utils/instructorSections.js';
@@ -245,4 +245,27 @@ export function createUser() {
   const error = httpError(410, ADD_STUDENT_REMOVED);
   error.code = 'add_student_removed';
   throw error;
+}
+
+/**
+ * GET /api/users/me/batch: the signed-in student's own batch, for one quiet
+ * line on their dashboard and profile: school year, section, the section's
+ * instructor (name only) and when they were enrolled. Nobody else's data.
+ */
+export async function getMyBatch(req, res) {
+  const me = await User.findById(req.user._id).select('sectionId enrolledAt createdAt status').lean();
+  const section = me?.sectionId ? await Section.findById(me.sectionId).select('sectionName instructorId termId').lean() : null;
+  const terms = await Term.find().select('name startedAt isCurrent').sort({ startedAt: 1 }).lean();
+  const term = section ? terms.find((t) => String(t._id) === String(section.termId ?? terms[0]?._id ?? '')) : terms.find((t) => t.isCurrent);
+  let teacher = null;
+  if (section) {
+    teacher = (section.instructorId ? await User.findOne({ _id: section.instructorId, role: 'instructor' }).select('firstName lastName').lean() : null)
+      ?? await User.findOne({ role: 'instructor', status: 'active', assignedSectionIds: section._id }).select('firstName lastName').lean();
+  }
+  res.json({
+    schoolYear: term?.name ?? null,
+    sectionName: section?.sectionName ?? null,
+    instructorName: teacher ? `${teacher.firstName} ${teacher.lastName}` : null,
+    enrolledAt: me?.status === 'active' ? (me.enrolledAt ?? null) : null,
+  });
 }

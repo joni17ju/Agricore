@@ -159,3 +159,6 @@ export async function removeRosterStudent(instructorId, studentId) {
   await requireInstructorSection(instructorId, student.sectionId);
   return api.patch(`/users/${studentId}`, { status: USER_STATUS.INACTIVE }).finally(() => invalidateUser(studentId));
 }
+
+/** The signed-in student's own batch: school year, section, instructor's name and enrolment date. */
+export const getMyBatch = () => api.get('/users/me/batch');

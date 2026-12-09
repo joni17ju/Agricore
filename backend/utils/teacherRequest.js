@@ -5,6 +5,7 @@ import { Section, User } from '../models/index.js';
 import { httpError } from './http.js';
 import { assertGoodSectionPassword } from './sectionPassword.js';
 import { unassignedSectionIds } from './instructorSections.js';
+import { sectionYearFilter } from './terms.js';
 import { assertSectionNameFree, cleanSectionName } from './sectionSetup.js';
 
 /**
@@ -60,8 +61,8 @@ export const teacherRequestGuard = createTeacherRequestGuard();
  * clash: it is returned, and approving the request claims it.
  */
 async function assertFirstSectionNameFree(name, ignoreUserId = null) {
-  const existing = await Section.findOne({ sectionName: new RegExp(`^${escapeRegex(name)}$`, 'i') }).select('_id instructorId').lean();
-  const claim = existing && !existing.instructorId && (await unassignedSectionIds()).map(String).includes(String(existing._id)) ? existing : null;
+  const existing = await Section.findOne({ sectionName: new RegExp(`^${escapeRegex(name)}$`, 'i'), ...(await sectionYearFilter()) }).select('_id instructorId').lean();
+  const claim = existing && !existing.instructorId && (await unassignedSectionIds({ currentYearOnly: true })).map(String).includes(String(existing._id)) ? existing : null;
   if (!claim) await assertSectionNameFree(name);
   const waiting = await User.findOne({
     role: 'instructor',

@@ -1,7 +1,7 @@
-import { LessonVersion, Module, ModuleVersion, Term, TermSnapshot } from '../models/index.js';
+import { LessonVersion, Module, ModuleVersion, Section, Term, TermSnapshot } from '../models/index.js';
 import { withArchived } from '../models/archivable.js';
 import { httpError, toObjectId } from '../utils/http.js';
-import { startNewTerm } from '../utils/terms.js';
+import { renameTerm, startNewTerm } from '../utils/terms.js';
 
 /**
  * Terms and their read-only snapshots (docs/terms-and-snapshots.md).
@@ -17,12 +17,16 @@ export async function listTerms(req, res) {
   const terms = await Term.find().sort({ startedAt: -1 }).lean();
   const counts = await TermSnapshot.aggregate([{ $group: { _id: '$termId', modules: { $sum: 1 }, lessons: { $sum: { $size: '$lessons' } } } }]);
   const countOf = new Map(counts.map((c) => [String(c._id), c]));
+  const first = [...terms].sort((a, b) => new Date(a.startedAt) - new Date(b.startedAt))[0];
+  const sectionCounts = await Section.aggregate([{ $group: { _id: '$termId', n: { $sum: 1 } } }]);
+  const sectionsOf = (t) => sectionCounts.filter((c) => String(c._id) === String(t._id) || (!c._id && first && String(first._id) === String(t._id))).reduce((sum, c) => sum + c.n, 0);
   res.json(terms.map((t) => ({
     _id: t._id,
     name: t.name,
     startedAt: t.startedAt,
     endedAt: t.endedAt,
     isCurrent: t.isCurrent,
+    sections: sectionsOf(t),
     snapshot: countOf.has(String(t._id)) ? { modules: countOf.get(String(t._id)).modules, lessons: countOf.get(String(t._id)).lessons } : null,
   })));
 }
@@ -32,16 +36,22 @@ export async function listTermNames(req, res) {
 }
 
 export async function startTerm(req, res) {
-  if (req.body?.confirm !== true) throw httpError(400, 'Confirm that you want to start a new term.');
+  if (req.body?.confirm !== true) throw httpError(400, 'Confirm that you want to start a new school year.');
   const result = await startNewTerm({ name: req.body?.name, expectedCurrentId: req.body?.currentTermId, user: req.user });
   res.status(201).json({ term: result.term, ended: { _id: result.ended._id, name: result.ended.name }, modules: result.modules });
 }
 
+/** PATCH /api/terms/:id { name } the admin renames a school year. */
+export async function renameSchoolYear(req, res) {
+  const term = await renameTerm({ id: toObjectId(req.params.id, 'termId'), name: req.body?.name, user: req.user });
+  res.json({ _id: term._id, name: term.name });
+}
+
 async function termWithSnapshot(id) {
   const term = await Term.findById(toObjectId(id, 'termId')).lean();
-  if (!term) throw httpError(404, 'Term not found.');
+  if (!term) throw httpError(404, 'School year not found.');
   const rows = await TermSnapshot.find({ termId: term._id }).lean();
-  if (!rows.length) throw httpError(404, 'This term has no snapshot yet. A snapshot is saved when the term ends.');
+  if (!rows.length) throw httpError(404, 'This school year has no snapshot yet. A snapshot is saved when the school year ends.');
   return { term, rows };
 }
 

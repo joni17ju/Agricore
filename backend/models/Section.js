@@ -25,6 +25,8 @@ const sectionSchema = new Schema(
      */
     joinPasswordIsTemporary: { type: Boolean, default: false },
     isSeedData: { type: Boolean, default: false },
+    // The school year (a "term") this section belongs to. New sections get the current one.
+    termId: { type: Schema.Types.ObjectId, ref: 'Term', default: null },
   },
   {
     collection: 'sections',
@@ -45,5 +47,18 @@ sectionSchema.pre('validate', function requireJoinPassword() {
     this.invalidate('joinPasswordHash', 'A new section needs a section password.');
   }
 });
+
+/*
+ * Every new section, from any path (instructors, the admin, install scripts),
+ * belongs to the current school year unless one is given.
+ */
+sectionSchema.pre('validate', async function setSchoolYear() {
+  if (!this.isNew || this.termId) return;
+  const Term = mongoose.models.Term;
+  const current = Term ? await Term.findOne({ isCurrent: true }).select('_id').lean() : null;
+  if (current) this.termId = current._id;
+});
+
+sectionSchema.index({ termId: 1, sectionName: 1 });
 
 export default mongoose.model('Section', sectionSchema);

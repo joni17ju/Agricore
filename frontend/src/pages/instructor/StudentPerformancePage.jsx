@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { listTermNames } from '../../services/termService.js';
+import { useState } from 'react';
+import { useSchoolYears } from '../../hooks/useSchoolYears.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { PERFORMANCE_STATUS, PERFORMANCE_STATUS_LABELS } from '../../constants/rules.js';
 import { useAsync } from '../../hooks/useAsync.js';
@@ -12,7 +12,7 @@ import DataTable from '../../components/common/DataTable.jsx';
 import { Avatar, ErrorState, LoadingState, PageHeader, StatTile } from '../../components/common/Display.jsx';
 import { SearchInput, SelectInput } from '../../components/common/Form.jsx';
 import InfoTooltip from '../../components/common/InfoTooltip.jsx';
-import { MasteryHeatmap, PerformancePill, SectionFilter } from '../../components/instructor/InstructorWidgets.jsx';
+import { MasteryHeatmap, PerformancePill, SchoolYearFilter, SectionFilter } from '../../components/instructor/InstructorWidgets.jsx';
 import StudentHistoryModal from '../../components/instructor/StudentHistoryModal.jsx';
 
 export default function StudentPerformancePage() {
@@ -22,9 +22,10 @@ export default function StudentPerformancePage() {
   const [status, setStatus] = useState('');
   const [search, setSearch] = useState('');
   const [viewing, setViewing] = useState(null);
-  const [termId, setTermId] = useState('');
-  const [terms, setTerms] = useState([]);
-  useEffect(() => { listTermNames().then(setTerms).catch(() => setTerms([])); }, []);
+  // The school year: the current one until another is chosen ('' is every school year).
+  const { years, currentId, yearOf } = useSchoolYears();
+  const [yearChoice, setYearChoice] = useState(null);
+  const termId = yearChoice ?? currentId ?? '';
   const { data, error, isLoading, reload } = useAsync(
     () => getStudentPerformance(user._id, { sectionId: sectionId || undefined, status: status || undefined, search, termId: termId || undefined }),
     [user._id, sectionId, status, search, termId],
@@ -49,7 +50,16 @@ export default function StudentPerformancePage() {
       ),
     },
     { key: 'schoolId', header: 'School ID', render: (row) => row.student.schoolId ?? 'Not set', hideOnMobile: true },
-    { key: 'section', header: 'Section', render: (row) => row.section?.sectionName ?? 'No section' },
+    {
+      key: 'section',
+      header: 'Section',
+      render: (row) => (
+        <span className="cell-section">
+          {row.section?.sectionName ?? 'No section'}
+          {yearOf(row.section) && <span className="cell-section__year">{yearOf(row.section).name}</span>}
+        </span>
+      ),
+    },
     { key: 'weighted', header: 'Overall Weighted', render: (row) => (row.metrics.overallWeightedScore !== null ? `${row.metrics.overallWeightedScore}%` : 'No score yet') },
     { key: 'time', header: 'Time Spent', render: (row) => formatDuration(row.metrics.timeSpentSeconds) },
     {
@@ -82,16 +92,7 @@ export default function StudentPerformancePage() {
         title="Student Performance Dashboard"
         actions={(
           <>
-            {terms.length > 0 && (
-              <div className="inline-select">
-                <SelectInput
-                  aria-label="Filter by term"
-                  value={termId}
-                  onChange={(event) => setTermId(event.target.value)}
-                  options={[{ value: '', label: 'All terms' }, ...terms.map((t) => ({ value: t._id, label: t.isCurrent ? `${t.name} (current)` : t.name }))]}
-                />
-              </div>
-            )}
+            <SchoolYearFilter years={years} value={termId} onChange={(value) => { setYearChoice(value); setSectionId(''); }} />
             <SectionFilter sections={data.sections} value={sectionId} onChange={setSectionId} allLabel="Filter by Section" />
           </>
         )}

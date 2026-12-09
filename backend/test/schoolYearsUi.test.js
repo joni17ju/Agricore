@@ -1,0 +1,203 @@
+/**
+ * School years on screen: the menu item is for the admin only and is called
+ * "School years", instructors who open the page go to their dashboard, the
+ * page uses "school year" words with a Rename button, the student's batch
+ * line, and no "semester" anywhere in the app.
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import { after, before, describe, test } from 'node:test';
+
+const ROOT = path.resolve(new URL('../..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+const FRONTEND = fs.realpathSync.native(path.join(ROOT, 'frontend'));
+const CHROME = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium']
+  .find((p) => p && fs.existsSync(p));
+
+const ENTRY = `import { createRoot } from 'react-dom/client';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from '../../../src/context/AuthContext.jsx';
+import { ToastProvider } from '../../../src/context/ToastContext.jsx';
+import SchoolYearsPage from '../../../src/pages/instructor/SchoolYearsPage.jsx';
+import BatchLine from '../../../src/components/student/BatchLine.jsx';
+
+window.__mount = (name) => createRoot(document.getElementById('root')).render(
+  <MemoryRouter initialEntries={[name === 'batch' ? '/student' : '/instructor/school-years']}>
+    <AuthProvider>
+      <ToastProvider>
+        <Routes>
+          <Route path="/instructor" element={<p id="dashboard">Dashboard</p>} />
+          <Route path="/instructor/school-years" element={<SchoolYearsPage />} />
+          <Route path="/student" element={<div id="header" style={{ width: '100%' }}><h1>Hello</h1><BatchLine className="batch-line--dashboard" /></div>} />
+        </Routes>
+      </ToastProvider>
+    </AuthProvider>
+  </MemoryRouter>,
+);
+`;
+
+let browser;
+let bundle;
+let styles;
+
+before(async () => {
+  if (!CHROME) return;
+  const { build } = await import(pathToFileURL(path.join(FRONTEND, 'node_modules/rolldown/dist/index.mjs')).href);
+  const dir = path.join(FRONTEND, 'node_modules/.cache/agricore-tests');
+  fs.mkdirSync(dir, { recursive: true });
+  const entry = path.join(dir, 'school-years-entry.jsx');
+  fs.writeFileSync(entry, ENTRY);
+  const out = path.join(os.tmpdir(), `agricore-school-years-${process.pid}.js`);
+  await build({
+    input: entry,
+    platform: 'browser',
+    logLevel: 'silent',
+    moduleTypes: { '.css': 'empty', '.png': 'empty', '.svg': 'empty', '.webp': 'empty', '.jpg': 'empty', '.mp3': 'empty' },
+    transform: { define: { 'import.meta.env.DEV': 'false', 'import.meta.env.VITE_API_URL': '"http://api.test/api"', 'process.env.NODE_ENV': '"production"' } },
+    output: { file: out, format: 'iife', codeSplitting: false },
+  });
+  bundle = fs.readFileSync(out, 'utf8');
+  fs.rmSync(out, { force: true });
+  fs.rmSync(entry, { force: true });
+  styles = ['src/styles/tokens.css', 'src/styles/base.css', 'src/components/common/common.css', 'src/components/history/history.css', 'src/components/student/batchLine.css']
+    .map((f) => fs.readFileSync(path.join(FRONTEND, f), 'utf8')).join('\n');
+  const puppeteer = createRequire(path.join(FRONTEND, 'package.json'))('puppeteer-core');
+  browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
+});
+after(async () => { await browser?.close(); });
+
+const USERS = {
+  admin: { _id: 'adm1', role: 'instructor', status: 'active', firstName: 'Head', lastName: 'Admin', email: 'x@example.test', isAdmin: true, assignedSectionIds: [] },
+  instructor: { _id: 'ins1', role: 'instructor', status: 'active', firstName: 'Ana', lastName: 'Reyes', email: 'y@example.test', assignedSectionIds: [] },
+  student: { _id: 'stu1', role: 'student', status: 'active', firstName: 'Rosa', lastName: 'Cruz', email: 'z@example.test', sectionId: 's1' },
+};
+
+async function open(width, who, view) {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.setViewport({ width, height: 800 });
+  await page.setRequestInterception(true);
+  page.on('request', (r) => {
+    if (r.url().startsWith('http://app.test/')) r.respond({ status: 200, contentType: 'text/html', body: '<!doctype html><html><body><div id="root"></div></body></html>' });
+    else r.abort();
+  });
+  await page.goto('http://app.test/');
+  await page.evaluate((me) => {
+    localStorage.setItem('agricore.token', 'test-token');
+    const replies = {
+      'GET /api/health': { ok: true },
+      'GET /api/auth/me': { user: me },
+      'GET /api/terms': [
+        { _id: 't2', name: 'A.Y. 2026-2027', startedAt: '2026-06-01T00:00:00.000Z', endedAt: null, isCurrent: true, sections: 3, snapshot: null },
+        { _id: 't1', name: 'A.Y. 2025-2026', startedAt: '2025-06-01T00:00:00.000Z', endedAt: '2026-05-31T00:00:00.000Z', isCurrent: false, sections: 2, snapshot: { modules: 5, lessons: 24 } },
+      ],
+      'GET /api/users/me/batch': { schoolYear: 'A.Y. 2026-2027', sectionName: 'BSA 1-A', instructorName: 'Maria Concepcion Esperanza Dela Cruz Villanueva', enrolledAt: '2026-08-12T02:00:00.000Z' },
+      'PATCH /api/terms/t2': { _id: 't2', name: 'A.Y. 2026-2027 First' },
+    };
+    window.__calls = [];
+    window.fetch = async (url, init = {}) => {
+      const key = `${(init.method ?? 'GET').toUpperCase()} ${new URL(url).pathname}`;
+      window.__calls.push({ key, body: init.body ?? null });
+      const body = replies[key];
+      return new Response(JSON.stringify(body ?? { message: 'not stubbed' }), { status: body ? 200 : 404, headers: { 'Content-Type': 'application/json' } });
+    };
+  }, USERS[who]);
+  await page.addStyleTag({ content: styles });
+  await page.addScriptTag({ content: bundle });
+  await page.evaluate((v) => window.__mount(v), view);
+  return { page, errors };
+}
+
+const text = (page, sel) => page.evaluate((s) => (() => { const el = document.querySelector(s)?.cloneNode(true); el?.querySelectorAll('.sr-only').forEach((x) => x.remove()); return el; })()?.textContent.replace(/\s*·\s*/g, ' · ').replace(/\s+/g, ' ').trim() ?? null, sel);
+
+describe('school years on screen', { skip: !CHROME && 'Chrome is not installed' }, () => {
+  test('an instructor who opens the page goes to the dashboard', async () => {
+    const { page, errors } = await open(1366, 'instructor', 'page');
+    await page.waitForSelector('#dashboard');
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  test('the admin sees "School years", starts a new school year and renames one', async () => {
+    const { page, errors } = await open(1366, 'admin', 'page');
+    await page.waitForSelector('.terms-list__item');
+    const body = await page.evaluate(() => document.body.innerText);
+    assert.match(body, /School years/);
+    assert.match(body, /Start new school year/);
+    assert.match(body, /All school years/);
+    assert.match(body, /The snapshot is saved when this school year ends\./);
+    assert.match(body, /3 sections/);
+    assert.ok(!/\bterms?\b/i.test(body), `no "term" words: ${body.match(/.{0,30}\bterms?\b.{0,30}/i)?.[0]}`);
+    assert.ok(!/semester/i.test(body));
+    assert.match(await page.$eval('input', (i) => i.value), /^A\.Y\. \d{4}-\d{4}$/, 'the new name is filled in from the date');
+
+    const [rename] = await page.$$('xpath/.//button[normalize-space()="Rename"]');
+    await rename.click();
+    const field = await page.waitForSelector('.school-year-rename input');
+    await field.click();
+    await page.keyboard.down('Control');
+    await page.keyboard.press('KeyA');
+    await page.keyboard.up('Control');
+    await page.keyboard.press('Backspace');
+    await field.type('A.Y. 2026-2027 First');
+    await page.click('.school-year-rename button[type="submit"]');
+    await page.waitForFunction(() => window.__calls.some((c) => c.key === 'PATCH /api/terms/t2'));
+    const call = await page.evaluate(() => window.__calls.find((c) => c.key === 'PATCH /api/terms/t2'));
+    assert.deepEqual(JSON.parse(call.body), { name: 'A.Y. 2026-2027 First' });
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  for (const width of [360, 1366]) {
+    test(`the student's batch line at ${width} px`, async () => {
+      const { page, errors } = await open(width, 'student', 'batch');
+      await page.waitForSelector('.batch-line');
+      assert.equal(await text(page, '.batch-line'), 'A.Y. 2026-2027 · BSA 1-A · Instructor: Maria Concepcion Esperanza Dela Cruz Villanueva · Enrolled Aug 12, 2026');
+      const box = await page.evaluate(() => {
+        const line = document.querySelector('.batch-line');
+        const r = line.getBoundingClientRect();
+        return { right: r.right, height: r.height, font: parseFloat(getComputedStyle(line).fontSize), sw: document.documentElement.scrollWidth, lineHeight: parseFloat(getComputedStyle(line).lineHeight) };
+      });
+      assert.ok(box.right <= width + 1 && box.sw <= width, 'no overflow');
+      assert.ok(box.font <= 14.5, 'quiet text');
+      if (width === 360) assert.ok(box.height > box.lineHeight * 1.5, 'wraps on a phone');
+      else assert.ok(box.height < box.lineHeight * 1.5, 'one line on a computer');
+      assert.ok(!(await page.evaluate(() => document.body.textContent)).includes('@'));
+      assert.equal(await page.evaluate(() => document.querySelector('.batch-line .sr-only')?.textContent), 'Your batch: ', 'screen readers hear what the line is');
+      assert.deepEqual(errors, []);
+      await page.close();
+    });
+  }
+});
+
+describe('menu, routes and words', () => {
+  test('the menu item is for the admin only and is called "School years"', () => {
+    const layout = fs.readFileSync(path.join(FRONTEND, 'src/layouts/InstructorLayout.jsx'), 'utf8');
+    assert.match(layout, /\.\.\.\(admin \? \[\{ to: '\/instructor\/school-years', label: 'School years', icon: 'folder' \}\] : \[\]\)/);
+    assert.match(layout, /navGroups\(pendingCount, isAdmin\(user\)\)/);
+    assert.ok(!/label: 'Terms'/.test(layout));
+    const router = fs.readFileSync(path.join(FRONTEND, 'src/routes/AppRouter.jsx'), 'utf8');
+    assert.match(router, /<Route path="terms" element=\{<Navigate to="\/instructor\/school-years" replace \/>\} \/>/);
+    assert.match(router, /<Route path="school-years" element=\{<SchoolYearsPage \/>\} \/>/);
+  });
+
+  test('no "semester" anywhere in the app, its scripts or the school year docs', () => {
+    const roots = ['frontend/src', 'backend/controllers', 'backend/utils', 'backend/models', 'backend/routes', 'backend/scripts', 'backend/constants', 'backend/middleware'];
+    const hits = [];
+    const walk = (dir) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) { if (entry.name !== 'node_modules') walk(full); continue; }
+        if (!/\.(jsx?|mjs|cjs|css|html|json|md)$/.test(entry.name)) continue;
+        if (/semester/i.test(fs.readFileSync(full, 'utf8'))) hits.push(path.relative(ROOT, full));
+      }
+    };
+    for (const r of roots) if (fs.existsSync(path.join(ROOT, r))) walk(path.join(ROOT, r));
+    for (const f of ['docs/terms-and-snapshots.md', 'frontend/index.html']) if (fs.existsSync(path.join(ROOT, f)) && /semester/i.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))) hits.push(f);
+    assert.deepEqual(hits, []);
+  });
+});

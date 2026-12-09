@@ -18,7 +18,8 @@ import { Avatar, ErrorState, LoadingState, PageHeader, Skeleton, StatusPill } fr
 import { SearchInput, SelectInput } from '../../components/common/Form.jsx';
 import { ConfirmDialog } from '../../components/common/Modal.jsx';
 import { ProgressBar } from '../../components/common/Progress.jsx';
-import { SectionFilter } from '../../components/instructor/InstructorWidgets.jsx';
+import { SchoolYearFilter, SectionFilter } from '../../components/instructor/InstructorWidgets.jsx';
+import { useSchoolYears } from '../../hooks/useSchoolYears.js';
 import { ClosedSectionsBanner } from '../../components/instructor/SectionPasswordNotice.jsx';
 import { useClosedSections } from '../../hooks/useClosedSections.js';
 
@@ -36,6 +37,10 @@ export default function RosterPage() {
   const [deleting, setDeleting] = useState(null);
   const [bulkOpen, setBulkOpen] = useState(false);
   const { closed } = useClosedSections();
+  const { years, currentId, yearOf } = useSchoolYears();
+  // null until chosen: the current school year.
+  const [yearChoice, setYearChoice] = useState(null);
+  const yearId = yearChoice ?? currentId ?? '';
 
   const roster = useAsync(() => listRoster(user._id, { sectionId: sectionId || undefined }), [user._id, sectionId]);
   const performance = useAsync(() => getStudentPerformance(user._id, {}), [user._id]);
@@ -44,8 +49,14 @@ export default function RosterPage() {
     () => new Map((performance.data?.rows ?? []).map((row) => [row.student._id, row.metrics.progressPercent])),
     [performance.data],
   );
-  const sections = performance.data?.sections ?? [];
-  const sectionName = (id) => sections.find((s) => s._id === id)?.sectionName ?? 'No section';
+  const allSections = useMemo(() => performance.data?.sections ?? [], [performance.data]);
+  // The sections of the chosen school year ('' is every school year).
+  const sections = useMemo(
+    () => allSections.filter((section) => !yearId || String(yearOf(section)?._id ?? '') === String(yearId)),
+    [allSections, yearId, yearOf],
+  );
+  const sectionOf = (id) => allSections.find((s) => s._id === id) ?? null;
+  const sectionName = (id) => sectionOf(id)?.sectionName ?? 'No section';
 
   /*
    * The roster list and the per-student analytics load independently, and the
@@ -62,9 +73,11 @@ export default function RosterPage() {
     return (roster.data ?? []).filter(
       (student) =>
         (!status || student.status === status) &&
+        // Students of the chosen school year (by their section). Wait for the sections before filtering.
+        (!yearId || !performance.data || sections.some((section) => section._id === student.sectionId)) &&
         (!term || `${student.firstName} ${student.lastName} ${student.email} ${student.schoolId ?? ''}`.toLowerCase().includes(term)),
     );
-  }, [roster.data, search, status]);
+  }, [roster.data, search, status, yearId, performance.data, sections]);
 
   const refresh = () => {
     roster.reload();
@@ -141,7 +154,12 @@ export default function RosterPage() {
     {
       key: 'section',
       header: 'Section',
-      render: (s) => (analyticsPending ? <Skeleton width="4.5rem" label="Loading section" /> : sectionName(s.sectionId)),
+      render: (s) => (analyticsPending ? <Skeleton width="4.5rem" label="Loading section" /> : (
+        <span className="cell-section">
+          {sectionName(s.sectionId)}
+          {yearOf(sectionOf(s.sectionId)) && <span className="cell-section__year">{yearOf(sectionOf(s.sectionId)).name}</span>}
+        </span>
+      )),
     },
     { key: 'email', header: 'Email Address', hideOnMobile: true },
     {
@@ -204,6 +222,7 @@ export default function RosterPage() {
       >
         <div className="toolbar">
           <SearchInput value={search} onChange={setSearch} placeholder="Search students…" />
+          <SchoolYearFilter years={years} value={yearId} onChange={(value) => { setYearChoice(value); setSectionId(''); }} />
           <SectionFilter sections={sections} value={sectionId} onChange={setSectionId} />
           <div className="inline-select">
             <SelectInput

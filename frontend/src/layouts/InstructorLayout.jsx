@@ -5,7 +5,7 @@ import { StatusPill } from '../components/common/Display.jsx';
 import { ClosedSectionsPrompt } from '../components/instructor/SectionPasswordNotice.jsx';
 import { listPendingStudents } from '../services/userService.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { canEditCourseContent } from '../utils/contentPermission.js';
+import { isAdmin } from '../utils/contentPermission.js';
 
 /**
  * Instructor navigation.
@@ -13,7 +13,7 @@ import { canEditCourseContent } from '../utils/contentPermission.js';
  * Section and account management used to live under the administrator role;
  * they sit here now that the programme head does that job as an instructor.
  */
-const navGroups = (pendingCount, canEdit = false) => [
+const navGroups = (pendingCount, admin = false) => [
   { label: 'Overview', items: [{ to: '/instructor', label: 'Dashboard', icon: 'dashboard', end: true }] },
   {
     label: 'Management',
@@ -23,8 +23,8 @@ const navGroups = (pendingCount, canEdit = false) => [
       { to: '/instructor/requests', label: 'Account Requests', icon: 'user-check', badge: pendingCount },
       { to: '/instructor/sections', label: 'Sections', icon: 'layers' },
       { to: '/instructor/game-settings', label: 'Game settings', icon: 'settings' },
-      // Course content editors and the admin only.
-      ...(canEdit ? [{ to: '/instructor/terms', label: 'Terms', icon: 'folder' }] : []),
+      // The admin only.
+      ...(admin ? [{ to: '/instructor/school-years', label: 'School years', icon: 'folder' }] : []),
     ],
   },
   {
@@ -74,7 +74,7 @@ export default function InstructorLayout() {
   return (
     <>
       <AppShell
-        navGroups={navGroups(pendingCount, canEditCourseContent(user))}
+        navGroups={navGroups(pendingCount, isAdmin(user))}
         homePath="/instructor"
         topbarRight={<StatusPill tone="green" icon="user-check">Instructor</StatusPill>}
       />

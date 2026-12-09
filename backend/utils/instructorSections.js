@@ -1,4 +1,5 @@
 import { Section, User } from '../models/index.js';
+import { sectionYearFilter } from './terms.js';
 
 /**
  * Which sections an instructor looks after.
@@ -19,9 +20,9 @@ export async function sectionIdsOf(instructor) {
  * these sections are shown to every instructor in an "Unassigned" group, and
  * none is ever lost.
  */
-export async function unassignedSectionIds() {
+export async function unassignedSectionIds({ currentYearOnly = false } = {}) {
   const [sections, instructors] = await Promise.all([
-    Section.find({ instructorId: null }).select('_id').lean(),
+    Section.find({ instructorId: null, ...(currentYearOnly ? await sectionYearFilter() : {}) }).select('_id').lean(),
     User.find({ role: 'instructor', status: 'active' }).select('assignedSectionIds').lean(),
   ]);
   const covered = new Set(instructors.flatMap((u) => (u.assignedSectionIds ?? []).map(String)));
