@@ -18,8 +18,6 @@
   .editor-line__sep { display: none; }
   .editor-line--full { flex-direction: column; }
   .editor-line__part { white-space: normal; flex-wrap: wrap; }
-  .editor-line--compact { flex-direction: column; align-items: stretch; }
-  .editor-line--compact .editor-line__who { display: flex; }
 }
 /* A whole row or card that has the focus shows the name in full. */
 a:focus-visible .editor-line__name, a:hover .editor-line__name { max-width: none; }
@@ -29,3 +27,4 @@ a:focus-visible .editor-line__name, a:hover .editor-line__name { max-width: none
 }
 .role-badge--admin { color: var(--green-800); background: var(--green-50); border-color: var(--green-200); }
 .role-badge--system { font-style: italic; }
+.updated-on { color: var(--text-muted); font-size: var(--text-xs); white-space: nowrap; }

@@ -11,8 +11,8 @@ const base = (kind) => (kind === 'module' ? '/modules' : '/lessons');
 export const listVersions = (kind, id) => api.get(`${base(kind)}/${id}/versions`);
 export const getVersion = (kind, id, number) => api.get(`${base(kind)}/${id}/versions/${number}`);
 
-export async function restoreVersion(kind, id, number) {
-  const result = await api.post(`${base(kind)}/${id}/versions/${number}/restore`, {});
+export async function restoreVersion(kind, id, number, changeNote = '') {
+  const result = await api.post(`${base(kind)}/${id}/versions/${number}/restore`, changeNote.trim() ? { changeNote: changeNote.trim().slice(0, 140) } : {});
   invalidateCourse();
   return result;
 }
@@ -40,16 +40,22 @@ const query = (filters = {}) => {
 export const moduleActivity = (moduleId, filters) => api.get(`/modules/${moduleId}/activity${query(filters)}`);
 
 /** Downloads the filtered history of one module as a CSV file. */
-export async function downloadModuleActivityCsv(moduleId, filters, title = 'module') {
+export const downloadModuleActivityCsv = (moduleId, filters, title = 'module') => downloadCsv(`/modules/${moduleId}/activity/export${query(filters)}`, `agricore-history-${slugOf(title)}`);
+
+/** Admin only: every version of the module and its lessons (version, editor, date, note) as CSV. */
+export const downloadModuleVersionsCsv = (moduleId, title = 'module') => downloadCsv(`/modules/${moduleId}/versions/export`, `agricore-versions-${slugOf(title)}`);
+
+const slugOf = (title) => String(title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'module';
+
+async function downloadCsv(path, name) {
   const root = (import.meta.env.VITE_API_URL ?? 'http://localhost:5000/api').replace(/\/$/, '');
-  const response = await fetch(`${root}/modules/${moduleId}/activity/export${query(filters)}`, { headers: { Authorization: `Bearer ${getToken()}` } });
+  const response = await fetch(`${root}${path}`, { headers: { Authorization: `Bearer ${getToken()}` } });
   if (!response.ok) throw new ServiceError('We could not make the CSV file. Please try again.', response.status);
   const blob = await response.blob();
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  const slug = String(title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'module';
-  link.download = `agricore-history-${slug}-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.download = `${name}-${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.append(link);
   link.click();
   link.remove();

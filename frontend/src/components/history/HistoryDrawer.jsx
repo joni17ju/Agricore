@@ -6,10 +6,9 @@ import { LoadingState, StatusPill } from '../common/Display.jsx';
 import LessonDocument from '../common/lesson/LessonDocument.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { getVersion, listVersions, restoreVersion } from '../../services/historyService.js';
-import { formatDateTime } from '../../utils/format.js';
-import { RoleBadge } from '../instructor/EditorLine.jsx';
+import { RoleBadge, formatWhen } from '../instructor/EditorLine.jsx';
 
-// Only loaded when "Compare with current" is pressed.
+// Only loaded when "Compare" is pressed.
 const CompareView = lazy(() => import('./CompareView.jsx'));
 
 const TYPE_LABEL = { created: 'Created', edited: 'Edited', restored: 'Restored', baseline: 'System copy' };
@@ -24,7 +23,7 @@ const TYPE_TONE = { created: 'green', edited: 'blue', restored: 'amber', baselin
  */
 export default function HistoryDrawer({ isOpen, onClose, kind, id, title, canRestore = true, onRestored }) {
   return (
-    <Modal isOpen={isOpen} onClose={onClose} placement="drawer" size="lg" title={`History: ${title}`} description="Every saved version. Nothing is ever deleted.">
+    <Modal isOpen={isOpen} onClose={onClose} placement="drawer" size="lg" title={`History: ${title}`} description="Every saved version, newest first, in Philippine time. Nothing is ever deleted.">
       <VersionsPanel active={isOpen} kind={kind} id={id} canRestore={canRestore} onRestored={onRestored} />
     </Modal>
   );
@@ -112,7 +111,7 @@ export function VersionsPanel({ active = true, kind, id, canRestore = true, onRe
                       {v.isOriginal && <StatusPill tone="green">Original</StatusPill>}
                       {v.versionNumber === latest && <StatusPill tone="blue">Current</StatusPill>}
                     </span>
-                    <span className="history-list__meta">{v.editorName} <RoleBadge role={v.role} name={v.editorName} /> · <time dateTime={v.editedAt}>{formatDateTime(v.editedAt)}</time></span>
+                    <span className="history-list__meta">{v.editorName} <RoleBadge role={v.role} name={v.editorName} /> · <time dateTime={v.editedAt}>{formatWhen(v.editedAt)}</time></span>
                     {v.changeNote && <span className="history-list__note">{v.changeNote}</span>}
                   </button>
                 </li>
@@ -129,14 +128,14 @@ export function VersionsPanel({ active = true, kind, id, canRestore = true, onRe
             {selected.isOriginal && <StatusPill tone="green">Original</StatusPill>}
             {isCurrent && <StatusPill tone="blue">Current</StatusPill>}
           </div>
-          <p className="text-muted text-sm">{selected.editorName} <RoleBadge role={selected.role ?? versions?.find((x) => x.versionNumber === selected.versionNumber)?.role} name={selected.editorName} /> · {formatDateTime(selected.editedAt)}{selected.changeNote ? ` · ${selected.changeNote}` : ''}</p>
+          <p className="text-muted text-sm">{selected.editorName} <RoleBadge role={selected.role ?? versions?.find((x) => x.versionNumber === selected.versionNumber)?.role} name={selected.editorName} /> · {formatWhen(selected.editedAt)}{selected.changeNote ? ` · ${selected.changeNote}` : ''}</p>
           <div className="history-view__actions" role="group" aria-label="Version actions">
-            <Button variant={mode === 'preview' ? 'primary' : 'secondary'} size="sm" icon="eye" onClick={() => setMode('preview')} aria-pressed={mode === 'preview'}>Read only view</Button>
+            <Button variant={mode === 'preview' ? 'primary' : 'secondary'} size="sm" icon="eye" onClick={() => setMode('preview')} aria-pressed={mode === 'preview'}>View (read only)</Button>
             {!isCurrent && (
-              <Button variant={mode === 'compare' ? 'primary' : 'secondary'} size="sm" icon="layers" onClick={() => setMode('compare')} aria-pressed={mode === 'compare'}>Compare with current</Button>
+              <Button variant={mode === 'compare' ? 'primary' : 'secondary'} size="sm" icon="layers" onClick={() => setMode('compare')} aria-pressed={mode === 'compare'}>Compare</Button>
             )}
             {canRestore && !isCurrent && (
-              <Button variant="secondary" size="sm" icon="refresh" onClick={() => setConfirm(true)}>Restore this version</Button>
+              <Button variant="secondary" size="sm" icon="refresh" onClick={() => setConfirm(true)}>Restore</Button>
             )}
           </div>
 
@@ -159,6 +158,8 @@ export function VersionsPanel({ active = true, kind, id, canRestore = true, onRe
                 oldTitle={selected.title}
                 newTitle={current.title}
                 oldHtml={kind === 'lesson' ? selected.contentBody : `<p>Cover: ${selected.coverImage ? 'a picture' : 'standard picture'}</p>`}
+                oldMedia={kind === 'lesson' ? selected.mediaAssets : null}
+                newMedia={kind === 'lesson' ? current.mediaAssets : null}
                 newHtml={kind === 'lesson' ? current.contentBody : `<p>Cover: ${current.coverImage ? (current.coverImage === selected.coverImage ? 'a picture' : 'a different picture') : 'standard picture'}</p>`}
               />
             </Suspense>

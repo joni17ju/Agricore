@@ -1291,7 +1291,7 @@ html:has(.landing) {
 .landing-footer__legal a { display: inline-flex; align-items: center; min-height: 44px; color: var(--forest); font-weight: 600; text-underline-offset: 3px; }
 .landing-footer__legal span { color: var(--ink-muted); }
 
-/* "Course content is managed by the course owner." (instructors without content editing) */
+/* "You can view this module. Ask an admin for edit access." (instructors without content editing) */
 .content-managed-note {
   display: flex;
   align-items: center;

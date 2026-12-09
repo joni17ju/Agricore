@@ -5,13 +5,18 @@ import { validateMaxXP, validateScenario } from '../utils/missionValidation.js';
 import { missionForViewer } from '../utils/missionView.js';
 import { PLAYABLE as PUBLISHED, isPlayable as isPublished } from '../utils/playableMissions.js';
 import { forStudentSection } from '../utils/gameSettings.js';
+import { ARCHIVED_NUMBER_BASE } from '../models/archivable.js';
+import { actorOf, logActivity } from '../utils/contentHistory.js';
+
+const NOT_ARCHIVED = { isArchived: { $ne: true } };
+const missionTitle = (m) => String(m?.scenarioData?.title ?? '') || `Level ${m?.levelNumber ?? ''}`;
 
 /** GET /api/missions?lessonId=... */
 export async function listMissions(req, res) {
   const filter = {};
   if (req.query.lessonId) filter.lessonId = toObjectId(req.query.lessonId, 'lessonId');
   // Students see published levels only; instructors see every level (unpublished ones are marked).
-  const found = await Mission.find(req.user?.role === 'student' ? { ...filter, ...PUBLISHED } : filter).sort({ lessonId: 1, levelNumber: 1 }).lean();
+  const found = await Mission.find(req.user?.role === 'student' ? { ...filter, ...PUBLISHED, ...NOT_ARCHIVED } : { ...filter, ...NOT_ARCHIVED }).sort({ lessonId: 1, levelNumber: 1 }).lean();
   // Students: levels hidden for their section are left out, and each carries its section's game settings.
   const missions = req.user?.role === 'student' ? await forStudentSection(found, req.user.sectionId) : found;
   // Students never receive a photo-labelling answer key.
@@ -22,7 +27,7 @@ export async function listMissions(req, res) {
 export async function getMission(req, res) {
   const mission = await findOr404(Mission, req.params.id, 'Mission');
   if (req.user?.role !== 'student') return res.json(mission);
-  if (!isPublished(mission)) throw httpError(404, 'Mission not found.');
+  if (!isPublished(mission) || mission.isArchived) throw httpError(404, 'Mission not found.');
   const [shown] = await forStudentSection([mission], req.user.sectionId);
   if (!shown) throw httpError(404, 'Mission not found.');
   res.json(missionForViewer(shown, req.user));
@@ -74,7 +79,7 @@ export async function createMission(req, res) {
   const { lesson, gameType } = await gameTypeFor(lessonId, { gameType: ownGameType });
   if (!scenarioData || typeof scenarioData !== 'object') throw httpError(400, 'scenarioData is required.');
   assertValid({ gameType, maxXP, scenarioData });
-  const last = await Mission.findOne({ lessonId: lesson._id }).sort({ levelNumber: -1 });
+  const last = await Mission.findOne({ lessonId: lesson._id, ...NOT_ARCHIVED }).sort({ levelNumber: -1 });
   const mission = await Mission.create({
     lessonId: lesson._id,
     levelNumber: (last?.levelNumber ?? 0) + 1,
@@ -82,6 +87,7 @@ export async function createMission(req, res) {
     scenarioData,
     gameType: ownGameType,
   });
+  await logActivity({ entityType: 'mission', entityId: mission._id, entityTitle: missionTitle(mission), action: 'create', actor: actorOf(req.user), summary: `Created the level "${missionTitle(mission)}".` });
   res.status(201).json(mission);
 }
 
@@ -94,25 +100,61 @@ export async function updateMission(req, res) {
   if (maxXP !== undefined) mission.maxXP = maxXP;
   if (scenarioData !== undefined) mission.scenarioData = scenarioData;
   await mission.save();
+  const changed = [maxXP !== undefined && 'maxXP', scenarioData !== undefined && 'scenarioData'].filter(Boolean);
+  if (changed.length) await logActivity({ entityType: 'mission', entityId: mission._id, entityTitle: missionTitle(mission), action: 'edit', actor: actorOf(req.user), summary: `Edited the level "${missionTitle(mission)}".`, changedFields: changed });
   res.json(mission);
 }
 
+/** Gives a lesson's levels (archived ones left out) the numbers 1..n again. */
+async function renumber(lessonId) {
+  const remaining = await Mission.find({ lessonId, ...NOT_ARCHIVED }).sort({ levelNumber: 1 });
+  await Promise.all(remaining.map((item, index) => (item.levelNumber === index + 1 ? null : Mission.updateOne({ _id: item._id }, { levelNumber: index + 1 }))));
+  return remaining.length;
+}
+
 /**
- * DELETE /api/missions/:id — renumbers the lesson's remaining levels.
+ * DELETE /api/missions/:id archives the level; nothing is deleted.
  *
- * Attempts on the mission go with it, as the instructor is told when they
- * confirm. Left behind, they would keep counting toward the student's XP and
- * rank for a level that no longer exists.
+ * It is hidden from students and from the level lists, its number moves out
+ * of the way, and every student attempt stays on record. The remaining levels
+ * are renumbered. POST /api/missions/:id/unarchive brings it back.
  */
 export async function deleteMission(req, res) {
   const mission = await findOr404(Mission, req.params.id, 'Mission');
-  const { deletedCount: removedAttempts } = await MissionAttempt.deleteMany({ missionId: mission._id });
-  await mission.deleteOne();
-  const remaining = await Mission.find({ lessonId: mission.lessonId }).sort({ levelNumber: 1 });
-  await Promise.all(
-    remaining.map((item, index) =>
-      item.levelNumber === index + 1 ? null : Mission.updateOne({ _id: item._id }, { levelNumber: index + 1 }),
-    ),
-  );
-  res.json({ deleted: true, removedAttempts, renumbered: remaining.length });
+  if (mission.isArchived) return res.json({ archived: true, already: true });
+  const keptAttempts = await MissionAttempt.countDocuments({ missionId: mission._id });
+  const parked = await Mission.findOne({ lessonId: mission.lessonId }).sort({ levelNumber: -1 }).select('levelNumber').lean();
+  await Mission.updateOne({ _id: mission._id }, {
+    $set: {
+      isArchived: true,
+      archivedBy: req.user?._id ?? null,
+      archivedAt: new Date(),
+      archivedNumber: mission.levelNumber,
+      archivedWasPublished: mission.isPublished !== false,
+      isPublished: false,
+      levelNumber: Math.max(ARCHIVED_NUMBER_BASE, (parked?.levelNumber ?? 0)) + 1,
+    },
+  });
+  const renumbered = await renumber(mission.lessonId);
+  await logActivity({ entityType: 'mission', entityId: mission._id, entityTitle: missionTitle(mission), action: 'archive', actor: actorOf(req.user), summary: `Archived the level "${missionTitle(mission)}" (${keptAttempts} attempts kept).` });
+  res.json({ archived: true, keptAttempts, renumbered });
+}
+
+/** GET /api/missions/archived?lessonId=... (course content editors) */
+export async function listArchivedMissions(req, res) {
+  const filter = { isArchived: true };
+  if (req.query.lessonId) filter.lessonId = toObjectId(req.query.lessonId, 'lessonId');
+  const found = await Mission.find(filter).sort({ archivedAt: -1 }).select('lessonId levelNumber archivedNumber archivedAt archivedBy scenarioData.title gameType').lean();
+  res.json(found);
+}
+
+/** POST /api/missions/:id/unarchive puts the level back at the end of its lesson. */
+export async function unarchiveMission(req, res) {
+  const mission = await findOr404(Mission, req.params.id, 'Mission');
+  if (!mission.isArchived) return res.json(mission);
+  const last = await Mission.findOne({ lessonId: mission.lessonId, ...NOT_ARCHIVED }).sort({ levelNumber: -1 }).select('levelNumber').lean();
+  mission.set({ isArchived: false, archivedBy: null, archivedAt: null, archivedNumber: null, isPublished: mission.archivedWasPublished !== false, archivedWasPublished: null, levelNumber: (last?.levelNumber ?? 0) + 1 });
+  await mission.save();
+  await logActivity({ entityType: 'mission', entityId: mission._id, entityTitle: missionTitle(mission), action: 'restore', actor: actorOf(req.user), summary: `Restored the archived level "${missionTitle(mission)}".` });
+  res.json(mission);
 }

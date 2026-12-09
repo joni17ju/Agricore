@@ -6,18 +6,20 @@ import './editorLine.css';
  * saved name for a removed account, or "System"). Never an email or ID.
  */
 
-/** "Dec 9, 2026, 8:15 AM" in the user's local time. */
+export const MANILA = 'Asia/Manila';
+
+/** "Dec 9, 2026, 8:15 AM", always in Philippine time (Asia/Manila). */
 export function formatWhen(value) {
   const d = value ? new Date(value) : null;
   if (!d || Number.isNaN(d.getTime())) return '';
-  return d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return d.toLocaleString('en-US', { timeZone: MANILA, month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 }
 
 /** "Dec 9, 2026" */
 export function formatDay(value) {
   const d = value ? new Date(value) : null;
   if (!d || Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return d.toLocaleDateString('en-US', { timeZone: MANILA, month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 const UNITS = [['year', 31536000], ['month', 2592000], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]];
@@ -59,16 +61,23 @@ export function EditorLineFull({ item }) {
   );
 }
 
-/** The compact line in lists and cards: "Last edited by Y, 2 days ago" (full date in the tooltip). */
+/** The freshness line in lists and cards (staff): "Updated Dec 9, 2026 by Y" (date and time in the tooltip). */
 export function EditorLineCompact({ item }) {
-  if (!item?.updatedByName) return null;
+  if (!item?.updatedAt) return null;
   const full = formatWhen(item.updatedAt);
   return (
-    <span className="editor-line editor-line--compact" title={`Last edited by ${item.updatedByName} on ${full}`}>
-      <span className="editor-line__who"><span className="editor-line__label">Last edited by&nbsp;</span><Name>{item.updatedByName}</Name><span aria-hidden="true">,</span></span>{' '}
-      <time className="editor-line__when" dateTime={item.updatedAt} title={full}>{relativeTime(item.updatedAt)}</time>
+    <span className="editor-line editor-line--compact" title={item.updatedByName ? `Updated ${full} by ${item.updatedByName}` : `Updated ${full}`}>
+      <span className="editor-line__label">Updated&nbsp;</span><time className="editor-line__when" dateTime={item.updatedAt}>{formatDay(item.updatedAt)}</time>
+      {item.updatedByName && <span className="editor-line__who">&nbsp;by&nbsp;<Name>{item.updatedByName}</Name></span>}
     </span>
   );
+}
+
+/** The student freshness label: only the date, never who changed it. */
+export function UpdatedOn({ value, className = '' }) {
+  const day = formatDay(value);
+  if (!day) return null;
+  return <span className={`updated-on ${className}`}>Updated <time dateTime={value}>{day}</time></span>;
 }
 
 const ROLE_LABEL = { admin: 'Admin', instructor: 'Instructor', system: 'System' };

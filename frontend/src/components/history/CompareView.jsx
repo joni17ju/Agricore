@@ -3,15 +3,30 @@ import { compareParagraphs } from '../../utils/compareText.js';
 
 /**
  * Version N against the current one, paragraph by paragraph. Loaded only
- * when "Compare with current" is pressed (React.lazy), so the main bundle
+ * when "Compare" is pressed (React.lazy), so the main bundle
  * stays small. Added and removed text are marked with colour AND a word, so
  * colour is never the only signal.
  */
-export default function CompareView({ oldTitle, newTitle, oldHtml, newHtml, versionNumber }) {
+/** "image added" / "image removed" lines for the figures that differ (compared by picture or video). */
+export function mediaChanges(oldMedia, newMedia) {
+  if (!oldMedia || !newMedia) return [];
+  const keyOf = (m) => m?.url || m?.videoUrl || m?.src || '';
+  const label = (m) => `${m?.type === 'video' || m?.videoUrl ? 'video' : 'image'}${m?.title ? ` "${m.title}"` : ''}`;
+  const before = oldMedia.filter(keyOf);
+  const after = newMedia.filter(keyOf);
+  const had = new Set(before.map(keyOf));
+  const has = new Set(after.map(keyOf));
+  return [
+    ...after.filter((m) => !had.has(keyOf(m))).map((m) => ({ type: 'added', text: `Media: ${label(m)} added` })),
+    ...before.filter((m) => !has.has(keyOf(m))).map((m) => ({ type: 'removed', text: `Media: ${label(m)} removed` })),
+  ];
+}
+
+export default function CompareView({ oldTitle, newTitle, oldHtml, newHtml, oldMedia = null, newMedia = null, versionNumber }) {
   const parts = useMemo(() => {
     const titleParts = oldTitle === newTitle ? [] : [{ type: 'removed', text: `Title: ${oldTitle}` }, { type: 'added', text: `Title: ${newTitle}` }];
-    return [...titleParts, ...compareParagraphs(oldHtml, newHtml)];
-  }, [oldTitle, newTitle, oldHtml, newHtml]);
+    return [...titleParts, ...mediaChanges(oldMedia, newMedia), ...compareParagraphs(oldHtml, newHtml)];
+  }, [oldTitle, newTitle, oldHtml, newHtml, oldMedia, newMedia]);
   const added = parts.filter((p) => p.type === 'added').length;
   const removed = parts.filter((p) => p.type === 'removed').length;
 

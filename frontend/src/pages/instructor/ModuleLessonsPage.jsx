@@ -21,6 +21,9 @@ import ArchivedList from '../../components/history/ArchivedList.jsx';
 import ModuleHistoryDrawer from '../../components/history/ModuleHistoryDrawer.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { canEditCourseContent } from '../../utils/contentPermission.js';
+import ModuleSharedInfo from '../../components/instructor/ModuleSharedInfo.jsx';
+import { ChangeNoteInput, conflictMessage, useSharedChangeNotice } from '../../components/history/SaveHelpers.jsx';
+import { api } from '../../services/apiClient.js';
 import { ModuleCover, gameIcon } from '../../components/student/CourseMap.jsx';
 
 /** Step 2: the lessons inside one module. */
@@ -79,6 +82,7 @@ export default function ModuleLessonsPage() {
         ) : null}
       />
 
+      <ModuleSharedInfo module={module} />
       {!canEdit && <ContentManagedNote />}
 
       <Card title="Lessons" icon="file" actions={<StatusPill tone="green" icon={gameIcon(module.gameType)}>{gameLabel}</StatusPill>}>
@@ -116,7 +120,7 @@ export default function ModuleLessonsPage() {
       />}
 
       {canEdit && <ArchivedList kind="lesson" moduleId={module._id} onChanged={reload} />}
-      {canEdit && <ModuleHistoryDrawer isOpen={moduleHistoryOpen} onClose={() => setModuleHistoryOpen(false)} module={module} onRestored={reload} />}
+      {canEdit && <ModuleHistoryDrawer isAdmin={user?.isAdmin === true} isOpen={moduleHistoryOpen} onClose={() => setModuleHistoryOpen(false)} module={module} onRestored={reload} />}
 
       <AddLessonModal
         isOpen={addOpen}
@@ -154,17 +158,41 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
   // Until the server answers, treat the game as locked so nothing can be changed by mistake.
   const gameLocked = gameLock ? gameLock.locked : true;
 
+  // The optional note, the once per session notice and the edit conflict guard for every module save.
+  const [changeNote, setChangeNote] = useState('');
+  const [conflict, setConflict] = useState('');
+  const [baseVersion, setBaseVersion] = useState(null);
+  const { confirmShared, notice } = useSharedChangeNotice();
+  useEffect(() => {
+    let live = true;
+    api.get(`/modules/${module._id}`).then((fresh) => { if (live) setBaseVersion(fresh.currentVersion ?? 0); }).catch(() => {});
+    return () => { live = false; };
+  }, [module._id]);
+  const extras = () => ({ changeNote, baseVersion: baseVersion ?? undefined });
+  const afterSave = (saved) => {
+    if (saved?.currentVersion !== undefined) setBaseVersion(saved.currentVersion);
+    setChangeNote('');
+    setConflict('');
+  };
+  /** Shows a conflict in the card, anything else through `fallback`. */
+  const failed = (err, fallback) => {
+    const message = conflictMessage(err);
+    if (message) setConflict(message);
+    else fallback(err.message);
+  };
+
   useEffect(() => setTitle(module.title), [module.title]);
   useEffect(() => setGame(module.gameType), [module.gameType]);
 
-  const saveGame = async () => {
+  const saveGame = () => confirmShared(doSaveGame);
+  const doSaveGame = async () => {
     setIsSavingGame(true);
     try {
-      await updateModuleGame(module._id, game);
+      afterSave(await updateModuleGame(module._id, game, extras()));
       toast.success('Mission game saved.');
       onSaved();
     } catch (err) {
-      toast.error(err.message);
+      failed(err, toast.error);
       setGame(module.gameType);
       reloadLock();
     } finally {
@@ -177,7 +205,7 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
     setIsDeleting(true);
     try {
       await deleteModule(module._id);
-      toast.success(`Module ${module.moduleNumber} archived. You can bring it back from the Modules page.`);
+      toast.success(`Module ${module.moduleNumber} archived. You can restore it from the Modules page.`);
       onDeleted();
     } catch (err) {
       // The server refuses a module that still has lessons; show its reason.
@@ -186,46 +214,51 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
     }
   };
 
-  const save = async () => {
+  const save = () => confirmShared(doSave);
+  const doSave = async () => {
     setIsSaving(true);
     try {
-      await updateModuleTitle(module._id, title);
+      afterSave(await updateModuleTitle(module._id, title, extras()));
       toast.success('Module title saved.');
       onSaved();
     } catch (err) {
-      toast.error(err.message);
+      failed(err, toast.error);
     } finally {
       setIsSaving(false);
     }
   };
 
-  const pickCover = async (event) => {
+  const pickCover = (event) => {
     const file = event.target.files?.[0];
     // Allow the same file to be chosen again after an error.
     event.target.value = '';
     if (!file) return;
+    confirmShared(() => uploadCover(file));
+  };
+  const uploadCover = async (file) => {
     setCoverError('');
     setIsUploading(true);
     try {
-      await updateModuleCover(module._id, file);
+      afterSave(await updateModuleCover(module._id, file, extras()));
       toast.success('Module cover updated.');
       onSaved();
     } catch (err) {
-      setCoverError(err.message);
+      failed(err, setCoverError);
     } finally {
       setIsUploading(false);
     }
   };
 
-  const clearCover = async () => {
+  const clearCover = () => confirmShared(doClearCover);
+  const doClearCover = async () => {
     setCoverError('');
     setIsUploading(true);
     try {
-      await updateModuleCover(module._id, null);
+      afterSave(await updateModuleCover(module._id, null, extras()));
       toast.success('Module cover removed.');
       onSaved();
     } catch (err) {
-      setCoverError(err.message);
+      failed(err, setCoverError);
     } finally {
       setIsUploading(false);
     }
@@ -233,6 +266,13 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
 
   return (
     <Card title="Module settings" icon="settings" actions={<Button variant="secondary" size="sm" icon="layers" onClick={() => setHistoryOpen(true)}>Versions</Button>}>
+      {conflict && (
+        <div className="form-error module-settings__note" role="alert">
+          <Icon name="alert" size={16} /> {conflict}{' '}
+          <Button variant="secondary" size="sm" onClick={() => window.location.reload()}>Reload</Button>
+        </div>
+      )}
+      <div className="module-settings__note"><ChangeNoteInput value={changeNote} onChange={setChangeNote} /></div>
       <div className="row" style={{ alignItems: 'flex-end' }}>
         <div style={{ flex: 1, minWidth: 220 }}>
           <TextInput label="Module title" value={title} onChange={(event) => setTitle(event.target.value)} />
@@ -286,7 +326,7 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
       <div className="row">
         <p className="text-sm text-muted" style={{ flex: 1, minWidth: 220 }}>
           {lessonCount === 0
-            ? 'This module has no lessons, so it can be archived. Students no longer see it, nothing is deleted, and you can bring it back from the Modules page. Later modules are renumbered.'
+            ? 'This module has no lessons, so it can be archived. Students no longer see it, nothing is deleted, and you can restore it from the Modules page. Later modules are renumbered.'
             : `This module has ${lessonCount} lesson${lessonCount === 1 ? '' : 's'}. Archive them first.`}
         </p>
         <Button
@@ -308,6 +348,7 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
         message={`Module ${module.moduleNumber}: ${module.title} will be hidden from students and the modules after it renumbered. Nothing is deleted, and its history is kept.`}
         confirmLabel="Archive module"
       />
+      {notice}
       <HistoryDrawer isOpen={historyOpen} onClose={() => setHistoryOpen(false)} kind="module" id={module._id} title={module.title} onRestored={onSaved} />
     </Card>
   );

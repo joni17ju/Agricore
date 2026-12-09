@@ -62,3 +62,5 @@
 .term-snapshot ul { padding-left: var(--space-4); }
 .term-snapshot__module, .term-snapshot__lesson { min-height: 44px; width: 100%; text-align: left; background: none; border: 0; padding: var(--space-2); border-radius: var(--radius-md); color: inherit; cursor: pointer; overflow-wrap: anywhere; }
 .term-snapshot__module:hover, .term-snapshot__lesson:hover { background: var(--surface-muted); }
+.archived-list__filter { align-items: center; margin-bottom: var(--space-2); }
+.archived-list__bare { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--border); }

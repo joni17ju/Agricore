@@ -9,14 +9,12 @@ import { normalizeLessonTheme } from '../constants/lessonThemes.js';
  * Rules:
  *   - version 1 is the original (isOriginal) and is never changed or deleted;
  *   - versions are never deleted;
- *   - the same editor saving again within 10 minutes, with no restore in
- *     between, updates their latest "edited" version instead of adding one
- *     (the original is never touched);
+ *   - every save adds a new version, nothing is overwritten;
  *   - the log holds field names only (title, content, theme, media, cover),
  *     never the content itself.
  */
 
-export const MERGE_WINDOW_MS = 10 * 60 * 1000;
+export const MERGE_WINDOW_MS = 10 * 60 * 1000; // kept for old imports, no longer merges
 export const BASELINE_NOTE = 'Original version at the time history was added';
 export const OUTSIDE_NOTE = 'Changed outside the editor (for example by an install script)';
 export const SYSTEM = Object.freeze({ _id: null, name: 'System', role: 'system' });
@@ -160,7 +158,7 @@ async function ensureBaseline(kind, id, before) {
  * when nothing changed.
  */
 async function recordChange(kind, { id, title, before, after, actor, changeType, changeNote = '' }) {
-  const { Model, key, changed } = KINDS[kind];
+  const { changed } = KINDS[kind];
   if (changeType === 'created') {
     const version = await addVersion(kind, id, after, { actor, changeType: 'created', changeNote: changeNote || 'First version', isOriginal: true });
     await logActivity({ entityType: kind, entityId: id, entityTitle: title, action: 'create', actor, summary: `Created the ${kind} "${title}".`, changedFields: [] });
@@ -172,29 +170,6 @@ async function recordChange(kind, { id, title, before, after, actor, changeType,
   if (changeType === 'edited' && fields.length === 0) return null;
   await ensureBaseline(kind, id, before);
 
-  // The 10 minute rule: same editor, latest version is their own edit (not a restore, never the original).
-  if (changeType === 'edited' && actor._id) {
-    const latest = await latestOf(kind, id);
-    const recent = latest && !latest.isOriginal && latest.changeType === 'edited'
-      && String(latest.editedBy) === String(actor._id)
-      && Date.now() - new Date(latest.editedAt).getTime() < MERGE_WINDOW_MS;
-    if (recent) {
-      await Model.updateOne({ _id: latest._id, isOriginal: false }, { $set: { ...after, editedAt: new Date() } });
-      const log = await ActivityLog.findOne({ entityType: kind, entityId: id, action: 'edit', actorId: actor._id }).sort({ at: -1 });
-      if (log && Date.now() - log.at.getTime() < MERGE_WINDOW_MS) {
-        log.changedFields = [...new Set([...log.changedFields, ...fields])];
-        log.at = new Date();
-        log.entityTitle = title;
-        log.summary = `Edited the ${kind} "${title}" (version ${latest.versionNumber}).`;
-        await log.save();
-      } else {
-        await logActivity({ entityType: kind, entityId: id, entityTitle: title, action: 'edit', actor, summary: `Edited the ${kind} "${title}" (version ${latest.versionNumber}).`, changedFields: fields });
-      }
-      await stampEditor(kind, id, actor);
-      return { version: { ...latest, ...after }, merged: true };
-    }
-  }
-
   const version = await addVersion(kind, id, after, { actor, changeType, changeNote });
   const action = changeType === 'restored' ? 'restore' : 'edit';
   const summary = changeType === 'restored'
@@ -202,7 +177,6 @@ async function recordChange(kind, { id, title, before, after, actor, changeType,
     : `Edited the ${kind} "${title}" (version ${version.versionNumber}).`;
   await logActivity({ entityType: kind, entityId: id, entityTitle: title, action, actor, summary, changedFields: fields });
   await stampEditor(kind, id, actor);
-  void key;
   return { version, merged: false };
 }
 
@@ -228,3 +202,34 @@ export async function baselineIfMissing(kind, item) {
   await logActivity({ entityType: kind, entityId: item._id, entityTitle: item.title, action: 'baseline', actor: SYSTEM, summary: `${BASELINE_NOTE}: version 1 of "${item.title}".` });
   return true;
 }
+
+/** The newest version number of a lesson or module (0 when it has no history yet). */
+export async function currentVersionNumber(kind, id) {
+  return (await latestOf(kind, id))?.versionNumber ?? 0;
+}
+
+const MANILA_TIME = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+/**
+ * The edit conflict guard. The editor sends the version number it loaded
+ * (baseVersion). When someone saved a newer version since, the save is refused
+ * with 409 so nothing is overwritten. Only other people's saves count (the
+ * editor's own saves from other tabs, like media, and script baselines do
+ * not). Saves without baseVersion (older clients, scripts) are not checked.
+ */
+export async function assertNotOutdated(kind, id, baseVersion, actor = null) {
+  if (baseVersion === undefined || baseVersion === null || baseVersion === '') return;
+  const { Model, key } = KINDS[kind];
+  const filter = { [key]: id, versionNumber: { $gt: Number(baseVersion) || 0 }, editedBy: { $ne: null } };
+  if (actor?._id) filter.editedBy = { $nin: [null, actor._id] };
+  const latest = await Model.findOne(filter).sort({ versionNumber: -1 }).lean();
+  if (!latest) return;
+  const error = new Error(`This ${kind} was changed by ${latest.editorName || 'someone'} at ${MANILA_TIME.format(new Date(latest.editedAt))}. Reload to see it.`);
+  error.status = 409;
+  error.code = 'edit_conflict';
+  error.details = { currentVersion: latest.versionNumber };
+  throw error;
+}
+
+/** The optional "What did you change?" note: one line, at most 140 characters. */
+export const cleanChangeNote = (note) => String(note ?? '').replace(/\s+/g, ' ').trim().slice(0, 140);

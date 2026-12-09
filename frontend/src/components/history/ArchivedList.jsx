@@ -4,37 +4,45 @@ import Button from '../common/Button.jsx';
 import Card from '../common/Card.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { listArchived, unarchive } from '../../services/historyService.js';
-import { formatDateTime } from '../../utils/format.js';
+import { listArchivedMissions, unarchiveMission } from '../../services/missionService.js';
+import { formatWhen } from '../instructor/EditorLine.jsx';
 import HistoryDrawer from './HistoryDrawer.jsx';
 
 /**
- * Archived lessons of a module (kind "lesson" with moduleId) or archived
- * modules (kind "module"). Each can open its history or be brought back.
+ * Archived lessons of a module (kind "lesson" with moduleId), archived
+ * modules (kind "module") or archived mission levels of a lesson (kind
+ * "mission" with lessonId), behind an "Archived" filter button (staff only).
+ * Lessons and modules can open their history; each can be restored.
  * Shows nothing when there are none.
  */
-export default function ArchivedList({ kind, moduleId, onChanged }) {
+const LABELS = { module: 'Archived modules', lesson: 'Archived lessons', mission: 'Archived mission levels' };
+const titleOf = (item) => item.title ?? item.scenarioData?.title ?? 'Mission level';
+
+export default function ArchivedList({ kind, moduleId, lessonId, onChanged, bare = false, refreshKey = 0 }) {
   const toast = useToast();
   const [items, setItems] = useState([]);
+  const [shown, setShown] = useState(false);
   const [busy, setBusy] = useState(null);
   const [history, setHistory] = useState(null);
 
   const load = useCallback(async () => {
     try {
-      setItems(await listArchived(kind, moduleId));
+      setItems(kind === 'mission' ? await listArchivedMissions(lessonId) : await listArchived(kind, moduleId));
     } catch {
       setItems([]);
     }
-  }, [kind, moduleId]);
+  }, [kind, moduleId, lessonId]);
 
   useEffect(() => {
     load();
-  }, [load]);
+  }, [load, refreshKey]);
 
   const bringBack = async (item) => {
     setBusy(item._id);
     try {
-      await unarchive(kind, item._id);
-      toast.success(`"${item.title}" is back. Students can see it again.`);
+      if (kind === 'mission') await unarchiveMission(item._id);
+      else await unarchive(kind, item._id);
+      toast.success(`"${titleOf(item)}" is restored. Students can see it again.`);
       await load();
       onChanged?.();
     } catch (err) {
@@ -45,28 +53,34 @@ export default function ArchivedList({ kind, moduleId, onChanged }) {
   };
 
   if (items.length === 0) return null;
-  const label = kind === 'module' ? 'Archived modules' : 'Archived lessons';
+  const label = LABELS[kind];
 
-  return (
-    <Card title={label} icon="folder">
-      <p className="text-sm text-muted">Hidden from students. Nothing in them was deleted.</p>
-      <ul className="archived-list" aria-label={label}>
+  const body = (
+    <>
+      <div className="row archived-list__filter">
+        <Button className="touch-44" variant={shown ? 'primary' : 'secondary'} size="sm" icon="folder" onClick={() => setShown((v) => !v)} aria-pressed={shown} aria-expanded={shown}>
+          Archived ({items.length})
+        </Button>
+        <span className="text-sm text-muted">Hidden from students. Nothing in them was deleted.</span>
+      </div>
+      {shown && <ul className="archived-list" aria-label={label}>
         {items.map((item) => (
           <li key={item._id}>
             <span>
-              <strong>{item.title}</strong>
-              <span className="text-sm text-muted"> · archived {formatDateTime(item.archivedAt)}</span>
+              <strong>{titleOf(item)}</strong>
+              <span className="text-sm text-muted"> · archived {formatWhen(item.archivedAt)}</span>
             </span>
             <span className="row">
-              <Button className="touch-44" variant="ghost" size="sm" icon="clock" onClick={() => setHistory(item)}>History</Button>
-              <Button className="touch-44" variant="secondary" size="sm" icon="undo" onClick={() => bringBack(item)} isLoading={busy === item._id}>Bring back</Button>
+              {kind !== 'mission' && <Button className="touch-44" variant="ghost" size="sm" icon="clock" onClick={() => setHistory(item)}>History</Button>}
+              <Button className="touch-44" variant="secondary" size="sm" icon="undo" onClick={() => bringBack(item)} isLoading={busy === item._id}>Restore</Button>
             </span>
           </li>
         ))}
-      </ul>
+      </ul>}
       {history && (
         <HistoryDrawer isOpen onClose={() => setHistory(null)} kind={kind} id={history._id} title={history.title} onRestored={load} />
       )}
-    </Card>
+    </>
   );
+  return bare ? <div className="archived-list__bare">{body}</div> : <Card title={label} icon="folder">{body}</Card>;
 }

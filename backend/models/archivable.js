@@ -10,7 +10,7 @@ const { Schema } = mongoose;
  */
 export const archiveFields = {
   isArchived: { type: Boolean, default: false },
-  archivedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+  archivedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null, select: false },
   archivedAt: { type: Date, default: null },
   // The number it had before it was archived (its number moves out of the way).
   archivedNumber: { type: Number, default: null },

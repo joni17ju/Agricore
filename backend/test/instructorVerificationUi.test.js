@@ -294,7 +294,7 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
     const { page, errors } = await open('login', course(false), { at: '/instructor/modules/m1', token: 'tok' });
     await waitText(page, 'First lesson');
     let text = await textOf(page);
-    assert.ok(text.includes('Course content is managed by the course owner.'));
+    assert.ok(text.includes('You can view this module. Ask an admin for edit access.'));
     assert.equal(await buttonLike(page, /^Add Lesson$/), null);
     assert.equal(await page.$('.lesson-row__grip'), null, 'no reorder handle');
     assert.ok(!/Delete module|Module settings/i.test(text));
@@ -303,7 +303,7 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
     const overview = await open('login', course(false), { at: '/instructor/modules', token: 'tok' });
     await waitText(overview.page, 'Manage Modules');
     text = await textOf(overview.page);
-    assert.ok(text.includes('Course content is managed by the course owner.'));
+    assert.ok(text.includes('You can view this module. Ask an admin for edit access.'));
     assert.ok(!/Add (a )?module/i.test(text), 'no Add Module tile');
     assert.deepEqual([...errors, ...overview.errors], []);
     await overview.page.close();
@@ -312,7 +312,7 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
   test('existing instructors (no flag) keep every control', async () => {
     const { page, errors } = await open('login', course(true), { at: '/instructor/modules/m1', token: 'tok' });
     await waitText(page, 'First lesson');
-    assert.ok(!(await textOf(page)).includes('Course content is managed by the course owner.'));
+    assert.ok(!(await textOf(page)).includes('You can view this module. Ask an admin for edit access.'));
     assert.ok(await buttonLike(page, /^Add Lesson$/));
     assert.ok(await page.$('.lesson-row__grip'));
     assert.deepEqual(errors, []);

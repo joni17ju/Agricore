@@ -28,6 +28,9 @@ export async function listLessons(moduleId) {
   return moduleId ? getModuleLessons(lessons, moduleId) : lessons;
 }
 
+/** The lesson straight from the server (not the course cache), with its current version number, for the editor. */
+export const getLessonForEditing = (lessonId) => api.get(`/lessons/${lessonId}`);
+
 /** Lesson with its module. */
 export async function getLesson(lessonId) {
   const { lessonsById, modulesById } = await getCourse();
@@ -46,8 +49,15 @@ export async function createLesson({ moduleId, title, contentBody = '' }) {
   return lesson;
 }
 
-export async function updateLesson(lessonId, { title, contentBody, theme }) {
+/**
+ * Saves a lesson. changeNote is the optional "What did you change?" line;
+ * baseVersion is the version the editor loaded, so the server can refuse a
+ * save made on top of someone else's newer change (409, nothing overwritten).
+ */
+export async function updateLesson(lessonId, { title, contentBody, theme, changeNote, baseVersion }) {
   const changes = {};
+  if (changeNote?.trim()) changes.changeNote = changeNote.trim().slice(0, 140);
+  if (baseVersion !== undefined && baseVersion !== null) changes.baseVersion = baseVersion;
   if (title !== undefined) {
     if (isBlank(title)) throw new ServiceError('Lesson title is required.');
     changes.title = title.trim();

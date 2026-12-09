@@ -50,7 +50,7 @@ export default function ModulesOverviewPage() {
         {canEdit && <AddModuleTile nextNumber={nextNumber} onCreated={reload} />}
       </div>
       {canEdit && <div style={{ marginTop: 'var(--space-6)' }}><ArchivedList kind="module" onChanged={reload} /></div>}
-      {canEdit && historyOf && <ModuleHistoryDrawer isOpen={Boolean(historyOf)} onClose={() => setHistoryOf(null)} module={historyOf} onRestored={reload} />}
+      {canEdit && historyOf && <ModuleHistoryDrawer isAdmin={user?.isAdmin === true} isOpen={Boolean(historyOf)} onClose={() => setHistoryOf(null)} module={historyOf} onRestored={reload} />}
     </div>
   );
 }

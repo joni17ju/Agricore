@@ -308,9 +308,21 @@ export async function countMissionAttempts(missionId) {
   return Array.isArray(attempts) ? attempts.length : 0;
 }
 
-/** Delete a mission level. The server renumbers the remaining levels. */
+/**
+ * Archive a mission level (never deleted: attempts and scores are kept).
+ * The server renumbers the remaining levels.
+ */
 export async function deleteMission(missionId) {
   const result = await api.del(`/missions/${missionId}`);
+  invalidateCourse();
+  return result;
+}
+
+/** Archived levels of a lesson (staff), and bringing one back at the end of the lesson. */
+export const listArchivedMissions = (lessonId) => api.get(`/missions/archived?lessonId=${lessonId}`);
+
+export async function unarchiveMission(missionId) {
+  const result = await api.post(`/missions/${missionId}/unarchive`, {});
   invalidateCourse();
   return result;
 }

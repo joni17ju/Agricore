@@ -1,12 +1,13 @@
 import { Router } from 'express';
-import { createModule, deleteModule, getModule, getModuleGameLock, getModuleVersion, listArchivedModules, listModuleVersions, listModules, restoreModuleVersion, unarchiveModule, updateModule } from '../controllers/module.controller.js';
-import { requireAuth, requireContentEditor, requireRole } from '../middleware/auth.js';
+import { createModule, deleteModule, exportModuleVersions, getModule, getModuleGameLock, getModuleVersion, listArchivedModules, listModuleVersions, listModules, restoreModuleVersion, unarchiveModule, updateModule } from '../controllers/module.controller.js';
+import { requireAdmin, requireAuth, requireContentEditor, requireRole } from '../middleware/auth.js';
 
 const router = Router();
 router.get('/modules', requireAuth, listModules);
 const editor = [requireAuth, requireRole('instructor'), requireContentEditor];
 router.get('/modules/archived', ...editor, listArchivedModules);
 router.get('/modules/:id/versions', ...editor, listModuleVersions);
+router.get('/modules/:id/versions/export', requireAuth, requireAdmin, exportModuleVersions);
 router.get('/modules/:id/versions/:number', ...editor, getModuleVersion);
 router.post('/modules/:id/versions/:number/restore', ...editor, restoreModuleVersion);
 router.post('/modules/:id/unarchive', ...editor, unarchiveModule);

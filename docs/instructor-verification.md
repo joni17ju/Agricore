@@ -52,7 +52,7 @@ themes) needs `canEditCourseContent` on the account:
 * new teachers get `INSTRUCTOR_DEFAULT_CONTENT_EDIT` (default `false`);
 * change it for one person: `npm run set-content-edit -- <email> true|false`.
 
-Without it the server answers 403 "Course content is managed by the course owner."
+Without it the server answers 403 "You can view this module. Ask an admin for edit access."
 and the app hides the editing controls and shows that note instead.
 
 ## Settings (backend/.env)

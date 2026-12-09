@@ -114,7 +114,7 @@ export function requireRole(...roles) {
   };
 }
 
-export const CONTENT_MANAGED_MESSAGE = 'Course content is managed by the course owner.';
+export const CONTENT_MANAGED_MESSAGE = 'You can view this module. Ask an admin for edit access.';
 
 /** Missing means yes: instructors made before the flag keep editing. */
 export const canEditCourseContent = (user) => user?.role === 'instructor' && (user.isAdmin === true || user.canEditCourseContent !== false);

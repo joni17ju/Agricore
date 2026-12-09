@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { GAME_TYPES } from '../constants/gameTypes.js';
+import { archiveFields } from './archivable.js';
 
 const { Schema } = mongoose;
 
@@ -30,6 +31,9 @@ const missionSchema = new Schema(
      */
     isPublished: { type: Boolean, default: true },
     isSeedData: { type: Boolean, default: false },
+    // Archived (never deleted): hidden from students and from the level lists, attempts kept.
+    ...archiveFields,
+    archivedWasPublished: { type: Boolean, default: null },
   },
   { collection: 'missions', timestamps: true },
 );

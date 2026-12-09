@@ -17,6 +17,7 @@
     "check:lesson-figures": "node scripts/check-lesson-figures.js",
     "check:no-dashes": "node scripts/check-no-dashes.js",
     "check:mission-counts": "node scripts/check-mission-counts.js",
+    "check:module-history": "node scripts/check-module-history.js",
     "unlock-login": "node scripts/unlock-login.js",
     "set-content-edit": "node scripts/set-content-edit.js",
     "set-admin": "node scripts/set-admin.js",

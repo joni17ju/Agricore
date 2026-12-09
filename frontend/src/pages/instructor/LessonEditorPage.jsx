@@ -1,11 +1,13 @@
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useBreadcrumb } from '../../context/BreadcrumbContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
-import { deleteLesson, updateLesson } from '../../services/lessonService.js';
+import { deleteLesson, getLessonForEditing, updateLesson } from '../../services/lessonService.js';
+import { invalidateCourse } from '../../services/serviceContext.js';
+import { ChangeNoteInput, conflictMessage, useSharedChangeNotice } from '../../components/history/SaveHelpers.jsx';
 import { getCourseStructure } from '../../services/moduleService.js';
 import Button from '../../components/common/Button.jsx';
 import Card from '../../components/common/Card.jsx';
@@ -111,17 +113,49 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
   const isDirty = html !== lesson.contentBody || title !== lesson.title || theme !== savedTheme;
   const templateMission = moduleEntry.lessons.flatMap((l) => l.missions)[0] ?? null;
 
-  const save = async () => {
+  const [changeNote, setChangeNote] = useState('');
+  const [conflict, setConflict] = useState(null);
+  // The version this editor works on top of (edit conflict guard). Loaded fresh
+  // from the server: when the cached course is older, the latest text is loaded.
+  const [baseVersion, setBaseVersion] = useState(null);
+  const { confirmShared, notice } = useSharedChangeNotice();
+  useEffect(() => {
+    if (!canEdit) return undefined;
+    let live = true;
+    getLessonForEditing(lesson._id).then((fresh) => {
+      if (!live) return;
+      setBaseVersion(fresh.currentVersion ?? 0);
+      if (fresh.updatedAt && lesson.updatedAt && fresh.updatedAt !== lesson.updatedAt) {
+        setTitle(fresh.title);
+        setHtml(fresh.contentBody ?? '');
+        setTheme(normalizeLessonTheme(fresh.theme));
+        setRevision((r) => r + 1);
+        invalidateCourse();
+        onChanged();
+      }
+    }).catch(() => {});
+    return () => { live = false; };
+    // Only when the editor opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lesson._id]);
+
+  const save = () => confirmShared(doSave);
+  const doSave = async () => {
     setIsSaving(true);
     try {
       const clean = sanitizeHtml(html);
-      await updateLesson(lesson._id, { title, contentBody: clean, theme });
+      const saved = await updateLesson(lesson._id, { title, contentBody: clean, theme, changeNote, baseVersion: baseVersion ?? undefined });
+      if (saved?.currentVersion !== undefined) setBaseVersion(saved.currentVersion);
       setHtml(clean);
+      setChangeNote('');
+      setConflict(null);
       toast.success('Lesson saved.');
       setIsEditingTitle(false);
       onChanged();
     } catch (err) {
-      toast.error(err.message);
+      const message = conflictMessage(err);
+      if (message) setConflict(message);
+      else toast.error(err.message);
     } finally {
       setIsSaving(false);
     }
@@ -130,7 +164,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
   const remove = async () => {
     try {
       const result = await deleteLesson(lesson._id);
-      toast.success(`Lesson archived. Students no longer see it${result.keptMissions ? `, and its ${result.keptMissions} mission level(s) and results are kept` : ''}. You can bring it back from the module page.`);
+      toast.success(`Lesson archived. Students no longer see it${result.keptMissions ? `, and its ${result.keptMissions} mission level(s) and results are kept` : ''}. You can restore it from the module page.`);
       onDeleted();
     } catch (err) {
       toast.error(err.message);
@@ -271,6 +305,13 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
 
       {canEdit && (tab === 'content' || isDirty) && (
         <footer className="workspace-footer">
+          {conflict && (
+            <div className="form-error workspace-footer__conflict" role="alert">
+              <Icon name="alert" size={16} /> {conflict}
+              <Button variant="secondary" size="sm" onClick={() => window.location.reload()}>Reload</Button>
+            </div>
+          )}
+          <div className="workspace-footer__note"><ChangeNoteInput value={changeNote} onChange={setChangeNote} disabled={!isDirty} /></div>
           <span className={`text-sm ${isDirty ? 'workspace-footer__dirty' : 'text-muted'}`}>
             {isDirty ? '● Unsaved changes' : 'All changes saved'}
           </span>
@@ -279,6 +320,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
         </footer>
       )}
 
+      {notice}
       <ConfirmDialog
         isOpen={Boolean(pendingTab)}
         onClose={() => setPendingTab(null)}
@@ -314,7 +356,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
         onClose={() => setConfirmDelete(false)}
         onConfirm={remove}
         title="Archive this lesson?"
-        message="Students will no longer see this lesson. Nothing is deleted: its versions, mission levels and student results are kept, and you can bring it back from the module page. The other lessons are renumbered."
+        message="Students will no longer see this lesson. Nothing is deleted: its versions, mission levels and student results are kept, and you can restore it from the module page. The other lessons are renumbered."
         confirmLabel="Archive lesson"
       />
     </Card>

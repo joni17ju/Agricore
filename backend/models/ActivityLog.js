@@ -6,7 +6,7 @@ const { Schema } = mongoose;
  * Who did what to the course content and settings. Field names only in
  * changedFields, never the content itself; never answers or secrets.
  */
-export const ACTIVITY_ENTITIES = ['module', 'lesson', 'gameSettings', 'term'];
+export const ACTIVITY_ENTITIES = ['module', 'lesson', 'mission', 'gameSettings', 'term'];
 
 const activityLogSchema = new Schema(
   {

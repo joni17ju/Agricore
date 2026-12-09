@@ -129,9 +129,9 @@ describe('who created and last edited, on screen', { skip: !CHROME && 'Chrome is
       });
       assert.match(info.header, /^Created by System on Dec 1, 2026, \d{1,2}:15 [AP]M/);
       assert.match(info.header, /Last edited by Maria Concepcion Esperanza Dela Cruz Villanueva on [A-Z][a-z]{2} \d{1,2}, \d{4}, \d{1,2}:\d{2} [AP]M$/);
-      assert.match(info.row, /^Last edited by Maria Concepcion Esperanza Dela Cruz Villanueva, 2 days ago$/);
-      assert.match(info.rowTitle, /^Last edited by .+ on [A-Z][a-z]{2} \d{1,2}, \d{4}, /);
-      assert.match(info.card, /2 days ago$/);
+      assert.match(info.row, /^Updated [A-Z][a-z]{2} \d{1,2}, \d{4} by Maria Concepcion Esperanza Dela Cruz Villanueva$/);
+      assert.match(info.rowTitle, /^Updated [A-Z][a-z]{2} \d{1,2}, \d{4}, .+ by Maria/);
+      assert.match(info.card, /^Updated [A-Z][a-z]{2} \d{1,2}, \d{4} by Maria/);
       assert.match(info.settings, /^Last changed by Maria Concepcion Esperanza Dela Cruz Villanueva on Dec 9, 2026$/);
       assert.ok(info.titles.every((t) => t === 'System' || t === 'Maria Concepcion Esperanza Dela Cruz Villanueva'));
       assert.ok(info.clipped >= 1, 'the long name shortens with an ellipsis somewhere');

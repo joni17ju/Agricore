@@ -178,6 +178,8 @@ export function buildStudentCurriculum({ modules, lessons, missions, attempts, p
       module,
       state,
       isCleared,
+      // The newest change to the module or its lessons (shown to students as "Updated DATE").
+      updatedAt: [module.updatedAt, ...moduleLessons.map((l) => l.updatedAt)].filter(Boolean).sort().at(-1) ?? null,
       lessons: lessonEntries,
       completedLessons,
       totalLessons: moduleLessons.length,

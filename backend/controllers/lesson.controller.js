@@ -5,7 +5,7 @@ import { withActorNames, withEditorNames } from '../utils/editorNames.js';
 
 /** Staff (instructors) see who created and last edited an item; students never do. */
 const isStaff = (user) => Boolean(user) && user.role !== 'student';
-import { actorOf, getVersion, lessonSnapshot, listVersions, logActivity, recordLessonChange } from '../utils/contentHistory.js';
+import { actorOf, assertNotOutdated, cleanChangeNote, currentVersionNumber, getVersion, lessonSnapshot, listVersions, logActivity, recordLessonChange } from '../utils/contentHistory.js';
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { sanitizeLessonHtml } from '../utils/lessonHtml.js';
 import { cleanMediaAssets, forViewer } from '../utils/lessonMedia.js';
@@ -96,7 +96,7 @@ export async function getLesson(req, res) {
   if (!isStaff(req.user)) return res.json(forViewer(await findOr404(Lesson, req.params.id, 'Lesson'), req.user));
   const lesson = await Lesson.findById(toObjectId(req.params.id, 'Lesson id')).select(EDITOR_SELECT).lean();
   if (!lesson) throw httpError(404, 'Lesson not found.');
-  res.json(forViewer(await withEditorNames(lesson), req.user));
+  res.json(forViewer({ ...(await withEditorNames(lesson)), currentVersion: await currentVersionNumber('lesson', lesson._id) }, req.user));
 }
 
 /** POST /api/lessons — instructor CMS. Numbering continues from the module's last lesson. */
@@ -121,7 +121,9 @@ export async function createLesson(req, res) {
 export async function updateLesson(req, res) {
   const lesson = await findOr404(Lesson, req.params.id, 'Lesson');
   const before = lessonSnapshot(lesson);
-  const { title, contentBody, mediaAssets, theme } = req.body ?? {};
+  const { title, contentBody, mediaAssets, theme, changeNote, baseVersion } = req.body ?? {};
+  // Refuses a save made on top of an older version, so nothing is overwritten.
+  await assertNotOutdated('lesson', lesson._id, baseVersion, req.user);
   if (title !== undefined) {
     if (!String(title).trim()) throw httpError(400, 'title cannot be empty.');
     lesson.title = String(title).trim();
@@ -132,8 +134,8 @@ export async function updateLesson(req, res) {
   if (theme !== undefined) lesson.theme = normalizeLessonTheme(theme);
   await lesson.save();
   // Every saved change becomes a version and a log entry (utils/contentHistory.js).
-  await recordLessonChange({ id: lesson._id, title: lesson.title, before, after: lessonSnapshot(lesson), actor: actorOf(req.user), changeType: 'edited' });
-  res.json(lesson);
+  await recordLessonChange({ id: lesson._id, title: lesson.title, before, after: lessonSnapshot(lesson), actor: actorOf(req.user), changeType: 'edited', changeNote: cleanChangeNote(changeNote) });
+  res.json({ ...lesson.toObject(), currentVersion: await currentVersionNumber('lesson', lesson._id) });
 }
 
 /**
@@ -267,6 +269,6 @@ export async function restoreLessonVersion(req, res) {
   lesson.mediaAssets = cleanMediaAssets(version.mediaAssets ?? []);
   lesson.theme = normalizeLessonTheme(version.theme);
   await lesson.save();
-  const result = await recordLessonChange({ id: lesson._id, title: lesson.title, before, after: lessonSnapshot(lesson), actor: actorOf(req.user), changeType: 'restored', changeNote: `Restored version ${number}` });
-  res.json({ lesson, version: result?.version ?? null });
+  const result = await recordLessonChange({ id: lesson._id, title: lesson.title, before, after: lessonSnapshot(lesson), actor: actorOf(req.user), changeType: 'restored', changeNote: cleanChangeNote(req.body?.changeNote) || `Restored version ${number}` });
+  res.json({ lesson: { ...lesson.toObject(), currentVersion: await currentVersionNumber('lesson', lesson._id) }, version: result?.version ?? null });
 }

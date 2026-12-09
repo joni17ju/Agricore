@@ -1,11 +1,12 @@
-import { Lesson, Mission, MissionAttempt, Module, GAME_TYPES } from '../models/index.js';
+import { Lesson, LessonVersion, Mission, MissionAttempt, Module, ModuleVersion, GAME_TYPES } from '../models/index.js';
+import { csvCell } from './activityLog.controller.js';
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { ARCHIVED_NUMBER_BASE, EDITOR_SELECT, withArchived } from '../models/archivable.js';
 import { withActorNames, withEditorNames } from '../utils/editorNames.js';
 
 /** Staff (instructors) see who created and last edited an item; students never do. */
 const isStaff = (user) => Boolean(user) && user.role !== 'student';
-import { actorOf, stampEditor, getVersion, listVersions, logActivity, moduleSnapshot, recordModuleChange } from '../utils/contentHistory.js';
+import { actorOf, assertNotOutdated, cleanChangeNote, currentVersionNumber, stampEditor, getVersion, listVersions, logActivity, moduleSnapshot, recordModuleChange } from '../utils/contentHistory.js';
 
 /** GET /api/modules */
 export async function listModules(req, res) {
@@ -18,7 +19,7 @@ export async function getModule(req, res) {
   if (!isStaff(req.user)) return res.json(await findOr404(Module, req.params.id, 'Module'));
   const module = await Module.findById(toObjectId(req.params.id, 'Module id')).select(EDITOR_SELECT).lean();
   if (!module) throw httpError(404, 'Module not found.');
-  res.json(await withEditorNames(module));
+  res.json({ ...(await withEditorNames(module)), currentVersion: await currentVersionNumber('module', module._id) });
 }
 
 /**
@@ -113,6 +114,32 @@ export async function listModuleVersions(req, res) {
   res.json({ module: { _id: module._id, title: module.title, isArchived: Boolean(module.isArchived) }, versions: await withActorNames(await listVersions('module', module._id), { idKey: 'editedBy', nameKey: 'editorName' }) });
 }
 
+const MANILA_CSV = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+
+/**
+ * GET /api/modules/:id/versions/export (admin only): every version of the
+ * module and of its lessons (archived ones too) as CSV: item, version,
+ * editor, date (Philippine time), note. Never the content itself.
+ */
+export async function exportModuleVersions(req, res) {
+  const module = await findAnyModule(req.params.id);
+  const lessons = await Lesson.find({ moduleId: module._id }).setOptions(withArchived).select('title lessonNumber').sort({ lessonNumber: 1 }).lean();
+  const titles = new Map(lessons.map((l) => [String(l._id), l.title]));
+  const [moduleRows, lessonRows] = await Promise.all([
+    ModuleVersion.find({ moduleId: module._id }).select('versionNumber editorName editedAt changeNote isOriginal').sort({ versionNumber: -1 }).lean(),
+    LessonVersion.find({ lessonId: { $in: lessons.map((l) => l._id) } }).select('lessonId versionNumber editorName editedAt changeNote isOriginal').sort({ editedAt: -1 }).lean(),
+  ]);
+  const line = (item, v) => [item, v.versionNumber + (v.isOriginal ? ' (Original)' : ''), v.editorName, MANILA_CSV.format(new Date(v.editedAt)).replace(',', ''), v.changeNote ?? ''].map(csvCell).join(',');
+  const rows = [
+    ['Item', 'Version', 'Editor', 'Date (Asia/Manila)', 'Note'].map(csvCell).join(','),
+    ...moduleRows.map((v) => line(`Module: ${module.title}`, v)),
+    ...lessonRows.map((v) => line(`Lesson: ${titles.get(String(v.lessonId)) ?? 'Lesson'}`, v)),
+  ];
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="module-history.csv"');
+  res.send(`\ufeff${rows.join('\r\n')}\r\n`);
+}
+
 export async function getModuleVersion(req, res) {
   const module = await findAnyModule(req.params.id);
   const version = await getVersion('module', module._id, Number(req.params.number));
@@ -130,7 +157,7 @@ export async function restoreModuleVersion(req, res) {
   module.title = version.title || module.title;
   module.coverImage = version.coverImage ?? null;
   await module.save();
-  const result = await recordModuleChange({ id: module._id, title: module.title, before, after: moduleSnapshot(module), actor: actorOf(req.user), changeType: 'restored', changeNote: `Restored version ${number}` });
+  const result = await recordModuleChange({ id: module._id, title: module.title, before, after: moduleSnapshot(module), actor: actorOf(req.user), changeType: 'restored', changeNote: cleanChangeNote(req.body?.changeNote) || `Restored version ${number}` });
   res.json({ module, version: result?.version ?? null });
 }
 
@@ -161,7 +188,8 @@ export async function updateModule(req, res) {
   const module = await findOr404(Module, req.params.id, 'Module');
   const before = moduleSnapshot(module);
   const oldGame = module.gameType;
-  const { title, gameType, coverImage } = req.body ?? {};
+  const { title, gameType, coverImage, changeNote, baseVersion } = req.body ?? {};
+  await assertNotOutdated('module', module._id, baseVersion, req.user);
   if (title !== undefined) {
     if (!String(title).trim()) throw httpError(400, 'title cannot be empty.');
     module.title = String(title).trim();
@@ -179,10 +207,10 @@ export async function updateModule(req, res) {
   if (coverImage !== undefined) module.coverImage = coverImage;
   await module.save();
   const actor = actorOf(req.user);
-  await recordModuleChange({ id: module._id, title: module.title, before, after: moduleSnapshot(module), actor, changeType: 'edited' });
+  await recordModuleChange({ id: module._id, title: module.title, before, after: moduleSnapshot(module), actor, changeType: 'edited', changeNote: cleanChangeNote(changeNote) });
   if (module.gameType !== oldGame) {
     await logActivity({ entityType: 'module', entityId: module._id, entityTitle: module.title, action: 'edit', actor, summary: `Changed the game of "${module.title}".`, changedFields: ['game'] });
     await stampEditor('module', module._id, actor);
   }
-  res.json(module);
+  res.json({ ...module.toObject(), currentVersion: await currentVersionNumber('module', module._id) });
 }

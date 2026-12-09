@@ -13,6 +13,7 @@ import Icon from '../common/Icon.jsx';
 import { ConfirmDialog } from '../common/Modal.jsx';
 import { cloneData } from './missionEditor/draft.js';
 import MissionEditor from './missionEditor/MissionEditor.jsx';
+import ArchivedList from '../history/ArchivedList.jsx';
 
 export function MissionManager({ lesson, module, missions, templateMission, moduleLevelCount, onChanged, onDirtyChange }) {
   const toast = useToast();
@@ -44,7 +45,7 @@ export function MissionManager({ lesson, module, missions, templateMission, modu
   const confirmDelete = async () => {
     try {
       const result = await deleteMission(toDelete._id);
-      toast.success(`Mission level deleted${result.removedAttempts ? ` with ${result.removedAttempts} attempt(s)` : ''}.`);
+      toast.success(`Mission level archived. Students no longer see it${result.keptAttempts ? `, and its ${result.keptAttempts} attempt(s) are kept` : ''}. You can restore it from Archived below.`);
       onChanged();
     } catch (err) {
       toast.error(err.message);
@@ -113,20 +114,22 @@ export function MissionManager({ lesson, module, missions, templateMission, modu
                   disabled={duplicating === mission._id}
                   onClick={() => duplicate(mission)}
                 />
-                <IconButton icon="trash" label={`Delete ${mission.scenarioData.title}`} size="sm" variant="danger" onClick={() => setToDelete(mission)} />
+                <IconButton icon="trash" label={`Archive ${mission.scenarioData.title}`} size="sm" variant="danger" onClick={() => setToDelete(mission)} />
               </div>
             </li>
           ))}
         </ul>
       )}
 
+      <ArchivedList bare kind="mission" lessonId={lesson._id} refreshKey={missions.length} onChanged={onChanged} />
+
       <ConfirmDialog
         isOpen={Boolean(toDelete)}
         onClose={() => setToDelete(null)}
         onConfirm={confirmDelete}
-        title="Delete mission level?"
-        message="Students' attempts on this level will also be deleted. This cannot be undone."
-        confirmLabel="Delete level"
+        title="Archive mission level?"
+        message="Students no longer see this level. Their attempts and scores are kept, and you can restore it later."
+        confirmLabel="Archive level"
       />
     </div>
   );

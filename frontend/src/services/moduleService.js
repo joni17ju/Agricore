@@ -36,11 +36,19 @@ export async function getModuleByNumber(moduleNumber) {
   return module;
 }
 
+/** The optional edit note and the loaded version (edit conflict guard) sent with a module save. */
+function saveExtras({ changeNote, baseVersion } = {}) {
+  const out = {};
+  if (changeNote?.trim()) out.changeNote = changeNote.trim().slice(0, 140);
+  if (baseVersion !== undefined && baseVersion !== null) out.baseVersion = baseVersion;
+  return out;
+}
+
 /** Instructors may rename a module. Its number and game type are fixed. */
-export async function updateModuleTitle(moduleId, title) {
+export async function updateModuleTitle(moduleId, title, save = {}) {
   if (isBlank(title)) throw new ServiceError('Module title is required.');
   await requireModule(moduleId);
-  const updated = await api.patch(`/modules/${moduleId}`, { title: title.trim() });
+  const updated = await api.patch(`/modules/${moduleId}`, { title: title.trim(), ...saveExtras(save) });
   invalidateCourse();
   return updated;
 }
@@ -71,9 +79,9 @@ async function readCoverImage(file) {
  * Replace a module's cover image, or pass null to clear it and fall back to
  * the static file shipped with the app.
  */
-export async function updateModuleCover(moduleId, file) {
+export async function updateModuleCover(moduleId, file, save = {}) {
   await requireModule(moduleId);
-  const updated = await api.patch(`/modules/${moduleId}`, { coverImage: await readCoverImage(file) });
+  const updated = await api.patch(`/modules/${moduleId}`, { coverImage: await readCoverImage(file), ...saveExtras(save) });
   invalidateCourse();
   return updated;
 }
@@ -138,9 +146,9 @@ export async function getModuleGameLock(moduleId) {
 }
 
 /** Change a module's mission game. The server refuses it once the module has levels or results. */
-export async function updateModuleGame(moduleId, gameType) {
+export async function updateModuleGame(moduleId, gameType, save = {}) {
   if (!Object.values(GAME_TYPES).includes(gameType)) throw new ServiceError('Choose a mission game for this module.');
-  const updated = await api.patch(`/modules/${moduleId}`, { gameType });
+  const updated = await api.patch(`/modules/${moduleId}`, { gameType, ...saveExtras(save) });
   invalidateCourse();
   return updated;
 }

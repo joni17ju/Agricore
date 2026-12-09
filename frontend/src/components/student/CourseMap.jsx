@@ -10,6 +10,7 @@ import Button from '../common/Button.jsx';
 import { StatusPill } from '../common/Display.jsx';
 import Icon from '../common/Icon.jsx';
 import { ProgressBar } from '../common/Progress.jsx';
+import { UpdatedOn } from '../instructor/EditorLine.jsx';
 import { summarizeHtml } from '../common/SafeHtml.jsx';
 
 const GAME_ICONS = {
@@ -129,6 +130,8 @@ export function ModuleMapCard({ entry, index, playUnlock }) {
         </span>
         <h3>{module.title}</h3>
         <p className="module-card__desc">{moduleDescription(module)}</p>
+        {/* Students see when the module was last updated, never who changed it. */}
+        <UpdatedOn value={entry.updatedAt ?? module.updatedAt} />
 
         <div className="module-card__progress">
           <ProgressBar value={entry.progressPercent} size="sm" tone="green" />

@@ -1,7 +1,7 @@
 /**
  * Version history and the activity log for lessons and modules
  * (utils/contentHistory.js): every write path makes a version and a log
- * entry, the original never changes, the 10 minute merge rule, restore makes
+ * entry, the original never changes, every save is a new version, restore makes
  * a new version, archive and unarchive keep everything, permissions, the
  * baseline install is idempotent, and the log holds no content or secrets.
  */
@@ -72,21 +72,27 @@ describe('lesson versions', () => {
     assert.equal((await versions()).length, 0);
   });
 
-  test('the same editor within 10 minutes updates their latest version; later it adds one', async () => {
-    await editLesson({ contentBody: '<p>One</p>' });
+  test('every save adds a new version with its note; nothing is overwritten', async () => {
+    await editLesson({ contentBody: '<p>One</p>', changeNote: '  Fixed a typo  ' });
     await editLesson({ contentBody: '<p>Two</p>' });
-    await editLesson({ theme: 'meadow' });
-    let list = await versions();
-    assert.equal(list.length, 2, 'original plus one merged edit');
-    assert.equal(list[1].contentBody, '<p>Two</p>');
-    assert.equal((await logs({ action: 'edit' })).length, 1, 'one log entry for the burst');
-    await ageHistory();
-    await editLesson({ contentBody: '<p>Three</p>' });
-    list = await versions();
-    assert.deepEqual(list.map((v) => v.versionNumber), [1, 2, 3]);
-    // Another editor never merges into someone else's version.
-    await editLesson({ contentBody: '<p>Four</p>' }, adminToken);
-    assert.equal((await versions()).length, 4);
+    await editLesson({ theme: 'meadow', changeNote: 'x'.repeat(200) });
+    const list = await versions();
+    assert.deepEqual(list.map((v) => v.versionNumber), [1, 2, 3, 4]);
+    assert.deepEqual(list.map((v) => v.contentBody).slice(1, 3), ['<p>One</p>', '<p>Two</p>']);
+    assert.equal(list[1].changeNote, 'Fixed a typo');
+    assert.equal(list[3].changeNote.length, 140);
+    assert.equal((await logs({ action: 'edit' })).length, 3);
+  });
+
+  test('a save based on an old version is refused with who changed it', async () => {
+    await editLesson({ contentBody: '<p>One</p>' });
+    await editLesson({ contentBody: '<p>Admin</p>' }, adminToken);
+    const r = await editLesson({ contentBody: '<p>Mine</p>', baseVersion: 2 });
+    assert.equal(r.status, 409);
+    assert.equal(r.body.code, 'edit_conflict');
+    assert.match(r.body.message, /^This lesson was changed by Ada Admin at .+. Reload to see it.$/);
+    assert.equal((await versions()).at(-1).contentBody, '<p>Admin</p>');
+    assert.equal((await editLesson({ contentBody: '<p>Mine</p>', baseVersion: 3 })).status, 200);
   });
 
   test('restore makes a NEW version; the original never changes after many edits and restores', async () => {
@@ -177,6 +183,31 @@ describe('archive instead of delete', () => {
     const r = await ctx.call('POST', `/modules/${fx.module._id}/versions/1/restore`, { token: T() });
     assert.equal(r.body.module.title, 'Test module');
     assert.equal(r.body.module.coverImage, null);
+  });
+});
+
+describe('missions are archived, never deleted', () => {
+  test('delete archives the level, keeps attempts, logs it, and restore brings it back', async () => {
+    const id = String(fx.mission._id);
+    await ctx.models.MissionAttempt.create({ missionId: fx.mission._id, studentId: fx.ana._id, score: 80, passed: true }).catch(() => null);
+    const attemptsBefore = await ctx.models.MissionAttempt.countDocuments({ missionId: fx.mission._id });
+    assert.equal((await ctx.call('DELETE', `/missions/${id}`, { token: otherToken })).status, 403);
+    const r = await ctx.call('DELETE', `/missions/${id}`, { token: T() });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.equal(r.body.archived, true);
+    const kept = await ctx.models.Mission.findById(id).lean();
+    assert.deepEqual([kept.isArchived, kept.isPublished], [true, false]);
+    assert.equal(await ctx.models.MissionAttempt.countDocuments({ missionId: fx.mission._id }), attemptsBefore);
+    const listed = await ctx.call('GET', `/missions?lessonId=${fx.lesson._id}`, { token: T() });
+    assert.ok(!listed.body.some((m) => String(m._id) === id));
+    assert.equal((await ctx.call('GET', `/missions/${id}`, { token: fx.tokens.ana })).status, 404);
+    const archived = await ctx.call('GET', `/missions/archived?lessonId=${fx.lesson._id}`, { token: T() });
+    assert.deepEqual(archived.body.map((m) => String(m._id)), [id]);
+    const back = await ctx.call('POST', `/missions/${id}/unarchive`, { token: T() });
+    assert.equal(back.status, 200, JSON.stringify(back.body));
+    const restored = await ctx.models.Mission.findById(id).lean();
+    assert.deepEqual([restored.isArchived, restored.isPublished, restored.levelNumber], [false, true, 1]);
+    assert.deepEqual((await logs({ entityType: 'mission' })).map((l) => l.action), ['archive', 'restore']);
   });
 });
 

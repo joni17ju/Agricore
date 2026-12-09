@@ -4,7 +4,7 @@ import './moduleHistory.css';
 import Button from '../common/Button.jsx';
 import Modal from '../common/Modal.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
-import { downloadModuleActivityCsv, moduleActivity } from '../../services/historyService.js';
+import { downloadModuleActivityCsv, downloadModuleVersionsCsv, moduleActivity } from '../../services/historyService.js';
 import { RoleBadge, formatDay, formatWhen, relativeTime } from '../instructor/EditorLine.jsx';
 import { VersionsPanel } from './HistoryDrawer.jsx';
 
@@ -68,8 +68,19 @@ function Skeleton() {
  * @param {{ isOpen: boolean, onClose: () => void, module: { _id: string, title: string },
  *   onRestored?: () => void }} props
  */
-export default function ModuleHistoryDrawer({ isOpen, onClose, module, onRestored }) {
+export default function ModuleHistoryDrawer({ isOpen, onClose, module, onRestored, isAdmin = false }) {
   const toast = useToast();
+  const [isVersionsCsv, setIsVersionsCsv] = useState(false);
+  const versionsCsv = async () => {
+    setIsVersionsCsv(true);
+    try {
+      await downloadModuleVersionsCsv(module._id, module.title);
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setIsVersionsCsv(false);
+    }
+  };
   const [filters, setFilters] = useState(ALL);
   const [items, setItems] = useState(null);
   const [total, setTotal] = useState(0);
@@ -154,7 +165,8 @@ export default function ModuleHistoryDrawer({ isOpen, onClose, module, onRestore
 
   const footer = view ? null : (
     <div className="mh-footer">
-      <Button variant="secondary" size="sm" icon="arrow-down" onClick={csv} isLoading={isCsv} disabled={!items?.length}>Download CSV</Button>
+      <Button variant="secondary" size="sm" icon="arrow-down" onClick={csv} isLoading={isCsv} disabled={!items?.length}>Download activity (CSV)</Button>
+      {isAdmin && <Button variant="secondary" size="sm" icon="arrow-down" onClick={versionsCsv} isLoading={isVersionsCsv}>Download history (CSV)</Button>}
       {cursor && <Button variant="ghost" size="sm" onClick={more} isLoading={isMore}>Load more</Button>}
     </div>
   );

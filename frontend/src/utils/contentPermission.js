@@ -9,4 +9,4 @@ export const canEditCourseContent = (user) => user?.role === 'instructor' && (us
 /** The course administrator (an instructor with isAdmin). */
 export const isAdmin = (user) => user?.role === 'instructor' && user.isAdmin === true;
 
-export const CONTENT_MANAGED_NOTE = 'Course content is managed by the course owner.';
+export const CONTENT_MANAGED_NOTE = 'You can view this module. Ask an admin for edit access.';

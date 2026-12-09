@@ -320,7 +320,7 @@ describe('course content editing', () => {
     ]) {
       const r = await ctx.call(method, path, { token, body });
       assert.equal(r.status, 403, `${method} ${path}`);
-      assert.equal(r.body.message, 'Course content is managed by the course owner.');
+      assert.equal(r.body.message, 'You can view this module. Ask an admin for edit access.');
     }
     assert.deepEqual(await setContentEdit(EMAIL, true), { found: true, changed: true, value: true, name: 'Maria Santos' });
     const r = await ctx.call('PATCH', `/lessons/${lesson._id}`, { token, body: { title: 'Y' } });
