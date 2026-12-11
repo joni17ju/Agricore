@@ -285,8 +285,8 @@
             "leaf": {
               "src": "/images/inspection/module-2/c/11a97ee4.webp",
               "small": "/images/inspection/module-2/c/11a97ee4-s.webp",
-              "w": 1536,
-              "h": 1536
+              "w": 1110,
+              "h": 1110
             },
             "stem": {
               "src": "/images/inspection/module-2/c/9916888c.webp",
@@ -513,8 +513,8 @@
             "plant": {
               "src": "/images/inspection/module-2/c/0c7a39be.webp",
               "small": "/images/inspection/module-2/c/0c7a39be-s.webp",
-              "w": 1542,
-              "h": 1600,
+              "w": 1311,
+              "h": 1360,
               "anchor": [
                 0.33,
                 1
@@ -807,8 +807,8 @@
             "plant": {
               "src": "/images/inspection/module-2/c/0c7a39be.webp",
               "small": "/images/inspection/module-2/c/0c7a39be-s.webp",
-              "w": 1542,
-              "h": 1600,
+              "w": 1311,
+              "h": 1360,
               "anchor": [
                 0.33,
                 1
@@ -872,8 +872,8 @@
             "plant": {
               "src": "/images/inspection/module-2/c/0c7a39be.webp",
               "small": "/images/inspection/module-2/c/0c7a39be-s.webp",
-              "w": 1542,
-              "h": 1600,
+              "w": 1311,
+              "h": 1360,
               "anchor": [
                 0.33,
                 1
@@ -950,8 +950,8 @@
             "plant": {
               "src": "/images/inspection/module-2/c/0c7a39be.webp",
               "small": "/images/inspection/module-2/c/0c7a39be-s.webp",
-              "w": 1542,
-              "h": 1600,
+              "w": 1311,
+              "h": 1360,
               "anchor": [
                 0.33,
                 1
@@ -1032,8 +1032,8 @@
             "plant": {
               "src": "/images/inspection/module-2/c/0c7a39be.webp",
               "small": "/images/inspection/module-2/c/0c7a39be-s.webp",
-              "w": 1542,
-              "h": 1600,
+              "w": 1311,
+              "h": 1360,
               "anchor": [
                 0.33,
                 1
@@ -1109,8 +1109,8 @@
             "leaf": {
               "src": "/images/inspection/module-2/c/d6517d02.webp",
               "small": "/images/inspection/module-2/c/d6517d02-s.webp",
-              "w": 1300,
-              "h": 1300
+              "w": 939,
+              "h": 939
             },
             "stem": {
               "src": "/images/inspection/module-2/c/648833d7.webp",
@@ -1616,8 +1616,8 @@
             "leaf": {
               "src": "/images/inspection/module-2/c/d3ae14f3.webp",
               "small": "/images/inspection/module-2/c/d3ae14f3-s.webp",
-              "w": 1600,
-              "h": 1600
+              "w": 711,
+              "h": 711
             },
             "stem": {
               "src": "/images/inspection/module-2/c/347ec86a.webp",
@@ -1725,8 +1725,8 @@
             "leaf": {
               "src": "/images/inspection/module-2/c/ea1a2440.webp",
               "small": "/images/inspection/module-2/c/ea1a2440-s.webp",
-              "w": 979,
-              "h": 979
+              "w": 707,
+              "h": 707
             },
             "stem": {
               "src": "/images/inspection/module-2/c/347ec86a.webp",
@@ -1790,8 +1790,8 @@
             "leaf": {
               "src": "/images/inspection/module-2/c/bb34a99d.webp",
               "small": "/images/inspection/module-2/c/bb34a99d-s.webp",
-              "w": 1600,
-              "h": 1600
+              "w": 1360,
+              "h": 1360
             },
             "stem": {
               "src": "/images/inspection/module-2/c/347ec86a.webp",
@@ -2446,8 +2446,8 @@
             "plant": {
               "src": "/images/inspection/module-2/c/0c7a39be.webp",
               "small": "/images/inspection/module-2/c/0c7a39be-s.webp",
-              "w": 1542,
-              "h": 1600,
+              "w": 1311,
+              "h": 1360,
               "anchor": [
                 0.33,
                 1
@@ -2511,8 +2511,8 @@
             "plant": {
               "src": "/images/inspection/module-2/c/0c7a39be.webp",
               "small": "/images/inspection/module-2/c/0c7a39be-s.webp",
-              "w": 1542,
-              "h": 1600,
+              "w": 1311,
+              "h": 1360,
               "anchor": [
                 0.33,
                 1
@@ -2868,8 +2868,8 @@
             "stem": {
               "src": "/images/inspection/module-2/c/985d84fa.webp",
               "small": "/images/inspection/module-2/c/985d84fa-s.webp",
-              "w": 1600,
-              "h": 1600
+              "w": 983,
+              "h": 983
             }
           }
         },
@@ -2933,8 +2933,8 @@
             "stem": {
               "src": "/images/inspection/module-2/c/985d84fa.webp",
               "small": "/images/inspection/module-2/c/985d84fa-s.webp",
-              "w": 1600,
-              "h": 1600
+              "w": 983,
+              "h": 983
             }
           }
         },
@@ -2992,8 +2992,8 @@
             "leaf": {
               "src": "/images/inspection/module-2/c/d6517d02.webp",
               "small": "/images/inspection/module-2/c/d6517d02-s.webp",
-              "w": 1300,
-              "h": 1300
+              "w": 939,
+              "h": 939
             },
             "stem": {
               "src": "/images/inspection/module-2/c/648833d7.webp",
@@ -3339,14 +3339,14 @@
             "leaf": {
               "src": "/images/inspection/module-2/c/b2dfe41d.webp",
               "small": "/images/inspection/module-2/c/b2dfe41d-s.webp",
-              "w": 1600,
-              "h": 1600
+              "w": 1360,
+              "h": 1360
             },
             "stem": {
               "src": "/images/inspection/module-2/c/f3b2a2d0.webp",
               "small": "/images/inspection/module-2/c/f3b2a2d0-s.webp",
-              "w": 1600,
-              "h": 1600
+              "w": 983,
+              "h": 983
             }
           }
         },
@@ -3452,14 +3452,14 @@
             "leaf": {
               "src": "/images/inspection/module-2/c/be7c0a8e.webp",
               "small": "/images/inspection/module-2/c/be7c0a8e-s.webp",
-              "w": 1600,
-              "h": 1600
+              "w": 1156,
+              "h": 1156
             },
             "stem": {
               "src": "/images/inspection/module-2/c/f3b2a2d0.webp",
               "small": "/images/inspection/module-2/c/f3b2a2d0-s.webp",
-              "w": 1600,
-              "h": 1600
+              "w": 983,
+              "h": 983
             }
           }
         },
@@ -3869,14 +3869,14 @@
             "leaf": {
               "src": "/images/inspection/module-2/c/3001aff2.webp",
               "small": "/images/inspection/module-2/c/3001aff2-s.webp",
-              "w": 1600,
-              "h": 1600
+              "w": 1156,
+              "h": 1156
             },
             "stem": {
               "src": "/images/inspection/module-2/c/f3b2a2d0.webp",
               "small": "/images/inspection/module-2/c/f3b2a2d0-s.webp",
-              "w": 1600,
-              "h": 1600
+              "w": 983,
+              "h": 983
             }
           }
         },
@@ -3940,8 +3940,8 @@
             "stem": {
               "src": "/images/inspection/module-2/c/985d84fa.webp",
               "small": "/images/inspection/module-2/c/985d84fa-s.webp",
-              "w": 1600,
-              "h": 1600
+              "w": 983,
+              "h": 983
             }
           }
         },

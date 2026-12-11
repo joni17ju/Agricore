@@ -110,8 +110,8 @@
     "11a97ee4": {
       "name": "leaf-peanut",
       "kind": "leaf",
-      "width": 1536,
-      "height": 1536,
+      "width": 1110,
+      "height": 1110,
       "source": {
         "title": "Arachis hypogaea obs 14531248 photo 21640469",
         "licence": "cc0",
@@ -241,8 +241,8 @@
     "0c7a39be": {
       "name": "tomato",
       "kind": "plant",
-      "width": 1542,
-      "height": 1600,
+      "width": 1311,
+      "height": 1360,
       "anchor": [
         0.33,
         1
@@ -548,8 +548,8 @@
     "d6517d02": {
       "name": "leaf-eggplant",
       "kind": "leaf",
-      "width": 1300,
-      "height": 1300,
+      "width": 939,
+      "height": 939,
       "source": {
         "title": "File:Leaf of Solanum melongena.jpg",
         "licence": "CC BY-SA 4.0",
@@ -804,8 +804,8 @@
     "d3ae14f3": {
       "name": "leaf2-cuc-pm",
       "kind": "leaf",
-      "width": 1600,
-      "height": 1600,
+      "width": 711,
+      "height": 711,
       "source": {
         "title": "File:Sphaerotheca fusca on Cucumber leaves.jpg",
         "licence": "CC BY-SA 3.0",
@@ -856,8 +856,8 @@
     "ea1a2440": {
       "name": "leaf-cuc-early-e",
       "kind": "leaf",
-      "width": 979,
-      "height": 979,
+      "width": 707,
+      "height": 707,
       "source": {
         "title": "File:Sphaerotheca fusca on Cucumber leaves.jpg",
         "licence": "CC BY-SA 3.0",
@@ -881,8 +881,8 @@
     "bb34a99d": {
       "name": "leaf2-cucumber",
       "kind": "leaf",
-      "width": 1600,
-      "height": 1600,
+      "width": 1360,
+      "height": 1360,
       "source": {
         "title": "File:Cucumber leave.jpg",
         "licence": "CC BY-SA 4.0",
@@ -1225,8 +1225,8 @@
     "985d84fa": {
       "name": "stem-corn",
       "kind": "stem",
-      "width": 1600,
-      "height": 1600,
+      "width": 983,
+      "height": 983,
       "source": {
         "title": "File:Prop roots of maize J2.jpg",
         "licence": "CC BY-SA 3.0",
@@ -1359,8 +1359,8 @@
     "b2dfe41d": {
       "name": "leaf-banana-b",
       "kind": "leaf",
-      "width": 1600,
-      "height": 1600,
+      "width": 1360,
+      "height": 1360,
       "source": {
         "title": "File:Leaf of a banana tree.jpg",
         "licence": "CC BY-SA 4.0",
@@ -1384,8 +1384,8 @@
     "f3b2a2d0": {
       "name": "stem-banana",
       "kind": "stem",
-      "width": 1600,
-      "height": 1600,
+      "width": 983,
+      "height": 983,
       "source": {
         "title": "File:Banana corm.jpg",
         "licence": "CC0",
@@ -1411,8 +1411,8 @@
     "be7c0a8e": {
       "name": "leaf-sigatoka",
       "kind": "leaf",
-      "width": 1600,
-      "height": 1600,
+      "width": 1156,
+      "height": 1156,
       "source": {
         "title": "File:Banana- Black leaf streak (black Sigatoka).jpg",
         "licence": "CC0",
@@ -1565,8 +1565,8 @@
     "3001aff2": {
       "name": "leaf-banana",
       "kind": "leaf",
-      "width": 1600,
-      "height": 1600,
+      "width": 1156,
+      "height": 1156,
       "source": {
         "title": "File:Leaf of a banana tree.jpg",
         "licence": "CC BY-SA 4.0",

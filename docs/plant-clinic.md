@@ -275,7 +275,7 @@ In a plant's data, `photos` holds up to three views and their credits:
 
 - **plant:** a transparent cut-out (WebP with alpha). `anchor` is where the stem base is, as a fraction of the picture (x, y). `scale` makes a plant smaller (0.74 for a stunted plant). `flip` mirrors it, so two plants from the same photo look different.
 - **leaf:** the square close-up the hand lens (Closer Inspection) shows. The hotspot regions (`x`, `y`, `rx`, `ry`) are percent of this photo.
-- **stem:** the close-up Stem & Roots shows (a cut stem or the roots). Every plant has one; healthy plants of a crop share one real healthy photo. Every plant has one; healthy plants of a crop share one real healthy photo. Every plant has one; healthy plants of a crop share one real healthy photo.
+- **stem:** the close-up Stem & Roots shows (a cut stem or the roots). Every plant has one; healthy plants of a crop share one real healthy photo. Every plant has one; healthy plants of a crop share one real healthy photo. Every plant has one; healthy plants of a crop share one real healthy photo. Every plant has one; healthy plants of a crop share one real healthy photo.
 - A view with no photo uses the drawing. So does a photo that cannot load.
 
 ### How a cut-out sits in the pot
@@ -313,7 +313,7 @@ cd backend
 npm run check:inspection-photos
 ```
 
-It checks that every file exists, its size and pixel size, square close-ups, transparent cut-outs, the anchor, the manifest entry and licence, the credits, opaque names, no unused files, and that nothing a student gets before submitting names the answer.
+It checks that every file exists, its size (at most 150 KB) and pixel size, square close-ups, transparent cut-outs, the anchor, the manifest entry and licence, the credits, opaque names, no unused files, and that nothing a student gets before submitting names the answer. It also checks that every plant has a real plant, leaf and stem photo, that no Underside tool data is left, that each leaf has at most 2 hotspots of at least 8, that no original photo name appears in the public data or client code, and that no answer (pathogen, finding or explanation) is in the frontend source or built bundle.
 
 ### Installing the photos
 
@@ -324,7 +324,7 @@ node scripts/install-clinic-photos.js --apply    # backup in backups/, then upda
 node scripts/install-clinic-photos.js --restore backups/module2-before-clinic-photos-<time>.json --apply
 ```
 
-It only updates levels that are already Plant Clinic levels, keeping their ids, level numbers, max XP, attempts and progress. A second run says "Everything is already installed." A play that was started before the update and has pages that name a replaced plant or disease is restarted with a clear message.
+It only updates levels that are already Plant Clinic levels, keeping their ids, level numbers, max XP, attempts and progress. A second run says "Everything is already installed: nothing to change." A play that was started before the update and has pages that name a replaced plant or disease is restarted with a clear message.
 
 ### Clients changed to match the photos
 

@@ -12,7 +12,7 @@
  *   scores, XP and progress stay linked. Plant ids stay the same.
  * - If the Plant Clinic is not installed yet (a level would be added or
  *   hidden), it stops: run install-plant-clinic.js instead.
- * - Running it again changes nothing ("Everything is already installed.").
+ * - Running it again changes nothing ("Everything is already installed: nothing to change.").
  * - Every level is validated first (the mission editor's rules); any error
  *   stops the script before anything is written.
  * - --apply first writes all Module 2 missions as they are now to
@@ -86,7 +86,7 @@ try {
         const n = row.content.plants.filter((p) => p.photos?.plant || p.photos?.leaf || p.photos?.stem).length;
         console.log(`Level ${row.position}: ${row.action === 'already' ? 'already installed' : 'update'} ${row.missionId} "${row.content.title}", ${n} of ${row.content.plants.length} plants with photos, max XP ${row.maxXP} (unchanged)`);
       }
-      if (!plan.rows.some((r) => r.action !== 'already')) console.log('Everything is already installed.');
+      if (!plan.rows.some((r) => r.action !== 'already')) console.log('Everything is already installed: nothing to change.');
       else if (!apply) console.log('Dry run: nothing was changed. Run with --apply to write it.');
       else {
         const dir = path.resolve('backups');

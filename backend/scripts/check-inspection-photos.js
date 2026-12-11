@@ -4,22 +4,26 @@
  * size the level data says, close-ups square (the scope's shape), cut-outs
  * transparent, opaque file names, a manifest entry with an allowed licence,
  * no unused files, and no answer in anything a student receives before
- * submitting (the public level data).
+ * submitting (the public level data). Also: every plant has a real whole
+ * plant, leaf and stem photo, every file is at most 150 KB, no Underside
+ * tool data is left, hotspots are big enough and at most 2 per view, no
+ * original (raw) photo name appears anywhere a student can reach, and no
+ * answer key is in the client code or bundle.
  *
  *   npm run check:inspection-photos
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CLINIC_PHOTO_PATH, publicClinic } from '../utils/plantClinic.js';
+import { CLINIC_PHOTO_PATH, MAX_HOTSPOTS_PER_VIEW, MIN_HOTSPOT_RADIUS, publicClinic } from '../utils/plantClinic.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = path.resolve(ROOT, '../frontend/public');
 const DIR = path.join(PUBLIC, 'images/inspection/module-2/c');
 const content = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/plant-clinic/module-2.json'), 'utf8'));
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/plant-clinic/photos-manifest.json'), 'utf8'));
-export const LIMITS = Object.freeze({ plant: 250_000, leaf: 300_000, stem: 300_000, small: 90_000, longSide: 1600, smallSide: 600, minShort: 1200 });
-export const ALLOWED_LICENCE = /^(CC0( 1\.0)?|Public domain|CC BY( \d\.\d)?( US)?|CC BY-SA( \d\.\d)?( US)?)$/;
+export const LIMITS = Object.freeze({ plant: 150_000, leaf: 150_000, stem: 150_000, small: 90_000, longSide: 1600, smallSide: 600, minShort: 1200 });
+export const ALLOWED_LICENCE = /^(CC0( 1\.0)?|Public domain|CC BY( \d\.\d)?( [A-Z]{2})?|CC BY-SA( \d\.\d)?( [A-Z]{2})?)$/;
 
 /** Width, height and alpha of a WebP file, from its header. */
 export function webpInfo(buf) {
@@ -46,9 +50,22 @@ for (const level of content.levels) {
 }
 answerWords.delete('no');
 
+// The Underside tool is gone: no tool list, limit, clue or text may mention it.
+if (/underside/i.test(JSON.stringify(content))) errors.push('The level data still has Underside tool data (tools, limits or clue text).');
+
 content.levels.forEach((level, li) => {
   for (const p of level.plants) {
     const at = `Level ${li + 1} ${p.id}`;
+    // Every view is a real photo (no drawn plant, leaf or stem left).
+    for (const view of ['plant', 'leaf', 'stem']) if (!p.photos?.[view]?.src) errors.push(`${at}: no real ${view} photo (the drawing would show)`);
+    // Forgiving hotspots: at most MAX per leaf, each at least MIN_HOTSPOT_RADIUS wide and tall.
+    const spots = p.art?.spots ?? [];
+    if (spots.length > MAX_HOTSPOTS_PER_VIEW) errors.push(`${at}: ${spots.length} hotspots on the leaf (at most ${MAX_HOTSPOTS_PER_VIEW})`);
+    for (const sp of spots) {
+      const small = Math.min(sp.rx ?? sp.r, sp.ry ?? sp.r);
+      if (!(small >= MIN_HOTSPOT_RADIUS)) errors.push(`${at} hotspot ${sp.id}: radius ${small} is under ${MIN_HOTSPOT_RADIUS} (a 48 px target at 360 px)`);
+    }
+    for (const fd of p.findings ?? []) if (!spots.some((sp) => sp.id === fd.spot)) errors.push(`${at}: finding "${fd.name}" has no hotspot`);
     for (const [view, ph] of Object.entries(p.photos ?? {})) {
       if (view === 'credits') continue;
       for (const [k, src] of [['src', ph.src], ['small', ph.small]]) {
@@ -103,10 +120,48 @@ for (const f of fs.existsSync(DIR) ? fs.readdirSync(DIR) : []) {
   if (!/^[a-f0-9]{8}(-s)?\.webp$/.test(f)) errors.push(`File name is not opaque: ${f}`);
 }
 
+// No raw (original) photo name anywhere a student can reach: the public data, the client code and the served folder.
+const rawNames = new Set();
+for (const m of Object.values(manifest.files ?? {})) {
+  if (m.source?.original) rawNames.add(String(m.source.original).toLowerCase());
+  const t = String(m.source?.title ?? '').replace(/^File:/, '').replace(/\.[a-z]+$/i, '').toLowerCase();
+  if (t.length > 6) rawNames.add(t);
+}
+const publicText = JSON.stringify(content.levels.map((l) => publicClinic(l))).toLowerCase();
+for (const n of rawNames) if (publicText.includes(n)) errors.push(`The public level data contains the raw photo name "${n}"`);
+
+// No answer key in the client: scan the frontend source and, when built, the bundle.
+const clientFiles = [];
+const walk = (dir) => {
+  if (!fs.existsSync(dir)) return;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p);
+    else if (/\.(jsx?|mjs|json|html)$/.test(e.name)) clientFiles.push(p);
+  }
+};
+walk(path.resolve(ROOT, '../frontend/src'));
+walk(path.resolve(ROOT, '../frontend/dist'));
+const secrets = new Set();
+for (const level of content.levels) {
+  for (const p of level.plants) {
+    if (p.diagnosis?.pathogen && p.diagnosis.pathogen.length > 12) secrets.add(p.diagnosis.pathogen.toLowerCase());
+    if (typeof p.why === 'string' && p.why.length > 30) secrets.add(p.why.slice(0, 40).toLowerCase());
+    for (const fd of p.findings ?? []) if (fd.name?.length > 18) secrets.add(fd.name.toLowerCase());
+  }
+}
+for (const file of clientFiles) {
+  const text = fs.readFileSync(file, 'utf8').toLowerCase();
+  const rel = path.relative(path.resolve(ROOT, '..'), file).replace(/\\/g, '/');
+  if (/module-2\.json|photos-manifest/.test(text)) errors.push(`${rel}: the client imports the level content or the photo manifest`);
+  for (const sec of secrets) if (text.includes(sec)) { errors.push(`${rel}: contains an answer ("${sec.slice(0, 40)}")`); break; }
+  for (const n of rawNames) if (n.length > 8 && text.includes(n)) { errors.push(`${rel}: contains the raw photo name "${n}"`); break; }
+}
+
 for (const w of warnings) console.log(`note: ${w}`);
 if (errors.length) {
   for (const e of errors) console.log(`error: ${e}`);
   console.log(`${errors.length} problem(s) with the Plant Clinic photos.`);
   process.exit(1);
 }
-console.log(`Plant Clinic photos OK: ${used.size} files, ${Object.keys(manifest.files).length} in the manifest, ${warnings.length} note(s).`);
+console.log(`Plant Clinic photos OK: ${used.size} files, ${Object.keys(manifest.files).length} in the manifest, every view real, hotspots and client bundle clean, ${warnings.length} note(s).`);
