@@ -114,7 +114,7 @@ function NotesPage({ plant, page, result, pts = null }) {
               photo={leafShot(plant.leafShot)}
               review={[
                 ...marks.map((m, i) => <circle key={`m${i}`} cx={m.x} cy={m.y} r="4" fill="none" stroke="#e0402f" strokeWidth="1.4" />),
-                ...(result ? symptoms.filter((s) => !s.found).map((s) => <circle key={s.spot} className="pc-missed" cx={s.x} cy={s.y} r={s.r + 3} fill="none" stroke="#7a5a00" strokeWidth="1.2" strokeDasharray="2 1.5" />) : []),
+                ...(result ? symptoms.filter((s) => !s.found).map((s) => <ellipse key={s.spot} className="pc-missed" cx={s.x} cy={s.y} rx={(s.rx ?? s.r) + 3} ry={(s.ry ?? s.r) + 3} fill="none" stroke="#7a5a00" strokeWidth="1.2" strokeDasharray="2 1.5" />) : []),
               ]}
             />
           </div>

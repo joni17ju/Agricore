@@ -26,6 +26,36 @@
         "Level 2 p1 (Tomato A) leaf: bacterial-wilt"
       ]
     },
+    "f1587541": {
+      "name": "peanut",
+      "kind": "plant",
+      "width": 1600,
+      "height": 1144,
+      "anchor": [
+        0.512,
+        0.999
+      ],
+      "source": {
+        "title": "File:Groundnuts farm.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "Ibn Dagara",
+        "page": "https://commons.wikimedia.org/wiki/File:Groundnuts_farm.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Groundnuts_farm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "w2-peanut-sand"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Ibn Dagara",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Groundnuts_farm.jpg"
+      },
+      "usedBy": [
+        "Level 1 p1 (Peanut A) plant: peanut-leaf-spot",
+        "Level 1 p2 (Peanut B) plant: healthy"
+      ]
+    },
     "4922a8ac": {
       "name": "leaf-peanut-spot",
       "kind": "leaf",
@@ -49,6 +79,32 @@
       },
       "usedBy": [
         "Level 1 p1 (Peanut A) leaf: peanut-leaf-spot"
+      ]
+    },
+    "9916888c": {
+      "name": "stem-peanut",
+      "kind": "stem",
+      "width": 1600,
+      "height": 1600,
+      "source": {
+        "title": "File:Peanut Nodules 2.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "Deodandem",
+        "page": "https://commons.wikimedia.org/wiki/File:Peanut_Nodules_2.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Peanut_Nodules_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "r-peanut"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Deodandem",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Peanut_Nodules_2.jpg"
+      },
+      "usedBy": [
+        "Level 1 p1 (Peanut A) stem: peanut-leaf-spot",
+        "Level 1 p2 (Peanut B) stem: healthy"
       ]
     },
     "11a97ee4": {
@@ -131,6 +187,32 @@
         "Level 1 p3 (Bean A) leaf: healthy"
       ]
     },
+    "78498cbb": {
+      "name": "stem-bean",
+      "kind": "stem",
+      "width": 1553,
+      "height": 1553,
+      "source": {
+        "title": "File:Navy Bean Seed to Seedling Germination.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "B. Domangue",
+        "page": "https://commons.wikimedia.org/wiki/File:Navy_Bean_Seed_to_Seedling_Germination.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Navy_Bean_Seed_to_Seedling_Germination.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "r-bean"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "B. Domangue",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Navy_Bean_Seed_to_Seedling_Germination.jpg"
+      },
+      "usedBy": [
+        "Level 1 p3 (Bean A) stem: healthy",
+        "Level 1 p4 (Bean B) stem: bean-rust"
+      ]
+    },
     "4c44e443": {
       "name": "leaf-bean-rust",
       "kind": "leaf",
@@ -183,7 +265,9 @@
       },
       "usedBy": [
         "Level 1 p5 (Tomato) plant: healthy",
+        "Level 2 p1 (Tomato A) plant: bacterial-wilt",
         "Level 2 p2 (Tomato B) plant: healthy",
+        "Level 2 p3 (Tomato C) plant: water-stress",
         "Level 2 p4 (Tomato D) plant: root-knot",
         "Level 4 p1 (Tomato A) plant: late-blight",
         "Level 4 p2 (Tomato B) plant: healthy"
@@ -213,6 +297,35 @@
       "usedBy": [
         "Level 1 p5 (Tomato) leaf: healthy",
         "Level 2 p2 (Tomato B) leaf: healthy"
+      ]
+    },
+    "f612b2f4": {
+      "name": "stem-tomato",
+      "kind": "stem",
+      "width": 1140,
+      "height": 1140,
+      "source": {
+        "title": "File:AgroFidanishtja Havolli tomato seedling roots.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "AgroFidanishtjaHavolli",
+        "page": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling_roots.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/d/db/AgroFidanishtja_Havolli_tomato_seedling_roots.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "r-tomato"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "AgroFidanishtjaHavolli",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling_roots.jpg"
+      },
+      "usedBy": [
+        "Level 1 p5 (Tomato) stem: healthy",
+        "Level 2 p2 (Tomato B) stem: healthy",
+        "Level 2 p3 (Tomato C) stem: water-stress",
+        "Level 4 p1 (Tomato A) stem: late-blight",
+        "Level 4 p2 (Tomato B) stem: healthy"
       ]
     },
     "1ab20bfa": {
@@ -270,6 +383,35 @@
       "usedBy": [
         "Level 1 p6 (Pepper) leaf: healthy",
         "Level 3 p8 (Pepper) leaf: healthy"
+      ]
+    },
+    "a99934ee": {
+      "name": "stem-pepper",
+      "kind": "stem",
+      "width": 1368,
+      "height": 1368,
+      "source": {
+        "title": "File:Capsicum annuum 2020-05-21 8784.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "Salicyna",
+        "page": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_2020-05-21_8784.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Capsicum_annuum_2020-05-21_8784.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "r-pepper"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Salicyna",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_2020-05-21_8784.jpg"
+      },
+      "usedBy": [
+        "Level 1 p6 (Pepper) stem: healthy",
+        "Level 2 p6 (Pepper B) stem: zinc-deficiency",
+        "Level 2 p7 (Pepper A) stem: mosaic-virus",
+        "Level 3 p8 (Pepper) stem: healthy",
+        "Level 4 p3 (Pepper A) stem: sunscald"
       ]
     },
     "b82f169e": {
@@ -373,6 +515,36 @@
         "Level 2 p4 (Tomato D) stem: root-knot"
       ]
     },
+    "43e63659": {
+      "name": "eggplant",
+      "kind": "plant",
+      "width": 1293,
+      "height": 1586,
+      "anchor": [
+        0.458,
+        0.999
+      ],
+      "source": {
+        "title": "File:Solanum melongena.png",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "Tiia Monto",
+        "page": "https://commons.wikimedia.org/wiki/File:Solanum_melongena.png",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Solanum_melongena.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "w2-eggplant"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Tiia Monto",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Solanum_melongena.png"
+      },
+      "usedBy": [
+        "Level 2 p5 (Eggplant) plant: healthy",
+        "Level 4 p8 (Eggplant) plant: healthy"
+      ]
+    },
     "d6517d02": {
       "name": "leaf-eggplant",
       "kind": "leaf",
@@ -397,6 +569,32 @@
       "usedBy": [
         "Level 2 p5 (Eggplant) leaf: healthy",
         "Level 4 p8 (Eggplant) leaf: healthy"
+      ]
+    },
+    "648833d7": {
+      "name": "stem-eggplant",
+      "kind": "stem",
+      "width": 1117,
+      "height": 1117,
+      "source": {
+        "title": "File:Four solanum melongena seedlings.jpg",
+        "licence": "CC BY 3.0 de",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0/de/deed.en",
+        "artist": "Michael Bemmerl",
+        "page": "https://commons.wikimedia.org/wiki/File:Four_solanum_melongena_seedlings.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Four_solanum_melongena_seedlings.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "r-eggplant"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Michael Bemmerl",
+        "licence": "CC BY 3.0 DE",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0/de/deed.en",
+        "source": "https://commons.wikimedia.org/wiki/File:Four_solanum_melongena_seedlings.jpg"
+      },
+      "usedBy": [
+        "Level 2 p5 (Eggplant) stem: healthy",
+        "Level 4 p8 (Eggplant) stem: healthy"
       ]
     },
     "5326ffa7": {
@@ -540,6 +738,38 @@
         "Level 4 p5 (Rice B) leaf: healthy"
       ]
     },
+    "5e19be64": {
+      "name": "stem-rice",
+      "kind": "stem",
+      "width": 1600,
+      "height": 1600,
+      "source": {
+        "title": "File:Rice rhizome.JPG",
+        "licence": "CC BY-SA 3.0 us",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/deed.en",
+        "artist": "Desmanthus4food",
+        "page": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Rice_rhizome.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "r-rice"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Desmanthus4food",
+        "licence": "CC BY-SA 3.0 US",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/deed.en",
+        "source": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG"
+      },
+      "usedBy": [
+        "Level 2 p8 (Rice B) stem: healthy",
+        "Level 3 p4 (Rice A) stem: rice-brown-spot",
+        "Level 3 p5 (Rice B) stem: healthy",
+        "Level 4 p4 (Rice A) stem: bacterial-leaf-blight",
+        "Level 4 p5 (Rice B) stem: healthy",
+        "Level 5 p4 (Rice A (\"resistant\")) stem: bacterial-leaf-blight",
+        "Level 5 p5 (Rice B) stem: healthy",
+        "Level 5 p6 (Rice C (\"blast-resistant\")) stem: rice-blast"
+      ]
+    },
     "07cbe9b7": {
       "name": "cucumber",
       "kind": "plant",
@@ -569,6 +799,108 @@
         "Level 3 p1 (Cucumber A) plant: powdery-mildew",
         "Level 3 p2 (Cucumber B) plant: powdery-mildew",
         "Level 3 p3 (Cucumber C) plant: healthy"
+      ]
+    },
+    "d3ae14f3": {
+      "name": "leaf2-cuc-pm",
+      "kind": "leaf",
+      "width": 1600,
+      "height": 1600,
+      "source": {
+        "title": "File:Sphaerotheca fusca on Cucumber leaves.jpg",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "artist": "Rasbak",
+        "page": "https://commons.wikimedia.org/wiki/File:Sphaerotheca_fusca_on_Cucumber_leaves.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Sphaerotheca_fusca_on_Cucumber_leaves.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "l-cuc-pm"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Rasbak",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Sphaerotheca_fusca_on_Cucumber_leaves.jpg"
+      },
+      "usedBy": [
+        "Level 3 p1 (Cucumber A) leaf: powdery-mildew"
+      ]
+    },
+    "347ec86a": {
+      "name": "stem-cucumber",
+      "kind": "stem",
+      "width": 720,
+      "height": 720,
+      "source": {
+        "title": "File:Cucumber leaf.jpg",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+        "artist": "Original uploader was ExplicitImplicity at en.wikipedia",
+        "page": "https://commons.wikimedia.org/wiki/File:Cucumber_leaf.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Cucumber_leaf.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "r-cucumber"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Original uploader was ExplicitImplicity at en.wikipedia",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Cucumber_leaf.jpg"
+      },
+      "usedBy": [
+        "Level 3 p1 (Cucumber A) stem: powdery-mildew",
+        "Level 3 p2 (Cucumber B) stem: powdery-mildew",
+        "Level 3 p3 (Cucumber C) stem: healthy"
+      ]
+    },
+    "ea1a2440": {
+      "name": "leaf-cuc-early-e",
+      "kind": "leaf",
+      "width": 979,
+      "height": 979,
+      "source": {
+        "title": "File:Sphaerotheca fusca on Cucumber leaves.jpg",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "artist": "Rasbak",
+        "page": "https://commons.wikimedia.org/wiki/File:Sphaerotheca_fusca_on_Cucumber_leaves.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Sphaerotheca_fusca_on_Cucumber_leaves.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "l-cuc-pm"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Rasbak",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Sphaerotheca_fusca_on_Cucumber_leaves.jpg"
+      },
+      "usedBy": [
+        "Level 3 p2 (Cucumber B) leaf: powdery-mildew"
+      ]
+    },
+    "bb34a99d": {
+      "name": "leaf2-cucumber",
+      "kind": "leaf",
+      "width": 1600,
+      "height": 1600,
+      "source": {
+        "title": "File:Cucumber leave.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "Mjeltsch",
+        "page": "https://commons.wikimedia.org/wiki/File:Cucumber_leave.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Cucumber_leave.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "l-cucumber"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Mjeltsch",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Cucumber_leave.jpg"
+      },
+      "usedBy": [
+        "Level 3 p3 (Cucumber C) leaf: healthy"
       ]
     },
     "30509d88": {
@@ -622,6 +954,37 @@
         "Level 5 p5 (Rice B) leaf: healthy"
       ]
     },
+    "562f1fd9": {
+      "name": "mango",
+      "kind": "plant",
+      "width": 1564,
+      "height": 866,
+      "anchor": [
+        0.347,
+        1
+      ],
+      "source": {
+        "title": "File:Mango sprout.jpg",
+        "licence": "CC0",
+        "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "artist": "SYFTV1",
+        "page": "https://commons.wikimedia.org/wiki/File:Mango_sprout.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Mango_sprout.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "w2-mango"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "SYFTV1",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Mango_sprout.jpg"
+      },
+      "usedBy": [
+        "Level 3 p6 (Mango A) plant: anthracnose",
+        "Level 3 p7 (Mango B) plant: healthy",
+        "Level 5 p10 (Mango) plant: healthy"
+      ]
+    },
     "290ca041": {
       "name": "leaf-mango-anth",
       "kind": "leaf",
@@ -645,6 +1008,33 @@
       },
       "usedBy": [
         "Level 3 p6 (Mango A) leaf: anthracnose"
+      ]
+    },
+    "060e3658": {
+      "name": "stem-mango",
+      "kind": "stem",
+      "width": 576,
+      "height": 576,
+      "source": {
+        "title": "File:Mangoseed4tree.jpg",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "artist": "Cold surfer",
+        "page": "https://commons.wikimedia.org/wiki/File:Mangoseed4tree.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Mangoseed4tree.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "r-mango"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Cold surfer",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Mangoseed4tree.jpg"
+      },
+      "usedBy": [
+        "Level 3 p6 (Mango A) stem: anthracnose",
+        "Level 3 p7 (Mango B) stem: healthy",
+        "Level 5 p10 (Mango) stem: healthy"
       ]
     },
     "1e026517": {
@@ -832,6 +1222,33 @@
         "Level 4 p6 (Corn A) leaf: corn-rust"
       ]
     },
+    "985d84fa": {
+      "name": "stem-corn",
+      "kind": "stem",
+      "width": 1600,
+      "height": 1600,
+      "source": {
+        "title": "File:Prop roots of maize J2.jpg",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "artist": "Jamain",
+        "page": "https://commons.wikimedia.org/wiki/File:Prop_roots_of_maize_J2.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Prop_roots_of_maize_J2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "r-corn"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Jamain",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Prop_roots_of_maize_J2.jpg"
+      },
+      "usedBy": [
+        "Level 4 p6 (Corn A) stem: corn-rust",
+        "Level 4 p7 (Corn B) stem: healthy",
+        "Level 5 p9 (Corn) stem: healthy"
+      ]
+    },
     "c69c58d9": {
       "name": "leaf-corn",
       "kind": "leaf",
@@ -857,13 +1274,45 @@
         "Level 4 p7 (Corn B) leaf: healthy"
       ]
     },
+    "1bc9bf33": {
+      "name": "banana",
+      "kind": "plant",
+      "width": 1080,
+      "height": 841,
+      "anchor": [
+        0.433,
+        1
+      ],
+      "source": {
+        "title": "File:Homegrown small banana.JPG",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "artist": "Banana patrol (Wikimedia Commons user)",
+        "page": "https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Homegrown_small_banana.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "w-banana"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Banana patrol (Wikimedia Commons user)",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG"
+      },
+      "usedBy": [
+        "Level 5 p1 (Banana A (Cavendish)) plant: fusarium-wilt",
+        "Level 5 p2 (Banana B (Cavendish)) plant: water-stress",
+        "Level 5 p3 (Banana C (Lakatan)) plant: sigatoka",
+        "Level 5 p8 (Banana D (Cavendish)) plant: healthy"
+      ]
+    },
     "bdad5ba9": {
       "name": "leaf-banana-yellow",
       "kind": "leaf",
       "width": 1600,
       "height": 1600,
       "source": {
-        "title": "File:Banana (Variety, Koa e Kea), Fusarium wilt (Panama disease), 40318106271.jpg",
+        "title": "File:Banana (Variety- Koa e Kea)- Fusarium wilt (Panama disease), 40318106271.jpg",
         "licence": "CC0",
         "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
         "artist": "Plant pests and diseases",
@@ -888,7 +1337,7 @@
       "width": 1600,
       "height": 1600,
       "source": {
-        "title": "File:Banana (variety, Koa e' Kea), Fusarium wilt (Panama disease).jpg",
+        "title": "File:Banana (variety- Koa e' Kea)- Fusarium wilt (Panama disease).jpg",
         "licence": "CC0",
         "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
         "artist": "Scot Nelson",
@@ -932,34 +1381,31 @@
         "Level 5 p2 (Banana B (Cavendish)) leaf: water-stress"
       ]
     },
-    "1bc9bf33": {
-      "name": "banana",
-      "kind": "plant",
-      "width": 1080,
-      "height": 841,
-      "anchor": [
-        0.433,
-        1
-      ],
+    "f3b2a2d0": {
+      "name": "stem-banana",
+      "kind": "stem",
+      "width": 1600,
+      "height": 1600,
       "source": {
-        "title": "File:Homegrown small banana.JPG",
-        "licence": "CC BY-SA 3.0",
-        "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "artist": "Banana patrol (Wikimedia Commons user)",
-        "page": "https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG",
-        "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Homegrown_small_banana.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-        "original": "w-banana"
+        "title": "File:Banana corm.jpg",
+        "licence": "CC0",
+        "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "artist": "Obsidian Soul",
+        "page": "https://commons.wikimedia.org/wiki/File:Banana_corm.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/09/Banana_corm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "r-banana"
       },
       "credit": {
-        "view": "plant",
-        "author": "Banana patrol (Wikimedia Commons user)",
-        "licence": "CC BY-SA 3.0",
-        "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-        "source": "https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG"
+        "view": "stem",
+        "author": "Obsidian Soul",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana_corm.jpg"
       },
       "usedBy": [
-        "Level 5 p3 (Banana C (Lakatan)) plant: sigatoka",
-        "Level 5 p8 (Banana D (Cavendish)) plant: healthy"
+        "Level 5 p2 (Banana B (Cavendish)) stem: water-stress",
+        "Level 5 p3 (Banana C (Lakatan)) stem: sigatoka",
+        "Level 5 p8 (Banana D (Cavendish)) stem: healthy"
       ]
     },
     "be7c0a8e": {
@@ -968,7 +1414,7 @@
       "width": 1600,
       "height": 1600,
       "source": {
-        "title": "File:Banana, Black leaf streak (black Sigatoka).jpg",
+        "title": "File:Banana- Black leaf streak (black Sigatoka).jpg",
         "licence": "CC0",
         "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
         "artist": "Plant pests and diseases",
@@ -1089,6 +1535,31 @@
       },
       "usedBy": [
         "Level 5 p7 (Calamansi) leaf: citrus-canker"
+      ]
+    },
+    "c6aafd0d": {
+      "name": "stem-citrus",
+      "kind": "stem",
+      "width": 1600,
+      "height": 1600,
+      "source": {
+        "title": "File:Citrus reticulata in flowerpot.jpg",
+        "licence": "CC BY-SA 1.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/1.0",
+        "artist": "George Shuklin (talk)",
+        "page": "https://commons.wikimedia.org/wiki/File:Citrus_reticulata_in_flowerpot.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Citrus_reticulata_in_flowerpot.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "r-citrus"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "George Shuklin (talk)",
+        "licence": "CC BY-SA 1.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/1.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Citrus_reticulata_in_flowerpot.jpg"
+      },
+      "usedBy": [
+        "Level 5 p7 (Calamansi) stem: citrus-canker"
       ]
     },
     "3001aff2": {

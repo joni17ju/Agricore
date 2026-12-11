@@ -144,51 +144,13 @@
             "look": "healthy",
             "spots": [
               {
-                "id": "s1",
-                "x": 39,
-                "y": 31,
-                "r": 5,
+                "id": "h1",
+                "x": 57.2,
+                "y": 48.8,
+                "r": 46,
+                "rx": 46,
+                "ry": 38.2,
                 "look": "brown-spot",
-                "minZoom": 1
-              },
-              {
-                "id": "s2",
-                "x": 61,
-                "y": 36,
-                "r": 4.5,
-                "look": "brown-spot",
-                "minZoom": 1
-              },
-              {
-                "id": "s3",
-                "x": 20,
-                "y": 19,
-                "r": 3.5,
-                "look": "brown-spot",
-                "minZoom": 3
-              },
-              {
-                "id": "s4",
-                "x": 26,
-                "y": 77,
-                "r": 5,
-                "look": "brown-spot",
-                "minZoom": 1
-              },
-              {
-                "id": "s5",
-                "x": 94,
-                "y": 66,
-                "r": 4,
-                "look": "brown-spot",
-                "minZoom": 1
-              },
-              {
-                "id": "d1",
-                "x": 78,
-                "y": 46,
-                "r": 3,
-                "look": "tear",
                 "minZoom": 1
               }
             ]
@@ -205,26 +167,8 @@
           },
           "findings": [
             {
-              "spot": "s1",
+              "spot": "h1",
               "name": "Brown leaf spot with a yellow halo"
-            },
-            {
-              "spot": "s2",
-              "name": "Brown leaf spot with a yellow halo"
-            },
-            {
-              "spot": "s3",
-              "name": "A young spot, clearer at 3×"
-            },
-            {
-              "spot": "s4",
-              "name": "Another brown leaf spot",
-              "required": false
-            },
-            {
-              "spot": "s5",
-              "name": "Another brown leaf spot",
-              "required": false
             }
           ],
           "tools": {
@@ -240,18 +184,50 @@
           "photos": {
             "credits": [
               {
+                "view": "plant",
+                "author": "Ibn Dagara",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Groundnuts_farm.jpg"
+              },
+              {
                 "view": "leaf",
                 "author": "Crap Fou",
                 "licence": "CC BY 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
                 "source": "https://www.inaturalist.org/observations/230990642"
+              },
+              {
+                "view": "stem",
+                "author": "Deodandem",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Peanut_Nodules_2.jpg"
               }
             ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/f1587541.webp",
+              "small": "/images/inspection/module-2/c/f1587541-s.webp",
+              "w": 1600,
+              "h": 1144,
+              "anchor": [
+                0.512,
+                0.999
+              ],
+              "scale": 1,
+              "flip": false
+            },
             "leaf": {
               "src": "/images/inspection/module-2/c/4922a8ac.webp",
               "small": "/images/inspection/module-2/c/4922a8ac-s.webp",
               "w": 1152,
               "h": 1152
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/9916888c.webp",
+              "small": "/images/inspection/module-2/c/9916888c-s.webp",
+              "w": 1600,
+              "h": 1600
             }
           }
         },
@@ -262,24 +238,7 @@
           "shelf": 0,
           "art": {
             "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 30,
-                "y": 60,
-                "r": 3,
-                "look": "tear",
-                "minZoom": 1
-              },
-              {
-                "id": "d2",
-                "x": 60,
-                "y": 38,
-                "r": 2,
-                "look": "dust",
-                "minZoom": 3
-              }
-            ]
+            "spots": []
           },
           "diagnosis": {
             "status": "healthy"
@@ -290,18 +249,50 @@
           "photos": {
             "credits": [
               {
+                "view": "plant",
+                "author": "Ibn Dagara",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Groundnuts_farm.jpg"
+              },
+              {
                 "view": "leaf",
                 "author": "Ira Gershenhorn",
                 "licence": "CC0 1.0",
                 "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
                 "source": "https://www.inaturalist.org/observations/14531248"
+              },
+              {
+                "view": "stem",
+                "author": "Deodandem",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Peanut_Nodules_2.jpg"
               }
             ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/f1587541.webp",
+              "small": "/images/inspection/module-2/c/f1587541-s.webp",
+              "w": 1600,
+              "h": 1144,
+              "anchor": [
+                0.512,
+                0.999
+              ],
+              "scale": 1,
+              "flip": true
+            },
             "leaf": {
               "src": "/images/inspection/module-2/c/11a97ee4.webp",
               "small": "/images/inspection/module-2/c/11a97ee4-s.webp",
               "w": 1536,
               "h": 1536
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/9916888c.webp",
+              "small": "/images/inspection/module-2/c/9916888c-s.webp",
+              "w": 1600,
+              "h": 1600
             }
           }
         },
@@ -312,16 +303,7 @@
           "shelf": 1,
           "art": {
             "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 45,
-                "y": 35,
-                "r": 2.5,
-                "look": "insect-bite",
-                "minZoom": 2
-              }
-            ]
+            "spots": []
           },
           "diagnosis": {
             "status": "healthy"
@@ -344,6 +326,13 @@
                 "licence": "CC0 1.0",
                 "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
                 "source": "https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "B. Domangue",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Navy_Bean_Seed_to_Seedling_Germination.jpg"
               }
             ],
             "plant": {
@@ -363,6 +352,12 @@
               "small": "/images/inspection/module-2/c/b36fa727-s.webp",
               "w": 1190,
               "h": 1190
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/78498cbb.webp",
+              "small": "/images/inspection/module-2/c/78498cbb-s.webp",
+              "w": 1553,
+              "h": 1553
             }
           }
         },
@@ -375,68 +370,24 @@
             "look": "healthy",
             "spots": [
               {
-                "id": "s1",
-                "x": 30,
-                "y": 45,
-                "r": 13,
+                "id": "h1",
+                "x": 50.4,
+                "y": 51.2,
+                "r": 46,
+                "rx": 46,
+                "ry": 46,
                 "look": "orange-pustule",
                 "minZoom": 1
               },
               {
-                "id": "s2",
-                "x": 62,
-                "y": 72,
-                "r": 13,
-                "look": "orange-pustule",
-                "minZoom": 1
-              },
-              {
-                "id": "s3",
+                "id": "h2",
                 "x": 78,
                 "y": 30,
-                "r": 8,
+                "r": 12,
+                "rx": 12,
+                "ry": 12,
                 "look": "orange-pustule",
                 "minZoom": 20
-              },
-              {
-                "id": "s4",
-                "x": 50,
-                "y": 50,
-                "r": 14,
-                "look": "orange-pustule",
-                "minZoom": 1
-              },
-              {
-                "id": "s5",
-                "x": 20,
-                "y": 20,
-                "r": 12,
-                "look": "orange-pustule",
-                "minZoom": 1
-              },
-              {
-                "id": "s6",
-                "x": 85,
-                "y": 85,
-                "r": 10,
-                "look": "orange-pustule",
-                "minZoom": 1
-              },
-              {
-                "id": "s7",
-                "x": 45,
-                "y": 15,
-                "r": 10,
-                "look": "orange-pustule",
-                "minZoom": 1
-              },
-              {
-                "id": "s8",
-                "x": 15,
-                "y": 80,
-                "r": 10,
-                "look": "orange-pustule",
-                "minZoom": 1
               }
             ]
           },
@@ -452,41 +403,12 @@
           },
           "findings": [
             {
-              "spot": "s1",
+              "spot": "h1",
               "name": "Rust-brown pustules"
             },
             {
-              "spot": "s2",
-              "name": "Rust-brown pustules"
-            },
-            {
-              "spot": "s3",
+              "spot": "h2",
               "name": "Tiny new pustules near the edge, seen at 20×"
-            },
-            {
-              "spot": "s4",
-              "name": "Rust-brown pustules",
-              "required": false
-            },
-            {
-              "spot": "s5",
-              "name": "Rust-brown pustules",
-              "required": false
-            },
-            {
-              "spot": "s6",
-              "name": "Rust-brown pustules",
-              "required": false
-            },
-            {
-              "spot": "s7",
-              "name": "Rust-brown pustules",
-              "required": false
-            },
-            {
-              "spot": "s8",
-              "name": "Rust-brown pustules",
-              "required": false
             }
           ],
           "tools": {
@@ -514,6 +436,13 @@
                 "licence": "CC BY 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
                 "source": "https://www.inaturalist.org/observations/181404426"
+              },
+              {
+                "view": "stem",
+                "author": "B. Domangue",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Navy_Bean_Seed_to_Seedling_Germination.jpg"
               }
             ],
             "plant": {
@@ -533,6 +462,12 @@
               "small": "/images/inspection/module-2/c/4c44e443-s.webp",
               "w": 1600,
               "h": 1600
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/78498cbb.webp",
+              "small": "/images/inspection/module-2/c/78498cbb-s.webp",
+              "w": 1553,
+              "h": 1553
             }
           }
         },
@@ -543,16 +478,7 @@
           "shelf": 0,
           "art": {
             "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 44,
-                "y": 44,
-                "r": 2,
-                "look": "dust",
-                "minZoom": 3
-              }
-            ]
+            "spots": []
           },
           "diagnosis": {
             "status": "healthy"
@@ -575,6 +501,13 @@
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
                 "source": "https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG"
+              },
+              {
+                "view": "stem",
+                "author": "AgroFidanishtjaHavolli",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling_roots.jpg"
               }
             ],
             "plant": {
@@ -594,6 +527,12 @@
               "small": "/images/inspection/module-2/c/134b9459-s.webp",
               "w": 1190,
               "h": 1190
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/f612b2f4.webp",
+              "small": "/images/inspection/module-2/c/f612b2f4-s.webp",
+              "w": 1140,
+              "h": 1140
             }
           }
         },
@@ -604,16 +543,7 @@
           "shelf": 1,
           "art": {
             "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 62,
-                "y": 52,
-                "r": 3,
-                "look": "tear",
-                "minZoom": 1
-              }
-            ]
+            "spots": []
           },
           "diagnosis": {
             "status": "healthy"
@@ -636,6 +566,13 @@
                 "licence": "CC BY-SA 3.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
                 "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_clorosis.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Salicyna",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_2020-05-21_8784.jpg"
               }
             ],
             "plant": {
@@ -655,6 +592,12 @@
               "small": "/images/inspection/module-2/c/2d54e6e5-s.webp",
               "w": 1200,
               "h": 1200
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/a99934ee.webp",
+              "small": "/images/inspection/module-2/c/a99934ee-s.webp",
+              "w": 1368,
+              "h": 1368
             }
           }
         }
@@ -813,16 +756,7 @@
           "shelf": 0,
           "art": {
             "look": "wilted",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 50,
-                "y": 40,
-                "r": 2.5,
-                "look": "water-drop",
-                "minZoom": 1
-              }
-            ]
+            "spots": []
           },
           "diagnosis": {
             "status": "sick",
@@ -849,6 +783,13 @@
           "photos": {
             "credits": [
               {
+                "view": "plant",
+                "author": "Ljiljana Sundać",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg"
+              },
+              {
                 "view": "leaf",
                 "author": "Clemson University, USDA Cooperative Extension Slide Series",
                 "licence": "Public domain",
@@ -863,6 +804,18 @@
                 "source": "https://commons.wikimedia.org/wiki/File:Ralstonia_solanacearum_symptoms.jpg"
               }
             ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/0c7a39be.webp",
+              "small": "/images/inspection/module-2/c/0c7a39be-s.webp",
+              "w": 1542,
+              "h": 1600,
+              "anchor": [
+                0.33,
+                1
+              ],
+              "scale": 1,
+              "flip": true
+            },
             "leaf": {
               "src": "/images/inspection/module-2/c/24810690.webp",
               "small": "/images/inspection/module-2/c/24810690-s.webp",
@@ -884,16 +837,7 @@
           "shelf": 0,
           "art": {
             "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 60,
-                "y": 50,
-                "r": 2,
-                "look": "dust",
-                "minZoom": 3
-              }
-            ]
+            "spots": []
           },
           "diagnosis": {
             "status": "healthy"
@@ -916,6 +860,13 @@
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
                 "source": "https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG"
+              },
+              {
+                "view": "stem",
+                "author": "AgroFidanishtjaHavolli",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling_roots.jpg"
               }
             ],
             "plant": {
@@ -935,6 +886,12 @@
               "small": "/images/inspection/module-2/c/134b9459-s.webp",
               "w": 1190,
               "h": 1190
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/f612b2f4.webp",
+              "small": "/images/inspection/module-2/c/f612b2f4-s.webp",
+              "w": 1140,
+              "h": 1140
             }
           }
         },
@@ -969,18 +926,50 @@
           "photos": {
             "credits": [
               {
+                "view": "plant",
+                "author": "Ljiljana Sundać",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg"
+              },
+              {
                 "view": "leaf",
                 "author": "Clemson University, USDA Cooperative Extension Slide Series",
                 "licence": "Public domain",
                 "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
                 "source": "https://commons.wikimedia.org/wiki/File:Ralstonis_wilt_symptom.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "AgroFidanishtjaHavolli",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling_roots.jpg"
               }
             ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/0c7a39be.webp",
+              "small": "/images/inspection/module-2/c/0c7a39be-s.webp",
+              "w": 1542,
+              "h": 1600,
+              "anchor": [
+                0.33,
+                1
+              ],
+              "scale": 1,
+              "flip": false
+            },
             "leaf": {
               "src": "/images/inspection/module-2/c/6433ad5c.webp",
               "small": "/images/inspection/module-2/c/6433ad5c-s.webp",
               "w": 1355,
               "h": 1355
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/f612b2f4.webp",
+              "small": "/images/inspection/module-2/c/f612b2f4-s.webp",
+              "w": 1140,
+              "h": 1140
             }
           }
         },
@@ -1073,16 +1062,7 @@
           "shelf": 1,
           "art": {
             "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 54,
-                "y": 46,
-                "r": 2.5,
-                "look": "insect-bite",
-                "minZoom": 2
-              }
-            ]
+            "spots": []
           },
           "diagnosis": {
             "status": "healthy"
@@ -1093,18 +1073,50 @@
           "photos": {
             "credits": [
               {
+                "view": "plant",
+                "author": "Tiia Monto",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Solanum_melongena.png"
+              },
+              {
                 "view": "leaf",
                 "author": "Wee Hong",
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
                 "source": "https://commons.wikimedia.org/wiki/File:Leaf_of_Solanum_melongena.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Michael Bemmerl",
+                "licence": "CC BY 3.0 DE",
+                "licenceUrl": "https://creativecommons.org/licenses/by/3.0/de/deed.en",
+                "source": "https://commons.wikimedia.org/wiki/File:Four_solanum_melongena_seedlings.jpg"
               }
             ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/43e63659.webp",
+              "small": "/images/inspection/module-2/c/43e63659-s.webp",
+              "w": 1293,
+              "h": 1586,
+              "anchor": [
+                0.458,
+                0.999
+              ],
+              "scale": 1,
+              "flip": false
+            },
             "leaf": {
               "src": "/images/inspection/module-2/c/d6517d02.webp",
               "small": "/images/inspection/module-2/c/d6517d02-s.webp",
               "w": 1300,
               "h": 1300
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/648833d7.webp",
+              "small": "/images/inspection/module-2/c/648833d7-s.webp",
+              "w": 1117,
+              "h": 1117
             }
           }
         },
@@ -1117,44 +1129,24 @@
             "look": "stunted",
             "spots": [
               {
-                "id": "s1",
-                "x": 35,
-                "y": 45,
-                "r": 10,
+                "id": "h1",
+                "x": 45,
+                "y": 52,
+                "r": 46,
+                "rx": 34.5,
+                "ry": 46,
                 "look": "yellow-streak",
                 "minZoom": 1
               },
               {
-                "id": "s2",
-                "x": 65,
-                "y": 62,
-                "r": 10,
-                "look": "yellow-streak",
-                "minZoom": 1
-              },
-              {
-                "id": "s3",
+                "id": "h2",
                 "x": 78,
                 "y": 25,
-                "r": 7,
+                "r": 8,
+                "rx": 8,
+                "ry": 8,
                 "look": "yellow-streak",
                 "minZoom": 20
-              },
-              {
-                "id": "s4",
-                "x": 25,
-                "y": 75,
-                "r": 10,
-                "look": "yellow-streak",
-                "minZoom": 1
-              },
-              {
-                "id": "s5",
-                "x": 50,
-                "y": 15,
-                "r": 10,
-                "look": "yellow-streak",
-                "minZoom": 1
               }
             ]
           },
@@ -1170,26 +1162,12 @@
           },
           "findings": [
             {
-              "spot": "s1",
+              "spot": "h1",
               "name": "Yellow leaf tissue between green veins"
             },
             {
-              "spot": "s2",
-              "name": "Yellow leaf tissue between green veins"
-            },
-            {
-              "spot": "s3",
+              "spot": "h2",
               "name": "Fine yellow net between the smallest veins, seen at 20×"
-            },
-            {
-              "spot": "s4",
-              "name": "Yellow between the veins",
-              "required": false
-            },
-            {
-              "spot": "s5",
-              "name": "Yellow between the veins",
-              "required": false
             }
           ],
           "tools": {
@@ -1217,6 +1195,13 @@
                 "licence": "CC BY-SA 3.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
                 "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_clorosis.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Salicyna",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_2020-05-21_8784.jpg"
               }
             ],
             "plant": {
@@ -1236,6 +1221,12 @@
               "small": "/images/inspection/module-2/c/5326ffa7-s.webp",
               "w": 1078,
               "h": 1078
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/a99934ee.webp",
+              "small": "/images/inspection/module-2/c/a99934ee-s.webp",
+              "w": 1368,
+              "h": 1368
             }
           }
         },
@@ -1248,18 +1239,12 @@
             "look": "mottled",
             "spots": [
               {
-                "id": "s1",
-                "x": 58,
-                "y": 22,
-                "r": 10,
-                "look": "mosaic-patch",
-                "minZoom": 1
-              },
-              {
-                "id": "s2",
+                "id": "h1",
                 "x": 60,
-                "y": 62,
-                "r": 12,
+                "y": 43.6,
+                "r": 36.3,
+                "rx": 13.8,
+                "ry": 36.3,
                 "look": "mosaic-patch",
                 "minZoom": 1
               }
@@ -1278,13 +1263,8 @@
           },
           "findings": [
             {
-              "spot": "s1",
+              "spot": "h1",
               "name": "Light and dark green mosaic on a puckered leaf"
-            },
-            {
-              "spot": "s2",
-              "name": "Puckered, mottled leaf",
-              "required": false
             }
           ],
           "tools": {
@@ -1307,6 +1287,13 @@
                 "licence": "Public domain",
                 "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
                 "source": "https://commons.wikimedia.org/wiki/File:Pepper_infected_with_the_tomato_chlorotic_spot_virus_(TCSV)_used_by_U_S_Department_of_Agriculture_(USDA)_Agricultural_Research_Service_(ARS)_scientists_from_the_U_S_Horticultural_Research_Laboratory,_in_Fort_(20210225-ARS-LSC-1552).jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Salicyna",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_2020-05-21_8784.jpg"
               }
             ],
             "plant": {
@@ -1326,6 +1313,12 @@
               "small": "/images/inspection/module-2/c/f52b7f59-s.webp",
               "w": 971,
               "h": 971
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/a99934ee.webp",
+              "small": "/images/inspection/module-2/c/a99934ee-s.webp",
+              "w": 1368,
+              "h": 1368
             }
           }
         },
@@ -1336,16 +1329,7 @@
           "shelf": 2,
           "art": {
             "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 50,
-                "y": 50,
-                "r": 2,
-                "look": "dust",
-                "minZoom": 3
-              }
-            ]
+            "spots": []
           },
           "diagnosis": {
             "status": "healthy"
@@ -1368,6 +1352,13 @@
                 "licence": "CC0 1.0",
                 "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
                 "source": "https://www.inaturalist.org/observations/275434427"
+              },
+              {
+                "view": "stem",
+                "author": "Desmanthus4food",
+                "licence": "CC BY-SA 3.0 US",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/deed.en",
+                "source": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG"
               }
             ],
             "plant": {
@@ -1387,6 +1378,12 @@
               "small": "/images/inspection/module-2/c/5da3d72f-s.webp",
               "w": 1152,
               "h": 1152
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/5e19be64.webp",
+              "small": "/images/inspection/module-2/c/5e19be64-s.webp",
+              "w": 1600,
+              "h": 1600
             }
           }
         }
@@ -1505,7 +1502,7 @@
           "from": "Aling Nena",
           "role": "cucumber grower",
           "avatar": "nena",
-          "text": "My neighbour's cucumbers are white with powder. Mine look fine. Has the disease reached my plants already?",
+          "text": "My neighbour's cucumbers are white with powder. Mine show only a few faint white patches. Has the disease reached my plants already?",
           "history": "The neighbour's field is upwind; dry, breezy days.",
           "answer": {
             "plantId": "p2"
@@ -1544,18 +1541,12 @@
             "look": "healthy",
             "spots": [
               {
-                "id": "s1",
-                "x": 40,
-                "y": 44,
-                "r": 7,
-                "look": "white-powder",
-                "minZoom": 1
-              },
-              {
-                "id": "s2",
-                "x": 62,
-                "y": 60,
-                "r": 6,
+                "id": "h1",
+                "x": 55,
+                "y": 55,
+                "r": 40,
+                "rx": 40,
+                "ry": 38,
                 "look": "white-powder",
                 "minZoom": 1
               }
@@ -1573,12 +1564,8 @@
           },
           "findings": [
             {
-              "spot": "s1",
-              "name": "Powdery mildew colony"
-            },
-            {
-              "spot": "s2",
-              "name": "Powdery mildew colony"
+              "spot": "h1",
+              "name": "White powdery mildew colonies"
             }
           ],
           "tools": {
@@ -1598,6 +1585,20 @@
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
                 "source": "https://commons.wikimedia.org/wiki/File:Dar_cucumber_seedling.jpg"
+              },
+              {
+                "view": "leaf",
+                "author": "Rasbak",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Sphaerotheca_fusca_on_Cucumber_leaves.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Original uploader was ExplicitImplicity at en.wikipedia",
+                "licence": "CC BY 2.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Cucumber_leaf.jpg"
               }
             ],
             "plant": {
@@ -1611,6 +1612,18 @@
               ],
               "scale": 1,
               "flip": false
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/d3ae14f3.webp",
+              "small": "/images/inspection/module-2/c/d3ae14f3-s.webp",
+              "w": 1600,
+              "h": 1600
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/347ec86a.webp",
+              "small": "/images/inspection/module-2/c/347ec86a-s.webp",
+              "w": 720,
+              "h": 720
             }
           }
         },
@@ -1623,36 +1636,24 @@
             "look": "healthy",
             "spots": [
               {
-                "id": "s1",
-                "x": 34,
-                "y": 40,
-                "r": 2,
+                "id": "h1",
+                "x": 32,
+                "y": 42,
+                "r": 34,
+                "rx": 28,
+                "ry": 34,
                 "look": "white-powder",
-                "minZoom": 10
+                "minZoom": 1
               },
               {
-                "id": "s2",
-                "x": 58,
-                "y": 62,
-                "r": 1.8,
-                "look": "white-powder",
-                "minZoom": 10
-              },
-              {
-                "id": "s3",
-                "x": 66,
-                "y": 38,
-                "r": 1.4,
+                "id": "h2",
+                "x": 67,
+                "y": 33,
+                "r": 9,
+                "rx": 9,
+                "ry": 9,
                 "look": "white-powder",
                 "minZoom": 20
-              },
-              {
-                "id": "d1",
-                "x": 50,
-                "y": 50,
-                "r": 2,
-                "look": "dust",
-                "minZoom": 3
               }
             ]
           },
@@ -1667,20 +1668,16 @@
           },
           "findings": [
             {
-              "spot": "s1",
-              "name": "A tiny new colony, visible at 10×"
+              "spot": "h1",
+              "name": "Faint first white powdery patches"
             },
             {
-              "spot": "s2",
-              "name": "A tiny new colony, visible at 10×"
-            },
-            {
-              "spot": "s3",
-              "name": "The smallest colony, visible only at 20×"
+              "spot": "h2",
+              "name": "A tiny new colony, visible only at 20×"
             }
           ],
           "tools": {
-            "scope": "At normal size the leaf looks healthy. The disease may still be in its incubation period: zoom in a lot.",
+            "scope": "The first faint white patches have just appeared on the leaf, with green leaf between them. Zoom right in: tiny new colonies are starting.",
             "microscope": {
               "text": "A few short fungal threads with the first chains of barrel-shaped spores: the fungus has started to reproduce.",
               "visual": "conidia-chain"
@@ -1697,6 +1694,20 @@
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
                 "source": "https://commons.wikimedia.org/wiki/File:Dar_cucumber_seedling.jpg"
+              },
+              {
+                "view": "leaf",
+                "author": "Rasbak",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Sphaerotheca_fusca_on_Cucumber_leaves.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Original uploader was ExplicitImplicity at en.wikipedia",
+                "licence": "CC BY 2.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Cucumber_leaf.jpg"
               }
             ],
             "plant": {
@@ -1710,6 +1721,18 @@
               ],
               "scale": 1,
               "flip": true
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/ea1a2440.webp",
+              "small": "/images/inspection/module-2/c/ea1a2440-s.webp",
+              "w": 979,
+              "h": 979
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/347ec86a.webp",
+              "small": "/images/inspection/module-2/c/347ec86a-s.webp",
+              "w": 720,
+              "h": 720
             }
           }
         },
@@ -1720,16 +1743,7 @@
           "shelf": 0,
           "art": {
             "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 44,
-                "y": 58,
-                "r": 3,
-                "look": "tear",
-                "minZoom": 1
-              }
-            ]
+            "spots": []
           },
           "diagnosis": {
             "status": "healthy"
@@ -1745,6 +1759,20 @@
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
                 "source": "https://commons.wikimedia.org/wiki/File:Dar_cucumber_seedling.jpg"
+              },
+              {
+                "view": "leaf",
+                "author": "Mjeltsch",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Cucumber_leave.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Original uploader was ExplicitImplicity at en.wikipedia",
+                "licence": "CC BY 2.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Cucumber_leaf.jpg"
               }
             ],
             "plant": {
@@ -1758,6 +1786,18 @@
               ],
               "scale": 1,
               "flip": false
+            },
+            "leaf": {
+              "src": "/images/inspection/module-2/c/bb34a99d.webp",
+              "small": "/images/inspection/module-2/c/bb34a99d-s.webp",
+              "w": 1600,
+              "h": 1600
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/347ec86a.webp",
+              "small": "/images/inspection/module-2/c/347ec86a-s.webp",
+              "w": 720,
+              "h": 720
             }
           }
         },
@@ -1770,26 +1810,22 @@
             "look": "healthy",
             "spots": [
               {
-                "id": "s1",
-                "x": 44,
-                "y": 37,
-                "r": 4,
+                "id": "h1",
+                "x": 43.5,
+                "y": 54.5,
+                "r": 24.7,
+                "rx": 8,
+                "ry": 24.7,
                 "look": "brown-spot",
                 "minZoom": 1
               },
               {
-                "id": "s2",
-                "x": 43,
-                "y": 72,
-                "r": 4,
-                "look": "brown-spot",
-                "minZoom": 1
-              },
-              {
-                "id": "s3",
+                "id": "h2",
                 "x": 53,
                 "y": 88,
-                "r": 3.5,
+                "r": 8,
+                "rx": 8,
+                "ry": 8,
                 "look": "brown-spot",
                 "minZoom": 20
               }
@@ -1806,15 +1842,11 @@
           },
           "findings": [
             {
-              "spot": "s1",
+              "spot": "h1",
               "name": "Oval brown spot with a grey centre"
             },
             {
-              "spot": "s2",
-              "name": "Oval brown spot"
-            },
-            {
-              "spot": "s3",
+              "spot": "h2",
               "name": "A tiny young spot, seen at 20×"
             }
           ],
@@ -1847,6 +1879,13 @@
                 "licence": "CC BY 3.0 US",
                 "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
                 "source": "https://commons.wikimedia.org/wiki/File:Helminthosporium_oryzae_at_Oryza_sativa_(01).jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Desmanthus4food",
+                "licence": "CC BY-SA 3.0 US",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/deed.en",
+                "source": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG"
               }
             ],
             "plant": {
@@ -1866,6 +1905,12 @@
               "small": "/images/inspection/module-2/c/30509d88-s.webp",
               "w": 1600,
               "h": 1600
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/5e19be64.webp",
+              "small": "/images/inspection/module-2/c/5e19be64-s.webp",
+              "w": 1600,
+              "h": 1600
             }
           }
         },
@@ -1876,16 +1921,7 @@
           "shelf": 1,
           "art": {
             "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 40,
-                "y": 50,
-                "r": 2,
-                "look": "dust",
-                "minZoom": 3
-              }
-            ]
+            "spots": []
           },
           "diagnosis": {
             "status": "healthy"
@@ -1908,6 +1944,13 @@
                 "licence": "CC0 1.0",
                 "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
                 "source": "https://www.inaturalist.org/observations/275434427"
+              },
+              {
+                "view": "stem",
+                "author": "Desmanthus4food",
+                "licence": "CC BY-SA 3.0 US",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/deed.en",
+                "source": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG"
               }
             ],
             "plant": {
@@ -1927,6 +1970,12 @@
               "small": "/images/inspection/module-2/c/08f05ffe-s.webp",
               "w": 921,
               "h": 921
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/5e19be64.webp",
+              "small": "/images/inspection/module-2/c/5e19be64-s.webp",
+              "w": 1600,
+              "h": 1600
             }
           }
         },
@@ -1939,42 +1988,12 @@
             "look": "healthy",
             "spots": [
               {
-                "id": "s1",
-                "x": 43,
-                "y": 52,
-                "r": 6,
-                "look": "dark-lesion",
-                "minZoom": 1
-              },
-              {
-                "id": "s2",
-                "x": 56,
-                "y": 52,
-                "r": 5,
-                "look": "dark-lesion",
-                "minZoom": 1
-              },
-              {
-                "id": "s3",
-                "x": 39,
-                "y": 43,
-                "r": 4,
-                "look": "dark-lesion",
-                "minZoom": 3
-              },
-              {
-                "id": "s4",
-                "x": 47,
+                "id": "h1",
+                "x": 48,
                 "y": 63,
-                "r": 7,
-                "look": "dark-lesion",
-                "minZoom": 1
-              },
-              {
-                "id": "s5",
-                "x": 47,
-                "y": 78,
-                "r": 9,
+                "r": 27.6,
+                "rx": 14.9,
+                "ry": 27.6,
                 "look": "dark-lesion",
                 "minZoom": 1
               }
@@ -1992,26 +2011,8 @@
           },
           "findings": [
             {
-              "spot": "s1",
+              "spot": "h1",
               "name": "Dark anthracnose lesion"
-            },
-            {
-              "spot": "s2",
-              "name": "Dark anthracnose lesion"
-            },
-            {
-              "spot": "s3",
-              "name": "A small new lesion, clearer at 3×"
-            },
-            {
-              "spot": "s4",
-              "name": "Dark anthracnose lesion",
-              "required": false
-            },
-            {
-              "spot": "s5",
-              "name": "Dark anthracnose lesion",
-              "required": false
             }
           ],
           "tools": {
@@ -2027,18 +2028,50 @@
           "photos": {
             "credits": [
               {
+                "view": "plant",
+                "author": "SYFTV1",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Mango_sprout.jpg"
+              },
+              {
                 "view": "leaf",
                 "author": "Swarochi Tathagath",
                 "licence": "CC BY 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
                 "source": "https://www.inaturalist.org/observations/137280243"
+              },
+              {
+                "view": "stem",
+                "author": "Cold surfer",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Mangoseed4tree.jpg"
               }
             ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/562f1fd9.webp",
+              "small": "/images/inspection/module-2/c/562f1fd9-s.webp",
+              "w": 1564,
+              "h": 866,
+              "anchor": [
+                0.347,
+                1
+              ],
+              "scale": 1,
+              "flip": false
+            },
             "leaf": {
               "src": "/images/inspection/module-2/c/290ca041.webp",
               "small": "/images/inspection/module-2/c/290ca041-s.webp",
               "w": 921,
               "h": 921
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/060e3658.webp",
+              "small": "/images/inspection/module-2/c/060e3658-s.webp",
+              "w": 576,
+              "h": 576
             }
           }
         },
@@ -2049,16 +2082,7 @@
           "shelf": 2,
           "art": {
             "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 44,
-                "y": 50,
-                "r": 2,
-                "look": "dust",
-                "minZoom": 3
-              }
-            ]
+            "spots": []
           },
           "diagnosis": {
             "status": "healthy"
@@ -2069,18 +2093,50 @@
           "photos": {
             "credits": [
               {
+                "view": "plant",
+                "author": "SYFTV1",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Mango_sprout.jpg"
+              },
+              {
                 "view": "leaf",
                 "author": "Elayabharathi Saravanan",
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
                 "source": "https://commons.wikimedia.org/wiki/File:Mango_leaf_2.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Cold surfer",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Mangoseed4tree.jpg"
               }
             ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/562f1fd9.webp",
+              "small": "/images/inspection/module-2/c/562f1fd9-s.webp",
+              "w": 1564,
+              "h": 866,
+              "anchor": [
+                0.347,
+                1
+              ],
+              "scale": 1,
+              "flip": true
+            },
             "leaf": {
               "src": "/images/inspection/module-2/c/1e026517.webp",
               "small": "/images/inspection/module-2/c/1e026517-s.webp",
               "w": 1152,
               "h": 1152
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/060e3658.webp",
+              "small": "/images/inspection/module-2/c/060e3658-s.webp",
+              "w": 576,
+              "h": 576
             }
           }
         },
@@ -2091,16 +2147,7 @@
           "shelf": 2,
           "art": {
             "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 40,
-                "y": 40,
-                "r": 3,
-                "look": "tear",
-                "minZoom": 1
-              }
-            ]
+            "spots": []
           },
           "diagnosis": {
             "status": "healthy"
@@ -2123,6 +2170,13 @@
                 "licence": "CC BY-SA 3.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
                 "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_clorosis.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Salicyna",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_2020-05-21_8784.jpg"
               }
             ],
             "plant": {
@@ -2142,6 +2196,12 @@
               "small": "/images/inspection/module-2/c/2d54e6e5-s.webp",
               "w": 1200,
               "h": 1200
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/a99934ee.webp",
+              "small": "/images/inspection/module-2/c/a99934ee-s.webp",
+              "w": 1368,
+              "h": 1368
             }
           }
         }
@@ -2303,34 +2363,22 @@
             "look": "healthy",
             "spots": [
               {
-                "id": "s1",
-                "x": 35,
-                "y": 30,
-                "r": 11,
+                "id": "h1",
+                "x": 49.9,
+                "y": 54.1,
+                "r": 40.4,
+                "rx": 38.1,
+                "ry": 40.4,
                 "look": "dark-lesion",
                 "minZoom": 1
               },
               {
-                "id": "s2",
-                "x": 62,
-                "y": 57,
-                "r": 9,
-                "look": "dark-lesion",
-                "minZoom": 1
-              },
-              {
-                "id": "s3",
-                "x": 77,
-                "y": 82,
-                "r": 6,
-                "look": "dark-lesion",
-                "minZoom": 1
-              },
-              {
-                "id": "s4",
+                "id": "h2",
                 "x": 45,
                 "y": 38,
-                "r": 4,
+                "r": 8,
+                "rx": 8,
+                "ry": 8,
                 "look": "white-powder",
                 "minZoom": 20
               }
@@ -2349,27 +2397,18 @@
           },
           "findings": [
             {
-              "spot": "s1",
+              "spot": "h1",
               "name": "Large brown dead area (blight)"
             },
             {
-              "spot": "s2",
-              "name": "Brown lesion on the leaf"
-            },
-            {
-              "spot": "s3",
-              "name": "Lower brown lesion",
-              "required": false
-            },
-            {
-              "spot": "s4",
+              "spot": "h2",
               "name": "Pale mould where the lesion meets the green leaf, seen at 20×"
             }
           ],
           "tools": {
             "scope": "Large, brown, greasy-looking dead areas. Zoom in to 20× where the dead tissue meets the green leaf.",
             "stem": {
-              "text": "Dark lesions on the stem too, but the inside is not streaked and the roots are fine.",
+              "text": "The roots are white and fine, and the cut stem is not streaked inside: the damage is on the leaves.",
               "visual": "healthy"
             },
             "microscope": {
@@ -2395,6 +2434,13 @@
                 "licence": "CC0 1.0",
                 "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
                 "source": "https://commons.wikimedia.org/wiki/File:Tomato_late_blight_leaf_sporulating_lesions_1_(5816170621).jpg"
+              },
+              {
+                "view": "stem",
+                "author": "AgroFidanishtjaHavolli",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling_roots.jpg"
               }
             ],
             "plant": {
@@ -2414,6 +2460,12 @@
               "small": "/images/inspection/module-2/c/941aba34-s.webp",
               "w": 1600,
               "h": 1600
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/f612b2f4.webp",
+              "small": "/images/inspection/module-2/c/f612b2f4-s.webp",
+              "w": 1140,
+              "h": 1140
             }
           }
         },
@@ -2424,16 +2476,7 @@
           "shelf": 0,
           "art": {
             "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 40,
-                "y": 50,
-                "r": 2.5,
-                "look": "water-drop",
-                "minZoom": 1
-              }
-            ]
+            "spots": []
           },
           "diagnosis": {
             "status": "healthy"
@@ -2456,6 +2499,13 @@
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
                 "source": "https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG"
+              },
+              {
+                "view": "stem",
+                "author": "AgroFidanishtjaHavolli",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling_roots.jpg"
               }
             ],
             "plant": {
@@ -2475,6 +2525,12 @@
               "small": "/images/inspection/module-2/c/82fedb7b-s.webp",
               "w": 1056,
               "h": 1056
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/f612b2f4.webp",
+              "small": "/images/inspection/module-2/c/f612b2f4-s.webp",
+              "w": 1140,
+              "h": 1140
             }
           }
         },
@@ -2526,6 +2582,13 @@
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
                 "source": "https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Salicyna",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_2020-05-21_8784.jpg"
               }
             ],
             "plant": {
@@ -2545,6 +2608,12 @@
               "small": "/images/inspection/module-2/c/3d249f9d-s.webp",
               "w": 1464,
               "h": 1464
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/a99934ee.webp",
+              "small": "/images/inspection/module-2/c/a99934ee-s.webp",
+              "w": 1368,
+              "h": 1368
             }
           }
         },
@@ -2557,28 +2626,14 @@
             "look": "healthy",
             "spots": [
               {
-                "id": "s1",
-                "x": 22,
-                "y": 45,
-                "r": 8,
+                "id": "h1",
+                "x": 48.5,
+                "y": 58,
+                "r": 46,
+                "rx": 39.7,
+                "ry": 46,
                 "look": "necrotic-edge",
                 "minZoom": 1
-              },
-              {
-                "id": "s2",
-                "x": 75,
-                "y": 72,
-                "r": 8,
-                "look": "necrotic-edge",
-                "minZoom": 1
-              },
-              {
-                "id": "s3",
-                "x": 25,
-                "y": 22,
-                "r": 6,
-                "look": "yellow-streak",
-                "minZoom": 3
               }
             ]
           },
@@ -2595,16 +2650,8 @@
           },
           "findings": [
             {
-              "spot": "s1",
+              "spot": "h1",
               "name": "Long yellow-white stripe on the leaf"
-            },
-            {
-              "spot": "s2",
-              "name": "Long yellow-white stripe on the leaf"
-            },
-            {
-              "spot": "s3",
-              "name": "Wavy yellow edge of the stripe, clearer at 3×"
             }
           ],
           "tools": {
@@ -2632,6 +2679,13 @@
                 "licence": "CC BY 3.0 US",
                 "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
                 "source": "https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg"
+              },
+              {
+                "view": "stem",
+                "author": "Desmanthus4food",
+                "licence": "CC BY-SA 3.0 US",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/deed.en",
+                "source": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG"
               }
             ],
             "plant": {
@@ -2651,6 +2705,12 @@
               "small": "/images/inspection/module-2/c/5c54e4b2-s.webp",
               "w": 1069,
               "h": 1069
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/5e19be64.webp",
+              "small": "/images/inspection/module-2/c/5e19be64-s.webp",
+              "w": 1600,
+              "h": 1600
             }
           }
         },
@@ -2661,16 +2721,7 @@
           "shelf": 1,
           "art": {
             "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 30,
-                "y": 50,
-                "r": 2,
-                "look": "dust",
-                "minZoom": 3
-              }
-            ]
+            "spots": []
           },
           "diagnosis": {
             "status": "healthy"
@@ -2693,6 +2744,13 @@
                 "licence": "CC0 1.0",
                 "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
                 "source": "https://www.inaturalist.org/observations/275434427"
+              },
+              {
+                "view": "stem",
+                "author": "Desmanthus4food",
+                "licence": "CC BY-SA 3.0 US",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/deed.en",
+                "source": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG"
               }
             ],
             "plant": {
@@ -2712,6 +2770,12 @@
               "small": "/images/inspection/module-2/c/5da3d72f-s.webp",
               "w": 1152,
               "h": 1152
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/5e19be64.webp",
+              "small": "/images/inspection/module-2/c/5e19be64-s.webp",
+              "w": 1600,
+              "h": 1600
             }
           }
         },
@@ -2724,58 +2788,12 @@
             "look": "healthy",
             "spots": [
               {
-                "id": "s1",
-                "x": 40,
-                "y": 45,
-                "r": 12,
-                "look": "orange-pustule",
-                "minZoom": 1
-              },
-              {
-                "id": "s2",
-                "x": 75,
-                "y": 40,
-                "r": 10,
-                "look": "orange-pustule",
-                "minZoom": 3
-              },
-              {
-                "id": "s3",
-                "x": 20,
-                "y": 30,
-                "r": 12,
-                "look": "orange-pustule",
-                "minZoom": 1
-              },
-              {
-                "id": "s4",
-                "x": 60,
-                "y": 75,
-                "r": 12,
-                "look": "orange-pustule",
-                "minZoom": 1
-              },
-              {
-                "id": "s5",
-                "x": 85,
-                "y": 75,
-                "r": 10,
-                "look": "orange-pustule",
-                "minZoom": 1
-              },
-              {
-                "id": "s6",
-                "x": 40,
-                "y": 15,
-                "r": 10,
-                "look": "orange-pustule",
-                "minZoom": 1
-              },
-              {
-                "id": "s7",
-                "x": 15,
-                "y": 70,
-                "r": 10,
+                "id": "h1",
+                "x": 48.6,
+                "y": 50.3,
+                "r": 46,
+                "rx": 46,
+                "ry": 46,
                 "look": "orange-pustule",
                 "minZoom": 1
               }
@@ -2792,37 +2810,8 @@
           },
           "findings": [
             {
-              "spot": "s1",
+              "spot": "h1",
               "name": "Rust pustules"
-            },
-            {
-              "spot": "s2",
-              "name": "Small pustules, clearer at 3×"
-            },
-            {
-              "spot": "s3",
-              "name": "Rust pustules",
-              "required": false
-            },
-            {
-              "spot": "s4",
-              "name": "Rust pustules",
-              "required": false
-            },
-            {
-              "spot": "s5",
-              "name": "Rust pustules",
-              "required": false
-            },
-            {
-              "spot": "s6",
-              "name": "Rust pustules",
-              "required": false
-            },
-            {
-              "spot": "s7",
-              "name": "Rust pustules",
-              "required": false
             }
           ],
           "tools": {
@@ -2849,6 +2838,13 @@
                 "licence": "CC BY 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
                 "source": "https://www.inaturalist.org/observations/180535915"
+              },
+              {
+                "view": "stem",
+                "author": "Jamain",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Prop_roots_of_maize_J2.jpg"
               }
             ],
             "plant": {
@@ -2868,6 +2864,12 @@
               "small": "/images/inspection/module-2/c/773b4a71-s.webp",
               "w": 1536,
               "h": 1536
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/985d84fa.webp",
+              "small": "/images/inspection/module-2/c/985d84fa-s.webp",
+              "w": 1600,
+              "h": 1600
             }
           }
         },
@@ -2878,16 +2880,7 @@
           "shelf": 2,
           "art": {
             "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 50,
-                "y": 50,
-                "r": 3,
-                "look": "tear",
-                "minZoom": 1
-              }
-            ]
+            "spots": []
           },
           "diagnosis": {
             "status": "healthy"
@@ -2910,6 +2903,13 @@
                 "licence": "CC BY 3.0 US",
                 "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
                 "source": "https://commons.wikimedia.org/wiki/File:Starr-080914-9918-Zea_mays-leaf-Makawao-Maui_(24899276416).jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Jamain",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Prop_roots_of_maize_J2.jpg"
               }
             ],
             "plant": {
@@ -2929,6 +2929,12 @@
               "small": "/images/inspection/module-2/c/c69c58d9-s.webp",
               "w": 1600,
               "h": 1600
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/985d84fa.webp",
+              "small": "/images/inspection/module-2/c/985d84fa-s.webp",
+              "w": 1600,
+              "h": 1600
             }
           }
         },
@@ -2939,16 +2945,7 @@
           "shelf": 2,
           "art": {
             "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 40,
-                "y": 50,
-                "r": 2.5,
-                "look": "insect-bite",
-                "minZoom": 2
-              }
-            ]
+            "spots": []
           },
           "diagnosis": {
             "status": "healthy"
@@ -2959,18 +2956,50 @@
           "photos": {
             "credits": [
               {
+                "view": "plant",
+                "author": "Tiia Monto",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Solanum_melongena.png"
+              },
+              {
                 "view": "leaf",
                 "author": "Wee Hong",
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
                 "source": "https://commons.wikimedia.org/wiki/File:Leaf_of_Solanum_melongena.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Michael Bemmerl",
+                "licence": "CC BY 3.0 DE",
+                "licenceUrl": "https://creativecommons.org/licenses/by/3.0/de/deed.en",
+                "source": "https://commons.wikimedia.org/wiki/File:Four_solanum_melongena_seedlings.jpg"
               }
             ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/43e63659.webp",
+              "small": "/images/inspection/module-2/c/43e63659-s.webp",
+              "w": 1293,
+              "h": 1586,
+              "anchor": [
+                0.458,
+                0.999
+              ],
+              "scale": 1,
+              "flip": false
+            },
             "leaf": {
               "src": "/images/inspection/module-2/c/d6517d02.webp",
               "small": "/images/inspection/module-2/c/d6517d02-s.webp",
               "w": 1300,
               "h": 1300
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/648833d7.webp",
+              "small": "/images/inspection/module-2/c/648833d7-s.webp",
+              "w": 1117,
+              "h": 1117
             }
           }
         }
@@ -3147,19 +3176,13 @@
             "look": "yellow",
             "spots": [
               {
-                "id": "s1",
-                "x": 22,
-                "y": 85,
-                "r": 10,
+                "id": "h1",
+                "x": 40,
+                "y": 62.5,
+                "r": 37.4,
+                "rx": 32.2,
+                "ry": 37.4,
                 "look": "necrotic-edge",
-                "minZoom": 1
-              },
-              {
-                "id": "s2",
-                "x": 58,
-                "y": 40,
-                "r": 10,
-                "look": "yellow-streak",
                 "minZoom": 1
               }
             ]
@@ -3177,12 +3200,8 @@
           },
           "findings": [
             {
-              "spot": "s1",
+              "spot": "h1",
               "name": "Yellowing and dying from the leaf edge"
-            },
-            {
-              "spot": "s2",
-              "name": "Yellow leaf blade on an older leaf"
             }
           ],
           "tools": {
@@ -3202,6 +3221,13 @@
           "photos": {
             "credits": [
               {
+                "view": "plant",
+                "author": "Banana patrol (Wikimedia Commons user)",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG"
+              },
+              {
                 "view": "leaf",
                 "author": "Plant pests and diseases",
                 "licence": "CC0 1.0",
@@ -3216,6 +3242,18 @@
                 "source": "https://commons.wikimedia.org/wiki/File:Banana_(variety-_Koa_e%27_Kea)-_Fusarium_wilt_(Panama_disease).jpg"
               }
             ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/1bc9bf33.webp",
+              "small": "/images/inspection/module-2/c/1bc9bf33-s.webp",
+              "w": 1080,
+              "h": 841,
+              "anchor": [
+                0.433,
+                1
+              ],
+              "scale": 1,
+              "flip": false
+            },
             "leaf": {
               "src": "/images/inspection/module-2/c/bdad5ba9.webp",
               "small": "/images/inspection/module-2/c/bdad5ba9-s.webp",
@@ -3265,16 +3303,48 @@
           "photos": {
             "credits": [
               {
+                "view": "plant",
+                "author": "Banana patrol (Wikimedia Commons user)",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG"
+              },
+              {
                 "view": "leaf",
                 "author": "Pkraemer",
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
                 "source": "https://commons.wikimedia.org/wiki/File:Leaf_of_a_banana_tree.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Obsidian Soul",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Banana_corm.jpg"
               }
             ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/1bc9bf33.webp",
+              "small": "/images/inspection/module-2/c/1bc9bf33-s.webp",
+              "w": 1080,
+              "h": 841,
+              "anchor": [
+                0.433,
+                1
+              ],
+              "scale": 1,
+              "flip": true
+            },
             "leaf": {
               "src": "/images/inspection/module-2/c/b2dfe41d.webp",
               "small": "/images/inspection/module-2/c/b2dfe41d-s.webp",
+              "w": 1600,
+              "h": 1600
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/f3b2a2d0.webp",
+              "small": "/images/inspection/module-2/c/f3b2a2d0-s.webp",
               "w": 1600,
               "h": 1600
             }
@@ -3289,52 +3359,24 @@
             "look": "healthy",
             "spots": [
               {
-                "id": "s1",
-                "x": 30,
-                "y": 40,
-                "r": 12,
+                "id": "h1",
+                "x": 45,
+                "y": 52.5,
+                "r": 46,
+                "rx": 46,
+                "ry": 46,
                 "look": "yellow-streak",
                 "minZoom": 1
               },
               {
-                "id": "s2",
-                "x": 65,
-                "y": 55,
-                "r": 12,
-                "look": "brown-spot",
-                "minZoom": 1
-              },
-              {
-                "id": "s3",
+                "id": "h2",
                 "x": 80,
                 "y": 25,
-                "r": 8,
+                "r": 12,
+                "rx": 12,
+                "ry": 12,
                 "look": "yellow-streak",
                 "minZoom": 20
-              },
-              {
-                "id": "s4",
-                "x": 25,
-                "y": 75,
-                "r": 12,
-                "look": "brown-spot",
-                "minZoom": 1
-              },
-              {
-                "id": "s5",
-                "x": 75,
-                "y": 85,
-                "r": 10,
-                "look": "brown-spot",
-                "minZoom": 1
-              },
-              {
-                "id": "s6",
-                "x": 15,
-                "y": 15,
-                "r": 10,
-                "look": "yellow-streak",
-                "minZoom": 1
               }
             ]
           },
@@ -3350,31 +3392,12 @@
           },
           "findings": [
             {
-              "spot": "s1",
+              "spot": "h1",
               "name": "Dark streaks on the leaf"
             },
             {
-              "spot": "s2",
-              "name": "Dark streaks on the leaf"
-            },
-            {
-              "spot": "s3",
+              "spot": "h2",
               "name": "Young streaks, seen at 20×"
-            },
-            {
-              "spot": "s4",
-              "name": "Dark streaks",
-              "required": false
-            },
-            {
-              "spot": "s5",
-              "name": "Dark streaks",
-              "required": false
-            },
-            {
-              "spot": "s6",
-              "name": "Dark streaks",
-              "required": false
             }
           ],
           "tools": {
@@ -3405,6 +3428,13 @@
                 "licence": "CC0 1.0",
                 "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
                 "source": "https://commons.wikimedia.org/wiki/File:Banana-_Black_leaf_streak_(black_Sigatoka).jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Obsidian Soul",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Banana_corm.jpg"
               }
             ],
             "plant": {
@@ -3424,6 +3454,12 @@
               "small": "/images/inspection/module-2/c/be7c0a8e-s.webp",
               "w": 1600,
               "h": 1600
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/f3b2a2d0.webp",
+              "small": "/images/inspection/module-2/c/f3b2a2d0-s.webp",
+              "w": 1600,
+              "h": 1600
             }
           }
         },
@@ -3436,28 +3472,14 @@
             "look": "healthy",
             "spots": [
               {
-                "id": "s1",
+                "id": "h1",
                 "x": 42,
-                "y": 52,
-                "r": 9,
+                "y": 54.3,
+                "r": 25,
+                "rx": 21.9,
+                "ry": 25,
                 "look": "necrotic-edge",
                 "minZoom": 1
-              },
-              {
-                "id": "s2",
-                "x": 30,
-                "y": 40,
-                "r": 7,
-                "look": "yellow-streak",
-                "minZoom": 1
-              },
-              {
-                "id": "s3",
-                "x": 55,
-                "y": 65,
-                "r": 6,
-                "look": "yellow-streak",
-                "minZoom": 3
               }
             ]
           },
@@ -3474,16 +3496,8 @@
           },
           "findings": [
             {
-              "spot": "s1",
+              "spot": "h1",
               "name": "Blighted yellow-white leaf"
-            },
-            {
-              "spot": "s2",
-              "name": "Yellow stripe along the leaf"
-            },
-            {
-              "spot": "s3",
-              "name": "Wavy edge of the stripe, clearer at 3×"
             }
           ],
           "tools": {
@@ -3511,6 +3525,13 @@
                 "licence": "CC BY 3.0 US",
                 "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
                 "source": "https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg"
+              },
+              {
+                "view": "stem",
+                "author": "Desmanthus4food",
+                "licence": "CC BY-SA 3.0 US",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/deed.en",
+                "source": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG"
               }
             ],
             "plant": {
@@ -3530,6 +3551,12 @@
               "small": "/images/inspection/module-2/c/f0f2ee31-s.webp",
               "w": 962,
               "h": 962
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/5e19be64.webp",
+              "small": "/images/inspection/module-2/c/5e19be64-s.webp",
+              "w": 1600,
+              "h": 1600
             }
           }
         },
@@ -3563,6 +3590,13 @@
                 "licence": "CC0 1.0",
                 "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
                 "source": "https://www.inaturalist.org/observations/275434427"
+              },
+              {
+                "view": "stem",
+                "author": "Desmanthus4food",
+                "licence": "CC BY-SA 3.0 US",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/deed.en",
+                "source": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG"
               }
             ],
             "plant": {
@@ -3582,6 +3616,12 @@
               "small": "/images/inspection/module-2/c/08f05ffe-s.webp",
               "w": 921,
               "h": 921
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/5e19be64.webp",
+              "small": "/images/inspection/module-2/c/5e19be64-s.webp",
+              "w": 1600,
+              "h": 1600
             }
           }
         },
@@ -3594,34 +3634,12 @@
             "look": "healthy",
             "spots": [
               {
-                "id": "s1",
-                "x": 35,
-                "y": 57,
-                "r": 7,
-                "look": "dark-lesion",
-                "minZoom": 1
-              },
-              {
-                "id": "s2",
-                "x": 52,
-                "y": 64,
-                "r": 6,
-                "look": "dark-lesion",
-                "minZoom": 1
-              },
-              {
-                "id": "s3",
-                "x": 72,
-                "y": 55,
-                "r": 6,
-                "look": "dark-lesion",
-                "minZoom": 1
-              },
-              {
-                "id": "s4",
-                "x": 30,
-                "y": 20,
-                "r": 6,
+                "id": "h1",
+                "x": 49.6,
+                "y": 42,
+                "r": 32.6,
+                "rx": 32.6,
+                "ry": 32.2,
                 "look": "dark-lesion",
                 "minZoom": 1
               }
@@ -3638,22 +3656,8 @@
           },
           "findings": [
             {
-              "spot": "s1",
+              "spot": "h1",
               "name": "Black, rotted joint (node) on the stem"
-            },
-            {
-              "spot": "s2",
-              "name": "Another blackened node"
-            },
-            {
-              "spot": "s3",
-              "name": "Brown node lesion",
-              "required": false
-            },
-            {
-              "spot": "s4",
-              "name": "Brown streak above a node",
-              "required": false
             }
           ],
           "tools": {
@@ -3681,6 +3685,13 @@
                 "licence": "Public domain",
                 "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
                 "source": "https://commons.wikimedia.org/wiki/File:Rice_blast_symptoms.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Desmanthus4food",
+                "licence": "CC BY-SA 3.0 US",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/deed.en",
+                "source": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG"
               }
             ],
             "plant": {
@@ -3700,6 +3711,12 @@
               "small": "/images/inspection/module-2/c/5bc90e0e-s.webp",
               "w": 1600,
               "h": 1600
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/5e19be64.webp",
+              "small": "/images/inspection/module-2/c/5e19be64-s.webp",
+              "w": 1600,
+              "h": 1600
             }
           }
         },
@@ -3712,34 +3729,12 @@
             "look": "healthy",
             "spots": [
               {
-                "id": "s1",
-                "x": 55,
-                "y": 50,
-                "r": 10,
-                "look": "canker",
-                "minZoom": 1
-              },
-              {
-                "id": "s2",
-                "x": 45,
-                "y": 30,
-                "r": 8,
-                "look": "canker",
-                "minZoom": 1
-              },
-              {
-                "id": "s3",
-                "x": 48,
-                "y": 72,
-                "r": 9,
-                "look": "canker",
-                "minZoom": 1
-              },
-              {
-                "id": "s4",
-                "x": 30,
-                "y": 48,
-                "r": 6,
+                "id": "h1",
+                "x": 47.2,
+                "y": 47.5,
+                "r": 38.5,
+                "rx": 26.7,
+                "ry": 38.5,
                 "look": "canker",
                 "minZoom": 1
               }
@@ -3757,23 +3752,8 @@
           },
           "findings": [
             {
-              "spot": "s1",
+              "spot": "h1",
               "name": "Raised corky canker with a yellow halo"
-            },
-            {
-              "spot": "s2",
-              "name": "Raised corky canker",
-              "required": false
-            },
-            {
-              "spot": "s3",
-              "name": "Raised corky canker",
-              "required": false
-            },
-            {
-              "spot": "s4",
-              "name": "Raised corky canker",
-              "required": false
             }
           ],
           "tools": {
@@ -3800,6 +3780,13 @@
                 "licence": "CC BY 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
                 "source": "https://www.inaturalist.org/observations/330055544"
+              },
+              {
+                "view": "stem",
+                "author": "George Shuklin (talk)",
+                "licence": "CC BY-SA 1.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/1.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Citrus_reticulata_in_flowerpot.jpg"
               }
             ],
             "plant": {
@@ -3819,6 +3806,12 @@
               "small": "/images/inspection/module-2/c/9d0845d4-s.webp",
               "w": 1533,
               "h": 1533
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/c6aafd0d.webp",
+              "small": "/images/inspection/module-2/c/c6aafd0d-s.webp",
+              "w": 1600,
+              "h": 1600
             }
           }
         },
@@ -3829,16 +3822,7 @@
           "shelf": 0,
           "art": {
             "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 60,
-                "y": 50,
-                "r": 3,
-                "look": "tear",
-                "minZoom": 1
-              }
-            ]
+            "spots": []
           },
           "diagnosis": {
             "status": "healthy"
@@ -3861,6 +3845,13 @@
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
                 "source": "https://commons.wikimedia.org/wiki/File:Leaf_of_a_banana_tree.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Obsidian Soul",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Banana_corm.jpg"
               }
             ],
             "plant": {
@@ -3880,6 +3871,12 @@
               "small": "/images/inspection/module-2/c/3001aff2-s.webp",
               "w": 1600,
               "h": 1600
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/f3b2a2d0.webp",
+              "small": "/images/inspection/module-2/c/f3b2a2d0-s.webp",
+              "w": 1600,
+              "h": 1600
             }
           }
         },
@@ -3890,16 +3887,7 @@
           "shelf": 2,
           "art": {
             "look": "healthy",
-            "spots": [
-              {
-                "id": "d1",
-                "x": 60,
-                "y": 50,
-                "r": 3,
-                "look": "tear",
-                "minZoom": 1
-              }
-            ]
+            "spots": []
           },
           "diagnosis": {
             "status": "healthy"
@@ -3922,6 +3910,13 @@
                 "licence": "CC BY 3.0 US",
                 "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
                 "source": "https://commons.wikimedia.org/wiki/File:Starr-080914-9918-Zea_mays-leaf-Makawao-Maui_(24899276416).jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Jamain",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Prop_roots_of_maize_J2.jpg"
               }
             ],
             "plant": {
@@ -3939,6 +3934,12 @@
             "leaf": {
               "src": "/images/inspection/module-2/c/fc59a4d4.webp",
               "small": "/images/inspection/module-2/c/fc59a4d4-s.webp",
+              "w": 1600,
+              "h": 1600
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/985d84fa.webp",
+              "small": "/images/inspection/module-2/c/985d84fa-s.webp",
               "w": 1600,
               "h": 1600
             }
@@ -3962,18 +3963,50 @@
           "photos": {
             "credits": [
               {
+                "view": "plant",
+                "author": "SYFTV1",
+                "licence": "CC0 1.0",
+                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Mango_sprout.jpg"
+              },
+              {
                 "view": "leaf",
                 "author": "Elayabharathi Saravanan",
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
                 "source": "https://commons.wikimedia.org/wiki/File:Mango_leaf_2.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Cold surfer",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Mangoseed4tree.jpg"
               }
             ],
+            "plant": {
+              "src": "/images/inspection/module-2/c/562f1fd9.webp",
+              "small": "/images/inspection/module-2/c/562f1fd9-s.webp",
+              "w": 1564,
+              "h": 866,
+              "anchor": [
+                0.347,
+                1
+              ],
+              "scale": 1,
+              "flip": false
+            },
             "leaf": {
               "src": "/images/inspection/module-2/c/b2af7237.webp",
               "small": "/images/inspection/module-2/c/b2af7237-s.webp",
               "w": 960,
               "h": 960
+            },
+            "stem": {
+              "src": "/images/inspection/module-2/c/060e3658.webp",
+              "small": "/images/inspection/module-2/c/060e3658-s.webp",
+              "w": 576,
+              "h": 576
             }
           }
         }

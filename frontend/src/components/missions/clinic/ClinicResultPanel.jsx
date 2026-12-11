@@ -181,7 +181,7 @@ function DetailView({ r, plant, page, client, pts, xp, xpTotal, index, count, on
                 photo={leafShot(r.photos?.leaf) ?? plant.photo ?? null}
                 review={[
                   ...marks.map((m, i) => <circle key={`m${i}`} cx={m.x} cy={m.y} r="4" fill="none" stroke="#e0402f" strokeWidth="1.4" />),
-                  ...r.symptoms.map((s) => <circle key={s.spot} className={s.found ? '' : 'pc-missed'} cx={s.x} cy={s.y} r={s.r + 3} fill="none" stroke={s.found ? '#1f8a45' : '#7a5a00'} strokeWidth="1.2" strokeDasharray={s.found ? undefined : '2 1.5'} />),
+                  ...r.symptoms.map((s) => <ellipse key={s.spot} className={s.found ? '' : 'pc-missed'} cx={s.x} cy={s.y} rx={(s.rx ?? s.r) + 3} ry={(s.ry ?? s.r) + 3} fill="none" stroke={s.found ? '#1f8a45' : '#7a5a00'} strokeWidth="1.2" strokeDasharray={s.found ? undefined : '2 1.5'} />),
                 ]}
               />
             </div>

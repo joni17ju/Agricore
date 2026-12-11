@@ -110,6 +110,26 @@ const isSick = (plant) => plant?.diagnosis?.status === 'sick';
 /** The art spots of a plant that are real symptoms (the others are harmless marks: decoys). */
 const findingsOf = (plant) => arr(plant?.findings).filter((f) => isObj(f) && spotsOf(plant).some((s) => s.id === f.spot));
 const spotMinZoom = (spot) => clamp(num(spot?.minZoom, 1), 1, 20);
+/**
+ * Hotspots: one forgiving region per symptom, an ellipse (rx, ry) or a circle
+ * (r), in percent of the leaf photo. A tap counts within TAP_TOLERANCE of the
+ * edge. MIN_HOTSPOT_RADIUS keeps every region at least a 48 px target on a
+ * 360 px wide screen (the scope is about 300 px wide there).
+ */
+export const TAP_TOLERANCE = 3;
+export const MIN_HOTSPOT_RADIUS = 8;
+export const MAX_HOTSPOTS_PER_VIEW = 2;
+const spotRadii = (spot) => {
+  const r = num(spot?.r, 3);
+  return [num(spot?.rx, r), num(spot?.ry, r)];
+};
+/** Whether a mark (x, y in percent) lands on a spot, with the tap tolerance. */
+export function onSpot(spot, mark) {
+  const [rx, ry] = spotRadii(spot);
+  const dx = (mark.x - num(spot?.x, 50)) / (rx + TAP_TOLERANCE);
+  const dy = (mark.y - num(spot?.y, 50)) / (ry + TAP_TOLERANCE);
+  return dx * dx + dy * dy <= 1;
+}
 
 /**
  * Real plant photos. Files have opaque names (8 random hex digits) so a path
@@ -165,8 +185,9 @@ export function publicClinic(data) {
       art: {
         look: str(p.art?.look) || 'healthy',
         fruit: Boolean(p.art?.fruit),
-        // Every spot is drawn (symptoms and harmless marks alike); which is which stays here.
-        spots: spotsOf(p).map((s) => ({ id: s.id, x: num(s.x, 50), y: num(s.y, 50), r: num(s.r, 3), look: str(s.look) || 'brown-spot', minZoom: spotMinZoom(s) })),
+        // A drawn leaf gets its spots (symptoms and harmless marks alike; which is which stays here).
+        // A real leaf photo shows the symptoms itself, so its hotspot regions never leave the server.
+        spots: clinicPhoto(p.photos?.leaf) ? [] : spotsOf(p).map((s) => ({ id: s.id, x: num(s.x, 50), y: num(s.y, 50), r: num(s.r, 3), ...(typeof s.rx === 'number' ? { rx: s.rx, ry: num(s.ry, s.rx) } : {}), look: str(s.look) || 'brown-spot', minZoom: spotMinZoom(s) })),
       },
       ...(clinicPlantPhoto(p) ? { plantPhoto: clinicPlantPhoto(p) } : {}),
       // Only that a leaf photo exists (every plant of a level has one); the file comes with the hand lens clue.
@@ -400,7 +421,7 @@ export function clinicReady(data, record) {
 function markedFindings(plant, marks) {
   const real = findingsOf(plant);
   const spots = spotsOf(plant);
-  const hit = (spot, m) => Math.hypot(m.x - num(spot.x, 50), m.y - num(spot.y, 50)) <= num(spot.r, 3) + 2 && m.zoom >= spotMinZoom(spot) - 0.01;
+  const hit = (spot, m) => Boolean(spot) && onSpot(spot, m) && m.zoom >= spotMinZoom(spot) - 0.01;
   const found = real.filter((f) => marks.some((m) => hit(spots.find((s) => s.id === f.spot), m))).map((f) => f.spot);
   const wrong = marks.filter((m) => !real.some((f) => hit(spots.find((s) => s.id === f.spot), m))).length;
   return { found, wrong, required: real.filter((f) => f.required !== false).map((f) => f.spot) };
@@ -701,7 +722,7 @@ export function reviewClinic(data, answers, marksByPlant = {}) {
       },
       symptoms: findingsOf(p).map((f) => {
         const s = spots.find((x) => x.id === f.spot);
-        return { spot: f.spot, name: str(f.name), x: num(s?.x, 50), y: num(s?.y, 50), r: num(s?.r, 3), minZoom: spotMinZoom(s), found: m.found.includes(f.spot) };
+        return { spot: f.spot, name: str(f.name), x: num(s?.x, 50), y: num(s?.y, 50), r: num(s?.r, 3), ...(typeof s?.rx === 'number' ? { rx: s.rx, ry: num(s.ry, s.rx) } : {}), minZoom: spotMinZoom(s), found: m.found.includes(f.spot) };
       }),
       why: str(p.why),
       tip: str(p.tip),
@@ -764,6 +785,7 @@ export function validateClinicScenario(data) {
     if (spots.length > L.maxSpots) err(`${at}.art.spots`, `Plant ${i + 1}: at most ${L.maxSpots} spots.`);
     spots.forEach((s, k) => {
       if (!str(s?.id) || ![s.x, s.y, s.r].every((v) => typeof v === 'number' && v >= 0 && v <= 100)) err(`${at}.art.spots.${k}`, `Plant ${i + 1}, spot ${k + 1}: needs an id and x, y, r between 0 and 100.`);
+      if ((s?.rx !== undefined || s?.ry !== undefined) && ![s.rx, s.ry].every((v) => typeof v === 'number' && v > 0 && v <= 100)) err(`${at}.art.spots.${k}`, `Plant ${i + 1}, spot ${k + 1}: rx and ry must be between 0 and 100.`);
       if (s?.minZoom !== undefined && !ZOOM_STEPS.includes(s.minZoom)) err(`${at}.art.spots.${k}.minZoom`, `Plant ${i + 1}, spot ${k + 1}: magnification must be one of ${ZOOM_STEPS.join(', ')}.`);
       if (s?.look && !SPOT_LOOKS.includes(s.look)) warnings.push({ path: `${at}.art.spots.${k}.look`, message: `Unknown spot look "${s.look}": it is drawn as a brown spot.` });
     });

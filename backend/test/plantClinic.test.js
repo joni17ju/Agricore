@@ -82,7 +82,7 @@ describe('Plant Clinic rules and content', () => {
       assert.ok(!text.includes(secret), `leaked ${secret}`);
     }
     assert.equal(pub.plants.length, L1.plants.length);
-    assert.ok(pub.plants[0].art.spots.length > 0, 'the spots are drawn (not which ones are symptoms)');
+    assert.ok(pub.plants.every((p) => p.leafPhoto && p.art.spots.length === 0), 'a real leaf photo sends no hotspot regions: they stay on the server');
     assert.ok(pub.diseaseOptions.length && pub.symptomOptions.length && pub.requests.every((q) => !('answer' in q)));
   });
 });
@@ -209,12 +209,12 @@ describe('Plant Clinic attempts', () => {
   test('the minZoom rule: a mark below the symptom\'s magnification is a mark on healthy tissue', async () => {
     const pages = perfectPages(L1);
     const record = scopedRecord(pages);
-    const at = (zoom) => ({ ...pages, p1: { ...pages.p1, marks: pages.p1.marks.map((m) => ({ ...m, zoom })) } });
+    const at = (zoom) => ({ ...pages, p4: { ...pages.p4, marks: pages.p4.marks.map((m) => ({ ...m, zoom })) } });
     const high = scoreClinic(L1, { pages: at(20) }, record).breakdown;
     const low = scoreClinic(L1, { pages: at(1) }, record).breakdown;
     assert.equal(high.marks.found, high.marks.required);
-    assert.equal(low.marks.found, high.marks.found - 1, 'the spot that needs 3× does not count at 1×');
-    assert.equal(low.marks.wrong, 1);
+    assert.equal(low.marks.found, high.marks.found - 1, 'the Bean B symptom that needs 20× does not count at 1×');
+    assert.equal(low.marks.wrong, 0, 'the mark still lies on the cluster seen at 1×');
     // Marks on a plant never put under the scope do not count at all.
     const unscoped = scoreClinic(L1, { pages }, { uses: {}, seen: {}, hints: 0 }).breakdown;
     assert.equal(unscoped.marks.found, 0);

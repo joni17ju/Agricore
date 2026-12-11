@@ -66,8 +66,8 @@ describe('Plant Clinic photos: mapping and leaks', () => {
     assert.equal(toolClue(L2, 'p4', 'stem').photo.src, tomatoD.photos.stem.src);
     assert.equal(toolClue(L2, 'p4', 'underside'), null, 'the Underside tool is gone');
     assert.equal(toolClue(L2, 'p4', 'notes').photo, undefined);
-    // A plant with no stem photo keeps the drawn view (no photo in the clue).
-    assert.equal(toolClue(L2, 'p2', 'stem').photo, undefined);
+    // Every plant has a real stem photo now, healthy ones included.
+    assert.equal(toolClue(L2, 'p2', 'stem').photo.src, plantOf(L2, 'p2').photos.stem.src);
   });
 
   test('the review (after submitting) has the leaf photo and the credits', () => {

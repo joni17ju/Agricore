@@ -83,8 +83,8 @@ export default function ClinicReview({ breakdown, mission }) {
                       photo={leafShot(r.photos?.leaf) ?? plant.photo ?? null}
                       review={r.symptoms.map((s) => (
                         <g key={s.spot}>
-                          <circle cx={s.x} cy={s.y} r={s.r + 3} fill="none" stroke={s.found ? '#1f8a45' : '#e0402f'} strokeWidth="1.2" strokeDasharray={s.found ? undefined : '2 1.5'} />
-                          {s.minZoom > 1 && <text x={s.x + s.r + 3.5} y={s.y - s.r} fontSize="4.5" fontWeight="900" fill="#2f3a2a">{s.minZoom}×</text>}
+                          <ellipse cx={s.x} cy={s.y} rx={(s.rx ?? s.r) + 3} ry={(s.ry ?? s.r) + 3} fill="none" stroke={s.found ? '#1f8a45' : '#e0402f'} strokeWidth="1.2" strokeDasharray={s.found ? undefined : '2 1.5'} />
+                          {s.minZoom > 1 && <text x={s.x + (s.rx ?? s.r) + 3.5} y={s.y - (s.ry ?? s.r)} fontSize="4.5" fontWeight="900" fill="#2f3a2a">{s.minZoom}×</text>}
                         </g>
                       ))}
                     />

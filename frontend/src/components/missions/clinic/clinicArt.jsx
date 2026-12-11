@@ -335,7 +335,7 @@ export function LeafSpecimen({ crop, look = 'healthy', spots = [], zoom = 1, pho
     return (
       <svg className="pc-leaf" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <defs>
-          <clipPath id={`rv${id}`}>{spots.filter(visible).map((s) => <circle key={s.id} cx={s.x} cy={(s.y / 100) * h} r={s.r * 1.4} />)}</clipPath>
+          <clipPath id={`rv${id}`}>{spots.filter(visible).map((s) => <ellipse key={s.id} cx={s.x} cy={(s.y / 100) * h} rx={(s.rx ?? s.r) * 1.4} ry={(s.ry ?? s.r) * 1.4} />)}</clipPath>
         </defs>
         <image href={photo.base} x="0" y="0" width="100" height={h} preserveAspectRatio="none" />
         <image href={photo.reveal} x="0" y="0" width="100" height={h} preserveAspectRatio="none" clipPath={`url(#rv${id})`} />
