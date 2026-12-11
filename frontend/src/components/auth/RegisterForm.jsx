@@ -11,6 +11,8 @@ import { listSectionOptions, SECTION_PASSWORD_HINT, SECTION_PASSWORD_MAX } from 
 import { useSectionPasswordGenerator } from '../common/PasswordGenerator.jsx';
 import { TERMS_VERSION } from '../../pages/legal/legalText.js';
 import { ACCOUNT_TYPES, EMPTY_FORM, MESSAGES, registerProblems, switchAccountType } from '../../utils/registerForm.js';
+import { formatSectionLabel, sectionBatch } from '../../utils/sectionLabel.js';
+import { schoolYearName } from '../../utils/schoolYear.js';
 
 /**
  * The create-account form on its own, with no page chrome around it.
@@ -47,8 +49,10 @@ const NO_OPEN_SECTIONS = 'No sections are open yet. Please ask your instructor.'
 /** A section with no section password yet is listed, but cannot be chosen. */
 const isOpenSection = (section) => section.isOpen !== false;
 const sectionLabel = (section) => {
-  const name = section.instructorName ? `${section.sectionName} (${section.instructorName})` : section.sectionName;
-  return isOpenSection(section) ? name : `${section.sectionName} (not open yet)`;
+  // "BSA 1-A | A.Y. 2026-2027": the batch shows in the list itself.
+  const label = formatSectionLabel(section);
+  const name = section.instructorName ? `${label} (${section.instructorName})` : label;
+  return isOpenSection(section) ? name : `${label} (not open yet)`;
 };
 const SECTION_PASSWORD_CODES = ['section_password_required', 'section_password_wrong', 'too_many_section_tries'];
 const TYPE_AREA_ID = 'register-type-fields';
@@ -111,6 +115,8 @@ export default function RegisterForm({ onSuccess, onPendingApproval, onVerificat
   const chosen = isStudent ? allSections.find((s) => s._id === form.sectionId && isOpenSection(s)) ?? null : null;
   // Sections with no instructor: a new instructor may name one as their first section to claim it.
   const claimable = allSections.filter((s) => s.claimable);
+  // The batch new sections and students join: the current school year (the list holds only its sections).
+  const currentBatch = allSections.map((s) => sectionBatch(s)).find(Boolean) ?? schoolYearName();
   const claiming = isInstructor ? claimable.find((s) => s.sectionName.trim().toLowerCase() === form.sectionName.trim().toLowerCase()) ?? null : null;
   const generator = useSectionPasswordGenerator({
     sectionName: form.sectionName,
@@ -183,7 +189,7 @@ export default function RegisterForm({ onSuccess, onPendingApproval, onVerificat
   const send = async (sectionPassword, fromDialog) => {
     setIsSubmitting(true);
     const role = type;
-    const sectionName = isStudent ? chosen?.sectionName ?? '' : form.sectionName.trim();
+    const sectionName = isStudent ? (chosen ? formatSectionLabel(chosen) : '') : form.sectionName.trim();
     try {
       const result = await register({
         ...form,
@@ -404,6 +410,9 @@ export default function RegisterForm({ onSuccess, onPendingApproval, onVerificat
                     {NO_OPEN_SECTIONS}
                   </p>
                 )}
+                {chosen && sectionBatch(chosen) && (
+                  <p className="register-batch" role="status">Batch: {sectionBatch(chosen)}</p>
+                )}
               </div>
 
               {/* Option 1: the box appears as soon as a section is chosen. */}
@@ -466,9 +475,10 @@ export default function RegisterForm({ onSuccess, onPendingApproval, onVerificat
                   {claiming && (
                     <p className="register-hint" role="status">
                       <Icon name="info" size={14} />
-                      {claiming.sectionName} has no instructor yet. Once you confirm your email, it becomes yours with the section password you choose here.
+                      {formatSectionLabel(claiming)} has no instructor yet. Once you confirm your email, it becomes yours with the section password you choose here.
                     </p>
                   )}
+                  <p className="register-batch">Batch: {currentBatch}</p>
                 </div>
                 <div className="login-field">
                   <TextInput
@@ -546,7 +556,7 @@ export default function RegisterForm({ onSuccess, onPendingApproval, onVerificat
       <Modal
         isOpen={dialog.open}
         onClose={() => !isSubmitting && setDialog({ open: false, password: '', error: '' })}
-        title={`Enter the password for ${chosen?.sectionName ?? 'your section'}`}
+        title={`Enter the password for ${chosen ? formatSectionLabel(chosen) : 'your section'}`}
         size="sm"
         footer={
           <>

@@ -62,7 +62,7 @@ before(async () => {
   bundle = fs.readFileSync(out, 'utf8');
   fs.rmSync(out, { force: true });
   fs.rmSync(entry, { force: true });
-  styles = ['src/styles/tokens.css', 'src/styles/base.css', 'src/components/common/common.css', 'src/components/history/history.css', 'src/components/student/batchLine.css']
+  styles = ['src/styles/tokens.css', 'src/styles/base.css', 'src/components/common/common.css', 'src/components/history/history.css', 'src/components/student/batchLine.css', 'src/components/common/batchBadge.css']
     .map((f) => fs.readFileSync(path.join(FRONTEND, f), 'utf8')).join('\n');
   const puppeteer = createRequire(path.join(FRONTEND, 'package.json'))('puppeteer-core');
   browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
@@ -92,11 +92,15 @@ async function open(width, who, view) {
       'GET /api/health': { ok: true },
       'GET /api/auth/me': { user: me },
       'GET /api/terms': [
+        { _id: 't3', name: 'A.Y. 2027-2028', startedAt: '2026-12-01T00:00:00.000Z', endedAt: null, isCurrent: false, sections: 0, snapshot: null },
         { _id: 't2', name: 'A.Y. 2026-2027', startedAt: '2026-06-01T00:00:00.000Z', endedAt: null, isCurrent: true, sections: 3, snapshot: null },
         { _id: 't1', name: 'A.Y. 2025-2026', startedAt: '2025-06-01T00:00:00.000Z', endedAt: '2026-05-31T00:00:00.000Z', isCurrent: false, sections: 2, snapshot: { modules: 5, lessons: 24 } },
       ],
       'GET /api/users/me/batch': { schoolYear: 'A.Y. 2026-2027', sectionName: 'BSA 1-A', instructorName: 'Maria Concepcion Esperanza Dela Cruz Villanueva', enrolledAt: '2026-08-12T02:00:00.000Z' },
-      'PATCH /api/terms/t2': { _id: 't2', name: 'A.Y. 2026-2027 First' },
+      'PATCH /api/terms/t2': { _id: 't2', name: 'A.Y. 2028-2029' },
+      'POST /api/terms': { _id: 't4', name: 'A.Y. 2028-2029', isCurrent: false },
+      'POST /api/terms/t3/current': { term: { _id: 't3', name: 'A.Y. 2027-2028' }, ended: { _id: 't2', name: 'A.Y. 2026-2027' }, modules: 5 },
+      'GET /api/terms/t2/sections': { term: { _id: 't2', name: 'A.Y. 2026-2027' }, sections: [{ _id: 's1', sectionName: 'BSA 1-A', schoolYear: 'A.Y. 2026-2027', instructorName: 'Ana Reyes', students: 12 }] },
     };
     window.__calls = [];
     window.fetch = async (url, init = {}) => {
@@ -122,20 +126,47 @@ describe('school years on screen', { skip: !CHROME && 'Chrome is not installed' 
     await page.close();
   });
 
-  test('the admin sees "School years", starts a new school year and renames one', async () => {
+  test('the admin sees "School years", creates a batch, makes one current, sees its sections and renames one', async () => {
     const { page, errors } = await open(1366, 'admin', 'page');
     await page.waitForSelector('.terms-list__item');
     const body = await page.evaluate(() => document.body.innerText);
     assert.match(body, /School years/);
-    assert.match(body, /Start new school year/);
-    assert.match(body, /All school years/);
-    assert.match(body, /The snapshot is saved when this school year ends\./);
+    assert.match(body, /Create the next batch/);
+    assert.match(body, /All batches/);
+    assert.match(body, /Not started/);
+    assert.match(body, /The snapshot is saved when this batch ends\./);
     assert.match(body, /3 sections/);
     assert.ok(!/\bterms?\b/i.test(body), `no "term" words: ${body.match(/.{0,30}\bterms?\b.{0,30}/i)?.[0]}`);
     assert.ok(!/semester/i.test(body));
-    assert.match(await page.$eval('input', (i) => i.value), /^A\.Y\. \d{4}-\d{4}$/, 'the new name is filled in from the date');
+    assert.equal(await page.$eval('input', (i) => i.value), 'A.Y. 2028-2029', 'the next batch after the latest one is filled in');
+    await page.click('.terms-start button[type="submit"]');
+    await page.waitForFunction(() => window.__calls.some((c) => c.key === 'POST /api/terms'));
+    assert.deepEqual(JSON.parse((await page.evaluate(() => window.__calls.find((c) => c.key === 'POST /api/terms'))).body), { name: 'A.Y. 2028-2029' });
 
-    const [rename] = await page.$$('xpath/.//button[normalize-space()="Rename"]');
+    // A wrong format cannot be sent.
+    const create = await page.$('.terms-start input');
+    await create.click({ clickCount: 3 });
+    await create.type('A.Y. 2028-2030');
+    assert.equal(await page.$eval('.terms-start button[type="submit"]', (b) => b.disabled), true);
+
+    // The sections of the current batch, each with its batch chip.
+    const [sectionsBtn] = await page.$$('xpath/.//button[@aria-label="Sections in A.Y. 2026-2027"]');
+    await sectionsBtn.click();
+    await page.waitForSelector('.batch-sections li');
+    assert.equal(await text(page, '.batch-sections .section-label'), 'BSA 1-A A.Y. 2026-2027');
+    assert.match(await text(page, '.batch-sections li'), /Instructor: Ana Reyes · 12 students/);
+
+    // Make the created batch current, after a confirmation.
+    const [makeCurrent] = await page.$$('xpath/.//button[normalize-space()="Make current"]');
+    await makeCurrent.click();
+    await page.waitForSelector('[role="dialog"]');
+    const buttons = await page.$$('xpath/.//*[@role="dialog"]//button[normalize-space()="Make current"]');
+    await buttons[buttons.length - 1].click();
+    await page.waitForFunction(() => window.__calls.some((c) => c.key === 'POST /api/terms/t3/current'));
+    assert.deepEqual(JSON.parse((await page.evaluate(() => window.__calls.find((c) => c.key === 'POST /api/terms/t3/current'))).body), { currentTermId: 't2', confirm: true });
+
+    await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+    const [rename] = await page.$$('xpath/.//button[@aria-label="Rename A.Y. 2026-2027"]');
     await rename.click();
     const field = await page.waitForSelector('.school-year-rename input');
     await field.click();
@@ -143,11 +174,11 @@ describe('school years on screen', { skip: !CHROME && 'Chrome is not installed' 
     await page.keyboard.press('KeyA');
     await page.keyboard.up('Control');
     await page.keyboard.press('Backspace');
-    await field.type('A.Y. 2026-2027 First');
+    await field.type('2028-2029');
     await page.click('.school-year-rename button[type="submit"]');
     await page.waitForFunction(() => window.__calls.some((c) => c.key === 'PATCH /api/terms/t2'));
     const call = await page.evaluate(() => window.__calls.find((c) => c.key === 'PATCH /api/terms/t2'));
-    assert.deepEqual(JSON.parse(call.body), { name: 'A.Y. 2026-2027 First' });
+    assert.deepEqual(JSON.parse(call.body), { name: 'A.Y. 2028-2029' }, 'written out in full');
     assert.deepEqual(errors, []);
     await page.close();
   });

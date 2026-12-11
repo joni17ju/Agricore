@@ -27,7 +27,8 @@
     "install:school-year": "node scripts/install-school-year.js",
     "install:instructor-verification": "node scripts/install-instructor-verification.js",
     "email:preview": "node scripts/email-preview.js",
-    "email:test-approval": "node scripts/email-test-approval.js"
+    "email:test-approval": "node scripts/email-test-approval.js",
+    "check:batch-labels": "node scripts/check-batch-labels.js"
   },
   "engines": {
     "node": "24.x"

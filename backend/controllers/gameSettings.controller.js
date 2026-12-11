@@ -1,4 +1,5 @@
 import { ActivityLog, Lesson, Mission, MissionSetting, Module, Section } from '../models/index.js';
+import { formatSectionLabel, withBatchName } from '../utils/sectionLabel.js';
 import { accountsById, shownName } from '../utils/editorNames.js';
 import { missionGameType } from '../constants/gameTypes.js';
 import { GAME_SETTINGS, settingsForGame } from '../constants/gameSettings.js';
@@ -25,8 +26,9 @@ async function allowedSectionIds(user) {
 
 async function sectionFor(user, raw) {
   const sectionId = toObjectId(raw, 'sectionId');
-  const section = await Section.findById(sectionId).select('sectionName').lean();
-  if (!section) throw httpError(404, 'Section not found.');
+  const found = await Section.findById(sectionId).select('sectionName termId').lean();
+  if (!found) throw httpError(404, 'Section not found.');
+  const [section] = await withBatchName([found]);
   const allowed = await allowedSectionIds(user);
   if (allowed && !allowed.has(String(sectionId))) throw httpError(403, 'You can change the game settings of your own sections only.');
   return section;
@@ -34,8 +36,8 @@ async function sectionFor(user, raw) {
 
 export async function listSettingSections(req, res) {
   const allowed = await allowedSectionIds(req.user);
-  const sections = await Section.find(allowed ? { _id: { $in: [...allowed] } } : {}).select('sectionName').sort({ sectionName: 1 }).lean();
-  res.json(sections.map((s) => ({ _id: s._id, sectionName: s.sectionName })));
+  const sections = await withBatchName(await Section.find(allowed ? { _id: { $in: [...allowed] } } : {}).select('sectionName termId').sort({ sectionName: 1 }).lean());
+  res.json(sections.map((s) => ({ _id: s._id, sectionName: s.sectionName, schoolYear: s.schoolYear })));
 }
 
 const levelTitle = (m) => String(m.scenarioData?.title ?? '').slice(0, 120) || `Level ${m.levelNumber}`;
@@ -133,12 +135,12 @@ export async function saveLevelSettings(req, res) {
     await logActivity({
       entityType: 'gameSettings',
       entityId: mission._id,
-      entityTitle: `${section.sectionName}: ${title}`,
+      entityTitle: `${formatSectionLabel(section)}: ${title}`,
       action: 'settings',
       actor: actorOf(req.user),
-      summary: `Game settings for ${section.sectionName}, ${title}: ${changes.map((c) => `${c.label} ${say(c.from)} to ${say(c.to)}`).join('; ')}.`,
+      summary: `Game settings for ${formatSectionLabel(section, { inline: true })}, ${title}: ${changes.map((c) => `${c.label} ${say(c.from)} to ${say(c.to)}`).join('; ')}.`,
       changedFields: changes.map((c) => c.key),
-      details: { sectionId: section._id, sectionName: section.sectionName, moduleId: module._id, missionId: mission._id, changes },
+      details: { sectionId: section._id, sectionName: section.sectionName, schoolYear: section.schoolYear, moduleId: module._id, missionId: mission._id, changes },
     });
   }
   res.json({ changes, values: after, overrides: clean });

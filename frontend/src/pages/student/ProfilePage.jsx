@@ -15,6 +15,7 @@ import Icon from '../../components/common/Icon.jsx';
 import { ProgressBar } from '../../components/common/Progress.jsx';
 import BadgeTile from '../../components/student/BadgeTile.jsx';
 import BatchLine from '../../components/student/BatchLine.jsx';
+import { formatSectionLabel } from '../../utils/sectionLabel.js';
 
 export default function ProfilePage() {
   useDocumentTitle('Profile');
@@ -58,7 +59,7 @@ export default function ProfilePage() {
             { label: 'Full name', value: `${user.firstName} ${user.lastName}`, icon: 'user' },
             { label: 'Email address', value: user.email, icon: 'mail' },
             { label: 'ID number', value: user.schoolId, icon: 'id' },
-            { label: 'Section', value: dashboard.section?.sectionName, icon: 'layers' },
+            { label: 'Section', value: dashboard.section ? formatSectionLabel(dashboard.section) : null, icon: 'layers' },
             { label: 'Role', value: ROLE_LABELS[user.role], icon: 'shield' },
           ]}
         />

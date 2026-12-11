@@ -10,9 +10,10 @@ import { TextInput } from '../../components/common/Form.jsx';
 import { ErrorState, LoadingState, PageHeader, StatusPill } from '../../components/common/Display.jsx';
 import LessonDocument from '../../components/common/lesson/LessonDocument.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
-import { getSnapshot, getSnapshotLesson, getSnapshotModule, listTerms, renameTerm, startTerm } from '../../services/termService.js';
+import { createBatch, getSnapshot, getSnapshotLesson, getSnapshotModule, listBatchSections, listTerms, makeBatchCurrent, renameTerm } from '../../services/termService.js';
 import { isAdmin } from '../../utils/contentPermission.js';
-import { SCHOOL_YEAR_NAME_MAX, SCHOOL_YEAR_NAME_MIN, schoolYearName } from '../../utils/schoolYear.js';
+import { cleanBatchName, nextBatchName } from '../../utils/schoolYear.js';
+import BatchBadge from '../../components/common/BatchBadge.jsx';
 import { formatDate } from '../../utils/format.js';
 
 /** One school year's snapshot: modules and lessons, each opening read only. */
@@ -74,21 +75,46 @@ function SnapshotView({ term, onClose }) {
   );
 }
 
-const validName = (text) => text.trim().length >= SCHOOL_YEAR_NAME_MIN && text.trim().length <= SCHOOL_YEAR_NAME_MAX;
+const BATCH_HINT = 'Format: A.Y. 2027-2028 (the second year right after the first)';
 
-/** One school year in the list, with a small "Rename" form for the admin. */
-function SchoolYearRow({ year, onView, onRenamed }) {
+/** The sections of one batch, with their instructor and number of students. */
+function BatchSections({ year }) {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    listBatchSections(year._id).then(setData).catch((err) => setError(err.message));
+  }, [year._id]);
+  if (error) return <p className="form-error" role="alert">{error}</p>;
+  if (!data) return <LoadingState compact label="Loading the sections…" />;
+  if (!data.sections.length) return <p className="text-muted text-sm">No sections in this batch yet.</p>;
+  return (
+    <ul className="batch-sections">
+      {data.sections.map((s) => (
+        <li key={s._id}>
+          <strong><BatchBadge section={s} /></strong>
+          <span className="text-muted text-sm">{s.instructorName ? `Instructor: ${s.instructorName}` : 'No instructor yet'} · {s.students} student{s.students === 1 ? '' : 's'}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** One batch in the list: its status, a small "Rename" form, "Make current", its sections and snapshot. */
+function SchoolYearRow({ year, onView, onRenamed, onMakeCurrent }) {
   const toast = useToast();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(year.name);
   const [busy, setBusy] = useState(false);
+  const [showSections, setShowSections] = useState(false);
+  const clean = cleanBatchName(name);
+  const upcoming = !year.isCurrent && !year.endedAt;
 
   const save = async (event) => {
     event.preventDefault();
-    if (!validName(name) || busy) return;
+    if (!clean || busy) return;
     setBusy(true);
     try {
-      const result = await renameTerm(year._id, name.trim());
+      const result = await renameTerm(year._id, clean);
       toast.success(`Renamed to "${result.name}".`);
       setEditing(false);
       onRenamed();
@@ -104,18 +130,18 @@ function SchoolYearRow({ year, onView, onRenamed }) {
       <div className="terms-list__main">
         {editing ? (
           <form className="school-year-rename" onSubmit={save}>
-            <TextInput label="School year name" value={name} onChange={(e) => setName(e.target.value)} minLength={SCHOOL_YEAR_NAME_MIN} maxLength={SCHOOL_YEAR_NAME_MAX} hint={`${SCHOOL_YEAR_NAME_MIN} to ${SCHOOL_YEAR_NAME_MAX} characters, for example A.Y. 2026-2027`} autoFocus required />
+            <TextInput label="Batch name" value={name} onChange={(e) => setName(e.target.value)} maxLength={20} hint={BATCH_HINT} error={name && !clean ? 'Use the form A.Y. 2027-2028.' : undefined} autoFocus required />
             <div className="school-year-rename__actions">
-              <Button type="submit" size="sm" className="touch-44" isLoading={busy} disabled={!validName(name)}>Save</Button>
+              <Button type="submit" size="sm" className="touch-44" isLoading={busy} disabled={!clean}>Save</Button>
               <Button type="button" size="sm" variant="ghost" className="touch-44" onClick={() => { setEditing(false); setName(year.name); }}>Cancel</Button>
             </div>
           </form>
         ) : (
           <>
             <strong>{year.name}</strong>{' '}
-            {year.isCurrent ? <StatusPill tone="green">Current</StatusPill> : <StatusPill tone="neutral">Ended</StatusPill>}
+            {year.isCurrent ? <StatusPill tone="green">Current</StatusPill> : upcoming ? <StatusPill tone="blue">Not started</StatusPill> : <StatusPill tone="neutral">Ended</StatusPill>}
             <p className="text-muted text-sm">
-              {formatDate(year.startedAt)}{year.endedAt ? ` to ${formatDate(year.endedAt)}` : ' to now'}
+              {upcoming ? 'Created, not current yet' : `${formatDate(year.startedAt)}${year.endedAt ? ` to ${formatDate(year.endedAt)}` : ' to now'}`}
               {` · ${year.sections ?? 0} section${year.sections === 1 ? '' : 's'}`}
               {year.snapshot ? ` · ${year.snapshot.modules} module${year.snapshot.modules === 1 ? '' : 's'}, ${year.snapshot.lessons} lesson${year.snapshot.lessons === 1 ? '' : 's'} saved` : ''}
             </p>
@@ -125,19 +151,23 @@ function SchoolYearRow({ year, onView, onRenamed }) {
       {!editing && (
         <div className="terms-list__actions">
           <Button className="touch-44" size="sm" variant="ghost" icon="edit" onClick={() => setEditing(true)} aria-label={`Rename ${year.name}`}>Rename</Button>
+          <Button className="touch-44" size="sm" variant="ghost" icon="users" onClick={() => setShowSections((v) => !v)} aria-expanded={showSections} aria-label={`Sections in ${year.name}`}>Sections</Button>
+          {upcoming && <Button className="touch-44" size="sm" variant="secondary" icon="play" onClick={() => onMakeCurrent(year)}>Make current</Button>}
           {year.snapshot
             ? <Button className="touch-44" size="sm" variant="secondary" icon="eye" onClick={() => onView(year)}>View snapshot</Button>
-            : <span className="text-muted text-sm">{year.isCurrent ? 'The snapshot is saved when this school year ends.' : 'No snapshot.'}</span>}
+            : !upcoming && <span className="text-muted text-sm">{year.isCurrent ? 'The snapshot is saved when this batch ends.' : 'No snapshot.'}</span>}
         </div>
       )}
+      {showSections && <div className="terms-list__sections"><BatchSections year={year} /></div>}
     </li>
   );
 }
 
 /**
- * School years (the admin only): start a new school year, rename one, and view
- * each ended school year's snapshot, read only. The course runs once a year,
- * so a school year is the "batch" of its sections and students.
+ * School years (the admin only). The course runs once a year, so a
+ * school year is the "batch" of its sections and
+ * students: create the next batch, make it current, see the sections in each,
+ * rename one, and view each ended batch's snapshot, read only.
  */
 export default function SchoolYearsPage() {
   useDocumentTitle('School years');
@@ -146,14 +176,15 @@ export default function SchoolYearsPage() {
   const admin = isAdmin(user);
   const [years, setYears] = useState(null);
   const [error, setError] = useState(null);
-  const [name, setName] = useState(() => schoolYearName());
-  const [confirm, setConfirm] = useState(false);
+  const [name, setName] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [confirm, setConfirm] = useState(null); // the batch to make current
   const [busy, setBusy] = useState(false);
   const [viewing, setViewing] = useState(null);
-  // A second click while the first is on its way is ignored (the server also refuses a second school year).
+  // A second click while the first is on its way is ignored (the server also refuses a second current batch).
   const sending = useRef(false);
 
-  const load = useCallback(() => listTerms().then(setYears).catch(setError), []);
+  const load = useCallback(() => listTerms().then((list) => { setYears(list); setName((n) => n || nextBatchName(list.map((t) => t.name))); }).catch(setError), []);
   useEffect(() => { if (admin) load(); }, [admin, load]);
 
   // Instructors go to their dashboard: this page is for the admin.
@@ -162,51 +193,66 @@ export default function SchoolYearsPage() {
   if (error && !years) return <ErrorState error={error} onRetry={load} />;
   if (!years) return <LoadingState label="Loading school years…" />;
   const current = years.find((t) => t.isCurrent) ?? null;
+  const clean = cleanBatchName(name);
 
-  const start = async () => {
-    if (sending.current) return;
-    sending.current = true;
-    setBusy(true);
+  const create = async (event) => {
+    event.preventDefault();
+    if (!clean || creating) return;
+    setCreating(true);
     try {
-      const result = await startTerm(name.trim(), current?._id ?? null);
-      toast.success(`"${result.term.name}" has started. A snapshot of "${result.ended.name}" was saved.`);
-      setConfirm(false);
+      const made = await createBatch(clean);
+      toast.success(`"${made.name}" was created. Make it current when the school year starts.`);
+      setName('');
       await load();
     } catch (err) {
       toast.error(err.message);
-      setConfirm(false);
-      await load();
     } finally {
+      setCreating(false);
+    }
+  };
+
+  const makeCurrent = async () => {
+    if (sending.current || !confirm) return;
+    sending.current = true;
+    setBusy(true);
+    try {
+      const result = await makeBatchCurrent(confirm._id, current?._id ?? null);
+      toast.success(`"${result.term.name}" is now the current batch. A snapshot of "${result.ended.name}" was saved.`);
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setConfirm(null);
       sending.current = false;
       setBusy(false);
+      await load();
     }
   };
 
   return (
     <div className="page terms-page">
-      <PageHeader title="School years" subtitle="The course runs once a year. Each school year keeps its sections and students, and a read only snapshot of the modules and lessons as they were when it ended." />
-      <Card title="Start new school year" icon="refresh">
-        <p className="text-muted">The current school year ends and a snapshot of every module and lesson is saved. Its sections and students stay in it. The new school year starts with no sections, so instructors create or claim sections for it. The live content does not change and students keep all their results.</p>
-        <form className="terms-start" onSubmit={(e) => { e.preventDefault(); if (validName(name)) setConfirm(true); }}>
-          <TextInput label="Name of the new school year" value={name} onChange={(e) => setName(e.target.value)} minLength={SCHOOL_YEAR_NAME_MIN} maxLength={SCHOOL_YEAR_NAME_MAX} placeholder="For example: A.Y. 2027-2028" required />
-          <Button type="submit" className="touch-44" icon="play" disabled={!validName(name) || busy}>Start new school year</Button>
+      <PageHeader title="School years" subtitle="The course runs once a year. Each batch keeps its sections and students, and a read only snapshot of the modules and lessons as they were when it ended. Modules are shared by every batch." />
+      <Card title="Create the next batch" icon="plus">
+        <p className="text-muted">Create the batch ahead of time. Nothing changes until you make it current: then the current batch ends, its snapshot is saved, and new sections and registrations use the new batch. Students keep all their results.</p>
+        <form className="terms-start" onSubmit={create}>
+          <TextInput label="Batch name" value={name} onChange={(e) => setName(e.target.value)} maxLength={20} placeholder="A.Y. 2027-2028" hint={BATCH_HINT} error={name && !clean ? 'Use the form A.Y. 2027-2028.' : undefined} required />
+          <Button type="submit" className="touch-44" icon="plus" isLoading={creating} disabled={!clean}>Create batch</Button>
         </form>
       </Card>
-      <Card title="All school years" icon="clock">
+      <Card title="All batches" icon="clock">
         <ul className="terms-list">
-          {years.map((t) => <SchoolYearRow key={t._id} year={t} onView={setViewing} onRenamed={load} />)}
+          {years.map((t) => <SchoolYearRow key={t._id} year={t} onView={setViewing} onRenamed={load} onMakeCurrent={setConfirm} />)}
         </ul>
       </Card>
       {viewing && <SnapshotView key={viewing._id} term={viewing} onClose={() => setViewing(null)} />}
       <ConfirmDialog
-        isOpen={confirm}
-        onClose={() => setConfirm(false)}
-        onConfirm={start}
+        isOpen={Boolean(confirm)}
+        onClose={() => setConfirm(null)}
+        onConfirm={makeCurrent}
         isLoading={busy}
         variant="primary"
-        title={`Start "${name.trim()}"?`}
-        message={`"${current?.name ?? 'The current school year'}" ends now and its snapshot is saved. Its sections and students stay in it. New games count in the new school year. Nothing in the live content or in students' results changes.`}
-        confirmLabel="Start new school year"
+        title={`Make "${confirm?.name ?? ''}" current?`}
+        message={`"${current?.name ?? 'The current batch'}" ends now and its snapshot is saved. Its sections and students stay in it. New sections and registrations use "${confirm?.name ?? ''}". Nothing in the live content or in students' results changes.`}
+        confirmLabel="Make current"
       />
     </div>
   );

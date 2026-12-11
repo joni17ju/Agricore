@@ -1,4 +1,5 @@
 import { ActivityLog, Lesson, Mission, Module } from '../models/index.js';
+import { formatSectionLabel } from '../utils/sectionLabel.js';
 import { withArchived } from '../models/archivable.js';
 import { GAME_SETTINGS } from '../constants/gameSettings.js';
 import { httpError, toObjectId } from '../utils/http.js';
@@ -82,7 +83,7 @@ export function sentenceOf(entry, levelOf) {
     case 'settings': {
       const level = levelOf.get(String(entry.entityId));
       const where = level ? `Level ${level}` : 'a level';
-      const section = entry.details?.sectionName ? ` for ${entry.details.sectionName}` : '';
+      const section = entry.details?.sectionName ? ` for ${formatSectionLabel(entry.details, { inline: true })}` : '';
       const changes = entry.details?.changes ?? [];
       if (!changes.length) return `changed the game settings of ${where}${section}`;
       const parts = changes.map((c) => {

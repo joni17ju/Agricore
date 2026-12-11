@@ -13,6 +13,8 @@ import { ClosedSectionsBanner } from '../../components/instructor/SectionPasswor
 import { useClosedSections } from '../../hooks/useClosedSections.js';
 import { ALL, UNASSIGNED, defaultView, requestsFor } from '../../utils/accountRequests.js';
 import { formatDate } from '../../utils/format.js';
+import { formatSectionLabel } from '../../utils/sectionLabel.js';
+import BatchBadge from '../../components/common/BatchBadge.jsx';
 
 /**
  * Students waiting to be approved, per section.
@@ -67,7 +69,7 @@ export default function AccountRequestsPage() {
     setIsApprovingAll(true);
     try {
       const { approved } = await approveAllInSection(currentSection._id);
-      toast.success(`${approved} student${approved === 1 ? '' : 's'} in ${currentSection.sectionName} can now sign in.`);
+      toast.success(`${approved} student${approved === 1 ? '' : 's'} in ${formatSectionLabel(currentSection, { inline: true })} can now sign in.`);
       requests.reload();
     } catch (err) {
       toast.error(err.message);
@@ -82,7 +84,7 @@ export default function AccountRequestsPage() {
 
   const total = data.requests.length;
   const views = [
-    ...data.sections.map((s) => ({ id: s._id, label: s.sectionName, count: s.pendingCount })),
+    ...data.sections.map((s) => ({ id: s._id, label: formatSectionLabel(s), count: s.pendingCount })),
     ...(data.unassigned.pendingCount > 0 ? [{ id: UNASSIGNED, label: 'Unassigned', count: data.unassigned.pendingCount }] : []),
     { id: ALL, label: 'All my sections', count: total },
   ];
@@ -99,7 +101,7 @@ export default function AccountRequestsPage() {
         </span>
       ),
     },
-    { key: 'section', header: 'Section', render: (student) => <span className="request-section">{student.sectionName}{student.unassigned ? ' (unassigned)' : ''}</span> },
+    { key: 'section', header: 'Section', render: (student) => <span className="request-section"><BatchBadge section={student} />{student.unassigned ? ' (unassigned)' : ''}</span> },
     { key: 'email', header: 'Email Address' },
     { key: 'schoolId', header: 'School ID', render: (student) => student.schoolId ?? 'Not set' },
     { key: 'requested', header: 'Requested', render: (student) => (student.createdAt ? formatDate(student.createdAt) : 'Not set') },
@@ -149,7 +151,7 @@ export default function AccountRequestsPage() {
 
       <Card
         className="anim-fade-up"
-        title={currentSection ? currentSection.sectionName : view === UNASSIGNED ? 'Unassigned requests' : 'All my sections'}
+        title={currentSection ? formatSectionLabel(currentSection) : view === UNASSIGNED ? 'Unassigned requests' : 'All my sections'}
         icon="user-check"
         actions={
           currentSection && rows.length > 0 ? (
@@ -168,7 +170,7 @@ export default function AccountRequestsPage() {
           <EmptyState
             icon="user-check"
             title="No pending requests"
-            message={currentSection ? `Nobody is waiting to join ${currentSection.sectionName}.` : 'New student sign-ups for your sections will show up here.'}
+            message={currentSection ? `Nobody is waiting to join ${formatSectionLabel(currentSection, { inline: true })}.` : 'New student sign-ups for your sections will show up here.'}
           />
         ) : (
           <DataTable columns={columns} rows={rows} getRowKey={(student) => student._id} pageSize={10} />
@@ -182,7 +184,7 @@ export default function AccountRequestsPage() {
         title="Reject this request?"
         message={
           rejecting
-            ? `${rejecting.firstName} ${rejecting.lastName}'s request to join ${rejecting.sectionName} will be deleted. They can sign up again with the same email and school ID.`
+            ? `${rejecting.firstName} ${rejecting.lastName}'s request to join ${formatSectionLabel(rejecting, { inline: true })} will be deleted. They can sign up again with the same email and school ID.`
             : ''
         }
         confirmLabel="Reject"
@@ -193,8 +195,8 @@ export default function AccountRequestsPage() {
         onConfirm={confirmApproveAll}
         isLoading={isApprovingAll}
         variant="primary"
-        title={`Approve all requests for ${currentSection?.sectionName ?? 'this section'}?`}
-        message={`${rows.length} student${rows.length === 1 ? '' : 's'} will be able to sign in to ${currentSection?.sectionName ?? 'this section'}. Requests for your other sections are not changed.`}
+        title={`Approve all requests for ${currentSection ? formatSectionLabel(currentSection, { inline: true }) : 'this section'}?`}
+        message={`${rows.length} student${rows.length === 1 ? '' : 's'} will be able to sign in to ${currentSection ? formatSectionLabel(currentSection, { inline: true }) : 'this section'}. Requests for your other sections are not changed.`}
         confirmLabel="Approve all"
       />
     </div>

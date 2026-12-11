@@ -10,6 +10,7 @@ import { useToast } from '../../context/ToastContext.jsx';
 import { formatDay, formatWhen } from '../../components/instructor/EditorLine.jsx';
 import { CHANGES_NOTE, GAME_SETTINGS } from '../../constants/gameSettings.js';
 import { getSectionSettings, listSettingSections, saveLevelSettings } from '../../services/gameSettingsService.js';
+import { formatSectionLabel } from '../../utils/sectionLabel.js';
 
 const say = (key, v) => (GAME_SETTINGS[key].type === 'boolean' ? (v ? 'shown' : 'hidden') : `${v}${GAME_SETTINGS[key].unit === '%' ? '' : ' '}${GAME_SETTINGS[key].unit}`);
 
@@ -136,7 +137,7 @@ export default function GameSettingsPage() {
               label="Section"
               value={sectionId}
               onChange={(e) => { setSectionId(e.target.value); setModuleId(''); setMissionId(''); }}
-              options={sections.map((s) => ({ value: String(s._id), label: s.sectionName }))}
+              options={sections.map((s) => ({ value: String(s._id), label: formatSectionLabel(s) }))}
             />
           </div>
           {!data && <LoadingState compact label="Loading the settings…" />}

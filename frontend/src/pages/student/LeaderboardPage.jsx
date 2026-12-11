@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, PageHeader, SkeletonBlock } from '../../compone
 import { SelectInput } from '../../components/common/Form.jsx';
 import Tabs from '../../components/common/Tabs.jsx';
 import { LeaderboardTable, Podium } from '../../components/leaderboard/Leaderboard.jsx';
+import { formatSectionLabel } from '../../utils/sectionLabel.js';
 
 const PERIOD_TABS = [
   { value: LEADERBOARD_PERIODS.OVERALL, label: 'Overall Rank', icon: 'trophy' },
@@ -50,7 +51,7 @@ export default function LeaderboardPage() {
     <div className="page">
       <PageHeader
         title="Leaderboard"
-        subtitle={data ? `${data.section.sectionName} · rankings are visible only within your section` : 'Section rankings'}
+        subtitle={data ? `${formatSectionLabel(data.section)} · rankings are visible only within your section` : 'Section rankings'}
         actions={
           isModuleBoard && (
             <div className="inline-select">

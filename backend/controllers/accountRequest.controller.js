@@ -3,6 +3,7 @@ import { httpError, toObjectId } from '../utils/http.js';
 import { requestScope } from '../utils/instructorSections.js';
 import { notifyAccountApproved } from '../utils/notify.js';
 import { queueApprovalEmail } from '../utils/approvalEmail.js';
+import { withBatchName } from '../utils/sectionLabel.js';
 
 /**
  * Account requests, per section.
@@ -46,10 +47,12 @@ export async function listAccountRequests(req, res) {
   const scope = await requestScope(req.user);
   const [pending, ownSections] = await Promise.all([
     User.find({ role: 'student', status: 'pending' }).select(REQUEST_FIELDS).sort({ createdAt: 1 }).lean(),
-    Section.find({ _id: { $in: [...scope.own] } }).select('sectionName').sort({ sectionName: 1 }).lean(),
+    Section.find({ _id: { $in: [...scope.own] } }).select('sectionName termId').sort({ sectionName: 1 }).lean().then(withBatchName),
   ]);
   const visible = pending.filter((s) => scope.allows(s.sectionId));
-  const names = new Map((await Section.find({ _id: { $in: visible.map((s) => s.sectionId).filter(Boolean) } }).select('sectionName').lean()).map((s) => [String(s._id), s.sectionName]));
+  const found = await withBatchName(await Section.find({ _id: { $in: visible.map((s) => s.sectionId).filter(Boolean) } }).select('sectionName termId').lean());
+  const names = new Map(found.map((s) => [String(s._id), s.sectionName]));
+  const years = new Map(found.map((s) => [String(s._id), s.schoolYear]));
   const requests = visible.map((s) => {
     const own = scope.own.has(String(s.sectionId));
     return {
@@ -62,11 +65,12 @@ export async function listAccountRequests(req, res) {
       createdAt: s.createdAt,
       sectionId: s.sectionId ?? null,
       sectionName: names.get(String(s.sectionId)) ?? 'No section',
+      schoolYear: years.get(String(s.sectionId)) ?? null,
       unassigned: !own,
     };
   });
   res.json({
-    sections: ownSections.map((s) => ({ _id: s._id, sectionName: s.sectionName, pendingCount: requests.filter((r) => !r.unassigned && String(r.sectionId) === String(s._id)).length })),
+    sections: ownSections.map((s) => ({ _id: s._id, sectionName: s.sectionName, schoolYear: s.schoolYear, pendingCount: requests.filter((r) => !r.unassigned && String(r.sectionId) === String(s._id)).length })),
     unassigned: { pendingCount: requests.filter((r) => r.unassigned).length },
     requests,
   });

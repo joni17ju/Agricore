@@ -11,6 +11,8 @@ import Button, { IconButton } from '../../components/common/Button.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import Card from '../../components/common/Card.jsx';
 import { Avatar, CountUp, ErrorState, LoadingState } from '../../components/common/Display.jsx';
+import { formatSectionLabel } from '../../utils/sectionLabel.js';
+import BatchBadge from '../../components/common/BatchBadge.jsx';
 import {
   BlindspotList,
   SectionFilter,
@@ -37,7 +39,7 @@ export default function InstructorDashboard() {
   if (isLoading && !data) return <LoadingState label="Loading dashboard…" />;
   if (error) return <ErrorState error={error} onRetry={reload} />;
 
-  const sectionLabel = sectionId ? data.sections.find((s) => s._id === sectionId)?.sectionName : 'All assigned sections';
+  const sectionLabel = sectionId ? formatSectionLabel(data.sections.find((s) => s._id === sectionId)) : 'All assigned sections';
 
   return (
     <div className="page">
@@ -100,7 +102,7 @@ export default function InstructorDashboard() {
                 <Avatar firstName={student.firstName} lastName={student.lastName} size={30} src={student.avatarUrl} />
                 <span>
                   <strong>{student.firstName} {student.lastName}</strong>
-                  <small>{student.sectionName} · {student.email}</small>
+                  <small><BatchBadge section={student} /> · {student.email}</small>
                 </span>
               </li>
             ))}

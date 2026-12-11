@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import { sectionLabelById } from '../utils/sectionLabel.js';
 import { Section, User } from '../models/index.js';
 import { issueToken } from '../middleware/auth.js';
 import { httpError, toObjectId } from '../utils/http.js';
@@ -98,9 +99,9 @@ export async function login(req, res) {
    */
   if (awaitingEmailCode(user)) throw unverifiedLoginError(user);
   if (user.status === 'pending') {
-    const section = user.sectionId ? await Section.findById(user.sectionId).select('sectionName').lean() : null;
+    const section = user.sectionId ? await sectionLabelById(user.sectionId, { inline: true, fallback: '' }) : '';
     const error = httpError(403, section
-      ? `Waiting for approval from your instructor in ${section.sectionName}.`
+      ? `Waiting for approval from your instructor in ${section}.`
       : 'Your account is waiting for approval by your instructor.');
     error.code = 'pending_approval';
     throw error;

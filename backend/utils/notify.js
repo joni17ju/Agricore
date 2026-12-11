@@ -1,4 +1,5 @@
 import { Notification, NOTIFICATION_TYPES, User } from '../models/index.js';
+import { sectionLabelById } from './sectionLabel.js';
 import { instructorsOfSection } from './instructorSections.js';
 
 /**
@@ -129,13 +130,14 @@ export async function notifyAccountRequest(student, section) {
     console.error('[notify] could not resolve section instructors', error.message);
   }
   if (instructors.length === 0) instructors = await activeInstructors();
-  const sectionName = section?.sectionName ?? 'a section';
+  // The section with its batch, for example "BSA 1-A (A.Y. 2026-2027)".
+  const sectionLabel = section?._id ? await sectionLabelById(section._id, { inline: true }) : 'a section';
   return create(
     instructors.map((instructor) => ({
       userId: instructor._id,
       type: NOTIFICATION_TYPES.ACCOUNT_REQUEST,
       title: 'New account request',
-      body: `${student.firstName} ${student.lastName} asked to join ${sectionName}.`,
+      body: `${student.firstName} ${student.lastName} asked to join ${sectionLabel}.`,
       link: section?._id ? `/instructor/requests?section=${section._id}` : '/instructor/requests',
       meta: { studentId: String(student._id), sectionId: section?._id ? String(section._id) : null },
     })),

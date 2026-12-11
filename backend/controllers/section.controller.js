@@ -6,6 +6,7 @@ import { assertGoodSectionPassword, sectionPasswordFields } from '../utils/secti
 import { assertSectionNameFree, cleanSectionName, createSectionFor } from '../utils/sectionSetup.js';
 import { sectionYearFilter } from '../utils/terms.js';
 import { Term } from '../models/index.js';
+import { batchNamesOf, withBatchName } from '../utils/sectionLabel.js';
 
 /** Each section with its school year's name and whether that year is the current one. */
 async function withSchoolYear(sections) {
@@ -35,7 +36,7 @@ export async function listSections(req, res) {
  */
 export async function listSectionOptions(req, res) {
   // The sections of the current school year: open ones can be joined; the others show as "not open yet".
-  const sections = await Section.find(await sectionYearFilter()).select('sectionName instructorId joinPasswordSetAt').sort({ sectionName: 1 }).lean();
+  const sections = await Section.find(await sectionYearFilter()).select('sectionName instructorId joinPasswordSetAt termId').sort({ sectionName: 1 }).lean();
   const unassigned = new Set((await unassignedSectionIds({ currentYearOnly: true })).map(String));
   const ids = sections.map((s) => s._id);
   const instructors = await User.find({
@@ -49,9 +50,12 @@ export async function listSectionOptions(req, res) {
       ?? instructors.find((u) => (u.assignedSectionIds ?? []).some((id) => String(id) === String(section._id)));
     return teacher ? `Prof. ${teacher.firstName} ${teacher.lastName}` : null;
   };
-  res.json(sections.map((section) => ({
+  const years = await batchNamesOf(sections);
+  res.json(sections.map((section, i) => ({
     _id: section._id,
     sectionName: section.sectionName,
+    // The batch (school year) the section belongs to: the registration list shows it.
+    schoolYear: years[i],
     instructorName: nameFor(section),
     // Open only with a password and, when it names an instructor, one who is active with a confirmed email.
     isOpen: Boolean(section.joinPasswordSetAt) && (!section.instructorId || instructors.some((u) => String(u._id) === String(section.instructorId))),
@@ -62,7 +66,8 @@ export async function listSectionOptions(req, res) {
 
 /** GET /api/sections/:id */
 export async function getSection(req, res) {
-  res.json(await findOr404(Section, req.params.id, 'Section'));
+  const [section] = await withSchoolYear([await findOr404(Section, req.params.id, 'Section')]);
+  res.json(section);
 }
 
 /**
@@ -181,8 +186,8 @@ export async function setSectionPassword(req, res) {
  */
 export async function listUnassignedSections(req, res) {
   const ids = await unassignedSectionIds({ currentYearOnly: true });
-  const sections = await Section.find({ _id: { $in: ids } }).select('sectionName joinPasswordSetAt').sort({ sectionName: 1 }).lean();
-  res.json(sections.map((s) => ({ _id: s._id, sectionName: s.sectionName, isOpen: Boolean(s.joinPasswordSetAt) })));
+  const sections = await withBatchName(await Section.find({ _id: { $in: ids } }).select('sectionName joinPasswordSetAt termId').sort({ sectionName: 1 }).lean());
+  res.json(sections.map((s) => ({ _id: s._id, sectionName: s.sectionName, schoolYear: s.schoolYear, isOpen: Boolean(s.joinPasswordSetAt) })));
 }
 
 /**
@@ -209,5 +214,5 @@ export async function claimSection(req, res) {
   );
   if (done.modifiedCount !== 1) throw httpError(409, 'This section already has an instructor, so it cannot be claimed.');
   await User.updateOne({ _id: req.user._id }, { $addToSet: { assignedSectionIds: id } });
-  res.json({ claimed: true, _id: id, sectionName: section.sectionName, isOpen: true });
+  res.json({ claimed: true, _id: id, sectionName: section.sectionName, schoolYear: (await batchNamesOf([section]))[0], isOpen: true });
 }

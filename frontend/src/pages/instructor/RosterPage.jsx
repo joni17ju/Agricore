@@ -22,6 +22,8 @@ import { SchoolYearFilter, SectionFilter } from '../../components/instructor/Ins
 import { useSchoolYears } from '../../hooks/useSchoolYears.js';
 import { ClosedSectionsBanner } from '../../components/instructor/SectionPasswordNotice.jsx';
 import { useClosedSections } from '../../hooks/useClosedSections.js';
+import { formatSectionLabel } from '../../utils/sectionLabel.js';
+import BatchBadge from '../../components/common/BatchBadge.jsx';
 
 const STATUS_TONES = { active: 'green', inactive: 'neutral', pending: 'amber' };
 
@@ -56,7 +58,7 @@ export default function RosterPage() {
     [allSections, yearId, yearOf],
   );
   const sectionOf = (id) => allSections.find((s) => s._id === id) ?? null;
-  const sectionName = (id) => sectionOf(id)?.sectionName ?? 'No section';
+  const sectionName = (id) => formatSectionLabel(sectionOf(id));
 
   /*
    * The roster list and the per-student analytics load independently, and the
@@ -156,8 +158,7 @@ export default function RosterPage() {
       header: 'Section',
       render: (s) => (analyticsPending ? <Skeleton width="4.5rem" label="Loading section" /> : (
         <span className="cell-section">
-          {sectionName(s.sectionId)}
-          {yearOf(sectionOf(s.sectionId)) && <span className="cell-section__year">{yearOf(sectionOf(s.sectionId)).name}</span>}
+          <BatchBadge section={sectionOf(s.sectionId)} batch={yearOf(sectionOf(s.sectionId))?.name} />
         </span>
       )),
     },

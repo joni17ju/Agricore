@@ -2,6 +2,7 @@ import { Section, User } from '../models/index.js';
 import { approvalEmail } from '../mail/approvalEmail.js';
 import { isEmailConfigured, sendEmail } from '../mail/send.js';
 import { siteUrlFrom } from '../mail/layout.js';
+import { sectionLabelById } from './sectionLabel.js';
 
 /**
  * The "your account is approved" email to a student.
@@ -81,11 +82,12 @@ export async function sendApprovalEmail(userId, { approverId = null } = {}) {
     );
     if (claim.modifiedCount !== 1) return 'skipped';
 
-    const section = user.sectionId ? await Section.findById(user.sectionId).select('sectionName').lean() : null;
+    // The section with its batch, for example "BSA 1-A (A.Y. 2026-2027)".
+    const sectionLabel = user.sectionId ? await sectionLabelById(user.sectionId, { inline: true, fallback: '' }) : '';
     const content = approvalEmail({
       firstName: user.firstName,
       instructorName: await instructorNameFor(approverId, user.sectionId),
-      sectionName: section?.sectionName,
+      sectionName: sectionLabel || undefined,
       siteUrl: siteUrlFrom(),
     });
 

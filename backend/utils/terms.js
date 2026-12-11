@@ -31,6 +31,21 @@ export function cleanSchoolYearName(name) {
   return clean;
 }
 
+/**
+ * A batch (school year) name in the one allowed form, "A.Y. 2027-2028": two
+ * years, the second one after the first. "2027-2028" and "AY 2027-2028" are
+ * accepted and written out in full. Anything else is a 400.
+ */
+export const BATCH_NAME_RE = /^A\.Y\. (\d{4})-(\d{4})$/;
+export function cleanBatchName(name) {
+  const text = String(name ?? '').trim().replace(/\s+/g, ' ');
+  const m = /^(?:A\.?\s?Y\.?\s*)?(\d{4})\s*-\s*(\d{4})$/i.exec(text);
+  if (!m || Number(m[2]) !== Number(m[1]) + 1) {
+    throw httpError(400, 'Write the batch as A.Y. 2027-2028: two years, the second one right after the first.');
+  }
+  return `A.Y. ${m[1]}-${m[2]}`;
+}
+
 async function assertSchoolYearNameFree(name, ignoreId = null) {
   const clash = await Term.exists({ name: new RegExp(`^${escapeRegex(name)}$`, 'i'), ...(ignoreId ? { _id: { $ne: ignoreId } } : {}) });
   if (clash) throw httpError(409, 'A school year with this name already exists. Choose another name.');
@@ -55,7 +70,7 @@ export async function sectionYearFilter(termId) {
 
 /** The admin renames a school year (logged in the activity log). */
 export async function renameTerm({ id, name, user }) {
-  const clean = cleanSchoolYearName(name);
+  const clean = cleanBatchName(name);
   const term = await Term.findById(id);
   if (!term) throw httpError(404, 'School year not found.');
   if (term.name === clean) return term.toObject();
@@ -126,10 +141,21 @@ export async function snapshotTerm(termId, user) {
  * so a repeated click (or two admins at once) cannot start two terms: only
  * one request can close that term, the other gets 409.
  */
-export async function startNewTerm({ name, expectedCurrentId, user }) {
+export async function startNewTerm({ name, expectedCurrentId, user, existingId = null }) {
   // No name given: named from today's date ("A.Y. 2027-2028").
-  const clean = cleanSchoolYearName(String(name ?? '').trim() || schoolYearName());
-  await assertSchoolYearNameFree(clean);
+  let clean;
+  let existing = null;
+  if (existingId) {
+    // "Make current" on a batch the admin created ahead of time.
+    existing = await Term.findById(existingId).lean();
+    if (!existing) throw httpError(404, 'School year not found.');
+    if (existing.isCurrent) throw httpError(409, 'This batch is already the current one.');
+    if (existing.endedAt) throw httpError(409, 'This batch has ended. An ended batch cannot be current again.');
+    clean = existing.name;
+  } else {
+    clean = cleanBatchName(String(name ?? '').trim() || schoolYearName());
+    await assertSchoolYearNameFree(clean);
+  }
   const current = await Term.findOne({ isCurrent: true }).lean();
   if (!current) throw httpError(409, 'There is no current school year yet. Run the school year install first.');
   if (String(current._id) !== String(expectedCurrentId ?? '')) {
@@ -143,7 +169,10 @@ export async function startNewTerm({ name, expectedCurrentId, user }) {
   let term;
   try {
     modules = await snapshotTerm(current._id, user);
-    term = await Term.create({ name: clean, startedAt: now, isCurrent: true, startedBy: user?._id ?? null });
+    term = existing
+      ? await Term.findOneAndUpdate({ _id: existing._id, isCurrent: false, endedAt: null }, { $set: { isCurrent: true, startedAt: now, startedBy: user?._id ?? null } }, { returnDocument: 'after' })
+      : await Term.create({ name: clean, startedAt: now, isCurrent: true, startedBy: user?._id ?? null });
+    if (!term) throw httpError(409, 'The school year has already changed. Reload the page to see the current school year.');
   } catch (error) {
     // Put the old school year back, so a failed start leaves things as they were.
     await Term.updateOne({ _id: current._id }, { $set: { isCurrent: true, endedAt: null } }).catch(() => {});
@@ -158,4 +187,24 @@ export async function startNewTerm({ name, expectedCurrentId, user }) {
     summary: `Ended "${current.name}" (snapshot of ${modules} module${modules === 1 ? '' : 's'} saved) and started "${term.name}".`,
   });
   return { term, ended: closed.toObject(), modules };
+}
+
+/**
+ * The admin creates the next batch ahead of time ("A.Y. 2027-2028"). It is
+ * not current and has not started: new sections keep joining the current
+ * batch until the admin makes this one current (which ends the old one).
+ */
+export async function createBatch({ name, user }) {
+  const clean = cleanBatchName(name);
+  await assertSchoolYearNameFree(clean);
+  const term = await Term.create({ name: clean, startedAt: new Date(), isCurrent: false, endedAt: null, startedBy: null });
+  await logActivity({
+    entityType: 'term',
+    entityId: term._id,
+    entityTitle: clean,
+    action: 'create-term',
+    actor: actorOf(user),
+    summary: `Created the batch "${clean}" (not current yet).`,
+  });
+  return term.toObject();
 }

@@ -23,6 +23,9 @@ import Icon from '../../components/common/Icon.jsx';
 import { ConfirmDialog } from '../../components/common/Modal.jsx';
 import { ClaimSectionModal, SectionFormModal, SectionPasswordModal } from '../../components/instructor/ManagementModals.jsx';
 import { ClosedSectionsBanner, TemporaryPasswordBanner } from '../../components/instructor/SectionPasswordNotice.jsx';
+import { formatSectionLabel } from '../../utils/sectionLabel.js';
+import { schoolYearName } from '../../utils/schoolYear.js';
+import BatchBadge from '../../components/common/BatchBadge.jsx';
 
 /** The register page students go to; shown in the join instructions. */
 const registerUrl = () => `${window.location.origin}/register`;
@@ -35,7 +38,7 @@ const registerUrl = () => `${window.location.origin}/register`;
 function MySections({ mine, unassigned, onCreate, onChangePassword, onClaim }) {
   const toast = useToast();
   const copy = async (section) => {
-    const text = joinInstructions(section.sectionName, registerUrl());
+    const text = joinInstructions(formatSectionLabel(section), registerUrl());
     try {
       await navigator.clipboard.writeText(text);
       toast.success('Join instructions copied. Paste them in your class group chat.');
@@ -61,7 +64,7 @@ function MySections({ mine, unassigned, onCreate, onChangePassword, onClaim }) {
           {mine.map((s) => (
             <li key={s._id} className="my-sections__row">
               <div className="my-sections__name">
-                <strong>{s.sectionName} <SchoolYearChip year={s.schoolYear} /></strong>
+                <strong><BatchBadge section={s} /></strong>
                 <small>
                   {s.studentCount} student{s.studentCount === 1 ? '' : 's'}
                   {s.pendingCount > 0 ? ` · ${s.pendingCount} waiting` : ''}
@@ -92,11 +95,11 @@ function MySections({ mine, unassigned, onCreate, onChangePassword, onClaim }) {
             {unassigned.map((s) => (
               <li key={s._id} className="my-sections__row">
                 <div className="my-sections__name">
-                  <strong>{s.sectionName}</strong>
+                  <strong><BatchBadge section={s} /></strong>
                   <small>No instructor yet</small>
                 </div>
                 <div className="my-sections__actions">
-                  <Button size="sm" icon="user-check" onClick={() => onClaim(s)} aria-label={`Claim ${s.sectionName}`}>Claim</Button>
+                  <Button size="sm" icon="user-check" onClick={() => onClaim(s)} aria-label={`Claim ${formatSectionLabel(s)}`}>Claim</Button>
                 </div>
               </li>
             ))}
@@ -108,10 +111,6 @@ function MySections({ mine, unassigned, onCreate, onChangePassword, onClaim }) {
 }
 
 /** The school year a section belongs to (a quiet chip; the current one in green). */
-function SchoolYearChip({ year }) {
-  if (!year) return null;
-  return <span className={`year-chip ${year.isCurrent ? 'year-chip--current' : ''}`} title={year.isCurrent ? 'This school year' : 'An earlier school year'}>{year.name}</span>;
-}
 
 export default function SectionsPage() {
   useDocumentTitle('Sections');
@@ -180,8 +179,7 @@ export default function SectionsPage() {
               <header className="section-card__header">
                 <span className="section-card__icon"><Icon name="layers" size={22} /></span>
                 <div>
-                  <h2>{section.sectionName}</h2>
-                  <SchoolYearChip year={section.schoolYear} />
+                  <h2><BatchBadge section={section} /></h2>
                   <p className="text-sm text-muted">{studentCount} students · {activeStudentCount} active · {section.joinPasswordSetAt ? 'Open' : 'Closed'}</p>
                 </div>
                 <div className="cell-actions">
@@ -220,6 +218,7 @@ export default function SectionsPage() {
         isOpen={modal?.type === 'create' || modal?.type === 'rename'}
         section={modal?.type === 'rename' ? modal.section : null}
         instructors={instructors.data ?? []}
+        batch={(sections.data ?? []).map(({ section }) => section.schoolYear).find((y) => y?.isCurrent)?.name ?? schoolYearName()}
         onClose={() => setModal(null)}
         onSubmit={(form) =>
           modal.type === 'rename'
@@ -235,14 +234,14 @@ export default function SectionsPage() {
       <ClaimSectionModal
         section={modal?.type === 'claim' ? modal.section : null}
         onClose={() => setModal(null)}
-        onSubmit={(form) => run(() => claimSection(modal.section._id, { ...form, sectionName: modal.section.sectionName }), `${modal.section.sectionName} is yours now. Share its new section password with your class.`)}
+        onSubmit={(form) => run(() => claimSection(modal.section._id, { ...form, sectionName: modal.section.sectionName }), `${formatSectionLabel(modal.section)} is yours now. Share its new section password with your class.`)}
       />
       <ConfirmDialog
         isOpen={modal?.type === 'delete'}
         onClose={() => setModal(null)}
         onConfirm={() => run(() => deleteSection(modal.section._id), 'Section deleted.').catch((err) => { toast.error(err.message); setModal(null); })}
         title="Delete section?"
-        message={`${modal?.section?.sectionName} will be removed. A section can only be deleted once every student in it has been moved somewhere else. Otherwise the server refuses and tells you how many are left.`}
+        message={`${formatSectionLabel(modal?.section, { fallback: 'This section' })} will be removed. A section can only be deleted once every student in it has been moved somewhere else. Otherwise the server refuses and tells you how many are left.`}
         confirmLabel="Delete section"
       />
     </div>

@@ -6,6 +6,8 @@ import Modal from '../common/Modal.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useClosedSections } from '../../hooks/useClosedSections.js';
 import { setPasswordPath } from '../../utils/accountRequests.js';
+import { formatSectionLabel } from '../../utils/sectionLabel.js';
+import BatchBadge from '../../components/common/BatchBadge.jsx';
 
 /**
  * Reminders for instructors whose sections have no section password yet
@@ -21,7 +23,7 @@ export function ClosedSectionsBanner({ sections }) {
       {sections.map((section) => (
         <div key={section._id} className="closed-sections-banner__row">
           <Icon name="alert" size={18} />
-          <p>Set a section password so students can join: <strong>{section.sectionName}</strong></p>
+          <p>Set a section password so students can join: <strong><BatchBadge section={section} /></strong></p>
           <Button size="sm" onClick={() => navigate(setPasswordPath(section._id))}>Set now</Button>
         </div>
       ))}
@@ -84,7 +86,7 @@ export function ClosedSectionsPrompt() {
         New students join a section by typing its section password. {closed.length === 1 ? 'This section has' : 'These sections have'} no password yet, so no new student can join:
       </p>
       <ul className="closed-sections-list">
-        {closed.map((s) => <li key={s._id}><strong>{s.sectionName}</strong></li>)}
+        {closed.map((s) => <li key={s._id}><strong><BatchBadge section={s} /></strong></li>)}
       </ul>
       <p className="text-sm text-muted">Students already in your sections are not affected.</p>
     </Modal>
@@ -92,7 +94,7 @@ export function ClosedSectionsPrompt() {
 }
 
 /** The exact reminder for a section on the school's temporary password. */
-export const temporaryPasswordText = (sectionName) => `Your section ${sectionName} uses the temporary password 1234. Change it before sharing it with students.`;
+export const temporaryPasswordText = (sectionLabel) => `Your section ${sectionLabel} uses the temporary password 1234. Change it before sharing it with students.`;
 
 /**
  * One line per section still on the temporary password (dashboard and My
@@ -109,7 +111,7 @@ export function TemporaryPasswordBanner({ sections, onChange }) {
         <div key={section._id} className="closed-sections-banner__row" data-temporary-banner>
           <Icon name="alert" size={18} />
           <span className="temporary-label">Temporary</span>
-          <p>{temporaryPasswordText(section.sectionName)}</p>
+          <p>{temporaryPasswordText(formatSectionLabel(section, { inline: true }))}</p>
           <Button size="sm" icon="lock" onClick={() => (onChange ? onChange(section) : navigate(setPasswordPath(section._id)))}>Change password</Button>
         </div>
       ))}

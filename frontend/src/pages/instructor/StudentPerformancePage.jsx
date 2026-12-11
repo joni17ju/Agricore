@@ -14,6 +14,7 @@ import { SearchInput, SelectInput } from '../../components/common/Form.jsx';
 import InfoTooltip from '../../components/common/InfoTooltip.jsx';
 import { MasteryHeatmap, PerformancePill, SchoolYearFilter, SectionFilter } from '../../components/instructor/InstructorWidgets.jsx';
 import StudentHistoryModal from '../../components/instructor/StudentHistoryModal.jsx';
+import BatchBadge from '../../components/common/BatchBadge.jsx';
 
 export default function StudentPerformancePage() {
   useDocumentTitle('Student Performance');
@@ -55,8 +56,7 @@ export default function StudentPerformancePage() {
       header: 'Section',
       render: (row) => (
         <span className="cell-section">
-          {row.section?.sectionName ?? 'No section'}
-          {yearOf(row.section) && <span className="cell-section__year">{yearOf(row.section).name}</span>}
+          <BatchBadge section={row.section} batch={yearOf(row.section)?.name} />
         </span>
       ),
     },

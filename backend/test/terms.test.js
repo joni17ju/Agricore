@@ -81,12 +81,12 @@ describe('terms and snapshots', () => {
 
   test('a repeated click or two at once never makes two terms', async () => {
     const old = await current();
-    const [a, b] = await Promise.all([startTerm(adminToken, 'Term B', old._id), startTerm(adminToken, 'Term C', old._id)]);
+    const [a, b] = await Promise.all([startTerm(adminToken, 'A.Y. 2026-2027', old._id), startTerm(adminToken, 'A.Y. 2027-2028', old._id)]);
     assert.deepEqual([a.status, b.status].sort(), [201, 409]);
     assert.equal(await ctx.models.Term.countDocuments({ isCurrent: true }), 1);
     assert.equal(await ctx.models.Term.countDocuments(), 2);
     // The same click again (the old term id) is refused.
-    assert.equal((await startTerm(adminToken, 'Term D', old._id)).status, 409);
+    assert.equal((await startTerm(adminToken, 'A.Y. 2028-2029', old._id)).status, 409);
     assert.equal(await ctx.models.Term.countDocuments(), 2);
   });
 

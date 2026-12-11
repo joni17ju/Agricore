@@ -5,6 +5,7 @@ import { listLessonOutlines } from './lesson.controller.js';
 import { missionForStudent } from '../utils/missionView.js';
 import { PLAYABLE } from '../utils/playableMissions.js';
 import { forStudentSection } from '../utils/gameSettings.js';
+import { batchNamesOf } from '../utils/sectionLabel.js';
 
 /** How many of the top ranks the dashboard's leaderboard card shows. */
 const PREVIEW_ROWS = 5;
@@ -33,7 +34,7 @@ export async function getDashboard(req, res) {
     Mission.find(PLAYABLE).sort({ lessonId: 1, levelNumber: 1 }).lean(),
     MissionAttempt.find({ studentId: user._id }).sort({ attemptedAt: -1 }).lean(),
     Progress.find({ studentId: user._id }).lean(),
-    user.sectionId ? Section.findById(user.sectionId).select('sectionName').lean() : null,
+    user.sectionId ? Section.findById(user.sectionId).select('sectionName termId').lean() : null,
     user.sectionId ? rankSection(user.sectionId, { period: 'overall', limit: 500 }) : [],
   ]);
 
@@ -55,7 +56,7 @@ export async function getDashboard(req, res) {
 
   res.json({
     user: account,
-    section: section ? { _id: section._id, sectionName: section.sectionName } : null,
+    section: section ? { _id: section._id, sectionName: section.sectionName, schoolYear: (await batchNamesOf([section]))[0] } : null,
     // Levels hidden for the student's section are left out (game settings).
     course: { modules, lessons, missions: (await forStudentSection(missions, user.sectionId)).map(missionForStudent) },
     attempts,

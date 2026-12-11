@@ -4,6 +4,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { listSections } from '../../services/sectionService.js';
 import { ErrorState, LoadingState } from '../../components/common/Display.jsx';
 import ProfileDetailsCard from '../ProfileDetailsCard.jsx';
+import { formatSectionLabel } from '../../utils/sectionLabel.js';
 
 /** Instructor account page: profile picture and the details we already hold. */
 export default function InstructorProfilePage() {
@@ -22,7 +23,7 @@ export default function InstructorProfilePage() {
         showIdNumber={false}
         extraFields={
           mine.length > 0
-            ? [{ label: 'Assigned sections', value: mine.map((section) => section.sectionName).join(' · '), icon: 'layers' }]
+            ? [{ label: 'Assigned sections', value: mine.map((section) => formatSectionLabel(section)).join(' · '), icon: 'layers' }]
             : []
         }
       />

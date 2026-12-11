@@ -6,6 +6,7 @@ import Icon from '../common/Icon.jsx';
 import Modal from '../common/Modal.jsx';
 import { ProgressBar } from '../common/Progress.jsx';
 import { PerformancePill } from './InstructorWidgets.jsx';
+import { formatSectionLabel } from '../../utils/sectionLabel.js';
 
 /** Full performance history of one student (instructor "view" action, Fig 27). */
 export default function StudentHistoryModal({ instructorId, studentId, onClose }) {
@@ -25,7 +26,7 @@ export default function StudentHistoryModal({ instructorId, studentId, onClose }
             <div>
               <h3>{data.student.firstName} {data.student.lastName}</h3>
               <p className="text-muted text-sm">
-                {data.student.schoolId ?? 'No school ID'} · {data.section?.sectionName} · last active {formatRelativeDays(data.metrics.daysInactive)}
+                {data.student.schoolId ?? 'No school ID'} · {formatSectionLabel(data.section)} · last active {formatRelativeDays(data.metrics.daysInactive)}
               </p>
             </div>
             <PerformancePill status={data.status} />

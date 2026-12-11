@@ -13,6 +13,7 @@ import Icon from '../common/Icon.jsx';
 import Modal from '../common/Modal.jsx';
 import { useSectionPasswordGenerator } from '../common/PasswordGenerator.jsx';
 import { SECTION_PASSWORD_HINT, SECTION_PASSWORD_MAX } from '../../services/sectionService.js';
+import { formatSectionLabel, sectionBatch } from '../../utils/sectionLabel.js';
 
 
 function useFormState(isOpen, initial) {
@@ -69,7 +70,7 @@ export function EnrollModal({ student, sections, onClose, onSubmit }) {
     >
       <div className="stack">
         <ErrorBanner error={error} />
-        <SelectInput label="Section" value={form.sectionId} onChange={update('sectionId')} options={sections.map((s) => ({ value: s._id, label: s.sectionName }))} />
+        <SelectInput label="Section" value={form.sectionId} onChange={update('sectionId')} options={sections.map((s) => ({ value: s._id, label: formatSectionLabel(s) }))} />
       </div>
     </Modal>
   );
@@ -79,7 +80,7 @@ export function EnrollModal({ student, sections, onClose, onSubmit }) {
  * Create a section (name and the required section password, typed twice) or
  * rename one. The section password is never shown again after it is saved.
  */
-export function SectionFormModal({ isOpen, section, instructors = [], onClose, onSubmit }) {
+export function SectionFormModal({ isOpen, section, instructors = [], batch = null, onClose, onSubmit }) {
   const isEdit = Boolean(section);
   const { form, error, isSaving, submit, update } = useFormState(isOpen, { sectionName: section?.sectionName ?? '', instructorId: '', joinPassword: '', confirmJoinPassword: '' });
   const mismatch = !isEdit && form.confirmJoinPassword !== '' && form.joinPassword !== form.confirmJoinPassword;
@@ -100,6 +101,8 @@ export function SectionFormModal({ isOpen, section, instructors = [], onClose, o
       <form className="stack" onSubmit={(event) => { event.preventDefault(); submit(() => onSubmit(form)); }} noValidate>
         <ErrorBanner error={error} />
         <TextInput label="Section name" value={form.sectionName} onChange={update('sectionName')} placeholder="BSA 1-D" maxLength={60} required />
+        {/* Read only: a new section always joins the current batch (the server sets it). */}
+        {(isEdit ? sectionBatch(section) : batch) && <p className="text-sm text-muted section-form__batch">Batch: {isEdit ? sectionBatch(section) : batch}</p>}
         {!isEdit && (
           <>
             <TextInput
@@ -160,7 +163,7 @@ export function SectionPasswordModal({ section, onClose, onSubmit }) {
       isOpen={isOpen}
       onClose={onClose}
       title={section?.isOpen ? 'Change section password' : 'Set section password'}
-      description={section?.sectionName}
+      description={section ? formatSectionLabel(section) : undefined}
       size="sm"
       footer={
         <>
@@ -235,7 +238,7 @@ export function ClaimSectionModal({ section, onClose, onSubmit }) {
       isOpen={isOpen}
       onClose={onClose}
       title="Claim this section"
-      description={section?.sectionName}
+      description={section ? formatSectionLabel(section) : undefined}
       size="sm"
       footer={
         <>

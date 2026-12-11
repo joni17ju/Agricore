@@ -10,6 +10,7 @@ import { EmptyState, ErrorState, PageHeader, SkeletonBlock } from '../../compone
 import { SelectInput } from '../../components/common/Form.jsx';
 import Tabs from '../../components/common/Tabs.jsx';
 import { LeaderboardTable, Podium } from '../../components/leaderboard/Leaderboard.jsx';
+import { formatSectionLabel } from '../../utils/sectionLabel.js';
 
 const PERIOD_TABS = [
   { value: LEADERBOARD_PERIODS.OVERALL, label: 'Overall Rank', icon: 'trophy' },
@@ -65,7 +66,7 @@ export default function InstructorLeaderboardPage() {
         actions={
           <div className="row">
             <div className="inline-select">
-              <SelectInput aria-label="Section" value={sectionId} onChange={(e) => setSectionId(e.target.value)} options={sections.data.map((s) => ({ value: s._id, label: s.sectionName }))} />
+              <SelectInput aria-label="Section" value={sectionId} onChange={(e) => setSectionId(e.target.value)} options={sections.data.map((s) => ({ value: s._id, label: formatSectionLabel(s) }))} />
             </div>
             {period === LEADERBOARD_PERIODS.MODULE && (
               <div className="inline-select">

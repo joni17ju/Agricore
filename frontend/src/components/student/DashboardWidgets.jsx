@@ -10,6 +10,7 @@ import { Avatar, CountUp, EmptyState } from '../common/Display.jsx';
 import Icon from '../common/Icon.jsx';
 import { ProgressBar, ProgressRing } from '../common/Progress.jsx';
 import BadgeTile from './BadgeTile.jsx';
+import BatchBadge from '../../components/common/BatchBadge.jsx';
 
 export function WelcomeBanner({ student, totalXP, streak, level, currentModule }) {
   return (
@@ -117,7 +118,7 @@ export function LeaderboardPreview({ board, studentId, index = 0 }) {
       style={{ '--i': index }}
       actions={<Link to="/student/leaderboard" className="text-sm">Full ranking</Link>}
     >
-      <p className="text-muted text-sm leaderboard-preview__section">{board.section.sectionName} · Overall</p>
+      <p className="text-muted text-sm leaderboard-preview__section"><BatchBadge section={board.section} /> · Overall</p>
       <ol className="leaderboard-preview">
         {rows.map((row) => (
           <li key={row.student._id} className={row.student._id === studentId ? 'is-me' : ''}>

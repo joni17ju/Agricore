@@ -76,7 +76,7 @@ describe('the install script', () => {
 });
 
 describe('renaming a school year', () => {
-  test('the admin only, 3 to 40 characters, unique, and logged', async () => {
+  test('the admin only, "A.Y. YYYY-YYYY" only, unique, and logged', async () => {
     await install();
     const term = await current();
     const rename = (token, name) => ctx.call('PATCH', `/terms/${term._id}`, { token, body: { name } });
@@ -84,11 +84,12 @@ describe('renaming a school year', () => {
     assert.equal((await rename(fx.tokens.ana, 'A.Y. 2026-2027 A')).status, 403);
     assert.equal((await rename(adminToken, 'AY')).status, 400);
     assert.equal((await rename(adminToken, 'x'.repeat(41))).status, 400);
-    const ok = await rename(adminToken, '  A.Y.  2026-2027 First  ');
+    assert.equal((await rename(adminToken, 'A.Y. 2026-2027 First')).status, 400, 'no extra words after the years');
+    const ok = await rename(adminToken, '  2027 - 2028  ');
     assert.equal(ok.status, 200);
-    assert.equal(ok.body.name, 'A.Y. 2026-2027 First');
+    assert.equal(ok.body.name, 'A.Y. 2027-2028');
     const log = await ctx.models.ActivityLog.findOne({ action: 'rename-term' }).lean();
-    assert.match(log.summary, /Renamed the school year .+ to "A\.Y\. 2026-2027 First"/);
+    assert.match(log.summary, /Renamed the school year .+ to "A\.Y\. 2027-2028"/);
   });
 });
 

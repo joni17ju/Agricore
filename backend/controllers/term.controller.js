@@ -1,12 +1,15 @@
-import { LessonVersion, Module, ModuleVersion, Section, Term, TermSnapshot } from '../models/index.js';
+import { LessonVersion, Module, ModuleVersion, Section, Term, TermSnapshot, User } from '../models/index.js';
 import { withArchived } from '../models/archivable.js';
 import { httpError, toObjectId } from '../utils/http.js';
-import { renameTerm, startNewTerm } from '../utils/terms.js';
+import { createBatch, renameTerm, startNewTerm } from '../utils/terms.js';
 
 /**
  * Terms and their read-only snapshots (docs/terms-and-snapshots.md).
  *   GET  /api/terms                                 every term, newest first
  *   POST /api/terms/start   { name, currentTermId } the admin only
+ *   POST /api/terms         { name }                the admin creates a batch ahead (not current)
+ *   POST /api/terms/:id/current { currentTermId }   the admin makes a created batch current
+ *   GET  /api/terms/:id/sections                    the admin: the sections of one batch
  *   GET  /api/terms/:id/snapshot                    modules and lessons with their version numbers
  *   GET  /api/terms/:id/snapshot/lessons/:lessonId  that lesson as it was (read only)
  *   GET  /api/terms/:id/snapshot/modules/:moduleId  that module as it was (read only)
@@ -39,6 +42,38 @@ export async function startTerm(req, res) {
   if (req.body?.confirm !== true) throw httpError(400, 'Confirm that you want to start a new school year.');
   const result = await startNewTerm({ name: req.body?.name, expectedCurrentId: req.body?.currentTermId, user: req.user });
   res.status(201).json({ term: result.term, ended: { _id: result.ended._id, name: result.ended.name }, modules: result.modules });
+}
+
+/** POST /api/terms { name } the admin creates the next batch (validated "A.Y. 2027-2028"). */
+export async function createSchoolYear(req, res) {
+  const term = await createBatch({ name: req.body?.name, user: req.user });
+  res.status(201).json({ _id: term._id, name: term.name, isCurrent: false });
+}
+
+/** POST /api/terms/:id/current { currentTermId, confirm } ends the current batch (with its snapshot) and makes this one current. */
+export async function makeSchoolYearCurrent(req, res) {
+  if (req.body?.confirm !== true) throw httpError(400, 'Confirm that you want to change the current batch.');
+  const result = await startNewTerm({ existingId: toObjectId(req.params.id, 'termId'), expectedCurrentId: req.body?.currentTermId, user: req.user });
+  res.json({ term: result.term, ended: { _id: result.ended._id, name: result.ended.name }, modules: result.modules });
+}
+
+/** GET /api/terms/:id/sections the sections in one batch, with their instructor and number of students. */
+export async function listSchoolYearSections(req, res) {
+  const term = await Term.findById(toObjectId(req.params.id, 'termId')).lean();
+  if (!term) throw httpError(404, 'School year not found.');
+  const first = await Term.findOne().sort({ startedAt: 1, _id: 1 }).select('_id').lean();
+  const filter = first && String(first._id) === String(term._id) ? { termId: { $in: [term._id, null] } } : { termId: term._id };
+  const sections = await Section.find(filter).sort({ sectionName: 1 }).select('sectionName instructorId').lean();
+  const ids = sections.map((s) => s._id);
+  const counts = await User.aggregate([{ $match: { role: 'student', status: 'active', sectionId: { $in: ids } } }, { $group: { _id: '$sectionId', n: { $sum: 1 } } }]);
+  const teachers = await User.find({ _id: { $in: sections.map((s) => s.instructorId).filter(Boolean) } }).select('firstName lastName').lean();
+  res.json({
+    term: { _id: term._id, name: term.name },
+    sections: sections.map((s) => {
+      const t = teachers.find((u) => String(u._id) === String(s.instructorId));
+      return { _id: s._id, sectionName: s.sectionName, schoolYear: term.name, instructorName: t ? `${t.firstName} ${t.lastName}` : null, students: counts.find((c) => String(c._id) === String(s._id))?.n ?? 0 };
+    }),
+  });
 }
 
 /** PATCH /api/terms/:id { name } the admin renames a school year. */
