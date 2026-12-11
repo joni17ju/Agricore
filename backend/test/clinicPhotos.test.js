@@ -64,7 +64,7 @@ describe('Plant Clinic photos: mapping and leaks', () => {
     const tomatoD = plantOf(L2, 'p4');
     assert.equal(toolClue(L2, 'p4', 'scope').photo.src, tomatoD.photos.leaf.src);
     assert.equal(toolClue(L2, 'p4', 'stem').photo.src, tomatoD.photos.stem.src);
-    assert.equal(toolClue(L2, 'p4', 'underside').photo, undefined);
+    assert.equal(toolClue(L2, 'p4', 'underside'), null, 'the Underside tool is gone');
     assert.equal(toolClue(L2, 'p4', 'notes').photo, undefined);
     // A plant with no stem photo keeps the drawn view (no photo in the clue).
     assert.equal(toolClue(L2, 'p2', 'stem').photo, undefined);

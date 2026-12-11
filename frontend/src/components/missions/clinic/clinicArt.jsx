@@ -7,7 +7,7 @@
  *   Greenhouse        the sunny glasshouse behind the shelves (sway, motes, drips)
  *   PottedPlant       a plant in its pot, by crop family, in a given look
  *   LeafSpecimen      one leaf (or a photo) with its spots, for the zoom scope
- *   UndersideView, RootsView, MicroscopeView, CompareView   what the tools show
+ *   RootsView, MicroscopeView, CompareView   what the tools show
  */
 import { memo, useEffect, useId, useState } from 'react';
 
@@ -407,27 +407,6 @@ export function PhotoCredits({ credits, className = '' }) {
 }
 
 /* ── What the tools show ── */
-export function UndersideView({ crop, visual = 'clean' }) {
-  const path = leafPathFor(crop);
-  const id = useId().replace(/:/g, '');
-  const dots = (n, color, size, salt) => range(n).map((i) => <circle key={i} cx={14 + rnd(i, salt) * 72} cy={22 + rnd(i, salt + 1) * 56} r={size * (0.6 + rnd(i, salt + 2) * 0.6)} fill={color} stroke={INK} strokeWidth="0.3" />);
-  return (
-    <svg className="pc-view pc-view--underside" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-      <defs><clipPath id={`u${id}`}><path d={path} /></clipPath></defs>
-      <path d={path} fill="#9fd47e" />
-      <g clipPath={`url(#u${id})`}>
-        {veinsFor(crop).map((d, i) => <path key={i} d={d} fill="none" stroke="#e9f8d8" strokeWidth={i === 0 ? 2.2 : 1.1} />)}
-        {visual === 'white-fuzz' && range(10).map((i) => <circle key={i} cx={30 + rnd(i, 41) * 40} cy={30 + rnd(i, 42) * 40} r={3 + rnd(i, 43) * 3} fill="#fff" opacity="0.9" />)}
-        {visual === 'rust' && dots(26, '#d8742a', 1.6, 51)}
-        {visual === 'powder' && range(8).map((i) => <circle key={i} cx={20 + rnd(i, 61) * 60} cy={24 + rnd(i, 62) * 52} r="6" fill="#fff" opacity="0.85" />)}
-        {visual === 'spots-through' && dots(6, '#7a4b25', 3, 71)}
-        {visual === 'ooze' && dots(5, '#f0c84a', 2.2, 81)}
-      </g>
-      <path d={path} fill="none" stroke={INK} strokeWidth="1.4" />
-    </svg>
-  );
-}
-
 export function RootsView({ visual = 'healthy' }) {
   const roots = (galls) => (
     <g>

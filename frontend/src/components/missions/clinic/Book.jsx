@@ -4,7 +4,7 @@ import { CharacterBadge } from '../scenario/Characters.jsx';
 import { NO_REQUEST, pageMissing } from '../../../utils/plantClinic.js';
 import { LeafSpecimen, PottedPlant, leafShot } from './clinicArt.jsx';
 
-const TOOL_LABEL = { scope: 'Closer Inspection', underside: 'Underside', stem: 'Stem & Roots', microscope: 'Microscope', notes: 'Field Notes' };
+const TOOL_LABEL = { scope: 'Closer Inspection', stem: 'Stem & Roots', microscope: 'Microscope', notes: 'Field Notes' };
 
 /** Whether a page has every answer it needs to be submitted (the server checks the same rule). */
 export const pageReady = (page) => pageMissing(page).length === 0;

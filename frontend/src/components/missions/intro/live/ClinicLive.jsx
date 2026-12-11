@@ -19,7 +19,6 @@ import '../../clinic/clinic.css';
  */
 const TOOLS = {
   scope: { label: 'Zoom', icon: 'zoom-in' },
-  underside: { label: 'Underside', icon: 'refresh' },
   stem: { label: 'Stem & Roots', icon: 'sprout' },
   microscope: { label: 'Micro­scope', icon: 'microscope' },
   notes: { label: 'Field Notes', icon: 'clipboard' },

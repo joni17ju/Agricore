@@ -50,7 +50,7 @@ function randomJournal(level, r) {
   });
   for (const p of plants.slice(0, Math.floor(r() * 3))) if (!pages[p.id]) pages[p.id] = { status: r() < 0.5 ? 'healthy' : 'sick', symptoms: [], cause: 'fungus', disease: level.diseaseOptions[0].id, request: null, marks: [], pinned: [] };
   const record = {
-    uses: { scope: 3, underside: Math.floor(r() * 6), stem: Math.floor(r() * 5), microscope: Math.floor(r() * 4) },
+    uses: { scope: 3, stem: Math.floor(r() * 5), microscope: Math.floor(r() * 4) },
     seen: Object.fromEntries(Object.keys(pages).filter(() => r() < 0.85).map((id) => [`${id}:scope`, true])),
     hints: Math.floor(r() * 3),
   };

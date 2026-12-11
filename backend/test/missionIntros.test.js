@@ -149,7 +149,7 @@ describe('mission intros, Modules 1 to 3: a live preview of each level\'s own ga
     const clinicIntro = buildFor(M123.find((c) => c.kind === 'clinic-live'));
     assert.deepEqual(clinicIntro.steps.map((s) => s.title), ['Pick a plant', 'Use your tools', 'Note your clues', 'Submit each page', 'Finish the level']);
     assert.match(clinicIntro.steps[1].text, /Zoom/);
-    assert.deepEqual(clinicIntro.picture.tools, ['scope', 'underside', 'stem', 'notes'], 'level 1: no microscope yet');
+    assert.deepEqual(clinicIntro.picture.tools, ['scope', 'stem', 'notes'], 'level 1: no microscope yet');
     assert.ok(buildFor(M123.find((c) => c.kind === 'clinic-live' && c.level === 5)).picture.tools.includes('microscope'), 'the microscope from level 3 on');
   });
 

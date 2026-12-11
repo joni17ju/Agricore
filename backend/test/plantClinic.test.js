@@ -52,7 +52,7 @@ describe('Plant Clinic rules and content', () => {
     assert.deepEqual(CONTENT.lessonNumbers, [1, 3, 4, 5, 6]);
     for (const level of CONTENT.levels) {
       assert.ok(level.plants.some((p) => p.findings.some((f) => p.art.spots.find((x) => x.id === f.spot)?.minZoom === 20)), `${level.title}: a 20× symptom`);
-      for (const p of level.plants) for (const t of Object.keys(p.tools ?? {})) assert.ok(['scope', 'underside', 'stem', 'microscope', 'notes'].includes(t), `${p.tag}: only the five tools (${t})`);
+      for (const p of level.plants) for (const t of Object.keys(p.tools ?? {})) assert.ok(['scope', 'stem', 'microscope', 'notes'].includes(t), `${p.tag}: only the four tools (${t})`);
       for (const q of level.requests) assert.ok(q.history, `${q.id}: a field history`);
     }
     CONTENT.levels.forEach((level, i) => {
@@ -166,28 +166,28 @@ describe('Plant Clinic attempts', () => {
 
   test('tools: the server gives each clue, repeats are free, the limit holds, and only for the owner', async () => {
     const s = await start();
-    const r1 = await tool(s.attemptId, 'p4', 'underside');
+    const zoom = await tool(s.attemptId, 'p4', 'scope');
+    assert.equal(zoom.status, 200);
+    assert.match(zoom.body.text, /rusty powder rubs off/);
+    const r1 = await tool(s.attemptId, 'p1', 'stem');
     assert.equal(r1.status, 200);
-    assert.match(r1.body.text, /rusty powder rubs off/);
-    assert.equal(r1.body.left.underside, L1.toolLimits.underside - 1);
-    const again = await tool(s.attemptId, 'p4', 'underside');
-    assert.equal(again.body.left.underside, L1.toolLimits.underside - 1, 'the same tool on the same plant is free');
-    const neutral = await tool(s.attemptId, 'p2', 'underside');
+    assert.equal(r1.body.visual, 'healthy');
+    assert.equal(r1.body.left.stem, L1.toolLimits.stem - 1);
+    const again = await tool(s.attemptId, 'p1', 'stem');
+    assert.equal(again.body.left.stem, L1.toolLimits.stem - 1, 'the same tool on the same plant is free');
+    const neutral = await tool(s.attemptId, 'p2', 'stem');
     assert.match(neutral.body.text, /Nothing unusual/);
-    assert.equal((await tool(s.attemptId, 'p3', 'underside')).status, 200);
-    const over = await tool(s.attemptId, 'p5', 'underside');
+    const over = await tool(s.attemptId, 'p5', 'stem');
     assert.equal(over.status, 409, 'the limit is enforced by the server');
     assert.equal(over.body.code, 'tool_limit');
     assert.equal((await tool(s.attemptId, 'p1', 'microscope')).status, 400, 'the microscope is not in level 1');
-    for (const old of ['smell', 'touch', 'compare', 'roots']) assert.equal((await tool(s.attemptId, 'p1', old)).status, 400, `${old} is no longer a tool`);
-    assert.equal((await tool(s.attemptId, 'nope', 'underside')).status, 400);
+    for (const old of ['smell', 'touch', 'compare', 'roots', 'underside']) assert.equal((await tool(s.attemptId, 'p1', old)).status, 400, `${old} is no longer a tool`);
+    assert.equal((await tool(s.attemptId, 'nope', 'notes')).status, 400);
     const ben = await tool(s.attemptId, 'p1', 'notes', fx.tokens.ben);
     assert.equal(ben.status, 403, "another account cannot use this student's attempt");
     const notes = await tool(s.attemptId, 'p1', 'notes');
     assert.match(notes.body.text, /rain/i, 'Field Notes give the field history');
     assert.ok(!('notes' in notes.body.left) && !('scope' in notes.body.left), 'Field Notes and the zoom scope are unlimited');
-    const stem = await tool(s.attemptId, 'p1', 'stem');
-    assert.equal(stem.body.visual, 'healthy');
   });
 
   test('a perfect journal scores 100 on the server; XP is awarded once', async () => {
@@ -225,7 +225,7 @@ describe('Plant Clinic attempts', () => {
     const wrong = { ...pages, p4: { ...pages.p4, disease: 'powdery-mildew', cause: 'virus' } };
     const a = scoreClinic(L1, { pages: wrong }, scopedRecord(pages));
     assert.equal(a.score, 100 - (CLINIC_POINTS.cause + CLINIC_POINTS.disease) / 2);
-    const busy = { ...scopedRecord(pages), uses: { scope: 3, notes: 6, underside: 6, stem: 4 } };
+    const busy = { ...scopedRecord(pages), uses: { scope: 3, notes: 6, stem: 10 } };
     assert.ok(scoreClinic(L1, { pages }, busy).score < 100, 'many tool uses cost efficiency points');
     const hinted = { ...scopedRecord(pages), hints: 2 };
     assert.equal(scoreClinic(L1, { pages }, hinted).score, 90);
@@ -278,7 +278,7 @@ describe('Plant Clinic attempts', () => {
     const twice = await submit(s.attemptId, { pages });
     assert.equal(twice.status, 409);
     assert.equal(twice.body.code, 'attempt_already_submitted');
-    assert.equal((await tool(s.attemptId, 'p1', 'underside')).status, 409, 'no tool use after submitting');
+    assert.equal((await tool(s.attemptId, 'p1', 'stem')).status, 409, 'no tool use after submitting');
     assert.equal((await attempts()).length, 1);
   });
 
@@ -312,7 +312,7 @@ describe('Plant Clinic tutorial', async () => {
   test('every feature, in order; the microscope only where it exists; the "new in this level" tour', () => {
     const ids = (steps) => steps.map((s) => s.id);
     const full1 = tour.buildClinicTour({ level: 1, data: publicClinic(CONTENT.levels[0]), mode: 'full' });
-    assert.deepEqual(ids(full1), ['goal', 'requests', 'shelf', 'stage', 'tools', 'scope', 'mark', 'underside', 'stem', 'notes', 'note', 'book', 'journal', 'fill', 'submit', 'crossed', 'finish', 'hint', 'score']);
+    assert.deepEqual(ids(full1), ['goal', 'requests', 'shelf', 'stage', 'tools', 'scope', 'mark', 'stem', 'notes', 'note', 'book', 'journal', 'fill', 'submit', 'crossed', 'finish', 'hint', 'score']);
     const full3 = tour.buildClinicTour({ level: 3, data: publicClinic(CONTENT.levels[2]), mode: 'full' });
     assert.ok(ids(full3).includes('microscope'));
     assert.deepEqual(ids(tour.buildClinicTour({ level: 3, data: publicClinic(CONTENT.levels[2]), mode: 'new' })), ['new-intro', 'microscope']);
@@ -380,7 +380,7 @@ describe('Plant Clinic: one journal page at a time', () => {
     assert.equal(state.body.pages.p1.disease, 'peanut-leaf-spot');
     for (const s of SECRETS) assert.ok(!JSON.stringify(state.body).includes(s), `leaked ${s} on resume`);
     // A tool use afterwards keeps the locked pages.
-    assert.equal((await use(id, 'p4', 'underside')).status, 200);
+    assert.equal((await use(id, 'p4', 'stem')).status, 200);
     const session = await c3.models.MissionSession.findById(id).lean();
     assert.ok(session.clinic.pages.p1, 'a tool use does not drop the submitted pages');
   });
@@ -404,7 +404,7 @@ describe('Plant Clinic: one journal page at a time', () => {
       ['p4', { ...pages.p4, request: undefined }],
       ['p4', { ...pages.p4, symptoms: [] }],
       ['p4', { status: 'maybe' }],
-      ['p4', { ...pages.p4, pinned: ['underside'] }],
+      ['p4', { ...pages.p4, pinned: ['stem'] }],
     ];
     for (const [plantId, page] of bad) assert.equal((await send(id, plantId, page)).status, 400, `${plantId} ${JSON.stringify(page).slice(0, 80)}`);
     assert.equal((await send(id, 'p4', { ...pages.p4, pinned: ['hammer'] })).body.code, 'page_invalid', 'an unknown tool');
@@ -439,8 +439,8 @@ describe('Plant Clinic: one journal page at a time', () => {
     const id = await begin();
     const perfect = withPins(perfectPages(L1));
     await use(id, 'p1', 'scope');
-    await use(id, 'p1', 'underside');
-    await send(id, 'p1', { ...perfect.p1, pinned: ['scope', 'underside'] });
+    await use(id, 'p1', 'stem');
+    await send(id, 'p1', { ...perfect.p1, pinned: ['scope', 'stem'] });
     // p4: right answers with no clue pinned: a lucky guess on each field.
     await send(id, 'p4', { ...perfect.p4, marks: [], pinned: [] });
     // p2 (healthy): called sick and matched to nobody, with no clue: wrong guesses.

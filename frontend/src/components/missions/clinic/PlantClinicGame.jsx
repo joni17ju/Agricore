@@ -8,7 +8,7 @@ import { CharacterBadge } from '../scenario/Characters.jsx';
 import { clinicHint, clinicPageSubmit, clinicState, clinicToolUse, getClinicResult } from '../../../services/missionService.js';
 import ClinicResultPanel from './ClinicResultPanel.jsx';
 import { NO_REQUEST, clinicProgress, legacyUnmatched, pageMissing } from '../../../utils/plantClinic.js';
-import { Greenhouse, MicroscopeView, PottedPlant, RootsView, UndersideView, ViewPhoto } from './clinicArt.jsx';
+import { Greenhouse, MicroscopeView, PottedPlant, RootsView, ViewPhoto } from './clinicArt.jsx';
 import Book, { ClosedBook } from './Book.jsx';
 import RequestsBar, { Bell, RequestList, byStatus } from './Notifications.jsx';
 import ZoomScope from './ZoomScope.jsx';
@@ -20,7 +20,6 @@ import './coachTour.css';
 /** The five plant-pathology tools. */
 const TOOLS = [
   { id: 'scope', label: 'Closer Inspection', short: 'Zoom', icon: 'zoom-in', sound: 'whir' },
-  { id: 'underside', label: 'Underside', short: 'Underside', icon: 'refresh', sound: 'flip' },
   { id: 'stem', label: 'Stem & Roots', short: 'Stem & Roots', icon: 'sprout', sound: 'cut' },
   { id: 'microscope', label: 'Microscope', short: 'Micro­scope', icon: 'microscope', sound: 'whir' },
   { id: 'notes', label: 'Field Notes', short: 'Field Notes', icon: 'clipboard', sound: 'flip' },
@@ -845,7 +844,6 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
               {plant && tool !== 'scope' && (
                 <div className={`pc-table ${tool ? `is-${tool}` : ''}`} key={`${plant.id}-${tool}-${anim}`}>
                   <div className="pc-table__round" data-tour="stage">
-                    {tool === 'underside' && clue && <UndersideView crop={plant.crop} visual={clue.visual} />}
                     {tool === 'stem' && clue && <ViewPhoto photo={clue.photo} alt="Stem and roots of the client's plant" fallback={<RootsView visual={clue.visual} />} />}
                     {tool === 'microscope' && clue && <MicroscopeView visual={clue.visual} image={clue.image} />}
                     {(!tool || tool === 'notes' || !clue) && (

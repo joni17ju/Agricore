@@ -16,7 +16,6 @@
         "microscope": false
       },
       "toolLimits": {
-        "underside": 3,
         "stem": 2
       },
       "toolPar": 6,
@@ -229,11 +228,7 @@
             }
           ],
           "tools": {
-            "scope": "Brown, roughly round spots with a yellow ring (halo) around each. Zoom in: a young spot is starting near the top.",
-            "underside": {
-              "text": "The spots show through underneath, with tiny dark tufts in them: spores of the fungus (a sign).",
-              "visual": "spots-through"
-            },
+            "scope": "Brown, roughly round spots with a yellow ring (halo) around each. Zoom in: a young spot is starting near the top. At 20× tiny dark tufts show in the spots: spores of the fungus (a sign).",
             "stem": {
               "text": "The stem is firm and clean inside; white, healthy roots with nitrogen nodules.",
               "visual": "healthy"
@@ -495,11 +490,7 @@
             }
           ],
           "tools": {
-            "scope": "Rust-brown, raised dots (pustules) all over the leaf. Zoom right in near the edge: the newest pustules need 20×.",
-            "underside": {
-              "text": "The underside is covered with small, raised, reddish-orange pustules. A rusty powder rubs off on your finger: spores of the rust fungus.",
-              "visual": "rust"
-            },
+            "scope": "Rust-brown, raised dots (pustules) all over the leaf. Zoom right in near the edge: the newest pustules need 20×. A rusty powder rubs off the pustules: spores of the rust fungus.",
             "stem": {
               "text": "Firm stem and white roots. Nothing unusual.",
               "visual": "healthy"
@@ -677,7 +668,6 @@
         "microscope": false
       },
       "toolLimits": {
-        "underside": 3,
         "stem": 4
       },
       "toolPar": 11,
@@ -848,10 +838,6 @@
           "findings": [],
           "tools": {
             "scope": "The leaves are green but limp. No spots, no powder, no fuzz.",
-            "underside": {
-              "text": "Clean underneath: no spores or growth.",
-              "visual": "clean"
-            },
             "stem": {
               "text": "Cut open, the lower stem has brown streaks inside. Put in a glass of water, the cut stem releases milky white threads: bacterial ooze.",
               "visual": "ooze"
@@ -1022,10 +1008,6 @@
           "findings": [],
           "tools": {
             "scope": "The leaves are a little pale and small for the plant's age. No spots, no fuzz, no powder.",
-            "underside": {
-              "text": "Clean underneath.",
-              "visual": "clean"
-            },
             "stem": {
               "text": "Lifted from the pot, the roots are covered with knobby swellings (galls) that are part of the root: they do not rub off.",
               "visual": "galls"
@@ -1212,10 +1194,6 @@
           ],
           "tools": {
             "scope": "The young leaves are yellow between the veins, while the veins stay green. Zoom right in: a fine yellow net shows between the smallest veins. No spots, no fuzz, no powder.",
-            "underside": {
-              "text": "The same yellow pattern underneath, but no spores or growth anywhere.",
-              "visual": "clean"
-            },
             "stem": {
               "text": "Short but white, clean roots. The soil is waterlogged and grey.",
               "visual": "healthy"
@@ -1310,11 +1288,7 @@
             }
           ],
           "tools": {
-            "underside": {
-              "text": "A few aphid skins, but no spores or growth.",
-              "visual": "clean"
-            },
-            "notes": "Aphids were on the peppers last month. The mottled plants are scattered through the row."
+            "notes": "Aphids were on the peppers last month. The mottled plants are scattered through the row. A few aphid skins were found on the leaves."
           },
           "why": "A light and dark green mosaic with curled leaves on a small plant, after aphids, points to a virus. Viruses live inside cells and are spread by insects.",
           "tip": "Remove infected plants early, control aphids, and plant virus-free seedlings.",
@@ -1426,7 +1400,6 @@
         "microscope": true
       },
       "toolLimits": {
-        "underside": 3,
         "stem": 2,
         "microscope": 3
       },
@@ -1609,10 +1582,6 @@
             }
           ],
           "tools": {
-            "underside": {
-              "text": "A thin white powder on both sides of the leaf.",
-              "visual": "powder"
-            },
             "microscope": {
               "text": "Chains of barrel-shaped spores (conidia) standing up from fungal threads on the leaf surface.",
               "visual": "conidia-chain"
@@ -1712,10 +1681,6 @@
           ],
           "tools": {
             "scope": "At normal size the leaf looks healthy. The disease may still be in its incubation period: zoom in a lot.",
-            "underside": {
-              "text": "Nothing to see yet underneath.",
-              "visual": "clean"
-            },
             "microscope": {
               "text": "A few short fungal threads with the first chains of barrel-shaped spores: the fungus has started to reproduce.",
               "visual": "conidia-chain"
@@ -2051,10 +2016,6 @@
           ],
           "tools": {
             "scope": "Irregular dark brown to black lesions along the leaf edge, where the leaf is dying. Zoom in: small new lesions are starting.",
-            "underside": {
-              "text": "The dark spots show through; no powder or fuzz.",
-              "visual": "spots-through"
-            },
             "microscope": {
               "text": "Small cushion-like fruiting bodies (acervuli) with dark bristles, releasing masses of colourless oval spores.",
               "visual": "acervulus"
@@ -2194,7 +2155,6 @@
         "microscope": true
       },
       "toolLimits": {
-        "underside": 3,
         "stem": 3,
         "microscope": 3
       },
@@ -2408,10 +2368,6 @@
           ],
           "tools": {
             "scope": "Large, brown, greasy-looking dead areas. Zoom in to 20× where the dead tissue meets the green leaf.",
-            "underside": {
-              "text": "In the morning dampness, a white, downy fuzz grows at the edge of the dark patches: spore-bearing growth.",
-              "visual": "white-fuzz"
-            },
             "stem": {
               "text": "Dark lesions on the stem too, but the inside is not streaked and the roots are fine.",
               "visual": "healthy"
@@ -2653,10 +2609,6 @@
           ],
           "tools": {
             "scope": "Long yellow to white stripes down the leaves, with wavy borders. Zoom in on the edge of a stripe.",
-            "underside": {
-              "text": "Tiny sticky yellowish droplets in the morning: bacterial ooze.",
-              "visual": "ooze"
-            },
             "microscope": {
               "text": "Clouds of bacteria stream out of the cut leaf edge into the water drop.",
               "visual": "bacteria"
@@ -2874,10 +2826,6 @@
             }
           ],
           "tools": {
-            "underside": {
-              "text": "Pustules on both sides; rusty powder rubs off.",
-              "visual": "rust"
-            },
             "microscope": {
               "text": "Round, spiny, golden-brown spores.",
               "visual": "rust-spores"
@@ -3036,7 +2984,6 @@
         "microscope": true
       },
       "toolLimits": {
-        "underside": 4,
         "stem": 4,
         "microscope": 4
       },
@@ -3240,10 +3187,6 @@
           ],
           "tools": {
             "scope": "The older leaves yellow from the edges inward. No spots with grey centres.",
-            "underside": {
-              "text": "No spores or streaks underneath.",
-              "visual": "clean"
-            },
             "stem": {
               "text": "Cut across, the trunk (pseudostem) shows reddish-brown streaks in the water-conducting strands. The base of the trunk is split open.",
               "visual": "brown-inside"
@@ -3435,10 +3378,6 @@
             }
           ],
           "tools": {
-            "underside": {
-              "text": "The streaks are darker underneath, where most spores are made.",
-              "visual": "spots-through"
-            },
             "stem": {
               "text": "Clean trunk inside and healthy roots.",
               "visual": "healthy"
@@ -3549,10 +3488,6 @@
           ],
           "tools": {
             "scope": "Yellow-white, dried leaves with wavy borders. Zoom in on the edge of a stripe.",
-            "underside": {
-              "text": "Sticky droplets in the morning.",
-              "visual": "ooze"
-            },
             "microscope": {
               "text": "Bacteria stream from the cut leaf edge.",
               "visual": "bacteria"
@@ -3842,10 +3777,6 @@
             }
           ],
           "tools": {
-            "underside": {
-              "text": "The same raised corky spots underneath.",
-              "visual": "spots-through"
-            },
             "microscope": {
               "text": "Bacteria ooze from the cut edge of a lesion.",
               "visual": "bacteria"

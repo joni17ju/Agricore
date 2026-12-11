@@ -37,3 +37,7 @@ backups/
 
 # Email previews made by backend/scripts/email-preview.js (HTML, text and screenshots)
 email-preview/
+
+# Unattended work notes (not committed)
+.claude-progress.md
+docs/overnight-notes.md

@@ -138,12 +138,11 @@ It exits with code 1 if anything fails.
 | Tool | What it shows | Limit |
 |---|---|---|
 | Closer Inspection (Zoom) | The zoom scope (1×, 2×, 3×, 5×, 10×, 20×) over one leaf. Tap to put a red circle on a symptom; a symptom appears only from its `minZoom`. | None |
-| Underside | The leaf turned over (fuzz, rust, powder, ooze) | Per level (`toolLimits.underside`) |
 | Stem & Roots | The cut stem and the roots (galls, brown strands, ooze, dry roots) | Per level (`toolLimits.stem`) |
 | Microscope | A micrograph view (from Level 3) | Per level (`toolLimits.microscope`) |
 | Field Notes | The field history: weather, spread, variety, what the farmer did | None |
 
-The earlier Smell, Touch and Compare tools were removed; the server refuses them.
+The earlier Smell, Touch, Compare and Underside tools were removed; the server refuses them. The signs the Underside used to show (spores, rust powder, aphid skins) are in the zoom clue or the Field Notes instead, so every level can still be solved.
 
 How tools behave:
 
@@ -158,7 +157,7 @@ The game uses the same guided spotlight tutorial component as Module 5 (`compone
 
 - **Practice plant:** the tutorial adds a built-in *practice tomato* to the shelf. Its clues are worked out in the browser from `DEMO_DATA`, so nothing in the tutorial calls the server, spends a tool use or a hint, or reaches the submitted journal. The server also refuses the practice plant if it is ever sent. The practice plant and its page are removed when the tutorial ends.
 - **Practice client:** while the tutorial runs, a *Practice client* request is added to the list; the practice page answers it, and submitting it only locks the page in the browser.
-- **Steps (19 on Level 1; 20 where the level has the microscope):**
+- **Steps (18 on Level 1; 19 where the level has the microscope):**
   1. The goal.
   2. The client requests (the **Requests** button of the dock on tablets and phones).
   3. The shelves: **tap the practice tomato**.
@@ -166,19 +165,18 @@ The game uses the same guided spotlight tutorial component as Module 5 (`compone
   5. The tools and their remaining uses.
   6. Closer Inspection: **press Zoom**.
   7. Circling a symptom: **zoom to 2× and tap the spot**.
-  8. Underside.
-  9. Stem & Roots: **press Stem & Roots**.
-  10. Microscope (only where the level has it).
-  11. Field Notes.
-  12. The sticky note: **Add to journal**.
-  13. The journal book: **open it**.
-  14. The diagnosis page: **pick Sick**.
-  15. Fill the page: **tick a symptom, choose the cause and disease, match the Practice client**.
-  16. **Submit diagnosis**, then **Submit** in the confirmation (a demo: nothing is sent or scored).
-  17. The Practice client is crossed out and the bell counts one fewer.
-  18. The results: they appear by themselves once every client is done, and reopen from Results at the top.
-  19. Hints and their penalty (where the top bar is compact, the **More** menu opens to show the Hint).
-  20. How scoring and passing (70%) work.
+  8. Stem & Roots: **press Stem & Roots**.
+  9. Microscope (only where the level has it).
+  10. Field Notes.
+  11. The sticky note: **Add to journal**.
+  12. The journal book: **open it**.
+  13. The diagnosis page: **pick Sick**.
+  14. Fill the page: **tick a symptom, choose the cause and disease, match the Practice client**.
+  15. **Submit diagnosis**, then **Submit** in the confirmation (a demo: nothing is sent or scored).
+  16. The Practice client is crossed out and the bell counts one fewer.
+  17. The results: they appear by themselves once every client is done, and reopen from Results at the top.
+  18. Hints and their penalty (where the top bar is compact, the **More** menu opens to show the Hint).
+  19. How scoring and passing (70%) work.
 
   Hands-on steps (in bold) wait for the action, tick when done, and offer **Show me** after 4 seconds.
 - **Keys and buttons:** Enter or → go to the next step, ← goes back, Escape skips. **Skip tutorial** is always shown.
@@ -197,7 +195,7 @@ The game uses the same guided spotlight tutorial component as Module 5 (`compone
   "instructions": "…",
   "topic": "Plant Pathology: telling healthy plants from diseased plants",
   "tools": { "microscope": false },          // a tool set to false is hidden; the microscope must be true to appear
-  "toolLimits": { "underside": 3, "stem": 2 },
+  "toolLimits": { "stem": 2 },
   "toolPar": 6,                               // tool uses that still earn full efficiency points
   "hintPenalty": 5, "hintsPerLevel": 3, "wrongMarkPenalty": 2,
   "symptomOptions": [{ "id": "leaf-spots", "label": "Leaf spots or lesions (dead tissue)" }],
@@ -220,7 +218,6 @@ The game uses the same guided spotlight tutorial component as Module 5 (`compone
       "findings": [{ "spot": "s1", "name": "Brown leaf spot with a yellow halo" }],
       "tools": {
         "scope": "What the zoom scope note says.",
-        "underside": { "text": "…", "visual": "spots-through" },
         "notes": "Field Notes: rain every afternoon this week…"
       },
       "why": "Shown on the result screen.",
@@ -240,7 +237,6 @@ The game uses the same guided spotlight tutorial component as Module 5 (`compone
   - Spot looks: `brown-spot`, `dark-lesion`, `diamond`, `white-powder`, `orange-pustule`, `water-soaked`, `canker`, `yellow-streak`, `necrotic-edge`, `dusty-brown`, `mosaic-patch`, `ooze-drop`, `tear`, `insect-bite`, `dust`, `water-drop`.
 - **`diagnosis.cause`**: `fungus`, `oomycete`, `bacterium`, `virus`, `nematode` or `abiotic`. Healthy plants have `{ "status": "healthy" }` only.
 - **`tools.<tool>`**: a text, or `{ text, visual, image }`. Leave a tool out to get "Nothing unusual."
-  - `underside` visuals: `clean`, `white-fuzz`, `rust`, `powder`, `spots-through`, `ooze`.
   - `stem` visuals: `healthy`, `galls`, `dry`, `rotten`, `ooze` (cut stem in water), `brown-inside` (cross-section with brown strands).
   - `microscope` visuals: `empty`, `virus-none`, `sporangia`, `conidia-chain`, `conidia-pear`, `conidia-sickle`, `conidia-needle`, `rust-spores`, `bacteria`, `nematode`, `acervulus`, `sclerotia`. Give `image` to show a real micrograph instead of the drawing.
   - `scope` and `notes` are text only.

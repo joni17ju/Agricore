@@ -294,7 +294,7 @@ function clinic(d, ctx) {
     ],
     steps: [
       { icon: 'hand', title: 'Pick a plant', text: 'Tap a plant on the shelf.' },
-      { icon: 'zoom-in', title: 'Use your tools', text: tools.includes('microscope') ? 'Zoom, Underside, Stem & Roots, Microscope, Field Notes.' : 'Zoom, Underside, Stem & Roots, Field Notes.' },
+      { icon: 'zoom-in', title: 'Use your tools', text: tools.includes('microscope') ? 'Zoom, Stem & Roots, Microscope, Field Notes.' : 'Zoom, Stem & Roots, Field Notes.' },
       { icon: 'book', title: 'Note your clues', text: 'Add each clue to the plant\'s journal page.' },
       { icon: 'check-circle', title: 'Submit each page', text: 'Fill a plant\'s page and press Submit diagnosis: its client is crossed out.' },
       { icon: 'trophy', title: 'Finish the level', text: 'When every client is crossed out, finish and see each page\'s result.' },
@@ -312,7 +312,7 @@ function clinic(d, ctx) {
         live: true,
         kind: 'clinic-live',
         plants: plants.slice(0, 6).map((p) => ({ crop: p.crop, look: p.art?.look ?? 'healthy', tag: p.tag ?? '' })),
-        tools: ['scope', 'underside', 'stem', 'microscope', 'notes'].filter((t) => tools.includes(t)),
+        tools: ['scope', 'stem', 'microscope', 'notes'].filter((t) => tools.includes(t)),
         request: requests[0] ? { from: requests[0].from, avatar: requests[0].avatar ?? null, text: requests[0].text } : null,
       },
     } : { picture: { kind: 'clinic', plants: plants.slice(0, 5).map((p) => ({ crop: p.crop, look: p.art?.look })) } }),

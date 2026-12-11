@@ -25,7 +25,7 @@ const STORAGE_PREFIX = 'agricore.clinicTour.v1.';
 export const DEMO_DATA = {
   title: 'Practice',
   tools: { microscope: true },
-  toolLimits: { underside: 99, stem: 99, microscope: 99 },
+  toolLimits: { stem: 99, microscope: 99 },
   symptomOptions: [],
   diseaseOptions: [],
   requests: [],
@@ -39,7 +39,6 @@ export const DEMO_DATA = {
     findings: [{ spot: 's1', name: 'Practice spot' }],
     tools: {
       scope: 'A round brown spot with a yellow ring. At 1× the leaf looks almost healthy: zoom in to 2× to see the spot clearly, then tap it to put a red circle on it.',
-      underside: { text: 'The spot shows through underneath, with tiny dark dots. (Practice clue.)', visual: 'spots-through' },
       stem: { text: 'The cut stem is clean and green inside; white, healthy roots. (Practice clue.)', visual: 'healthy' },
       microscope: { text: 'Fungal threads and a few spores. (Practice clue.)', visual: 'conidia-chain' },
       notes: 'Rainy week; the spot appeared on an older leaf first. (Practice clue.)',
@@ -148,7 +147,6 @@ export function buildClinicTour({ level, data, mode }) {
       id: 'mark', target: 'scope', title: 'Circle the symptom', text: 'Choose 2× and tap the brown spot to put a red circle on it. A circle counts only at the magnification where the symptom shows. Circles on healthy tissue cost a few points.',
       wait: { prompt: 'Zoom to 2× and tap the brown spot.', done: (c) => practiceMarked(c.marks(PRACTICE_ID)), showMe: (c) => c.addMark(PRACTICE_ID, practiceMark()) },
     },
-    { id: 'underside', target: 'tool-underside', title: 'Underside', text: 'Turn the leaf over. Signs of the pathogen often hide underneath: rust pustules, white fuzz, powder, or spots showing through.' },
     {
       id: 'stem', target: 'tool-stem', title: 'Stem & Roots', text: 'Cut the stem and lift the plant: brown streaks inside or milky ooze point to a wilt, galls on the roots point to nematodes, dry soil points to water stress.',
       wait: { prompt: 'Open Stem & Roots.', done: (c) => c.tool === 'stem', showMe: (c) => c.useTool('stem') },

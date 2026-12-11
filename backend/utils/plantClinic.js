@@ -33,13 +33,14 @@
  * Record (server): { uses: { [tool]: n }, seen: { [plantId:tool]: true }, hints, hinted: [plantId],
  *   pages: { [plantId]: page } }  (the pages submitted one by one, locked; see submitClinicPage)
  *
- * The five tools: scope (Closer Inspection, the zoom scope, unlimited),
- * underside, stem (Stem & Roots), microscope (opt-in per level), and notes
- * (Field Notes: the field's history, unlimited). Uses of underside, stem and
- * microscope are limited per level.
+ * The four tools: scope (Closer Inspection, the zoom scope, unlimited),
+ * stem (Stem & Roots), microscope (opt-in per level), and notes (Field
+ * Notes: the field's history, unlimited). Uses of stem and microscope are
+ * limited per level. The old Underside tool was removed: the server refuses
+ * it, and its uses in older attempts are ignored.
  */
 
-export const CLINIC_TOOLS = Object.freeze(['scope', 'underside', 'stem', 'microscope', 'notes']);
+export const CLINIC_TOOLS = Object.freeze(['scope', 'stem', 'microscope', 'notes']);
 /** Tools with no limit (they do not count against efficient tool use either). */
 export const UNLIMITED_TOOLS = Object.freeze(['scope', 'notes']);
 const limited = (t) => !UNLIMITED_TOOLS.includes(t);
@@ -56,7 +57,7 @@ export const CLINIC_CAUSES = Object.freeze([
 
 export const CLINIC_DEFAULTS = Object.freeze({
   // Uses per level; the zoom scope is not limited.
-  toolLimits: { underside: 4, stem: 3, microscope: 3 },
+  toolLimits: { stem: 3, microscope: 3 },
   hintPenalty: 5,
   hintsPerLevel: 3,
   wrongMarkPenalty: 2,
@@ -72,7 +73,6 @@ export const CLINIC_POINTS = Object.freeze({ match: 15, cause: 10, disease: 20, 
 export const NEUTRAL_CLUE = 'Nothing unusual.';
 const NEUTRAL = {
   scope: 'Use the zoom buttons to look closer. Some symptoms only show at high magnification.',
-  underside: 'The underside of the leaf looks clean. Nothing unusual.',
   stem: 'The cut stem is clean and green inside, and the roots are white and branching. Nothing unusual.',
   microscope: 'No fungal threads, spores, bacteria or worms under the microscope. Nothing unusual.',
   notes: 'No special history for this plant: normal weather, watering and care. Nothing unusual.',
@@ -176,7 +176,7 @@ export function publicClinic(data) {
   };
 }
 
-const NEUTRAL_VISUAL = { underside: 'clean', stem: 'healthy', microscope: 'empty' };
+const NEUTRAL_VISUAL = { stem: 'healthy', microscope: 'empty' };
 
 /**
  * The clue a tool gives for a plant: { text, visual, image? }. Tools a plant
