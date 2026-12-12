@@ -1,0 +1,305 @@
+// AgriCore data model (MongoDB, Mongoose models in backend/models/).
+// Paste into https://dbdiagram.io to draw it.
+// Types: varchar = String or ObjectId, int = Number, boolean, timestamp = Date,
+// json = Mixed (free-form object), varchar[] = array of strings.
+// Embedded subdocuments are shown as dotted field names (e.g. passwordReset.codeHash)
+// or, for arrays of subdocuments, as their own tables linked by Ref.
+// Field names and types only: no values.
+
+Project agricore {
+  database_type: 'MongoDB'
+  Note: 'Nine collections. XP, level, streak and rank are never stored: they are computed from missionAttempts.'
+}
+
+Table users {
+  _id varchar [pk]
+  role varchar [not null, note: 'student | instructor']
+  firstName varchar [not null]
+  lastName varchar [not null]
+  email varchar [not null, unique]
+  passwordHash varchar [not null]
+  passwordIsWeak boolean
+  schoolId varchar [note: 'unique when set']
+  sectionId varchar [note: 'students: their section']
+  status varchar [note: 'active | inactive | pending']
+  avatarUrl varchar
+  "passwordReset.codeHash" varchar [note: 'embedded, at most one open reset']
+  "passwordReset.expiresAt" timestamp
+  "passwordReset.attemptCount" int
+  "passwordReset.requestCount" int
+  "passwordReset.windowStartedAt" timestamp
+  "passwordReset.verifiedAt" timestamp
+  "termsAcceptance.accepted" boolean [note: 'embedded, optional']
+  "termsAcceptance.acceptedAt" timestamp
+  "termsAcceptance.version" varchar
+  isSeedData boolean
+  createdAt timestamp
+  updatedAt timestamp
+
+  Indexes {
+    (sectionId, role, status)
+    schoolId [unique, note: 'partial: only where schoolId is a string']
+  }
+}
+
+// users.assignedSectionIds: array of section ids (instructors).
+Table user_assigned_sections {
+  userId varchar [note: 'users._id (array owner)']
+  sectionId varchar [note: 'one element of users.assignedSectionIds']
+  Note: 'Embedded array users.assignedSectionIds, shown as a table.'
+}
+
+// users.earnedBadges: array of subdocuments (no _id).
+Table user_earned_badges {
+  userId varchar [note: 'users._id (array owner)']
+  code varchar [not null]
+  earnedAt timestamp [not null]
+  Note: 'Embedded array users.earnedBadges, shown as a table.'
+}
+
+Table sections {
+  _id varchar [pk]
+  sectionName varchar [not null]
+  instructorId varchar
+  joinPasswordHash varchar [note: 'bcrypt hash of the section password; never returned (select: false). Null means closed to new students.']
+  joinPasswordSetAt timestamp
+  joinPasswordUpdatedBy varchar
+  isSeedData boolean
+  createdAt timestamp
+  updatedAt timestamp
+}
+
+Table modules {
+  _id varchar [pk]
+  moduleNumber int [not null, unique]
+  title varchar [not null]
+  gameType varchar [not null, note: 'one of the GAME_TYPES']
+  coverImage varchar
+  isSeedData boolean
+  createdBy varchar
+  createdByName varchar
+  updatedBy varchar
+  updatedByName varchar
+  isArchived boolean
+  archivedBy varchar
+  archivedAt timestamp
+  archivedNumber int
+  createdAt timestamp
+  updatedAt timestamp
+}
+
+Table lessons {
+  _id varchar [pk]
+  moduleId varchar [not null]
+  lessonNumber int [not null]
+  title varchar [not null]
+  contentBody varchar [note: 'sanitised rich-text HTML']
+  theme varchar
+  isSeedData boolean
+  createdBy varchar
+  createdByName varchar
+  updatedBy varchar
+  updatedByName varchar
+  isArchived boolean
+  archivedBy varchar
+  archivedAt timestamp
+  archivedNumber int
+  createdAt timestamp
+  updatedAt timestamp
+
+  Indexes {
+    moduleId
+    (moduleId, lessonNumber) [unique]
+  }
+}
+
+// lessons.mediaAssets: array of subdocuments (no _id).
+Table lesson_media_assets {
+  lessonId varchar [note: 'lessons._id (array owner)']
+  assetId varchar [not null]
+  type varchar [not null, note: 'image | video']
+  title varchar
+  caption varchar
+  url varchar
+  placeholderKey varchar
+  Note: 'Embedded array lessons.mediaAssets, shown as a table.'
+}
+
+Table missions {
+  _id varchar [pk]
+  lessonId varchar [not null]
+  levelNumber int [not null]
+  maxXP int [not null]
+  scenarioData json [not null, note: 'shape depends on the game type']
+  gameType varchar [note: 'null = the module game']
+  isPublished boolean
+  isSeedData boolean
+  isArchived boolean
+  archivedBy varchar
+  archivedAt timestamp
+  archivedNumber int
+  archivedWasPublished boolean
+  createdAt timestamp
+  updatedAt timestamp
+
+  Indexes {
+    lessonId
+    (lessonId, levelNumber) [unique]
+  }
+}
+
+Table missionSessions {
+  _id varchar [pk, note: 'the attempt id a submission carries']
+  studentId varchar [not null]
+  missionId varchar [not null]
+  status varchar [not null, note: 'in_progress | submitting | submitted | replaced | failed']
+  isActive boolean
+  startedAt timestamp [not null]
+  submittingAt timestamp
+  endedAt timestamp
+  attemptId varchar [note: 'the recorded attempt, once submitted']
+  replacedBy varchar [note: 'the session that took over (no ref declared in the schema)']
+  seed int
+  labelling json [note: 'Photo labelling only']
+  clinic json [note: 'Plant Clinic only']
+  pest json [note: 'Bug Lab (Pest Identification) only']
+  createdAt timestamp
+  updatedAt timestamp
+
+  Indexes {
+    studentId
+    (studentId, missionId) [unique, name: 'one_active_session_per_mission', note: 'partial: isActive = true']
+  }
+}
+
+Table missionAttempts {
+  _id varchar [pk]
+  studentId varchar [not null]
+  missionId varchar [not null]
+  score int [not null, note: '0-100']
+  xpEarned int [not null]
+  timeSpentSeconds int [not null]
+  isPassed boolean [not null]
+  attemptedAt timestamp [not null]
+  isSeedData boolean
+  sessionId varchar
+  challenges "varchar[]" [note: 'IPM farm only']
+  stars int [note: 'IPM farm only']
+  discovered "varchar[]" [note: 'Bug Lab only: Pest Dex card ids']
+  createdAt timestamp
+  updatedAt timestamp
+
+  Indexes {
+    studentId
+    missionId
+    (studentId, attemptedAt)
+    (studentId, missionId)
+  }
+}
+
+Table progress {
+  _id varchar [pk]
+  studentId varchar [not null]
+  lessonId varchar [not null]
+  status varchar [not null, note: 'locked | unlocked | in-progress | completed']
+  isSeedData boolean
+  createdAt timestamp
+  updatedAt timestamp
+
+  Indexes {
+    studentId
+    lessonId
+    (studentId, lessonId) [unique]
+  }
+}
+
+Table notifications {
+  _id varchar [pk]
+  userId varchar [not null]
+  type varchar [not null, note: 'badge-earned | mission-passed | module-cleared | student-at-risk | account-request | account-approved']
+  title varchar [not null]
+  body varchar
+  link varchar
+  meta json
+  isRead boolean
+  readAt timestamp
+  createdAt timestamp
+  updatedAt timestamp
+
+  Indexes {
+    userId
+    (userId, createdAt)
+    (userId, isRead)
+  }
+}
+
+Table lessonVersions {
+  _id varchar [pk]
+  lessonId varchar [not null]
+  versionNumber int [not null]
+  title varchar
+  contentBody varchar
+  theme varchar
+  mediaAssets json
+  editedBy varchar
+  editorName varchar
+  editedAt timestamp
+  changeType varchar
+  changeNote varchar
+  isOriginal boolean
+}
+
+Table moduleVersions {
+  _id varchar [pk]
+  moduleId varchar [not null]
+  versionNumber int [not null]
+  title varchar
+  coverImage varchar
+  editedBy varchar
+  editorName varchar
+  editedAt timestamp
+  changeType varchar
+  changeNote varchar
+  isOriginal boolean
+}
+
+Table activityLogs {
+  _id varchar [pk]
+  entityType varchar [not null]
+  entityId varchar
+  entityTitle varchar
+  action varchar [not null]
+  actorId varchar
+  actorName varchar
+  actorRole varchar
+  at timestamp
+  summary varchar
+  changedFields varchar[]
+  details json
+}
+
+// References (many-to-one: >).
+Ref: users.sectionId > sections._id
+Ref: sections.instructorId > users._id
+Ref: sections.joinPasswordUpdatedBy > users._id
+Ref: user_assigned_sections.userId > users._id
+Ref: user_assigned_sections.sectionId > sections._id
+Ref: user_earned_badges.userId > users._id
+Ref: lessons.moduleId > modules._id
+Ref: lesson_media_assets.lessonId > lessons._id
+Ref: missions.lessonId > lessons._id
+Ref: missionSessions.studentId > users._id
+Ref: missionSessions.missionId > missions._id
+Ref: missionSessions.attemptId - missionAttempts._id
+Ref: missionSessions.replacedBy > missionSessions._id
+Ref: missionAttempts.studentId > users._id
+Ref: missionAttempts.missionId > missions._id
+Ref: missionAttempts.sessionId - missionSessions._id
+Ref: progress.studentId > users._id
+Ref: progress.lessonId > lessons._id
+Ref: notifications.userId > users._id
+Ref: lessonVersions.lessonId > lessons._id
+Ref: lessonVersions.editedBy > users._id
+Ref: moduleVersions.moduleId > modules._id
+Ref: moduleVersions.editedBy > users._id
+Ref: activityLogs.actorId > users._id
