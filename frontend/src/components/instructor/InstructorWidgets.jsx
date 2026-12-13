@@ -7,7 +7,6 @@ import { Avatar, EmptyState, StatusPill } from '../common/Display.jsx';
 import { SelectInput } from '../common/Form.jsx';
 import Icon from '../common/Icon.jsx';
 import { ProgressBar } from '../common/Progress.jsx';
-import { formatSectionLabel } from '../../utils/sectionLabel.js';
 
 const STATUS_TONES = {
   [PERFORMANCE_STATUS.ON_TRACK]: 'green',
@@ -40,7 +39,7 @@ export function SectionFilter({ sections, value, onChange, allLabel = 'All Secti
         aria-label="Filter by section"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        options={[{ value: '', label: allLabel }, ...sections.map((section) => ({ value: section._id, label: formatSectionLabel(section) }))]}
+        options={[{ value: '', label: allLabel }, ...sections.map((section) => ({ value: section._id, label: section.sectionName }))]}
       />
     </div>
   );
