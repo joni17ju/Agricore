@@ -7,6 +7,7 @@
  * migration plan. In-memory MongoDB and a pretend email provider only.
  */
 import assert from 'node:assert/strict';
+import bcrypt from 'bcryptjs';
 import { after, afterEach, before, beforeEach, describe, test } from 'node:test';
 import { TEST_SECTION_PASSWORD, seedFixture, startTestServer } from './helpers.js';
 import { mockMail } from './mailMock.js';
@@ -20,11 +21,14 @@ import { codeMatches, hashCode } from '../utils/emailCode.js';
 import { verificationEmail } from '../mail/verificationCodeEmail.js';
 import { planInstructorVerification, restoreWrites } from '../scripts/lib/instructorVerificationPlan.js';
 import { setContentEdit } from '../scripts/lib/contentEdit.js';
+import { generateInstructorAccessCode, INSTRUCTOR_ACCESS_CODE_ALPHABET, INSTRUCTOR_ACCESS_CODE_CLOSED, INSTRUCTOR_ACCESS_CODE_INVALID, rotateInstructorAccessCode, setInitialInstructorAccessCode } from '../utils/instructorAccessCode.js';
+import { instructorAccessCodeGuard } from '../middleware/instructorAccessCodeGuard.js';
 
 let ctx;
 let fx;
 let mail;
 let ipCounter = 0;
+let ACCESS_CODE;
 const PASSWORD = 'my rice field 2026';
 
 before(async () => {
@@ -42,6 +46,8 @@ beforeEach(async () => {
   sectionJoinGuard.reset();
   teacherRequestGuard.reset();
   loginGuard.reset();
+  instructorAccessCodeGuard.reset();
+  ACCESS_CODE = (await setInitialInstructorAccessCode()).code;
   resetResendShadow();
   ipCounter += 1;
 });
@@ -60,6 +66,7 @@ const teacher = (extra = {}) => ({
   lastName: 'Santos',
   email: EMAIL,
   password: PASSWORD,
+  instructorAccessCode: ACCESS_CODE,
   sectionName: 'BSA 4-1',
   sectionPassword: 'Corn field 44',
   confirmSectionPassword: 'Corn field 44',
@@ -74,6 +81,178 @@ const setState = (fields) => ctx.models.User.updateOne({ email: EMAIL }, { $set:
 const wrongOf = (code) => String((Number(code) + 1) % 1000000).padStart(6, '0');
 
 describe('registering and typing the code', () => {
+  test('instructor access codes are eight cryptographically selected unambiguous characters', () => {
+    const one = generateInstructorAccessCode();
+    const two = generateInstructorAccessCode();
+    assert.match(one, /^[A-HJ-NP-Z2-9]{8}$/);
+    assert.equal(one.length, 8);
+    assert.ok([...one].every((char) => INSTRUCTOR_ACCESS_CODE_ALPHABET.includes(char)));
+    assert.notEqual(one, two);
+  });
+
+  test('missing and incorrect access codes return the same generic response and create no account', async () => {
+    const missing = await register({ instructorAccessCode: '' });
+    const incorrect = await register({ email: 'other@example.test', instructorAccessCode: 'ABCDEFGH' });
+    assert.equal(missing.status, 400);
+    assert.equal(incorrect.status, 400);
+    assert.equal(missing.body.message, INSTRUCTOR_ACCESS_CODE_INVALID);
+    assert.equal(incorrect.body.message, INSTRUCTOR_ACCESS_CODE_INVALID);
+    assert.equal(missing.body.code, incorrect.body.code);
+    assert.equal(await ctx.models.User.countDocuments({ role: 'instructor', email: { $in: [EMAIL, 'other@example.test'] } }), 0);
+  });
+
+  test('instructor registration is closed with the specified message until a code is set', async () => {
+    await ctx.models.InstructorAccessCode.deleteMany({});
+    const result = await register();
+    assert.equal(result.status, 403);
+    assert.equal(result.body.message, INSTRUCTOR_ACCESS_CODE_CLOSED);
+  });
+
+  test('the setup operation creates one hashed code and is idempotent', async () => {
+    await ctx.models.InstructorAccessCode.deleteMany({});
+    const oldLogCount = await ctx.models.ActivityLog.countDocuments({ entityType: 'instructorAccessCode' });
+    const first = await setInitialInstructorAccessCode();
+    const second = await setInitialInstructorAccessCode();
+    const stored = await ctx.models.InstructorAccessCode.findById('active').select('+hash').lean();
+    assert.equal(first.created, true);
+    assert.equal(second.created, false);
+    assert.equal(typeof first.code, 'string');
+    assert.ok(await bcrypt.compare(first.code, stored.hash));
+    assert.notEqual(stored.hash, first.code);
+    assert.equal(await ctx.models.InstructorAccessCode.countDocuments(), 1);
+    const logs = await ctx.models.ActivityLog.find({ entityType: 'instructorAccessCode' }).lean();
+    assert.equal(logs.length, oldLogCount + 1);
+    assert.equal(logs.at(-1).action, 'create');
+    assert.ok(!JSON.stringify(logs).includes(first.code));
+    assert.ok(!JSON.stringify(logs).includes(stored.hash));
+  });
+
+  test('only the latest rotated code works and hashes stay out of API and activity log', async () => {
+    const storedBefore = await ctx.models.InstructorAccessCode.findById('active').select('+hash').lean();
+    const rotated = await call('POST', '/users/instructor-access-code', { token: fx.tokens.teachA });
+    assert.equal(rotated.status, 201, JSON.stringify(rotated.body));
+    assert.equal(rotated.body.code.length, 8);
+    assert.equal(rotated.body.createdBy, 'TeachA Tester');
+    assert.ok(rotated.body.updatedAt);
+    assert.ok(rotated.body.rotatedAt);
+    assert.ok(!JSON.stringify(rotated.body).includes(storedBefore.hash));
+    const storedAfter = await ctx.models.InstructorAccessCode.findById('active').select('+hash').lean();
+    assert.ok(await bcrypt.compare(rotated.body.code, storedAfter.hash));
+    assert.notEqual(storedBefore.hash, storedAfter.hash);
+    assert.ok(storedAfter.rotatedAt instanceof Date);
+    assert.equal(storedAfter.createdBy, 'TeachA Tester');
+    assert.ok(storedAfter.updatedAt instanceof Date);
+
+    const stale = await register({ instructorAccessCode: ACCESS_CODE });
+    assert.equal(stale.status, 400);
+    assert.equal(stale.body.message, INSTRUCTOR_ACCESS_CODE_INVALID);
+    const current = await register({ email: 'current@example.test', instructorAccessCode: rotated.body.code });
+    assert.equal(current.status, 201, JSON.stringify(current.body));
+    const logs = await ctx.models.ActivityLog.find({ entityType: 'instructorAccessCode' }).lean();
+    assert.equal(logs.length, 2);
+    assert.deepEqual(logs.map((entry) => entry.action).sort(), ['create', 'rotate']);
+    assert.equal(logs.find((entry) => entry.action === 'rotate').actorName, 'TeachA Tester');
+    const serialized = JSON.stringify(logs);
+    assert.ok(!serialized.includes(rotated.body.code));
+    assert.ok(!serialized.includes(storedAfter.hash));
+    assert.ok(!JSON.stringify(current.body).includes(storedAfter.hash));
+  });
+
+  test('access code attempts are limited independently by email and IP and seed emails cannot bypass registration limits', async () => {
+    const limited = [];
+    for (let index = 0; index < 11; index += 1) {
+      limited.push(await call('POST', '/auth/register', {
+        body: teacher({ instructorAccessCode: 'ABCDEFGH' }),
+        headers: { 'X-Forwarded-For': `10.8.${index}.1` },
+      }));
+    }
+    assert.ok(limited.slice(0, 10).every((response) => response.status === 400));
+    assert.equal(limited[10].status, 429);
+
+    const seedEmail = 'seed-instructor@example.test';
+    await ctx.models.User.create({ role: 'instructor', firstName: 'Seed', lastName: 'Teacher', email: seedEmail, passwordHash: 'x', status: 'active', isSeedData: true });
+    process.env.DEMO_SKIP_LOGIN_LIMIT = 'true';
+    try {
+      const spoofed = [];
+      for (let index = 0; index < 11; index += 1) {
+        spoofed.push(await call('POST', '/auth/register', {
+          body: teacher({ email: seedEmail, instructorAccessCode: 'ABCDEFGH' }),
+          headers: { 'X-Forwarded-For': `10.9.${index}.1` },
+        }));
+      }
+      assert.ok(spoofed.slice(0, 10).every((response) => response.status === 400));
+      assert.equal(spoofed[10].status, 429);
+    } finally {
+      delete process.env.DEMO_SKIP_LOGIN_LIMIT;
+    }
+  });
+
+  test('rotation requires an authenticated instructor with Course access', async () => {
+    const path = '/users/instructor-access-code';
+    const statusPath = '/users/instructor-access-code/status';
+    assert.equal((await call('POST', path)).status, 401);
+    assert.equal((await call('POST', path, { token: fx.tokens.ana })).status, 403);
+    assert.equal((await call('GET', statusPath)).status, 401);
+    assert.equal((await call('GET', statusPath, { token: fx.tokens.ana })).status, 403);
+    const regular = await ctx.models.User.create({ role: 'instructor', firstName: 'Regular', lastName: 'Teacher', email: 'regular@example.test', passwordHash: 'x', status: 'active', canEditCourseContent: false });
+    assert.equal((await call('POST', path, { token: ctx.issueToken(regular) })).status, 403);
+    assert.equal((await call('GET', statusPath, { token: ctx.issueToken(regular) })).status, 403);
+    const status = await call('GET', statusPath, { token: fx.tokens.teachA });
+    const stored = await ctx.models.InstructorAccessCode.findById('active').select('+hash').lean();
+    assert.equal(status.status, 200);
+    assert.equal(status.body.configured, true);
+    assert.ok(!JSON.stringify(status.body).includes(stored.hash));
+    const authorized = await call('POST', path, { token: fx.tokens.teachA });
+    assert.equal(authorized.status, 201);
+  });
+
+  test('a failed audit-log write rolls back code rotation and its audit row', async () => {
+    const before = await ctx.models.InstructorAccessCode.findById('active').select('+hash revision').lean();
+    const count = await ctx.models.ActivityLog.countDocuments({ entityType: 'instructorAccessCode' });
+    const originalCreate = ctx.models.ActivityLog.create;
+    ctx.models.ActivityLog.create = async () => { throw new Error('forced activity log failure'); };
+    try {
+      await assert.rejects(() => rotateInstructorAccessCode({ _id: fx.teachA._id, name: 'TeachA Tester', role: 'instructor' }), /forced activity log failure/);
+    } finally {
+      ctx.models.ActivityLog.create = originalCreate;
+    }
+    const after = await ctx.models.InstructorAccessCode.findById('active').select('+hash revision').lean();
+    assert.equal(after.hash, before.hash);
+    assert.equal(after.revision, before.revision);
+    assert.equal(await ctx.models.ActivityLog.countDocuments({ entityType: 'instructorAccessCode' }), count);
+  });
+
+  test('a registration overlapping a committed rotation cannot use the old code', async () => {
+    const originalCompare = bcrypt.compare;
+    let calls = 0;
+    let signalSecondCompare;
+    const secondCompareStarted = new Promise((resolve) => { signalSecondCompare = resolve; });
+    let releaseSecondCompare;
+    const waitForRelease = new Promise((resolve) => { releaseSecondCompare = resolve; });
+    bcrypt.compare = async (...args) => {
+      calls += 1;
+      if (calls === 2) {
+        signalSecondCompare();
+        await waitForRelease;
+      }
+      return originalCompare(...args);
+    };
+    try {
+      const registering = register({ email: 'race@example.test', instructorAccessCode: ACCESS_CODE });
+      await secondCompareStarted;
+      const rotation = await call('POST', '/users/instructor-access-code', { token: fx.tokens.teachA });
+      assert.equal(rotation.status, 201, JSON.stringify(rotation.body));
+      releaseSecondCompare();
+      const result = await registering;
+      assert.equal(result.status, 400);
+      assert.equal(result.body.message, INSTRUCTOR_ACCESS_CODE_INVALID);
+      assert.equal(await ctx.models.User.countDocuments({ email: 'race@example.test' }), 0);
+    } finally {
+      releaseSecondCompare();
+      bcrypt.compare = originalCompare;
+    }
+  });
+
   test('makes an unconfirmed account, sends a code, gives no token', async () => {
     const r = await register();
     assert.equal(r.status, 201, JSON.stringify(r.body));
@@ -320,7 +499,7 @@ describe('course content editing', () => {
     ]) {
       const r = await ctx.call(method, path, { token, body });
       assert.equal(r.status, 403, `${method} ${path}`);
-      assert.equal(r.body.message, 'You can view this module. Ask an admin for edit access.');
+      assert.equal(r.body.message, 'You can view this module. Ask an instructor with Course access for edit access.');
     }
     assert.deepEqual(await setContentEdit(EMAIL, true), { found: true, changed: true, value: true, name: 'Maria Santos' });
     const r = await ctx.call('PATCH', `/lessons/${lesson._id}`, { token, body: { title: 'Y' } });
@@ -328,10 +507,11 @@ describe('course content editing', () => {
     assert.equal((await setContentEdit('nobody@example.test', true)).found, false);
   });
 
-  test('existing instructors with no flag keep editing', async () => {
+  test('instructors with no explicit Course access are not editors', async () => {
+    await ctx.models.User.collection.updateOne({ _id: fx.teachA._id }, { $unset: { canEditCourseContent: '' } });
     const lesson = await ctx.models.Lesson.findOne().lean();
     const r = await ctx.call('PATCH', `/lessons/${lesson._id}`, { token: fx.tokens.teachA, body: { title: lesson.title } });
-    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.equal(r.status, 403, JSON.stringify(r.body));
   });
 });
 
@@ -369,10 +549,10 @@ describe('the migration', () => {
     { _id: 5, role: 'instructor', email: 'd@x.test', status: 'inactive' },
   ];
 
-  test('active become confirmed editors, pending wait for a code, students untouched, second run empty', () => {
+  test('active email verification changes, pending code state, and students are handled without changing Course access', () => {
     const plan = planInstructorVerification(users);
     assert.deepEqual(plan.map((c) => [c._id, c.set]), [
-      [1, { emailVerified: true, canEditCourseContent: true }],
+      [1, { emailVerified: true }],
       [2, { emailVerified: false }],
     ]);
     const after = users.map((u) => ({ ...u, ...(plan.find((c) => c._id === u._id)?.set ?? {}) }));
@@ -382,7 +562,7 @@ describe('the migration', () => {
   test('restore puts the old values back', () => {
     const plan = planInstructorVerification(users);
     assert.deepEqual(restoreWrites({ changes: plan }), [
-      { _id: 1, update: { $unset: { emailVerified: 1, canEditCourseContent: 1 } } },
+      { _id: 1, update: { $unset: { emailVerified: 1 } } },
       { _id: 2, update: { $unset: { emailVerified: 1 } } },
     ]);
   });

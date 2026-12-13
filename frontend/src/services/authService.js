@@ -92,7 +92,7 @@ export async function login({ identifier, email, password, role }) {
  * 6-digit code by email (`verificationRequired`); typing it (verifyEmail)
  * turns the account on and opens their first section.
  */
-export async function register({ role, firstName, lastName, email, password, confirmPassword, sectionId, sectionPassword, schoolId, sectionName, newSectionPassword, confirmSectionPassword, acceptedTerms, termsVersion }) {
+export async function register({ role, firstName, lastName, email, password, confirmPassword, sectionId, sectionPassword, schoolId, instructorAccessCode, sectionName, newSectionPassword, confirmSectionPassword, acceptedTerms, termsVersion }) {
   if (acceptedTerms !== true) {
     throw new ServiceError('Please agree to the Terms and Conditions and the Privacy Notice to create an account.');
   }
@@ -123,7 +123,7 @@ export async function register({ role, firstName, lastName, email, password, con
     // A student types the password of the section they join; an instructor
     // chooses the password of their first section (twice).
     sectionPassword: isStudent ? sectionPassword ?? '' : newSectionPassword ?? '',
-    ...(isStudent ? {} : { sectionName: String(sectionName).trim(), confirmSectionPassword: confirmSectionPassword ?? '' }),
+    ...(isStudent ? {} : { instructorAccessCode: String(instructorAccessCode ?? '').trim(), sectionName: String(sectionName).trim(), confirmSectionPassword: confirmSectionPassword ?? '' }),
     acceptedTerms: true,
     termsVersion,
   });

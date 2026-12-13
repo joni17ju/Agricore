@@ -2,8 +2,7 @@
  * The plan for scripts/install-instructor-verification.js, kept pure so it
  * can be tested. Only instructors are looked at; students are never touched.
  *
- *   - an active instructor gets emailVerified true, and canEditCourseContent
- *     true when it has no value yet (an explicit false is kept);
+ *   - an active instructor gets emailVerified true; Course access is unchanged;
  *   - a pending instructor gets emailVerified false and keeps everything else
  *     (password, first section request): at the next login they see the code
  *     screen and can ask for a code;
@@ -18,7 +17,6 @@ export function planInstructorVerification(users) {
     const set = {};
     if (u.status === 'active') {
       if (u.emailVerified !== true) set.emailVerified = true;
-      if (!has(u, 'canEditCourseContent')) set.canEditCourseContent = true;
     } else if (u.status === 'pending') {
       if (u.emailVerified !== false) set.emailVerified = false;
     }

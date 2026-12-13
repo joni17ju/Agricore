@@ -153,6 +153,7 @@ The rich-text editor's tools:
 
 - **Instructor self-registration.** The backend refuses it (`auth.controller.js`, `register()`).
 - **Administrator role.** It does not exist; only `student` and `instructor` are used (`backend/controllers/user.controller.js`, `managementRefusal`).
+- **Application data model page.** None is registered in `frontend/src/routes/AppRouter.jsx`; `docs/data-model.dbml` is a documentation artifact, not an application page.
 - **Quizzes.** See section 1.
 - **Editing another instructor's account.** This is refused with 403 (`managementRefusal`).
 

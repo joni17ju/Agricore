@@ -12,7 +12,7 @@ import { withActorNames } from '../utils/editorNames.js';
  * GET /api/modules/:moduleId/activity          kind=all|module|lessons|settings, lessonId, actorId, cursor, limit
  * GET /api/modules/:moduleId/activity/export   the same filters, as a CSV file
  *
- * For the admin and instructors who can edit course content. The log keeps
+ * For instructors with Course access. The log keeps
  * field names only, never content, answers or secrets.
  */
 const PAGE_MAX = 50;
@@ -151,7 +151,7 @@ export function csvCell(value) {
   return `"${text.replace(/"/g, '""')}"`;
 }
 
-const ROLE_LABEL = { admin: 'Admin', instructor: 'Instructor', system: 'System' };
+const ROLE_LABEL = { admin: 'Instructor', instructor: 'Instructor', system: 'System' };
 const TYPE_LABEL = { created: 'Created', edited: 'Edited', restored: 'Restored', archived: 'Archived', unarchived: 'Brought back', original: 'Original', settings: 'Setting changed' };
 
 export async function exportModuleActivity(req, res) {

@@ -4,11 +4,11 @@
  * ever unlocks people, never locks them).
  *
  * Only FAILED sign-ins count, and a successful one clears its count:
- *   - per account AND network address (what was typed, lowercased, plus the
- *     address): LOGIN_MAX_FAILED failures (default 10) within
- *     LOGIN_WINDOW_MINUTES (default 15) pause that account on that address
- *     for 5 minutes. One person's wrong tries never block anyone else, even
- *     on the same school network;
+ *   - per normalized account, across all addresses: LOGIN_MAX_FAILED failures
+ *     (default 10) within LOGIN_WINDOW_MINUTES (default 15) pause that account
+ *     for 5 minutes;
+ *   - per account and address pair, preserving the existing same-network
+ *     protection at the same threshold;
  *   - per network address only, a much higher ceiling to stop mass guessing:
  *     LOGIN_IP_MAX_FAILED failures (default 100) in the same window pause
  *     sign-ins from that address.
@@ -51,7 +51,9 @@ export const MAX_ENTRIES = 50000;
 
 export function createLoginGuard(limits = LOGIN_LIMITS) {
   const entries = new Map();
-  const accountKey = (account, address) => `a:${account}|${address}`;
+  const normalized = (account) => accountKeyOf(account);
+  const accountKey = (account) => `a:${normalized(account)}`;
+  const pairKey = (account, address) => `p:${normalized(account)}|${address}`;
   const addressKey = (address) => `i:${address}`;
   const live = (e, t) => e.pausedUntil > t || e.fails.some((at) => t - at < limits.windowMs);
   const guard = {
@@ -60,12 +62,12 @@ export function createLoginGuard(limits = LOGIN_LIMITS) {
     /** Seconds until sign-in is allowed again for this account on this address, or 0. */
     blockedFor(account, address) {
       const t = guard.now();
-      const waits = [accountKey(account, address), addressKey(address)].map((k) => entries.get(k)).filter(Boolean).map((e) => e.pausedUntil - t).filter((ms) => ms > 0);
+      const waits = [accountKey(account), pairKey(account, address), addressKey(address)].map((k) => entries.get(k)).filter(Boolean).map((e) => e.pausedUntil - t).filter((ms) => ms > 0);
       return waits.length ? Math.ceil(Math.max(...waits) / 1000) : 0;
     },
     failed(account, address) {
       const t = guard.now();
-      for (const [key, max] of [[accountKey(account, address), limits.perAccount], [addressKey(address), limits.perAddress]]) {
+      for (const [key, max] of [[accountKey(account), limits.perAccount], [pairKey(account, address), limits.perAccount], [addressKey(address), limits.perAddress]]) {
         const e = entries.get(key) ?? { fails: [], pausedUntil: 0 };
         e.fails = e.fails.filter((at) => t - at < limits.windowMs);
         e.fails.push(t);
@@ -80,7 +82,8 @@ export function createLoginGuard(limits = LOGIN_LIMITS) {
     },
     /** A successful sign-in clears that account's count on that address. */
     succeeded(account, address) {
-      entries.delete(accountKey(account, address));
+      entries.delete(accountKey(account));
+      entries.delete(pairKey(account, address));
     },
     /** Forgets old entries; above `cap`, also the oldest ones. */
     sweep(cap = Infinity) {

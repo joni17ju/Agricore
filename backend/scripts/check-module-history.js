@@ -27,8 +27,8 @@ try {
   const teach = fx.tokens.teachA;
   const viewer = await models.User.create({ role: 'instructor', firstName: 'View', lastName: 'Only', email: 'viewonly@example.test', passwordHash: 'x', canEditCourseContent: false });
   const viewerToken = ctx.issueToken(viewer);
-  const admin = await models.User.create({ role: 'instructor', firstName: 'Ada', lastName: 'Admin', email: 'admin@example.test', passwordHash: 'x', isAdmin: true });
-  const adminToken = ctx.issueToken(admin);
+  const courseEditor = await models.User.create({ role: 'instructor', firstName: 'Ada', lastName: 'Editor', email: 'editor@example.test', passwordHash: 'x', canEditCourseContent: true });
+  const editorToken = ctx.issueToken(courseEditor);
   const lessonId = String(fx.lesson._id);
   const versions = () => models.LessonVersion.find({ lessonId: fx.lesson._id }).sort({ versionNumber: 1 }).lean();
 
@@ -56,10 +56,10 @@ try {
   check('a restore writes an activity log entry', Boolean(restoreLog));
 
   // 7. An outdated save is rejected.
-  await ctx.call('PATCH', `/lessons/${lessonId}`, { token: adminToken, body: { contentBody: '<p>Admin edit</p>' } });
+  await ctx.call('PATCH', `/lessons/${lessonId}`, { token: editorToken, body: { contentBody: '<p>Course editor edit</p>' } });
   const stale = await ctx.call('PATCH', `/lessons/${lessonId}`, { token: teach, body: { contentBody: '<p>Stale</p>', baseVersion: 4 } });
   const now = await models.Lesson.findById(lessonId).lean();
-  check('an outdated version save is rejected', stale.status === 409 && /^This lesson was changed by Ada Admin at .+\. Reload to see it\.$/.test(stale.body?.message ?? '') && now.contentBody === '<p>Admin edit</p>', `${stale.status} ${stale.body?.message ?? ''}`);
+  check('an outdated version save is rejected', stale.status === 409 && /^This lesson was changed by Ada Editor at .+\. Reload to see it\.$/.test(stale.body?.message ?? '') && now.contentBody === '<p>Course editor edit</p>', `${stale.status} ${stale.body?.message ?? ''}`);
 
   // 6. A non-editor instructor gets 403.
   const blocked = await Promise.all([

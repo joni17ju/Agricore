@@ -137,7 +137,7 @@ export async function snapshotTerm(termId, user) {
 
 /**
  * Starts a new term: snapshots the current term, closes it and makes the new
- * one current. `expectedCurrentId` must be the term the admin saw as current,
+ * one current. `expectedCurrentId` must be the term the instructor saw as current,
  * so a repeated click (or two admins at once) cannot start two terms: only
  * one request can close that term, the other gets 409.
  */
@@ -146,7 +146,7 @@ export async function startNewTerm({ name, expectedCurrentId, user, existingId =
   let clean;
   let existing = null;
   if (existingId) {
-    // "Make current" on a batch the admin created ahead of time.
+    // "Make current" on a batch created ahead of time.
     existing = await Term.findById(existingId).lean();
     if (!existing) throw httpError(404, 'School year not found.');
     if (existing.isCurrent) throw httpError(409, 'This batch is already the current one.');
@@ -192,7 +192,7 @@ export async function startNewTerm({ name, expectedCurrentId, user, existingId =
 /**
  * The admin creates the next batch ahead of time ("A.Y. 2027-2028"). It is
  * not current and has not started: new sections keep joining the current
- * batch until the admin makes this one current (which ends the old one).
+ * batch until an instructor with Course access makes this one current (which ends the old one).
  */
 export async function createBatch({ name, user }) {
   const clean = cleanBatchName(name);

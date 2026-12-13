@@ -68,7 +68,7 @@ function Skeleton() {
  * @param {{ isOpen: boolean, onClose: () => void, module: { _id: string, title: string },
  *   onRestored?: () => void }} props
  */
-export default function ModuleHistoryDrawer({ isOpen, onClose, module, onRestored, isAdmin = false }) {
+export default function ModuleHistoryDrawer({ isOpen, onClose, module, onRestored, canDownloadHistory = false }) {
   const toast = useToast();
   const [isVersionsCsv, setIsVersionsCsv] = useState(false);
   const versionsCsv = async () => {
@@ -166,7 +166,7 @@ export default function ModuleHistoryDrawer({ isOpen, onClose, module, onRestore
   const footer = view ? null : (
     <div className="mh-footer">
       <Button variant="secondary" size="sm" icon="arrow-down" onClick={csv} isLoading={isCsv} disabled={!items?.length}>Download activity (CSV)</Button>
-      {isAdmin && <Button variant="secondary" size="sm" icon="arrow-down" onClick={versionsCsv} isLoading={isVersionsCsv}>Download history (CSV)</Button>}
+      {canDownloadHistory && <Button variant="secondary" size="sm" icon="arrow-down" onClick={versionsCsv} isLoading={isVersionsCsv}>Download history (CSV)</Button>}
       {cursor && <Button variant="ghost" size="sm" onClick={more} isLoading={isMore}>Load more</Button>}
     </div>
   );

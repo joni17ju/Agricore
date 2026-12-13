@@ -1,5 +1,5 @@
 /**
- * School years on screen: the menu item is for the admin only and is called
+ * School years on screen: the menu item is for Course access instructors and is called
  * "School years", instructors who open the page go to their dashboard, the
  * page uses "school year" words with a Rename button, the student's batch
  * line, and no "semester" anywhere in the app.
@@ -70,7 +70,7 @@ before(async () => {
 after(async () => { await browser?.close(); });
 
 const USERS = {
-  admin: { _id: 'adm1', role: 'instructor', status: 'active', firstName: 'Head', lastName: 'Admin', email: 'x@example.test', isAdmin: true, assignedSectionIds: [] },
+  courseEditor: { _id: 'edit1', role: 'instructor', status: 'active', firstName: 'Head', lastName: 'Teacher', email: 'x@example.test', canEditCourseContent: true, assignedSectionIds: [] },
   instructor: { _id: 'ins1', role: 'instructor', status: 'active', firstName: 'Ana', lastName: 'Reyes', email: 'y@example.test', assignedSectionIds: [] },
   student: { _id: 'stu1', role: 'student', status: 'active', firstName: 'Rosa', lastName: 'Cruz', email: 'z@example.test', sectionId: 's1' },
 };
@@ -126,8 +126,8 @@ describe('school years on screen', { skip: !CHROME && 'Chrome is not installed' 
     await page.close();
   });
 
-  test('the admin sees "School years", creates a batch, makes one current, sees its sections and renames one', async () => {
-    const { page, errors } = await open(1366, 'admin', 'page');
+  test('a Course access instructor sees "School years", creates a batch, makes one current, sees its sections and renames one', async () => {
+    const { page, errors } = await open(1366, 'courseEditor', 'page');
     await page.waitForSelector('.terms-list__item');
     const body = await page.evaluate(() => document.body.innerText);
     assert.match(body, /School years/);
@@ -206,10 +206,10 @@ describe('school years on screen', { skip: !CHROME && 'Chrome is not installed' 
 });
 
 describe('menu, routes and words', () => {
-  test('the menu item is for the admin only and is called "School years"', () => {
+  test('the menu item is for Course access instructors and is called "School years"', () => {
     const layout = fs.readFileSync(path.join(FRONTEND, 'src/layouts/InstructorLayout.jsx'), 'utf8');
-    assert.match(layout, /\.\.\.\(admin \? \[\{ to: '\/instructor\/school-years', label: 'School years', icon: 'folder' \}\] : \[\]\)/);
-    assert.match(layout, /navGroups\(pendingCount, isAdmin\(user\)\)/);
+    assert.match(layout, /\.\.\.\(canEditCourse \? \[\{ to: '\/instructor\/school-years', label: 'School years', icon: 'folder' \}\] : \[\]\)/);
+    assert.match(layout, /navGroups\(pendingCount, canEditCourseContent\(user\)\)/);
     assert.ok(!/label: 'Terms'/.test(layout));
     const router = fs.readFileSync(path.join(FRONTEND, 'src/routes/AppRouter.jsx'), 'utf8');
     assert.match(router, /<Route path="terms" element=\{<Navigate to="\/instructor\/school-years" replace \/>\} \/>/);

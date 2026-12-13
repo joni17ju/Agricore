@@ -40,4 +40,5 @@ email-preview/
 
 # Unattended work notes (not committed)
 .claude-progress.md
+.codex-progress.md
 docs/overnight-notes.md

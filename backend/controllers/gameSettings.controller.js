@@ -3,7 +3,6 @@ import { formatSectionLabel, withBatchName } from '../utils/sectionLabel.js';
 import { accountsById, shownName } from '../utils/editorNames.js';
 import { missionGameType } from '../constants/gameTypes.js';
 import { GAME_SETTINGS, settingsForGame } from '../constants/gameSettings.js';
-import { isAdmin } from '../middleware/auth.js';
 import { sectionIdsOf } from '../utils/instructorSections.js';
 import { effectiveSettings, levelDefaults, validateSettingValues } from '../utils/gameSettings.js';
 import { actorOf, logActivity } from '../utils/contentHistory.js';
@@ -15,12 +14,11 @@ import { PUBLISHED } from '../utils/missionView.js';
  *   GET /api/game-settings/sections            the sections this user may set
  *   GET /api/game-settings?sectionId=          modules, levels and their effective settings
  *   PUT /api/game-settings/:missionId          { sectionId, values }: save one level's settings
- * Instructors set their own sections; the admin any section. Numbers and the
+ * Instructors set their own sections. Numbers and the
  * published switch only: scenario text, answers and keys are never touched.
  */
 
 async function allowedSectionIds(user) {
-  if (isAdmin(user)) return null; // every section
   return new Set(await sectionIdsOf(user));
 }
 

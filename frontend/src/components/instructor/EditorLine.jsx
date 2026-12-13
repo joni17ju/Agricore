@@ -80,7 +80,7 @@ export function UpdatedOn({ value, className = '' }) {
   return <span className={`updated-on ${className}`}>Updated <time dateTime={value}>{day}</time></span>;
 }
 
-const ROLE_LABEL = { admin: 'Admin', instructor: 'Instructor', system: 'System' };
+const ROLE_LABEL = { instructor: 'Instructor', system: 'System' };
 /** The role badge next to a name in the History drawer and the Activity log. */
 export function RoleBadge({ role, name = null }) {
   // "System" already says it: no second "System" badge.

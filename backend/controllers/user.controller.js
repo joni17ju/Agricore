@@ -4,6 +4,8 @@ import { normalizeSchoolId } from '../utils/identifiers.js';
 import { isHiddenRequest, requestScope } from '../utils/instructorSections.js';
 import { notifyAccountApproved } from '../utils/notify.js';
 import { queueApprovalEmail } from '../utils/approvalEmail.js';
+import { canEditCourseContent } from '../middleware/auth.js';
+import { changeInstructorCourseAccess, setInstructorStatusWithAccessGuard } from '../utils/courseAccess.js';
 import { SECTION_INSTRUCTOR_LOCKED } from './section.controller.js';
 
 /** Never send the password hash to a client. */
@@ -30,6 +32,22 @@ export async function listUsers(req, res) {
   const visible = [];
   for (const user of users) if (!(await isHiddenRequest(req.user, user, scope))) visible.push(user);
   res.json(visible);
+}
+
+/** Full instructor permission roster for a Course access manager only. */
+export async function listInstructorCourseAccess(req, res) {
+  const instructors = await User.find({ role: 'instructor' })
+    .select('firstName lastName email status canEditCourseContent')
+    .sort({ lastName: 1, firstName: 1 })
+    .lean();
+  res.json(instructors.map((user) => ({
+    _id: user._id,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    email: user.email,
+    status: user.status,
+    canEditCourseContent: user.canEditCourseContent === true,
+  })));
 }
 
 /** 404 for a pending request this instructor may not handle (it is not theirs to know about). */
@@ -101,16 +119,16 @@ function schoolIdChangeRefusal(body, user) {
  * Anyone may edit their own record — that is how avatar upload and profile
  * edits work. Changing someone *else* is a management action, and since the
  * administrator role was removed those belong to instructors, with three
- * limits that stop the role being used against itself:
+ * limits that protect instructor accounts:
  *
- *   - an instructor cannot change another instructor's account,
+ *   - only an instructor with Course access may change another instructor's status,
  *   - an instructor cannot deactivate or delete their own account,
  *   - students may only ever change their own.
  *
  * Returned as a message rather than a boolean so the refusal says which rule
  * was hit instead of a flat "forbidden".
  */
-function managementRefusal(actor, target, { isDestructive = false } = {}) {
+function managementRefusal(actor, target, { isDestructive = false, updates = {} } = {}) {
   const isSelf = String(actor._id) === String(target._id);
 
   if (isSelf) {
@@ -119,6 +137,13 @@ function managementRefusal(actor, target, { isDestructive = false } = {}) {
   }
 
   if (actor.role !== 'instructor') return 'You can only change your own account.';
+  if (target.role === 'instructor') {
+    if (!canEditCourseContent(actor)) return 'Only an instructor with Course access can manage instructor status.';
+    if (Object.keys(updates).some((key) => key !== 'status') || !['active', 'inactive'].includes(updates.status)) {
+      return 'Course access instructors may only change another instructor account status here.';
+    }
+    return null;
+  }
   if (target.role !== 'student') return 'Instructors can only manage student accounts.';
   return null;
 }
@@ -134,7 +159,7 @@ export async function updateUser(req, res) {
   await assertRequestVisible(req.user, user);
   const updates = Object.fromEntries(Object.entries(req.body ?? {}).filter(([key]) => EDITABLE.includes(key)));
 
-  const refusal = managementRefusal(req.user, user, { isDestructive: isDeactivating(updates, user) });
+  const refusal = managementRefusal(req.user, user, { isDestructive: isDeactivating(updates, user), updates });
   if (refusal) throw httpError(403, refusal);
 
   /*
@@ -202,9 +227,14 @@ export async function updateUser(req, res) {
   }
   // Captured before the write so "has just been approved" is a real transition.
   const wasPending = user.status === 'pending';
-
-  Object.assign(user, updates);
-  await user.save();
+  let savedUser;
+  if (user.role === 'instructor' && String(req.user._id) !== String(user._id)) {
+    savedUser = await setInstructorStatusWithAccessGuard({ actorId: req.user._id, targetId: user._id, status: updates.status });
+  } else {
+    Object.assign(user, updates);
+    await user.save();
+    savedUser = user;
+  }
 
   if (wasPending && user.status === 'active') {
     await notifyAccountApproved(user);
@@ -212,7 +242,22 @@ export async function updateUser(req, res) {
     queueApprovalEmail(user._id, { approverId: req.user._id });
   }
 
+  if (user.role === 'instructor' && String(req.user._id) !== String(user._id)) {
+    res.json(savedUser);
+    return;
+  }
   res.json(await User.findById(user._id).select(PUBLIC_FIELDS));
+}
+
+/** PATCH /api/users/:id/course-access { canEditCourseContent: boolean } */
+export async function updateCourseAccess(req, res) {
+  const id = toObjectId(req.params.id, 'user id');
+  const result = await changeInstructorCourseAccess({
+    actorId: req.user._id,
+    targetId: id,
+    value: req.body?.canEditCourseContent,
+  });
+  res.json(result);
 }
 
 /** DELETE /api/users/:id — instructors removing a student account. */

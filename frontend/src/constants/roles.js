@@ -1,7 +1,5 @@
 /**
- * Two account types. The administrator role was removed once the programme
- * head took those duties over as an instructor; everything the administrator
- * could do is now an instructor action.
+ * Two account types: student and instructor.
  */
 export const ROLES = Object.freeze({
   STUDENT: 'student',

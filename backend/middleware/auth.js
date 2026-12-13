@@ -3,7 +3,7 @@ import { User } from '../models/index.js';
 import { httpError } from '../utils/http.js';
 
 /**
- * JWT payload — deliberately small.
+ * JWT payload â€” deliberately small.
  *
  *   { sub: <user _id>, role: <student|instructor> }
  *
@@ -44,7 +44,7 @@ export function issueToken(user) {
  * purpose claim and requireAuth refuses any token that has one. Without that
  * guard this token would satisfy jwt.verify on every authenticated route and
  * amount to a full session handed out to someone who only proved they can read
- * an inbox — which is enough to reset a password, but not to act as the user.
+ * an inbox â€” which is enough to reset a password, but not to act as the user.
  */
 const RESET_PURPOSE = 'password_reset';
 
@@ -101,7 +101,7 @@ export async function requireAuth(req, res, next) {
 
 /**
  * Role gate, used after requireAuth:  router.get('/x', requireAuth, requireRole('instructor'), handler)
- * A student's token on an instructor-only route gets 403, not 401 — it is a
+ * A student's token on an instructor-only route gets 403, not 401 â€” it is a
  * valid session without the necessary permission.
  */
 export function requireRole(...roles) {
@@ -114,28 +114,14 @@ export function requireRole(...roles) {
   };
 }
 
-export const CONTENT_MANAGED_MESSAGE = 'You can view this module. Ask an admin for edit access.';
+export const CONTENT_MANAGED_MESSAGE = 'You can view this module. Ask an instructor with Course access for edit access.';
 
-/** Missing means yes: instructors made before the flag keep editing. */
-export const canEditCourseContent = (user) => user?.role === 'instructor' && (user.isAdmin === true || user.canEditCourseContent !== false);
-
-/** The course administrator: an instructor with isAdmin. */
-export const isAdmin = (user) => user?.role === 'instructor' && user.isAdmin === true;
-
-/** Admin only (used after requireAuth). */
-export function requireAdmin(req, res, next) {
-  if (!req.user) return next(httpError(401, 'Authentication required.'));
-  if (!isAdmin(req.user)) {
-    const error = httpError(403, 'Only the course administrator can do this.');
-    error.code = 'admin_only';
-    return next(error);
-  }
-  return next();
-}
+/** Course access is granted only by an explicit true value. */
+export const canEditCourseContent = (user) => user?.role === 'instructor' && user.canEditCourseContent === true;
 
 /**
  * Shared course content (modules, lessons, missions, themes): used after
- * requireRole('instructor'). An instructor with canEditCourseContent false
+ * requireRole('instructor'). An instructor without explicit Course access
  * gets 403 with a clear message. Change it with scripts/set-content-edit.js.
  */
 export function requireContentEditor(req, res, next) {
@@ -149,7 +135,7 @@ export function requireContentEditor(req, res, next) {
 }
 
 /**
- * Students may only read their own records; instructors and admins may read
+ * Students may only read their own records; instructors may read
  * anyone's. Used on the student-scoped query routes.
  */
 export function requireSelfOrStaff(getTargetId) {

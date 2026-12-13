@@ -6,14 +6,14 @@ import { createBatch, renameTerm, startNewTerm } from '../utils/terms.js';
 /**
  * Terms and their read-only snapshots (docs/terms-and-snapshots.md).
  *   GET  /api/terms                                 every term, newest first
- *   POST /api/terms/start   { name, currentTermId } the admin only
- *   POST /api/terms         { name }                the admin creates a batch ahead (not current)
- *   POST /api/terms/:id/current { currentTermId }   the admin makes a created batch current
- *   GET  /api/terms/:id/sections                    the admin: the sections of one batch
+ *   POST /api/terms/start   { name, currentTermId } Course access required
+ *   POST /api/terms         { name }                create a batch ahead (not current)
+ *   POST /api/terms/:id/current { currentTermId }   make a created batch current
+ *   GET  /api/terms/:id/sections                    sections of one batch
  *   GET  /api/terms/:id/snapshot                    modules and lessons with their version numbers
  *   GET  /api/terms/:id/snapshot/lessons/:lessonId  that lesson as it was (read only)
  *   GET  /api/terms/:id/snapshot/modules/:moduleId  that module as it was (read only)
- * Viewing: the admin and instructors who can edit course content.
+ * Viewing: instructors with Course access.
  */
 
 export async function listTerms(req, res) {
@@ -44,7 +44,7 @@ export async function startTerm(req, res) {
   res.status(201).json({ term: result.term, ended: { _id: result.ended._id, name: result.ended.name }, modules: result.modules });
 }
 
-/** POST /api/terms { name } the admin creates the next batch (validated "A.Y. 2027-2028"). */
+/** POST /api/terms { name } creates the next batch (validated "A.Y. 2027-2028"). */
 export async function createSchoolYear(req, res) {
   const term = await createBatch({ name: req.body?.name, user: req.user });
   res.status(201).json({ _id: term._id, name: term.name, isCurrent: false });
@@ -76,7 +76,7 @@ export async function listSchoolYearSections(req, res) {
   });
 }
 
-/** PATCH /api/terms/:id { name } the admin renames a school year. */
+/** PATCH /api/terms/:id { name } renames a school year. */
 export async function renameSchoolYear(req, res) {
   const term = await renameTerm({ id: toObjectId(req.params.id, 'termId'), name: req.body?.name, user: req.user });
   res.json({ _id: term._id, name: term.name });

@@ -519,6 +519,23 @@ export default function RegisterForm({ onSuccess, onPendingApproval, onVerificat
                 </div>
               </fieldset>
 
+              <div className="login-field">
+                <TextInput
+                  label="Instructor access code"
+                  type="password"
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  value={form.instructorAccessCode}
+                  onChange={update('instructorAccessCode')}
+                  hint="Ask your program head for this code"
+                  error={errors.instructorAccessCode}
+                  maxLength={8}
+                  data-field="instructorAccessCode"
+                  required
+                />
+              </div>
+
               {passwordFields}
 
               <p className="register-hint">

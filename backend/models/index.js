@@ -15,3 +15,5 @@ export { LessonVersion, ModuleVersion, CHANGE_TYPES } from './ContentVersion.js'
 export { default as ActivityLog, ACTIVITY_ENTITIES } from './ActivityLog.js';
 export { default as MissionSetting } from './MissionSetting.js';
 export { Term, TermSnapshot } from './Term.js';
+export { default as CourseAccessState } from './CourseAccessState.js';
+export { default as InstructorAccessCode } from './InstructorAccessCode.js';

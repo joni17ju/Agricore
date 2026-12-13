@@ -12,7 +12,7 @@ import { withBatchName } from '../utils/sectionLabel.js';
  * request waits (status "pending") for an instructor of that section. An
  * instructor sees and acts on requests for their own sections only, plus
  * "unassigned" requests (a section nobody looks after), which every instructor
- * sees because there is no admin role. Anything else answers 404. Approving
+ * sees because instructors only manage their own sections. Anything else answers 404. Approving
  * never changes the section the student chose.
  */
 

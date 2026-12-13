@@ -23,7 +23,7 @@ export const SYSTEM = Object.freeze({ _id: null, name: 'System', role: 'system' 
 export function actorOf(user) {
   if (!user) return SYSTEM;
   const name = `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() || 'Unknown user';
-  return { _id: user._id ?? null, name, role: user.isAdmin ? 'admin' : user.role ?? 'user' };
+  return { _id: user._id ?? null, name, role: user.role ?? 'user' };
 }
 
 /* ── What a version holds ── */

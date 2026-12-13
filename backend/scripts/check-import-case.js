@@ -19,7 +19,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
 const tracked = new Set(git('ls-files'));
 const lower = new Map([...tracked].map((f) => [f.toLowerCase(), f]));
-const SOURCES = [...tracked].filter((f) => /^(backend|frontend\/src|frontend\/scripts)\//.test(f) && /\.(m?js|cjs|jsx)$/.test(f) && !f.includes('node_modules'));
+const SOURCES = [...tracked].filter((f) => /^(backend|frontend\/src|frontend\/scripts)\//.test(f) && /\.(m?js|cjs|jsx)$/.test(f) && !f.includes('node_modules') && fs.existsSync(path.join(ROOT, f)));
 const EXT = ['', '.js', '.jsx', '.mjs', '.cjs', '.json', '/index.js', '/index.jsx'];
 const IMPORT = /(?:import\s[^'"]*?from\s*|import\s*\(\s*|require\(\s*|export\s[^'"]*?from\s*|import\s+)['"](\.{1,2}\/[^'"?]+)['"]/g;
 

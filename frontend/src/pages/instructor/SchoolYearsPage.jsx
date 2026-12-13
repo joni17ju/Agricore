@@ -11,7 +11,7 @@ import { ErrorState, LoadingState, PageHeader, StatusPill } from '../../componen
 import LessonDocument from '../../components/common/lesson/LessonDocument.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { createBatch, getSnapshot, getSnapshotLesson, getSnapshotModule, listBatchSections, listTerms, makeBatchCurrent, renameTerm } from '../../services/termService.js';
-import { isAdmin } from '../../utils/contentPermission.js';
+import { canEditCourseContent } from '../../utils/contentPermission.js';
 import { cleanBatchName, nextBatchName } from '../../utils/schoolYear.js';
 import BatchBadge from '../../components/common/BatchBadge.jsx';
 import { formatDate } from '../../utils/format.js';
@@ -164,7 +164,7 @@ function SchoolYearRow({ year, onView, onRenamed, onMakeCurrent }) {
 }
 
 /**
- * School years (the admin only). The course runs once a year, so a
+ * School years (instructors with Course access). The course runs once a year, so a
  * school year is the "batch" of its sections and
  * students: create the next batch, make it current, see the sections in each,
  * rename one, and view each ended batch's snapshot, read only.
@@ -173,7 +173,7 @@ export default function SchoolYearsPage() {
   useDocumentTitle('School years');
   const { user, isReady } = useAuth();
   const toast = useToast();
-  const admin = isAdmin(user);
+  const canEditCourse = canEditCourseContent(user);
   const [years, setYears] = useState(null);
   const [error, setError] = useState(null);
   const [name, setName] = useState('');
@@ -185,11 +185,11 @@ export default function SchoolYearsPage() {
   const sending = useRef(false);
 
   const load = useCallback(() => listTerms().then((list) => { setYears(list); setName((n) => n || nextBatchName(list.map((t) => t.name))); }).catch(setError), []);
-  useEffect(() => { if (admin) load(); }, [admin, load]);
+  useEffect(() => { if (canEditCourse) load(); }, [canEditCourse, load]);
 
-  // Instructors go to their dashboard: this page is for the admin.
+  // Instructors without Course access go to their dashboard.
   if (!isReady && !user) return <LoadingState label="Loading school years…" />;
-  if (!admin) return <Navigate to="/instructor" replace />;
+  if (!canEditCourse) return <Navigate to="/instructor" replace />;
   if (error && !years) return <ErrorState error={error} onRetry={load} />;
   if (!years) return <LoadingState label="Loading school years…" />;
   const current = years.find((t) => t.isCurrent) ?? null;

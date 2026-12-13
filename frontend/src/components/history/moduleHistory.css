@@ -56,7 +56,6 @@
   font-size: var(--text-xs);
   font-weight: 700;
 }
-.mh-avatar--admin { background: var(--green-50); border-color: var(--green-200); color: var(--green-800); }
 .mh-entry__body { flex: 1; min-width: 0; }
 .mh-entry__body p { margin: 0; }
 .mh-entry__who { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }

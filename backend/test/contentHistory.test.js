@@ -17,8 +17,8 @@ let ctx;
 let fx;
 let other;
 let otherToken;
-let admin;
-let adminToken;
+let courseEditor;
+let courseEditorToken;
 
 before(async () => {
   ctx = await startTestServer();
@@ -31,8 +31,8 @@ beforeEach(async () => {
   fx = await seedFixture(ctx);
   other = await ctx.models.User.create({ role: 'instructor', firstName: 'No', lastName: 'Edit', email: 'noedit@example.test', passwordHash: 'x', canEditCourseContent: false });
   otherToken = ctx.issueToken(other);
-  admin = await ctx.models.User.create({ role: 'instructor', firstName: 'Ada', lastName: 'Admin', email: 'admin@example.test', passwordHash: 'x', canEditCourseContent: false, isAdmin: true });
-  adminToken = ctx.issueToken(admin);
+  courseEditor = await ctx.models.User.create({ role: 'instructor', firstName: 'Ada', lastName: 'Editor', email: 'editor@example.test', passwordHash: 'x', canEditCourseContent: true });
+  courseEditorToken = ctx.issueToken(courseEditor);
 });
 
 const T = () => fx.tokens.teachA;
@@ -86,12 +86,12 @@ describe('lesson versions', () => {
 
   test('a save based on an old version is refused with who changed it', async () => {
     await editLesson({ contentBody: '<p>One</p>' });
-    await editLesson({ contentBody: '<p>Admin</p>' }, adminToken);
+    await editLesson({ contentBody: '<p>Course editor</p>' }, courseEditorToken);
     const r = await editLesson({ contentBody: '<p>Mine</p>', baseVersion: 2 });
     assert.equal(r.status, 409);
     assert.equal(r.body.code, 'edit_conflict');
-    assert.match(r.body.message, /^This lesson was changed by Ada Admin at .+. Reload to see it.$/);
-    assert.equal((await versions()).at(-1).contentBody, '<p>Admin</p>');
+    assert.match(r.body.message, /^This lesson was changed by Ada Editor at .+. Reload to see it.$/);
+    assert.equal((await versions()).at(-1).contentBody, '<p>Course editor</p>');
     assert.equal((await editLesson({ contentBody: '<p>Mine</p>', baseVersion: 3 })).status, 200);
   });
 
@@ -212,7 +212,7 @@ describe('missions are archived, never deleted', () => {
 });
 
 describe('permissions', () => {
-  test('without content editing: 403 on history, restore, archive and the log; the admin may', async () => {
+  test('without Course access: 403 on history, restore, archive and the log; a course editor may', async () => {
     for (const [method, path] of [
       ['GET', `/lessons/${fx.lesson._id}/versions`],
       ['POST', `/lessons/${fx.lesson._id}/versions/1/restore`],
@@ -224,8 +224,18 @@ describe('permissions', () => {
       assert.equal((await ctx.call(method, path, { token: otherToken })).status, 403, `${method} ${path} (no edit)`);
       assert.equal((await ctx.call(method, path, { token: fx.tokens.ana })).status, 403, `${method} ${path} (student)`);
     }
-    assert.equal((await ctx.call('GET', `/modules/${fx.module._id}/activity`, { token: adminToken })).status, 200);
-    assert.equal((await ctx.call('GET', `/lessons/${fx.lesson._id}/versions`, { token: adminToken })).status, 200);
+    assert.equal((await ctx.call('GET', `/modules/${fx.module._id}/activity`, { token: courseEditorToken })).status, 200);
+    assert.equal((await ctx.call('GET', `/lessons/${fx.lesson._id}/versions`, { token: courseEditorToken })).status, 200);
+    const versionsCsv = await ctx.call('GET', `/modules/${fx.module._id}/versions/export`, { token: courseEditorToken });
+    assert.equal(versionsCsv.status, 200);
+    assert.match(versionsCsv.headers.get('content-type') ?? '', /text\/csv/);
+    assert.equal((await ctx.call('GET', `/modules/${fx.module._id}/versions/export`, { token: otherToken })).status, 403);
+    assert.equal((await ctx.call('GET', `/modules/${fx.module._id}/versions/export`, { token: fx.tokens.ana })).status, 403);
+    const activityCsv = await ctx.call('GET', `/modules/${fx.module._id}/activity/export`, { token: courseEditorToken });
+    assert.equal(activityCsv.status, 200);
+    assert.match(activityCsv.headers.get('content-type') ?? '', /text\/csv/);
+    assert.equal((await ctx.call('GET', `/modules/${fx.module._id}/activity/export`, { token: otherToken })).status, 403);
+    assert.equal((await ctx.call('GET', `/modules/${fx.module._id}/activity/export`, { token: fx.tokens.ana })).status, 403);
   });
 });
 

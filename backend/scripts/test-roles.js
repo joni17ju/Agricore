@@ -238,7 +238,7 @@ try {
   const seeded = await User.findOne({ email: SEEDED_STUDENT }).select('status');
   check('seeded students are still active', seeded.status === 'active', seeded.status);
   const anyAdmin = await mongoose.connection.db.collection('users').countDocuments({ role: 'admin' });
-  console.log(`         admin accounts still in the database: ${anyAdmin} (removed by scripts/remove-admin-role.js)`);
+  console.log(`         legacy admin-role accounts still in the database: ${anyAdmin} (review with migrate-course-access.js)`);
 } finally {
   if (createdIds.length) await User.deleteMany({ _id: { $in: createdIds } });
   if (createdIds.length) await Notification.deleteMany({ userId: { $in: createdIds } });

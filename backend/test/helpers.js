@@ -7,13 +7,13 @@
  */
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import { MongoMemoryReplSet } from 'mongodb-memory-server';
 
 process.env.JWT_SECRET = 'test-only-secret';
 delete process.env.MONGODB_URI;
 
 export async function startTestServer({ corsOrigins = 'http://localhost:5173' } = {}) {
-  const mongo = await MongoMemoryServer.create();
+  const mongo = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
   const uri = mongo.getUri('agricore-test');
   if (!/^mongodb:\/\/(127\.0\.0\.1|localhost)/.test(uri)) throw new Error(`Refusing to test against ${uri}`);
   await mongoose.connect(uri);
@@ -41,7 +41,11 @@ export async function startTestServer({ corsOrigins = 'http://localhost:5173' } 
       body: body ? JSON.stringify(body) : undefined,
     });
     const text = await response.text();
-    return { status: response.status, body: text ? JSON.parse(text) : null, headers: response.headers };
+    let parsed = null;
+    if (text) {
+      try { parsed = JSON.parse(text); } catch { parsed = text; }
+    }
+    return { status: response.status, body: parsed, headers: response.headers };
   }
 
   async function stop() {
@@ -77,7 +81,7 @@ export async function seedFixture({ models, issueToken }) {
   const ana = await make('student', 'Ana', { sectionId: sectionA._id });
   const ben = await make('student', 'Ben', { sectionId: sectionA._id });
   const cara = await make('student', 'Cara', { sectionId: sectionB._id });
-  const teachA = await make('instructor', 'TeachA', { assignedSectionIds: [sectionA._id] });
+  const teachA = await make('instructor', 'TeachA', { assignedSectionIds: [sectionA._id], canEditCourseContent: true });
   await Section.updateOne({ _id: sectionA._id }, { instructorId: teachA._id });
 
   const module = await Module.create({ moduleNumber: 1, title: 'Test module', gameType: 'decision-making' });

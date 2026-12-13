@@ -50,6 +50,7 @@ const RosterPage = lazy(() => import('../pages/instructor/RosterPage.jsx'));
 const AccountRequestsPage = lazy(() => import('../pages/instructor/AccountRequestsPage.jsx'));
 const GameSettingsPage = lazy(() => import('../pages/instructor/GameSettingsPage.jsx'));
 const SchoolYearsPage = lazy(() => import('../pages/instructor/SchoolYearsPage.jsx'));
+const CourseAccessPage = lazy(() => import('../pages/instructor/CourseAccessPage.jsx'));
 const SectionsPage = lazy(() => import('../pages/instructor/SectionsPage.jsx'));
 const StudentPerformancePage = lazy(() => import('../pages/instructor/StudentPerformancePage.jsx'));
 const InstructorLeaderboardPage = lazy(() => import('../pages/instructor/InstructorLeaderboardPage.jsx'));
@@ -110,8 +111,9 @@ export default function AppRouter() {
               {/* The activity log now lives in each module's History button. */}
               <Route path="activity" element={<Navigate to="/instructor/modules" replace />} />
               <Route path="game-settings" element={<GameSettingsPage />} />
-              {/* School years: the admin only (the page sends instructors to their dashboard). The old address goes there too. */}
+              {/* School years: the page sends instructors without Course access to their dashboard. */}
               <Route path="school-years" element={<SchoolYearsPage />} />
+              <Route path="course-access" element={<CourseAccessPage />} />
               <Route path="terms" element={<Navigate to="/instructor/school-years" replace />} />
               <Route path="sections" element={<SectionsPage />} />
               <Route path="performance" element={<StudentPerformancePage />} />

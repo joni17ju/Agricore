@@ -84,11 +84,12 @@ describe('game settings', () => {
     assert.equal((await put(t, quiz._id, s, [])).status, 400);
   });
 
-  test('instructors set their own sections only, the admin any; students never', async () => {
+  test('Course access does not widen game settings beyond assigned sections; students never', async () => {
     assert.equal((await put(fx.tokens.teachA, quiz._id, fx.sectionB._id, { passMark: 80 })).status, 403);
     assert.equal((await put(fx.tokens.ana, quiz._id, fx.sectionA._id, { passMark: 80 })).status, 403);
-    const admin = await ctx.models.User.create({ role: 'instructor', firstName: 'Head', lastName: 'Admin', email: 'head.admin@example.test', passwordHash: 'x', status: 'active', isAdmin: true });
-    assert.equal((await put(ctx.issueToken(admin), quiz._id, fx.sectionB._id, { passMark: 80 })).status, 200);
+    const courseEditor = await ctx.models.User.create({ role: 'instructor', firstName: 'Head', lastName: 'Editor', email: 'head.editor@example.test', passwordHash: 'x', status: 'active', canEditCourseContent: true, assignedSectionIds: [fx.sectionA._id] });
+    assert.equal((await put(ctx.issueToken(courseEditor), quiz._id, fx.sectionB._id, { passMark: 80 })).status, 403);
+    assert.equal((await put(ctx.issueToken(courseEditor), quiz._id, fx.sectionA._id, { passMark: 80 })).status, 200);
     const sections = await ctx.call('GET', '/game-settings/sections', { token: fx.tokens.teachA });
     assert.deepEqual(sections.body.map((x) => String(x._id)), [String(fx.sectionA._id)]);
   });

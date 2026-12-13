@@ -5,7 +5,7 @@ export const SHARED_CONTENT_LABEL = 'Course content, shared by the department';
 export const CARRY_OVER_NOTE = 'Modules carry over every school year. Only sections and student records change.';
 
 /**
- * Staff only (instructors and the admin): modules belong to the department,
+ * Staff only (instructors): modules belong to the department,
  * never to one instructor. Shows who created and last edited the module and
  * that it carries over to every school year.
  */

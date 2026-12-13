@@ -49,7 +49,7 @@ No attempts, scores, XP or progress are changed.
 
 ## Starting a new school year
 
-Only the admin (`npm run set-admin -- <email> true`) sees "School years" in the menu.
+Instructors with Course access see "School years" in the menu.
 "Start new school year" asks for a name (filled in from the date) and, after a
 confirmation:
 

@@ -115,7 +115,7 @@ describe('who created and last edited', () => {
     const versions = (await ctx.call('GET', `/lessons/${fx.lesson._id}/versions`, { token: fx.tokens.teachA })).body.versions;
     assert.deepEqual(versions.map((v) => [v.editorName, v.role]), [['Maria Santos', 'instructor'], ['System', 'system']]);
     const log = (await ctx.call('GET', `/modules/${fx.module._id}/activity`, { token: fx.tokens.teachA })).body.items;
-    assert.ok(log.every((r) => ['admin', 'instructor', 'system'].includes(r.role)));
+    assert.ok(log.every((r) => ['instructor', 'system'].includes(r.role)));
     await ctx.call('PUT', `/game-settings/${fx.mission._id}`, { token: fx.tokens.teachA, body: { sectionId: fx.sectionA._id, values: { passMark: 80 } } });
     const settings = (await ctx.call('GET', `/game-settings?sectionId=${fx.sectionA._id}`, { token: fx.tokens.teachA })).body;
     const level = settings.modules[0].levels[0];

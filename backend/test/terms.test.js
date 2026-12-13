@@ -5,8 +5,9 @@ import { applyTerms, planTerms } from '../scripts/lib/termsInstall.js';
 
 let ctx;
 let fx;
-let admin;
-let adminToken;
+let courseEditor;
+let courseEditorToken;
+let regularToken;
 
 before(async () => { ctx = await startTestServer(); });
 after(async () => { await ctx?.stop(); });
@@ -15,8 +16,10 @@ beforeEach(async () => {
   const { models } = ctx;
   await Promise.all(Object.values(models).filter((m) => m?.deleteMany).map((m) => (m.collection ? m.collection.deleteMany({}) : m.deleteMany({}))));
   fx = await seedFixture(ctx);
-  admin = await models.User.create({ role: 'instructor', firstName: 'Head', lastName: 'Admin', email: 'head.admin@example.test', passwordHash: 'x', status: 'active', isAdmin: true });
-  adminToken = ctx.issueToken(admin);
+  courseEditor = await models.User.create({ role: 'instructor', firstName: 'Head', lastName: 'Teacher', email: 'head@example.test', passwordHash: 'x', status: 'active', canEditCourseContent: true });
+  courseEditorToken = ctx.issueToken(courseEditor);
+  const regular = await models.User.create({ role: 'instructor', firstName: 'Regular', lastName: 'Teacher', email: 'regular@example.test', passwordHash: 'x', status: 'active', canEditCourseContent: false });
+  regularToken = ctx.issueToken(regular);
   await applyTerms(await planTerms({ TERM_NAME: 'A.Y. 2025-2026' }));
 });
 
@@ -50,15 +53,15 @@ describe('terms and snapshots', () => {
     assert.equal(String((await ctx.models.MissionAttempt.findOne({ studentId: fx.ana._id }).lean()).termId), String(term._id));
   });
 
-  test('only the admin starts a term; it snapshots, closes the old term and changes no live content or results', async () => {
+  test('Course access starts a term; it snapshots, closes the old term and changes no live content or results', async () => {
     const old = await current();
     await play(fx.tokens.ana, fx.ana);
     const attemptBefore = await ctx.models.MissionAttempt.findOne({ studentId: fx.ana._id }).lean();
     const lessonBefore = await ctx.models.Lesson.findById(fx.lesson._id).lean();
-    assert.equal((await startTerm(fx.tokens.teachA, 'A.Y. 2026-2027', old._id)).status, 403);
+    assert.equal((await startTerm(regularToken, 'A.Y. 2026-2027', old._id)).status, 403);
     assert.equal((await startTerm(fx.tokens.ana, 'A.Y. 2026-2027', old._id)).status, 403);
-    assert.equal((await ctx.call('POST', '/terms/start', { token: adminToken, body: { name: 'A.Y. 2026-2027', currentTermId: old._id } })).status, 400);
-    const r = await startTerm(adminToken, 'A.Y. 2026-2027', old._id);
+    assert.equal((await ctx.call('POST', '/terms/start', { token: courseEditorToken, body: { name: 'A.Y. 2026-2027', currentTermId: old._id } })).status, 400);
+    const r = await startTerm(courseEditorToken, 'A.Y. 2026-2027', old._id);
     assert.equal(r.status, 201, JSON.stringify(r.body));
     const now = await current();
     assert.equal(now.name, 'A.Y. 2026-2027');
@@ -81,19 +84,19 @@ describe('terms and snapshots', () => {
 
   test('a repeated click or two at once never makes two terms', async () => {
     const old = await current();
-    const [a, b] = await Promise.all([startTerm(adminToken, 'A.Y. 2026-2027', old._id), startTerm(adminToken, 'A.Y. 2027-2028', old._id)]);
+    const [a, b] = await Promise.all([startTerm(courseEditorToken, 'A.Y. 2026-2027', old._id), startTerm(courseEditorToken, 'A.Y. 2027-2028', old._id)]);
     assert.deepEqual([a.status, b.status].sort(), [201, 409]);
     assert.equal(await ctx.models.Term.countDocuments({ isCurrent: true }), 1);
     assert.equal(await ctx.models.Term.countDocuments(), 2);
     // The same click again (the old term id) is refused.
-    assert.equal((await startTerm(adminToken, 'A.Y. 2028-2029', old._id)).status, 409);
+    assert.equal((await startTerm(courseEditorToken, 'A.Y. 2028-2029', old._id)).status, 409);
     assert.equal(await ctx.models.Term.countDocuments(), 2);
   });
 
   test('the snapshot is read only and shows the content as it was, after later edits', async () => {
     const old = await current();
     await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.teachA, body: { contentBody: '<p>Taught in the first term.</p>' } });
-    await startTerm(adminToken, 'A.Y. 2026-2027', old._id);
+    await startTerm(courseEditorToken, 'A.Y. 2026-2027', old._id);
     await ctx.models.LessonVersion.updateMany({}, { $set: { editedAt: new Date(Date.now() - 3600e3) } }, { allowOriginal: true });
     await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.teachA, body: { contentBody: '<p>Changed in the second term.</p>' } });
     const view = await ctx.call('GET', `/terms/${old._id}/snapshot`, { token: fx.tokens.teachA });
@@ -104,7 +107,7 @@ describe('terms and snapshots', () => {
     const mod = await ctx.call('GET', `/terms/${old._id}/snapshot/modules/${fx.module._id}`, { token: fx.tokens.teachA });
     assert.equal(mod.body.version.title, fx.module.title);
     // There is no route that writes to a snapshot.
-    assert.equal((await ctx.call('PATCH', `/terms/${old._id}/snapshot/lessons/${fx.lesson._id}`, { token: adminToken, body: {} })).status, 404);
+    assert.equal((await ctx.call('PATCH', `/terms/${old._id}/snapshot/lessons/${fx.lesson._id}`, { token: courseEditorToken, body: {} })).status, 404);
     const list = await ctx.call('GET', '/terms', { token: fx.tokens.teachA });
     assert.deepEqual(list.body.map((t) => t.name), ['A.Y. 2026-2027', 'A.Y. 2025-2026']);
   });
@@ -118,11 +121,34 @@ describe('terms and snapshots', () => {
     assert.deepEqual(names.body.map((t) => t.name), ['A.Y. 2025-2026']);
   });
 
+  test('only instructors with Course access can create and manage school years and batches', async () => {
+    const term = await current();
+    const regularRequests = [
+      ctx.call('POST', '/terms', { token: regularToken, body: { name: 'A.Y. 2027-2028' } }),
+      ctx.call('PATCH', `/terms/${term._id}`, { token: regularToken, body: { name: 'A.Y. 2026-2027' } }),
+      ctx.call('POST', `/terms/${term._id}/current`, { token: regularToken, body: { currentTermId: term._id, confirm: true } }),
+      ctx.call('GET', `/terms/${term._id}/sections`, { token: regularToken }),
+    ];
+    const studentRequests = [
+      ctx.call('POST', '/terms', { token: fx.tokens.ana, body: { name: 'A.Y. 2027-2028' } }),
+      ctx.call('PATCH', `/terms/${term._id}`, { token: fx.tokens.ana, body: { name: 'A.Y. 2026-2027' } }),
+      ctx.call('POST', `/terms/${term._id}/current`, { token: fx.tokens.ana, body: { currentTermId: term._id, confirm: true } }),
+      ctx.call('GET', `/terms/${term._id}/sections`, { token: fx.tokens.ana }),
+    ];
+    for (const response of await Promise.all([...regularRequests, ...studentRequests])) assert.equal(response.status, 403);
+
+    const created = await ctx.call('POST', '/terms', { token: courseEditorToken, body: { name: 'A.Y. 2027-2028' } });
+    assert.equal(created.status, 201, JSON.stringify(created.body));
+    const renamed = await ctx.call('PATCH', `/terms/${created.body._id}`, { token: courseEditorToken, body: { name: 'A.Y. 2028-2029' } });
+    assert.equal(renamed.status, 200, JSON.stringify(renamed.body));
+    assert.equal(renamed.body.name, 'A.Y. 2028-2029');
+  });
+
   test('records filter by term; attempts from before terms count in the first term', async () => {
     const first = await current();
     await ctx.models.MissionAttempt.create({ studentId: fx.ben._id, missionId: fx.mission._id, score: 100, xpEarned: 10, timeSpentSeconds: 60, isPassed: true, attemptedAt: new Date() });
     await play(fx.tokens.ana, fx.ana);
-    await startTerm(adminToken, 'A.Y. 2026-2027', first._id);
+    await startTerm(courseEditorToken, 'A.Y. 2026-2027', first._id);
     await play(fx.tokens.cara, fx.cara);
     const second = await current();
     const inFirst = await ctx.call('GET', `/missionAttempts?termId=${first._id}`, { token: fx.tokens.teachA });

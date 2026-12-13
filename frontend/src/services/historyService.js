@@ -4,7 +4,7 @@ import { invalidateCourse } from './serviceContext.js';
 
 /**
  * Version history, archive and the activity log (course content editors and
- * the admin). kind is "lesson" or "module".
+ * instructors with Course access. kind is "lesson" or "module".
  */
 const base = (kind) => (kind === 'module' ? '/modules' : '/lessons');
 
@@ -42,7 +42,7 @@ export const moduleActivity = (moduleId, filters) => api.get(`/modules/${moduleI
 /** Downloads the filtered history of one module as a CSV file. */
 export const downloadModuleActivityCsv = (moduleId, filters, title = 'module') => downloadCsv(`/modules/${moduleId}/activity/export${query(filters)}`, `agricore-history-${slugOf(title)}`);
 
-/** Admin only: every version of the module and its lessons (version, editor, date, note) as CSV. */
+/** For instructors with Course access: every version of the module and its lessons as CSV. */
 export const downloadModuleVersionsCsv = (moduleId, title = 'module') => downloadCsv(`/modules/${moduleId}/versions/export`, `agricore-versions-${slugOf(title)}`);
 
 const slugOf = (title) => String(title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'module';

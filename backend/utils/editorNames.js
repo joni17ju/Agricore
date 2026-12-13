@@ -13,13 +13,13 @@ import { User } from '../models/index.js';
 export const FORMER_USER = 'Former user';
 
 const fullName = (u) => `${u.firstName ?? ''} ${u.lastName ?? ''}`.trim();
-export const roleOf = (u) => (u ? (u.isAdmin ? 'admin' : u.role === 'student' ? 'student' : 'instructor') : 'system');
+export const roleOf = (u) => (u ? (u.role === 'student' ? 'student' : 'instructor') : 'system');
 
 /** Loads the accounts behind a list of ids: Map(id -> { name, role }). */
 export async function accountsById(ids) {
   const unique = [...new Set(ids.filter(Boolean).map(String))];
   if (!unique.length) return new Map();
-  const users = await User.find({ _id: { $in: unique } }).select('firstName lastName role isAdmin').lean();
+  const users = await User.find({ _id: { $in: unique } }).select('firstName lastName role').lean();
   return new Map(users.map((u) => [String(u._id), { name: fullName(u) || FORMER_USER, role: roleOf(u) }]));
 }
 
@@ -50,6 +50,6 @@ export async function withActorNames(rows, { idKey, nameKey, roleKey = null }) {
   return rows.map((r) => {
     const account = r[idKey] ? accounts.get(String(r[idKey])) : null;
     const role = r[idKey] ? (account?.role ?? (roleKey ? r[roleKey] : null) ?? 'instructor') : 'system';
-    return { ...r, [nameKey]: shownName(r[idKey], r[nameKey], accounts) ?? 'System', role: role === 'user' ? 'instructor' : role };
+    return { ...r, [nameKey]: shownName(r[idKey], r[nameKey], accounts) ?? 'System', role: role === 'user' || role === 'admin' ? 'instructor' : role };
   });
 }

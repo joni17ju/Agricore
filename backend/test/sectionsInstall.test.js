@@ -22,9 +22,11 @@ import { sectionJoinGuard } from '../utils/sectionPassword.js';
 import { teacherRequestGuard } from '../utils/teacherRequest.js';
 import { mockMail } from './mailMock.js';
 import { DEFAULT_SECTIONS, TEMPORARY_SECTION_PASSWORD, applySections, planIsEmpty, planSections, restoreSections } from '../scripts/lib/sectionsInstall.js';
+import { setInitialInstructorAccessCode } from '../utils/instructorAccessCode.js';
 
 let ctx;
 let fx;
+let instructorAccessCode;
 before(async () => {
   ctx = await startTestServer();
 });
@@ -34,6 +36,7 @@ after(async () => {
 beforeEach(async () => {
   await Promise.all(Object.values(ctx.models).filter((m) => m?.deleteMany).map((m) => m.deleteMany({})));
   fx = await seedFixture(ctx);
+  instructorAccessCode = (await setInitialInstructorAccessCode()).code;
   sectionJoinGuard.reset();
   teacherRequestGuard.reset();
 });
@@ -152,7 +155,7 @@ describe('sections on the register page and for instructors', () => {
     await install();
     const mail = mockMail();
     after(() => mail.restore());
-    const r = await ctx.call('POST', '/auth/register', { body: { role: 'instructor', firstName: 'Maria', lastName: 'Santos', email: 'maria@example.test', password: 'my corn field 2026', sectionName: 'bsa 1-c', sectionPassword: 'Corn field 44', confirmSectionPassword: 'Corn field 44', acceptedTerms: true } });
+    const r = await ctx.call('POST', '/auth/register', { body: { role: 'instructor', instructorAccessCode, firstName: 'Maria', lastName: 'Santos', email: 'maria@example.test', password: 'my corn field 2026', sectionName: 'bsa 1-c', sectionPassword: 'Corn field 44', confirmSectionPassword: 'Corn field 44', acceptedTerms: true } });
     assert.equal(r.status, 201, JSON.stringify(r.body));
     noSecrets(r.body);
     assert.equal((await S().findOne({ sectionName: 'BSA 1-C' }).lean()).instructorId, null, 'nothing changes before the code is typed');
@@ -165,7 +168,7 @@ describe('sections on the register page and for instructors', () => {
     assert.ok(await bcrypt.compare('Corn field 44', s.joinPasswordHash));
     assert.equal(await S().countDocuments({ sectionName: /^bsa 1-c$/i }), 1, 'no second section');
     // An owned section's name is still taken.
-    const taken = await ctx.call('POST', '/auth/register', { body: { role: 'instructor', firstName: 'Jo', lastName: 'Cruz', email: 'jo@example.test', password: 'my corn field 2026', sectionName: 'Test A', sectionPassword: 'Corn field 44', confirmSectionPassword: 'Corn field 44', acceptedTerms: true } });
+    const taken = await ctx.call('POST', '/auth/register', { body: { role: 'instructor', instructorAccessCode, firstName: 'Jo', lastName: 'Cruz', email: 'jo@example.test', password: 'my corn field 2026', sectionName: 'Test A', sectionPassword: 'Corn field 44', confirmSectionPassword: 'Corn field 44', acceptedTerms: true } });
     assert.equal(taken.status, 409);
   });
 

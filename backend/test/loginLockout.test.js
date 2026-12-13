@@ -1,7 +1,7 @@
 /**
- * The login lockout (utils/loginGuard.js): failed tries counted per account
- * and network address, another account on the same address never blocked, a
- * successful sign-in clearing the count, the 429 with the real minutes and
+ * The login lockout (utils/loginGuard.js): failed tries counted independently
+ * per account and network address, a successful sign-in clearing account counts,
+ * the 429 with the real minutes and
  * Retry-After, the much higher ceiling per address, the same answer for
  * unknown emails, the settings from the environment, the memory cap, and the
  * DEMO_SKIP_LOGIN_LIMIT testing flag (off by default, seed accounts only).
@@ -39,13 +39,29 @@ describe('login lockout rules', () => {
     let t = 0;
     guard.now = () => t;
     for (let i = 0; i < 50; i += 1) guard.failed(`user${i}@x.test`, '10.0.0.1');
-    assert.equal(guard.size(), 51);
+    assert.equal(guard.size(), 101);
     t = 16 * 60000;
     guard.sweep();
     assert.equal(guard.size(), 0, 'nothing older than the window is kept');
     for (let i = 0; i < 30; i += 1) guard.failed(`u${i}@x.test`, `10.0.1.${i}`);
     guard.sweep(10);
     assert.ok(guard.size() <= 10);
+  });
+
+  test('email counts span addresses and IP counts span emails', () => {
+    const guard = createLoginGuard({ perAccount: 3, perAddress: 4, windowMs: 60000, pauseMs: 30000 });
+    guard.failed('teacher@example.test', '10.0.0.1');
+    guard.failed('TEACHER@example.test', '10.0.0.2');
+    guard.failed('teacher@example.test', '10.0.0.3');
+    assert.ok(guard.blockedFor('teacher@example.test', '10.0.0.4') > 0, 'normalized account counter spans addresses');
+    assert.equal(guard.blockedFor('another@example.test', '10.0.0.4'), 0, 'the account threshold is independent');
+
+    const ipGuard = createLoginGuard({ perAccount: 10, perAddress: 3, windowMs: 60000, pauseMs: 30000 });
+    ipGuard.failed('one@example.test', '10.0.0.9');
+    ipGuard.failed('two@example.test', '10.0.0.9');
+    ipGuard.failed('three@example.test', '10.0.0.9');
+    assert.ok(ipGuard.blockedFor('four@example.test', '10.0.0.9') > 0, 'different emails share the IP counter');
+    assert.equal(ipGuard.blockedFor('four@example.test', '10.0.0.10'), 0, 'another IP has a separate counter');
   });
 });
 
@@ -88,11 +104,11 @@ describe('login lockout on the server', () => {
     assert.equal((await login(fx.ana.email, 'Sunflower2026')).status, 200, 'then it works again');
   });
 
-  test("one person's wrong tries never block another account on the same network", async () => {
+  test('account lock spans IP addresses while another account on that IP remains available', async () => {
     await fail(fx.ana.email, 10);
     assert.equal((await login(fx.ana.email, 'Sunflower2026')).status, 429);
     assert.equal((await login(fx.ben.email, 'Sunflower2026')).status, 200, 'a classmate on the same address signs in');
-    assert.equal((await login(fx.ana.email, 'Sunflower2026', '10.0.0.2')).status, 200, 'the same account from another address is not locked');
+    assert.equal((await login(fx.ana.email, 'Sunflower2026', '10.0.0.2')).status, 429, 'the same account remains locked from another address');
   });
 
   test('a successful sign-in clears the count', async () => {

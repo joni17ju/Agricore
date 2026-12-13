@@ -51,7 +51,8 @@ plays **exactly as before** (pass mark 70).
 
 ## Who can change them
 
-Instructors for their own sections, the admin for any section. Students never.
+Instructors for their own sections. Course access does not widen this scope.
+Students never.
 Every change is in the Activity log (section, module, level, setting, old and new value,
 who).
 

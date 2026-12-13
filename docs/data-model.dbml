@@ -8,12 +8,13 @@
 
 Project agricore {
   database_type: 'MongoDB'
-  Note: 'Nine collections. XP, level, streak and rank are never stored: they are computed from missionAttempts.'
+  Note: 'XP, level, streak and rank are never stored: they are computed from missionAttempts.'
 }
 
 Table users {
   _id varchar [pk]
   role varchar [not null, note: 'student | instructor']
+  canEditCourseContent boolean [note: 'explicit Course access; missing and false mean no access']
   firstName varchar [not null]
   lastName varchar [not null]
   email varchar [not null, unique]
@@ -40,6 +41,21 @@ Table users {
     (sectionId, role, status)
     schoolId [unique, note: 'partial: only where schoolId is a string']
   }
+}
+
+Table courseAccessState {
+  _id varchar [pk, note: 'single coordination row for serialized Course access changes']
+  revision int [not null]
+}
+
+Table instructorAccessCode {
+  _id varchar [pk, note: 'fixed active singleton id']
+  hash varchar [note: 'bcrypt hash only; never returned by the API']
+  revision int [note: 'transaction fence shared by registration and rotation']
+  createdBy varchar [note: 'display name that set the current code']
+  createdAt timestamp
+  updatedAt timestamp
+  rotatedAt timestamp [null]
 }
 
 // users.assignedSectionIds: array of section ids (instructors).

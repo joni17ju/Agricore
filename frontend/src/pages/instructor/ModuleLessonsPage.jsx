@@ -120,7 +120,7 @@ export default function ModuleLessonsPage() {
       />}
 
       {canEdit && <ArchivedList kind="lesson" moduleId={module._id} onChanged={reload} />}
-      {canEdit && <ModuleHistoryDrawer isAdmin={user?.isAdmin === true} isOpen={moduleHistoryOpen} onClose={() => setModuleHistoryOpen(false)} module={module} onRestored={reload} />}
+      {canEdit && <ModuleHistoryDrawer canDownloadHistory={canEdit} isOpen={moduleHistoryOpen} onClose={() => setModuleHistoryOpen(false)} module={module} onRestored={reload} />}
 
       <AddLessonModal
         isOpen={addOpen}

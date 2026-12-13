@@ -49,7 +49,7 @@ sectionSchema.pre('validate', function requireJoinPassword() {
 });
 
 /*
- * Every new section, from any path (instructors, the admin, install scripts),
+ * Every new section, from any path (instructors, install scripts),
  * belongs to the current school year unless one is given.
  */
 sectionSchema.pre('validate', async function setSchoolYear() {

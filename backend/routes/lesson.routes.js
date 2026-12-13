@@ -4,7 +4,7 @@ import { requireAuth, requireContentEditor, requireRole } from '../middleware/au
 
 const router = Router();
 router.get('/lessons', requireAuth, listLessons);
-// History and archive: course content editors and the admin only.
+// History and archive: instructors with Course access only.
 const editor = [requireAuth, requireRole('instructor'), requireContentEditor];
 router.get('/lessons/archived', ...editor, listArchivedLessons);
 router.get('/lessons/:id/versions', ...editor, listLessonVersions);

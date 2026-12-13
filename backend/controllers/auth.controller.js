@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import mongoose from 'mongoose';
 import { sectionLabelById } from '../utils/sectionLabel.js';
 import { Section, User } from '../models/index.js';
 import { issueToken } from '../middleware/auth.js';
@@ -14,6 +15,9 @@ import { TOO_MANY_TEACHER_REQUESTS, teacherRequestFields, teacherRequestGuard } 
 import { awaitingEmailCode, canDeliverCodes, defaultContentEdit, emailDomainAllowed, maskEmail, sendVerificationCode } from '../utils/instructorVerification.js';
 import { unverifiedLoginError } from './emailVerification.controller.js';
 import { RESEND_COOLDOWN_SECONDS } from '../utils/emailCode.js';
+import { InstructorAccessCode } from '../models/index.js';
+import { instructorAccessCodeGuard } from '../middleware/instructorAccessCodeGuard.js';
+import { INSTRUCTOR_ACCESS_CODE_CLOSED, INSTRUCTOR_ACCESS_CODE_INVALID, validateAndFenceInstructorAccessCode, verifyInstructorAccessCode } from '../utils/instructorAccessCode.js';
 
 const isBlankValue = (value) => value === undefined || value === null || String(value).trim() === '';
 
@@ -229,8 +233,23 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * register. At most 3 requests an hour from one address.
  */
 async function registerTeacher(req, res) {
-  const { firstName, lastName, email, password, sectionName, sectionPassword, confirmSectionPassword, acceptedTerms, termsVersion } = req.body ?? {};
-  const normalisedEmail = String(email).trim().toLowerCase();
+  const { firstName, lastName, email, password, instructorAccessCode, sectionName, sectionPassword, confirmSectionPassword, acceptedTerms, termsVersion } = req.body ?? {};
+  const codeRecord = await InstructorAccessCode.findById('active').select('+hash').lean();
+  if (!codeRecord) throw codedError(403, INSTRUCTOR_ACCESS_CODE_CLOSED, 'instructor_registration_closed');
+
+  const normalisedEmail = String(email ?? '').trim().toLowerCase();
+  const accountKey = accountKeyOf(normalisedEmail);
+  const codeWait = instructorAccessCodeGuard.blockedFor(accountKey, req.ip);
+  if (codeWait > 0) {
+    res.set('Retry-After', String(codeWait));
+    throw codedError(429, tooManyAttemptsMessage(codeWait), 'too_many_attempts');
+  }
+  const codeValid = await verifyInstructorAccessCode(instructorAccessCode, codeRecord);
+  if (!codeValid) {
+    instructorAccessCodeGuard.failed(accountKey, req.ip);
+    throw codedError(400, INSTRUCTOR_ACCESS_CODE_INVALID, 'instructor_access_code_invalid');
+  }
+
   if (!EMAIL_PATTERN.test(normalisedEmail)) throw httpError(400, 'Enter a valid email address.');
   if (!emailDomainAllowed(normalisedEmail)) {
     throw codedError(400, 'Please use your school email address to register as an instructor.', 'instructor_domain');
@@ -251,27 +270,50 @@ async function registerTeacher(req, res) {
   if (!canDeliverCodes()) {
     throw codedError(503, 'Instructor sign up is not available right now because email is not set up. Please try again later.', 'email_not_configured');
   }
-  if (replace) await User.deleteOne({ _id: replace._id, emailVerified: false, status: 'pending' });
+  const passwordHash = await bcrypt.hash(String(password), SALT_ROUNDS);
+  let user;
+  const session = await mongoose.startSession();
+  try {
+    await session.withTransaction(async () => {
+      const validation = await validateAndFenceInstructorAccessCode(instructorAccessCode, session);
+      if (validation === 'missing') throw codedError(403, INSTRUCTOR_ACCESS_CODE_CLOSED, 'instructor_registration_closed');
+      if (validation !== 'valid') throw codedError(400, INSTRUCTOR_ACCESS_CODE_INVALID, 'instructor_access_code_invalid');
 
-  const user = await User.create({
-    role: 'instructor',
-    firstName: firstName.trim(),
-    lastName: lastName.trim(),
-    email: normalisedEmail,
-    passwordHash: await bcrypt.hash(String(password), SALT_ROUNDS),
-    schoolId: null,
-    sectionId: null,
-    assignedSectionIds: [],
-    status: 'pending',
-    emailVerified: false,
-    canEditCourseContent: defaultContentEdit(),
-    emailVerification: { registeredAt: new Date() },
-    earnedBadges: [],
-    teacherRequest,
-    ...(acceptedTerms === true
-      ? { termsAcceptance: { accepted: true, acceptedAt: new Date(), version: String(termsVersion ?? '').trim().slice(0, 40) || null } }
-      : {}),
-  });
+      const current = await User.findOne({ email: normalisedEmail }).select('_id role status emailVerified').session(session).lean();
+      const canReplace = current && current.role === 'instructor' && current.status === 'pending' && current.emailVerified === false;
+      if (current && (!canReplace || !replace || String(current._id) !== String(replace._id))) {
+        throw httpError(409, 'That email address is already registered.');
+      }
+      if (canReplace) await User.deleteOne({ _id: current._id, emailVerified: false, status: 'pending' }, { session });
+
+      const [created] = await User.create([{
+        role: 'instructor',
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        email: normalisedEmail,
+        passwordHash,
+        schoolId: null,
+        sectionId: null,
+        assignedSectionIds: [],
+        status: 'pending',
+        emailVerified: false,
+        canEditCourseContent: defaultContentEdit(),
+        emailVerification: { registeredAt: new Date() },
+        earnedBadges: [],
+        teacherRequest,
+        ...(acceptedTerms === true
+          ? { termsAcceptance: { accepted: true, acceptedAt: new Date(), version: String(termsVersion ?? '').trim().slice(0, 40) || null } }
+          : {}),
+      }], { session });
+      user = created;
+    });
+  } catch (error) {
+    if (error?.code === 'instructor_access_code_invalid') instructorAccessCodeGuard.failed(accountKey, req.ip);
+    throw error;
+  } finally {
+    await session.endSession();
+  }
+  instructorAccessCodeGuard.succeeded(accountKey, req.ip);
   teacherRequestGuard.made(req.ip);
 
   try {

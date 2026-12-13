@@ -6,7 +6,7 @@ Teachers no longer wait for the head's approval. They confirm their email with a
 ## The flow
 
 1. On the register page the teacher picks "Instructor" and fills in their name, email,
-   password and "Your first section" (section name, section password twice).
+   Instructor access code, password and "Your first section" (section name, section password twice).
 2. The server makes an unconfirmed account (`status: pending`, `emailVerified: false`)
    and sends a 6-digit code to the email. No token is given; the account cannot use
    any protected route yet. No section is made yet.
@@ -24,6 +24,32 @@ the usual "incorrect" message.
 Registering again with the email of an account that never typed its code replaces
 that account and sends a new code. Unconfirmed accounts (and any section of theirs
 that never opened) are removed automatically 24 hours after they registered.
+
+## Instructor access code
+
+Instructor sign-up also requires the program's current 8-character access code.
+Missing and incorrect values receive the same response. The code is compared
+against a bcrypt hash in the singleton `instructorAccessCode` record. Only
+instructors with Course access can create or rotate it at
+`POST /api/users/instructor-access-code`; each successful response shows the new
+plaintext once. The previous value stops working after rotation. Student
+registration does not request or send this code.
+
+Incorrect attempts are guarded by email and client IP using the login guard
+limits. `DEMO_SKIP_LOGIN_LIMIT=true` skips this guard only for marked seed
+instructor accounts. Access-code activity records include the actor and action,
+never the plaintext or hash.
+
+The setup script is idempotent and defaults to a dry run:
+
+```bash
+cd backend
+npm run set-instructor-code
+npm run set-instructor-code -- --apply
+```
+
+The setup script does not replace an existing code. Rotate an existing code
+through the Course access protected API.
 
 ## Code rules (backend/utils/emailCode.js, shared with the password reset)
 
@@ -48,11 +74,11 @@ Every instructor can manage their own sections, see their students and reports, 
 preview lessons. Editing the shared course content (modules, lessons, missions,
 themes) needs `canEditCourseContent` on the account:
 
-* missing means yes (instructors made before this change);
+* only `true` grants Course access; missing and `false` both mean no access;
 * new teachers get `INSTRUCTOR_DEFAULT_CONTENT_EDIT` (default `false`);
 * change it for one person: `npm run set-content-edit -- <email> true|false`.
 
-Without it the server answers 403 "You can view this module. Ask an admin for edit access."
+Without it the server answers 403 "You can view this module. Ask an instructor with Course access for edit access."
 and the app hides the editing controls and shows that note instead.
 
 ## Settings (backend/.env)
@@ -73,7 +99,8 @@ node scripts/install-instructor-verification.js                      # "Nothing 
 node scripts/install-instructor-verification.js --restore backups/<file> --apply
 ```
 
-Active instructors get `emailVerified: true` and `canEditCourseContent: true`. Pending
+Active instructors get `emailVerified: true`. The verification install does not
+grant Course access. Pending
 instructors get `emailVerified: false` and keep their password and first section
 request; at their next login they see the code screen. Students are never touched.
 

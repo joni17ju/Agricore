@@ -117,7 +117,7 @@ export async function listModuleVersions(req, res) {
 const MANILA_CSV = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
 
 /**
- * GET /api/modules/:id/versions/export (admin only): every version of the
+ * GET /api/modules/:id/versions/export (Course access): every version of the
  * module and of its lessons (archived ones too) as CSV: item, version,
  * editor, date (Philippine time), note. Never the content itself.
  */

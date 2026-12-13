@@ -156,9 +156,19 @@ async function registerTeacher(page) {
   await type('Section name', 'BSA 4-A');
   await type('Section password', 'Corn field 44');
   await type('Confirm section password', 'Corn field 44');
+  await type('Instructor access code', 'ABCDEFGH');
   await type('Password', 'my rice field 2026');
   await type('Confirm password', 'my rice field 2026');
   await page.click('.terms-check input');
+  await page.evaluate(() => {
+    const code = document.querySelector('[data-field="instructorAccessCode"]');
+    const password = document.querySelector('[data-field="password"]');
+    window.__accessCodeField = {
+      codeBeforePassword: Boolean(code.compareDocumentPosition(password) & 4),
+      required: code.required,
+      helper: document.body.innerText.includes('Ask your program head for this code'),
+    };
+  });
   await clickButton(page, 'Create account');
 }
 
@@ -173,6 +183,12 @@ describe('the "Check your email" screen', { skip: !CHROME && 'Chrome not found' 
   test('after registering: six boxes, paste, keys, countdown, errors, then signed in', async () => {
     const { page, errors } = await open('register', routes);
     await registerTeacher(page);
+    const formRequest = await page.evaluate(() => window.__calls.find((call) => call.path === '/auth/register'));
+    assert.equal(formRequest.body.instructorAccessCode, 'ABCDEFGH');
+    const order = await page.evaluate(() => window.__accessCodeField);
+    assert.equal(order.codeBeforePassword, true);
+    assert.equal(order.required, true);
+    assert.equal(order.helper, true);
     await waitText(page, 'We sent a 6-digit code to m***@example.test');
     assert.ok((await textOf(page)).includes('Check your email'));
     assert.ok(!(await textOf(page)).includes('approval'), 'no approval step');
@@ -223,6 +239,38 @@ describe('the "Check your email" screen', { skip: !CHROME && 'Chrome not found' 
     assert.equal(await page.evaluate(() => localStorage.getItem('agricore.token')), 'tok');
     assert.deepEqual(errors, []);
     await page.close();
+  });
+
+  test('student registration hides and does not send an instructor access code', async () => {
+    const studentRoutes = [
+      ['GET', '/sections/options', () => ({ status: 200, body: [{ _id: 's1', sectionName: 'BSA 1-A', instructorName: 'Ana Reyes', isOpen: true, claimable: false }] })],
+      ['POST', '/auth/register', () => ({ status: 201, body: { requiresApproval: true, token: null, user: { role: 'student' } } })],
+    ];
+    const { page } = await open('register', studentRoutes);
+    await page.waitForFunction(() => document.body.innerText.includes('Select account type'));
+    const type = async (label, value) => {
+      const id = await page.evaluate((l) => [...document.querySelectorAll('label')].find((el) => el.textContent.trim().startsWith(l))?.htmlFor, label);
+      await page.type(`[id="${id}"]`, value);
+    };
+    await type('First name', 'Rosa');
+    await type('Last name', 'Lim');
+    await type('Email address', 'rosa@example.test');
+    const accountType = await page.evaluate(() => [...document.querySelectorAll('label')].find((el) => el.textContent.trim().startsWith('Account type'))?.htmlFor);
+    await page.select(`[id="${accountType}"]`, 'student');
+    await page.waitForFunction(() => document.body.innerText.includes('School ID number'));
+    assert.equal(await page.$('[data-field="instructorAccessCode"]'), null);
+    await type('School ID number', '2025-1001');
+    const section = await page.evaluate(() => [...document.querySelectorAll('label')].find((el) => el.textContent.trim().startsWith('Section'))?.htmlFor);
+    await page.select(`[id="${section}"]`, 's1');
+    await page.waitForSelector('[data-field="sectionPassword"]');
+    await type('Section password', 'Corn field 44');
+    await type('Password', 'my rice field 2026');
+    await type('Confirm password', 'my rice field 2026');
+    await page.click('.terms-check input');
+    await clickButton(page, 'Create account');
+    const request = await page.evaluate(() => window.__calls.find((call) => call.path === '/auth/register'));
+    assert.equal(request.body.role, 'student');
+    assert.ok(!Object.hasOwn(request.body, 'instructorAccessCode'));
   });
 
   test('fits a 320 px screen with nothing cut off; "Use a different email" goes back to the form', async () => {
@@ -280,7 +328,7 @@ describe('signing in before the code is typed', { skip: !CHROME && 'Chrome not f
 describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () => {
   const course = (canEdit) => [
     ['GET', '/auth/me', canEdit
-      ? () => ({ status: 200, body: { user: { _id: 'i1', role: 'instructor', status: 'active', firstName: 'Ana', lastName: 'Reyes', assignedSectionIds: [] } } })
+      ? () => ({ status: 200, body: { user: { _id: 'i1', role: 'instructor', status: 'active', firstName: 'Ana', lastName: 'Reyes', assignedSectionIds: [], canEditCourseContent: true } } })
       : () => ({ status: 200, body: { user: { _id: 'i1', role: 'instructor', status: 'active', firstName: 'Ana', lastName: 'Reyes', assignedSectionIds: [], canEditCourseContent: false } } })],
     ['GET', '/modules', () => ({ status: 200, body: [{ _id: 'm1', moduleNumber: 1, title: 'Insects', description: 'About insects', gameType: 'scenario', isPublished: true }] })],
     ['GET', '/lessons', () => ({ status: 200, body: [
@@ -294,7 +342,7 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
     const { page, errors } = await open('login', course(false), { at: '/instructor/modules/m1', token: 'tok' });
     await waitText(page, 'First lesson');
     let text = await textOf(page);
-    assert.ok(text.includes('You can view this module. Ask an admin for edit access.'));
+    assert.ok(text.includes('You can view this module. Ask an instructor with Course access for edit access.'));
     assert.equal(await buttonLike(page, /^Add Lesson$/), null);
     assert.equal(await page.$('.lesson-row__grip'), null, 'no reorder handle');
     assert.ok(!/Delete module|Module settings/i.test(text));
@@ -303,16 +351,16 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
     const overview = await open('login', course(false), { at: '/instructor/modules', token: 'tok' });
     await waitText(overview.page, 'Manage Modules');
     text = await textOf(overview.page);
-    assert.ok(text.includes('You can view this module. Ask an admin for edit access.'));
+    assert.ok(text.includes('You can view this module. Ask an instructor with Course access for edit access.'));
     assert.ok(!/Add (a )?module/i.test(text), 'no Add Module tile');
     assert.deepEqual([...errors, ...overview.errors], []);
     await overview.page.close();
   });
 
-  test('existing instructors (no flag) keep every control', async () => {
+  test('instructors with Course access keep every control', async () => {
     const { page, errors } = await open('login', course(true), { at: '/instructor/modules/m1', token: 'tok' });
     await waitText(page, 'First lesson');
-    assert.ok(!(await textOf(page)).includes('You can view this module. Ask an admin for edit access.'));
+    assert.ok(!(await textOf(page)).includes('You can view this module. Ask an instructor with Course access for edit access.'));
     assert.ok(await buttonLike(page, /^Add Lesson$/));
     assert.ok(await page.$('.lesson-row__grip'));
     assert.deepEqual(errors, []);

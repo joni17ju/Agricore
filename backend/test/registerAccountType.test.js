@@ -9,11 +9,13 @@ import { TEST_SECTION_PASSWORD, seedFixture, startTestServer } from './helpers.j
 import { sectionJoinGuard } from '../utils/sectionPassword.js';
 import { TEACHER_REQUEST_LIMITS, approveTeacherRequest, rejectTeacherRequest, teacherRequestGuard } from '../utils/teacherRequest.js';
 import { mockMail } from './mailMock.js';
+import { setInitialInstructorAccessCode } from '../utils/instructorAccessCode.js';
 
 let ctx;
 let fx;
 let mail;
 const PASSWORD = 'my rice field 2026';
+let instructorAccessCode;
 
 before(async () => {
   ctx = await startTestServer();
@@ -26,6 +28,7 @@ after(async () => {
 beforeEach(async () => {
   await Promise.all(Object.values(ctx.models).filter((m) => m?.deleteMany).map((m) => m.deleteMany({})));
   fx = await seedFixture(ctx);
+  instructorAccessCode = (await setInitialInstructorAccessCode()).code;
   sectionJoinGuard.reset();
   teacherRequestGuard.reset();
   teacherRequestGuard.now = () => Date.now();
@@ -54,6 +57,7 @@ const teacher = (n, extra = {}) => ({
   sectionPassword: 'Corn field 44',
   confirmSectionPassword: 'Corn field 44',
   acceptedTerms: true,
+  instructorAccessCode,
   ...extra,
 });
 const users = () => ctx.models.User.countDocuments();

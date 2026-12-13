@@ -6,8 +6,8 @@
  *   node scripts/install-instructor-verification.js --restore <backup>   dry run of putting a backup back
  *   node scripts/install-instructor-verification.js --restore <backup> --apply
  *
- * Active instructors: emailVerified true, canEditCourseContent true (unless
- * already set). Pending instructors: emailVerified false, everything else kept;
+ * Active instructors: emailVerified true. Course access is kept as-is.
+ * Pending instructors: emailVerified false, everything else kept;
  * they see the code screen at their next login. Students are never touched.
  * Safe to run again: a second run says "nothing to change". The backup goes to
  * backups/instructor-verification-before-<timestamp>.json (git-ignored).

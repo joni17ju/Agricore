@@ -81,7 +81,7 @@ async function open(width, canEdit = true) {
   await page.evaluate(() => {
     localStorage.setItem('agricore.token', 'test-token');
     const now = Date.now();
-    const entry = (i, extra) => ({ _id: `e${i}`, at: new Date(now - i * 3600e3).toISOString(), actorId: 'u1', actorName: 'Maria Concepcion Esperanza Dela Cruz Villanueva', role: 'admin', changedFields: [], ...extra });
+    const entry = (i, extra) => ({ _id: `e${i}`, at: new Date(now - i * 3600e3).toISOString(), actorId: 'u1', actorName: 'Maria Concepcion Esperanza Dela Cruz Villanueva', role: 'instructor', changedFields: [], ...extra });
     const items = [
       entry(1, { type: 'edited', entityType: 'lesson', entityId: 'l1', entityTitle: 'Plant Disease Symptoms', lessonId: 'l1', sentence: 'edited the lesson Plant Disease Symptoms' }),
       entry(2, { type: 'settings', entityType: 'gameSettings', entityId: 'x1', entityTitle: 'BSA 1-A', sentence: 'changed the pass mark of Level 2 to 80 for BSA 1-A' }),
@@ -145,7 +145,7 @@ describe('a module History button and drawer', { skip: !CHROME && 'Chrome is not
       assert.equal(first.title, 'History of Insect pests of rice');
       assert.equal(first.list, 'UL');
       assert.equal(first.entries.length, 3);
-      assert.match(first.entries[0], /Maria Concepcion Esperanza Dela Cruz Villanueva Admin edited the lesson Plant Disease Symptoms Edited .+ View versions/);
+      assert.match(first.entries[0], /Maria Concepcion Esperanza Dela Cruz Villanueva Instructor edited the lesson Plant Disease Symptoms Edited .+ View versions/);
       assert.match(first.entries[1], /changed the pass mark of Level 2 to 80 for BSA 1-A Setting changed/);
       assert.match(first.entries[2], /System saved the original module .+ Original/);
       assert.equal(first.days.at(-1) === 'Today' || first.days.at(-1) === 'Yesterday', false, 'older entries show their date');

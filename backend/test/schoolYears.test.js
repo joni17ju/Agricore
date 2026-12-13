@@ -11,8 +11,9 @@ import { schoolYearName } from '../utils/terms.js';
 
 let ctx;
 let fx;
-let admin;
-let adminToken;
+let courseEditor;
+let courseEditorToken;
+let regularToken;
 
 before(async () => { ctx = await startTestServer(); });
 after(async () => { await ctx?.stop(); });
@@ -23,8 +24,10 @@ beforeEach(async () => {
   // As on the live site: the sections and students were made before school years.
   fx = await seedFixture(ctx);
   await models.Term.create({ name: 'Current term', startedAt: new Date('2026-08-01'), isCurrent: true });
-  admin = await models.User.create({ role: 'instructor', firstName: 'Head', lastName: 'Admin', email: 'head.admin@example.test', passwordHash: 'x', status: 'active', isAdmin: true });
-  adminToken = ctx.issueToken(admin);
+  courseEditor = await models.User.create({ role: 'instructor', firstName: 'Head', lastName: 'Teacher', email: 'head@example.test', passwordHash: 'x', status: 'active', canEditCourseContent: true });
+  courseEditorToken = ctx.issueToken(courseEditor);
+  const regular = await models.User.create({ role: 'instructor', firstName: 'Regular', lastName: 'Teacher', email: 'regular@example.test', passwordHash: 'x', status: 'active', canEditCourseContent: false });
+  regularToken = ctx.issueToken(regular);
 });
 
 const current = () => ctx.models.Term.findOne({ isCurrent: true }).lean();
@@ -69,23 +72,23 @@ describe('the install script', () => {
     assert.equal((await ctx.models.User.findById(fx.ana._id).lean()).enrolledAt, null);
   });
 
-  test('a name already chosen by the admin is kept', async () => {
+  test('a name already chosen by a Course access instructor is kept', async () => {
     await ctx.models.Term.updateOne({ isCurrent: true }, { $set: { name: 'A.Y. 2026-2027 BSA' } });
     assert.equal((await planSchoolYear({})).rename, null);
   });
 });
 
 describe('renaming a school year', () => {
-  test('the admin only, "A.Y. YYYY-YYYY" only, unique, and logged', async () => {
+  test('Course access only, "A.Y. YYYY-YYYY" only, unique, and logged', async () => {
     await install();
     const term = await current();
     const rename = (token, name) => ctx.call('PATCH', `/terms/${term._id}`, { token, body: { name } });
-    assert.equal((await rename(fx.tokens.teachA, 'A.Y. 2026-2027 A')).status, 403);
+    assert.equal((await rename(regularToken, 'A.Y. 2026-2027 A')).status, 403);
     assert.equal((await rename(fx.tokens.ana, 'A.Y. 2026-2027 A')).status, 403);
-    assert.equal((await rename(adminToken, 'AY')).status, 400);
-    assert.equal((await rename(adminToken, 'x'.repeat(41))).status, 400);
-    assert.equal((await rename(adminToken, 'A.Y. 2026-2027 First')).status, 400, 'no extra words after the years');
-    const ok = await rename(adminToken, '  2027 - 2028  ');
+    assert.equal((await rename(courseEditorToken, 'AY')).status, 400);
+    assert.equal((await rename(courseEditorToken, 'x'.repeat(41))).status, 400);
+    assert.equal((await rename(courseEditorToken, 'A.Y. 2026-2027 First')).status, 400, 'no extra words after the years');
+    const ok = await rename(courseEditorToken, '  2027 - 2028  ');
     assert.equal(ok.status, 200);
     assert.equal(ok.body.name, 'A.Y. 2027-2028');
     const log = await ctx.models.ActivityLog.findOne({ action: 'rename-term' }).lean();
@@ -127,7 +130,7 @@ describe('a new school year', () => {
     assert.equal((await ctx.call('POST', '/sections', { token: fx.tokens.teachA, body: { sectionName: 'test a', joinPassword: 'Rice-field' } })).status, 409);
 
     await ctx.models.Term.updateOne({ _id: old._id }, { $set: { name: 'A.Y. 2025-2026' } });
-    const started = await ctx.call('POST', '/terms/start', { token: adminToken, body: { name: '', currentTermId: old._id, confirm: true } });
+    const started = await ctx.call('POST', '/terms/start', { token: courseEditorToken, body: { name: '', currentTermId: old._id, confirm: true } });
     assert.equal(started.status, 201);
     assert.match(started.body.term.name, /^A\.Y\. \d{4}-\d{4}$/, 'named from the date when no name is given');
     assert.deepEqual(await options(), [], 'the new school year starts with no sections');

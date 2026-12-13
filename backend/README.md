@@ -58,12 +58,13 @@ shape without real values.
 | `node scripts/install-section-passwords.js` | Adds the section password fields to every section (no password yet: closed to new students). Dry run by default; `--apply` backs up to `backups/` first; a second run reports "already installed"; `--restore <file>` puts it back. |
 | `node scripts/install-sections.js` | Makes BSA 1-A, 1-B and 1-C if missing (no instructor, so they can be claimed) and gives every section with no password, or the temporary one, the temporary password 1234 (flagged; instructors are asked to change it). Never touches an instructor's own password. Dry run by default; `--apply` backs up to `backups/` first; a second run says "Nothing to change."; `--restore <file> --apply` puts it back. See docs/section-passwords.md. |
 | `node scripts/approve-instructor.js [--email … [--reject] [--apply]]` | Instructor requests from the register page. With no email it lists them; with `--email` it shows what would happen; `--apply` approves (makes their first section, open with the section password they chose, and turns the account on) or, with `--reject`, removes the request. Teachers now confirm their email with a code instead (docs/instructor-verification.md); this stays as a fallback. |
-| `npm run set-content-edit -- <email> true\|false` | Lets one instructor edit the shared course content (modules, lessons, missions, themes), or stops them. |
+| `npm run set-content-edit -- <email> true\|false` | Grants or revokes one instructor's Course access, preserving the last-holder safeguard. |
 | `node scripts/install-instructor-verification.js [--apply] [--restore <backup>]` | Moves instructor accounts to the email code check. Dry run by default; `--apply` backs up to `backups/` first. |
 | `npm run email:preview` | Renders the approval email with sample data to `email-preview/` (HTML, text, and screenshots at 600 and 375 px, dark, forced dark and images off). Sends nothing. |
 | `npm run email:test-approval -- you@your-school.edu.ph` | Sends ONE sample approval email to that address through Brevo. Run by hand only. Needs `BREVO_API_KEY` and `MAIL_FROM_EMAIL`. |
 | `INSTRUCTOR_PASSWORD=… SECTION_PASSWORD=… node scripts/create-instructor.js --first … --last … --email … --section "…"` | Makes an instructor together with their first section and its section password. Dry run by default; `--apply` creates both or neither. |
-| `node --env-file=.env scripts/remove-admin-role.js` | Reports administrator and pending-instructor accounts left in the database. Add `--apply` to delete them and unassign any sections they held. |
+| `npm run migrate:course-access` | Dry run. Add `--apply` to back up and convert legacy administrator permission fields; use `--restore <backup>` to inspect or restore that backup. |
+| `npm run set-instructor-code` | Dry run. Add `-- --apply` to create the first bcrypt-hashed instructor access code and print it once. Existing codes are never overwritten. |
 | `node --env-file=.env scripts/test-roles.js` | Checks student approval, the instructor's management powers, and the safety rules — that a student is refused on every instructor-only route, and that an instructor cannot promote a student, edit another instructor, or delete themselves. Removes everything it creates. |
 | `node --env-file=.env scripts/test-notifications.js` | Submits a real mission attempt for a throwaway student and checks that badges are awarded, notifications are written, replays do not duplicate, marking read works and one user cannot touch another's rows. Removes everything it created. |
 | `TEST_EMAIL=you@example.com node --env-file=.env scripts/test-password-reset.js` | Checks the reset rate limit, attempt budget, expiry and enumeration behaviour against a running API. `TEST_EMAIL` must name an existing account on an inbox you can read; two of the checks send real mail. |
@@ -166,10 +167,10 @@ password like any other account.
 
 ## Accounts and approval
 
-Two roles: **student** and **instructor**. The administrator role was removed
-once the programme head took those duties over as an instructor, so everything
-the administrator did — adding students, changing sections, managing sections —
-is now an instructor action.
+Two roles: **student** and **instructor**. Course access is the explicit
+`canEditCourseContent` permission on an instructor account. Instructors with
+Course access can edit shared content and manage school years. Game settings
+remain limited to each instructor's assigned sections.
 
 Students self-register through `POST /auth/register` and land as `pending`.
 They cannot sign in until an instructor approves them; a correct password on a
@@ -204,8 +205,8 @@ Three rules guard the management routes, enforced per target in
 Roles cannot be changed through `PATCH /users/:id` at all — promoting a
 student would hand out every management permission in the app.
 
-To clear the administrator out of an existing database, see
-`scripts/remove-admin-role.js`.
+To convert legacy administrator fields without deleting accounts, use
+`npm run migrate:course-access`. Review the dry run before applying it.
 
 ## Notifications
 

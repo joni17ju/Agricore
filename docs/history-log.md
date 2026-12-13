@@ -44,16 +44,16 @@ where they can open their history or be brought back (at the end of the list).
 
 ## Who can do what
 
-* Viewing the history, restoring, archiving and the activity log: the admin and
-  instructors who can edit course content (`canEditCourseContent`).
+* Viewing the history, restoring, archiving and the activity log: instructors
+  with Course access (`canEditCourseContent: true`).
 * Everyone else gets 403. Students never see any of it.
-* Make someone the admin: `npm run set-admin -- <email> true`.
+* Grant or revoke Course access through the instructor permissions endpoint.
 
 ## History button of a module
 
 The activity log has no page of its own any more. Each module has a "History"
 button (clock icon) on its Manage modules card and in its page header, shown
-only to the admin and instructors who can edit course content. The old address
+only to instructors with Course access. The old address
 `/instructor/activity` now goes to Manage modules.
 
 The button opens a drawer, "History of <module title>" (right side on a

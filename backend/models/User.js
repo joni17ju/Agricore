@@ -13,13 +13,12 @@ function stripTeacherSecret(ret) {
 }
 
 /**
- * Accounts for all three roles. Nothing derived is stored here: totalXP,
+ * Accounts for student and instructor roles. Nothing derived is stored here: totalXP,
  * level, streak and rank are all computed from missionAttempts at query time.
  */
 const userSchema = new Schema(
   {
-    // Two account types only. The administrator role was removed once the
-    // programme head took over those duties as an instructor.
+    // Two account types only.
     role: { type: String, enum: ['student', 'instructor'], required: true },
     firstName: { type: String, required: true, trim: true },
     lastName: { type: String, required: true, trim: true },
@@ -93,20 +92,8 @@ const userSchema = new Schema(
      * A missing value means verified (every account made before this check).
      */
     emailVerified: { type: Boolean, default: undefined },
-    /*
-     * May this instructor edit the shared course content (modules, lessons,
-     * missions, themes)? A missing value means yes (instructors made before
-     * this flag). New teachers get INSTRUCTOR_DEFAULT_CONTENT_EDIT (default
-     * false). Changed only with scripts/set-content-edit.js.
-     */
+    /* Course access is explicit. Missing and false both mean no access. */
     canEditCourseContent: { type: Boolean, default: undefined },
-    /*
-     * The course administrator (an instructor). Missing means no. Admins can
-     * edit course content, see the history and activity log, change game
-     * settings for any section and start a new term. Set only with
-     * scripts/set-admin.js.
-     */
-    isAdmin: { type: Boolean, default: undefined },
     /*
      * The outstanding email code: only its SHA-256 hash, never the code. Not
      * read unless asked for by name, and removed from every JSON answer.
