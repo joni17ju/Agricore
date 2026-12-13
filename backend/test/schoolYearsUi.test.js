@@ -1,6 +1,6 @@
 /**
- * School years on screen: the menu item is for Course access instructors and is called
- * "School years", instructors who open the page go to their dashboard, the
+ * School years on screen: its submenu is for Course access instructors and is called
+ * "School Years", instructors who open the page go to their dashboard, the
  * page uses "school year" words with a Rename button, the student's batch
  * line, and no "semester" anywhere in the app.
  */
@@ -206,9 +206,11 @@ describe('school years on screen', { skip: !CHROME && 'Chrome is not installed' 
 });
 
 describe('menu, routes and words', () => {
-  test('the menu item is for Course access instructors and is called "School years"', () => {
+  test('School Years is nested under Sections for Course access instructors', () => {
     const layout = fs.readFileSync(path.join(FRONTEND, 'src/layouts/InstructorLayout.jsx'), 'utf8');
-    assert.match(layout, /\.\.\.\(canEditCourse \? \[\{ to: '\/instructor\/school-years', label: 'School years', icon: 'folder' \}\] : \[\]\)/);
+    assert.match(layout, /id: 'sections-menu',[\s\S]*label: 'Sections',[\s\S]*children: \[[\s\S]*to: '\/instructor\/sections', label: 'Manage Sections',[\s\S]*\.\.\.\(canEditCourse \? \[\{ to: '\/instructor\/school-years', label: 'School Years', icon: 'folder' \}\] : \[\]\)/);
+    const management = layout.slice(layout.indexOf("label: 'Management'"), layout.indexOf("label: 'Analytics'"));
+    assert.equal((management.match(/to: '\/instructor\/school-years'/g) ?? []).length, 1, 'School Years appears only once in the management navigation configuration');
     assert.match(layout, /navGroups\(pendingCount, canEditCourseContent\(user\)\)/);
     assert.ok(!/label: 'Terms'/.test(layout));
     const router = fs.readFileSync(path.join(FRONTEND, 'src/routes/AppRouter.jsx'), 'utf8');

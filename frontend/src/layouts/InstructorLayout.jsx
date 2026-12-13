@@ -21,9 +21,16 @@ const navGroups = (pendingCount, canEditCourse = false) => [
       { to: '/instructor/modules', label: 'Modules', icon: 'folder' },
       { to: '/instructor/roster', label: 'Roster and Enrollment', icon: 'users' },
       { to: '/instructor/requests', label: 'Account Requests', icon: 'user-check', badge: pendingCount },
-      { to: '/instructor/sections', label: 'Sections', icon: 'layers' },
+      {
+        id: 'sections-menu',
+        label: 'Sections',
+        icon: 'layers',
+        children: [
+          { to: '/instructor/sections', label: 'Manage Sections', icon: 'layers' },
+          ...(canEditCourse ? [{ to: '/instructor/school-years', label: 'School Years', icon: 'folder' }] : []),
+        ],
+      },
       { to: '/instructor/game-settings', label: 'Game settings', icon: 'settings' },
-      ...(canEditCourse ? [{ to: '/instructor/school-years', label: 'School years', icon: 'folder' }] : []),
       ...(canEditCourse ? [{ to: '/instructor/course-access', label: 'Course access', icon: 'user-check' }] : []),
     ],
   },

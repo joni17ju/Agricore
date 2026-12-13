@@ -25,6 +25,8 @@ function App({ at }) {
       <Route path="/instructor" element={<InstructorLayout />}>
         <Route index element={<div>Instructor home</div>} />
         <Route path="course-access" element={<CourseAccessPage />} />
+        <Route path="sections" element={<div>Existing Manage Sections page</div>} />
+        <Route path="school-years" element={<div>Existing School Years page</div>} />
       </Route>
     </Route>
     <Route path="/student" element={<div>Student home</div>} />
@@ -64,12 +66,12 @@ before(async () => {
 
 after(async () => { await browser?.close(); });
 
-async function open({ role = 'instructor', canEdit = true, width = 1100 } = {}) {
+async function open({ role = 'instructor', canEdit = true, width = 1100, height = 900, at = '/instructor/course-access' } = {}) {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(String(error)));
   page.__pageErrors = errors;
-  await page.setViewport({ width, height: 900 });
+  await page.setViewport({ width, height });
   await page.setRequestInterception(true);
   page.on('request', (request) => {
     if (request.url().startsWith('http://app.test/')) request.respond({ status: 200, contentType: 'text/html', body: '<!doctype html><html><body><div id="root"></div></body></html>' });
@@ -112,7 +114,7 @@ async function open({ role = 'instructor', canEdit = true, width = 1100 } = {}) 
   }, { accountRole: role, access: canEdit });
   await page.addStyleTag({ content: styles });
   await page.addScriptTag({ content: bundle });
-  await page.evaluate((at) => window.__mount(at), role === 'student' ? '/instructor/course-access' : '/instructor/course-access');
+  await page.evaluate((at) => window.__mount(at), role === 'student' ? '/student' : at);
   return { page, errors };
 }
 
@@ -143,6 +145,68 @@ describe('Course access management UI', { skip: !CHROME && 'Chrome not found' },
     assert.ok(!(await textOf(student.page)).includes('Instructor permissions'));
     assert.deepEqual([...regular.errors, ...student.errors], []);
     await student.page.close();
+  });
+
+  test('Sections expands to existing pages, highlights routes, and filters School Years by Course access', async () => {
+    const { page } = await open({ canEdit: true, at: '/instructor/sections' });
+    await waitText(page, 'Existing Manage Sections page');
+    const manage = await page.$('a[href="/instructor/sections"]');
+    assert.ok(manage, 'Manage Sections points to the existing route');
+    assert.equal(await manage.evaluate((link) => link.getAttribute('aria-current')), 'page');
+    assert.equal(await page.$eval('[aria-label="Collapse Sections menu"]', (button) => button.getAttribute('aria-expanded')), 'true', 'the parent expands automatically on the Sections route');
+    const schoolYears = await page.$('a[href="/instructor/school-years"]');
+    assert.ok(schoolYears, 'Course access instructors see the existing School Years route');
+    await schoolYears.click();
+    await waitText(page, 'Existing School Years page');
+    assert.equal(await page.$eval('a[href="/instructor/school-years"]', (link) => link.getAttribute('aria-current')), 'page');
+    assert.equal(await page.$eval('[aria-label="Collapse Sections menu"]', (button) => button.getAttribute('aria-expanded')), 'true', 'the parent remains expanded on the School Years route');
+    await page.focus('[aria-label="Collapse Sections menu"]');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.$eval('[aria-label="Expand Sections menu"]', (button) => button.getAttribute('aria-expanded')), 'false');
+    assert.equal(await page.$eval('#sidebar-submenu-sections-menu', (menu) => menu.hidden), true);
+    await page.focus('[aria-label="Expand Sections menu"]');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.$eval('[aria-label="Collapse Sections menu"]', (button) => button.getAttribute('aria-expanded')), 'true');
+    await page.close();
+
+    const regular = await open({ canEdit: false });
+    await waitText(regular.page, 'Instructor home');
+    await regular.page.$eval('[aria-label="Expand Sections menu"]', (button) => button.click());
+    assert.ok(await regular.page.$('a[href="/instructor/sections"]'));
+    assert.equal(await regular.page.$('a[href="/instructor/school-years"]'), null, 'regular instructors retain Manage Sections without School Years');
+    await regular.page.close();
+  });
+
+  test('sidebar navigation scrolls independently at phone and desktop widths', async () => {
+    for (const width of [360, 1366]) {
+      const { page } = await open({ width, height: 420 });
+      if (width === 360) await page.click('[aria-label="Open menu"]');
+      await page.$eval('[aria-label="Expand Sections menu"]', (button) => button.click());
+      const metrics = await page.$eval('.sidebar__nav', (nav) => {
+        const footer = document.querySelector('.sidebar__footer').getBoundingClientRect();
+        const box = nav.getBoundingClientRect();
+        const thumb = getComputedStyle(nav, '::-webkit-scrollbar-thumb');
+        return {
+          clientHeight: nav.clientHeight,
+          scrollHeight: nav.scrollHeight,
+          scrollTop: nav.scrollTop,
+          width: getComputedStyle(nav, '::-webkit-scrollbar').width,
+          thumbColor: thumb.backgroundColor,
+          thumbRadius: thumb.borderRadius,
+          footerBottom: footer.bottom,
+          navBottom: box.bottom,
+        };
+      });
+      assert.ok(metrics.scrollHeight > metrics.clientHeight, `navigation overflows its scroll area at ${width}px`);
+      assert.equal(metrics.width, '6px');
+      assert.match(metrics.thumbColor, /34, 179, 94/);
+      assert.equal(metrics.thumbRadius, '999px');
+      await page.$eval('.sidebar__nav', (nav) => { nav.scrollTop = nav.scrollHeight; });
+      const scrolled = await page.$eval('.sidebar__nav', (nav) => ({ top: nav.scrollTop, max: nav.scrollHeight - nav.clientHeight, footerBottom: document.querySelector('.sidebar__footer').getBoundingClientRect().bottom }));
+      assert.ok(scrolled.top > 0 && scrolled.top >= scrolled.max - 1, 'navigation scroll reaches the bottom');
+      assert.ok(scrolled.footerBottom <= 420, `profile and logout stay visible below the scrolling navigation at ${width}px, footer bottom ${scrolled.footerBottom}`);
+      await page.close();
+    }
   });
 
   test('grant, confirmed revoke, and confirmed one-time code rotation work on mobile and desktop', async () => {

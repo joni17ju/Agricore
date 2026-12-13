@@ -43,6 +43,10 @@ function readCollapsedPreference() {
   }
 }
 
+function routeMatches(item, pathname) {
+  return item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`);
+}
+
 function AppShellInner({ navGroups, topbarRight, homePath, outletContext }) {
   const { user, logout } = useAuth();
   const location = useLocation();
@@ -82,9 +86,18 @@ function AppShellInner({ navGroups, topbarRight, homePath, outletContext }) {
   };
 
   const items = navGroups.flatMap((group) => group.items);
-  const current = [...items]
-    .sort((a, b) => b.to.length - a.to.length)
-    .find((item) => (item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)));
+  const links = items.flatMap((item) => [item, ...(item.children ?? [])]).filter((item) => item.to);
+  const current = [...links].sort((a, b) => b.to.length - a.to.length).find((item) => routeMatches(item, location.pathname));
+  const activeExpandable = items.find((item) => item.children?.some((child) => routeMatches(child, location.pathname)));
+  const [expandedNavItems, setExpandedNavItems] = useState(() => new Set(activeExpandable ? [activeExpandable.id ?? activeExpandable.label] : []));
+
+  useEffect(() => {
+    const active = items.find((item) => item.children?.some((child) => routeMatches(child, location.pathname)));
+    if (active) {
+      const id = active.id ?? active.label;
+      setExpandedNavItems((expanded) => expanded.has(id) ? expanded : new Set([...expanded, id]));
+    }
+  }, [location.pathname]);
 
   // A page can extend the breadcrumb (e.g. into a lesson); otherwise show the nav item.
   const crumbs = pageTrail.length > 0 ? pageTrail : current ? [{ label: current.label }] : [];
@@ -145,30 +158,70 @@ function AppShellInner({ navGroups, topbarRight, homePath, outletContext }) {
           {navGroups.map((group) => (
             <div key={group.label} className="sidebar__group">
               <span className="sidebar__group-label">{group.label}</span>
-              {group.items.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) => `sidebar__link ${isActive ? 'is-active' : ''}`}
-                  // data-label feeds the CSS tooltip shown when the sidebar is
-                  // collapsed; no title, whose delay makes it useless here.
-                  data-label={item.label}
-                  // The visible label is hidden on the rail; this keeps the link named for screen readers.
-                  aria-label={item.badge > 0 ? `${item.label} (${item.badge} waiting)` : item.label}
-                >
-                  <Icon name={item.icon} size={20} />
-                  <span className="sidebar__link-label">{item.label}</span>
-                  {/* Count of things waiting on this page, e.g. pending account
-                      requests. Stays visible when the sidebar is collapsed,
-                      where it is the only hint the page needs attention. */}
-                  {item.badge > 0 && (
-                    <span className="sidebar__badge" aria-label={`${item.badge} waiting`}>
-                      {item.badge > 9 ? '9+' : item.badge}
-                    </span>
-                  )}
-                </NavLink>
-              ))}
+              {group.items.map((item) => {
+                if (item.children?.length) {
+                  const id = item.id ?? item.label;
+                  const expanded = expandedNavItems.has(id);
+                  const active = item.children.some((child) => routeMatches(child, location.pathname));
+                  const submenuId = `sidebar-submenu-${id}`;
+                  return (
+                    <div className="sidebar__nested" key={id}>
+                      <button
+                        type="button"
+                        className={`sidebar__link sidebar__submenu-toggle ${active ? 'is-active' : ''}`}
+                        onClick={() => setExpandedNavItems((currentItems) => {
+                          const next = new Set(currentItems);
+                          if (next.has(id)) next.delete(id);
+                          else next.add(id);
+                          return next;
+                        })}
+                        aria-label={`${expanded ? 'Collapse' : 'Expand'} ${item.label} menu`}
+                        aria-expanded={expanded}
+                        aria-controls={submenuId}
+                        data-label={item.label}
+                      >
+                        <Icon name={item.icon} size={20} />
+                        <span className="sidebar__link-label">{item.label}</span>
+                        <Icon name="chevron-down" size={15} className={`sidebar__submenu-indicator ${expanded ? 'is-expanded' : ''}`} />
+                      </button>
+                      <div id={submenuId} className="sidebar__submenu" hidden={!expanded}>
+                        {item.children.map((child) => (
+                          <NavLink
+                            key={child.to}
+                            to={child.to}
+                            end={child.end}
+                            className={({ isActive }) => `sidebar__link sidebar__sublink ${isActive ? 'is-active' : ''}`}
+                            data-label={child.label}
+                            aria-label={child.badge > 0 ? `${child.label} (${child.badge} waiting)` : child.label}
+                          >
+                            <Icon name={child.icon} size={18} />
+                            <span className="sidebar__link-label">{child.label}</span>
+                            {child.badge > 0 && <span className="sidebar__badge" aria-label={`${child.badge} waiting`}>{child.badge > 9 ? '9+' : child.badge}</span>}
+                          </NavLink>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                }
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.end}
+                    className={({ isActive }) => `sidebar__link ${isActive ? 'is-active' : ''}`}
+                    data-label={item.label}
+                    aria-label={item.badge > 0 ? `${item.label} (${item.badge} waiting)` : item.label}
+                  >
+                    <Icon name={item.icon} size={20} />
+                    <span className="sidebar__link-label">{item.label}</span>
+                    {item.badge > 0 && (
+                      <span className="sidebar__badge" aria-label={`${item.badge} waiting`}>
+                        {item.badge > 9 ? '9+' : item.badge}
+                      </span>
+                    )}
+                  </NavLink>
+                );
+              })}
             </div>
           ))}
         </nav>
