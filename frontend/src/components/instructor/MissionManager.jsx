@@ -15,7 +15,7 @@ import { cloneData } from './missionEditor/draft.js';
 import MissionEditor from './missionEditor/MissionEditor.jsx';
 import ArchivedList from '../history/ArchivedList.jsx';
 
-export function MissionManager({ lesson, module, missions, templateMission, moduleLevelCount, onChanged, onDirtyChange }) {
+export function MissionManager({ lesson, module, missions, templateMission, moduleLevelCount, existingOnly, onChanged, onDirtyChange }) {
   const toast = useToast();
   // { source, isNew } while the editor is open.
   const [editing, setEditing] = useState(null);
@@ -86,11 +86,11 @@ export function MissionManager({ lesson, module, missions, templateMission, modu
         <p className="text-muted text-sm">
           Game type: <strong>{GAME_TYPE_INFO[module.gameType].label}</strong> for Module {module.moduleNumber}; a level marked with another game keeps it. Levels are numbered across the module.
         </p>
-        <Button size="sm" icon="plus" onClick={startNew} disabled={!templateMission}>Add Level</Button>
+        {!existingOnly && <Button size="sm" icon="plus" onClick={startNew} disabled={!templateMission}>Add Level</Button>}
       </div>
 
       {missions.length === 0 ? (
-        <EmptyState icon="target" title="No mission levels" message="Add a level so students can practice this topic." />
+        <EmptyState icon="target" title="No mission levels" message={existingOnly ? 'There are no mission levels to edit.' : 'Add a level so students can practice this topic.'} />
       ) : (
         <ul className="manage-list">
           {missions.map((mission, index) => (
@@ -107,21 +107,21 @@ export function MissionManager({ lesson, module, missions, templateMission, modu
               </div>
               <div className="cell-actions">
                 <IconButton icon="edit" label={`Edit ${mission.scenarioData.title}`} size="sm" onClick={() => setEditing({ isNew: false, source: mission })} />
-                <IconButton
+                {!existingOnly && <><IconButton
                   icon="copy"
                   label={`Duplicate ${mission.scenarioData.title}`}
                   size="sm"
                   disabled={duplicating === mission._id}
                   onClick={() => duplicate(mission)}
                 />
-                <IconButton icon="trash" label={`Archive ${mission.scenarioData.title}`} size="sm" variant="danger" onClick={() => setToDelete(mission)} />
+                <IconButton icon="trash" label={`Archive ${mission.scenarioData.title}`} size="sm" variant="danger" onClick={() => setToDelete(mission)} /></>}
               </div>
             </li>
           ))}
         </ul>
       )}
 
-      <ArchivedList bare kind="mission" lessonId={lesson._id} refreshKey={missions.length} onChanged={onChanged} />
+      {!existingOnly && <ArchivedList bare kind="mission" lessonId={lesson._id} refreshKey={missions.length} onChanged={onChanged} />}
 
       <ConfirmDialog
         isOpen={Boolean(toDelete)}

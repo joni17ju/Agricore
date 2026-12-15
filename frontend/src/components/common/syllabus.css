@@ -202,6 +202,22 @@
   font-size: var(--text-sm);
 }
 
+.syllabus-content-notice {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: 2px solid var(--green-300);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.syllabus-content-notice :is(summary, a) {
+  color: var(--green-700);
+}
+
 .syllabus-order {
   min-width: 0;
   padding: var(--space-3);

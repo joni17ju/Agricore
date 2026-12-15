@@ -62,6 +62,37 @@ const ageHistory = (ms = MERGE_WINDOW_MS + 1000) => Promise.all([
   ctx.models.ActivityLog.collection.updateMany({}, [{ $set: { at: { $subtract: ['$at', ms] } } }]),
 ]);
 
+test('published curriculum and student records survive learning content edits', async () => {
+  const { Lesson, MissionAttempt, ModuleVersion, Progress, SyllabusVersion, Term } = ctx.models;
+  const otherLesson = await Lesson.create({ moduleId: fx.module._id, lessonNumber: 2, title: 'Second required topic' });
+  const syllabus = await SyllabusVersion.create({
+    versionNumber: 1, status: 'current', title: 'Published curriculum', pdfFileId: fx.module._id,
+    mapping: [{ moduleId: fx.module._id, lessonIds: [fx.lesson._id, otherLesson._id] }],
+  });
+  const term = await Term.create({ name: 'Test batch', syllabusVersionId: syllabus._id });
+  const attempt = await MissionAttempt.create({ studentId: fx.ana._id, missionId: fx.mission._id, score: 90, xpEarned: 90, timeSpentSeconds: 30, isPassed: true });
+  const progress = await Progress.find().sort({ _id: 1 }).lean();
+  const original = await SyllabusVersion.findById(syllabus._id).lean();
+  const modulePath = `/modules/${fx.module._id}`;
+  assert.equal((await editLesson({ contentBody: '<p>New explanation</p>' }, otherToken)).status, 403);
+  assert.equal((await ctx.call('PATCH', modulePath, { token: otherToken, body: { description: 'New overview' } })).status, 403);
+  assert.equal((await editLesson({ contentBody: '<p>New explanation</p>' })).status, 200);
+  assert.equal((await ctx.call('PATCH', modulePath, { token: T(), body: { description: 'New overview' } })).status, 200);
+  const records = await ModuleVersion.find({ moduleId: fx.module._id }).sort({ versionNumber: 1 }).lean();
+  assert.deepEqual(records.map((row) => row.description), [null, 'New overview']);
+  assert.equal((await versions()).at(-1).editorName, 'TeachA Tester');
+  assert.equal((await ctx.call('DELETE', `/lessons/${fx.lesson._id}`, { token: T() })).status, 409);
+  assert.equal((await ctx.call('DELETE', modulePath, { token: T() })).status, 409);
+  assert.equal((await ctx.call('PATCH', '/lessons/reorder', { token: T(), body: {
+    moduleId: fx.module._id, lessonIds: [otherLesson._id, fx.lesson._id],
+  } })).status, 409);
+  assert.deepEqual(await SyllabusVersion.findById(syllabus._id).lean(), original);
+  assert.equal(await SyllabusVersion.countDocuments(), 1);
+  assert.equal(String((await Term.findById(term._id)).syllabusVersionId), String(syllabus._id));
+  assert.deepEqual(await Progress.find().sort({ _id: 1 }).lean(), progress);
+  assert.equal((await MissionAttempt.findById(attempt._id)).score, 90);
+});
+
 describe('lesson versions', () => {
   test('a new lesson stays a private 4 A’s draft until it is published into version 1', async () => {
     const r = await ctx.call('POST', '/lessons', { token: T(), body: { moduleId: String(fx.module._id), title: 'New one', contentBody: '<p>Hello</p>' } });

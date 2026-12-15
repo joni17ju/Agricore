@@ -29,6 +29,7 @@ import { ToastProvider } from '../../../src/context/ToastContext.jsx';
 import AuthPanel from '../../../src/components/auth/AuthPanel.jsx';
 import ModulesOverviewPage from '../../../src/pages/instructor/ModulesOverviewPage.jsx';
 import ModuleLessonsPage from '../../../src/pages/instructor/ModuleLessonsPage.jsx';
+import LessonEditorPage from '../../../src/pages/instructor/LessonEditorPage.jsx';
 
 function Panel({ start }) {
   const [view, setView] = useState(start);
@@ -43,6 +44,7 @@ window.__mount = (name, at = '/') => {
             <Route path="/instructor" element={<p>Instructor home</p>} />
             <Route path="/instructor/modules" element={<ModulesOverviewPage />} />
             <Route path="/instructor/modules/:moduleId" element={<ModuleLessonsPage />} />
+            <Route path="/instructor/modules/:moduleId/lessons/:lessonId" element={<LessonEditorPage />} />
             <Route path="*" element={<Panel start={name} />} />
           </Routes>
         </ToastProvider>
@@ -357,19 +359,71 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
     text = await textOf(overview.page);
     assert.ok(text.includes('You can view this module. Ask an instructor with Course access for edit access.'));
     assert.ok(!/Add (a )?module/i.test(text), 'no Add Module tile');
-    assert.equal(await buttonLike(overview.page, /^(View Syllabus|Edit Syllabus|Version History|Batch Assignments|New Version)$/), null);
+    assert.equal(await buttonLike(overview.page, /^(View Syllabus|Edit Curriculum|Version History|Batch Assignments|New Version)$/), null);
     assert.deepEqual([...errors, ...overview.errors], []);
     await overview.page.close();
   });
 
   test('instructors with Course access keep every control', async () => {
-    const { page, errors } = await open('login', course(true), { at: '/instructor/modules/m1', token: 'tok' });
+    const { page, errors } = await open('login', [
+      ['GET', '/syllabus-versions', () => ({ body: [] })],
+      ...course(true),
+    ], { at: '/instructor/modules/m1', token: 'tok' });
     await waitText(page, 'First lesson');
     assert.ok(!(await textOf(page)).includes('You can view this module. Ask an instructor with Course access for edit access.'));
     assert.ok(await buttonLike(page, /^Add Lesson$/));
     assert.ok(await page.$('.lesson-row__grip'));
     assert.deepEqual(errors, []);
     await page.close();
+  });
+
+  test('published syllabus learning content edits retain the selected version and show affected batches', async () => {
+    const routes = [
+      ['GET', '/syllabus/overview', () => ({ body: { syllabus: { versionNumber: 2 }, versions: [
+        { _id: 'v2', versionNumber: 2, title: 'Current syllabus', status: 'current', mapping: [{ moduleId: 'm1', lessonIds: ['l1', 'l2'] }] },
+        { _id: 'v1', versionNumber: 1, title: 'Original syllabus', status: 'archived', mapping: [{ moduleId: 'm1', lessonIds: ['l1'] }] },
+      ] } })],
+      ['GET', '/syllabus-versions', () => ({ body: [
+        { _id: 'v2', versionNumber: 2, title: 'Current syllabus', status: 'current', mapping: [{ moduleId: 'm1', lessonIds: ['l1', 'l2'] }], assignedBatches: [{ name: 'Batch B' }] },
+        { _id: 'v1', versionNumber: 1, title: 'Original syllabus', status: 'archived', mapping: [{ moduleId: 'm1', lessonIds: ['l1'] }], assignedBatches: [{ name: 'Batch A' }] },
+      ] })],
+      ['GET', '/lessons/l1', () => ({ body: { _id: 'l1', moduleId: 'm1', lessonNumber: 1, title: 'First lesson', contentBody: '<p>One</p>', mediaAssets: [], isPublished: true, currentVersion: 1 } })],
+      ['PATCH', '/lessons/l1', (body) => ({ body: { ...body, mediaAssets: [], currentVersion: 2 } })],
+      ...course(true),
+    ];
+    const { page, errors } = await open('login', routes, { at: '/instructor/modules?syllabus=v1', token: 'tok' });
+    try {
+      await waitText(page, 'Original syllabus');
+      await page.waitForSelector('.module-card__history');
+      await page.click('.module-grid a.module-card');
+      await waitText(page, 'Edit Learning Content');
+      assert.equal(await buttonLike(page, /^Add Lesson$/), null);
+      assert.equal(await page.$('.lesson-row__grip'), null);
+      assert.equal(await buttonLike(page, /Archive module/), null);
+      assert.ok(!(await textOf(page)).includes('Second lesson'));
+      await page.click('.lesson-rows a');
+      await waitText(page, 'Save Lesson');
+      const impact = await page.$eval('[aria-label="Learning content and syllabus versions"]', (notice) => notice.textContent);
+      assert.match(impact, /v1\.0 Original syllabus.*Batch A/);
+      assert.match(impact, /v2\.0 Current syllabus.*Batch B/);
+      assert.equal(await buttonLike(page, /^Archive$/), null);
+      await clickButton(page, 'Edit Title');
+      await page.$eval('[aria-label="Lesson title"]', (input) => { input.focus(); input.select(); });
+      await page.type('[aria-label="Lesson title"]', 'Improved lesson');
+      assert.equal(await page.$eval('[aria-label="Lesson title"]', (input) => input.value), 'Improved lesson');
+      await clickButton(page, 'Save Lesson');
+      await waitText(page, 'Lesson saved.');
+      const update = await page.evaluate(() => window.__calls.find((call) => call.method === 'PATCH' && call.path === '/lessons/l1'));
+      assert.equal(update?.body.title, 'Improved lesson');
+      assert.ok(await page.evaluate(() => window.__calls.filter((call) => call.method !== 'GET').every((call) => call.path === '/lessons/l1')));
+      await page.click('a[href="/instructor/modules/m1?syllabus=v1"]');
+      await waitText(page, 'Edit Learning Content');
+      await page.click('a[href="/instructor/modules?syllabus=v1"]');
+      await page.waitForFunction(() => document.querySelector('.course-syllabus select')?.value === 'v1');
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
   });
 
   test('legacy syllabus grids use shared module and lesson numbers while marked versions keep their order', async () => {
@@ -437,7 +491,7 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
       const selections = [
         { name: 'shared', id: '', status: 'Unversioned', counts: '1 module · 2 lessons', action: 'View Syllabus' },
         { name: 'published', id: 'p1', status: 'Published', counts: '1 module · 1 lesson', action: 'View Syllabus' },
-        { name: 'draft', id: 'd2', status: 'Draft', counts: '0 modules · 0 lessons', action: 'Edit Syllabus' },
+        { name: 'draft', id: 'd2', status: 'Draft', counts: '0 modules · 0 lessons', action: 'Edit Curriculum' },
       ];
       for (const width of [1440, 820, 360, 320]) {
         await page.setViewport({ width, height: 900 });
@@ -618,7 +672,7 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
         .find((item) => item.innerText.includes('v4.0')).querySelector('button').click());
       await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
       assert.equal(await page.$eval('.course-syllabus select', (select) => select.value), 'v4');
-      await clickButton(page, 'Edit Syllabus');
+      await clickButton(page, 'Edit Curriculum');
       await waitText(page, 'Course content mapping');
       await page.$eval('.syllabus-mapping legend input', (input) => input.click());
       assert.equal((await buttonLike(page, /^Review & Publish$/)).disabled, true);

@@ -434,6 +434,7 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
       : {}),
     // Pest Identification: the Pest Dex cards identified correctly (the server's scoring, never the browser).
     ...(PEST_GAMES.includes(gameType) && Array.isArray(breakdown?.discovered) ? { discovered: breakdown.discovered } : {}),
+    ...(gameType === GAME_TYPES.PLANT_CLINIC && breakdown ? { clinicBreakdown: breakdown } : {}),
     ...(timer ? { timer } : {}),
     ...(session?.settingsUsed ? { settingsUsed: session.settingsUsed } : {}),
     ...(session?.termId ? { termId: session.termId } : {}),
@@ -732,14 +733,17 @@ async function finishedClinicSession(attemptId, userId, studentId, missionId) {
 
 /**
  * The result of a completed Plant Clinic attempt, again: the recorded score,
- * pass and XP, and the page-by-page verdicts worked out from the locked pages
- * (the same scoring, so the same numbers), with the best score so far.
+ * pass, XP and page-by-page verdicts. Older attempts can use their locked
+ * pages when the scenario has stayed unchanged since play began.
  */
 async function completedClinicResult(session, mission) {
   const attempt = await MissionAttempt.findById(session.attemptId).lean();
   const pages = submittedPages(session.clinic);
   if (!attempt || !Object.keys(pages).length) return null;
-  const { breakdown } = scoreMission({ gameType: GAME_TYPES.PLANT_CLINIC, scenarioData: mission.scenarioData, answers: { pages }, context: { clinic: session.clinic } });
+  const unchanged = new Date(mission.updatedAt) <= new Date(session.startedAt);
+  const breakdown = attempt.clinicBreakdown ?? (unchanged ? scoreMission({
+    gameType: GAME_TYPES.PLANT_CLINIC, scenarioData: mission.scenarioData, answers: { pages }, context: { clinic: session.clinic },
+  }).breakdown : undefined);
   const all = await MissionAttempt.find({ studentId: attempt.studentId, missionId: attempt.missionId }).select('score xpEarned attemptedAt').lean();
   const before = all.filter((a) => String(a._id) !== String(attempt._id) && new Date(a.attemptedAt) <= new Date(attempt.attemptedAt));
   return {

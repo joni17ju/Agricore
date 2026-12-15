@@ -224,8 +224,10 @@ describe('Plant Clinic: counting on the server, older attempts, XP recorded', ()
     assert.equal(lower.res.body.previousBest, first.res.body.score, 'the best score to beat');
     assert.equal(lower.res.body.levelXP, rec1.xpEarned, 'XP earned on this level so far');
     assert.ok(Object.values(xpShares(lower.res.body.breakdown.points, 0)).every((v) => v === 0));
-    // Reading the result again (Resume) gives the same numbers.
+    // The original review is used even after an instructor changes the scenario.
+    await ctx.models.Mission.updateOne({ _id: mission._id }, { $set: { 'scenarioData.plants.0.name': 'Updated plant label' } });
     const again = await ctx.call('GET', `/missionAttempts/${lower.id}/clinic/result`, { token: fx.tokens.ana });
     assert.deepEqual([again.body.xpEarned, again.body.previousBest, again.body.levelXP, again.body.score], [0, first.res.body.score, rec1.xpEarned, lower.res.body.score]);
+    assert.deepEqual(again.body.breakdown, lower.res.body.breakdown);
   });
 });

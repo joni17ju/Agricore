@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { normalizeLessonTheme } from '../constants/lessonThemes.js';
-import { Lesson, Mission } from '../models/index.js';
+import { Lesson, Mission, SyllabusVersion } from '../models/index.js';
 import { ARCHIVED_NUMBER_BASE, EDITOR_SELECT, withArchived } from '../models/archivable.js';
 import { withActorNames, withEditorNames } from '../utils/editorNames.js';
 
@@ -297,7 +297,7 @@ export async function reorderLessons(req, res) {
   }
 
   const module = toObjectId(moduleId, 'moduleId');
-  const existing = await Lesson.find({ moduleId: module }, { _id: 1 });
+  const existing = await Lesson.find({ moduleId: module }, { _id: 1 }).sort({ lessonNumber: 1 });
   const existingIds = new Set(existing.map((lesson) => String(lesson._id)));
   const requested = lessonIds.map(String);
 
@@ -306,6 +306,18 @@ export async function reorderLessons(req, res) {
   }
   if (requested.length !== existingIds.size || requested.some((id) => !existingIds.has(id))) {
     throw httpError(400, 'lessonIds must list exactly the lessons of this module.');
+  }
+
+  // Legacy published versions display their mapped lessons in shared order.
+  const legacy = await SyllabusVersion.find({ status: { $in: ['current', 'archived'] }, mappingOrder: { $exists: false }, 'mapping.moduleId': module })
+    .select('mapping').lean();
+  const positions = new Map(requested.map((id, index) => [id, index]));
+  for (const { mapping } of legacy) {
+    const mapped = new Set(mapping.find(({ moduleId }) => String(moduleId) === String(module)).lessonIds.map(String));
+    const intendedOrder = [...existingIds].filter((id) => mapped.has(id));
+    if (intendedOrder.some((id, index) => index > 0 && positions.get(id) < positions.get(intendedOrder[index - 1]))) {
+      throw httpError(409, 'This change would reorder lessons in a published syllabus. Set the new order in a syllabus draft.');
+    }
   }
 
   await Lesson.bulkWrite(
@@ -346,6 +358,9 @@ async function findAnyLesson(id) {
  */
 export async function deleteLesson(req, res) {
   const lesson = await findOr404(Lesson, req.params.id, 'Lesson');
+  if (await SyllabusVersion.exists({ status: { $in: ['current', 'archived'] }, 'mapping.lessonIds': lesson._id })) {
+    throw httpError(409, 'This lesson belongs to a published syllabus and must stay available to its assigned batches. Revise the curriculum in a new syllabus version.');
+  }
   const parked = await Lesson.findOne({ moduleId: lesson.moduleId }).setOptions(withArchived).sort({ lessonNumber: -1 }).select('lessonNumber').lean();
   const missionCount = await Mission.countDocuments({ lessonId: lesson._id });
   await Lesson.updateOne({ _id: lesson._id }, {

@@ -11,9 +11,13 @@ import { ModuleCover, gameIcon, moduleDescription } from '../student/CourseMap.j
  * With `onHistory` (only for people who may see the history) a "History"
  * button sits on the cover, next to the card link rather than inside it.
  */
-export default function InstructorModuleCard({ module, lessonCount, missionCount, mediaCount, index, onHistory, syllabusLessons }) {
-  const Card = syllabusLessons ? 'article' : Link;
-  const link = syllabusLessons ? {} : { to: `/instructor/modules/${module._id}`, 'aria-label': `Edit Module ${module.moduleNumber}: ${module.title}` };
+export default function InstructorModuleCard({ module, lessonCount, missionCount, mediaCount, index, onHistory, syllabusLessons, editSearch, sharedSearch }) {
+  const canOpen = !syllabusLessons || Boolean(editSearch);
+  const Card = canOpen ? Link : 'article';
+  const link = canOpen ? {
+    to: `/instructor/modules/${module._id}${editSearch ?? sharedSearch}`,
+    'aria-label': `${editSearch ? 'Edit learning content for' : 'Edit'} Module ${module.moduleNumber}: ${module.title}`,
+  } : {};
 
   return (
     <div className="module-card-wrap anim-fade-up" style={{ '--i': index }}>
@@ -32,7 +36,7 @@ export default function InstructorModuleCard({ module, lessonCount, missionCount
           <span className="module-card__number module-card__number--available">{module.moduleNumber}</span>
         </>}
         {/* Visual affordance only — the whole card is the link target. */}
-        {!syllabusLessons && <span className="module-card__edit" aria-hidden="true">
+        {canOpen && <span className="module-card__edit" aria-hidden="true" title={editSearch ? 'Edit Learning Content' : undefined}>
           <Icon name="edit" size={16} />
         </span>}
       </div>
@@ -54,7 +58,7 @@ export default function InstructorModuleCard({ module, lessonCount, missionCount
             <span title="Lessons"><Icon name="file" size={14} /> {lessonCount} lessons</span>
             <span title="Mission levels"><Icon name="target" size={14} /> {missionCount}</span>
             <span title="Media assets"><Icon name="image" size={14} /> {mediaCount}</span>
-            {!syllabusLessons && <Icon name="chevron-right" size={18} className="module-card__chevron" />}
+            {canOpen && <Icon name="chevron-right" size={18} className="module-card__chevron" />}
           </div>
         </div>
       </div>

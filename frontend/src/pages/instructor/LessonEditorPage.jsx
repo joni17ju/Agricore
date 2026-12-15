@@ -7,7 +7,8 @@ import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { createFourADraft, deleteLesson, getLessonForEditing, publishFourADraft, saveFourADraft, updateLesson } from '../../services/lessonService.js';
 import { invalidateCourse } from '../../services/serviceContext.js';
-import { ChangeNoteInput, conflictMessage, useSharedChangeNotice } from '../../components/history/SaveHelpers.jsx';
+import { ChangeNoteInput, conflictMessage } from '../../components/history/SaveHelpers.jsx';
+import SyllabusContentNotice, { useSyllabusContent } from '../../components/instructor/SyllabusContentNotice.jsx';
 import { getCourseStructure } from '../../services/moduleService.js';
 import Button from '../../components/common/Button.jsx';
 import Card from '../../components/common/Card.jsx';
@@ -44,39 +45,54 @@ const RichTextEditor = lazy(() => import('../../components/instructor/RichTextEd
 /** Step 3: the lesson content editor, opened as its own page. */
 export default function LessonEditorPage() {
   const { moduleId, lessonId } = useParams();
+  const { user } = useAuth();
+  const canEdit = canEditCourseContent(user);
   const { data: structure, error, isLoading, reload } = useAsync(getCourseStructure, []);
+  const syllabus = useSyllabusContent(canEdit, structure);
   const toast = useToast();
   const navigate = useNavigate();
+  const modulesPath = `/instructor/modules${syllabus.search}`;
+  const modulePath = `/instructor/modules/${moduleId}${syllabus.search}`;
 
-  const moduleEntry = structure?.find((item) => item.module._id === moduleId);
+  const byModule = new Map(structure?.map((entry) => [entry.module._id, entry]));
+  const curriculum = syllabus.scoped ? syllabus.mapping.flatMap(({ moduleId: id, lessonIds }) => {
+    const entry = byModule.get(id);
+    if (!entry) return [];
+    const byLesson = new Map(entry.lessons.filter(({ lesson }) => lesson.isPublished !== false).map((row) => [row.lesson._id, row]));
+    return [{ module: entry.module, lessons: lessonIds.map((id) => byLesson.get(id)).filter(Boolean) }];
+  }) : structure;
+  const moduleEntry = curriculum?.find((item) => item.module._id === moduleId);
   const lessonEntry = moduleEntry?.lessons.find((item) => item.lesson._id === lessonId);
 
   useDocumentTitle(lessonEntry?.lesson.title ?? 'Lesson');
   useBreadcrumb(
     moduleEntry && lessonEntry
       ? [
-          { label: 'Modules', to: '/instructor/modules' },
-          { label: `Module ${moduleEntry.module.moduleNumber}`, to: `/instructor/modules/${moduleId}` },
+          { label: 'Modules', to: modulesPath },
+          { label: `Module ${moduleEntry.module.moduleNumber}`, to: modulePath },
           { label: lessonEntry.lesson.title },
         ]
       : null,
   );
 
-  if (isLoading && !structure) return <LoadingState label="Loading lesson…" />;
-  if (error) return <ErrorState error={error} onRetry={reload} backTo={`/instructor/modules/${moduleId}`} />;
+  if ((isLoading && !structure) || syllabus.isLoading) return <LoadingState label="Loading lesson…" />;
+  if (error || syllabus.error) return <ErrorState error={error || syllabus.error} onRetry={error ? reload : syllabus.reload} backTo={modulePath} />;
   if (!lessonEntry) {
-    return <ErrorState error={{ status: 404, message: 'Lesson not found.' }} backTo={`/instructor/modules/${moduleId}`} />;
+    return <ErrorState error={{ status: 404, message: 'Lesson not found in this curriculum.' }} backTo={modulePath} />;
   }
 
   return (
     <div className="page">
+      {canEdit && <SyllabusContentNotice versions={syllabus.data} moduleId={moduleId} lessonId={lessonId} version={syllabus.version} />}
       <LessonWorkspace
         key={lessonEntry.lesson._id}
-        structure={structure}
+        structure={curriculum}
+        search={syllabus.search}
+        scoped={syllabus.scoped}
         moduleEntry={moduleEntry}
         lessonEntry={lessonEntry}
         onChanged={reload}
-        onDeleted={() => navigate(`/instructor/modules/${moduleId}`)}
+        onDeleted={() => navigate(modulePath)}
         toast={toast}
       />
     </div>
@@ -84,12 +100,13 @@ export default function LessonEditorPage() {
 }
 
 /** Lesson Content Editor (Proposal Fig 25) — unchanged behaviour, now full page. */
-function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDeleted, toast }) {
+function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, onChanged, onDeleted, toast }) {
   const { user } = useAuth();
   const { module } = moduleEntry;
   const { lesson, missions } = lessonEntry;
   // Without course content editing the lesson opens on Preview only.
   const canEdit = canEditCourseContent(user);
+  const showFigures = SHOW_FIGURE_TOOLS || scoped;
   const [tab, setTab] = useState(canEdit ? 'content' : 'preview');
   const [title, setTitle] = useState(lesson.fourAsDraft?.title ?? lesson.title);
   const [isEditingTitle, setIsEditingTitle] = useState(false);
@@ -138,7 +155,6 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
   // The version this editor works on top of (edit conflict guard). Loaded fresh
   // from the server: when the cached course is older, the latest text is loaded.
   const [baseVersion, setBaseVersion] = useState(null);
-  const { confirmShared, notice } = useSharedChangeNotice();
   useEffect(() => {
     if (!canEdit) return undefined;
     let live = true;
@@ -169,7 +185,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lesson._id]);
 
-  const save = () => confirmShared(doSave);
+  const save = () => doSave();
   const doSave = async () => {
     setIsSaving(true);
     try {
@@ -237,7 +253,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
     }
   };
 
-  const publish = () => confirmShared(async () => {
+  const publish = async () => {
     setIsSaving(true);
     try {
       if (isDirty) {
@@ -283,7 +299,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
     } finally {
       setIsSaving(false);
     }
-  });
+  };
 
   const refreshDraft = async () => {
     onChanged();
@@ -337,7 +353,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
     <Card className={`anim-fade-up ${tab === 'content' ? 'workspace--editor workspace--themed' : ''}`} padded={false}>
       <div className="workspace-header">
         <div className="workspace-header__crumbs">
-          <Button variant="ghost" size="sm" icon="arrow-left" to={`/instructor/modules/${module._id}`}>Back to lessons</Button>
+          <Button variant="ghost" size="sm" icon="arrow-left" to={`/instructor/modules/${module._id}${search}`}>Back to lessons</Button>
           <StatusPill tone="green" icon={gameIcon(module.gameType)}>Module {module.moduleNumber}</StatusPill>
           <span className="text-muted text-sm">{module.title} · Lesson {module.moduleNumber}.{lesson.lessonNumber}</span>
           {isFourA && <StatusPill tone={draftRevision === null && lesson.isPublished !== false ? 'green' : 'amber'}>{draftRevision === null && lesson.isPublished !== false ? '4 A’s published' : 'Unpublished 4 A’s draft'}</StatusPill>}
@@ -358,7 +374,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
             {!isFourA && lesson.isPublished !== false && <Button variant="secondary" size="sm" icon="layers" onClick={startFourADraft}>Start 4 A’s conversion</Button>}
             {isFourA && lesson.isPublished !== false && draftRevision === null && <Button variant="secondary" size="sm" icon="edit" onClick={startFourADraft}>Start a new 4 A’s draft</Button>}
             <Button variant="secondary" size="sm" icon="clock" onClick={() => setHistoryOpen(true)} disabled={isDirty} title={isDirty ? 'Save or discard your changes first' : undefined}>History</Button>
-            <Button variant="ghost" size="sm" icon="trash" onClick={() => setConfirmDelete(true)}>Archive</Button>
+            {!scoped && <Button variant="ghost" size="sm" icon="trash" onClick={() => setConfirmDelete(true)}>Archive</Button>}
           </div>
         )}
       </div>
@@ -372,8 +388,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
           tabs={[
             { value: 'content', label: isFourA ? '4 A’s Lesson Editor' : 'Lesson Content Editor', icon: 'file' },
             { value: 'preview', label: 'Preview', icon: 'eye' },
-            // The figure tools are hidden while SHOW_FIGURE_TOOLS is false (constants/editorFeatures.js).
-            SHOW_FIGURE_TOOLS && (!isFourA || draftRevision !== null) && { value: 'media', label: 'Figures and photos', icon: 'image', count: editorLesson.mediaAssets.length },
+            showFigures && (!isFourA || draftRevision !== null) && { value: 'media', label: 'Figures and photos', icon: 'image', count: editorLesson.mediaAssets.length },
             { value: 'missions', label: 'Missions', icon: 'target', count: missions.length },
           ].filter(Boolean)}
         />
@@ -472,6 +487,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
         {tab === 'preview' && (
           <LessonPreview
             structure={structure}
+            search={search}
             moduleEntry={moduleEntry}
             lesson={lesson}
             missions={missions}
@@ -483,9 +499,10 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
             isDirty={isDirty}
             onEditLesson={canEdit ? () => setTab('content') : null}
             onEditMissions={canEdit ? () => setTab('missions') : null}
+            canAddMission={canEdit && !scoped}
           />
         )}
-        {canEdit && SHOW_FIGURE_TOOLS && tab === 'media' && <MediaManager lesson={editorLesson} onChanged={isFourA ? refreshDraft : onChanged} uploadOpen={uploadOpen} onUploadOpenChange={setUploadOpen} draft={isFourA} />}
+        {canEdit && showFigures && tab === 'media' && <MediaManager lesson={editorLesson} onChanged={isFourA ? refreshDraft : onChanged} uploadOpen={uploadOpen} onUploadOpenChange={setUploadOpen} draft={isFourA} />}
         {canEdit && tab === 'missions' && (
           <MissionManager
             lesson={lesson}
@@ -493,6 +510,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
             missions={missions}
             templateMission={templateMission}
             moduleLevelCount={moduleEntry.lessons.reduce((sum, item) => sum + item.missions.length, 0)}
+            existingOnly={scoped}
             onChanged={onChanged}
             onDirtyChange={setMissionDirty}
           />
@@ -530,7 +548,6 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
         </footer>
       )}
 
-      {notice}
       <ConfirmDialog
         isOpen={Boolean(pendingTab)}
         onClose={() => setPendingTab(null)}
@@ -595,10 +612,10 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
  * and the mission side panel — are left out; the lesson's missions are
  * listed under the content instead, with instructor actions in the footer.
  */
-function LessonPreview({ structure, moduleEntry, lesson, missions, title, html, fourAs, mediaAssets, theme, isDirty, onEditLesson, onEditMissions }) {
+function LessonPreview({ structure, moduleEntry, lesson, missions, title, html, fourAs, mediaAssets, theme, isDirty, search, onEditLesson, onEditMissions, canAddMission }) {
   const { module, lessons } = moduleEntry;
   const index = lessons.findIndex((item) => item.lesson._id === lesson._id);
-  const neighbour = (item, owner = module) => (item ? { to: `/instructor/modules/${owner._id}/lessons/${item.lesson._id}`, title: item.lesson.title } : null);
+  const neighbour = (item, owner = module) => (item ? { to: `/instructor/modules/${owner._id}/lessons/${item.lesson._id}${search}`, title: item.lesson.title } : null);
   // Past the ends of the module, step into the neighbouring module, as students do.
   const filled = (structure ?? []).filter((entry) => entry.lessons.length > 0);
   const at = filled.findIndex((entry) => entry.module._id === module._id);
@@ -634,7 +651,7 @@ function LessonPreview({ structure, moduleEntry, lesson, missions, title, html, 
             {missions.length === 0 ? (
               <p className="lesson-missions__empty">
                 No mission yet. Students cannot complete a lesson without one.{' '}
-                {onEditMissions && <button type="button" className="lesson-missions__link" onClick={onEditMissions}>Add a mission</button>}
+                {canAddMission && <button type="button" className="lesson-missions__link" onClick={onEditMissions}>Add a mission</button>}
               </p>
             ) : (
               <ol className="mission-levels">

@@ -39,6 +39,7 @@ const moduleVersionSchema = new Schema(
     versionNumber: { type: Number, required: true, min: 1 },
     title: { type: String, default: '' },
     coverImage: { type: String, default: null },
+    description: { type: String },
     editedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     editorName: { type: String, default: 'System' },
     editedAt: { type: Date, default: Date.now },

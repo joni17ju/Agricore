@@ -1,4 +1,4 @@
-import { Lesson, LessonVersion, Mission, MissionAttempt, Module, ModuleVersion, GAME_TYPES } from '../models/index.js';
+import { Lesson, LessonVersion, Mission, MissionAttempt, Module, ModuleVersion, SyllabusVersion, GAME_TYPES } from '../models/index.js';
 import { csvCell } from './activityLog.controller.js';
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { ARCHIVED_NUMBER_BASE, EDITOR_SELECT, withArchived } from '../models/archivable.js';
@@ -85,6 +85,9 @@ async function findAnyModule(id) {
  */
 export async function deleteModule(req, res) {
   const module = await findOr404(Module, req.params.id, 'Module');
+  if (await SyllabusVersion.exists({ status: { $in: ['current', 'archived'] }, 'mapping.moduleId': module._id })) {
+    throw httpError(409, 'This module belongs to a published syllabus and must stay available to its assigned batches. Revise the curriculum in a new syllabus version.');
+  }
   const lessonCount = await Lesson.countDocuments({ moduleId: module._id });
   if (lessonCount > 0) {
     throw httpError(409, `This module still has ${lessonCount} lesson${lessonCount === 1 ? '' : 's'}. Archive its lessons first.`);
@@ -157,7 +160,7 @@ export async function getModuleVersion(req, res) {
   res.json(version);
 }
 
-/** Puts that version's title and cover back, saved as a NEW version. */
+/** Restores the saved module details as a new version. */
 export async function restoreModuleVersion(req, res) {
   const module = await findAnyModule(req.params.id);
   const number = Number(req.params.number);
@@ -166,6 +169,7 @@ export async function restoreModuleVersion(req, res) {
   const before = moduleSnapshot(module);
   module.title = version.title || module.title;
   module.coverImage = version.coverImage ?? null;
+  if (version.description !== undefined) module.description = version.description;
   await module.save();
   const result = await recordModuleChange({ id: module._id, title: module.title, before, after: moduleSnapshot(module), actor: actorOf(req.user), changeType: 'restored', changeNote: cleanChangeNote(req.body?.changeNote) || `Restored version ${number}` });
   res.json({ module, version: result?.version ?? null });
@@ -193,16 +197,22 @@ export async function getModuleGameLock(req, res) {
   res.json(await moduleGameLock(module._id));
 }
 
-/** PATCH /api/modules/:id: title, cover and (while nothing depends on it) game edits from the instructor CMS. */
+/** PATCH /api/modules/:id: learning content and unlocked game settings from the instructor CMS. */
 export async function updateModule(req, res) {
   const module = await findOr404(Module, req.params.id, 'Module');
   const before = moduleSnapshot(module);
   const oldGame = module.gameType;
-  const { title, gameType, coverImage, changeNote, baseVersion } = req.body ?? {};
+  const { title, description, gameType, coverImage, changeNote, baseVersion } = req.body ?? {};
   await assertNotOutdated('module', module._id, baseVersion, req.user);
   if (title !== undefined) {
     if (!String(title).trim()) throw httpError(400, 'title cannot be empty.');
     module.title = String(title).trim();
+  }
+  if (description !== undefined) {
+    if (typeof description !== 'string' || description.trim().length > 600) {
+      throw httpError(400, 'Description must be text up to 600 characters.');
+    }
+    module.description = description.trim() || null;
   }
   if (gameType !== undefined) {
     if (!GAME_TYPES.includes(gameType)) throw httpError(400, `gameType must be one of: ${GAME_TYPES.join(', ')}`);

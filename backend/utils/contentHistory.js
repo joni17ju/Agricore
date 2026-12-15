@@ -46,7 +46,7 @@ export function lessonSnapshot(lesson) {
 }
 
 export function moduleSnapshot(module) {
-  return { title: module.title ?? '', coverImage: module.coverImage ?? null };
+  return { title: module.title ?? '', coverImage: module.coverImage ?? null, description: module.description ?? null };
 }
 
 const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -66,6 +66,7 @@ export function moduleChangedFields(before, after) {
   const fields = [];
   if (before.title !== after.title) fields.push('title');
   if ((before.coverImage ?? null) !== (after.coverImage ?? null)) fields.push('cover');
+  if ((before.description ?? null) !== (after.description ?? null)) fields.push('description');
   return fields;
 }
 

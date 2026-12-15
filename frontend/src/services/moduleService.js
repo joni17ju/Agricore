@@ -45,10 +45,10 @@ function saveExtras({ changeNote, baseVersion } = {}) {
 }
 
 /** Instructors may rename a module. Its number and game type are fixed. */
-export async function updateModuleTitle(moduleId, title, save = {}) {
+export async function updateModuleDetails(moduleId, { title, description }, save = {}) {
   if (isBlank(title)) throw new ServiceError('Module title is required.');
   await requireModule(moduleId);
-  const updated = await api.patch(`/modules/${moduleId}`, { title: title.trim(), ...saveExtras(save) });
+  const updated = await api.patch(`/modules/${moduleId}`, { title: title.trim(), description: description.trim(), ...saveExtras(save) });
   invalidateCourse();
   return updated;
 }

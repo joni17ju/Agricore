@@ -1,4 +1,5 @@
 import { lazy, Suspense, useId, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { getCourseStructure } from '../../services/moduleService.js';
@@ -10,6 +11,7 @@ import { SelectInput } from '../../components/common/Form.jsx';
 import Modal from '../../components/common/Modal.jsx';
 import AddModuleTile from '../../components/instructor/AddModuleTile.jsx';
 import InstructorModuleCard from '../../components/instructor/InstructorModuleCard.jsx';
+import { syllabusSearch } from '../../components/instructor/SyllabusContentNotice.jsx';
 import ContentManagedNote from '../../components/instructor/ContentManagedNote.jsx';
 import ArchivedList from '../../components/history/ArchivedList.jsx';
 import ModuleHistoryDrawer from '../../components/history/ModuleHistoryDrawer.jsx';
@@ -23,7 +25,7 @@ const SyllabusManager = lazy(() => import('./SyllabusManagerPage.jsx'));
 const SyllabusPdfViewer = lazy(() => import('../../components/instructor/SyllabusPdfViewer.jsx'));
 
 const statusLabel = { current: 'Published', draft: 'Draft', archived: 'Archived' };
-const dialogTitle = { assignments: 'Batch Assignments', history: 'Version History', edit: 'Edit Syllabus', new: 'New Version', pdf: 'View Syllabus' };
+const dialogTitle = { assignments: 'Batch Assignments', history: 'Version History', edit: 'Edit Curriculum', new: 'New Version', pdf: 'View Syllabus' };
 
 function CourseSyllabusOverview({ structure, canEdit, catalog, version, curriculum, onSelect, onVersionChange }) {
   const { data, error, reload } = catalog;
@@ -62,7 +64,7 @@ function CourseSyllabusOverview({ structure, canEdit, catalog, version, curricul
                 <Icon name="info" size={15} />
               </button>
               <span className="course-syllabus__tooltip" role="tooltip" id={detailsId}>
-                {version ? 'Card details reflect the shared course. Historical lesson content is unavailable here.' : 'Shared Course shows the live curriculum independently of syllabus versions.'}
+                {version ? 'Learning content stays current across versions. Historical lesson content is unavailable here.' : 'Shared Course shows the live curriculum independently of syllabus versions.'}
               </span>
             </div>
           </div>
@@ -81,7 +83,7 @@ function CourseSyllabusOverview({ structure, canEdit, catalog, version, curricul
                 aria-label={version ? undefined : 'View Syllabus unavailable'} aria-describedby={version ? undefined : unavailableId}>
                 <Button size="sm" variant="secondary" icon={isDraft ? 'edit' : 'file'} disabled={!version}
                   onClick={() => setDialog({ type: isDraft ? 'edit' : 'pdf', version })}>
-                  {isDraft ? 'Edit Syllabus' : 'View Syllabus'}
+                  {isDraft ? 'Edit Curriculum' : 'View Syllabus'}
                 </Button>
                 {!version && <span className="course-syllabus__tooltip" role="tooltip" id={unavailableId}>Select a syllabus version to view its PDF or edit a draft.</span>}
               </div>
@@ -123,7 +125,9 @@ export default function ModulesOverviewPage() {
   const canEdit = canEditCourseContent(user);
   const { data: structure, error, isLoading, reload } = useAsync(getCourseStructure, []);
   const catalog = useAsync(getPublishedSyllabusOverview, [canEdit]);
-  const [selectedId, setSelectedId] = useState(null);
+  const [params, setParams] = useSearchParams();
+  const selectedId = params.get('syllabus');
+  const setSelectedId = (id) => setParams(syllabusSearch(id), { replace: true });
   const [historyOf, setHistoryOf] = useState(null);
 
   if (isLoading && !structure) return <LoadingState label="Loading modules…" />;
@@ -175,14 +179,16 @@ export default function ModulesOverviewPage() {
             lessonCount={entry.lessons.length}
             missionCount={entry.lessons.reduce((sum, item) => sum + item.missions.length, 0)}
             mediaCount={entry.lessons.reduce((sum, item) => sum + item.lesson.mediaAssets.length, 0)}
-            onHistory={canEdit && !version ? (module) => setHistoryOf(module) : undefined}
+            onHistory={canEdit && version?.status !== 'draft' && byModule.has(entry.module._id) ? setHistoryOf : undefined}
+            editSearch={canEdit && version && version.status !== 'draft' && byModule.has(entry.module._id) ? syllabusSearch(version._id) : undefined}
+            sharedSearch={syllabusSearch('')}
             syllabusLessons={version ? entry.lessons.map(({ lesson }) => lesson) : undefined}
           />
         ))}
         {/* Last grid slot, so it wraps to the next row with the cards. */}
         {canEdit && !version && <AddModuleTile nextNumber={nextNumber} onCreated={reload} />}
       </div>
-      {canEdit && <div style={{ marginTop: 'var(--space-6)' }}><ArchivedList kind="module" onChanged={reload} /></div>}
+      {canEdit && !version && <div style={{ marginTop: 'var(--space-6)' }}><ArchivedList kind="module" onChanged={reload} /></div>}
       {canEdit && historyOf && <ModuleHistoryDrawer canDownloadHistory={canEdit} isOpen={Boolean(historyOf)} onClose={() => setHistoryOf(null)} module={historyOf} onRestored={reload} />}
     </div>
   );

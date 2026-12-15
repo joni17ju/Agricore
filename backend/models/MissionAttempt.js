@@ -30,6 +30,8 @@ const missionAttemptSchema = new Schema(
     stars: { type: Number, min: 0, default: undefined },
     // Pest Identification only: the Pest Dex cards this attempt identified correctly (checked by the server).
     discovered: { type: [String], default: undefined },
+    // Completed Plant Clinic review, which must retain the original grading verdicts.
+    clinicBreakdown: { type: Schema.Types.Mixed, default: undefined },
     // Bug Lab only: the clock and the speed bonus of this run, measured by the server (utils/speedBonus.js).
     // totalXP is what the run was worth before the improvement-only rule. Absent on older attempts.
     timer: {

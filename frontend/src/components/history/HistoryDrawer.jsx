@@ -1,7 +1,9 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import './history.css';
 import Button from '../common/Button.jsx';
-import Modal, { ConfirmDialog } from '../common/Modal.jsx';
+import Modal from '../common/Modal.jsx';
+import SyllabusContentNotice from '../instructor/SyllabusContentNotice.jsx';
+import { listSyllabusVersions } from '../../services/syllabusService.js';
 import { LoadingState, StatusPill } from '../common/Display.jsx';
 import LessonDocument from '../common/lesson/LessonDocument.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -62,6 +64,17 @@ export function VersionsPanel({ active = true, kind, id, canRestore = true, onRe
   const [mode, setMode] = useState('preview');
   const [confirm, setConfirm] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
+  const [impact, setImpact] = useState(null);
+
+  useEffect(() => {
+    if (!confirm) return undefined;
+    let live = true;
+    listSyllabusVersions().then(
+      (data) => { if (live) setImpact({ data }); },
+      (error) => { if (live) setImpact({ error }); },
+    );
+    return () => { live = false; };
+  }, [confirm]);
 
   const load = useCallback(async () => {
     setError('');
@@ -96,6 +109,7 @@ export function VersionsPanel({ active = true, kind, id, canRestore = true, onRe
       const result = await restoreVersion(kind, id, selected.versionNumber);
       toast.success(`Version ${selected.versionNumber} restored. It is saved as a new version.`);
       setConfirm(false);
+      setImpact(null);
       setSelected(null);
       await load();
       onRestored?.(result);
@@ -163,6 +177,7 @@ export function VersionsPanel({ active = true, kind, id, canRestore = true, onRe
               ) : (
                 <div className="history-module">
                   <h3>{selected.title}</h3>
+                  {selected.description && <p>{selected.description}</p>}
                   {selected.coverImage ? <img src={selected.coverImage} alt={`Cover of version ${selected.versionNumber}`} /> : <p className="text-muted">No cover picture (the module shows its standard picture).</p>}
                 </div>
               )}
@@ -184,16 +199,20 @@ export function VersionsPanel({ active = true, kind, id, canRestore = true, onRe
         </div>
       )}
 
-      <ConfirmDialog
+      <Modal
         isOpen={confirm}
-        onClose={() => setConfirm(false)}
-        onConfirm={restore}
-        isLoading={isRestoring}
-        variant="primary"
+        onClose={() => { setConfirm(false); setImpact(null); }}
         title={`Restore version ${selected?.versionNumber ?? ''}?`}
-        message="Its content becomes the current version. It is saved as a new version, so nothing is lost and you can go back again."
-        confirmLabel="Restore"
-      />
+        size="sm"
+        footer={<>
+          <Button variant="secondary" onClick={() => { setConfirm(false); setImpact(null); }}>Cancel</Button>
+          <Button onClick={restore} disabled={!impact?.data} isLoading={isRestoring}>Restore</Button>
+        </>}
+      >
+        <p className="text-muted">Restore this content as a new revision.</p>
+        {impact?.data ? <SyllabusContentNotice versions={impact.data} moduleId={kind === 'module' ? id : undefined} lessonId={kind === 'lesson' ? id : undefined} />
+          : <p role="status">{impact?.error ? 'Could not load affected versions and batches. Close the dialog and try again.' : 'Loading affected versions and batches…'}</p>}
+      </Modal>
     </>
   );
 }

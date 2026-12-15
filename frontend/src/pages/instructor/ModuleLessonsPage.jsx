@@ -6,7 +6,7 @@ import { moduleGameLabel } from '../../constants/gameTypes.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { createLesson, reorderLessons } from '../../services/lessonService.js';
-import { deleteModule, getCourseStructure, getModuleGameLock, updateModuleCover, updateModuleGame, updateModuleTitle } from '../../services/moduleService.js';
+import { deleteModule, getCourseStructure, getModuleGameLock, updateModuleCover, updateModuleGame, updateModuleDetails } from '../../services/moduleService.js';
 import Button from '../../components/common/Button.jsx';
 import Card from '../../components/common/Card.jsx';
 import { EmptyState, ErrorState, LoadingState, PageHeader, StatusPill } from '../../components/common/Display.jsx';
@@ -22,7 +22,8 @@ import ModuleHistoryDrawer from '../../components/history/ModuleHistoryDrawer.js
 import { useAuth } from '../../context/AuthContext.jsx';
 import { canEditCourseContent } from '../../utils/contentPermission.js';
 import ModuleSharedInfo from '../../components/instructor/ModuleSharedInfo.jsx';
-import { ChangeNoteInput, conflictMessage, useSharedChangeNotice } from '../../components/history/SaveHelpers.jsx';
+import { ChangeNoteInput, conflictMessage } from '../../components/history/SaveHelpers.jsx';
+import SyllabusContentNotice, { useSyllabusContent } from '../../components/instructor/SyllabusContentNotice.jsx';
 import { api } from '../../services/apiClient.js';
 import { ModuleCover, gameIcon } from '../../components/student/CourseMap.jsx';
 
@@ -34,10 +35,14 @@ export default function ModuleLessonsPage() {
   const toast = useToast();
   const navigate = useNavigate();
   const { data: structure, error, isLoading, reload } = useAsync(getCourseStructure, []);
+  const syllabus = useSyllabusContent(canEdit, structure);
+  const modulesPath = `/instructor/modules${syllabus.search}`;
   const [addOpen, setAddOpen] = useState(false);
   const [isReordering, setIsReordering] = useState(false);
   const [moduleHistoryOpen, setModuleHistoryOpen] = useState(false);
   const entry = structure?.find((item) => item.module._id === moduleId);
+  const mapped = syllabus.mapping.find((row) => row.moduleId === moduleId);
+  const canChangeStructure = canEdit && !syllabus.scoped;
 
   /** Persist a new lesson order, then refresh so numbering comes from the server. */
   const saveOrder = async (lessonIds) => {
@@ -56,14 +61,16 @@ export default function ModuleLessonsPage() {
 
   useDocumentTitle(entry ? `Module ${entry.module.moduleNumber}` : 'Module');
   useBreadcrumb(
-    entry ? [{ label: 'Modules', to: '/instructor/modules' }, { label: `Module ${entry.module.moduleNumber}: ${entry.module.title}` }] : null,
+    entry ? [{ label: 'Modules', to: modulesPath }, { label: `Module ${entry.module.moduleNumber}: ${entry.module.title}` }] : null,
   );
 
-  if (isLoading && !structure) return <LoadingState label="Loading lessons…" />;
-  if (error) return <ErrorState error={error} onRetry={reload} backTo="/instructor/modules" />;
-  if (!entry) return <ErrorState error={{ status: 404, message: 'Module not found.' }} backTo="/instructor/modules" />;
+  if ((isLoading && !structure) || syllabus.isLoading) return <LoadingState label="Loading lessons…" />;
+  if (error || syllabus.error) return <ErrorState error={error || syllabus.error} onRetry={error ? reload : syllabus.reload} backTo={modulesPath} />;
+  if (!entry || (syllabus.scoped && !mapped)) return <ErrorState error={{ status: 404, message: 'Module not found in this curriculum.' }} backTo={modulesPath} />;
 
-  const { module, lessons } = entry;
+  const { module } = entry;
+  const byLesson = new Map(entry.lessons.filter(({ lesson }) => lesson.isPublished !== false).map((row) => [row.lesson._id, row]));
+  const lessons = mapped ? mapped.lessonIds.map((id) => byLesson.get(id)).filter(Boolean) : entry.lessons;
   const gameLabel = moduleGameLabel(module.gameType);
 
   return (
@@ -71,18 +78,19 @@ export default function ModuleLessonsPage() {
       <PageHeader
         eyebrow={`${gameLabel} game`}
         title={`Module ${module.moduleNumber}: ${module.title}`}
-        subtitle={`${lessons.length} lesson${lessons.length === 1 ? '' : 's'} · select a lesson to edit its content, media and missions`}
-        backTo="/instructor/modules"
+        subtitle={syllabus.scoped ? 'Edit Learning Content · select a mapped lesson to edit its content, media and missions.' : `${lessons.length} lesson${lessons.length === 1 ? '' : 's'} · select a lesson to edit its content, media and missions`}
+        backTo={modulesPath}
         backLabel="Back to modules"
         actions={canEdit ? (
           <>
             <Button variant="secondary" icon="clock" onClick={() => setModuleHistoryOpen(true)}>History</Button>
-            <Button icon="plus" onClick={() => setAddOpen(true)}>Add Lesson</Button>
+            {canChangeStructure && <Button icon="plus" onClick={() => setAddOpen(true)}>Add Lesson</Button>}
           </>
         ) : null}
       />
 
       <ModuleSharedInfo module={module} />
+      {canEdit && <SyllabusContentNotice versions={syllabus.data} moduleId={moduleId} version={syllabus.version} />}
       {!canEdit && <ContentManagedNote />}
 
       <Card title="Lessons" icon="file" actions={<StatusPill tone="green" icon={gameIcon(module.gameType)}>{gameLabel}</StatusPill>}>
@@ -90,8 +98,8 @@ export default function ModuleLessonsPage() {
           <EmptyState
             icon="file"
             title="No lessons yet"
-            message={canEdit ? 'Add the first lesson for this module.' : 'This module has no lessons yet.'}
-            action={canEdit ? <Button icon="plus" onClick={() => setAddOpen(true)}>Add Lesson</Button> : null}
+            message={canChangeStructure ? 'Add the first lesson for this module.' : 'There are no available lessons in this curriculum.'}
+            action={canChangeStructure ? <Button icon="plus" onClick={() => setAddOpen(true)}>Add Lesson</Button> : null}
           />
         ) : (
           <ReorderableLessonList
@@ -100,10 +108,12 @@ export default function ModuleLessonsPage() {
             isSaving={isReordering}
             onReorder={saveOrder}
             readOnly={!canEdit}
+            canReorder={canChangeStructure}
+            search={syllabus.search}
           />
 
         )}
-        {canEdit && lessons.length > 1 && (
+        {canChangeStructure && lessons.length > 1 && (
           <p className="text-muted text-xs lesson-rows__hint">
             <Icon name="menu" size={12} /> Press and hold a lesson to drag it into a new position, or focus the
             handle and use the arrow keys.
@@ -114,15 +124,16 @@ export default function ModuleLessonsPage() {
       {canEdit && <ModuleSettingsCard
         module={module}
         lessonCount={lessons.length}
+        canChangeStructure={canChangeStructure}
         onSaved={reload}
-        onDeleted={() => navigate('/instructor/modules')}
+        onDeleted={() => navigate(modulesPath)}
         toast={toast}
       />}
 
-      {canEdit && <ArchivedList kind="lesson" moduleId={module._id} onChanged={reload} />}
+      {canChangeStructure && <ArchivedList kind="lesson" moduleId={module._id} onChanged={reload} />}
       {canEdit && <ModuleHistoryDrawer canDownloadHistory={canEdit} isOpen={moduleHistoryOpen} onClose={() => setModuleHistoryOpen(false)} module={module} onRestored={reload} />}
 
-      <AddLessonModal
+      {canChangeStructure && <AddLessonModal
         isOpen={addOpen}
         moduleTitle={`Module ${module.moduleNumber}: ${module.title}`}
         onClose={() => setAddOpen(false)}
@@ -134,16 +145,17 @@ export default function ModuleLessonsPage() {
             contentBody: description.trim() ? `<p>${description.trim()}</p>` : '',
           });
           toast.success('Lesson created. Now add its content.');
-          navigate(`/instructor/modules/${moduleId}/lessons/${lesson._id}`);
+          navigate(`/instructor/modules/${moduleId}/lessons/${lesson._id}${syllabus.search}`);
         }}
-      />
+      />}
     </div>
   );
 }
 
 /** Module title, cover and (until it has levels or results) its mission game are editable. */
-function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) {
+function ModuleSettingsCard({ module, lessonCount, canChangeStructure, onSaved, onDeleted, toast }) {
   const [title, setTitle] = useState(module.title);
+  const [description, setDescription] = useState(module.description ?? '');
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [coverError, setCoverError] = useState('');
@@ -153,15 +165,14 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
   const coverInputRef = useRef(null);
   const [game, setGame] = useState(module.gameType);
   const [isSavingGame, setIsSavingGame] = useState(false);
-  const { data: gameLock, reload: reloadLock } = useAsync(() => getModuleGameLock(module._id), [module._id]);
+  const { data: gameLock, reload: reloadLock } = useAsync(() => canChangeStructure ? getModuleGameLock(module._id) : Promise.resolve(null), [module._id, canChangeStructure]);
   // Until the server answers, treat the game as locked so nothing can be changed by mistake.
   const gameLocked = gameLock ? gameLock.locked : true;
 
-  // The optional note, the once per session notice and the edit conflict guard for every module save.
+  // The optional note and edit conflict guard for every module save.
   const [changeNote, setChangeNote] = useState('');
   const [conflict, setConflict] = useState('');
   const [baseVersion, setBaseVersion] = useState(null);
-  const { confirmShared, notice } = useSharedChangeNotice();
   useEffect(() => {
     let live = true;
     api.get(`/modules/${module._id}`).then((fresh) => { if (live) setBaseVersion(fresh.currentVersion ?? 0); }).catch(() => {});
@@ -181,10 +192,10 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
   };
 
   useEffect(() => setTitle(module.title), [module.title]);
+  useEffect(() => setDescription(module.description ?? ''), [module.description]);
   useEffect(() => setGame(module.gameType), [module.gameType]);
 
-  const saveGame = () => confirmShared(doSaveGame);
-  const doSaveGame = async () => {
+  const saveGame = async () => {
     setIsSavingGame(true);
     try {
       afterSave(await updateModuleGame(module._id, game, extras()));
@@ -213,12 +224,11 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
     }
   };
 
-  const save = () => confirmShared(doSave);
-  const doSave = async () => {
+  const save = async () => {
     setIsSaving(true);
     try {
-      afterSave(await updateModuleTitle(module._id, title, extras()));
-      toast.success('Module title saved.');
+      afterSave(await updateModuleDetails(module._id, { title, description }, extras()));
+      toast.success('Module details saved.');
       onSaved();
     } catch (err) {
       failed(err, toast.error);
@@ -232,7 +242,7 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
     // Allow the same file to be chosen again after an error.
     event.target.value = '';
     if (!file) return;
-    confirmShared(() => uploadCover(file));
+    uploadCover(file);
   };
   const uploadCover = async (file) => {
     setCoverError('');
@@ -248,8 +258,7 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
     }
   };
 
-  const clearCover = () => confirmShared(doClearCover);
-  const doClearCover = async () => {
+  const clearCover = async () => {
     setCoverError('');
     setIsUploading(true);
     try {
@@ -272,14 +281,13 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
         </div>
       )}
       <div className="module-settings__note"><ChangeNoteInput value={changeNote} onChange={setChangeNote} /></div>
-      <div className="row" style={{ alignItems: 'flex-end' }}>
-        <div style={{ flex: 1, minWidth: 220 }}>
-          <TextInput label="Module title" value={title} onChange={(event) => setTitle(event.target.value)} />
-        </div>
-        <Button icon="save" onClick={save} disabled={title === module.title} isLoading={isSaving}>Save title</Button>
+      <div className="stack">
+        <TextInput label="Module title" value={title} onChange={(event) => setTitle(event.target.value)} />
+        <TextArea label="Module description" value={description} onChange={(event) => setDescription(event.target.value)} rows={3} maxLength={600} />
+        <div><Button icon="save" onClick={save} disabled={title === module.title && description === (module.description ?? '')} isLoading={isSaving}>Save details</Button></div>
       </div>
 
-      <h3 className="section-heading">Mission game</h3>
+      {canChangeStructure && <><h3 className="section-heading">Mission game</h3>
       <ModuleGamePicker
         hideLegend
         value={game}
@@ -291,7 +299,7 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
         <div className="row game-picker__actions">
           <Button icon="save" onClick={saveGame} disabled={game === module.gameType} isLoading={isSavingGame}>Save game</Button>
         </div>
-      )}
+      )}</>}
 
       <h3 className="section-heading">Cover image</h3>
       <div className="module-cover-edit">
@@ -321,7 +329,7 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
         place in the course, so it cannot be changed here.
       </p>
 
-      <h3 className="section-heading">Archive module</h3>
+      {canChangeStructure && <><h3 className="section-heading">Archive module</h3>
       <div className="row">
         <p className="text-sm text-muted" style={{ flex: 1, minWidth: 220 }}>
           {lessonCount === 0
@@ -346,8 +354,7 @@ function ModuleSettingsCard({ module, lessonCount, onSaved, onDeleted, toast }) 
         title="Archive this module?"
         message={`Module ${module.moduleNumber}: ${module.title} will be hidden from students and the modules after it renumbered. Nothing is deleted, and its history is kept.`}
         confirmLabel="Archive module"
-      />
-      {notice}
+      /></>}
       <HistoryDrawer isOpen={historyOpen} onClose={() => setHistoryOpen(false)} kind="module" id={module._id} title={module.title} onRestored={onSaved} />
     </Card>
   );
