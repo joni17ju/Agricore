@@ -7,6 +7,7 @@ import {
   getSyllabusVersion,
   listSyllabusVersions,
   publishSyllabusVersion,
+  reviewSyllabusVersion,
   streamAssignedOrEditorSyllabusPdf,
   updateSyllabusVersion,
   uploadSyllabusPdf,
@@ -30,6 +31,7 @@ router.post('/syllabus-versions', ...editor, createSyllabusVersion);
 router.get('/syllabus-versions/:id', ...editor, getSyllabusVersion);
 router.patch('/syllabus-versions/:id', ...editor, updateSyllabusVersion);
 router.post('/syllabus-versions/:id/pdf', ...editor, uploadSyllabusPdf);
+router.post('/syllabus-versions/:id/review', ...editor, reviewSyllabusVersion);
 router.post('/syllabus-versions/:id/publish', ...editor, publishSyllabusVersion);
 router.get('/syllabus-versions/:id/pdf', requireAuth, allowStudentOrCourseEditor, streamAssignedOrEditorSyllabusPdf);
 router.put('/terms/:id/syllabus', ...editor, assignSyllabusToTerm);

@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { canEditCourseContent } from '../middleware/auth.js';
 import { Lesson, Mission, Module, SyllabusSequence, SyllabusVersion, Term } from '../models/index.js';
 import { actorOf, logActivity } from '../utils/contentHistory.js';
 import { httpError, toObjectId } from '../utils/http.js';
@@ -59,18 +60,18 @@ async function cleanMapping(value, session = null) {
 }
 
 export async function getPublishedSyllabusOverview(req, res) {
-  const version = await SyllabusVersion.findOne({ status: 'current' })
-    .select('versionNumber title status mapping').lean();
-  if (!version) return res.json({ syllabus: null });
-  const { versionNumber, title, status, mapping } = version;
+  const versions = await SyllabusVersion.find(canEditCourseContent(req.user) ? {} : { status: { $ne: 'draft' } })
+    .select('versionNumber title status mapping').sort({ versionNumber: -1 }).lean();
+  const version = versions.find(({ status }) => status === 'current');
   return res.json({
-    syllabus: {
-      versionNumber,
-      title,
-      status,
-      moduleCount: mapping.length,
-      lessonCount: mapping.reduce((count, row) => count + row.lessonIds.length, 0),
-    },
+    versions,
+    syllabus: version ? {
+      versionNumber: version.versionNumber,
+      title: version.title,
+      status: version.status,
+      moduleCount: version.mapping.length,
+      lessonCount: version.mapping.reduce((count, row) => count + row.lessonIds.length, 0),
+    } : null,
   });
 }
 
@@ -89,6 +90,9 @@ export async function listSyllabusVersions(req, res) {
 
 export async function createSyllabusVersion(req, res) {
   const title = cleanTitle(req.body?.title);
+  const copyFrom = req.body?.copyFromVersionId;
+  const source = copyFrom ? await SyllabusVersion.findById(toObjectId(copyFrom, 'source syllabus version')).select('mapping').lean() : null;
+  if (copyFrom && !source) throw httpError(404, 'The source syllabus version could not be found.');
   const sequence = await SyllabusSequence.findOneAndUpdate(
     { _id: 'syllabus-version' },
     { $inc: { value: 1 } },
@@ -97,6 +101,7 @@ export async function createSyllabusVersion(req, res) {
   const version = await SyllabusVersion.create({
     versionNumber: sequence.value,
     title,
+    ...(source ? { mapping: source.mapping } : {}),
     createdBy: req.user?._id ?? null,
   });
   await logActivity({
@@ -119,7 +124,7 @@ export async function updateSyllabusVersion(req, res) {
     changes.push('title');
   }
   if (mapping !== undefined) {
-    version.mapping = await cleanMapping(mapping);
+    version.mapping = Array.isArray(mapping) && mapping.length === 0 ? [] : await cleanMapping(mapping);
     changes.push('mapping');
   }
   if (changes.length) {
@@ -194,6 +199,16 @@ export async function publishSyllabusVersion(req, res) {
     summary: `Published syllabus version ${published.versionNumber}.`,
   });
   res.json(publicVersion(published));
+}
+
+export async function reviewSyllabusVersion(req, res) {
+  const version = await findDraft(req.params.id);
+  const title = req.body?.title === undefined ? version.title : cleanTitle(req.body.title);
+  const mapping = await cleanMapping(req.body?.mapping === undefined ? version.mapping : req.body.mapping);
+  if (!version.pdfFileId || !await mongoose.connection.db.collection('syllabusPdfs.files').findOne({ _id: version.pdfFileId })) {
+    throw httpError(400, 'Upload the official PDF before publishing.');
+  }
+  res.json({ title, missionCoverage: await syllabusMissionCoverage({ mapping }) });
 }
 
 export async function getSyllabusVersion(req, res) {

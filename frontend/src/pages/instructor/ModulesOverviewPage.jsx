@@ -5,6 +5,7 @@ import { getCourseStructure } from '../../services/moduleService.js';
 import { ErrorState, LoadingState, PageHeader, StatusPill } from '../../components/common/Display.jsx';
 import Button from '../../components/common/Button.jsx';
 import Card from '../../components/common/Card.jsx';
+import { SelectInput } from '../../components/common/Form.jsx';
 import Modal from '../../components/common/Modal.jsx';
 import AddModuleTile from '../../components/instructor/AddModuleTile.jsx';
 import InstructorModuleCard from '../../components/instructor/InstructorModuleCard.jsx';
@@ -19,9 +20,12 @@ import '../../components/common/syllabus.css';
 const COURSE_NAME = 'Principles of Crop Protection I';
 const SyllabusManager = lazy(() => import('./SyllabusManagerPage.jsx'));
 
-function CourseSyllabusOverview({ structure, canEdit }) {
-  const { data, error, reload } = useAsync(getPublishedSyllabusOverview, []);
+const statusLabel = { current: 'Published', draft: 'Draft', archived: 'Archived' };
+
+function CourseSyllabusOverview({ structure, canEdit, catalog, version, onSelect, onVersionChange }) {
+  const { data, error, reload } = catalog;
   const [section, setSection] = useState(null);
+  const versions = data?.versions ?? [];
   const syllabus = data?.syllabus;
 
   return (
@@ -45,10 +49,16 @@ function CourseSyllabusOverview({ structure, canEdit }) {
             )}
           </div>
           <div className="course-syllabus__actions">
+            <SelectInput label="Curriculum version" value={version?._id ?? ''} onChange={(event) => onSelect(event.target.value)}
+              options={[
+                { value: '', label: 'Shared course' },
+                ...versions.map((item) => ({ value: item._id, label: `${formatSyllabusVersion(item.versionNumber)} · ${item.title} · ${statusLabel[item.status]}` })),
+              ]} />
             {error && <Button size="sm" variant="ghost" onClick={reload}>Retry syllabus overview</Button>}
             {canEdit && <>
               <Button size="sm" variant="secondary" icon="clock" onClick={() => setSection('history')}>Version History</Button>
               <Button size="sm" icon="file" onClick={() => setSection('overview')}>Manage Syllabus</Button>
+              <Button size="sm" variant="secondary" icon="plus" onClick={() => setSection('new')}>New Version</Button>
             </>}
           </div>
         </div>
@@ -57,7 +67,9 @@ function CourseSyllabusOverview({ structure, canEdit }) {
         <Modal isOpen={section !== null} onClose={() => setSection(null)} title="Manage Syllabus" description={COURSE_NAME} size="lg">
           {section && (
             <Suspense fallback={<LoadingState label="Loading syllabus management…" />}>
-              <SyllabusManager initialSection={section} structure={structure} onPublished={reload} />
+              <SyllabusManager initialSection={section} initialVersionId={version?._id} structure={structure}
+                onVersionChange={onVersionChange} onSelectVersion={onSelect}
+                onDraftCreated={() => setSection(null)} />
             </Suspense>
           )}
         </Modal>
@@ -72,12 +84,34 @@ export default function ModulesOverviewPage() {
   const { user } = useAuth();
   const canEdit = canEditCourseContent(user);
   const { data: structure, error, isLoading, reload } = useAsync(getCourseStructure, []);
+  const catalog = useAsync(getPublishedSyllabusOverview, [canEdit]);
+  const [selectedId, setSelectedId] = useState(null);
   const [historyOf, setHistoryOf] = useState(null);
 
   if (isLoading && !structure) return <LoadingState label="Loading modules…" />;
   if (error) return <ErrorState error={error} onRetry={reload} />;
 
-  const totalLessons = structure.reduce((sum, entry) => sum + entry.lessons.length, 0);
+  const versions = (catalog.data?.versions ?? []).filter(({ status }) => canEdit || status !== 'draft');
+  const version = selectedId === null ? versions.find(({ status }) => status === 'current') : versions.find(({ _id }) => _id === selectedId);
+  const byModule = new Map(structure.map((entry) => [entry.module._id, entry]));
+  const curriculum = version ? version.mapping.map(({ moduleId, lessonIds }) => {
+    const entry = byModule.get(moduleId);
+    const byLesson = new Map((entry?.lessons ?? []).filter(({ lesson }) => lesson.isPublished !== false).map((row) => [row.lesson._id, row]));
+    return {
+      module: entry?.module ?? { _id: moduleId, title: 'Unavailable module' },
+      lessons: lessonIds.map((id) => byLesson.get(id) ?? { lesson: { _id: id, title: 'Unavailable lesson', mediaAssets: [] }, missions: [] }),
+    };
+  }) : structure;
+  const updateVersion = (updated) => {
+    catalog.setData((previous) => ({
+      ...previous,
+      versions: [updated, ...(previous?.versions ?? []).filter(({ _id }) => _id !== updated._id)
+        .map((item) => updated.status === 'current' && item.status === 'current' ? { ...item, status: 'archived' } : item)]
+        .sort((a, b) => b.versionNumber - a.versionNumber),
+    }));
+    setSelectedId(updated._id);
+    catalog.reload();
+  };
   // Counted rather than assumed: the course starts with five and can grow.
   const nextNumber = structure.reduce((highest, entry) => Math.max(highest, entry.module.moduleNumber), 0) + 1;
 
@@ -86,12 +120,21 @@ export default function ModulesOverviewPage() {
       <PageHeader
         eyebrow={COURSE_NAME}
         title="Manage Modules"
-        subtitle={`${structure.length} modules · ${totalLessons} lessons in total. Select a module to manage its lessons.`}
+        subtitle="Browse the shared course or the curriculum mapped to a syllabus version."
       />
-      <CourseSyllabusOverview structure={structure} canEdit={canEdit} />
+      <CourseSyllabusOverview structure={structure} canEdit={canEdit} catalog={catalog}
+        version={version} onSelect={setSelectedId} onVersionChange={updateVersion} />
       {!canEdit && <ContentManagedNote />}
+      {version && (
+        <div className="syllabus-selection" role="status">
+          <strong>{formatSyllabusVersion(version.versionNumber)} · {version.title}</strong>{' '}
+          <StatusPill tone={version.status === 'draft' ? 'blue' : version.status === 'current' ? 'green' : 'neutral'}>{statusLabel[version.status]}</StatusPill>
+          <p className="text-sm text-muted">This version stores the curriculum mapping and order. Card details reflect the shared course. Historical lesson content is unavailable here.</p>
+        </div>
+      )}
+      {version && curriculum.length === 0 && <p className="text-muted">No modules are mapped to this version yet.</p>}
       <div className="module-grid">
-        {structure.map((entry, index) => (
+        {curriculum.map((entry, index) => (
           <InstructorModuleCard
             key={entry.module._id}
             module={entry.module}
@@ -99,11 +142,12 @@ export default function ModulesOverviewPage() {
             lessonCount={entry.lessons.length}
             missionCount={entry.lessons.reduce((sum, item) => sum + item.missions.length, 0)}
             mediaCount={entry.lessons.reduce((sum, item) => sum + item.lesson.mediaAssets.length, 0)}
-            onHistory={canEdit ? (module) => setHistoryOf(module) : undefined}
+            onHistory={canEdit && !version ? (module) => setHistoryOf(module) : undefined}
+            syllabusLessons={version ? entry.lessons.map(({ lesson }) => lesson) : undefined}
           />
         ))}
         {/* Last grid slot, so it wraps to the next row with the cards. */}
-        {canEdit && <AddModuleTile nextNumber={nextNumber} onCreated={reload} />}
+        {canEdit && !version && <AddModuleTile nextNumber={nextNumber} onCreated={reload} />}
       </div>
       {canEdit && <div style={{ marginTop: 'var(--space-6)' }}><ArchivedList kind="module" onChanged={reload} /></div>}
       {canEdit && historyOf && <ModuleHistoryDrawer canDownloadHistory={canEdit} isOpen={Boolean(historyOf)} onClose={() => setHistoryOf(null)} module={historyOf} onRestored={reload} />}

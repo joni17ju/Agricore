@@ -355,7 +355,7 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
     text = await textOf(overview.page);
     assert.ok(text.includes('You can view this module. Ask an instructor with Course access for edit access.'));
     assert.ok(!/Add (a )?module/i.test(text), 'no Add Module tile');
-    assert.equal(await buttonLike(overview.page, /^(Manage Syllabus|Version History)$/), null);
+    assert.equal(await buttonLike(overview.page, /^(Manage Syllabus|Version History|New Version)$/), null);
     assert.deepEqual([...errors, ...overview.errors], []);
     await overview.page.close();
   });
@@ -372,21 +372,33 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
 
   test('Manage Modules keeps its grid and opens syllabus history, overview and batch assignments', async () => {
     const routes = [
-      ['GET', '/syllabus/overview', () => ({ body: { syllabus: window.__publishedSyllabus
+      ['GET', '/syllabus/overview', () => ({ body: { versions: [
+        ...(window.__newVersion ? [window.__newVersion] : []),
+        window.__publishedSyllabus ?? { _id: 'v4', versionNumber: 4, title: 'Next syllabus', status: 'draft', mapping: [] },
+        { _id: 'v3', versionNumber: 3, title: 'Official syllabus', status: window.__publishedSyllabus ? 'archived' : 'current', mapping: [{ moduleId: 'm1', lessonIds: ['l1'] }] },
+        { _id: 'v2', versionNumber: 2, title: 'Earlier syllabus', status: 'archived', mapping: [] },
+      ], syllabus: window.__publishedSyllabus
         ? { versionNumber: 4, title: 'Next syllabus', status: 'current', moduleCount: 1, lessonCount: 2 }
         : { versionNumber: 3, title: 'Official syllabus', status: 'current', moduleCount: 1, lessonCount: 1 } } })],
       ...course(true),
       ['GET', '/modules/archived', () => ({ body: [] })],
       ['GET', '/syllabus-versions', () => ({ body: [
+        ...(window.__newVersion ? [window.__newVersion] : []),
         window.__publishedSyllabus ?? { _id: 'v4', versionNumber: 4, title: 'Next syllabus', status: 'draft', hasPdf: Boolean(window.__uploadedPdf), mapping: [], assignedBatches: [] },
         { _id: 'v3', versionNumber: 3, title: 'Official syllabus', status: window.__publishedSyllabus ? 'archived' : 'current', mapping: [{ moduleId: 'm1', lessonIds: ['l1'] }], assignedBatches: [] },
         { _id: 'v2', versionNumber: 2, title: 'Earlier syllabus', status: 'archived', mapping: [], assignedBatches: [{ name: 'A.Y. 2026-2027' }] },
       ] })],
+      ['POST', '/syllabus-versions', (body) => {
+        window.__newVersion = { _id: 'v5', versionNumber: 5, title: body.title, status: 'draft', mapping: body.copyFromVersionId === 'v3' ? [{ moduleId: 'm1', lessonIds: ['l1'] }] : [] };
+        return { body: window.__newVersion };
+      }],
+      ['GET', '/syllabus-versions/v5', () => ({ body: window.__newVersion })],
       ['GET', '/syllabus-versions/v4', () => ({ body: window.__publishedSyllabus ?? { _id: 'v4', versionNumber: 4, title: 'Next syllabus', status: 'draft', hasPdf: Boolean(window.__uploadedPdf), mapping: [] } })],
       ['POST', '/syllabus-versions/v4/pdf', (filename) => {
         window.__uploadedPdf = filename;
         return { body: { _id: 'v4', hasPdf: true, pdfOriginalName: filename, pdfSize: 20 } };
       }],
+      ['POST', '/syllabus-versions/v4/review', (body) => ({ body: { title: body.title, missionCoverage: { excludedMissionLevels: 0, affectedModules: [] } } })],
       ['POST', '/syllabus-versions/v4/publish', (body) => {
         window.__publishedSyllabus = { ...body, _id: 'v4', versionNumber: 4, status: 'current', hasPdf: true };
         return { body: window.__publishedSyllabus };
@@ -408,10 +420,21 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
       await page.addStyleTag({ content: css.map((file) => fs.readFileSync(path.join(FRONTEND, 'src', file), 'utf8')).join('\n') });
       await waitText(page, 'v3.0 Official syllabus');
       assert.match(await page.$eval('.course-syllabus', (card) => card.innerText), /1 module · 1 lesson/);
-      assert.equal(await page.$eval('.course-syllabus', (card) => card.nextElementSibling.className), 'module-grid');
+      await waitText(page, 'Historical lesson content is unavailable here.');
       assert.ok(await page.$('.module-grid .module-card__cover'));
+      assert.deepEqual(await page.$$eval('.module-grid .syllabus-card-lessons li', (items) => items.map((item) => item.textContent)), ['First lesson']);
+      const selector = await page.$eval('.course-syllabus select', (element) => `#${CSS.escape(element.id)}`);
+      await page.select(selector, '');
       assert.ok(await page.$('.module-grid .module-card__history'));
       assert.ok(await page.$('.module-grid [aria-label="Add module"]'));
+      await clickButton(page, 'New Version');
+      await page.waitForSelector('[role="dialog"] input');
+      await page.type('[role="dialog"] input', 'Copied syllabus');
+      await page.select('[role="dialog"] select', 'v3');
+      await clickButton(page, 'Create draft');
+      await page.waitForFunction(() => document.querySelector('.course-syllabus select').value === 'v5');
+      await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+      assert.deepEqual(await page.$$eval('.module-grid .syllabus-card-lessons li', (items) => items.map((item) => item.textContent)), ['First lesson']);
       await clickButton(page, 'Version History');
       await waitText(page, 'v4.0 · Next syllabus');
       assert.equal(await page.$eval('[role="tab"][aria-selected="true"]', (tab) => tab.innerText), 'Version History');
@@ -420,17 +443,21 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
       await waitText(page, 'Assign v3.0');
       assert.equal(await page.evaluate(() => document.querySelector('[role="dialog"]').scrollWidth <= document.querySelector('[role="dialog"]').clientWidth), true);
       await page.$eval('[role="tab"]:nth-child(2)', (tab) => tab.click());
-      await clickButton(page, 'Edit draft');
+      await page.evaluate(() => [...document.querySelectorAll('[role="dialog"] .terms-list__item')]
+        .find((item) => item.innerText.includes('v4.0')).querySelector('button').click());
       await waitText(page, 'Course content mapping');
       await page.$eval('.syllabus-mapping legend input', (input) => input.click());
-      assert.equal((await buttonLike(page, /^Publish version$/)).disabled, true);
+      assert.equal((await buttonLike(page, /^Review & Publish$/)).disabled, true);
+      await page.click('[aria-label="Move Second lesson up"]');
       await page.$eval('input[type="file"]', (input) => {
         const picker = new DataTransfer();
         picker.items.add(new File(['%PDF-1.4 fixture'], 'official.pdf', { type: 'application/pdf' }));
         input.files = picker.files;
         input.dispatchEvent(new Event('change', { bubbles: true }));
       });
-      await page.waitForFunction(() => [...document.querySelectorAll('button')].some((button) => button.textContent.trim() === 'Publish version' && !button.disabled));
+      await page.waitForFunction(() => [...document.querySelectorAll('button')].some((button) => button.textContent.trim() === 'Review & Publish' && !button.disabled));
+      await clickButton(page, 'Review & Publish');
+      await waitText(page, 'Publishing locks this curriculum mapping.');
       await clickButton(page, 'Publish version');
       await page.waitForFunction(() => document.querySelector('.course-syllabus').innerText.includes('v4.0'));
       await clickButton(page, 'Batch Assignments');
@@ -438,7 +465,7 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
       await waitText(page, 'Assigned v2.0 · Earlier syllabus');
       const calls = await page.evaluate(() => window.__calls);
       assert.equal(calls.find((call) => call.path === '/syllabus-versions/v4/pdf').body, 'official.pdf');
-      assert.deepEqual(calls.find((call) => call.path === '/syllabus-versions/v4/publish').body.mapping, [{ moduleId: 'm1', lessonIds: ['l1', 'l2'] }]);
+      assert.deepEqual(calls.find((call) => call.path === '/syllabus-versions/v4/publish').body.mapping, [{ moduleId: 'm1', lessonIds: ['l2', 'l1'] }]);
       assert.ok(!calls.some((call) => call.method === 'PUT' && call.path === '/terms/t1/syllabus'));
       await clickButton(page, 'Assign v4.0');
       await waitText(page, 'Assigned v4.0 · Next syllabus');

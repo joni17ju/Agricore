@@ -11,7 +11,9 @@ import { ModuleCover, gameIcon, moduleDescription } from '../student/CourseMap.j
  * With `onHistory` (only for people who may see the history) a "History"
  * button sits on the cover, next to the card link rather than inside it.
  */
-export default function InstructorModuleCard({ module, lessonCount, missionCount, mediaCount, index, onHistory }) {
+export default function InstructorModuleCard({ module, lessonCount, missionCount, mediaCount, index, onHistory, syllabusLessons }) {
+  const Card = syllabusLessons ? 'article' : Link;
+  const link = syllabusLessons ? {} : { to: `/instructor/modules/${module._id}`, 'aria-label': `Edit Module ${module.moduleNumber}: ${module.title}` };
 
   return (
     <div className="module-card-wrap anim-fade-up" style={{ '--i': index }}>
@@ -20,39 +22,43 @@ export default function InstructorModuleCard({ module, lessonCount, missionCount
         <Icon name="clock" size={16} /> History
       </button>
     )}
-    <Link
-      to={`/instructor/modules/${module._id}`}
+    <Card
+      {...link}
       className="module-card module-card--available"
-      aria-label={`Edit Module ${module.moduleNumber}: ${module.title}`}
     >
       <div className="module-card__cover">
-        <ModuleCover module={module} eager={index < 3} />
-        <span className="module-card__number module-card__number--available">{module.moduleNumber}</span>
+        {module.moduleNumber != null && <>
+          <ModuleCover module={module} eager={index < 3} />
+          <span className="module-card__number module-card__number--available">{module.moduleNumber}</span>
+        </>}
         {/* Visual affordance only — the whole card is the link target. */}
-        <span className="module-card__edit" aria-hidden="true">
+        {!syllabusLessons && <span className="module-card__edit" aria-hidden="true">
           <Icon name="edit" size={16} />
-        </span>
+        </span>}
       </div>
 
       <div className="module-card__content">
-        <span className="module-card__eyebrow">
+        {module.moduleNumber != null && <span className="module-card__eyebrow">
           <Icon name={gameIcon(module.gameType)} size={13} />
           Module {module.moduleNumber} · {moduleGameLabel(module.gameType)}
-        </span>
+        </span>}
         <h3>{module.title}</h3>
         <p className="module-card__desc">{moduleDescription(module)}</p>
         <EditorLineCompact item={module} />
+        {syllabusLessons && <ol className="syllabus-card-lessons" aria-label={`Mapped lessons for ${module.title}`}>
+          {syllabusLessons.map((lesson) => <li key={lesson._id}>{lesson.title}</li>)}
+        </ol>}
 
         <div className="module-card__progress">
           <div className="module-card__meta">
             <span title="Lessons"><Icon name="file" size={14} /> {lessonCount} lessons</span>
             <span title="Mission levels"><Icon name="target" size={14} /> {missionCount}</span>
             <span title="Media assets"><Icon name="image" size={14} /> {mediaCount}</span>
-            <Icon name="chevron-right" size={18} className="module-card__chevron" />
+            {!syllabusLessons && <Icon name="chevron-right" size={18} className="module-card__chevron" />}
           </div>
         </div>
       </div>
-    </Link>
+    </Card>
     </div>
   );
 }

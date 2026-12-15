@@ -37,6 +37,45 @@
   min-width: 0;
 }
 
+.course-syllabus__actions .field {
+  flex: 1 1 12rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.syllabus-selection p {
+  margin-top: var(--space-1);
+}
+
+.syllabus-card-lessons,
+.syllabus-order ol {
+  margin: var(--space-2) 0;
+  padding-inline-start: var(--space-5);
+}
+
+.syllabus-card-lessons {
+  font-size: var(--text-sm);
+}
+
+.syllabus-order {
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.syllabus-order__row,
+.syllabus-order__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.syllabus-order__row {
+  margin: var(--space-2) 0;
+}
+
 .syllabus-manager .tabs {
   justify-self: start;
   flex-wrap: wrap;

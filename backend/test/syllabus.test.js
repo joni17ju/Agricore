@@ -57,13 +57,16 @@ describe('syllabus versions and batch scope', () => {
   test('the instructor overview counts only the current syllabus mapping and hides drafts', async () => {
     assert.equal((await ctx.call('GET', '/syllabus/overview', { token: fx.tokens.ana })).status, 403);
     await ctx.models.SyllabusVersion.create({ versionNumber: 4, title: 'Later draft' });
-    assert.deepEqual((await ctx.call('GET', '/syllabus/overview', { token: regularToken })).body, { syllabus: null });
+    assert.deepEqual((await ctx.call('GET', '/syllabus/overview', { token: regularToken })).body, { versions: [], syllabus: null });
     await setCurrentSyllabus();
     const overview = await ctx.call('GET', '/syllabus/overview', { token: regularToken });
     assert.equal(overview.status, 200);
-    assert.deepEqual(overview.body, { syllabus: {
+    assert.deepEqual(overview.body.syllabus, {
       versionNumber: 1, title: 'Official syllabus v1', status: 'current', moduleCount: 1, lessonCount: 1,
-    } });
+    });
+    assert.deepEqual(overview.body.versions.map(({ versionNumber }) => versionNumber), [1]);
+    const editorOverview = await ctx.call('GET', '/syllabus/overview', { token: fx.tokens.teachA });
+    assert.deepEqual(editorOverview.body.versions.map(({ versionNumber }) => versionNumber), [4, 1]);
     assert.equal((await ctx.call('PATCH', `/modules/${fx.module._id}`, {
       token: fx.tokens.teachA, body: { title: 'Updated module' },
     })).status, 200);
@@ -73,6 +76,45 @@ describe('syllabus versions and batch scope', () => {
     assert.equal(await ctx.models.SyllabusVersion.countDocuments(), 2);
     assert.deepEqual((await ctx.call('GET', '/syllabus/overview', { token: regularToken })).body, overview.body);
     assert.equal((await ctx.call('GET', '/syllabus-versions', { token: regularToken })).status, 403);
+  });
+
+  test('versions can start empty or copy an ordered mapping, then validate changes before publishing', async () => {
+    const token = fx.tokens.teachA;
+    const prefix = '/syllabus-versions';
+    const source = await ctx.call('POST', prefix, { token, body: { title: 'First curriculum' } });
+    const otherModule = await ctx.models.Module.create({ moduleNumber: 2, title: 'Another module', gameType: 'decision-making' });
+    const otherLesson = await ctx.models.Lesson.create({ moduleId: otherModule._id, lessonNumber: 1, title: 'Another lesson' });
+    const mapped = [
+      { moduleId: String(otherModule._id), lessonIds: [String(otherLesson._id)] },
+      { moduleId: String(fx.module._id), lessonIds: [String(extraLesson._id), String(fx.lesson._id)] },
+    ];
+    assert.equal((await ctx.call('PATCH', `${prefix}/${source.body._id}`, { token, body: { mapping: mapped } })).status, 200);
+    const copied = await ctx.call('POST', prefix, { token, body: { title: 'Next curriculum', copyFromVersionId: source.body._id } });
+    assert.equal(copied.status, 201);
+    assert.equal(copied.body.versionNumber, 2);
+    assert.equal(copied.body.hasPdf, false);
+    assert.deepEqual(copied.body.mapping, mapped);
+    const blank = await ctx.call('POST', prefix, { token, body: { title: 'Empty curriculum' } });
+    assert.equal(blank.body.versionNumber, 3);
+    assert.deepEqual(blank.body.mapping, []);
+
+    const id = copied.body._id;
+    assert.equal((await ctx.call('POST', `${prefix}/${id}/review`, { token: regularToken, body: { mapping: mapped } })).status, 403);
+    assert.equal((await ctx.call('POST', `${prefix}/${id}/review`, { token, body: { mapping: mapped } })).status, 400);
+    const uploaded = await fetch(`${ctx.base}${prefix}/${id}/pdf`, {
+      method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/pdf' }, body: '%PDF-1.4\nFixture',
+    });
+    assert.equal(uploaded.status, 200, await uploaded.text());
+    const review = await ctx.call('POST', `${prefix}/${id}/review`, { token, body: { mapping: [{ ...mapped[1], lessonIds: [String(fx.lesson._id)] }] } });
+    assert.equal(review.status, 200);
+    assert.equal(review.body.missionCoverage.excludedMissionLevels, 1);
+    assert.equal((await ctx.models.SyllabusVersion.findById(id)).status, 'draft');
+    assert.equal((await ctx.call('PATCH', `${prefix}/${id}`, { token, body: { mapping: [] } })).status, 200);
+    const published = await ctx.call('POST', `${prefix}/${id}/publish`, { token, body: { mapping: mapped } });
+    assert.equal(published.status, 200);
+    assert.deepEqual(published.body.mapping, mapped);
+    assert.equal((await ctx.call('PATCH', `${prefix}/${id}`, { token, body: { mapping: [] } })).status, 409);
+    assert.deepEqual((await ctx.call('GET', `${prefix}/${source.body._id}`, { token })).body.mapping, mapped);
   });
 
   test('only Course editors manage versions, and published versions become immutable', async () => {
