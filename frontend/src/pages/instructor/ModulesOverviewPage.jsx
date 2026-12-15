@@ -19,12 +19,15 @@ import '../../components/common/syllabus.css';
 
 const COURSE_NAME = 'Principles of Crop Protection I';
 const SyllabusManager = lazy(() => import('./SyllabusManagerPage.jsx'));
+const SyllabusPdfViewer = lazy(() => import('../../components/instructor/SyllabusPdfViewer.jsx'));
 
 const statusLabel = { current: 'Published', draft: 'Draft', archived: 'Archived' };
+const dialogTitle = { assignments: 'Batch Assignments', history: 'Version History', edit: 'Edit Syllabus', new: 'New Version', pdf: 'View Syllabus' };
 
 function CourseSyllabusOverview({ structure, canEdit, catalog, version, onSelect, onVersionChange }) {
   const { data, error, reload } = catalog;
-  const [section, setSection] = useState(null);
+  const [dialog, setDialog] = useState(null);
+  const closeDialog = () => setDialog(null);
   const versions = data?.versions ?? [];
   const syllabus = data?.syllabus;
 
@@ -56,20 +59,28 @@ function CourseSyllabusOverview({ structure, canEdit, catalog, version, onSelect
               ]} />
             {error && <Button size="sm" variant="ghost" onClick={reload}>Retry syllabus overview</Button>}
             {canEdit && <>
-              <Button size="sm" variant="secondary" icon="clock" onClick={() => setSection('history')}>Version History</Button>
-              <Button size="sm" icon="file" onClick={() => setSection('overview')}>Manage Syllabus</Button>
-              <Button size="sm" variant="secondary" icon="plus" onClick={() => setSection('new')}>New Version</Button>
+              {version && (version.status === 'draft'
+                ? <Button size="sm" icon="edit" onClick={() => setDialog({ type: 'edit', version })}>Edit Syllabus</Button>
+                : <Button size="sm" icon="file" onClick={() => setDialog({ type: 'pdf', version })}>View Syllabus</Button>)}
+              <Button size="sm" variant="secondary" icon="clock" onClick={() => setDialog({ type: 'history' })}>Version History</Button>
+              <Button size="sm" variant="secondary" icon="layers" onClick={() => setDialog({ type: 'assignments' })}>Batch Assignments</Button>
+              <Button size="sm" variant="secondary" icon="plus" onClick={() => setDialog({ type: 'new' })}>New Version</Button>
             </>}
           </div>
         </div>
       </Card>
       {canEdit && (
-        <Modal isOpen={section !== null} onClose={() => setSection(null)} title="Manage Syllabus" description={COURSE_NAME} size="lg">
-          {section && (
-            <Suspense fallback={<LoadingState label="Loading syllabus management…" />}>
-              <SyllabusManager initialSection={section} initialVersionId={version?._id} structure={structure}
-                onVersionChange={onVersionChange} onSelectVersion={onSelect}
-                onDraftCreated={() => setSection(null)} />
+        <Modal isOpen={dialog !== null} onClose={closeDialog} title={dialogTitle[dialog?.type]}
+          description={dialog?.version ? `${formatSyllabusVersion(dialog.version.versionNumber)} · ${dialog.version.title}` : COURSE_NAME} size="lg">
+          {dialog && (
+            <Suspense fallback={<LoadingState label="Loading syllabus…" />}>
+              {dialog.type === 'pdf'
+                ? <SyllabusPdfViewer key={dialog.version._id} version={dialog.version} />
+                : <SyllabusManager key={dialog.type} mode={dialog.type} versionId={dialog.version?._id} structure={structure}
+                  onVersionChange={onVersionChange}
+                  onViewCurriculum={(id) => { onSelect(id); closeDialog(); }}
+                  onViewPdf={(item) => setDialog({ type: 'pdf', version: item })}
+                  onDone={closeDialog} />}
             </Suspense>
           )}
         </Modal>

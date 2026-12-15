@@ -104,10 +104,12 @@ async function open(view, given, { at = '/', token = null, width = 1024, height 
       const method = (options.method ?? 'GET').toUpperCase();
       const body = typeof options.body === 'string' ? JSON.parse(options.body) : options.body?.name ?? null;
       const p = u.pathname.replace(/^\/api/, '');
-      window.__calls.push({ method, path: p, body });
+      window.__calls.push({ method, path: p, body, authenticated: Boolean(options.headers?.Authorization) });
       const route = routes.find(([m, re]) => m === method && new RegExp(`^${re}$`).test(p));
       const answer = route ? route[2](body, window.__calls) : { status: 404, body: { message: 'not stubbed' } };
-      return new Response(JSON.stringify(answer.body), { status: answer.status ?? 200, headers: { 'Content-Type': 'application/json' } });
+      const contentType = answer.contentType ?? 'application/json';
+      const responseBody = contentType === 'application/json' ? JSON.stringify(answer.body) : answer.body;
+      return new Response(responseBody, { status: answer.status ?? 200, headers: { 'Content-Type': contentType } });
     };
   }, `[${routes.map(([m, re, fn]) => `[${JSON.stringify(m)}, ${JSON.stringify(re)}, ${fn.toString()}]`).join(',')}]`, token);
   await page.addStyleTag({ content: styles });
@@ -355,7 +357,7 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
     text = await textOf(overview.page);
     assert.ok(text.includes('You can view this module. Ask an instructor with Course access for edit access.'));
     assert.ok(!/Add (a )?module/i.test(text), 'no Add Module tile');
-    assert.equal(await buttonLike(overview.page, /^(Manage Syllabus|Version History|New Version)$/), null);
+    assert.equal(await buttonLike(overview.page, /^(View Syllabus|Edit Syllabus|Version History|Batch Assignments|New Version)$/), null);
     assert.deepEqual([...errors, ...overview.errors], []);
     await overview.page.close();
   });
@@ -410,7 +412,7 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
     }
   });
 
-  test('Manage Modules keeps its grid and opens syllabus history, overview and batch assignments', async () => {
+  test('dedicated syllabus dialogs preserve mapped cards, editing, publication and assignment', async () => {
     const routes = [
       ['GET', '/syllabus/overview', () => ({ body: { versions: [
         ...(window.__newVersion ? [window.__newVersion] : []),
@@ -426,7 +428,7 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
         ...(window.__newVersion ? [window.__newVersion] : []),
         window.__publishedSyllabus ?? { _id: 'v4', versionNumber: 4, title: 'Next syllabus', status: 'draft', hasPdf: Boolean(window.__uploadedPdf), mapping: [], assignedBatches: [] },
         { _id: 'v3', versionNumber: 3, title: 'Official syllabus', status: window.__publishedSyllabus ? 'archived' : 'current', mapping: [{ moduleId: 'm1', lessonIds: ['l1'] }], assignedBatches: [] },
-        { _id: 'v2', versionNumber: 2, title: 'Earlier syllabus', status: 'archived', mapping: [], assignedBatches: [{ name: 'A.Y. 2026-2027' }] },
+        { _id: 'v2', versionNumber: 2, title: 'Earlier syllabus', status: 'archived', hasPdf: true, pdfOriginalName: 'earlier.pdf', pdfSize: 2048, mapping: [], assignedBatches: [{ name: 'A.Y. 2026-2027' }] },
       ] })],
       ['POST', '/syllabus-versions', (body) => {
         window.__newVersion = { _id: 'v5', versionNumber: 5, title: body.title, status: 'draft', mapping: body.copyFromVersionId === 'v3' ? [{ moduleId: 'm1', lessonIds: ['l1'] }] : [] };
@@ -444,6 +446,28 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
         return { body: window.__publishedSyllabus };
       }],
       ['GET', '/syllabus-versions/v3', () => ({ body: { _id: 'v3', versionNumber: 3, title: 'Official syllabus', status: 'current', mapping: [{ moduleId: 'm1', lessonIds: ['l1'] }] } })],
+      ['GET', '/syllabus-versions/v3/pdf', () => ({ status: 404, body: { message: 'PDF not found' } })],
+      ['GET', '/syllabus-versions/v2/pdf', (_body, calls) => {
+        if (calls.filter((call) => call.path === '/syllabus-versions/v2/pdf').length === 1) {
+          return { status: 500, body: { message: 'PDF temporarily unavailable' } };
+        }
+        const objects = [
+          '<< /Type /Catalog /Pages 2 0 R >>',
+          '<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>',
+          '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 240 240] /Resources << >> >>',
+          '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 240 240] /Resources << >> >>',
+        ];
+        let pdf = '%PDF-1.4\n';
+        const offsets = objects.map((object, index) => {
+          const offset = pdf.length;
+          pdf += `${index + 1} 0 obj\n${object}\nendobj\n`;
+          return String(offset).padStart(10, '0') + ' 00000 n \n';
+        });
+        const xref = pdf.length;
+        pdf += 'xref\n0 5\n0000000000 65535 f \n' + offsets.join('') + `trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+        window.__originalFixture = pdf;
+        return { contentType: 'application/pdf', body: pdf };
+      }],
       ['GET', '/terms', () => ({ body: [{
         _id: 't1', name: 'A.Y. 2026-2027', isCurrent: true,
         syllabus: window.__assignedSyllabus ?? { _id: 'v2', versionNumber: 2, title: 'Earlier syllabus' },
@@ -456,6 +480,10 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
     ];
     const { page, errors } = await open('login', routes, { at: '/instructor/modules', token: 'tok', width: 360 });
     try {
+      const closeDialog = async () => {
+        await page.click('[role="dialog"] button[aria-label="Close"]');
+        await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+      };
       const css = ['components/common/common.css', 'components/common/syllabus.css', 'components/history/history.css'];
       await page.addStyleTag({ content: css.map((file) => fs.readFileSync(path.join(FRONTEND, 'src', file), 'utf8')).join('\n') });
       await waitText(page, 'v3.0 Official syllabus');
@@ -463,6 +491,10 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
       await waitText(page, 'Historical lesson content is unavailable here.');
       assert.ok(await page.$('.module-grid .module-card__cover'));
       assert.deepEqual(await page.$$eval('.module-grid .syllabus-card-lessons li', (items) => items.map((item) => item.textContent)), ['First lesson']);
+      await clickButton(page, 'View Syllabus');
+      await waitText(page, 'No PDF available');
+      assert.equal(await page.$('[role="dialog"] .syllabus-mapping'), null);
+      await closeDialog();
       const selector = await page.$eval('.course-syllabus select', (element) => `#${CSS.escape(element.id)}`);
       await page.select(selector, '');
       assert.ok(await page.$('.module-grid .module-card__history'));
@@ -477,14 +509,42 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
       assert.deepEqual(await page.$$eval('.module-grid .syllabus-card-lessons li', (items) => items.map((item) => item.textContent)), ['First lesson']);
       await clickButton(page, 'Version History');
       await waitText(page, 'v4.0 · Next syllabus');
-      assert.equal(await page.$eval('[role="tab"][aria-selected="true"]', (tab) => tab.innerText), 'Version History');
+      assert.equal(await page.$eval('[role="dialog"] h2', (heading) => heading.innerText), 'Version History');
+      assert.equal(await page.$('[role="dialog"] [role="tablist"]'), null);
+      await waitText(page, 'earlier.pdf');
+      await page.evaluate(() => {
+        const create = URL.createObjectURL;
+        URL.createObjectURL = (blob) => { window.__viewerBlob = blob; return create(blob); };
+      });
+      await clickButton(page, 'View PDF');
+      await waitText(page, 'PDF temporarily unavailable');
+      await clickButton(page, 'Try again');
+      await page.waitForSelector('iframe.syllabus-pdf__frame');
+      assert.match(await page.$eval('iframe.syllabus-pdf__frame', (frame) => frame.getAttribute('src')), /^blob:.*#toolbar=1$/);
+      assert.equal(await page.evaluate(async () => (await window.__viewerBlob.text()) === window.__originalFixture), true);
+      assert.equal(await page.$eval('a[download]', (link) => link.download), 'AgriCore-Syllabus-v2.0.pdf');
+      assert.ok(await page.evaluate(() => window.__calls.some((call) => call.path === '/syllabus-versions/v2/pdf' && call.authenticated)));
+      if (await page.evaluate(() => document.fullscreenEnabled)) {
+        await page.click('.syllabus-pdf button');
+        await page.waitForFunction(() => document.fullscreenElement?.classList.contains('syllabus-pdf'));
+        await page.click('.syllabus-pdf button');
+        await page.waitForFunction(() => !document.fullscreenElement);
+      }
+      await closeDialog();
       await clickButton(page, 'Batch Assignments');
       await waitText(page, 'Assigned v2.0 · Earlier syllabus');
       await waitText(page, 'Assign v3.0');
+      assert.equal(await page.$eval('[role="dialog"] h2', (heading) => heading.innerText), 'Batch Assignments');
+      assert.equal(await page.$('[role="dialog"] [role="tablist"]'), null);
       assert.equal(await page.evaluate(() => document.querySelector('[role="dialog"]').scrollWidth <= document.querySelector('[role="dialog"]').clientWidth), true);
-      await page.$eval('[role="tab"]:nth-child(2)', (tab) => tab.click());
+      await closeDialog();
+      await clickButton(page, 'Version History');
+      await waitText(page, 'v4.0 · Next syllabus');
       await page.evaluate(() => [...document.querySelectorAll('[role="dialog"] .terms-list__item')]
         .find((item) => item.innerText.includes('v4.0')).querySelector('button').click());
+      await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+      assert.equal(await page.$eval('.course-syllabus select', (select) => select.value), 'v4');
+      await clickButton(page, 'Edit Syllabus');
       await waitText(page, 'Course content mapping');
       await page.$eval('.syllabus-mapping legend input', (input) => input.click());
       assert.equal((await buttonLike(page, /^Review & Publish$/)).disabled, true);
@@ -500,6 +560,7 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
       await waitText(page, 'Publishing locks this curriculum mapping.');
       await clickButton(page, 'Publish version');
       await page.waitForFunction(() => document.querySelector('.course-syllabus').innerText.includes('v4.0'));
+      await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
       await clickButton(page, 'Batch Assignments');
       await waitText(page, 'Assign v4.0');
       await waitText(page, 'Assigned v2.0 · Earlier syllabus');

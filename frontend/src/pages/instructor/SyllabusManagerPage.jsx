@@ -3,22 +3,18 @@ import Button from '../../components/common/Button.jsx';
 import Card from '../../components/common/Card.jsx';
 import { ErrorState, LoadingState, StatusPill } from '../../components/common/Display.jsx';
 import { SelectInput, TextArea, TextInput } from '../../components/common/Form.jsx';
-import Tabs from '../../components/common/Tabs.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
-import { assignSyllabusToTerm, createSyllabusVersion, downloadSyllabusPdf, formatSyllabusVersion, getSyllabusVersion, listSyllabusVersions, mappingInSharedOrder, publishSyllabusVersion, reviewSyllabusVersion, updateSyllabusVersion, uploadSyllabusPdf } from '../../services/syllabusService.js';
+import { assignSyllabusToTerm, createSyllabusVersion, formatSyllabusVersion, getSyllabusVersion, listSyllabusVersions, mappingInSharedOrder, publishSyllabusVersion, reviewSyllabusVersion, updateSyllabusVersion, uploadSyllabusPdf } from '../../services/syllabusService.js';
 import { listTerms } from '../../services/termService.js';
 import '../../components/common/syllabus.css';
 
 const idOf = (value) => String(value?._id ?? value);
-const sections = [
-  { value: 'overview', label: 'Overview' },
-  { value: 'history', label: 'Version History' },
-  { value: 'assignments', label: 'Batch Assignments' },
-];
-
-async function fetchManagerData() {
-  const [versionRows, termRows] = await Promise.all([listSyllabusVersions(), listTerms()]);
+async function fetchManagerData(mode) {
+  const [versionRows, termRows] = await Promise.all([
+    mode === 'edit' ? [] : listSyllabusVersions(),
+    mode === 'assignments' ? listTerms() : [],
+  ]);
   return { versionRows, termRows };
 }
 
@@ -43,15 +39,6 @@ function MissionCoverage({ coverage, modules }) {
   );
 }
 
-function saveBlob(blob, filename) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
 function moveItem(items, index, offset) {
   const next = [...items];
   const [item] = next.splice(index, 1);
@@ -66,10 +53,8 @@ function OrderButtons({ index, length, label, onMove }) {
   </span>;
 }
 
-export default function SyllabusManager({ initialSection, initialVersionId, structure, onVersionChange, onSelectVersion, onDraftCreated }) {
+export default function SyllabusManager({ mode, versionId, structure, onVersionChange, onViewCurriculum, onViewPdf, onDone }) {
   const toast = useToast();
-  const [section, setSection] = useState(initialSection === 'new' ? 'overview' : initialSection);
-  const [creating, setCreating] = useState(initialSection === 'new');
   const [copyFrom, setCopyFrom] = useState('');
   const [review, setReview] = useState(null);
   const [versions, setVersions] = useState(null);
@@ -78,8 +63,9 @@ export default function SyllabusManager({ initialSection, initialVersionId, stru
   const lessonsByModule = Object.fromEntries(structure.map((entry) => [
     idOf(entry.module), entry.lessons.map((row) => row.lesson).filter((lesson) => lesson.isPublished !== false),
   ]));
-  const [selectedId, setSelectedId] = useState(initialVersionId ?? '');
   const [detail, setDetail] = useState(null);
+  const [detailError, setDetailError] = useState(null);
+  const [detailAttempt, setDetailAttempt] = useState(0);
   const [mapping, setMapping] = useState([]);
   const [mappingOrder, setMappingOrder] = useState('shared');
   const [title, setTitle] = useState('');
@@ -94,7 +80,6 @@ export default function SyllabusManager({ initialSection, initialVersionId, stru
   const applyData = useCallback(({ versionRows, termRows }) => {
     setVersions(versionRows);
     setTerms(termRows);
-    setSelectedId((previous) => previous || versionRows.find((version) => version.status === 'draft')?._id || versionRows[0]?._id || '');
   }, []);
 
   const applyDetail = useCallback((version) => {
@@ -110,18 +95,18 @@ export default function SyllabusManager({ initialSection, initialVersionId, stru
   const load = useCallback(async ({ showLoading = false } = {}) => {
     if (showLoading) setLoading(true);
     try {
-      applyData(await fetchManagerData());
+      applyData(await fetchManagerData(mode));
       setError('');
     } catch (loadError) {
       setError(loadError.message);
     } finally {
       setLoading(false);
     }
-  }, [applyData]);
+  }, [applyData, mode]);
 
   useEffect(() => {
     let active = true;
-    fetchManagerData()
+    fetchManagerData(mode)
       .then((data) => {
         if (!active) return;
         applyData(data);
@@ -134,25 +119,25 @@ export default function SyllabusManager({ initialSection, initialVersionId, stru
         setLoading(false);
       });
     return () => { active = false; };
-  }, [applyData]);
+  }, [applyData, mode]);
 
   useEffect(() => {
     let active = true;
-    if (!selectedId) return () => { active = false; };
-    getSyllabusVersion(selectedId)
+    if (!versionId) return () => { active = false; };
+    getSyllabusVersion(versionId)
       .then((version) => {
         if (!active) return;
         applyDetail(version);
       })
-      .catch((loadError) => { if (active) toast.error(loadError.message); });
+      .catch((loadError) => { if (active) setDetailError(loadError); });
     return () => { active = false; };
-  }, [selectedId, toast, applyDetail]);
+  }, [versionId, detailAttempt, applyDetail]);
 
-  const selectedDetail = detail && String(detail._id) === String(selectedId) ? detail : null;
+  const selectedDetail = detail;
   const isDraft = selectedDetail?.status === 'draft';
   const activeMapping = useMemo(() => new Map(mapping.map((row) => [row.moduleId, row.lessonIds])), [mapping]);
   const published = versions?.find((version) => version.status === 'current');
-  const assignmentVersionId = section === 'assignments' ? published?._id : undefined;
+  const assignmentVersionId = mode === 'assignments' ? published?._id : undefined;
   const assignment = useAsync(() => assignmentVersionId ? getSyllabusVersion(assignmentVersionId) : null, [assignmentVersionId]);
   const assignmentDetail = assignmentVersionId && assignment.data?._id === assignmentVersionId ? assignment.data : null;
   const needsAcknowledgment = (assignmentDetail?.missionCoverage?.excludedMissionLevels ?? 0) > 0;
@@ -168,7 +153,7 @@ export default function SyllabusManager({ initialSection, initialVersionId, stru
       const made = await createSyllabusVersion({ title: newTitle.trim(), ...(copyFrom ? { copyFromVersionId: copyFrom } : {}) });
       toast.success(`Draft ${formatSyllabusVersion(made.versionNumber)} created.`);
       onVersionChange(made);
-      onDraftCreated();
+      onDone();
     } catch (saveError) {
       toast.error(saveError.message);
     } finally {
@@ -206,7 +191,6 @@ export default function SyllabusManager({ initialSection, initialVersionId, stru
       const saved = await updateSyllabusVersion(selectedDetail._id, { title, mapping, mappingOrder });
       toast.success('Draft syllabus saved.');
       onVersionChange(saved);
-      await load();
       applyDetail(await getSyllabusVersion(saved._id));
     } catch (saveError) {
       toast.error(saveError.message);
@@ -231,7 +215,6 @@ export default function SyllabusManager({ initialSection, initialVersionId, stru
       setDetail((current) => idOf(current) === idOf(updated)
         ? { ...current, hasPdf: updated.hasPdf, pdfOriginalName: updated.pdfOriginalName, pdfSize: updated.pdfSize }
         : current);
-      await load();
     } catch (uploadError) {
       toast.error(uploadError.message);
     } finally {
@@ -258,11 +241,7 @@ export default function SyllabusManager({ initialSection, initialVersionId, stru
       const published = await publishSyllabusVersion(selectedDetail._id, { title, mapping, mappingOrder });
       toast.success('Syllabus version published. Published versions cannot be edited.');
       onVersionChange(published);
-      await load();
-      applyDetail(await getSyllabusVersion(published._id));
-      setSelectedId(published._id);
-      setCoverageAcknowledged(false);
-      setCoverageReason('');
+      onDone();
     } catch (publishError) {
       toast.error(publishError.message);
     } finally {
@@ -292,19 +271,10 @@ export default function SyllabusManager({ initialSection, initialVersionId, stru
     }
   };
 
-  const download = async () => {
-    try {
-      saveBlob(await downloadSyllabusPdf(selectedDetail._id), `AgriCore-Syllabus-${formatSyllabusVersion(selectedDetail.versionNumber)}.pdf`);
-    } catch (downloadError) {
-      toast.error(downloadError.message);
-    }
-  };
-
   return (
     <div className="syllabus-manager">
-      <Tabs tabs={sections} value={section} onChange={setSection} label="Syllabus management sections" />
       {error && <p className="form-error" role="alert">{error}</p>}
-      {section === 'overview' && creating && <Card title="New Version" icon="plus">
+      {mode === 'new' && <Card>
         <form className="syllabus-assignment" onSubmit={create}>
           <TextInput label="Draft title" value={newTitle} onChange={(event) => setNewTitle(event.target.value)} maxLength={120} required />
           <SelectInput label="Start with" value={copyFrom} onChange={(event) => setCopyFrom(event.target.value)}
@@ -316,8 +286,7 @@ export default function SyllabusManager({ initialSection, initialVersionId, stru
           <Button type="submit" icon="plus" isLoading={busy} disabled={newTitle.trim().length < 3}>Create draft</Button>
         </form>
       </Card>}
-      {section === 'overview' && !creating && !selectedId && <p className="text-muted">Use New Version in Manage Modules to create a syllabus draft.</p>}
-      {section === 'history' && <Card title="Version History" icon="clock">
+      {mode === 'history' && <div>
         {!versions?.length ? <p className="text-muted">No syllabus versions yet.</p> : (
           <ul className="terms-list">
             {versions.map((version) => (
@@ -325,65 +294,63 @@ export default function SyllabusManager({ initialSection, initialVersionId, stru
                 <div className="terms-list__main">
                   <strong>{formatSyllabusVersion(version.versionNumber)} · {version.title}</strong>{' '}
                   <VersionStatus status={version.status} />
-                  <p className="text-muted text-sm">{version.hasPdf ? `${version.pdfOriginalName} · ${(version.pdfSize / 1024 / 1024).toFixed(1)} MB` : 'No official PDF uploaded'} · {version.mapping.length} mapped module{version.mapping.length === 1 ? '' : 's'}</p>
+                  <p className="text-muted text-sm">{version.mapping.length} {version.mapping.length === 1 ? 'module' : 'modules'} · {version.mapping.reduce((count, row) => count + row.lessonIds.length, 0)} lessons</p>
+                  <p className="text-muted text-sm">{version.hasPdf
+                    ? `${version.pdfOriginalName || 'Syllabus PDF'}${version.pdfSize ? ` · ${new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(version.pdfSize / 1024)} KB` : ''}`
+                    : 'No PDF uploaded'}</p>
                   {version.assignedBatches?.length > 0 && <p className="text-muted text-sm">Assigned to: {version.assignedBatches.map((batch) => batch.name).join(', ')}</p>}
                 </div>
-                <Button size="sm" variant="secondary" disabled={busy} onClick={() => {
-                  setSelectedId(version._id);
-                  onSelectVersion(version._id);
-                  setCreating(false);
-                  setReview(null);
-                  setSection('overview');
-                }}>
-                  {version.status === 'draft' ? 'Edit draft' : 'View version'}
-                </Button>
+                <div className="terms-list__actions">
+                  <Button size="sm" variant="secondary" onClick={() => onViewCurriculum(version._id)}>View Curriculum</Button>
+                  {version.hasPdf && <Button size="sm" variant="secondary" icon="file" onClick={() => onViewPdf(version)}>View PDF</Button>}
+                </div>
               </li>
             ))}
           </ul>
         )}
-      </Card>}
-      {section === 'overview' && !creating && selectedDetail && (
+      </div>}
+      {mode === 'edit' && !selectedDetail && (detailError
+        ? <ErrorState error={detailError} onRetry={() => { setDetailError(null); setDetailAttempt((attempt) => attempt + 1); }} />
+        : <LoadingState label="Loading syllabus draft…" />)}
+      {mode === 'edit' && selectedDetail && !isDraft && (
+        <p className="text-muted">This version has already been published.</p>
+      )}
+      {mode === 'edit' && isDraft && (
           <Card title={`${formatSyllabusVersion(selectedDetail.versionNumber)} · ${selectedDetail.title}`} icon="book" actions={<VersionStatus status={selectedDetail.status} />}>
-            <TextInput label="Version title" value={title} onChange={(event) => { setTitle(event.target.value); setReview(null); }} disabled={!isDraft || busy} maxLength={120} />
-            <p className="text-sm text-muted">{selectedDetail.status === 'draft' ? 'This version remains private until published.' : 'Published versions are immutable. Create another draft to make changes.'}</p>
+            <TextInput label="Version title" value={title} onChange={(event) => { setTitle(event.target.value); setReview(null); }} disabled={busy} maxLength={120} />
             <h3>Official syllabus PDF</h3>
-            {selectedDetail.hasPdf && <p className="text-sm text-muted">PDF stored privately. Only instructors with Course access and students assigned this version can read it.</p>}
-            {isDraft ? <input type="file" accept="application/pdf,.pdf" onChange={upload} disabled={busy} aria-label="Upload official syllabus PDF" /> : selectedDetail.hasPdf && <Button variant="secondary" icon="download" onClick={download}>Download PDF</Button>}
+            {selectedDetail.hasPdf && <p className="text-sm text-muted">{selectedDetail.pdfOriginalName || 'PDF uploaded'}</p>}
+            <input type="file" accept="application/pdf,.pdf" onChange={upload} disabled={busy} aria-label="Upload official syllabus PDF" />
             <h3>Course content mapping</h3>
-            {isDraft && <p className="text-sm text-muted">Choose at least one published lesson for each mapped module.</p>}
+            <p className="text-sm text-muted">Choose at least one published lesson for each mapped module.</p>
             <div className="syllabus-mapping">
-              {(isDraft ? modules : mapping.map(({ moduleId }) =>
-                modules.find((module) => idOf(module) === moduleId) ?? { _id: moduleId, title: 'Unavailable module' },
-              )).map((module) => {
+              {modules.map((module) => {
                 const moduleId = idOf(module);
                 const selectedLessons = activeMapping.get(moduleId) ?? [];
                 const lessons = lessonsByModule[moduleId] ?? [];
-                const shownLessons = isDraft ? lessons : selectedLessons.map((lessonId) =>
-                  lessons.find((lesson) => idOf(lesson) === lessonId) ?? { _id: lessonId, title: 'Unavailable lesson' },
-                );
                 return (
                   <fieldset key={moduleId} className="syllabus-mapping__module">
                     <legend>
                       <label>
-                        <input type="checkbox" checked={selectedLessons.length > 0} disabled={!isDraft || busy || !lessons.length} onChange={(event) => toggleModule(moduleId, event.target.checked)} />
-                        {' '}{module.moduleNumber == null ? module.title : `Module ${module.moduleNumber}: ${module.title}`}
+                        <input type="checkbox" checked={selectedLessons.length > 0} disabled={busy || !lessons.length} onChange={(event) => toggleModule(moduleId, event.target.checked)} />
+                        {' '}Module {module.moduleNumber}: {module.title}
                       </label>
                     </legend>
-                    {shownLessons.map((lesson) => {
+                    {lessons.map((lesson) => {
                       const lessonId = idOf(lesson);
                       return (
                         <label className="syllabus-mapping__lesson" key={lessonId}>
-                          <input type="checkbox" checked={selectedLessons.includes(lessonId)} disabled={!isDraft || busy || !selectedLessons.length} onChange={(event) => toggleLesson(moduleId, lessonId, event.target.checked)} />
-                          {lesson.lessonNumber == null ? lesson.title : `Topic ${lesson.lessonNumber}: ${lesson.title}`}
+                          <input type="checkbox" checked={selectedLessons.includes(lessonId)} disabled={busy || !selectedLessons.length} onChange={(event) => toggleLesson(moduleId, lessonId, event.target.checked)} />
+                          {`Topic ${lesson.lessonNumber}: ${lesson.title}`}
                         </label>
                       );
                     })}
-                    {!shownLessons.length && <p className="text-sm text-muted">No published lessons in this module.</p>}
+                    {!lessons.length && <p className="text-sm text-muted">No published lessons in this module.</p>}
                   </fieldset>
                 );
               })}
             </div>
-            {isDraft && mapping.length > 0 && (
+            {mapping.length > 0 && (
               <fieldset className="syllabus-order" disabled={busy}>
                 <legend>Curriculum order</legend>
                 <p className="text-sm text-muted">This order is saved with the syllabus. Student progression and Mission unlocks follow the shared course sequence.</p>
@@ -424,23 +391,20 @@ export default function SyllabusManager({ initialSection, initialVersionId, stru
                 </ol>
               </fieldset>
             )}
-            {!isDraft && <MissionCoverage coverage={selectedDetail.missionCoverage} modules={modules} />}
             {review && <section className="syllabus-assignment" aria-label="Publication review">
               <p><strong>{review.title}</strong> · {mapping.length} mapped modules · {mapping.reduce((count, row) => count + row.lessonIds.length, 0)} lessons</p>
               <MissionCoverage coverage={review.missionCoverage} modules={modules} />
               <p className="text-sm text-muted">Publishing locks this curriculum mapping. Existing batch assignments stay in place.</p>
               <Button icon="check" isLoading={busy} onClick={publish}>Publish version</Button>
             </section>}
-            {isDraft && (
-              <div className="terms-list__actions">
-                <Button variant="secondary" icon="save" onClick={save} isLoading={busy}>Save draft</Button>
-                <Button icon="check" onClick={reviewDraft} isLoading={busy} disabled={!selectedDetail.hasPdf || mapping.length === 0}>Review &amp; Publish</Button>
-              </div>
-            )}
+            <div className="terms-list__actions">
+              <Button variant="secondary" icon="save" onClick={save} isLoading={busy}>Save draft</Button>
+              <Button icon="check" onClick={reviewDraft} isLoading={busy} disabled={!selectedDetail.hasPdf || mapping.length === 0}>Review &amp; Publish</Button>
+            </div>
           </Card>
       )}
-      {section === 'assignments' && (
-        <Card title="Batch Assignments" icon="layers">
+      {mode === 'assignments' && (
+        <Card>
           {!published && <p className="text-muted">Publish a syllabus before assigning it to a batch.</p>}
           {published && !assignmentDetail && (
             assignment.error

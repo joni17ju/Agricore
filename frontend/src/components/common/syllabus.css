@@ -76,9 +76,36 @@
   margin: var(--space-2) 0;
 }
 
-.syllabus-manager .tabs {
-  justify-self: start;
+.syllabus-pdf {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  background: var(--surface);
+}
+
+.syllabus-pdf__actions {
+  display: flex;
   flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.syllabus-pdf__frame {
+  width: 100%;
+  height: clamp(16rem, 60dvh, 42rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+}
+
+.syllabus-pdf:fullscreen {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3);
+}
+
+.syllabus-pdf:fullscreen .syllabus-pdf__frame {
+  flex: 1;
+  min-height: 0;
 }
 
 .syllabus-manager .terms-list__main {
