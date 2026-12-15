@@ -39,14 +39,15 @@ function useDebounced(value, delay) {
  * phone frame (zoomed down only if the panel is narrower). On narrower
  * screens the panel is a drawer under the editor (see lessonThemes.css).
  */
-export default function LessonLivePreview({ title, html, theme, isPreviewingTheme, kicker, context, mediaAssets = [] }) {
+export default function LessonLivePreview({ title, html, fourAs = null, theme, isPreviewingTheme, kicker, context, mediaAssets = [] }) {
   const [mode, setMode] = useState('desktop');
   const [isOpen, setIsOpen] = useState(false);
   const [available, setAvailable] = useState(0);
   const scrollRef = useRef(null);
   const settledHtml = useDebounced(html, 250);
+  const settledFourAs = useDebounced(fourAs, 250);
   const settledTitle = useDebounced(title, 250);
-  const isSample = isBlankHtml(settledHtml);
+  const isSample = !settledFourAs && isBlankHtml(settledHtml);
 
   useEffect(() => {
     const element = scrollRef.current;
@@ -92,6 +93,7 @@ export default function LessonLivePreview({ title, html, theme, isPreviewingThem
               title={settledTitle || 'Untitled lesson'}
               titleAs="h2"
               html={isSample ? SAMPLE_LESSON_HTML : settledHtml}
+              fourAs={settledFourAs}
               mediaAssets={isSample ? [] : mediaAssets}
               theme={theme}
             />

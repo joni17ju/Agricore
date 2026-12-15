@@ -1,0 +1,56 @@
+.syllabus-mapping {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.syllabus-mapping__module {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--border, #dce5dc);
+  border-radius: 0.75rem;
+}
+
+.syllabus-mapping__module legend {
+  padding: 0 0.35rem;
+  font-weight: 700;
+}
+
+.syllabus-mapping__module label,
+.syllabus-acknowledgement {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.syllabus-mapping__lesson {
+  margin: 0.75rem 0 0 1.25rem;
+}
+
+.syllabus-mapping input,
+.syllabus-acknowledgement input {
+  accent-color: var(--color-primary, #2e6d3d);
+  margin-top: 0.2rem;
+}
+
+.syllabus-acknowledgement {
+  margin: 1rem 0;
+  font-weight: 600;
+}
+
+.syllabus-student-map {
+  display: grid;
+  gap: 1.25rem;
+  padding-left: 1.5rem;
+}
+
+.syllabus-student-map h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.syllabus-student-map ul {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.25rem;
+}

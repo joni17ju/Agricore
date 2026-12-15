@@ -1,11 +1,17 @@
 import { PROGRESS_STATUSES, Progress } from '../models/index.js';
 import { httpError, toObjectId } from '../utils/http.js';
+import { assertStudentLessonAccessible } from '../utils/studentCurriculum.js';
+import { studentSyllabusScope } from '../utils/studentSyllabus.js';
 
 /** GET /api/progress?studentId=...&lessonId=... */
 export async function listProgress(req, res) {
   const filter = {};
   if (req.query.studentId) filter.studentId = toObjectId(req.query.studentId, 'studentId');
   if (req.query.lessonId) filter.lessonId = toObjectId(req.query.lessonId, 'lessonId');
+  if (req.user?.role === 'student') {
+    const syllabus = await studentSyllabusScope(req.user);
+    if (syllabus) filter.lessonId = { $in: [...syllabus.lessonIds] };
+  }
   res.json(await Progress.find(filter).lean());
 }
 
@@ -33,15 +39,17 @@ export async function upsertProgress(req, res) {
   if (req.user?.role === 'student') {
     if (status !== 'in-progress' && status !== 'completed') throw httpError(403, 'A student can only open or finish a topic.');
     const filter = { studentId: toObjectId(studentId, 'studentId'), lessonId: toObjectId(lessonId, 'lessonId') };
+    if (String(req.user._id) !== String(filter.studentId)) throw httpError(403, 'Students may only update their own progress.');
+    await assertStudentLessonAccessible(req.user, filter.lessonId);
     const row = status === 'completed'
-      ? await Progress.findOneAndUpdate(filter, { $set: { status } }, { upsert: true, new: true, setDefaultsOnInsert: true })
-      : await Progress.findOneAndUpdate(filter, { $setOnInsert: { status } }, { upsert: true, new: true, setDefaultsOnInsert: true });
+      ? await Progress.findOneAndUpdate(filter, { $set: { status } }, { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true })
+      : await Progress.findOneAndUpdate(filter, { $setOnInsert: { status } }, { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true });
     return res.json(row);
   }
   const row = await Progress.findOneAndUpdate(
     { studentId: toObjectId(studentId, 'studentId'), lessonId: toObjectId(lessonId, 'lessonId') },
     { $set: { status } },
-    { upsert: true, new: true, setDefaultsOnInsert: true },
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
   );
   res.json(row);
 }

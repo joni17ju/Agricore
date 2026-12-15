@@ -18,7 +18,7 @@ const LIMIT_MB = (MAX_MOCK_UPLOAD_BYTES / 1024 / 1024).toFixed(1);
  * credit, plus move up/down and Remove. A figure without a picture is kept
  * and saved, but students never see it.
  */
-export default function MediaManager({ lesson, onChanged, uploadOpen, onUploadOpenChange }) {
+export default function MediaManager({ lesson, onChanged, uploadOpen, onUploadOpenChange, draft = false }) {
   const [assetToRemove, setAssetToRemove] = useState(null);
   const [isRemoving, setIsRemoving] = useState(false);
   const toast = useToast();
@@ -38,7 +38,7 @@ export default function MediaManager({ lesson, onChanged, uploadOpen, onUploadOp
 
   const confirmRemove = async () => {
     setIsRemoving(true);
-    await run(() => removeMediaAsset(lesson._id, assetToRemove.assetId), 'Figure removed.');
+    await run(() => removeMediaAsset(lesson._id, assetToRemove.assetId, draft), 'Figure removed.');
     setIsRemoving(false);
     setAssetToRemove(null);
   };
@@ -48,7 +48,7 @@ export default function MediaManager({ lesson, onChanged, uploadOpen, onUploadOp
       <div className="figures-manager__head">
         <div>
           <h2 className="figures-manager__title">Figures and photos</h2>
-          <p className="text-muted text-sm">Add pictures or videos that help students understand this lesson.</p>
+          <p className="text-muted text-sm">{draft ? 'These figures are saved with the unpublished 4 A’s draft.' : 'Add pictures or videos that help students understand this lesson.'}</p>
         </div>
         <Button size="sm" icon="plus" onClick={() => onUploadOpenChange(true)}>Add a figure</Button>
       </div>
@@ -65,13 +65,14 @@ export default function MediaManager({ lesson, onChanged, uploadOpen, onUploadOp
               isFirst={index === 0}
               isLast={index === items.length - 1}
               run={run}
+              draft={draft}
               onRemove={() => setAssetToRemove(asset)}
             />
           ))}
         </ol>
       )}
 
-      <UploadModal lessonId={lesson._id} isOpen={uploadOpen} onClose={() => onUploadOpenChange(false)} onUploaded={onChanged} />
+      <UploadModal lessonId={lesson._id} isOpen={uploadOpen} onClose={() => onUploadOpenChange(false)} onUploaded={onChanged} draft={draft} />
       <ConfirmDialog
         isOpen={Boolean(assetToRemove)}
         onClose={() => setAssetToRemove(null)}
@@ -106,7 +107,7 @@ function FigureThumb({ asset, onPickPhoto, onAddLink, isBusy }) {
   );
 }
 
-function FigureCard({ lessonId, asset, isFirst, isLast, run, onRemove }) {
+function FigureCard({ lessonId, asset, isFirst, isLast, run, onRemove, draft = false }) {
   const [title, setTitle] = useState(asset.title ?? '');
   const [caption, setCaption] = useState(asset.caption ?? '');
   const [credit, setCredit] = useState(asset.credit ?? '');
@@ -119,7 +120,7 @@ function FigureCard({ lessonId, asset, isFirst, isLast, run, onRemove }) {
   // Each field is saved when it loses focus, only if it changed.
   const saveField = (field, value) => {
     if ((asset[field] ?? '') === value.trim()) return;
-    run(() => updateMediaAsset(lessonId, asset.assetId, { [field]: value.trim() }), 'Figure saved.');
+    run(() => updateMediaAsset(lessonId, asset.assetId, { [field]: value.trim() }, draft), 'Figure saved.');
   };
 
   const busy = async (action, success) => {
@@ -130,12 +131,12 @@ function FigureCard({ lessonId, asset, isFirst, isLast, run, onRemove }) {
   };
 
   const pickPhoto = (file) => {
-    if (file) busy(() => setFigureImage(lessonId, asset.assetId, file), 'Photo added. Students can see this figure now.');
+    if (file) busy(() => setFigureImage(lessonId, asset.assetId, file, draft), draft ? 'Photo added to the draft.' : 'Photo added. Students can see this figure now.');
   };
 
   const saveLink = async (event) => {
     event.preventDefault();
-    if (await busy(() => setFigureVideo(lessonId, asset.assetId, link), 'Video link added.')) {
+    if (await busy(() => setFigureVideo(lessonId, asset.assetId, link, draft), 'Video link added.')) {
       setLinkOpen(false);
       setLink('');
     }
@@ -172,8 +173,8 @@ function FigureCard({ lessonId, asset, isFirst, isLast, run, onRemove }) {
       </div>
 
       <div className="figure-card__actions">
-        <IconButton icon="arrow-up" label="Move up" size="sm" disabled={isFirst || isBusy} onClick={() => busy(() => moveFigure(lessonId, asset.assetId, -1))} />
-        <IconButton icon="arrow-down" label="Move down" size="sm" disabled={isLast || isBusy} onClick={() => busy(() => moveFigure(lessonId, asset.assetId, 1))} />
+        <IconButton icon="arrow-up" label="Move up" size="sm" disabled={isFirst || isBusy} onClick={() => busy(() => moveFigure(lessonId, asset.assetId, -1, draft))} />
+        <IconButton icon="arrow-down" label="Move down" size="sm" disabled={isLast || isBusy} onClick={() => busy(() => moveFigure(lessonId, asset.assetId, 1, draft))} />
         <Button size="sm" variant="ghost" icon="trash" className="figure-card__remove" onClick={onRemove}>Remove</Button>
       </div>
     </li>
@@ -186,7 +187,7 @@ function FigureCard({ lessonId, asset, isFirst, isLast, run, onRemove }) {
  * mode opens it from its Media button, because switching tabs would unmount
  * the editor and drop the mode.
  */
-export function UploadModal({ lessonId, isOpen, onClose, onUploaded }) {
+export function UploadModal({ lessonId, isOpen, onClose, onUploaded, draft = false }) {
   const toast = useToast();
   const [mode, setMode] = useState('image');
   const [file, setFile] = useState(null);
@@ -233,7 +234,7 @@ export function UploadModal({ lessonId, isOpen, onClose, onUploaded }) {
     setIsUploading(true);
     setError('');
     try {
-      await addFigure(lessonId, mode === 'image' ? { file, title, caption, credit } : { videoUrl, title, caption, credit });
+      await addFigure(lessonId, mode === 'image' ? { file, title, caption, credit, draft } : { videoUrl, title, caption, credit, draft });
       toast.success(mode === 'image' ? 'Photo added.' : 'Video added.');
       onUploaded();
       close();

@@ -2,6 +2,19 @@ import mongoose from 'mongoose';
 
 const { Schema } = mongoose;
 
+const syllabusAssignmentSchema = new Schema(
+  {
+    previousVersionId: { type: Schema.Types.ObjectId, ref: 'SyllabusVersion', default: null },
+    syllabusVersionId: { type: Schema.Types.ObjectId, ref: 'SyllabusVersion', required: true },
+    changedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    assignedAt: { type: Date, default: Date.now },
+    reason: { type: String, default: '' },
+    missionCoverageAcknowledged: { type: Boolean, default: false },
+    missionCoverageReason: { type: String, default: '' },
+  },
+  { _id: false },
+);
+
 /**
  * A school year (the course runs once a year). Stored as a "term" so the
  * database names stay the same. Exactly one is current (a partial unique index), so
@@ -14,6 +27,8 @@ const termSchema = new Schema(
     endedAt: { type: Date, default: null },
     isCurrent: { type: Boolean, default: false },
     startedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    syllabusVersionId: { type: Schema.Types.ObjectId, ref: 'SyllabusVersion', default: null },
+    syllabusAssignments: { type: [syllabusAssignmentSchema], default: [] },
   },
   { collection: 'terms', timestamps: true },
 );

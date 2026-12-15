@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { normalizeLessonTheme } from '../constants/lessonThemes.js';
 import { Lesson, Mission } from '../models/index.js';
 import { ARCHIVED_NUMBER_BASE, EDITOR_SELECT, withArchived } from '../models/archivable.js';
@@ -9,6 +10,9 @@ import { actorOf, assertNotOutdated, cleanChangeNote, currentVersionNumber, getV
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { sanitizeLessonHtml } from '../utils/lessonHtml.js';
 import { cleanMediaAssets, forViewer } from '../utils/lessonMedia.js';
+import { cleanFourAs, cleanFourAsDraft, emptyFourAs, evaluateFourAInteraction, FOUR_A_STAGES } from '../utils/fourAs.js';
+import { assertStudentLessonAccessible } from '../utils/studentCurriculum.js';
+import { studentSyllabusScope } from '../utils/studentSyllabus.js';
 
 /**
  * Lesson content as it may be stored: a string, run through the same
@@ -28,12 +32,14 @@ function cleanContentBody(contentBody) {
  */
 const SUMMARY_PARAGRAPH = /<p[^>]*>(.*?)<\/p>/gs;
 export function summarizeLesson(lesson) {
-  const html = String(lesson.contentBody ?? '');
+  const html = String(lesson.contentFormat === 'four-a'
+    ? lesson.fourAs?.activity?.contentBody ?? lesson.activityBody ?? lesson.contentBody ?? ''
+    : lesson.contentBody ?? '');
   const paragraphs = [...html.matchAll(SUMMARY_PARAGRAPH)]
     .map((match) => match[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim())
     .filter(Boolean);
   const text = paragraphs.find((p) => !p.endsWith(':')) ?? paragraphs[0] ?? html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-  const { contentBody, mediaAssets, mediaCount, ...rest } = lesson;
+  const { contentBody, activityBody, mediaAssets, mediaCount, ...rest } = lesson;
   return {
     ...rest,
     contentBody: text ? `<p>${text.slice(0, 300)}</p>` : '',
@@ -53,7 +59,7 @@ const OUTLINE_CHARS = 6000;
  */
 export async function listLessonOutlines(filter = {}) {
   const lessons = await Lesson.aggregate([
-    { $match: filter },
+    { $match: { ...filter, isPublished: { $ne: false } } },
     { $sort: { moduleId: 1, lessonNumber: 1 } },
     {
       $project: {
@@ -66,6 +72,8 @@ export async function listLessonOutlines(filter = {}) {
         updatedAt: 1,
         mediaCount: { $size: { $ifNull: ['$mediaAssets', []] } },
         contentBody: { $substrCP: [{ $ifNull: ['$contentBody', ''] }, 0, OUTLINE_CHARS] },
+        contentFormat: { $ifNull: ['$contentFormat', 'legacy'] },
+        activityBody: { $substrCP: [{ $ifNull: ['$fourAs.activity.contentBody', ''] }, 0, OUTLINE_CHARS] },
       },
     },
   ]);
@@ -82,7 +90,20 @@ export async function listLessonOutlines(filter = {}) {
 export async function listLessons(req, res) {
   const filter = {};
   if (req.query.moduleId) filter.moduleId = toObjectId(req.query.moduleId, 'moduleId');
-  if (req.query.fields === 'summary') return res.json(await listLessonOutlines(filter));
+  if (!isStaff(req.user)) {
+    filter.isPublished = { $ne: false };
+    const syllabus = await studentSyllabusScope(req.user);
+    if (syllabus) {
+      if (req.query.moduleId && !syllabus.moduleIds.has(String(filter.moduleId))) return res.json([]);
+      filter._id = { $in: [...syllabus.lessonIds] };
+    }
+  }
+  if (req.query.fields === 'summary') {
+    const outlineFilter = filter._id?.$in
+      ? { ...filter, _id: { $in: filter._id.$in.map((id) => toObjectId(id, 'lessonId')) } }
+      : filter;
+    return res.json(await listLessonOutlines(outlineFilter));
+  }
   const staff = isStaff(req.user);
   const found = await Lesson.find(filter).select(staff ? EDITOR_SELECT : '').sort({ moduleId: 1, lessonNumber: 1 }).lean();
   const lessons = staff ? await withEditorNames(found) : found;
@@ -93,7 +114,14 @@ export async function listLessons(req, res) {
 
 /** GET /api/lessons/:id — students receive only the figures that have a picture or video. */
 export async function getLesson(req, res) {
-  if (!isStaff(req.user)) return res.json(forViewer(await findOr404(Lesson, req.params.id, 'Lesson'), req.user));
+  if (!isStaff(req.user)) {
+    const lesson = await Lesson.findOne({ _id: toObjectId(req.params.id, 'Lesson id'), isPublished: { $ne: false } });
+    if (!lesson) throw httpError(404, 'Lesson not found.');
+    const syllabus = await studentSyllabusScope(req.user);
+    if (syllabus && !syllabus.lessonIds.has(String(lesson._id))) throw httpError(404, 'Lesson not found.');
+    await assertStudentLessonAccessible(req.user, lesson._id);
+    return res.json(forViewer(lesson, req.user));
+  }
   const lesson = await Lesson.findById(toObjectId(req.params.id, 'Lesson id')).select(EDITOR_SELECT).lean();
   if (!lesson) throw httpError(404, 'Lesson not found.');
   res.json(forViewer({ ...(await withEditorNames(lesson)), currentVersion: await currentVersionNumber('lesson', lesson._id) }, req.user));
@@ -105,21 +133,135 @@ export async function createLesson(req, res) {
   if (!title?.trim()) throw httpError(400, 'title is required.');
   const module = toObjectId(moduleId, 'moduleId');
   const last = await Lesson.findOne({ moduleId: module }).sort({ lessonNumber: -1 });
+  const actor = actorOf(req.user);
   const lesson = await Lesson.create({
     moduleId: module,
     lessonNumber: (last?.lessonNumber ?? 0) + 1,
     title: title.trim(),
-    contentBody: cleanContentBody(contentBody),
+    contentBody: '',
+    contentFormat: 'four-a',
+    isPublished: false,
+    createdBy: actor._id,
+    createdByName: actor.name,
+    updatedBy: actor._id,
+    updatedByName: actor.name,
+    fourAsDraft: {
+      title: title.trim(),
+      theme: normalizeLessonTheme(theme),
+      mediaAssets: cleanMediaAssets(mediaAssets),
+      fourAs: {
+        ...emptyFourAs(),
+        activity: { ...emptyFourAs().activity, contentBody: cleanContentBody(contentBody) },
+      },
+      baseVersion: 0,
+      revision: 0,
+      updatedBy: req.user?._id ?? null,
+    },
     mediaAssets: cleanMediaAssets(mediaAssets),
     theme: normalizeLessonTheme(theme),
   });
-  await recordLessonChange({ id: lesson._id, title: lesson.title, before: null, after: lessonSnapshot(lesson), actor: actorOf(req.user), changeType: 'created' });
   res.status(201).json(lesson);
+}
+
+async function saveDraftChange(lesson, draftFilter) {
+  lesson.$where = { isArchived: { $ne: true }, ...draftFilter };
+  try {
+    await lesson.save();
+  } catch (error) {
+    if (error instanceof mongoose.Error.DocumentNotFoundError || error instanceof mongoose.Error.VersionError) {
+      throw httpError(409, 'This 4 A’s draft changed in another editor. Reload it before saving.');
+    }
+    throw error;
+  }
+}
+
+/** POST /api/lessons/:id/four-a-draft — creates a private draft without changing what students see. */
+export async function createFourADraft(req, res) {
+  const lesson = await findOr404(Lesson, req.params.id, 'Lesson');
+  if (lesson.fourAsDraft) return res.json(lesson);
+  lesson.fourAsDraft = {
+    title: lesson.title,
+    theme: normalizeLessonTheme(lesson.theme),
+    mediaAssets: cleanMediaAssets(lesson.mediaAssets ?? []),
+    fourAs: emptyFourAs(),
+    baseVersion: await currentVersionNumber('lesson', lesson._id),
+    revision: 0,
+    updatedBy: req.user?._id ?? null,
+  };
+  await saveDraftChange(lesson, { fourAsDraft: null });
+  res.status(201).json(lesson);
+}
+
+/** PATCH /api/lessons/:id/four-a-draft — saves one unpublished revision. */
+export async function updateFourADraft(req, res) {
+  const lesson = await findOr404(Lesson, req.params.id, 'Lesson');
+  if (!lesson.fourAsDraft) throw httpError(404, 'No 4 A’s draft exists for this lesson.');
+  const { title, theme, mediaAssets, fourAs, baseDraftRevision } = req.body ?? {};
+  if (!Number.isInteger(baseDraftRevision) || baseDraftRevision !== lesson.fourAsDraft.revision) {
+    throw httpError(409, 'This 4 A’s draft changed in another editor. Reload it before saving.');
+  }
+  await assertNotOutdated('lesson', lesson._id, lesson.fourAsDraft.baseVersion, req.user);
+  if (title !== undefined && !String(title).trim()) throw httpError(400, 'title cannot be empty.');
+  if (fourAs === undefined) throw httpError(400, 'fourAs is required.');
+  lesson.fourAsDraft.title = title === undefined ? lesson.fourAsDraft.title : String(title).trim().slice(0, 200);
+  if (theme !== undefined) lesson.fourAsDraft.theme = normalizeLessonTheme(theme);
+  if (mediaAssets !== undefined) lesson.fourAsDraft.mediaAssets = cleanMediaAssets(mediaAssets);
+  lesson.fourAsDraft.fourAs = cleanFourAsDraft(fourAs);
+  lesson.fourAsDraft.revision += 1;
+  lesson.fourAsDraft.updatedAt = new Date();
+  lesson.fourAsDraft.updatedBy = req.user?._id ?? null;
+  await saveDraftChange(lesson, { 'fourAsDraft.revision': baseDraftRevision, 'fourAsDraft.baseVersion': lesson.fourAsDraft.baseVersion });
+  res.json(lesson);
+}
+
+/** POST /api/lessons/:id/four-a-publish — validates all stages and makes one new live version. */
+export async function publishFourADraft(req, res) {
+  const lesson = await Lesson.findById(toObjectId(req.params.id, 'Lesson id')).select('+createdByName');
+  if (!lesson) throw httpError(404, 'Lesson not found.');
+  if (!lesson.fourAsDraft) throw httpError(404, 'No 4 A’s draft exists for this lesson.');
+  await assertNotOutdated('lesson', lesson._id, lesson.fourAsDraft.baseVersion, req.user);
+  const before = lessonSnapshot(lesson);
+  const wasPublished = lesson.isPublished !== false;
+  const { baseVersion, revision } = lesson.fourAsDraft;
+  const published = cleanFourAs(lesson.fourAsDraft.fourAs);
+  lesson.title = lesson.fourAsDraft.title;
+  lesson.contentFormat = 'four-a';
+  lesson.fourAs = published;
+  lesson.theme = normalizeLessonTheme(lesson.fourAsDraft.theme);
+  lesson.mediaAssets = cleanMediaAssets(lesson.fourAsDraft.mediaAssets ?? []);
+  lesson.isPublished = true;
+  lesson.fourAsDraft = undefined;
+  await saveDraftChange(lesson, { 'fourAsDraft.revision': revision, 'fourAsDraft.baseVersion': baseVersion });
+  const changeType = wasPublished ? 'edited' : 'created';
+  await recordLessonChange({
+    id: lesson._id,
+    title: lesson.title,
+    before: changeType === 'created' ? null : before,
+    after: lessonSnapshot(lesson),
+    actor: actorOf(req.user),
+    changeType,
+    stampCreator: !lesson.createdByName,
+    changeNote: cleanChangeNote(req.body?.changeNote),
+  });
+  res.json({ ...lesson.toObject(), currentVersion: await currentVersionNumber('lesson', lesson._id) });
+}
+
+/** POST /api/lessons/:id/four-a/:stage/answer — grades a formative response without storing it. */
+export async function answerFourAInteraction(req, res) {
+  const lesson = await Lesson.findOne({ _id: toObjectId(req.params.id, 'Lesson id'), isPublished: true, contentFormat: 'four-a' }).lean();
+  if (!lesson) throw httpError(404, 'Lesson not found.');
+  await assertStudentLessonAccessible(req.user, lesson._id);
+  const stage = FOUR_A_STAGES.find((item) => item.key === req.params.stage);
+  if (!stage) throw httpError(404, 'Stage not found.');
+  const interaction = lesson.fourAs?.[stage.key]?.interaction;
+  if (!interaction || ['reflection'].includes(interaction.type)) throw httpError(400, 'This interaction is not graded.');
+  res.json(evaluateFourAInteraction(interaction, req.body ?? {}));
 }
 
 /** PATCH /api/lessons/:id */
 export async function updateLesson(req, res) {
   const lesson = await findOr404(Lesson, req.params.id, 'Lesson');
+  if (lesson.contentFormat === 'four-a') throw httpError(409, 'Use a 4 A’s draft to edit this lesson.');
   const before = lessonSnapshot(lesson);
   const { title, contentBody, mediaAssets, theme, changeNote, baseVersion } = req.body ?? {};
   // Refuses a save made on top of an older version, so nothing is overwritten.
@@ -266,6 +408,9 @@ export async function restoreLessonVersion(req, res) {
   const before = lessonSnapshot(lesson);
   lesson.title = version.title || lesson.title;
   lesson.contentBody = cleanContentBody(version.contentBody ?? '');
+  lesson.contentFormat = version.contentFormat ?? 'legacy';
+  lesson.fourAs = version.fourAs ?? undefined;
+  lesson.isPublished = true;
   lesson.mediaAssets = cleanMediaAssets(version.mediaAssets ?? []);
   lesson.theme = normalizeLessonTheme(version.theme);
   await lesson.save();

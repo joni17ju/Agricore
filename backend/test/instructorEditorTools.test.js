@@ -160,8 +160,8 @@ describe('lesson editor: Preview and hidden figure tools (source)', () => {
 
   test('the figure tools sit behind one switch that is off, and no code was deleted', () => {
     assert.match(read('src/constants/editorFeatures.js'), /export const SHOW_FIGURE_TOOLS = false;/);
-    assert.match(page, /SHOW_FIGURE_TOOLS && \{ value: 'media', label: 'Figures and photos'/);
-    assert.match(page, /SHOW_FIGURE_TOOLS && tab === 'media' && <MediaManager/);
+    assert.match(page, /SHOW_FIGURE_TOOLS && \(!isFourA \|\| draftRevision !== null\) && \{ value: 'media', label: 'Figures and photos'/);
+    assert.match(page, /canEdit && SHOW_FIGURE_TOOLS && tab === 'media' && <MediaManager/);
     assert.match(editor, /onInsertMedia && SHOW_FIGURE_TOOLS && \(/);
     assert.match(insert, /SHOW_FIGURE_TOOLS && \{ key: 'figure'/);
     assert.match(insert, /function FigureInsertDialog/);

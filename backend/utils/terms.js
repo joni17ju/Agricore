@@ -1,12 +1,32 @@
-import { Lesson, LessonVersion, Module, ModuleVersion, Term, TermSnapshot } from '../models/index.js';
+import { Lesson, LessonVersion, Module, ModuleVersion, SyllabusVersion, Term, TermSnapshot } from '../models/index.js';
 import { actorOf, baselineIfMissing, logActivity } from './contentHistory.js';
 import { httpError } from './http.js';
+import { syllabusMissionCoverage } from './syllabusCoverage.js';
 
 /** The name the first install gave the first school year, before school year names. */
 export const DEFAULT_TERM_NAME = 'Current term';
 
 export const SCHOOL_YEAR_NAME_MIN = 3;
 export const SCHOOL_YEAR_NAME_MAX = 40;
+
+async function initialSyllabusAssignment(user, reason) {
+  const version = await SyllabusVersion.findOne({ status: 'current' }).select('_id versionNumber mapping').lean();
+  if (!version) return { syllabusVersionId: null, syllabusAssignments: [] };
+  const coverage = await syllabusMissionCoverage(version);
+  if (coverage.excludedMissionLevels > 0) return { syllabusVersionId: null, syllabusAssignments: [] };
+  return {
+    syllabusVersionId: version._id,
+    syllabusAssignments: [{
+      previousVersionId: null,
+      syllabusVersionId: version._id,
+      changedBy: user?._id ?? null,
+      assignedAt: new Date(),
+      reason,
+      missionCoverageAcknowledged: false,
+      missionCoverageReason: '',
+    }],
+  };
+}
 
 /**
  * The school year for a date: from June to December it is this year to the
@@ -119,7 +139,7 @@ export async function snapshotTerm(termId, user) {
   let count = 0;
   for (const module of modules) {
     await baselineIfMissing('module', module);
-    const lessons = await Lesson.find({ moduleId: module._id }).sort({ lessonNumber: 1 }).lean();
+    const lessons = await Lesson.find({ moduleId: module._id, isPublished: { $ne: false } }).sort({ lessonNumber: 1 }).lean();
     const lessonRows = [];
     for (const lesson of lessons) {
       await baselineIfMissing('lesson', lesson);
@@ -171,7 +191,13 @@ export async function startNewTerm({ name, expectedCurrentId, user, existingId =
     modules = await snapshotTerm(current._id, user);
     term = existing
       ? await Term.findOneAndUpdate({ _id: existing._id, isCurrent: false, endedAt: null }, { $set: { isCurrent: true, startedAt: now, startedBy: user?._id ?? null } }, { returnDocument: 'after' })
-      : await Term.create({ name: clean, startedAt: now, isCurrent: true, startedBy: user?._id ?? null });
+      : await Term.create({
+          name: clean,
+          startedAt: now,
+          isCurrent: true,
+          startedBy: user?._id ?? null,
+          ...(await initialSyllabusAssignment(user, 'Assigned the current syllabus when this batch was created.')),
+        });
     if (!term) throw httpError(409, 'The school year has already changed. Reload the page to see the current school year.');
   } catch (error) {
     // Put the old school year back, so a failed start leaves things as they were.
@@ -197,7 +223,14 @@ export async function startNewTerm({ name, expectedCurrentId, user, existingId =
 export async function createBatch({ name, user }) {
   const clean = cleanBatchName(name);
   await assertSchoolYearNameFree(clean);
-  const term = await Term.create({ name: clean, startedAt: new Date(), isCurrent: false, endedAt: null, startedBy: null });
+  const term = await Term.create({
+    name: clean,
+    startedAt: new Date(),
+    isCurrent: false,
+    endedAt: null,
+    startedBy: null,
+    ...(await initialSyllabusAssignment(user, 'Assigned the current syllabus when this batch was created.')),
+  });
   await logActivity({
     entityType: 'term',
     entityId: term._id,

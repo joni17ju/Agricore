@@ -61,7 +61,7 @@ function SnapshotView({ term, onClose }) {
       <Modal isOpen={Boolean(open)} onClose={() => setOpen(null)} placement="drawer" size="lg" title={open?.title ?? ''} description={data?.label ?? ''}>
         {!item && <LoadingState compact label="Loading…" />}
         {item && open?.kind === 'lesson' && (
-          <LessonDocument kicker={item.label} title={item.version.title} titleAs="h3" html={item.version.contentBody} mediaAssets={item.version.mediaAssets ?? []} theme={item.version.theme} />
+          <LessonDocument kicker={item.label} title={item.version.title} titleAs="h3" html={item.version.contentBody} fourAs={item.version.contentFormat === 'four-a' ? item.version.fourAs : null} mediaAssets={item.version.mediaAssets ?? []} theme={item.version.theme} />
         )}
         {item && open?.kind === 'module' && (
           <div className="history-module">

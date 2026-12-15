@@ -25,6 +25,22 @@ beforeEach(async () => {
 
 const current = () => ctx.models.Term.findOne({ isCurrent: true }).lean();
 const startTerm = (token, name, currentTermId) => ctx.call('POST', '/terms/start', { token, body: { name, currentTermId, confirm: true } });
+const fourAsStages = () => Object.fromEntries(['activity', 'analysis', 'abstraction', 'application'].map((key) => [
+  key,
+  {
+    contentBody: `<p>${key} snapshot content.</p>`,
+    interaction: key === 'analysis'
+      ? { type: 'reflection', prompt: 'What evidence matters?', reflectionGuidance: 'Review the observation.' }
+      : {
+          type: key === 'application' ? 'scenario' : 'choice',
+          prompt: `Check ${key}.`,
+          options: [{ id: 'yes', text: 'Use the evidence' }, { id: 'no', text: 'Guess' }],
+          correctOptionId: 'yes',
+          feedbackCorrect: 'Correct.',
+          feedbackIncorrect: 'Try again.',
+        },
+  },
+]));
 async function play(token, student) {
   const s = await ctx.call('POST', '/missionAttempts/start', { token, body: { missionId: fx.mission._id } });
   await ageSession(ctx.models, s.body.attemptId, 60);
@@ -110,6 +126,37 @@ describe('terms and snapshots', () => {
     assert.equal((await ctx.call('PATCH', `/terms/${old._id}/snapshot/lessons/${fx.lesson._id}`, { token: courseEditorToken, body: {} })).status, 404);
     const list = await ctx.call('GET', '/terms', { token: fx.tokens.teachA });
     assert.deepEqual(list.body.map((t) => t.name), ['A.Y. 2026-2027', 'A.Y. 2025-2026']);
+  });
+
+  test('term snapshots preserve published 4 A’s content and omit unpublished lesson drafts', async () => {
+    const old = await current();
+    const started = await ctx.call('POST', `/lessons/${fx.lesson._id}/four-a-draft`, { token: fx.tokens.teachA });
+    assert.equal(started.status, 201);
+    const saved = await ctx.call('PATCH', `/lessons/${fx.lesson._id}/four-a-draft`, {
+      token: fx.tokens.teachA,
+      body: { title: fx.lesson.title, fourAs: fourAsStages(), baseDraftRevision: 0 },
+    });
+    assert.equal(saved.status, 200);
+    assert.equal((await ctx.call('POST', `/lessons/${fx.lesson._id}/four-a-publish`, { token: fx.tokens.teachA })).status, 200);
+
+    const privateDraft = await ctx.models.Lesson.create({
+      moduleId: fx.module._id,
+      lessonNumber: 2,
+      title: 'Unpublished topic',
+      contentFormat: 'four-a',
+      isPublished: false,
+    });
+    const result = await startTerm(courseEditorToken, 'A.Y. 2026-2027', old._id);
+    assert.equal(result.status, 201, JSON.stringify(result.body));
+    const snapshot = await ctx.models.TermSnapshot.findOne({ termId: old._id, moduleId: fx.module._id }).lean();
+    assert.equal(snapshot.lessons.length, 1);
+    assert.equal(String(snapshot.lessons[0].lessonId), String(fx.lesson._id));
+    assert.equal(await ctx.models.LessonVersion.countDocuments({ lessonId: privateDraft._id }), 0);
+
+    const archivedLesson = await ctx.call('GET', `/terms/${old._id}/snapshot/lessons/${fx.lesson._id}`, { token: fx.tokens.teachA });
+    assert.equal(archivedLesson.status, 200);
+    assert.equal(archivedLesson.body.version.contentFormat, 'four-a');
+    assert.equal(archivedLesson.body.version.fourAs.application.contentBody, '<p>application snapshot content.</p>');
   });
 
   test('viewing terms needs course editing rights; the names list is for every instructor', async () => {

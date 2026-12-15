@@ -471,10 +471,10 @@ describe('Bug Lab on the server', () => {
   });
   beforeEach(async () => {
     await Promise.all(Object.values(ctx.models).filter((m) => m?.deleteMany).map((m) => m.deleteMany({})));
-    fx = await seedFixture(ctx);
     const { levels } = prepareLevels(CONTENT.levels, { photoDir: PHOTO_DIR, credits: CREDITS });
     [, , , level] = levels;
-    mission = await ctx.models.Mission.create({ lessonId: fx.lesson._id, levelNumber: 2, maxXP: 150, gameType: 'pest-identification', scenarioData: level });
+    fx = await seedFixture(ctx, { missionFields: { maxXP: 150, gameType: 'pest-identification', scenarioData: level } });
+    mission = fx.mission;
     other = await ctx.models.Mission.create({ lessonId: fx.lesson._id, levelNumber: 3, maxXP: 150, gameType: 'pest-identification', scenarioData: levels[0], isPublished: false });
   });
   const timer = (attemptId, body = {}, token = fx.tokens.ana) => ctx.call('POST', `/missionAttempts/${attemptId}/pest/timer`, { token, body });

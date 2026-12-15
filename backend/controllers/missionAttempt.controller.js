@@ -34,6 +34,7 @@ import { httpError, toObjectId } from '../utils/http.js';
 import { isPlayable as isPublished, playableLessonMissions } from '../utils/playableMissions.js';
 import { applySettings, effectiveSettings, hiddenMissionIds, isPassedWith } from '../utils/gameSettings.js';
 import { currentTermId, termFilter } from '../utils/terms.js';
+import { assertStudentMissionAccessible } from '../utils/studentCurriculum.js';
 
 /** Attempts longer than this are treated as an idle tab, not real play time. */
 const MAX_TIME_SECONDS = 60 * 60;
@@ -95,6 +96,7 @@ export async function startMissionAttempt(req, res) {
   // A level hidden for the student's section cannot be played (game settings).
   const sectionId = req.user.sectionId ?? null;
   if ((await hiddenMissionIds(sectionId)).has(String(mission._id))) throw httpError(404, 'Mission not found.');
+  await assertStudentMissionAccessible(req.user, mission._id);
   // The effective settings are copied into the session now: a later change never touches this play.
   const { values: settingsUsed } = await effectiveSettings(mission, gameType, sectionId);
   const termId = await currentTermId();
@@ -233,8 +235,9 @@ export async function createMissionAttempt(req, res) {
   if (student.role !== 'student') throw httpError(403, 'Only students can submit mission attempts.');
 
   const mission = await Mission.findById(toObjectId(missionId, 'missionId'));
-  if (!mission) throw httpError(404, 'Mission not found.');
+  if (!mission || !isPublished(mission)) throw httpError(404, 'Mission not found.');
   const lesson = await Lesson.findById(mission.lessonId);
+  if (!lesson || lesson.isPublished === false) throw httpError(404, 'Mission not found.');
   const module = lesson ? await Module.findById(lesson.moduleId) : null;
   if (!module) throw httpError(404, 'This mission is not part of a module.');
   const gameType = missionGameType(module, mission);
@@ -296,8 +299,11 @@ export async function createMissionAttempt(req, res) {
       throw sessionError(403, 'attempt_forbidden', 'This mission attempt belongs to another account.');
     }
     session = await claimSession({ attemptId, studentId: student._id, missionId: mission._id });
-  } else if (Date.now() >= LEGACY_ATTEMPTS_UNTIL) {
-    throw sessionError(428, 'attempt_required', 'AgriCore has been updated. Please reload the page and start the mission again.');
+  } else {
+    await assertStudentMissionAccessible(student, mission._id);
+    if (Date.now() >= LEGACY_ATTEMPTS_UNTIL) {
+      throw sessionError(428, 'attempt_required', 'AgriCore has been updated. Please reload the page and start the mission again.');
+    }
   }
 
   try {

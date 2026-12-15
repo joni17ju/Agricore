@@ -6,6 +6,8 @@ import FigureDialog from './FigureDialog.jsx';
 import LessonFigures from './LessonFigures.jsx';
 import { LessonTocDropdown, LessonTocRail, useActiveSection } from './LessonToc.jsx';
 import { prepareLessonContent, renderLessonContent } from './lessonContent.jsx';
+import FourAInteraction from './FourAInteraction.jsx';
+import { FOUR_A_STAGES } from '../../../constants/fourAs.js';
 
 /**
  * The lesson reading layout, shared by the student lesson page and the
@@ -33,6 +35,8 @@ export default function LessonDocument({
   title,
   titleAs: Title = 'h1',
   html,
+  fourAs = null,
+  onInteractionAnswer,
   mediaAssets = [],
   aside = null,
   asideClosed = false,
@@ -44,15 +48,48 @@ export default function LessonDocument({
   const closeZoom = useCallback(() => setZoomed(null), []);
   const { root, outline } = useMemo(() => prepareLessonContent(html), [html]);
   const content = useMemo(() => renderLessonContent(root, { onZoom: setZoomed }), [root]);
-  const active = useActiveSection(outline.map((item) => item.id));
-  const hasToc = outline.length > 1;
+  const stages = useMemo(() => FOUR_A_STAGES.map((stage, stageIndex) => {
+    const prepared = prepareLessonContent(fourAs?.[stage.key]?.contentBody ?? '');
+    const headings = [...(prepared.root?.querySelectorAll?.('h2, h3') ?? [])];
+    const stageOutline = prepared.outline.map((item, index) => {
+      const id = `${stage.key}-${index + 1}`;
+      if (headings[index]) headings[index].id = id;
+      return { ...item, id, number: `${stageIndex + 1}.${item.number}` };
+    });
+    return { ...stage, id: `four-a-${stage.key}`, prepared, outline: stageOutline };
+  }), [fourAs]);
+  const stageOutline = fourAs
+    ? stages.flatMap((stage, index) => [
+        { id: stage.id, number: String(index + 1), title: stage.label },
+        ...stage.outline,
+      ])
+    : outline;
+  const active = useActiveSection(stageOutline.map((item) => item.id));
+  const hasToc = fourAs ? true : outline.length > 1;
+
+  const answerInteraction = (stageKey, response) => {
+    if (onInteractionAnswer) return onInteractionAnswer(stageKey, response);
+    const interaction = fourAs?.[stageKey]?.interaction;
+    if (!interaction) return Promise.reject(new Error('This interaction is unavailable.'));
+    const submitted = interaction.type === 'multi-select'
+      ? [...new Set(response.optionIds ?? [])].sort()
+      : [response.optionId];
+    const expected = interaction.type === 'multi-select'
+      ? [...(interaction.correctOptionIds ?? [])].sort()
+      : [interaction.correctOptionId];
+    const isCorrect = submitted.length === expected.length && submitted.every((id, index) => id === expected[index]);
+    return Promise.resolve({
+      isCorrect,
+      feedback: isCorrect ? interaction.feedbackCorrect : interaction.feedbackIncorrect,
+    });
+  };
 
   return (
     <div className="lesson-doc" {...lessonThemeAttributes(theme)}>
       <div className={['lesson-doc__grid', hasToc ? 'has-toc' : '', aside ? 'has-aside' : '', asideClosed ? 'is-aside-closed' : ''].filter(Boolean).join(' ')}>
         {hasToc && (
           <div className="lesson-doc__toc">
-            <LessonTocRail outline={outline} active={active} />
+            <LessonTocRail outline={stageOutline} active={active} />
           </div>
         )}
 
@@ -67,9 +104,25 @@ export default function LessonDocument({
                 <Title id="lesson-title" className="lesson-head__title">{title}</Title>
               </header>
 
-              {hasToc && <LessonTocDropdown outline={outline} active={active} />}
+              {hasToc && <LessonTocDropdown outline={stageOutline} active={active} />}
 
-              <div className="rich-text lesson-prose">{content}</div>
+              {fourAs ? (
+                <div className="four-a-stages lesson-prose">
+                  {stages.map((stage) => (
+                    <section className="four-a-stage" id={stage.id} key={stage.key} aria-labelledby={`${stage.id}-heading`}>
+                      <h2 id={`${stage.id}-heading`}>{stage.label}</h2>
+                      <div className="rich-text">{renderLessonContent(stage.prepared.root, { onZoom: setZoomed })}</div>
+                      <FourAInteraction
+                        stageKey={stage.key}
+                        value={fourAs[stage.key]?.interaction}
+                        onAnswer={fourAs[stage.key]?.interaction?.type === 'reflection' ? undefined : answerInteraction}
+                      />
+                    </section>
+                  ))}
+                </div>
+              ) : (
+                <div className="rich-text lesson-prose">{content}</div>
+              )}
 
               {/* Only figures with a real picture or video; none means no section. */}
               <LessonFigures items={mediaAssets} />

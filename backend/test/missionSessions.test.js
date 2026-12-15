@@ -151,11 +151,12 @@ describe('mission sessions', () => {
     assert.equal(rows.reduce((s, r) => s + r.xpEarned, 0), 100);
   });
 
-  test('old clients without an attempt id still work until the cut-off date', async () => {
+  test('old clients without an attempt id are rejected after the configured cut-off date', async () => {
     const result = await ctx.call('POST', '/missionAttempts', {
       token: fx.tokens.ana,
       body: { studentId: fx.ana._id, missionId: fx.mission._id, answers: { choices: { s1: 'good' } }, timeSpentSeconds: 20 },
     });
-    assert.equal(result.status, 201);
+    const cutoff = Date.parse(process.env.LEGACY_ATTEMPTS_UNTIL ?? '2026-11-29T00:00:00+08:00');
+    assert.equal(result.status, Date.now() >= cutoff ? 428 : 201);
   });
 });

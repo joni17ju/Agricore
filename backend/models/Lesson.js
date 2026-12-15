@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { archiveFields, editorFields, hideArchived } from './archivable.js';
 import { DEFAULT_LESSON_THEME, normalizeLessonTheme } from '../constants/lessonThemes.js';
+import { fourADraftSchema, fourASchema } from './fourAsSchemas.js';
 
 const { Schema } = mongoose;
 
@@ -35,6 +36,10 @@ const lessonSchema = new Schema(
     lessonNumber: { type: Number, required: true, min: 1 },
     title: { type: String, required: true, trim: true },
     contentBody: { type: String, default: '' },
+    contentFormat: { type: String, enum: ['legacy', 'four-a'], default: 'legacy' },
+    isPublished: { type: Boolean, default: true },
+    fourAs: { type: fourASchema, default: undefined },
+    fourAsDraft: { type: fourADraftSchema, default: undefined },
     mediaAssets: { type: [mediaAssetSchema], default: [] },
     // How the lesson page looks to students: a key from constants/lessonThemes.js.
     // Unknown values are stored as Classic; lessons saved before themes existed read as Classic too.

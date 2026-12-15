@@ -5,7 +5,7 @@ import { useBreadcrumb } from '../../context/BreadcrumbContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
-import { deleteLesson, getLessonForEditing, updateLesson } from '../../services/lessonService.js';
+import { createFourADraft, deleteLesson, getLessonForEditing, publishFourADraft, saveFourADraft, updateLesson } from '../../services/lessonService.js';
 import { invalidateCourse } from '../../services/serviceContext.js';
 import { ChangeNoteInput, conflictMessage, useSharedChangeNotice } from '../../components/history/SaveHelpers.jsx';
 import { getCourseStructure } from '../../services/moduleService.js';
@@ -32,6 +32,8 @@ import HistoryDrawer from '../../components/history/HistoryDrawer.jsx';
 import { EditorLineFull } from '../../components/instructor/EditorLine.jsx';
 import { canEditCourseContent } from '../../utils/contentPermission.js';
 import { missionCode } from '../../utils/format.js';
+import { copyFourAs, FOUR_A_STAGES } from '../../constants/fourAs.js';
+import { FourAInteractionEditor } from '../../components/common/lesson/FourAInteraction.jsx';
 
 /**
  * The editor bundles Tiptap, so it is loaded only when an instructor actually
@@ -89,12 +91,23 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
   // Without course content editing the lesson opens on Preview only.
   const canEdit = canEditCourseContent(user);
   const [tab, setTab] = useState(canEdit ? 'content' : 'preview');
-  const [title, setTitle] = useState(lesson.title);
+  const [title, setTitle] = useState(lesson.fourAsDraft?.title ?? lesson.title);
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [html, setHtml] = useState(lesson.contentBody);
   // The lesson's theme, and a theme being tried from the gallery (hover or focus), not yet picked.
   const savedTheme = normalizeLessonTheme(lesson.theme);
-  const [theme, setTheme] = useState(savedTheme);
+  const [theme, setTheme] = useState(normalizeLessonTheme(lesson.fourAsDraft?.theme ?? lesson.theme));
+  const [isFourA, setIsFourA] = useState(lesson.contentFormat === 'four-a' || Boolean(lesson.fourAsDraft));
+  const [fourAs, setFourAs] = useState(() => copyFourAs(lesson.fourAsDraft?.fourAs ?? lesson.fourAs));
+  const [draftMediaAssets, setDraftMediaAssets] = useState(lesson.fourAsDraft?.mediaAssets ?? lesson.mediaAssets ?? []);
+  const [draftRevision, setDraftRevision] = useState(lesson.fourAsDraft?.revision ?? null);
+  const [savedDraft, setSavedDraft] = useState(() => ({
+    title: lesson.fourAsDraft?.title ?? lesson.title,
+    theme: normalizeLessonTheme(lesson.fourAsDraft?.theme ?? lesson.theme),
+    fourAs: copyFourAs(lesson.fourAsDraft?.fourAs ?? lesson.fourAs),
+    mediaAssets: lesson.fourAsDraft?.mediaAssets ?? lesson.mediaAssets ?? [],
+  }));
+  const [activeStage, setActiveStage] = useState('activity');
   const [previewTheme, setPreviewTheme] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -102,15 +115,22 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
   // An open mission editor with unsaved edits; switching tabs would unmount it.
   const [missionDirty, setMissionDirty] = useState(false);
   const [pendingTab, setPendingTab] = useState(null);
-  const changeTab = (next) => {
-    if (tab === 'missions' && next !== 'missions' && missionDirty) setPendingTab(next);
-    else setTab(next);
-  };
   const [uploadOpen, setUploadOpen] = useState(false);
   // Mirrors the editor's own mode so the Media button can behave differently in it.
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [revision, setRevision] = useState(0);
-  const isDirty = html !== lesson.contentBody || title !== lesson.title || theme !== savedTheme;
+  const draftValue = { title, theme, fourAs, mediaAssets: draftMediaAssets };
+  const isDirty = isFourA
+    ? draftRevision !== null && JSON.stringify(draftValue) !== JSON.stringify(savedDraft)
+    : html !== lesson.contentBody || title !== lesson.title || theme !== savedTheme;
+  const changeTab = (next) => {
+    if (tab === 'missions' && next !== 'missions' && missionDirty) setPendingTab(next);
+    else if (isFourA && draftRevision !== null && isDirty && next === 'media') setPendingTab(next);
+    else setTab(next);
+  };
+  const editorLesson = isFourA && draftRevision !== null
+    ? { ...lesson, mediaAssets: draftMediaAssets }
+    : lesson;
   const templateMission = moduleEntry.lessons.flatMap((l) => l.missions)[0] ?? null;
 
   const [changeNote, setChangeNote] = useState('');
@@ -126,9 +146,19 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
       if (!live) return;
       setBaseVersion(fresh.currentVersion ?? 0);
       if (fresh.updatedAt && lesson.updatedAt && fresh.updatedAt !== lesson.updatedAt) {
-        setTitle(fresh.title);
+        const freshDraft = fresh.fourAsDraft;
+        const freshFourAs = copyFourAs(freshDraft?.fourAs ?? fresh.fourAs);
+        const freshTitle = freshDraft?.title ?? fresh.title;
+        const freshTheme = normalizeLessonTheme(freshDraft?.theme ?? fresh.theme);
+        const freshMedia = freshDraft?.mediaAssets ?? fresh.mediaAssets ?? [];
+        setTitle(freshTitle);
         setHtml(fresh.contentBody ?? '');
-        setTheme(normalizeLessonTheme(fresh.theme));
+        setTheme(freshTheme);
+        setIsFourA(fresh.contentFormat === 'four-a' || Boolean(freshDraft));
+        setFourAs(freshFourAs);
+        setDraftMediaAssets(freshMedia);
+        setDraftRevision(freshDraft?.revision ?? null);
+        setSavedDraft({ title: freshTitle, theme: freshTheme, fourAs: freshFourAs, mediaAssets: freshMedia });
         setRevision((r) => r + 1);
         invalidateCourse();
         onChanged();
@@ -143,6 +173,29 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
   const doSave = async () => {
     setIsSaving(true);
     try {
+      if (isFourA) {
+        const saved = await saveFourADraft(lesson._id, {
+          title,
+          theme,
+          mediaAssets: draftMediaAssets,
+          fourAs,
+          baseDraftRevision: draftRevision,
+        });
+        const updated = saved.fourAsDraft;
+        const nextFourAs = copyFourAs(updated.fourAs);
+        const nextMedia = updated.mediaAssets ?? [];
+        setFourAs(nextFourAs);
+        setDraftMediaAssets(nextMedia);
+        setDraftRevision(updated.revision);
+        setTitle(updated.title);
+        setTheme(normalizeLessonTheme(updated.theme));
+        setSavedDraft({ title: updated.title, theme: normalizeLessonTheme(updated.theme), fourAs: nextFourAs, mediaAssets: nextMedia });
+        setChangeNote('');
+        setConflict(null);
+        toast.success('4 A’s draft saved. Students still see the published lesson until you publish.');
+        onChanged();
+        return true;
+      }
       const clean = sanitizeHtml(html);
       const saved = await updateLesson(lesson._id, { title, contentBody: clean, theme, changeNote, baseVersion: baseVersion ?? undefined });
       if (saved?.currentVersion !== undefined) setBaseVersion(saved.currentVersion);
@@ -152,6 +205,77 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
       toast.success('Lesson saved.');
       setIsEditingTitle(false);
       onChanged();
+      return true;
+    } catch (err) {
+      const message = conflictMessage(err);
+      if (message) setConflict(message);
+      else toast.error(err.message);
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const startFourADraft = async () => {
+    try {
+      const saved = await createFourADraft(lesson._id);
+      const draft = saved.fourAsDraft;
+      const nextFourAs = copyFourAs(draft.fourAs);
+      const nextMedia = draft.mediaAssets ?? [];
+      const nextTheme = normalizeLessonTheme(draft.theme);
+      setIsFourA(true);
+      setFourAs(nextFourAs);
+      setDraftMediaAssets(nextMedia);
+      setDraftRevision(draft.revision);
+      setTitle(draft.title);
+      setTheme(nextTheme);
+      setSavedDraft({ title: draft.title, theme: nextTheme, fourAs: nextFourAs, mediaAssets: nextMedia });
+      setTab('content');
+      onChanged();
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
+  const publish = () => confirmShared(async () => {
+    setIsSaving(true);
+    try {
+      if (isDirty) {
+        const saved = await saveFourADraft(lesson._id, {
+          title,
+          theme,
+          mediaAssets: draftMediaAssets,
+          fourAs,
+          baseDraftRevision: draftRevision,
+        });
+        const draft = saved.fourAsDraft;
+        const nextFourAs = copyFourAs(draft.fourAs);
+        const nextTheme = normalizeLessonTheme(draft.theme);
+        const nextMedia = draft.mediaAssets ?? [];
+        setFourAs(nextFourAs);
+        setTitle(draft.title);
+        setTheme(nextTheme);
+        setDraftMediaAssets(nextMedia);
+        setDraftRevision(draft.revision);
+        setSavedDraft({ title: draft.title, theme: nextTheme, fourAs: nextFourAs, mediaAssets: nextMedia });
+      }
+      const result = await publishFourADraft(lesson._id, { changeNote });
+      setIsFourA(true);
+      setFourAs(copyFourAs(result.fourAs));
+      setTitle(result.title);
+      setTheme(normalizeLessonTheme(result.theme));
+      setDraftMediaAssets(result.mediaAssets ?? []);
+      setDraftRevision(null);
+      setSavedDraft({
+        title: result.title,
+        theme: normalizeLessonTheme(result.theme),
+        fourAs: copyFourAs(result.fourAs),
+        mediaAssets: result.mediaAssets ?? [],
+      });
+      setChangeNote('');
+      setConflict(null);
+      toast.success('The 4 A’s lesson is published.');
+      onChanged();
     } catch (err) {
       const message = conflictMessage(err);
       if (message) setConflict(message);
@@ -159,6 +283,40 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
     } finally {
       setIsSaving(false);
     }
+  });
+
+  const refreshDraft = async () => {
+    onChanged();
+    if (!isFourA || draftRevision === null) return;
+    try {
+      const fresh = await getLessonForEditing(lesson._id);
+      const draft = fresh.fourAsDraft;
+      if (!draft) return;
+      const nextFourAs = copyFourAs(draft.fourAs);
+      const nextTheme = normalizeLessonTheme(draft.theme);
+      const nextMedia = draft.mediaAssets ?? [];
+      setTitle(draft.title);
+      setTheme(nextTheme);
+      setFourAs(nextFourAs);
+      setDraftMediaAssets(nextMedia);
+      setDraftRevision(draft.revision);
+      setSavedDraft({ title: draft.title, theme: nextTheme, fourAs: nextFourAs, mediaAssets: nextMedia });
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
+  const openMedia = async () => {
+    if (isFourA && draftRevision !== null && isDirty && !await doSave()) return;
+    if (!isFullscreen) setTab('media');
+    setUploadOpen(true);
+  };
+
+  const updateStage = (stageKey, changes) => {
+    setFourAs((current) => ({
+      ...current,
+      [stageKey]: { ...current[stageKey], ...changes },
+    }));
   };
 
   const remove = async () => {
@@ -182,6 +340,8 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
           <Button variant="ghost" size="sm" icon="arrow-left" to={`/instructor/modules/${module._id}`}>Back to lessons</Button>
           <StatusPill tone="green" icon={gameIcon(module.gameType)}>Module {module.moduleNumber}</StatusPill>
           <span className="text-muted text-sm">{module.title} · Lesson {module.moduleNumber}.{lesson.lessonNumber}</span>
+          {isFourA && <StatusPill tone={draftRevision === null && lesson.isPublished !== false ? 'green' : 'amber'}>{draftRevision === null && lesson.isPublished !== false ? '4 A’s published' : 'Unpublished 4 A’s draft'}</StatusPill>}
+          {!isFourA && lesson.isPublished === false && <StatusPill tone="amber">Draft</StatusPill>}
         </div>
         {isEditingTitle ? (
           <div className="workspace-header__title-edit">
@@ -193,7 +353,10 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
         <EditorLineFull item={lesson} />
         {canEdit && (
           <div className="row">
-            <Button variant="secondary" size="sm" icon="edit" onClick={() => setIsEditingTitle((v) => !v)}>{isEditingTitle ? 'Done' : 'Edit Title'}</Button>
+            {!isFourA && <Button variant="secondary" size="sm" icon="edit" onClick={() => setIsEditingTitle((v) => !v)}>{isEditingTitle ? 'Done' : 'Edit Title'}</Button>}
+            {isFourA && draftRevision !== null && <Button variant="secondary" size="sm" icon="edit" onClick={() => setIsEditingTitle((v) => !v)}>{isEditingTitle ? 'Done' : 'Edit Title'}</Button>}
+            {!isFourA && lesson.isPublished !== false && <Button variant="secondary" size="sm" icon="layers" onClick={startFourADraft}>Start 4 A’s conversion</Button>}
+            {isFourA && lesson.isPublished !== false && draftRevision === null && <Button variant="secondary" size="sm" icon="edit" onClick={startFourADraft}>Start a new 4 A’s draft</Button>}
             <Button variant="secondary" size="sm" icon="clock" onClick={() => setHistoryOpen(true)} disabled={isDirty} title={isDirty ? 'Save or discard your changes first' : undefined}>History</Button>
             <Button variant="ghost" size="sm" icon="trash" onClick={() => setConfirmDelete(true)}>Archive</Button>
           </div>
@@ -207,10 +370,10 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
           value={tab}
           onChange={changeTab}
           tabs={[
-            { value: 'content', label: 'Lesson Content Editor', icon: 'file' },
+            { value: 'content', label: isFourA ? '4 A’s Lesson Editor' : 'Lesson Content Editor', icon: 'file' },
             { value: 'preview', label: 'Preview', icon: 'eye' },
             // The figure tools are hidden while SHOW_FIGURE_TOOLS is false (constants/editorFeatures.js).
-            SHOW_FIGURE_TOOLS && { value: 'media', label: 'Figures and photos', icon: 'image', count: lesson.mediaAssets.length },
+            SHOW_FIGURE_TOOLS && (!isFourA || draftRevision !== null) && { value: 'media', label: 'Figures and photos', icon: 'image', count: editorLesson.mediaAssets.length },
             { value: 'missions', label: 'Missions', icon: 'target', count: missions.length },
           ].filter(Boolean)}
         />
@@ -219,59 +382,90 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
       <div className="workspace-body">
         {canEdit && tab === 'content' && (
           <div className="stack">
-            {/* Ribbon: the Themes gallery. Below it the editor and, beside it, the live student preview. */}
-            <LessonThemeGallery value={theme} onChange={setTheme} onPreview={setPreviewTheme} userId={user?._id} />
-            <div className="lesson-split">
-              <div className="lesson-split__editor">
-                <Suspense fallback={<div className="rte rte--loading">Loading editor…</div>}>
-                  <RichTextEditor
-                    documentKey={`${lesson._id}-${revision}`}
-                    initialHtml={html}
-                    onChange={setHtml}
-                    mediaImages={lesson.mediaAssets.filter((asset) => asset.type === 'image' && asset.url).map((asset) => ({ title: asset.title, url: asset.url }))}
-                    onInsertMedia={() => {
-                      /*
-                       * In full screen the picker opens over the editor instead:
-                       * switching tabs would unmount the editor and end the mode.
-                       */
-                      if (!isFullscreen) setTab('media');
-                      setUploadOpen(true);
-                    }}
-                    fullscreenContext={{
-                      title,
-                      meta: `Module ${module.moduleNumber}, Lesson ${lesson.lessonNumber}`,
-                      isDirty,
-                      isSaving,
-                      onSave: save,
-                    }}
-                    onFullscreenChange={setIsFullscreen}
+            {isFourA && draftRevision === null ? (
+              <Card title="Published 4 A’s lesson" icon="layers">
+                <p className="text-muted">The published stages stay live while you prepare a separate draft. Start a new draft to edit or update this lesson.</p>
+                <Button icon="edit" onClick={startFourADraft}>Start a new 4 A’s draft</Button>
+                <LessonDocument title={title} fourAs={fourAs} mediaAssets={lesson.mediaAssets} theme={theme} />
+              </Card>
+            ) : (
+              <>
+                {isFourA && <div className="workspace-note" role="status">This draft is private. Students continue to see the last published lesson until you publish all four complete stages.</div>}
+                <LessonThemeGallery value={theme} onChange={setTheme} onPreview={setPreviewTheme} userId={user?._id} />
+                <div className="lesson-split">
+                  <div className="lesson-split__editor">
+                    {isFourA ? (
+                      <div className="four-a-stage-editor">
+                        <p className="text-muted text-sm">{FOUR_A_STAGES.find((stage) => stage.key === activeStage)?.purpose}</p>
+                        <Tabs
+                          value={activeStage}
+                          onChange={setActiveStage}
+                          label="4 A’s stages"
+                          tabs={FOUR_A_STAGES.map((stage) => ({ value: stage.key, label: stage.label }))}
+                        />
+                        <Suspense fallback={<div className="rte rte--loading">Loading editor…</div>}>
+                          <RichTextEditor
+                            key={activeStage}
+                            documentKey={`${lesson._id}-${revision}-${activeStage}`}
+                            initialHtml={fourAs[activeStage]?.contentBody ?? ''}
+                            onChange={(contentBody) => updateStage(activeStage, { contentBody })}
+                            mediaImages={editorLesson.mediaAssets.filter((asset) => asset.type === 'image' && asset.url).map((asset) => ({ title: asset.title, url: asset.url }))}
+                            onInsertMedia={openMedia}
+                            fullscreenContext={{
+                              title,
+                              meta: `Module ${module.moduleNumber}, Lesson ${lesson.lessonNumber} · ${FOUR_A_STAGES.find((stage) => stage.key === activeStage)?.label}`,
+                              isDirty,
+                              isSaving,
+                              onSave: save,
+                            }}
+                            onFullscreenChange={setIsFullscreen}
+                          />
+                        </Suspense>
+                        <FourAInteractionEditor
+                          stageKey={activeStage}
+                          value={fourAs[activeStage]?.interaction}
+                          onChange={(interaction) => updateStage(activeStage, { interaction })}
+                        />
+                      </div>
+                    ) : (
+                      <Suspense fallback={<div className="rte rte--loading">Loading editor…</div>}>
+                        <RichTextEditor
+                          documentKey={`${lesson._id}-${revision}`}
+                          initialHtml={html}
+                          onChange={setHtml}
+                          mediaImages={lesson.mediaAssets.filter((asset) => asset.type === 'image' && asset.url).map((asset) => ({ title: asset.title, url: asset.url }))}
+                          onInsertMedia={openMedia}
+                          fullscreenContext={{
+                            title,
+                            meta: `Module ${module.moduleNumber}, Lesson ${lesson.lessonNumber}`,
+                            isDirty,
+                            isSaving,
+                            onSave: save,
+                          }}
+                          onFullscreenChange={setIsFullscreen}
+                        />
+                      </Suspense>
+                    )}
+                  </div>
+                  <LessonLivePreview
+                    kicker={`Module ${module.moduleNumber} · Topic ${lesson.lessonNumber}`}
+                    context={module.title}
+                    title={title}
+                    html={html}
+                    fourAs={isFourA ? fourAs : null}
+                    mediaAssets={editorLesson.mediaAssets}
+                    theme={previewTheme ?? theme}
+                    isPreviewingTheme={Boolean(previewTheme) && previewTheme !== theme}
                   />
-                </Suspense>
-              </div>
-              <LessonLivePreview
-                kicker={`Module ${module.moduleNumber} · Topic ${lesson.lessonNumber}`}
-                context={module.title}
-                title={title}
-                html={html}
-                mediaAssets={lesson.mediaAssets}
-                theme={previewTheme ?? theme}
-                isPreviewingTheme={Boolean(previewTheme) && previewTheme !== theme}
-              />
-            </div>
-            {/* The Media picker reached from the toolbar while in full screen. */}
-            <UploadModal
-              lessonId={lesson._id}
-              isOpen={uploadOpen && isFullscreen}
-              onClose={() => setUploadOpen(false)}
-              onUploaded={onChanged}
-            />
-            {lesson.mediaAssets.length > 0 && (
-              <div className="embed-list">
-                {!SHOW_FIGURE_TOOLS && <span className="embed-list__label">Figures in this lesson:</span>}
-                {lesson.mediaAssets.map((asset) => (
-                  <span key={asset.assetId} className="embed-list__item"><Icon name={asset.type === 'image' ? 'image' : 'video'} size={14} /> {asset.title}</span>
-                ))}
-              </div>
+                </div>
+                <UploadModal
+                  lessonId={lesson._id}
+                  isOpen={uploadOpen && isFullscreen}
+                  onClose={() => setUploadOpen(false)}
+                  onUploaded={refreshDraft}
+                  draft={isFourA}
+                />
+              </>
             )}
           </div>
         )}
@@ -283,13 +477,15 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
             missions={missions}
             title={title}
             html={html}
+            fourAs={isFourA ? fourAs : null}
+            mediaAssets={editorLesson.mediaAssets}
             theme={theme}
             isDirty={isDirty}
             onEditLesson={canEdit ? () => setTab('content') : null}
             onEditMissions={canEdit ? () => setTab('missions') : null}
           />
         )}
-        {canEdit && SHOW_FIGURE_TOOLS && tab === 'media' && <MediaManager lesson={lesson} onChanged={onChanged} uploadOpen={uploadOpen} onUploadOpenChange={setUploadOpen} />}
+        {canEdit && SHOW_FIGURE_TOOLS && tab === 'media' && <MediaManager lesson={editorLesson} onChanged={isFourA ? refreshDraft : onChanged} uploadOpen={uploadOpen} onUploadOpenChange={setUploadOpen} draft={isFourA} />}
         {canEdit && tab === 'missions' && (
           <MissionManager
             lesson={lesson}
@@ -303,7 +499,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
         )}
       </div>
 
-      {canEdit && (tab === 'content' || isDirty) && (
+      {canEdit && (tab === 'content' || isDirty) && (!isFourA || draftRevision !== null) && (
         <footer className="workspace-footer">
           {conflict && (
             <div className="form-error workspace-footer__conflict" role="alert">
@@ -315,8 +511,22 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
           <span className={`text-sm ${isDirty ? 'workspace-footer__dirty' : 'text-muted'}`}>
             {isDirty ? '● Unsaved changes' : 'All changes saved'}
           </span>
-          <Button variant="secondary" size="sm" disabled={!isDirty} onClick={() => { setTitle(lesson.title); setHtml(lesson.contentBody); setTheme(savedTheme); setTab('content'); setRevision((r) => r + 1); }}>Discard</Button>
-          <Button size="sm" icon="save" onClick={save} disabled={!isDirty} isLoading={isSaving}>Save Lesson</Button>
+          <Button variant="secondary" size="sm" disabled={!isDirty} onClick={() => {
+            if (isFourA) {
+              setTitle(savedDraft.title);
+              setTheme(savedDraft.theme);
+              setFourAs(copyFourAs(savedDraft.fourAs));
+              setDraftMediaAssets(savedDraft.mediaAssets);
+            } else {
+              setTitle(lesson.title);
+              setHtml(lesson.contentBody);
+              setTheme(savedTheme);
+            }
+            setTab('content');
+            setRevision((r) => r + 1);
+          }}>Discard</Button>
+          {isFourA && <Button variant="secondary" icon="check-circle" onClick={publish} disabled={isSaving} isLoading={isSaving}>Publish 4 A’s lesson</Button>}
+          <Button size="sm" icon="save" onClick={save} disabled={!isDirty} isLoading={isSaving}>{isFourA ? 'Save draft' : 'Save Lesson'}</Button>
         </footer>
       )}
 
@@ -324,14 +534,21 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
       <ConfirmDialog
         isOpen={Boolean(pendingTab)}
         onClose={() => setPendingTab(null)}
-        onConfirm={() => {
+        onConfirm={async () => {
+          if (pendingTab === 'media' && isDirty) {
+            const saved = await doSave();
+            if (!saved) {
+              setPendingTab(null);
+              return;
+            }
+          }
           setMissionDirty(false);
           setTab(pendingTab);
           setPendingTab(null);
         }}
-        title="Leave this mission without saving?"
-        message="The mission you are editing has unsaved changes. Switching tabs throws them away."
-        confirmLabel="Discard changes"
+        title={pendingTab === 'media' ? 'Save the draft before editing figures?' : 'Leave this mission without saving?'}
+        message={pendingTab === 'media' ? 'Figure changes belong to the 4 A’s draft. Save your current stage before editing them.' : 'The mission you are editing has unsaved changes. Switching tabs throws them away.'}
+        confirmLabel={pendingTab === 'media' ? 'Save and continue' : 'Discard changes'}
       />
       {canEdit && (
         <HistoryDrawer
@@ -342,9 +559,18 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
           title={lesson.title}
           onRestored={({ lesson: restored }) => {
             // Show the restored content in the editor right away.
-            setTitle(restored.title);
+            const restoredDraft = restored.fourAsDraft;
+            setTitle(restoredDraft?.title ?? restored.title);
             setHtml(restored.contentBody);
-            setTheme(normalizeLessonTheme(restored.theme));
+            const restoredTheme = normalizeLessonTheme(restoredDraft?.theme ?? restored.theme);
+            const restoredFourAs = copyFourAs(restoredDraft?.fourAs ?? restored.fourAs);
+            const restoredMedia = restoredDraft?.mediaAssets ?? restored.mediaAssets ?? [];
+            setTheme(restoredTheme);
+            setIsFourA(restored.contentFormat === 'four-a' || Boolean(restoredDraft));
+            setFourAs(restoredFourAs);
+            setDraftRevision(restoredDraft?.revision ?? null);
+            setDraftMediaAssets(restoredMedia);
+            setSavedDraft({ title: restoredDraft?.title ?? restored.title, theme: restoredTheme, fourAs: restoredFourAs, mediaAssets: restoredMedia });
             setRevision((r) => r + 1);
             onChanged();
           }}
@@ -369,7 +595,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, onChanged, onDel
  * and the mission side panel — are left out; the lesson's missions are
  * listed under the content instead, with instructor actions in the footer.
  */
-function LessonPreview({ structure, moduleEntry, lesson, missions, title, html, theme, isDirty, onEditLesson, onEditMissions }) {
+function LessonPreview({ structure, moduleEntry, lesson, missions, title, html, fourAs, mediaAssets, theme, isDirty, onEditLesson, onEditMissions }) {
   const { module, lessons } = moduleEntry;
   const index = lessons.findIndex((item) => item.lesson._id === lesson._id);
   const neighbour = (item, owner = module) => (item ? { to: `/instructor/modules/${owner._id}/lessons/${item.lesson._id}`, title: item.lesson.title } : null);
@@ -391,7 +617,7 @@ function LessonPreview({ structure, moduleEntry, lesson, missions, title, html, 
       </div>
       <p className="lesson-preview__note">
         <Icon name="eye" size={15} />
-        {isDirty ? 'Your unsaved changes, exactly as students will see them once saved.' : 'This lesson exactly as students see it.'}
+        {isDirty ? 'Your unpublished changes. Students continue to see the last published lesson.' : 'This lesson exactly as students see it.'}
         {' '}Students also see the mission panel and their progress beside it.
       </p>
       <LessonDocument
@@ -399,7 +625,8 @@ function LessonPreview({ structure, moduleEntry, lesson, missions, title, html, 
         context={module.title}
         title={title}
         html={html}
-        mediaAssets={lesson.mediaAssets}
+        fourAs={fourAs}
+        mediaAssets={mediaAssets ?? lesson.mediaAssets}
         theme={theme}
         afterContent={(
           <section className="lesson-missions" aria-labelledby="lesson-missions-title">

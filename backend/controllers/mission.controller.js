@@ -7,6 +7,7 @@ import { PLAYABLE as PUBLISHED, isPlayable as isPublished } from '../utils/playa
 import { forStudentSection } from '../utils/gameSettings.js';
 import { ARCHIVED_NUMBER_BASE } from '../models/archivable.js';
 import { actorOf, logActivity } from '../utils/contentHistory.js';
+import { studentSyllabusScope } from '../utils/studentSyllabus.js';
 
 const NOT_ARCHIVED = { isArchived: { $ne: true } };
 const missionTitle = (m) => String(m?.scenarioData?.title ?? '') || `Level ${m?.levelNumber ?? ''}`;
@@ -18,7 +19,21 @@ export async function listMissions(req, res) {
   // Students see published levels only; instructors see every level (unpublished ones are marked).
   const found = await Mission.find(req.user?.role === 'student' ? { ...filter, ...PUBLISHED, ...NOT_ARCHIVED } : { ...filter, ...NOT_ARCHIVED }).sort({ lessonId: 1, levelNumber: 1 }).lean();
   // Students: levels hidden for their section are left out, and each carries its section's game settings.
-  const missions = req.user?.role === 'student' ? await forStudentSection(found, req.user.sectionId) : found;
+  let missions = req.user?.role === 'student' ? await forStudentSection(found, req.user.sectionId) : found;
+  if (req.user?.role === 'student') {
+    const syllabus = await studentSyllabusScope(req.user);
+    const lessons = await Lesson.find({ _id: { $in: missions.map((mission) => mission.lessonId) } }).select('moduleId lessonNumber title isPublished').lean();
+    const lessonOf = new Map(lessons.map((lesson) => [String(lesson._id), lesson]));
+    missions = missions
+      .filter((mission) => {
+        const lesson = lessonOf.get(String(mission.lessonId));
+        return lesson && lesson.isPublished !== false && (!syllabus || syllabus.moduleIds.has(String(lesson.moduleId)));
+      })
+      .map((mission) => {
+        const lesson = lessonOf.get(String(mission.lessonId));
+        return { ...mission, moduleId: lesson.moduleId, lessonNumber: lesson.lessonNumber, lessonTitle: lesson.title };
+      });
+  }
   // Students never receive a photo-labelling answer key.
   res.json(missions.map((m) => missionForViewer(m, req.user)));
 }
@@ -30,7 +45,10 @@ export async function getMission(req, res) {
   if (!isPublished(mission) || mission.isArchived) throw httpError(404, 'Mission not found.');
   const [shown] = await forStudentSection([mission], req.user.sectionId);
   if (!shown) throw httpError(404, 'Mission not found.');
-  res.json(missionForViewer(shown, req.user));
+  const lesson = await Lesson.findById(shown.lessonId).select('moduleId lessonNumber title isPublished').lean();
+  const syllabus = await studentSyllabusScope(req.user);
+  if (!lesson || lesson.isPublished === false || (syllabus && !syllabus.moduleIds.has(String(lesson.moduleId)))) throw httpError(404, 'Mission not found.');
+  res.json(missionForViewer({ ...shown, moduleId: lesson.moduleId, lessonNumber: lesson.lessonNumber, lessonTitle: lesson.title }, req.user));
 }
 
 /**

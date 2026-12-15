@@ -33,7 +33,16 @@ describe('who created and last edited', () => {
     assert.equal(doc.createdByName, 'TeachA Tester');
     assert.equal(doc.updatedByName, 'TeachA Tester');
     const { maria, token } = await second();
-    await ctx.call('PATCH', `/lessons/${id}`, { token, body: { contentBody: '<p>Two.</p>' } });
+    const stages = ['activity', 'analysis', 'abstraction', 'application'];
+    const fourAs = Object.fromEntries(stages.map((stage) => [stage, {
+      contentBody: `<p>${stage} content</p>`,
+      interaction: { type: 'reflection', prompt: 'What did you observe?', reflectionGuidance: 'Refer to the evidence.' },
+    }]));
+    assert.equal((await ctx.call('PATCH', `/lessons/${id}`, { token, body: { contentBody: '<p>Two.</p>' } })).status, 409);
+    const saved = await ctx.call('PATCH', `/lessons/${id}/four-a-draft`, { token, body: { fourAs, baseDraftRevision: 0 } });
+    assert.equal(saved.status, 200);
+    const published = await ctx.call('POST', `/lessons/${id}/four-a-publish`, { token });
+    assert.equal(published.status, 200);
     doc = await raw(ctx.models.Lesson, id);
     assert.equal(String(doc.updatedBy), String(maria._id));
     assert.equal(doc.updatedByName, 'Maria Santos');

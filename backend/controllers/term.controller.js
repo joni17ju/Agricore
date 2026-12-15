@@ -1,4 +1,4 @@
-import { LessonVersion, Module, ModuleVersion, Section, Term, TermSnapshot, User } from '../models/index.js';
+import { LessonVersion, Module, ModuleVersion, Section, SyllabusVersion, Term, TermSnapshot, User } from '../models/index.js';
 import { withArchived } from '../models/archivable.js';
 import { httpError, toObjectId } from '../utils/http.js';
 import { createBatch, renameTerm, startNewTerm } from '../utils/terms.js';
@@ -18,6 +18,8 @@ import { createBatch, renameTerm, startNewTerm } from '../utils/terms.js';
 
 export async function listTerms(req, res) {
   const terms = await Term.find().sort({ startedAt: -1 }).lean();
+  const syllabusIds = terms.map((term) => term.syllabusVersionId).filter(Boolean);
+  const syllabuses = await SyllabusVersion.find({ _id: { $in: syllabusIds } }).select('versionNumber title status').lean();
   const counts = await TermSnapshot.aggregate([{ $group: { _id: '$termId', modules: { $sum: 1 }, lessons: { $sum: { $size: '$lessons' } } } }]);
   const countOf = new Map(counts.map((c) => [String(c._id), c]));
   const first = [...terms].sort((a, b) => new Date(a.startedAt) - new Date(b.startedAt))[0];
@@ -29,6 +31,7 @@ export async function listTerms(req, res) {
     startedAt: t.startedAt,
     endedAt: t.endedAt,
     isCurrent: t.isCurrent,
+    syllabus: syllabuses.find((version) => String(version._id) === String(t.syllabusVersionId)) ?? null,
     sections: sectionsOf(t),
     snapshot: countOf.has(String(t._id)) ? { modules: countOf.get(String(t._id)).modules, lessons: countOf.get(String(t._id)).lessons } : null,
   })));
@@ -47,7 +50,7 @@ export async function startTerm(req, res) {
 /** POST /api/terms { name } creates the next batch (validated "A.Y. 2027-2028"). */
 export async function createSchoolYear(req, res) {
   const term = await createBatch({ name: req.body?.name, user: req.user });
-  res.status(201).json({ _id: term._id, name: term.name, isCurrent: false });
+  res.status(201).json({ _id: term._id, name: term.name, isCurrent: false, syllabusVersionId: term.syllabusVersionId ?? null });
 }
 
 /** POST /api/terms/:id/current { currentTermId, confirm } ends the current batch (with its snapshot) and makes this one current. */

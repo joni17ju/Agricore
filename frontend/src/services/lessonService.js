@@ -23,6 +23,33 @@ async function requireLesson(lessonId) {
   return lesson;
 }
 
+async function requireMediaLesson(lessonId, draft) {
+  if (!draft) return requireLesson(lessonId);
+  const lesson = await api.get(`/lessons/${lessonId}`);
+  if (!lesson.fourAsDraft) throw new ServiceError('Start a 4 A’s draft before changing its figures.', 409);
+  return { ...lesson, mediaAssets: lesson.fourAsDraft.mediaAssets ?? [] };
+}
+
+async function saveMediaAssets(lessonId, mediaAssets, draft) {
+  if (!draft) {
+    const lesson = await api.patch(`/lessons/${lessonId}`, { mediaAssets });
+    invalidateCourse();
+    return lesson;
+  }
+  const lesson = await api.get(`/lessons/${lessonId}`);
+  const content = lesson.fourAsDraft;
+  if (!content) throw new ServiceError('Start a 4 A’s draft before changing its figures.', 409);
+  const saved = await api.patch(`/lessons/${lessonId}/four-a-draft`, {
+    title: content.title,
+    theme: content.theme,
+    mediaAssets,
+    fourAs: content.fourAs,
+    baseDraftRevision: content.revision,
+  });
+  invalidateCourse();
+  return saved;
+}
+
 export async function listLessons(moduleId) {
   const { lessons } = await getCourse();
   return moduleId ? getModuleLessons(lessons, moduleId) : lessons;
@@ -48,6 +75,27 @@ export async function createLesson({ moduleId, title, contentBody = '' }) {
   invalidateCourse();
   return lesson;
 }
+
+export async function createFourADraft(lessonId) {
+  const lesson = await api.post(`/lessons/${lessonId}/four-a-draft`);
+  invalidateCourse();
+  return lesson;
+}
+
+export async function saveFourADraft(lessonId, body) {
+  const lesson = await api.patch(`/lessons/${lessonId}/four-a-draft`, body);
+  invalidateCourse();
+  return lesson;
+}
+
+export async function publishFourADraft(lessonId, body = {}) {
+  const lesson = await api.post(`/lessons/${lessonId}/four-a-publish`, body);
+  invalidateCourse();
+  return lesson;
+}
+
+export const answerFourAInteraction = (lessonId, stage, response) =>
+  api.post(`/lessons/${lessonId}/four-a/${stage}/answer`, response);
 
 /**
  * Saves a lesson. changeNote is the optional "What did you change?" line;
@@ -103,8 +151,8 @@ function readFileAsDataUrl(file) {
  * assets array is part of the approved lessons shape. A real file store would
  * replace the data URL with a hosted URL without changing this signature.
  */
-export async function uploadMediaAsset(lessonId, file, { title, caption = '', type } = {}) {
-  const lesson = await requireLesson(lessonId);
+export async function uploadMediaAsset(lessonId, file, { title, caption = '', type, draft = false } = {}) {
+  const lesson = await requireMediaLesson(lessonId, draft);
   if (!file) throw new ServiceError('Choose a file to upload.');
   const detectedType = type ?? (file.type.startsWith('video/') ? 'video' : 'image');
   if (!MEDIA_TYPES.includes(detectedType)) throw new ServiceError('Unsupported media type.');
@@ -126,8 +174,7 @@ export async function uploadMediaAsset(lessonId, file, { title, caption = '', ty
     url,
     placeholderKey: null,
   };
-  await api.patch(`/lessons/${lessonId}`, { mediaAssets: [...(lesson.mediaAssets ?? []), asset] });
-  invalidateCourse();
+  await saveMediaAssets(lessonId, [...(lesson.mediaAssets ?? []), asset], draft);
   return asset;
 }
 
@@ -143,12 +190,10 @@ function videoLink(value) {
 const newAssetId = () => `asset_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 
 /** Reads the lesson, changes its figure list and saves only that list. */
-async function saveFigures(lessonId, change) {
-  const lesson = await requireLesson(lessonId);
+async function saveFigures(lessonId, change, draft = false) {
+  const lesson = await requireMediaLesson(lessonId, draft);
   const mediaAssets = change([...(lesson.mediaAssets ?? [])]);
-  const updated = await api.patch(`/lessons/${lessonId}`, { mediaAssets });
-  invalidateCourse();
-  return updated;
+  return saveMediaAssets(lessonId, mediaAssets, draft);
 }
 
 function requireFigure(lesson, assetId) {
@@ -189,7 +234,7 @@ export async function prepareFigureImage(file) {
 }
 
 /** A new figure from a photo file or a YouTube/Vimeo link. */
-export async function addFigure(lessonId, { file = null, videoUrl = '', title = '', caption = '', credit = '' } = {}) {
+export async function addFigure(lessonId, { file = null, videoUrl = '', title = '', caption = '', credit = '', draft = false } = {}) {
   let url;
   let type;
   if (file) {
@@ -209,37 +254,37 @@ export async function addFigure(lessonId, { file = null, videoUrl = '', title = 
     creditUrl: '',
     placeholderKey: null,
   };
-  await saveFigures(lessonId, (list) => [...list, asset]);
+  await saveFigures(lessonId, (list) => [...list, asset], draft);
   return asset;
 }
 
 /** Puts a photo into an existing (often empty) figure; it becomes an image. */
-export async function setFigureImage(lessonId, assetId, file) {
-  const lesson = await requireLesson(lessonId);
+export async function setFigureImage(lessonId, assetId, file, draft = false) {
+  const lesson = await requireMediaLesson(lessonId, draft);
   requireFigure(lesson, assetId);
   const url = await prepareFigureImage(file);
-  return saveFigures(lessonId, (list) => list.map((asset) => (asset.assetId === assetId ? { ...asset, type: 'image', url } : asset)));
+  return saveFigures(lessonId, (list) => list.map((asset) => (asset.assetId === assetId ? { ...asset, type: 'image', url } : asset)), draft);
 }
 
 /** Puts a YouTube or Vimeo link into an existing figure; it becomes a video. */
-export async function setFigureVideo(lessonId, assetId, videoUrl) {
+export async function setFigureVideo(lessonId, assetId, videoUrl, draft = false) {
   const url = videoLink(videoUrl);
-  return saveFigures(lessonId, (list) => list.map((asset) => (asset.assetId === assetId ? { ...asset, type: 'video', url } : asset)));
+  return saveFigures(lessonId, (list) => list.map((asset) => (asset.assetId === assetId ? { ...asset, type: 'video', url } : asset)), draft);
 }
 
 /** Moves a figure one place up (-1) or down (+1). */
-export async function moveFigure(lessonId, assetId, delta) {
+export async function moveFigure(lessonId, assetId, delta, draft = false) {
   return saveFigures(lessonId, (list) => {
     const from = list.findIndex((asset) => asset.assetId === assetId);
     const to = from + delta;
     if (from < 0 || to < 0 || to >= list.length) return list;
     [list[from], list[to]] = [list[to], list[from]];
     return list;
-  });
+  }, draft);
 }
 
-export async function updateMediaAsset(lessonId, assetId, { title, caption, credit }) {
-  const lesson = await requireLesson(lessonId);
+export async function updateMediaAsset(lessonId, assetId, { title, caption, credit }, draft = false) {
+  const lesson = await requireMediaLesson(lessonId, draft);
   if (!(lesson.mediaAssets ?? []).some((asset) => asset.assetId === assetId)) {
     throw new ServiceError('Media asset not found.', 404);
   }
@@ -248,16 +293,10 @@ export async function updateMediaAsset(lessonId, assetId, { title, caption, cred
       ? { ...asset, ...(title !== undefined && { title }), ...(caption !== undefined && { caption }), ...(credit !== undefined && { credit }) }
       : asset,
   );
-  const updated = await api.patch(`/lessons/${lessonId}`, { mediaAssets });
-  invalidateCourse();
-  return updated;
+  return saveMediaAssets(lessonId, mediaAssets, draft);
 }
 
-export async function removeMediaAsset(lessonId, assetId) {
-  const lesson = await requireLesson(lessonId);
-  const updated = await api.patch(`/lessons/${lessonId}`, {
-    mediaAssets: (lesson.mediaAssets ?? []).filter((asset) => asset.assetId !== assetId),
-  });
-  invalidateCourse();
-  return updated;
+export async function removeMediaAsset(lessonId, assetId, draft = false) {
+  const lesson = await requireMediaLesson(lessonId, draft);
+  return saveMediaAssets(lessonId, (lesson.mediaAssets ?? []).filter((asset) => asset.assetId !== assetId), draft);
 }

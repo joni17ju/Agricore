@@ -8,6 +8,7 @@
  * lesson can never point students at an arbitrary site or script.
  */
 import { httpError } from './http.js';
+import { publicFourAs } from './fourAs.js';
 
 export const MEDIA_TYPES = ['image', 'video', 'animation'];
 export const MAX_MEDIA_ITEMS = 40;
@@ -79,5 +80,10 @@ export const visibleMediaAssets = (list) => (list ?? []).filter((item) => typeof
 export function forViewer(lesson, user) {
   if (user?.role === 'instructor') return lesson;
   const plain = typeof lesson?.toObject === 'function' ? lesson.toObject() : lesson;
-  return { ...plain, mediaAssets: visibleMediaAssets(plain.mediaAssets) };
+  return {
+    ...plain,
+    mediaAssets: visibleMediaAssets(plain.mediaAssets),
+    fourAs: publicFourAs(plain.fourAs),
+    fourAsDraft: undefined,
+  };
 }

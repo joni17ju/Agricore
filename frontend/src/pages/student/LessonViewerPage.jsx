@@ -5,6 +5,7 @@ import { useBreadcrumb } from '../../context/BreadcrumbContext.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { completeLesson, getLessonForStudent, markLessonViewed } from '../../services/progressService.js';
+import { answerFourAInteraction } from '../../services/lessonService.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { prefetchLesson } from '../../services/serviceContext.js';
 import Button from '../../components/common/Button.jsx';
@@ -61,6 +62,7 @@ export default function LessonViewerPage() {
       setFinishing(false);
     }
   };
+  const checkFourA = (stage, response) => answerFourAInteraction(lessonId, stage, response);
   let action = null;
   if (!isFinished) {
     action = <Button icon="check-circle" onClick={finish} isLoading={finishing} disabled={finishing}>I finished this topic</Button>;
@@ -75,6 +77,8 @@ export default function LessonViewerPage() {
         context={module.title}
         title={lesson.title}
         html={lesson.contentBody}
+        fourAs={lesson.contentFormat === 'four-a' ? lesson.fourAs : null}
+        onInteractionAnswer={checkFourA}
         mediaAssets={lesson.mediaAssets}
         theme={lesson.theme}
         aside={<LessonMissionPanel module={module} mission={moduleMission} lessonsLeft={lessonsLeft} closed={panelClosed} onToggle={togglePanel} />}

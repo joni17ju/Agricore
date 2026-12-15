@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { fourASchema } from './fourAsSchemas.js';
 
 const { Schema } = mongoose;
 
@@ -17,6 +18,8 @@ const lessonVersionSchema = new Schema(
     versionNumber: { type: Number, required: true, min: 1 },
     title: { type: String, default: '' },
     contentBody: { type: String, default: '' },
+    contentFormat: { type: String, enum: ['legacy', 'four-a'], default: 'legacy' },
+    fourAs: { type: fourASchema, default: undefined },
     theme: { type: String, default: null },
     mediaAssets: { type: [mediaSchema], default: [] },
     editedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },

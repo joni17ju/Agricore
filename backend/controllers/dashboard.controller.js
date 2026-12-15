@@ -1,4 +1,4 @@
-import { Mission, MissionAttempt, Module, Progress, Section } from '../models/index.js';
+import { Lesson, Mission, MissionAttempt, Module, Progress, Section } from '../models/index.js';
 import { httpError } from '../utils/http.js';
 import { rankSection } from './leaderboard.controller.js';
 import { listLessonOutlines } from './lesson.controller.js';
@@ -6,6 +6,7 @@ import { missionForStudent } from '../utils/missionView.js';
 import { PLAYABLE } from '../utils/playableMissions.js';
 import { forStudentSection } from '../utils/gameSettings.js';
 import { batchNamesOf } from '../utils/sectionLabel.js';
+import { studentSyllabusScope } from '../utils/studentSyllabus.js';
 
 /** How many of the top ranks the dashboard's leaderboard card shows. */
 const PREVIEW_ROWS = 5;
@@ -28,7 +29,8 @@ export async function getDashboard(req, res) {
   const user = req.user;
   if (user.role !== 'student') throw httpError(403, 'The dashboard summary is for student accounts.');
 
-  const [modules, lessons, missions, attempts, progress, section, ranking] = await Promise.all([
+  const [syllabus, allModules, allLessons, missionRows, attempts, allProgress, section, ranking] = await Promise.all([
+    studentSyllabusScope(user),
     Module.find().sort({ moduleNumber: 1 }).lean(),
     listLessonOutlines(),
     Mission.find(PLAYABLE).sort({ lessonId: 1, levelNumber: 1 }).lean(),
@@ -37,6 +39,22 @@ export async function getDashboard(req, res) {
     user.sectionId ? Section.findById(user.sectionId).select('sectionName termId').lean() : null,
     user.sectionId ? rankSection(user.sectionId, { period: 'overall', limit: 500 }) : [],
   ]);
+  const modules = syllabus ? allModules.filter((module) => syllabus.moduleIds.has(String(module._id))) : allModules;
+  const lessons = syllabus ? allLessons.filter((lesson) => syllabus.lessonIds.has(String(lesson._id))) : allLessons;
+  const progress = syllabus ? allProgress.filter((row) => syllabus.lessonIds.has(String(row.lessonId))) : allProgress;
+  const visibleMissions = await forStudentSection(missionRows, user.sectionId);
+  const missionLessons = await Lesson.find({ _id: { $in: visibleMissions.map((mission) => mission.lessonId) } })
+    .select('moduleId lessonNumber title isPublished').lean();
+  const lessonOf = new Map(missionLessons.map((lesson) => [String(lesson._id), lesson]));
+  const missions = visibleMissions
+    .filter((mission) => {
+      const lesson = lessonOf.get(String(mission.lessonId));
+      return lesson && lesson.isPublished !== false && (!syllabus || syllabus.moduleIds.has(String(lesson.moduleId)));
+    })
+    .map((mission) => {
+      const lesson = lessonOf.get(String(mission.lessonId));
+      return { ...mission, moduleId: lesson.moduleId, lessonNumber: lesson.lessonNumber, lessonTitle: lesson.title };
+    });
 
   const ownRow = ranking.find((row) => String(row._id) === String(user._id)) ?? null;
   const top = ranking.slice(0, PREVIEW_ROWS);
@@ -58,7 +76,7 @@ export async function getDashboard(req, res) {
     user: account,
     section: section ? { _id: section._id, sectionName: section.sectionName, schoolYear: (await batchNamesOf([section]))[0] } : null,
     // Levels hidden for the student's section are left out (game settings).
-    course: { modules, lessons, missions: (await forStudentSection(missions, user.sectionId)).map(missionForStudent) },
+    course: { modules, lessons, missions: missions.map(missionForStudent) },
     attempts,
     progress,
     leaderboard: { period: 'overall', totalStudents: ranking.length, rows },

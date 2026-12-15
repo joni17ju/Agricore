@@ -63,8 +63,8 @@ export const TEST_SECTION_PASSWORD = 'join-test-1';
 const TEST_SECTION_PASSWORD_HASH = bcrypt.hashSync(TEST_SECTION_PASSWORD, 4);
 
 /** Two sections, two students in each, one instructor per section, and one decision mission. */
-export async function seedFixture({ models, issueToken }) {
-  const { Section, User, Module, Lesson, Mission } = models;
+export async function seedFixture({ models, issueToken }, { moduleFields, missionFields } = {}) {
+  const { Section, User, Module, Lesson, Mission, Progress } = models;
   // Both test sections are open, with TEST_SECTION_PASSWORD.
   const open = { joinPasswordHash: TEST_SECTION_PASSWORD_HASH, joinPasswordSetAt: new Date() };
   const [sectionA, sectionB] = await Section.create([{ sectionName: 'Test A', ...open }, { sectionName: 'Test B', ...open }]);
@@ -84,7 +84,7 @@ export async function seedFixture({ models, issueToken }) {
   const teachA = await make('instructor', 'TeachA', { assignedSectionIds: [sectionA._id], canEditCourseContent: true });
   await Section.updateOne({ _id: sectionA._id }, { instructorId: teachA._id });
 
-  const module = await Module.create({ moduleNumber: 1, title: 'Test module', gameType: 'decision-making' });
+  const module = await Module.create({ moduleNumber: 1, title: 'Test module', gameType: 'decision-making', ...moduleFields });
   const lesson = await Lesson.create({ moduleId: module._id, lessonNumber: 1, title: 'Test lesson' });
   const mission = await Mission.create({
     lessonId: lesson._id,
@@ -94,7 +94,15 @@ export async function seedFixture({ models, issueToken }) {
       title: 'Test mission',
       scenarios: [{ id: 's1', choices: [{ id: 'good', points: 100 }, { id: 'bad', points: 0 }] }],
     },
+    ...missionFields,
   });
+  // The shared fixture is an open, playable topic; lock-specific tests clear
+  // this row when they need to exercise the server-side prerequisite guard.
+  await Progress.create([
+    { studentId: ana._id, lessonId: lesson._id, status: 'completed' },
+    { studentId: ben._id, lessonId: lesson._id, status: 'completed' },
+    { studentId: cara._id, lessonId: lesson._id, status: 'completed' },
+  ]);
 
   return {
     sectionA,

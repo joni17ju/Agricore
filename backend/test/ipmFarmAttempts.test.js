@@ -27,8 +27,8 @@ after(async () => {
 });
 beforeEach(async () => {
   await Promise.all(Object.values(ctx.models).filter((m) => m?.deleteMany).map((m) => m.deleteMany({})));
-  fx = await seedFixture(ctx);
-  mission = await ctx.models.Mission.create({ lessonId: fx.lesson._id, levelNumber: 2, maxXP: 250, gameType: 'ipm-farm', scenarioData: LV1 });
+  fx = await seedFixture(ctx, { missionFields: { maxXP: 250, gameType: 'ipm-farm', scenarioData: LV1 } });
+  mission = fx.mission;
 });
 
 const start = async () => {

@@ -78,8 +78,8 @@ describe('an attempt started before the level was updated', () => {
   });
   beforeEach(async () => {
     await Promise.all(Object.values(ctx.models).filter((m) => m?.deleteMany).map((m) => m.deleteMany({})));
-    fx = await seedFixture(ctx);
-    mission = await ctx.models.Mission.create({ lessonId: fx.lesson._id, levelNumber: 2, maxXP: 200, gameType: 'photo-labelling', scenarioData: SAMPLE });
+    fx = await seedFixture(ctx, { missionFields: { maxXP: 200, gameType: 'photo-labelling', scenarioData: SAMPLE } });
+    mission = fx.mission;
   });
 
   test('is refused with 409 "please start again" on check, hint and submit, and records nothing', async () => {

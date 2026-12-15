@@ -131,8 +131,8 @@ describe('Plant Clinic attempts', () => {
   });
   beforeEach(async () => {
     await Promise.all(Object.values(ctx.models).filter((m) => m?.deleteMany).map((m) => m.deleteMany({})));
-    fx = await seedFixture(ctx);
-    mission = await ctx.models.Mission.create({ lessonId: fx.lesson._id, levelNumber: 2, maxXP: 150, gameType: 'plant-clinic', scenarioData: L1 });
+    fx = await seedFixture(ctx, { missionFields: { maxXP: 150, gameType: 'plant-clinic', scenarioData: L1 } });
+    mission = fx.mission;
   });
 
   const start = async (token = fx.tokens.ana) => {
@@ -342,8 +342,8 @@ describe('Plant Clinic: one journal page at a time', () => {
   });
   beforeEach(async () => {
     await Promise.all(Object.values(c3.models).filter((m) => m?.deleteMany).map((m) => m.deleteMany({})));
-    f3 = await seedFixture(c3);
-    m3 = await c3.models.Mission.create({ lessonId: f3.lesson._id, levelNumber: 2, maxXP: 150, gameType: 'plant-clinic', scenarioData: L1 });
+    f3 = await seedFixture(c3, { missionFields: { maxXP: 150, gameType: 'plant-clinic', scenarioData: L1 } });
+    m3 = f3.mission;
   });
   const begin = async (token = f3.tokens.ana) => {
     const r = await c3.call('POST', '/missionAttempts/start', { token, body: { missionId: m3._id } });
@@ -555,8 +555,8 @@ describe('Plant Clinic tutorial and the server', () => {
     await c2?.stop();
   });
   test('the practice plant cannot spend a tool use, a hint or reach a journal on the server', async () => {
-    f2 = await seedFixture(c2);
-    m = await c2.models.Mission.create({ lessonId: f2.lesson._id, levelNumber: 3, maxXP: 150, gameType: 'plant-clinic', scenarioData: L1 });
+    f2 = await seedFixture(c2, { missionFields: { maxXP: 150, gameType: 'plant-clinic', scenarioData: L1 } });
+    m = f2.mission;
     const s = await c2.call('POST', '/missionAttempts/start', { token: f2.tokens.ana, body: { missionId: m._id } });
     await ageSession(c2.models, s.body.attemptId);
     const r = await c2.call('POST', `/missionAttempts/${s.body.attemptId}/clinic/tool`, { token: f2.tokens.ana, body: { plantId: 'practice', tool: 'stem' } });

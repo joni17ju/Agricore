@@ -130,8 +130,8 @@ describe('Plant Clinic: counting on the server, older attempts, XP recorded', ()
   });
   beforeEach(async () => {
     await Promise.all(Object.values(ctx.models).filter((m) => m?.deleteMany).map((m) => m.deleteMany({})));
-    fx = await seedFixture(ctx);
-    mission = await ctx.models.Mission.create({ lessonId: fx.lesson._id, levelNumber: 2, maxXP: 150, gameType: 'plant-clinic', scenarioData: L1 });
+    fx = await seedFixture(ctx, { missionFields: { maxXP: 150, gameType: 'plant-clinic', scenarioData: L1 } });
+    mission = fx.mission;
   });
   const begin = async () => {
     const r = await ctx.call('POST', '/missionAttempts/start', { token: fx.tokens.ana, body: { missionId: mission._id } });

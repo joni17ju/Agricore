@@ -73,6 +73,7 @@ describe('unpublished levels on the server', () => {
 
   test('an earlier attempt and its XP on the hidden level stay; module clearing counts published levels only', async () => {
     await ctx.models.MissionAttempt.create({ studentId: fx.ana._id, missionId: hidden._id, score: 90, xpEarned: 135, isPassed: true, timeSpentSeconds: 60, attemptedAt: new Date() });
+    await ctx.models.MissionAttempt.create({ studentId: fx.ana._id, missionId: fx.mission._id, score: 90, xpEarned: 1, isPassed: true, timeSpentSeconds: 60 });
     const s = await ctx.call('POST', '/missionAttempts/start', { token: fx.tokens.ana, body: { missionId: shown._id } });
     await ageSession(ctx.models, s.body.attemptId);
     const r = await ctx.call('POST', '/missionAttempts', { token: fx.tokens.ana, body: { attemptId: s.body.attemptId, studentId: fx.ana._id, missionId: shown._id, answers: { choices: { s1: 'c1' } }, timeSpentSeconds: 30 } });
@@ -80,8 +81,6 @@ describe('unpublished levels on the server', () => {
     const attempts = await ctx.models.MissionAttempt.find({ studentId: fx.ana._id }).lean();
     assert.equal(attempts.find((a) => String(a.missionId) === String(hidden._id)).xpEarned, 135, 'the XP on the hidden level is unchanged');
     // Every published mission of the fixture module passed: cleared, whatever the hidden level holds.
-    const others = await ctx.models.Mission.find({ lessonId: fx.lesson._id, isPublished: { $ne: false }, _id: { $ne: shown._id } }).lean();
-    for (const m of others) await ctx.models.MissionAttempt.create({ studentId: fx.ana._id, missionId: m._id, score: 90, xpEarned: 1, isPassed: true, timeSpentSeconds: 60, attemptedAt: new Date() });
     const cleared = await findClearedModuleNumbers(fx.ana._id, [fx.module]);
     assert.deepEqual(cleared, [fx.module.moduleNumber]);
   });

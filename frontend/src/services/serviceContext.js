@@ -23,7 +23,7 @@
  *   - clearSessionCaches() drops everything on sign-in and sign-out.
  */
 import { ROLES, USER_STATUS } from '../constants/roles.js';
-import { buildStudentCurriculum, isPlayableMission } from '../utils/curriculum.js';
+import { buildStudentCurriculum, isPlayableMission, missionSourceLesson } from '../utils/curriculum.js';
 import { api } from './apiClient.js';
 import { ServiceError } from './serviceError.js';
 
@@ -241,7 +241,7 @@ export async function getSectionStudents(sectionId, { includeInactive = false } 
 
 /** Module and lesson a mission belongs to. */
 export function getMissionContext(mission, course) {
-  const lesson = course.lessonsById.get(String(mission.lessonId));
+  const lesson = missionSourceLesson(mission, course.lessonsById);
   const module = lesson ? course.modulesById.get(String(lesson.moduleId)) : null;
   return { lesson, module };
 }

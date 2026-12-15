@@ -46,10 +46,11 @@ after(async () => {
 });
 beforeEach(async () => {
   await Promise.all(Object.values(ctx.models).filter((m) => m?.deleteMany).map((m) => m.deleteMany({})));
-  fx = await seedFixture(ctx);
-  const m4 = await ctx.models.Module.create({ moduleNumber: 4, title: 'Weed Science', gameType: 'drag-and-drop' });
-  const lesson = await ctx.models.Lesson.create({ moduleId: m4._id, lessonNumber: 1, title: 'Weeds' });
-  mission = await ctx.models.Mission.create({ lessonId: lesson._id, levelNumber: 1, maxXP: 200, scenarioData: DND });
+  fx = await seedFixture(ctx, {
+    moduleFields: { moduleNumber: 4, title: 'Weed Science', gameType: 'drag-and-drop' },
+    missionFields: { maxXP: 200, scenarioData: DND },
+  });
+  mission = fx.mission;
 });
 
 const start = async (token = fx.tokens.ana) => {

@@ -7,12 +7,29 @@ import LessonDocument from '../common/lesson/LessonDocument.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { getVersion, listVersions, restoreVersion } from '../../services/historyService.js';
 import { RoleBadge, formatWhen } from '../instructor/EditorLine.jsx';
+import { FOUR_A_STAGES } from '../../constants/fourAs.js';
 
 // Only loaded when "Compare" is pressed.
 const CompareView = lazy(() => import('./CompareView.jsx'));
 
 const TYPE_LABEL = { created: 'Created', edited: 'Edited', restored: 'Restored', baseline: 'System copy' };
 const TYPE_TONE = { created: 'green', edited: 'blue', restored: 'amber', baseline: 'neutral' };
+const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[character]);
+
+function versionContent(version) {
+  if (version.contentFormat !== 'four-a' || !version.fourAs) return version.contentBody ?? '';
+  return FOUR_A_STAGES.map(({ key, label }) => {
+    const stage = version.fourAs[key] ?? {};
+    const interaction = stage.interaction ?? {};
+    const choices = (interaction.options ?? []).map((option) => {
+      const correct = option.id === interaction.correctOptionId || (interaction.correctOptionIds ?? []).includes(option.id);
+      return `<li>${escapeHtml(option.text)}${correct ? ' (correct)' : ''}</li>`;
+    }).join('');
+    return `<h2>${escapeHtml(label)}</h2>${stage.contentBody ?? ''}<p><strong>${escapeHtml(interaction.prompt)}</strong></p><ul>${choices}</ul><p>${escapeHtml(interaction.feedbackCorrect ?? interaction.reflectionGuidance)}</p>`;
+  }).join('');
+}
 
 /**
  * The version history of a lesson or module, in a drawer at the right edge
@@ -142,7 +159,7 @@ export function VersionsPanel({ active = true, kind, id, canRestore = true, onRe
           {mode === 'preview' && (
             <div className="history-view__preview" aria-label={`Version ${selected.versionNumber}, read only`}>
               {kind === 'lesson' ? (
-                <LessonDocument kicker={`Version ${selected.versionNumber} · read only`} title={selected.title} titleAs="h3" html={selected.contentBody} mediaAssets={selected.mediaAssets ?? []} theme={selected.theme} />
+                <LessonDocument kicker={`Version ${selected.versionNumber} · read only`} title={selected.title} titleAs="h3" html={selected.contentBody} fourAs={selected.contentFormat === 'four-a' ? selected.fourAs : null} mediaAssets={selected.mediaAssets ?? []} theme={selected.theme} />
               ) : (
                 <div className="history-module">
                   <h3>{selected.title}</h3>
@@ -157,10 +174,10 @@ export function VersionsPanel({ active = true, kind, id, canRestore = true, onRe
                 versionNumber={selected.versionNumber}
                 oldTitle={selected.title}
                 newTitle={current.title}
-                oldHtml={kind === 'lesson' ? selected.contentBody : `<p>Cover: ${selected.coverImage ? 'a picture' : 'standard picture'}</p>`}
+                oldHtml={kind === 'lesson' ? versionContent(selected) : `<p>Cover: ${selected.coverImage ? 'a picture' : 'standard picture'}</p>`}
                 oldMedia={kind === 'lesson' ? selected.mediaAssets : null}
                 newMedia={kind === 'lesson' ? current.mediaAssets : null}
-                newHtml={kind === 'lesson' ? current.contentBody : `<p>Cover: ${current.coverImage ? (current.coverImage === selected.coverImage ? 'a picture' : 'a different picture') : 'standard picture'}</p>`}
+                newHtml={kind === 'lesson' ? versionContent(current) : `<p>Cover: ${current.coverImage ? (current.coverImage === selected.coverImage ? 'a picture' : 'a different picture') : 'standard picture'}</p>`}
               />
             </Suspense>
           )}

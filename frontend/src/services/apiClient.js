@@ -122,15 +122,16 @@ function waitForServer() {
 /** Raised once when a signed-in session stops being valid, so the app can say so and keep the student's place. */
 export const SESSION_EXPIRED_EVENT = 'agricore:session-expired';
 
-async function send(path, { method, body }) {
+async function send(path, { method, body, headers = {}, serialize = true }) {
   const token = getToken();
   return fetch(`${BASE_URL}${path}`, {
     method,
     headers: {
-      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      ...(body === undefined ? {} : serialize ? { 'Content-Type': 'application/json' } : {}),
+      ...headers,
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined ? undefined : serialize ? JSON.stringify(body) : body,
   });
 }
 
@@ -188,13 +189,13 @@ async function call(path, { method = 'GET', body } = {}) {
   return request(path, { method, body });
 }
 
-async function request(path, { method = 'GET', body } = {}) {
+async function request(path, { method = 'GET', body, responseType = 'json', headers, serialize } = {}) {
   const hadToken = Boolean(getToken());
-  const response = await sendWithRetry(path, { method, body });
+  const response = await sendWithRetry(path, { method, body, headers, serialize });
 
   if (response.status === 204) return null;
 
-  const text = await response.text();
+  const text = response.ok && responseType === 'blob' ? '' : await response.text();
   let data = null;
   if (text) {
     try {
@@ -226,6 +227,7 @@ async function request(path, { method = 'GET', body } = {}) {
     throw error;
   }
 
+  if (responseType === 'blob') return response.blob();
   return data;
 }
 
@@ -244,4 +246,14 @@ export const api = {
   patch: (path, body) => call(path, { method: 'PATCH', body }),
   put: (path, body) => call(path, { method: 'PUT', body }),
   del: (path) => call(path, { method: 'DELETE' }),
+  uploadPdf: (path, file) => request(path, {
+    method: 'POST',
+    body: file,
+    serialize: false,
+    headers: {
+      'Content-Type': 'application/pdf',
+      'X-File-Name': encodeURIComponent(file.name),
+    },
+  }),
+  downloadPdf: (path) => request(path, { method: 'GET', responseType: 'blob' }),
 };

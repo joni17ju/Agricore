@@ -57,12 +57,30 @@ export function getModuleGameMissions(missions, moduleLessons) {
   return moduleLessons.flatMap((lesson) => getLessonGameMissions(missions, lesson._id));
 }
 
+/** The source topic can be outside the student's assigned lesson list. */
+export function missionSourceLesson(mission, lessonsById) {
+  return lessonsById.get(String(mission.lessonId)) ?? (mission.moduleId ? {
+    _id: mission.lessonId,
+    moduleId: mission.moduleId,
+    lessonNumber: mission.lessonNumber ?? 0,
+    title: mission.lessonTitle ?? 'Topic not included in this syllabus',
+  } : undefined);
+}
+
 /**
  * The module's one mission: its levels in play order (main game first, then
  * "Review scenarios"), each with the topic it belongs to.
  */
 export function orderModuleMissionLevels(module, moduleLessons, missions) {
-  const all = moduleLessons.flatMap((lesson) => getLessonGameMissions(missions, lesson._id).map((mission) => ({ mission, lesson })));
+  const lessonById = new Map(moduleLessons.map((lesson) => [String(lesson._id), lesson]));
+  const all = missions
+    .filter((mission) => isPlayableMission(mission)
+      && (lessonById.has(String(mission.lessonId)) || String(mission.moduleId ?? '') === String(module._id)))
+    .map((mission) => ({
+      mission,
+      lesson: missionSourceLesson(mission, lessonById),
+    }))
+    .sort((a, b) => a.lesson.lessonNumber - b.lesson.lessonNumber || a.mission.levelNumber - b.mission.levelNumber);
   const main = all.filter((x) => isMainGameLevel(module, x.mission));
   const review = all.filter((x) => !isMainGameLevel(module, x.mission));
   return [...main.map((x) => ({ ...x, kind: 'main' })), ...review.map((x) => ({ ...x, kind: 'review' }))]

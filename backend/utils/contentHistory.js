@@ -38,6 +38,8 @@ export function lessonSnapshot(lesson) {
   return {
     title: lesson.title ?? '',
     contentBody: lesson.contentBody ?? '',
+    contentFormat: lesson.contentFormat ?? 'legacy',
+    fourAs: lesson.fourAs ? (typeof lesson.fourAs.toObject === 'function' ? lesson.fourAs.toObject() : lesson.fourAs) : null,
     theme: normalizeLessonTheme(lesson.theme),
     mediaAssets: cleanMedia(lesson.mediaAssets),
   };
@@ -54,6 +56,7 @@ export function lessonChangedFields(before, after) {
   const fields = [];
   if (before.title !== after.title) fields.push('title');
   if (before.contentBody !== after.contentBody) fields.push('content');
+  if ((before.contentFormat ?? 'legacy') !== (after.contentFormat ?? 'legacy') || !sameJson(before.fourAs ?? null, after.fourAs ?? null)) fields.push('fourAs');
   if (before.theme !== after.theme) fields.push('theme');
   if (!sameJson(before.mediaAssets, after.mediaAssets)) fields.push('media');
   return fields;
@@ -157,12 +160,12 @@ async function ensureBaseline(kind, id, before) {
  * new item), `after` the item as saved. Returns { version, merged } or null
  * when nothing changed.
  */
-async function recordChange(kind, { id, title, before, after, actor, changeType, changeNote = '' }) {
+async function recordChange(kind, { id, title, before, after, actor, changeType, changeNote = '', stampCreator = true }) {
   const { changed } = KINDS[kind];
   if (changeType === 'created') {
     const version = await addVersion(kind, id, after, { actor, changeType: 'created', changeNote: changeNote || 'First version', isOriginal: true });
     await logActivity({ entityType: kind, entityId: id, entityTitle: title, action: 'create', actor, summary: `Created the ${kind} "${title}".`, changedFields: [] });
-    await stampEditor(kind, id, actor, { created: true });
+    await stampEditor(kind, id, actor, { created: stampCreator });
     return { version, merged: false };
   }
 
@@ -186,7 +189,7 @@ export const recordModuleChange = (args) => recordChange('module', args);
 /** A version list without the heavy content, newest first. */
 export function listVersions(kind, id) {
   const { Model, key } = KINDS[kind];
-  const light = kind === 'lesson' ? '-contentBody -mediaAssets' : '-coverImage';
+  const light = kind === 'lesson' ? '-contentBody -mediaAssets -fourAs' : '-coverImage';
   return Model.find({ [key]: id }).select(light).sort({ versionNumber: -1 }).lean();
 }
 

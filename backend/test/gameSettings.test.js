@@ -24,6 +24,9 @@ beforeEach(async () => {
   // Two levels in the fixture lesson (level 1 is the fixture's own); scores of 75 are easy to make.
   quiz = await models.Mission.create({ lessonId: fx.lesson._id, levelNumber: 2, maxXP: 100, scenarioData: four('Quiz') });
   quiz2 = await models.Mission.create({ lessonId: fx.lesson._id, levelNumber: 3, maxXP: 100, scenarioData: four('Quiz two') });
+  await models.MissionAttempt.create([fx.ana, fx.ben, fx.cara].map((student) => ({
+    studentId: student._id, missionId: fx.mission._id, score: 100, xpEarned: 100, isPassed: true, timeSpentSeconds: 60,
+  })));
 });
 
 const put = (token, missionId, sectionId, values) => ctx.call('PUT', `/game-settings/${missionId}`, { token, body: { sectionId, values } });
@@ -57,7 +60,7 @@ describe('game settings', () => {
     assert.equal(row.isPassed, true);
     assert.deepEqual(row.settingsUsed, { passMark: 70, published: true });
     const fail = await play(fx.tokens.ben, fx.ben, quiz._id, 2); // 50
-    assert.equal((await ctx.models.MissionAttempt.findOne({ studentId: fx.ben._id }).lean()).isPassed, false);
+    assert.equal((await ctx.models.MissionAttempt.findOne({ studentId: fx.ben._id, missionId: quiz._id }).lean()).isPassed, false);
     assert.equal(fail.status, 201);
     // The data the engines read is unchanged when nothing is set.
     const bug = { specimens: [{}, {}, {}] };
@@ -102,21 +105,21 @@ describe('game settings', () => {
     assert.equal(saved.status, 200);
     assert.deepEqual(saved.body.changes.map((c) => [c.key, c.from, c.to]), [['passMark', 70, 80]]);
     // The old attempt is untouched.
-    const first = await ctx.models.MissionAttempt.findOne({ studentId: fx.ana._id }).lean();
+    const first = await ctx.models.MissionAttempt.findOne({ studentId: fx.ana._id, missionId: quiz._id }).lean();
     assert.equal(first.isPassed, true);
     assert.equal(first.settingsUsed.passMark, 70);
     // The game started before the change still uses 70.
     await ageSession(ctx.models, started.body.attemptId, 60);
     const choices = { s1: 'good', s2: 'good', s3: 'good', s4: 'bad' };
     await ctx.call('POST', '/missionAttempts', { token: fx.tokens.ben, body: { attemptId: started.body.attemptId, studentId: fx.ben._id, missionId: quiz._id, answers: { choices }, timeSpentSeconds: 60 } });
-    assert.equal((await ctx.models.MissionAttempt.findOne({ studentId: fx.ben._id }).lean()).isPassed, true);
+    assert.equal((await ctx.models.MissionAttempt.findOne({ studentId: fx.ben._id, missionId: quiz._id }).lean()).isPassed, true);
     // A new game in section A uses 80; section B keeps 70.
     await play(fx.tokens.ana, fx.ana, quiz._id, 3);
     const second = await ctx.models.MissionAttempt.findOne({ studentId: fx.ana._id }).sort({ attemptedAt: -1, _id: -1 }).lean();
     assert.equal(second.isPassed, false);
     assert.equal(second.settingsUsed.passMark, 80);
     await play(fx.tokens.cara, fx.cara, quiz._id, 3);
-    assert.equal((await ctx.models.MissionAttempt.findOne({ studentId: fx.cara._id }).lean()).isPassed, true);
+    assert.equal((await ctx.models.MissionAttempt.findOne({ studentId: fx.cara._id, missionId: quiz._id }).lean()).isPassed, true);
     // The start reply shows the effective values (for the game intro).
     assert.equal((await start(fx.tokens.ana, quiz._id)).body.settings.passMark, 80);
     const log = await ctx.models.ActivityLog.findOne({ entityType: 'gameSettings' }).lean();

@@ -39,6 +39,22 @@ const T = () => fx.tokens.teachA;
 const versions = (lessonId = fx.lesson._id) => ctx.models.LessonVersion.find({ lessonId }).sort({ versionNumber: 1 }).lean();
 const logs = (filter = {}) => ctx.models.ActivityLog.find(filter).sort({ at: 1 }).lean();
 const editLesson = (body, token = T(), id = fx.lesson._id) => ctx.call('PATCH', `/lessons/${id}`, { token, body });
+const completeStages = () => Object.fromEntries(['activity', 'analysis', 'abstraction', 'application'].map((key) => [
+  key,
+  {
+    contentBody: `<p>${key} lesson content</p>`,
+    interaction: key === 'analysis'
+      ? { type: 'reflection', prompt: 'What evidence matters?', reflectionGuidance: 'Compare the evidence before deciding.' }
+      : {
+          type: key === 'application' ? 'scenario' : 'choice',
+          prompt: `Check ${key}`,
+          options: [{ id: 'right', text: 'Correct' }, { id: 'wrong', text: 'Try again' }],
+          correctOptionId: 'right',
+          feedbackCorrect: 'Correct.',
+          feedbackIncorrect: 'Review the stage and try again.',
+        },
+  },
+]));
 /** Moves every version and log entry back in time, as if the last save was long ago. */
 const ageHistory = (ms = MERGE_WINDOW_MS + 1000) => Promise.all([
   ctx.models.LessonVersion.collection.updateMany({}, [{ $set: { editedAt: { $subtract: ['$editedAt', ms] } } }]),
@@ -47,11 +63,21 @@ const ageHistory = (ms = MERGE_WINDOW_MS + 1000) => Promise.all([
 ]);
 
 describe('lesson versions', () => {
-  test('creating a lesson makes version 1 (original) and a log entry', async () => {
+  test('a new lesson stays a private 4 A’s draft until it is published into version 1', async () => {
     const r = await ctx.call('POST', '/lessons', { token: T(), body: { moduleId: String(fx.module._id), title: 'New one', contentBody: '<p>Hello</p>' } });
     assert.equal(r.status, 201);
+    assert.equal(r.body.contentFormat, 'four-a');
+    assert.equal(r.body.isPublished, false);
+    assert.equal((await versions(r.body._id)).length, 0);
+    const updated = await ctx.call('PATCH', `/lessons/${r.body._id}/four-a-draft`, {
+      token: T(),
+      body: { title: 'New one', fourAs: completeStages(), baseDraftRevision: 0 },
+    });
+    assert.equal(updated.status, 200);
+    const published = await ctx.call('POST', `/lessons/${r.body._id}/four-a-publish`, { token: T() });
+    assert.equal(published.status, 200);
     const [v1] = await versions(r.body._id);
-    assert.deepEqual([v1.versionNumber, v1.changeType, v1.isOriginal, v1.editorName, v1.contentBody], [1, 'created', true, 'TeachA Tester', '<p>Hello</p>']);
+    assert.deepEqual([v1.versionNumber, v1.changeType, v1.isOriginal, v1.editorName, v1.contentFormat, v1.fourAs.activity.contentBody], [1, 'created', true, 'TeachA Tester', 'four-a', '<p>activity lesson content</p>']);
     const [log] = await logs({ entityId: v1.lessonId });
     assert.deepEqual([log.action, log.entityType, log.actorName, log.actorRole], ['create', 'lesson', 'TeachA Tester', 'instructor']);
   });

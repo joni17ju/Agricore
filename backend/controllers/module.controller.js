@@ -7,16 +7,26 @@ import { withActorNames, withEditorNames } from '../utils/editorNames.js';
 /** Staff (instructors) see who created and last edited an item; students never do. */
 const isStaff = (user) => Boolean(user) && user.role !== 'student';
 import { actorOf, assertNotOutdated, cleanChangeNote, currentVersionNumber, stampEditor, getVersion, listVersions, logActivity, moduleSnapshot, recordModuleChange } from '../utils/contentHistory.js';
+import { studentSyllabusScope } from '../utils/studentSyllabus.js';
 
 /** GET /api/modules */
 export async function listModules(req, res) {
-  if (!isStaff(req.user)) return res.json(await Module.find().sort({ moduleNumber: 1 }).lean());
+  if (!isStaff(req.user)) {
+    const syllabus = await studentSyllabusScope(req.user);
+    const filter = syllabus ? { _id: { $in: [...syllabus.moduleIds] } } : {};
+    return res.json(await Module.find(filter).sort({ moduleNumber: 1 }).lean());
+  }
   res.json(await withEditorNames(await Module.find().select(EDITOR_SELECT).sort({ moduleNumber: 1 }).lean()));
 }
 
 /** GET /api/modules/:id */
 export async function getModule(req, res) {
-  if (!isStaff(req.user)) return res.json(await findOr404(Module, req.params.id, 'Module'));
+  if (!isStaff(req.user)) {
+    const module = await findOr404(Module, req.params.id, 'Module');
+    const syllabus = await studentSyllabusScope(req.user);
+    if (syllabus && !syllabus.moduleIds.has(String(module._id))) throw httpError(404, 'Module not found.');
+    return res.json(module);
+  }
   const module = await Module.findById(toObjectId(req.params.id, 'Module id')).select(EDITOR_SELECT).lean();
   if (!module) throw httpError(404, 'Module not found.');
   res.json({ ...(await withEditorNames(module)), currentVersion: await currentVersionNumber('module', module._id) });

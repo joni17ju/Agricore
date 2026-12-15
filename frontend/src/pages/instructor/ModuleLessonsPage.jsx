@@ -130,9 +130,8 @@ export default function ModuleLessonsPage() {
           const lesson = await createLesson({
             moduleId,
             title,
-            // The description becomes the lesson's opening paragraph, which is
-            // also what students see as the topic summary.
-            contentBody: description.trim() ? `<p>${description.trim()}</p>` : '<p>Write the lesson content here.</p>',
+            // Author-entered text starts the Activity stage of the private 4 A’s draft.
+            contentBody: description.trim() ? `<p>${description.trim()}</p>` : '',
           });
           toast.success('Lesson created. Now add its content.');
           navigate(`/instructor/modules/${moduleId}/lessons/${lesson._id}`);
@@ -411,9 +410,9 @@ function AddLessonModal({ isOpen, moduleTitle, onClose, onCreate }) {
           onChange={(event) => setForm({ ...form, description: event.target.value })}
           placeholder="One or two sentences on what this lesson covers."
           rows={3}
-          hint="Becomes the lesson's opening paragraph and the summary students see."
+          hint="Starts the Activity stage. Add all four stages and their interactions before publishing."
         />
-        <p className="text-sm text-muted">The lesson is added at the end of the module. You can write the full content next.</p>
+        <p className="text-sm text-muted">The new lesson is a private draft and stays hidden from students until all four stages are complete and published.</p>
       </div>
     </Modal>
   );
