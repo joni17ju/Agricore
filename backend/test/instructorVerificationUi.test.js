@@ -412,6 +412,80 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
     }
   });
 
+  test('syllabus toolbar has identical bounds across Shared Course, published and draft selections', async () => {
+    const routes = [
+      ['GET', '/syllabus/overview', () => ({ body: {
+        syllabus: { versionNumber: 1 },
+        versions: [
+          { _id: 'p1', versionNumber: 1, title: 'Official Crop Protection Curriculum and Instructional Framework for an Extended Academic Year', status: 'current', mapping: [{ moduleId: 'm1', lessonIds: ['l1'] }] },
+          { _id: 'd2', versionNumber: 2, title: 'Draft for review', status: 'draft', mapping: [] },
+        ],
+      } })],
+      ...course(true),
+      ['GET', '/modules/archived', () => ({ body: [] })],
+    ];
+    const { page, errors } = await open('login', routes, { at: '/instructor/modules', token: 'tok' });
+    try {
+      const css = ['components/common/common.css', 'components/common/syllabus.css'];
+      await page.addStyleTag({ content: css.map((file) => fs.readFileSync(path.join(FRONTEND, 'src', file), 'utf8')).join('\n') });
+      await page.addStyleTag({ content: `
+        #root { margin-left: var(--sidebar-width); padding: var(--space-6); }
+        @media (max-width: 1024px) { #root { margin-left: var(--sidebar-rail); } }
+        @media (max-width: 768px) { #root { margin-left: 0; padding: var(--space-4) var(--space-3); } }
+      ` });
+      await page.waitForFunction(() => document.querySelector('.course-syllabus select')?.value === 'p1');
+      const selections = [
+        { name: 'shared', id: '', status: 'Unversioned', counts: '1 module · 2 lessons', action: 'View Syllabus' },
+        { name: 'published', id: 'p1', status: 'Published', counts: '1 module · 1 lesson', action: 'View Syllabus' },
+        { name: 'draft', id: 'd2', status: 'Draft', counts: '0 modules · 0 lessons', action: 'Edit Syllabus' },
+      ];
+      for (const width of [1440, 820, 360, 320]) {
+        await page.setViewport({ width, height: 900 });
+        let baseline;
+        for (const selection of selections) {
+          await page.select('.course-syllabus select', selection.id);
+          const details = await page.$eval('.course-syllabus', (card) => {
+            const width = card.getBoundingClientRect().width;
+            const controls = [...card.querySelectorAll('.course-syllabus__actions .btn, .course-syllabus__picker select')];
+            const view = card.querySelector('.course-syllabus__view button');
+            const bounds = (el) => {
+              const { x, y, width, height } = el.getBoundingClientRect();
+              return [x, y, width, height].map((value) => Math.round(value * 100) / 100);
+            };
+            return {
+              layout: [bounds(card), ...controls.map(bounds)],
+              fits: card.scrollWidth <= Math.ceil(width),
+              title: card.querySelector('.course-syllabus__title').title,
+              status: card.querySelector('.course-syllabus__selection .pill').innerText,
+              counts: card.querySelector('.course-syllabus__meta > span').innerText,
+              action: view.innerText,
+              disabled: view.disabled,
+            };
+          });
+          baseline ??= details.layout;
+          assert.deepEqual(details.layout, baseline, `${selection.name} layout at ${width}px`);
+          assert.ok(details.fits, `${selection.name} fits the card at ${width}px`);
+          assert.equal(details.status, selection.status);
+          assert.equal(details.counts, selection.counts);
+          assert.equal(details.action, selection.action);
+          assert.equal(details.disabled, selection.name === 'shared');
+          assert.ok(details.layout.slice(1).every((control) => control[3] === 44), 'consistent control heights');
+          if (selection.name === 'published') assert.match(details.title, /Extended Academic Year$/);
+          if (process.env.AGRICORE_SYLLABUS_SCREENSHOTS && width !== 320) {
+            const card = await page.$('.course-syllabus');
+            await card.screenshot({ path: path.join(process.env.AGRICORE_SYLLABUS_SCREENSHOTS, `${width}-${selection.name}.png`) });
+          }
+        }
+      }
+      await page.select('.course-syllabus select', '');
+      await page.focus('.course-syllabus__view');
+      assert.equal(await page.$eval('.course-syllabus__view [role="tooltip"]', (tooltip) => getComputedStyle(tooltip).visibility), 'visible');
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  });
+
   test('dedicated syllabus dialogs preserve mapped cards, editing, publication and assignment', async () => {
     const routes = [
       ['GET', '/syllabus/overview', () => ({ body: { versions: [
@@ -486,9 +560,9 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
       };
       const css = ['components/common/common.css', 'components/common/syllabus.css', 'components/history/history.css'];
       await page.addStyleTag({ content: css.map((file) => fs.readFileSync(path.join(FRONTEND, 'src', file), 'utf8')).join('\n') });
-      await waitText(page, 'v3.0 Official syllabus');
+      await waitText(page, 'v3.0 · Official syllabus');
       assert.match(await page.$eval('.course-syllabus', (card) => card.innerText), /1 module · 1 lesson/);
-      await waitText(page, 'Historical lesson content is unavailable here.');
+      assert.match(await page.$eval('.course-syllabus__meta [role="tooltip"]', (tooltip) => tooltip.textContent), /Historical lesson content is unavailable here/);
       assert.ok(await page.$('.module-grid .module-card__cover'));
       assert.deepEqual(await page.$$eval('.module-grid .syllabus-card-lessons li', (items) => items.map((item) => item.textContent)), ['First lesson']);
       await clickButton(page, 'View Syllabus');
@@ -559,7 +633,7 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
       await clickButton(page, 'Review & Publish');
       await waitText(page, 'Publishing locks this curriculum mapping.');
       await clickButton(page, 'Publish version');
-      await page.waitForFunction(() => document.querySelector('.course-syllabus').innerText.includes('v4.0'));
+      await page.waitForFunction(() => document.querySelector('.course-syllabus__selection .pill').innerText === 'Published');
       await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
       await clickButton(page, 'Batch Assignments');
       await waitText(page, 'Assign v4.0');

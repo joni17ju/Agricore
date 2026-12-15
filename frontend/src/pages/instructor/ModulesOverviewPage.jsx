@@ -1,10 +1,11 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useId, useState } from 'react';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { getCourseStructure } from '../../services/moduleService.js';
 import { ErrorState, LoadingState, PageHeader, StatusPill } from '../../components/common/Display.jsx';
 import Button from '../../components/common/Button.jsx';
 import Card from '../../components/common/Card.jsx';
+import Icon from '../../components/common/Icon.jsx';
 import { SelectInput } from '../../components/common/Form.jsx';
 import Modal from '../../components/common/Modal.jsx';
 import AddModuleTile from '../../components/instructor/AddModuleTile.jsx';
@@ -24,50 +25,76 @@ const SyllabusPdfViewer = lazy(() => import('../../components/instructor/Syllabu
 const statusLabel = { current: 'Published', draft: 'Draft', archived: 'Archived' };
 const dialogTitle = { assignments: 'Batch Assignments', history: 'Version History', edit: 'Edit Syllabus', new: 'New Version', pdf: 'View Syllabus' };
 
-function CourseSyllabusOverview({ structure, canEdit, catalog, version, onSelect, onVersionChange }) {
+function CourseSyllabusOverview({ structure, canEdit, catalog, version, curriculum, onSelect, onVersionChange }) {
   const { data, error, reload } = catalog;
   const [dialog, setDialog] = useState(null);
+  const headingId = useId();
+  const detailsId = useId();
+  const unavailableId = useId();
   const closeDialog = () => setDialog(null);
   const versions = data?.versions ?? [];
-  const syllabus = data?.syllabus;
+  const modules = curriculum.length;
+  const lessons = curriculum.reduce((count, entry) => count + entry.lessons.length, 0);
+  const selectedTitle = version ? `${formatSyllabusVersion(version.versionNumber)} · ${version.title}` : 'Shared Course';
+  const modeLabel = version ? statusLabel[version.status] : 'Unversioned';
+  const isDraft = version?.status === 'draft';
 
   return (
     <>
-      <Card className="course-syllabus" title="Course Syllabus" icon="book">
-        <div className="course-syllabus__body">
-          <div>
-            <p className="course-syllabus__name">{COURSE_NAME}</p>
-            {syllabus ? (
-              <div className="course-syllabus__details">
-                <span><strong>{formatSyllabusVersion(syllabus.versionNumber)}</strong> {syllabus.title}</span>
-                <StatusPill tone={syllabus.status === 'current' ? 'green' : 'neutral'}>
-                  {syllabus.status === 'current' ? 'Published' : syllabus.status}
-                </StatusPill>
-                <span className="text-muted">{syllabus.moduleCount} {syllabus.moduleCount === 1 ? 'module' : 'modules'} · {syllabus.lessonCount} {syllabus.lessonCount === 1 ? 'lesson' : 'lessons'}</span>
-              </div>
-            ) : (
-              <p className="text-muted text-sm" role="status">
-                {error ? 'Syllabus overview unavailable.' : data ? 'No syllabus has been published yet.' : 'Loading syllabus overview…'}
-              </p>
-            )}
+      <Card className="course-syllabus" aria-labelledby={headingId}>
+        <header className="course-syllabus__header">
+          <div className="course-syllabus__identity">
+            <span className="course-syllabus__icon"><Icon name="book" size={20} /></span>
+            <div>
+              <h2 id={headingId}>Course Syllabus</h2>
+              <p className="course-syllabus__name">{COURSE_NAME}</p>
+            </div>
           </div>
-          <div className="course-syllabus__actions">
+          <div className="course-syllabus__selection">
+            <span className="course-syllabus__caption">Selected curriculum</span>
+            <div className="course-syllabus__summary">
+              <strong className="course-syllabus__title" title={selectedTitle} aria-live="polite">{selectedTitle}</strong>
+              <StatusPill tone={isDraft ? 'blue' : version?.status === 'current' ? 'green' : 'neutral'}>{modeLabel}</StatusPill>
+            </div>
+            <div className="course-syllabus__meta">
+              <span>{modules} {modules === 1 ? 'module' : 'modules'} · {lessons} {lessons === 1 ? 'lesson' : 'lessons'}</span>
+              <button type="button" className="course-syllabus__info" aria-label="About this curriculum" aria-describedby={detailsId}>
+                <Icon name="info" size={15} />
+              </button>
+              <span className="course-syllabus__tooltip" role="tooltip" id={detailsId}>
+                {version ? 'Card details reflect the shared course. Historical lesson content is unavailable here.' : 'Shared Course shows the live curriculum independently of syllabus versions.'}
+              </span>
+            </div>
+          </div>
+        </header>
+        <div className="course-syllabus__toolbar">
+          <div className="course-syllabus__picker">
             <SelectInput label="Curriculum version" value={version?._id ?? ''} onChange={(event) => onSelect(event.target.value)}
               options={[
-                { value: '', label: 'Shared course' },
+                { value: '', label: 'Shared Course' },
                 ...versions.map((item) => ({ value: item._id, label: `${formatSyllabusVersion(item.versionNumber)} · ${item.title} · ${statusLabel[item.status]}` })),
               ]} />
-            {error && <Button size="sm" variant="ghost" onClick={reload}>Retry syllabus overview</Button>}
-            {canEdit && <>
-              {version && (version.status === 'draft'
-                ? <Button size="sm" icon="edit" onClick={() => setDialog({ type: 'edit', version })}>Edit Syllabus</Button>
-                : <Button size="sm" icon="file" onClick={() => setDialog({ type: 'pdf', version })}>View Syllabus</Button>)}
+          </div>
+          {canEdit && (
+            <div className="course-syllabus__actions" role="group" aria-label="Syllabus actions">
+              <div className="course-syllabus__view" role={version ? undefined : 'group'} tabIndex={version ? undefined : 0}
+                aria-label={version ? undefined : 'View Syllabus unavailable'} aria-describedby={version ? undefined : unavailableId}>
+                <Button size="sm" variant="secondary" icon={isDraft ? 'edit' : 'file'} disabled={!version}
+                  onClick={() => setDialog({ type: isDraft ? 'edit' : 'pdf', version })}>
+                  {isDraft ? 'Edit Syllabus' : 'View Syllabus'}
+                </Button>
+                {!version && <span className="course-syllabus__tooltip" role="tooltip" id={unavailableId}>Select a syllabus version to view its PDF or edit a draft.</span>}
+              </div>
               <Button size="sm" variant="secondary" icon="clock" onClick={() => setDialog({ type: 'history' })}>Version History</Button>
               <Button size="sm" variant="secondary" icon="layers" onClick={() => setDialog({ type: 'assignments' })}>Batch Assignments</Button>
-              <Button size="sm" variant="secondary" icon="plus" onClick={() => setDialog({ type: 'new' })}>New Version</Button>
-            </>}
-          </div>
+              <Button size="sm" icon="plus" onClick={() => setDialog({ type: 'new' })}>New Version</Button>
+            </div>
+          )}
         </div>
+        {error && <p className="course-syllabus__notice" role="status">
+          Syllabus versions are temporarily unavailable. <Button size="sm" variant="ghost" onClick={reload}>Retry</Button>
+        </p>}
+        {data && !data.syllabus && !error && <p className="course-syllabus__notice" role="status">No syllabus has been published yet.</p>}
       </Card>
       {canEdit && (
         <Modal isOpen={dialog !== null} onClose={closeDialog} title={dialogTitle[dialog?.type]}
@@ -136,15 +163,8 @@ export default function ModulesOverviewPage() {
         subtitle="Browse the shared course or the curriculum mapped to a syllabus version."
       />
       <CourseSyllabusOverview structure={structure} canEdit={canEdit} catalog={catalog}
-        version={version} onSelect={setSelectedId} onVersionChange={updateVersion} />
+        version={version} curriculum={curriculum} onSelect={setSelectedId} onVersionChange={updateVersion} />
       {!canEdit && <ContentManagedNote />}
-      {version && (
-        <div className="syllabus-selection" role="status">
-          <strong>{formatSyllabusVersion(version.versionNumber)} · {version.title}</strong>{' '}
-          <StatusPill tone={version.status === 'draft' ? 'blue' : version.status === 'current' ? 'green' : 'neutral'}>{statusLabel[version.status]}</StatusPill>
-          <p className="text-sm text-muted">This version stores the curriculum mapping and order. Card details reflect the shared course. Historical lesson content is unavailable here.</p>
-        </div>
-      )}
       {version && curriculum.length === 0 && <p className="text-muted">No modules are mapped to this version yet.</p>}
       <div className="module-grid">
         {curriculum.map((entry, index) => (
