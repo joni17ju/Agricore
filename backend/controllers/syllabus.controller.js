@@ -58,6 +58,22 @@ async function cleanMapping(value, session = null) {
   return rows;
 }
 
+export async function getPublishedSyllabusOverview(req, res) {
+  const version = await SyllabusVersion.findOne({ status: 'current' })
+    .select('versionNumber title status mapping').lean();
+  if (!version) return res.json({ syllabus: null });
+  const { versionNumber, title, status, mapping } = version;
+  return res.json({
+    syllabus: {
+      versionNumber,
+      title,
+      status,
+      moduleCount: mapping.length,
+      lessonCount: mapping.reduce((count, row) => count + row.lessonIds.length, 0),
+    },
+  });
+}
+
 export async function listSyllabusVersions(req, res) {
   const versions = await SyllabusVersion.find().sort({ versionNumber: -1 }).lean();
   const terms = await Term.find({ syllabusVersionId: { $in: versions.map((item) => item._id) } }).select('name syllabusVersionId isCurrent endedAt').lean();

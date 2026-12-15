@@ -32,7 +32,6 @@ const navGroups = (pendingCount, canEditCourse = false) => [
       },
       { to: '/instructor/game-settings', label: 'Game settings', icon: 'settings' },
       ...(canEditCourse ? [{ to: '/instructor/course-access', label: 'Course access', icon: 'user-check' }] : []),
-      ...(canEditCourse ? [{ to: '/instructor/syllabus', label: 'Syllabus versions', icon: 'file' }] : []),
     ],
   },
   {

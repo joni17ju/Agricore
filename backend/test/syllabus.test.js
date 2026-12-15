@@ -54,6 +54,27 @@ async function setCurrentSyllabus({ pdfFileId = null } = {}) {
 }
 
 describe('syllabus versions and batch scope', () => {
+  test('the instructor overview counts only the current syllabus mapping and hides drafts', async () => {
+    assert.equal((await ctx.call('GET', '/syllabus/overview', { token: fx.tokens.ana })).status, 403);
+    await ctx.models.SyllabusVersion.create({ versionNumber: 4, title: 'Later draft' });
+    assert.deepEqual((await ctx.call('GET', '/syllabus/overview', { token: regularToken })).body, { syllabus: null });
+    await setCurrentSyllabus();
+    const overview = await ctx.call('GET', '/syllabus/overview', { token: regularToken });
+    assert.equal(overview.status, 200);
+    assert.deepEqual(overview.body, { syllabus: {
+      versionNumber: 1, title: 'Official syllabus v1', status: 'current', moduleCount: 1, lessonCount: 1,
+    } });
+    assert.equal((await ctx.call('PATCH', `/modules/${fx.module._id}`, {
+      token: fx.tokens.teachA, body: { title: 'Updated module' },
+    })).status, 200);
+    assert.equal((await ctx.call('POST', '/modules', {
+      token: fx.tokens.teachA, body: { title: 'New module', gameType: 'decision-making' },
+    })).status, 201);
+    assert.equal(await ctx.models.SyllabusVersion.countDocuments(), 2);
+    assert.deepEqual((await ctx.call('GET', '/syllabus/overview', { token: regularToken })).body, overview.body);
+    assert.equal((await ctx.call('GET', '/syllabus-versions', { token: regularToken })).status, 403);
+  });
+
   test('only Course editors manage versions, and published versions become immutable', async () => {
     assert.equal((await ctx.call('POST', '/syllabus-versions', { token: regularToken, body: { title: 'Draft syllabus' } })).status, 403);
     const made = await ctx.call('POST', '/syllabus-versions', { token: fx.tokens.teachA, body: { title: 'Official syllabus v1' } });

@@ -1,3 +1,56 @@
+.course-syllabus.card--padded {
+  padding: var(--space-3) var(--space-4);
+}
+
+.course-syllabus .card__header {
+  margin-bottom: var(--space-1);
+}
+
+.course-syllabus__body,
+.course-syllabus__details,
+.course-syllabus__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.course-syllabus__body {
+  justify-content: space-between;
+  column-gap: var(--space-4);
+}
+
+.course-syllabus__name {
+  font-weight: 600;
+}
+
+.course-syllabus__details {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.syllabus-manager,
+.syllabus-assignment {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.syllabus-manager .tabs {
+  justify-self: start;
+  flex-wrap: wrap;
+}
+
+.syllabus-manager .terms-list__main {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.syllabus-manager input[type="file"] {
+  max-width: 100%;
+}
+
 .syllabus-mapping {
   display: grid;
   gap: 1rem;
@@ -36,21 +89,4 @@
 .syllabus-acknowledgement {
   margin: 1rem 0;
   font-weight: 600;
-}
-
-.syllabus-student-map {
-  display: grid;
-  gap: 1.25rem;
-  padding-left: 1.5rem;
-}
-
-.syllabus-student-map h2 {
-  margin: 0 0 0.5rem;
-  font-size: 1.1rem;
-}
-
-.syllabus-student-map ul {
-  display: grid;
-  gap: 0.5rem;
-  padding-left: 1.25rem;
 }

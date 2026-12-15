@@ -3,6 +3,7 @@ import {
   assignSyllabusToTerm,
   createSyllabusVersion,
   getAssignedSyllabus,
+  getPublishedSyllabusOverview,
   getSyllabusVersion,
   listSyllabusVersions,
   publishSyllabusVersion,
@@ -23,6 +24,7 @@ function allowStudentOrCourseEditor(req, res, next) {
 }
 
 router.get('/syllabus/assigned', requireAuth, requireRole('student'), getAssignedSyllabus);
+router.get('/syllabus/overview', requireAuth, requireRole('instructor'), getPublishedSyllabusOverview);
 router.get('/syllabus-versions', ...editor, listSyllabusVersions);
 router.post('/syllabus-versions', ...editor, createSyllabusVersion);
 router.get('/syllabus-versions/:id', ...editor, getSyllabusVersion);

@@ -55,8 +55,6 @@ const SectionsPage = lazy(() => import('../pages/instructor/SectionsPage.jsx'));
 const StudentPerformancePage = lazy(() => import('../pages/instructor/StudentPerformancePage.jsx'));
 const InstructorLeaderboardPage = lazy(() => import('../pages/instructor/InstructorLeaderboardPage.jsx'));
 const InstructorProfilePage = lazy(() => import('../pages/instructor/InstructorProfilePage.jsx'));
-const SyllabusManagerPage = lazy(() => import('../pages/instructor/SyllabusManagerPage.jsx'));
-const StudentSyllabusPage = lazy(() => import('../pages/student/StudentSyllabusPage.jsx'));
 
 export default function AppRouter() {
   const location = useLocation();
@@ -98,7 +96,7 @@ export default function AppRouter() {
               <Route path="leaderboard" element={<LeaderboardPage />} />
               <Route path="profile" element={<ProfilePage />} />
               <Route path="achievements" element={<AchievementsPage />} />
-              <Route path="syllabus" element={<StudentSyllabusPage />} />
+              <Route path="syllabus" element={<Navigate to="/student/modules" replace />} />
               <Route path="notifications" element={<NotificationsPage />} />
             </Route>
           </Route>
@@ -116,7 +114,7 @@ export default function AppRouter() {
               <Route path="game-settings" element={<GameSettingsPage />} />
               {/* School years: the page sends instructors without Course access to their dashboard. */}
               <Route path="school-years" element={<SchoolYearsPage />} />
-              <Route path="syllabus" element={<SyllabusManagerPage />} />
+              <Route path="syllabus" element={<Navigate to="/instructor/modules" replace />} />
               <Route path="course-access" element={<CourseAccessPage />} />
               <Route path="terms" element={<Navigate to="/instructor/school-years" replace />} />
               <Route path="sections" element={<SectionsPage />} />

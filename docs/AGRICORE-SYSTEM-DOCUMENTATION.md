@@ -95,7 +95,7 @@ Conditions and Privacy Notice. The top-level route implementation is in
 Leaderboard; Account → Profile. Achievements, Pest Dex, notifications, lesson
 and module detail pages, and mission level pages are reachable from their
 parent pages or profile/dashboard rather than appearing as top-level sidebar
-links. **My syllabus** is also available under Main.
+links. Modules and lessons are scoped to the syllabus assigned to the student's batch.
 
 | Page | Purpose, layout, and actions | Relevant UI | Access |
 |---|---|---|---|
@@ -110,7 +110,6 @@ links. **My syllabus** is also available under Main.
 | `/student/leaderboard` | Section-only rankings with Overall, This Week, and By Module tabs; module selector for module rankings; podium, table, rank, and XP explanation. | `LeaderboardPage`, `LeaderboardTable`, `Podium`. | Student only; backend scope is the student's own section. |
 | `/student/profile` | Avatar, account identity and section information, password security card, total XP, level, streak, topics cleared, badges, module progress, and recent mission attempts. | `ProfilePage`, `AvatarUploader`, `AccountDetails`, `SecurityCard`. | Student only; personal information and progress. |
 | `/student/achievements` | Personal records, badge collection (earned and locked), earned dates, and total XP. | `AchievementsPage`, `BadgeEmblem`. | Student only. |
-| `/student/syllabus` – My syllabus | Shows the syllabus version assigned to the student's section/batch, its mapped modules/topics, and a private PDF download action. | `StudentSyllabusPage`. | Student only; the API serves only the exact version assigned to the student's batch. |
 
 ### Instructor interface and navigation hierarchy
 
@@ -132,7 +131,7 @@ navigation are shown only to instructors with Course access.
 | `/instructor/requests` – Account Requests | Requests grouped by owned section, Unassigned, or all owned sections; student identity and request date; per-request approve/reject and section-level approve-all. | `AccountRequestsPage`. | Instructor; server restricts owned requests and exposes unassigned requests so they do not remain unattended. |
 | `/instructor/sections` – Manage Sections | “My sections” list with counts, open/closed state, temporary-password notices, password actions, join-instruction copying, and claimable sections; separate “All sections” cards show section and instructor assignments. | `SectionsPage`, management modals and password notices. | Instructor. Password-setting is owner-only; rename/delete actions are available from the all-sections list, subject to server constraints. |
 | `/instructor/school-years` – School Years | Create upcoming batch, list and rename batches, inspect batch sections, make an upcoming batch current, and open a read-only content snapshot for an ended batch. | `SchoolYearsPage`, `SnapshotView`. | Instructor with Course access; page redirects other instructors to dashboard. |
-| `/instructor/syllabus` – Syllabus versions | Create drafts, upload the official PDF, map published lessons, publish immutable versions, review excluded Mission levels, and explicitly assign the current version to an active batch. | `SyllabusManagerPage`. | Instructor with Course access only. |
+| Course Syllabus in Manage Modules | The overview shows the current published version and its mapped counts. Manage Syllabus opens Overview, Version History, and Batch Assignments with drafting, PDF upload, mapping, publishing, Mission coverage, and explicit batch assignment. | `ModulesOverviewPage`, `SyllabusManagerPage`. | Instructors can see the summary. Course access is required for management and version history. |
 | `/instructor/game-settings` | Select a section, module, and level; adjust supported numeric settings or visibility, reset values to defaults, and save. | `GameSettingsPage`, `LevelForm`. | Instructor; settings are limited to the instructor's assigned sections. |
 | `/instructor/course-access` | List instructor Course access status; grant/revoke access; generate or rotate the instructor registration code and copy the new code once. | `CourseAccessPage`. | Instructor with Course access. |
 | `/instructor/performance` | School-year and section filters, search/status filters, class summary, topic mastery heatmap, individual records, and full student-history modal. | `StudentPerformancePage`, `MasteryHeatmap`, `StudentHistoryModal`. | Instructor; data is scoped to assigned sections. |
@@ -393,7 +392,7 @@ AgriCore-specific templates.
 | Shared course content editing | Edit modules/lessons/media/themes/missions; archive, restore, inspect versions and history. | `ModulesOverviewPage`, `ModuleLessonsPage`, `LessonEditorPage`, history drawers. | `/modules*`, `/lessons*`, `/missions*`, `/modules/:id/activity*`; corresponding controllers. | `Module`, `Lesson`, `Mission`, `ContentVersion`, `ActivityLog`. | Requires Course access; history restore creates a new version; archives preserve results. |
 | Game settings | Section-specific pass threshold, time/tries and level visibility overrides. | `GameSettingsPage`. | `/game-settings*`; `gameSettings.controller.js`. | `MissionSetting`, `MissionSession`, `MissionAttempt`, `Section`, `ActivityLog`. | Snapshot of settings is used for new game sessions/attempts; questions and answers cannot be changed here. |
 | School years and snapshots | Create, rename, make current, inspect sections, and read ended-batch content snapshots. Newly created batches use the current syllabus version when one exists. | `SchoolYearsPage`, `SnapshotView`. | `/terms*`; `term.controller.js`. | `Term`, `TermSnapshot`, `ContentVersion`, `Section`, `SyllabusVersion`. | Course content stays shared; snapshots store content-version references and remain read-only. Existing unassigned terms require explicit assignment. |
-| Syllabus version management | Create numbered drafts, upload the official PDF, map existing published lessons, publish immutable versions, review excluded Mission levels, and assign the current version to an active batch. | `SyllabusManagerPage`, `StudentSyllabusPage`. | `/syllabus-versions*`, `/terms/:id/syllabus`, `/syllabus/assigned`; `syllabus.controller.js`. | `SyllabusVersion`, `SyllabusSequence`, `Term.syllabusVersionId`, append-only `Term.syllabusAssignments`; private GridFS PDF bucket. | PDF limit is 25 MB; existing batch records are not auto-assigned or migrated. Shared module/lesson/Mission content is not frozen per batch. |
+| Syllabus version management | Create numbered drafts, upload the official PDF, map existing published lessons, publish immutable versions, review excluded Mission levels, and assign the current version to an active batch. | `ModulesOverviewPage`, `SyllabusManagerPage`. | `/syllabus/overview`, `/syllabus-versions*`, `/terms/:id/syllabus`, `/syllabus/assigned`; `syllabus.controller.js`. | `SyllabusVersion`, `SyllabusSequence`, `Term.syllabusVersionId`, append-only `Term.syllabusAssignments`; private GridFS PDF bucket. | PDF limit is 25 MB; existing batch records are not auto-assigned or migrated. Shared module/lesson/Mission content is not frozen per batch. |
 | Notifications | User-scoped notice feed, unread count, read-one/read-all, pagination. | `NotificationBell`, `NotificationsPage`, `NotificationContext`. | `/notifications*`; `notification.controller.js`. | `Notification`, `User`. | Notifications are attached to a user; delivery/display is in-app and distinct from email. |
 | Activity and content history | Per-module timeline, version views, restore, CSV export and archive actions. | Module/lesson history drawers and `historyService`. | `/modules/:moduleId/activity*`, version/archive routes; activity/module/lesson controllers. | `ActivityLog`, `ContentVersion`, `Module`, `Lesson`. | Restricted to Course access instructors; activity records avoid storing content bodies in changed-field summaries. |
 | Authentication and transactional email | Login/register, instructor verification, password reset, password changes. | Auth forms and `AuthContext`. | `/auth/*`; auth, email-verification and password-reset controllers. | `User`, `InstructorAccessCode`. | Email delivery depends on external Brevo configuration and deliverability; local code cannot verify inbox receipt. |
@@ -485,8 +484,8 @@ AgriCore-specific templates.
    unassigned until a Course access instructor explicitly reviews the mapping,
    acknowledges the impact, and provides a rationale. To change an active
    batch, select the current version in Syllabus versions.
-4. Students see the assigned syllabus and can download only their assigned
-   version's private PDF. Student module, lesson, progress, and Mission APIs
+4. Students open their assigned course content directly from Modules. The PDF
+   API checks their batch's assigned version. Student module, lesson, progress, and Mission APIs
    enforce the assignment scope. Mission levels attached to excluded lessons
    remain visible in the module Mission and remain required/passable after
    mapped lessons are completed.
@@ -710,7 +709,7 @@ draft is not student-visible.
 
 **Implemented:** `SyllabusVersion` and `SyllabusSequence` provide numbered
 draft/current/archived versions; mappings reference existing published
-Modules/Lessons. Course access routes and `/instructor/syllabus` manage drafts,
+Modules/Lessons. Course access routes and Manage Syllabus in Manage Modules manage drafts,
 PDF upload, publication, Mission coverage, and active-batch assignment.
 `Term.syllabusVersionId` and append-only `syllabusAssignments` preserve the
 assignment state and changes. New batches inherit the current version when
