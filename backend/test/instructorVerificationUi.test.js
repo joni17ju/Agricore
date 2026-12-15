@@ -370,6 +370,46 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
     await page.close();
   });
 
+  test('legacy syllabus grids use shared module and lesson numbers while marked versions keep their order', async () => {
+    const routes = [
+      ['GET', '/syllabus/overview', () => {
+        const mapping = [{ moduleId: 'other', lessonIds: ['only'] }, { moduleId: 'home', lessonIds: ['second', 'first'] }];
+        return { body: {
+          syllabus: { versionNumber: 1, title: 'Legacy syllabus', status: 'current', moduleCount: 2, lessonCount: 3 },
+          versions: [
+            { _id: 'legacy', versionNumber: 1, title: 'Legacy syllabus', status: 'current', mapping },
+            { _id: 'custom', versionNumber: 2, title: 'Custom syllabus', status: 'archived', mapping, mappingOrder: 'custom' },
+          ],
+        } };
+      }],
+      ['GET', '/modules', () => ({ body: [
+        { _id: 'other', moduleNumber: 9, title: 'Later module', gameType: 'scenario' },
+        { _id: 'home', moduleNumber: 3, title: 'Earlier module', gameType: 'scenario' },
+      ] })],
+      ['GET', '/lessons', () => ({ body: [
+        { _id: 'second', moduleId: 'home', lessonNumber: 8, title: 'Later lesson', mediaAssets: [] },
+        { _id: 'only', moduleId: 'other', lessonNumber: 4, title: 'Other lesson', mediaAssets: [] },
+        { _id: 'first', moduleId: 'home', lessonNumber: 2, title: 'Earlier lesson', mediaAssets: [] },
+      ] })],
+      ...course(false),
+    ];
+    const { page, errors } = await open('login', routes, { at: '/instructor/modules', token: 'tok' });
+    try {
+      await page.waitForSelector('.syllabus-card-lessons');
+      const cards = () => page.$$eval('.module-grid article', (items) => items.map((card) => [
+        card.querySelector('h3').textContent,
+        ...[...card.querySelectorAll('li')].map((row) => row.textContent),
+      ]));
+      assert.deepEqual(await cards(), [['Earlier module', 'Earlier lesson', 'Later lesson'], ['Later module', 'Other lesson']]);
+      await page.select('.course-syllabus select', 'custom');
+      await page.waitForFunction(() => document.querySelector('.module-grid article h3').textContent === 'Later module');
+      assert.deepEqual(await cards(), [['Later module', 'Other lesson'], ['Earlier module', 'Later lesson', 'Earlier lesson']]);
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  });
+
   test('Manage Modules keeps its grid and opens syllabus history, overview and batch assignments', async () => {
     const routes = [
       ['GET', '/syllabus/overview', () => ({ body: { versions: [
@@ -466,6 +506,7 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
       const calls = await page.evaluate(() => window.__calls);
       assert.equal(calls.find((call) => call.path === '/syllabus-versions/v4/pdf').body, 'official.pdf');
       assert.deepEqual(calls.find((call) => call.path === '/syllabus-versions/v4/publish').body.mapping, [{ moduleId: 'm1', lessonIds: ['l2', 'l1'] }]);
+      assert.equal(calls.find((call) => call.path === '/syllabus-versions/v4/publish').body.mappingOrder, 'custom');
       assert.ok(!calls.some((call) => call.method === 'PUT' && call.path === '/terms/t1/syllabus'));
       await clickButton(page, 'Assign v4.0');
       await waitText(page, 'Assigned v4.0 · Next syllabus');

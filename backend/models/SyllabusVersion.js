@@ -16,6 +16,7 @@ const syllabusVersionSchema = new Schema(
     title: { type: String, required: true, trim: true, maxlength: 120 },
     status: { type: String, enum: ['draft', 'current', 'archived'], default: 'draft' },
     mapping: { type: [mappingSchema], default: [] },
+    mappingOrder: { type: String, enum: ['shared', 'custom'] },
     pdfFileId: { type: Schema.Types.ObjectId, default: null },
     pdfOriginalName: { type: String, default: '' },
     pdfSize: { type: Number, default: 0 },

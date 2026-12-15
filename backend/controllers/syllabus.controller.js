@@ -59,9 +59,31 @@ async function cleanMapping(value, session = null) {
   return rows;
 }
 
+function cleanMappingOrder(value = 'shared') {
+  if (value !== 'shared' && value !== 'custom') throw httpError(400, 'Invalid syllabus mapping order.');
+  return value;
+}
+
+async function orderMapping(mapping, order, session = null) {
+  if (order === 'custom' || !mapping.length) return mapping;
+  const modules = await Module.find({ _id: { $in: mapping.map((row) => row.moduleId) } })
+    .select('moduleNumber').session(session).lean();
+  const lessons = await Lesson.find({ _id: { $in: mapping.flatMap((row) => row.lessonIds) } })
+    .select('lessonNumber').session(session).lean();
+  const moduleOrder = new Map(modules.map((module) => [String(module._id), module.moduleNumber]));
+  const lessonOrder = new Map(lessons.map((lesson) => [String(lesson._id), lesson.lessonNumber]));
+  const position = (orderById, id) => orderById.get(String(id)) ?? Number.MAX_SAFE_INTEGER;
+  return [...mapping]
+    .sort((a, b) => position(moduleOrder, a.moduleId) - position(moduleOrder, b.moduleId))
+    .map(({ moduleId, lessonIds }) => ({
+      moduleId,
+      lessonIds: [...lessonIds].sort((a, b) => position(lessonOrder, a) - position(lessonOrder, b)),
+    }));
+}
+
 export async function getPublishedSyllabusOverview(req, res) {
   const versions = await SyllabusVersion.find(canEditCourseContent(req.user) ? {} : { status: { $ne: 'draft' } })
-    .select('versionNumber title status mapping').sort({ versionNumber: -1 }).lean();
+    .select('versionNumber title status mapping mappingOrder').sort({ versionNumber: -1 }).lean();
   const version = versions.find(({ status }) => status === 'current');
   return res.json({
     versions,
@@ -91,8 +113,10 @@ export async function listSyllabusVersions(req, res) {
 export async function createSyllabusVersion(req, res) {
   const title = cleanTitle(req.body?.title);
   const copyFrom = req.body?.copyFromVersionId;
-  const source = copyFrom ? await SyllabusVersion.findById(toObjectId(copyFrom, 'source syllabus version')).select('mapping').lean() : null;
+  const source = copyFrom ? await SyllabusVersion.findById(toObjectId(copyFrom, 'source syllabus version')).select('mapping mappingOrder').lean() : null;
   if (copyFrom && !source) throw httpError(404, 'The source syllabus version could not be found.');
+  const mappingOrder = cleanMappingOrder(source?.mappingOrder);
+  const mapping = await orderMapping(source?.mapping ?? [], mappingOrder);
   const sequence = await SyllabusSequence.findOneAndUpdate(
     { _id: 'syllabus-version' },
     { $inc: { value: 1 } },
@@ -101,7 +125,8 @@ export async function createSyllabusVersion(req, res) {
   const version = await SyllabusVersion.create({
     versionNumber: sequence.value,
     title,
-    ...(source ? { mapping: source.mapping } : {}),
+    mapping,
+    mappingOrder,
     createdBy: req.user?._id ?? null,
   });
   await logActivity({
@@ -117,14 +142,17 @@ export async function createSyllabusVersion(req, res) {
 
 export async function updateSyllabusVersion(req, res) {
   const version = await findDraft(req.params.id);
-  const { title, mapping } = req.body ?? {};
+  const { title, mapping, mappingOrder } = req.body ?? {};
   const changes = [];
   if (title !== undefined) {
     version.title = cleanTitle(title);
     changes.push('title');
   }
-  if (mapping !== undefined) {
-    version.mapping = Array.isArray(mapping) && mapping.length === 0 ? [] : await cleanMapping(mapping);
+  if (mapping !== undefined || mappingOrder !== undefined) {
+    const input = mapping === undefined ? version.mapping : mapping;
+    const validMapping = Array.isArray(input) && input.length === 0 ? [] : await cleanMapping(input);
+    version.mappingOrder = cleanMappingOrder(mappingOrder === undefined ? version.mappingOrder : mappingOrder);
+    version.mapping = await orderMapping(validMapping, version.mappingOrder);
     changes.push('mapping');
   }
   if (changes.length) {
@@ -167,7 +195,7 @@ export async function uploadSyllabusPdf(req, res) {
 
 export async function publishSyllabusVersion(req, res) {
   const versionId = toObjectId(req.params.id, 'syllabus version id');
-  const { title, mapping } = req.body ?? {};
+  const { title, mapping, mappingOrder } = req.body ?? {};
   const session = await mongoose.startSession();
   let published;
   try {
@@ -177,7 +205,9 @@ export async function publishSyllabusVersion(req, res) {
       if (!version.pdfFileId) throw httpError(400, 'Upload the official PDF before publishing.');
       const pdf = await mongoose.connection.db.collection('syllabusPdfs.files').findOne({ _id: version.pdfFileId }, { session });
       if (!pdf) throw httpError(400, 'Upload the official PDF again before publishing this version.');
-      version.mapping = await cleanMapping(mapping === undefined ? version.mapping : mapping, session);
+      version.mappingOrder = cleanMappingOrder(mappingOrder === undefined ? version.mappingOrder : mappingOrder);
+      const validMapping = await cleanMapping(mapping === undefined ? version.mapping : mapping, session);
+      version.mapping = await orderMapping(validMapping, version.mappingOrder, session);
       if (title !== undefined) version.title = cleanTitle(title);
       await version.validate();
       await SyllabusVersion.updateOne({ status: 'current' }, { $set: { status: 'archived' } }, { session });

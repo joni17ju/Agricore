@@ -88,11 +88,12 @@ describe('syllabus versions and batch scope', () => {
       { moduleId: String(otherModule._id), lessonIds: [String(otherLesson._id)] },
       { moduleId: String(fx.module._id), lessonIds: [String(extraLesson._id), String(fx.lesson._id)] },
     ];
-    assert.equal((await ctx.call('PATCH', `${prefix}/${source.body._id}`, { token, body: { mapping: mapped } })).status, 200);
+    assert.equal((await ctx.call('PATCH', `${prefix}/${source.body._id}`, { token, body: { mapping: mapped, mappingOrder: 'custom' } })).status, 200);
     const copied = await ctx.call('POST', prefix, { token, body: { title: 'Next curriculum', copyFromVersionId: source.body._id } });
     assert.equal(copied.status, 201);
     assert.equal(copied.body.versionNumber, 2);
     assert.equal(copied.body.hasPdf, false);
+    assert.equal(copied.body.mappingOrder, 'custom');
     assert.deepEqual(copied.body.mapping, mapped);
     const blank = await ctx.call('POST', prefix, { token, body: { title: 'Empty curriculum' } });
     assert.equal(blank.body.versionNumber, 3);
@@ -115,6 +116,30 @@ describe('syllabus versions and batch scope', () => {
     assert.deepEqual(published.body.mapping, mapped);
     assert.equal((await ctx.call('PATCH', `${prefix}/${id}`, { token, body: { mapping: [] } })).status, 409);
     assert.deepEqual((await ctx.call('GET', `${prefix}/${source.body._id}`, { token })).body.mapping, mapped);
+  });
+
+  test('default drafts and copies use shared order without rewriting a legacy published mapping', async () => {
+    const token = fx.tokens.teachA;
+    const second = await ctx.models.Module.create({ moduleNumber: 2, title: 'Second module', gameType: 'decision-making' });
+    const lesson = await ctx.models.Lesson.create({ moduleId: second._id, lessonNumber: 1, title: 'Other topic' });
+    const firstRow = { moduleId: String(fx.module._id), lessonIds: [String(extraLesson._id), String(fx.lesson._id)] };
+    const secondRow = { moduleId: String(second._id), lessonIds: [String(lesson._id)] };
+    const selected = [secondRow, firstRow];
+    const expected = [{ ...firstRow, lessonIds: [...firstRow.lessonIds].reverse() }, secondRow];
+    const draft = await ctx.call('POST', '/syllabus-versions', { token, body: { title: 'New draft' } });
+    const saved = await ctx.call('PATCH', `/syllabus-versions/${draft.body._id}`, { token, body: { mapping: selected } });
+    assert.equal(saved.status, 200);
+    assert.equal(saved.body.mappingOrder, 'shared');
+    assert.deepEqual(saved.body.mapping, expected);
+
+    const legacy = await ctx.models.SyllabusVersion.create({ versionNumber: 7, title: 'Legacy edition', status: 'archived', mapping: selected });
+    const copied = await ctx.call('POST', '/syllabus-versions', { token, body: { title: 'Copied legacy edition', copyFromVersionId: legacy._id } });
+    assert.equal(copied.status, 201);
+    assert.equal(copied.body.mappingOrder, 'shared');
+    assert.deepEqual(copied.body.mapping, expected);
+    const published = await ctx.call('GET', `/syllabus-versions/${legacy._id}`, { token });
+    assert.equal(published.body.mappingOrder, undefined);
+    assert.deepEqual(published.body.mapping, selected);
   });
 
   test('only Course editors manage versions, and published versions become immutable', async () => {

@@ -1,6 +1,18 @@
 import { api } from './apiClient.js';
 
 export const formatSyllabusVersion = (versionNumber) => `v${versionNumber}.0`;
+
+export function mappingInSharedOrder(mapping, structure) {
+  const modulePositions = new Map(structure.map(({ module }, index) => [String(module._id), index]));
+  const lessonPositions = new Map(structure.flatMap(({ lessons }) => lessons.map(({ lesson }, index) => [String(lesson._id), index])));
+  const position = (orderById, id) => orderById.get(String(id)) ?? Number.MAX_SAFE_INTEGER;
+  return [...mapping]
+    .sort((a, b) => position(modulePositions, a.moduleId) - position(modulePositions, b.moduleId))
+    .map((row) => ({
+      ...row,
+      lessonIds: [...row.lessonIds].sort((a, b) => position(lessonPositions, a) - position(lessonPositions, b)),
+    }));
+}
 export const getPublishedSyllabusOverview = () => api.get('/syllabus/overview');
 export const listSyllabusVersions = () => api.get('/syllabus-versions');
 export const getSyllabusVersion = (versionId) => api.get(`/syllabus-versions/${versionId}`);

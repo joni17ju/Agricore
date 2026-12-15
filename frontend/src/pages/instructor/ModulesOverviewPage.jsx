@@ -14,7 +14,7 @@ import ArchivedList from '../../components/history/ArchivedList.jsx';
 import ModuleHistoryDrawer from '../../components/history/ModuleHistoryDrawer.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { canEditCourseContent } from '../../utils/contentPermission.js';
-import { formatSyllabusVersion, getPublishedSyllabusOverview } from '../../services/syllabusService.js';
+import { formatSyllabusVersion, getPublishedSyllabusOverview, mappingInSharedOrder } from '../../services/syllabusService.js';
 import '../../components/common/syllabus.css';
 
 const COURSE_NAME = 'Principles of Crop Protection I';
@@ -94,7 +94,9 @@ export default function ModulesOverviewPage() {
   const versions = (catalog.data?.versions ?? []).filter(({ status }) => canEdit || status !== 'draft');
   const version = selectedId === null ? versions.find(({ status }) => status === 'current') : versions.find(({ _id }) => _id === selectedId);
   const byModule = new Map(structure.map((entry) => [entry.module._id, entry]));
-  const curriculum = version ? version.mapping.map(({ moduleId, lessonIds }) => {
+  // Legacy mappings captured selection order without recording that it was intentional.
+  const mapping = version?.mappingOrder ? version.mapping : mappingInSharedOrder(version?.mapping ?? [], structure);
+  const curriculum = version ? mapping.map(({ moduleId, lessonIds }) => {
     const entry = byModule.get(moduleId);
     const byLesson = new Map((entry?.lessons ?? []).filter(({ lesson }) => lesson.isPublished !== false).map((row) => [row.lesson._id, row]));
     return {

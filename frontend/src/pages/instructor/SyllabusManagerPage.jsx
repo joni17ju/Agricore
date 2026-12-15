@@ -6,7 +6,7 @@ import { SelectInput, TextArea, TextInput } from '../../components/common/Form.j
 import Tabs from '../../components/common/Tabs.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
-import { assignSyllabusToTerm, createSyllabusVersion, downloadSyllabusPdf, formatSyllabusVersion, getSyllabusVersion, listSyllabusVersions, publishSyllabusVersion, reviewSyllabusVersion, updateSyllabusVersion, uploadSyllabusPdf } from '../../services/syllabusService.js';
+import { assignSyllabusToTerm, createSyllabusVersion, downloadSyllabusPdf, formatSyllabusVersion, getSyllabusVersion, listSyllabusVersions, mappingInSharedOrder, publishSyllabusVersion, reviewSyllabusVersion, updateSyllabusVersion, uploadSyllabusPdf } from '../../services/syllabusService.js';
 import { listTerms } from '../../services/termService.js';
 import '../../components/common/syllabus.css';
 
@@ -81,6 +81,7 @@ export default function SyllabusManager({ initialSection, initialVersionId, stru
   const [selectedId, setSelectedId] = useState(initialVersionId ?? '');
   const [detail, setDetail] = useState(null);
   const [mapping, setMapping] = useState([]);
+  const [mappingOrder, setMappingOrder] = useState('shared');
   const [title, setTitle] = useState('');
   const [newTitle, setNewTitle] = useState('');
   const [assignmentReason, setAssignmentReason] = useState('');
@@ -99,9 +100,12 @@ export default function SyllabusManager({ initialSection, initialVersionId, stru
   const applyDetail = useCallback((version) => {
     setDetail(version);
     setTitle(version.title);
-    setMapping((version.mapping ?? []).map((row) => ({ moduleId: idOf(row.moduleId), lessonIds: row.lessonIds.map(idOf) })));
+    const rows = (version.mapping ?? []).map((row) => ({ moduleId: idOf(row.moduleId), lessonIds: row.lessonIds.map(idOf) }));
+    const order = version.mappingOrder ?? 'shared';
+    setMappingOrder(order);
+    setMapping(!version.mappingOrder || (version.status === 'draft' && order === 'shared') ? mappingInSharedOrder(rows, structure) : rows);
     setReview(null);
-  }, []);
+  }, [structure]);
 
   const load = useCallback(async ({ showLoading = false } = {}) => {
     if (showLoading) setLoading(true);
@@ -178,24 +182,28 @@ export default function SyllabusManager({ initialSection, initialVersionId, stru
       const without = current.filter((row) => row.moduleId !== moduleId);
       if (!enabled) return without;
       const lessonIds = (lessonsByModule[moduleId] ?? []).map((lesson) => idOf(lesson));
-      return lessonIds.length ? [...without, { moduleId, lessonIds }] : without;
+      const next = lessonIds.length ? [...without, { moduleId, lessonIds }] : without;
+      return mappingOrder === 'shared' ? mappingInSharedOrder(next, structure) : next;
     });
   };
 
   const toggleLesson = (moduleId, lessonId, enabled) => {
     setReview(null);
-    setMapping((current) => current.map((row) => {
-      if (row.moduleId !== moduleId) return row;
-      const lessonIds = enabled ? [...new Set([...row.lessonIds, lessonId])] : row.lessonIds.filter((id) => id !== lessonId);
-      return { ...row, lessonIds };
-    }).filter((row) => row.lessonIds.length));
+    setMapping((current) => {
+      const next = current.map((row) => {
+        if (row.moduleId !== moduleId) return row;
+        const lessonIds = enabled ? [...new Set([...row.lessonIds, lessonId])] : row.lessonIds.filter((id) => id !== lessonId);
+        return { ...row, lessonIds };
+      }).filter((row) => row.lessonIds.length);
+      return mappingOrder === 'shared' ? mappingInSharedOrder(next, structure) : next;
+    });
   };
 
   const save = async () => {
     if (!selectedDetail || !isDraft || busy) return;
     setBusy(true);
     try {
-      const saved = await updateSyllabusVersion(selectedDetail._id, { title, mapping });
+      const saved = await updateSyllabusVersion(selectedDetail._id, { title, mapping, mappingOrder });
       toast.success('Draft syllabus saved.');
       onVersionChange(saved);
       await load();
@@ -247,7 +255,7 @@ export default function SyllabusManager({ initialSection, initialVersionId, stru
     if (!selectedDetail || !isDraft || !review || busy) return;
     setBusy(true);
     try {
-      const published = await publishSyllabusVersion(selectedDetail._id, { title, mapping });
+      const published = await publishSyllabusVersion(selectedDetail._id, { title, mapping, mappingOrder });
       toast.success('Syllabus version published. Published versions cannot be edited.');
       onVersionChange(published);
       await load();
@@ -344,29 +352,33 @@ export default function SyllabusManager({ initialSection, initialVersionId, stru
             <h3>Course content mapping</h3>
             {isDraft && <p className="text-sm text-muted">Choose at least one published lesson for each mapped module.</p>}
             <div className="syllabus-mapping">
-              {modules.map((module) => {
+              {(isDraft ? modules : mapping.map(({ moduleId }) =>
+                modules.find((module) => idOf(module) === moduleId) ?? { _id: moduleId, title: 'Unavailable module' },
+              )).map((module) => {
                 const moduleId = idOf(module);
                 const selectedLessons = activeMapping.get(moduleId) ?? [];
                 const lessons = lessonsByModule[moduleId] ?? [];
-                if (!isDraft && !selectedLessons.length) return null;
+                const shownLessons = isDraft ? lessons : selectedLessons.map((lessonId) =>
+                  lessons.find((lesson) => idOf(lesson) === lessonId) ?? { _id: lessonId, title: 'Unavailable lesson' },
+                );
                 return (
                   <fieldset key={moduleId} className="syllabus-mapping__module">
                     <legend>
                       <label>
                         <input type="checkbox" checked={selectedLessons.length > 0} disabled={!isDraft || busy || !lessons.length} onChange={(event) => toggleModule(moduleId, event.target.checked)} />
-                        {' '}Module {module.moduleNumber}: {module.title}
+                        {' '}{module.moduleNumber == null ? module.title : `Module ${module.moduleNumber}: ${module.title}`}
                       </label>
                     </legend>
-                    {lessons.filter((lesson) => isDraft || selectedLessons.includes(idOf(lesson))).map((lesson) => {
+                    {shownLessons.map((lesson) => {
                       const lessonId = idOf(lesson);
                       return (
                         <label className="syllabus-mapping__lesson" key={lessonId}>
                           <input type="checkbox" checked={selectedLessons.includes(lessonId)} disabled={!isDraft || busy || !selectedLessons.length} onChange={(event) => toggleLesson(moduleId, lessonId, event.target.checked)} />
-                          {`Topic ${lesson.lessonNumber}: ${lesson.title}`}
+                          {lesson.lessonNumber == null ? lesson.title : `Topic ${lesson.lessonNumber}: ${lesson.title}`}
                         </label>
                       );
                     })}
-                    {!lessons.length && <p className="text-sm text-muted">No published lessons in this module.</p>}
+                    {!shownLessons.length && <p className="text-sm text-muted">No published lessons in this module.</p>}
                   </fieldset>
                 );
               })}
@@ -384,7 +396,7 @@ export default function SyllabusManager({ initialSection, initialVersionId, stru
                       <div className="syllabus-order__row">
                         <strong>{name}</strong>
                         <OrderButtons index={moduleIndex} length={mapping.length} label={name}
-                          onMove={(offset) => { setReview(null); setMapping((current) => moveItem(current, moduleIndex, offset)); }} />
+                          onMove={(offset) => { setReview(null); setMappingOrder('custom'); setMapping((current) => moveItem(current, moduleIndex, offset)); }} />
                         {!module && <Button size="sm" variant="ghost" onClick={() => toggleModule(row.moduleId, false)}>Remove module</Button>}
                       </div>
                       <ol>
@@ -397,6 +409,7 @@ export default function SyllabusManager({ initialSection, initialVersionId, stru
                               <OrderButtons index={lessonIndex} length={row.lessonIds.length} label={lessonName}
                                 onMove={(offset) => {
                                   setReview(null);
+                                  setMappingOrder('custom');
                                   setMapping((current) => current.map((item) => item.moduleId === row.moduleId
                                     ? { ...item, lessonIds: moveItem(item.lessonIds, lessonIndex, offset) }
                                     : item));
