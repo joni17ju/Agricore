@@ -9,7 +9,7 @@ import { LESSON_STATE } from '../../constants/rules.js';
 import Button from '../common/Button.jsx';
 import { StatusPill } from '../common/Display.jsx';
 import Icon from '../common/Icon.jsx';
-import { ProgressBar } from '../common/Progress.jsx';
+import { ProgressBar, ProgressRing } from '../common/Progress.jsx';
 import { UpdatedOn } from '../instructor/EditorLine.jsx';
 import { summarizeHtml } from '../common/SafeHtml.jsx';
 
@@ -169,7 +169,14 @@ export function TopicCard({ entry, index, playUnlock }) {
   return (
     <article className={`topic-card topic-card--${state} anim-fade-up ${playUnlock ? 'is-unlocking' : ''}`} style={{ '--i': index }}>
       <UnlockBurst play={playUnlock} />
-      <h3>Topic {lesson.lessonNumber}: {lesson.title}</h3>
+      <div className="topic-card__head">
+        <h3>Topic {lesson.lessonNumber}: {lesson.title}</h3>
+        {lesson.contentFormat === 'four-a' && !isLocked && (
+          <ProgressRing value={((entry.fourA?.steps ?? 0) / 4) * 100} size={52} stroke={6} label={`${entry.fourA?.steps ?? 0} of 4 lesson steps done`}>
+            <span className="topic-card__ring">{entry.fourA?.steps ?? 0}/4</span>
+          </ProgressRing>
+        )}
+      </div>
       <p className="topic-card__summary">{summarizeHtml(lesson.contentBody)}</p>
 
       <div className="topic-card__footer">

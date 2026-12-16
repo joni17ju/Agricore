@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { normalizeLessonTheme } from '../constants/lessonThemes.js';
-import { Lesson, Mission, SyllabusVersion } from '../models/index.js';
+import { Lesson, Mission, Progress, SyllabusVersion } from '../models/index.js';
 import { ARCHIVED_NUMBER_BASE, EDITOR_SELECT, withArchived } from '../models/archivable.js';
 import { withActorNames, withEditorNames } from '../utils/editorNames.js';
 
@@ -10,7 +10,8 @@ import { actorOf, assertNotOutdated, cleanChangeNote, currentVersionNumber, getV
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { sanitizeLessonHtml } from '../utils/lessonHtml.js';
 import { cleanMediaAssets, forViewer } from '../utils/lessonMedia.js';
-import { cleanFourAs, cleanFourAsDraft, emptyFourAs, evaluateFourAInteraction, FOUR_A_STAGES } from '../utils/fourAs.js';
+import { cleanFourAs, cleanFourAsDraft, emptyFourAs, evaluateFourAInteraction, evaluateFourAQuestion, FOUR_A_STAGES, QUESTION_STAGES } from '../utils/fourAs.js';
+import { completeStep, progressOf, recordCorrectAnswer } from '../utils/lessonXp.js';
 import { assertStudentLessonAccessible } from '../utils/studentCurriculum.js';
 import { studentSyllabusScope } from '../utils/studentSyllabus.js';
 
@@ -33,13 +34,13 @@ function cleanContentBody(contentBody) {
 const SUMMARY_PARAGRAPH = /<p[^>]*>(.*?)<\/p>/gs;
 export function summarizeLesson(lesson) {
   const html = String(lesson.contentFormat === 'four-a'
-    ? lesson.fourAs?.activity?.contentBody ?? lesson.activityBody ?? lesson.contentBody ?? ''
+    ? lesson.abstractionBody || (Array.isArray(lesson.fourAs?.activity?.questions) ? lesson.fourAs?.abstraction?.contentBody : null) || (lesson.fourAs?.activity?.contentBody ?? lesson.activityBody ?? lesson.contentBody ?? '')
     : lesson.contentBody ?? '');
   const paragraphs = [...html.matchAll(SUMMARY_PARAGRAPH)]
     .map((match) => match[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim())
     .filter(Boolean);
   const text = paragraphs.find((p) => !p.endsWith(':')) ?? paragraphs[0] ?? html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-  const { contentBody, activityBody, mediaAssets, mediaCount, ...rest } = lesson;
+  const { contentBody, activityBody, abstractionBody, mediaAssets, mediaCount, ...rest } = lesson;
   return {
     ...rest,
     contentBody: text ? `<p>${text.slice(0, 300)}</p>` : '',
@@ -74,6 +75,8 @@ export async function listLessonOutlines(filter = {}) {
         contentBody: { $substrCP: [{ $ifNull: ['$contentBody', ''] }, 0, OUTLINE_CHARS] },
         contentFormat: { $ifNull: ['$contentFormat', 'legacy'] },
         activityBody: { $substrCP: [{ $ifNull: ['$fourAs.activity.contentBody', ''] }, 0, OUTLINE_CHARS] },
+        // Question-card lessons: the summary comes from the Abstraction (the lesson's own text).
+        abstractionBody: { $cond: [{ $isArray: '$fourAs.activity.questions' }, { $substrCP: [{ $ifNull: ['$fourAs.abstraction.contentBody', ''] }, 0, OUTLINE_CHARS] }, ''] },
       },
     },
   ]);
@@ -120,7 +123,12 @@ export async function getLesson(req, res) {
     const syllabus = await studentSyllabusScope(req.user);
     if (syllabus && !syllabus.lessonIds.has(String(lesson._id))) throw httpError(404, 'Lesson not found.');
     await assertStudentLessonAccessible(req.user, lesson._id);
-    return res.json(forViewer(lesson, req.user));
+    const view = forViewer(lesson, req.user);
+    // A student's own 4 A's steps and lesson XP (no answer keys).
+    if (req.user?.role === 'student' && lesson.contentFormat === 'four-a') {
+      view.fourAProgress = progressOf(await Progress.findOne({ studentId: req.user._id, lessonId: lesson._id }).lean());
+    }
+    return res.json(view);
   }
   const lesson = await Lesson.findById(toObjectId(req.params.id, 'Lesson id')).select(EDITOR_SELECT).lean();
   if (!lesson) throw httpError(404, 'Lesson not found.');
@@ -253,9 +261,33 @@ export async function answerFourAInteraction(req, res) {
   await assertStudentLessonAccessible(req.user, lesson._id);
   const stage = FOUR_A_STAGES.find((item) => item.key === req.params.stage);
   if (!stage) throw httpError(404, 'Stage not found.');
+  const questions = lesson.fourAs?.[stage.key]?.questions;
+  if (Array.isArray(questions) && questions.length) {
+    // Question cards: graded here, a correct answer is remembered, and the
+    // step pays its XP once every card of the step is right (utils/lessonXp.js).
+    const question = questions.find((item) => item.id === String(req.body?.questionId ?? ''));
+    if (!question) throw httpError(404, 'Question not found.');
+    const result = evaluateFourAQuestion(question, req.body ?? {});
+    if (!result.isCorrect) return res.json({ ...result, xpAwarded: 0 });
+    await recordCorrectAnswer(req.user._id, lesson._id, stage.key, question.id);
+    const award = await completeStep({ student: req.user, lessonId: lesson._id, step: stage.key, questionIds: questions.map((item) => item.id) });
+    return res.json({ ...result, ...award });
+  }
   const interaction = lesson.fourAs?.[stage.key]?.interaction;
   if (!interaction || ['reflection'].includes(interaction.type)) throw httpError(400, 'This interaction is not graded.');
   res.json(evaluateFourAInteraction(interaction, req.body ?? {}));
+}
+
+/**
+ * POST /api/lessons/:id/four-a/abstraction/read: the student scrolled to the
+ * end of the Abstraction. Pays its XP once (only on question-card lessons).
+ */
+export async function readFourAAbstraction(req, res) {
+  const lesson = await Lesson.findOne({ _id: toObjectId(req.params.id, 'Lesson id'), isPublished: true, contentFormat: 'four-a' }).lean();
+  if (!lesson) throw httpError(404, 'Lesson not found.');
+  await assertStudentLessonAccessible(req.user, lesson._id);
+  if (!QUESTION_STAGES.some((key) => Array.isArray(lesson.fourAs?.[key]?.questions))) throw httpError(400, 'This lesson has no 4 A\u2019s steps to track.');
+  res.json(await completeStep({ student: req.user, lessonId: lesson._id, step: 'abstraction' }));
 }
 
 /** PATCH /api/lessons/:id */

@@ -97,6 +97,13 @@ export async function publishFourADraft(lessonId, body = {}) {
 export const answerFourAInteraction = (lessonId, stage, response) =>
   api.post(`/lessons/${lessonId}/four-a/${stage}/answer`, response);
 
+/** One question card of a 4 A's step; the server grades it and pays step XP once. */
+export const answerFourAQuestion = (lessonId, stage, questionId, response) =>
+  api.post(`/lessons/${lessonId}/four-a/${stage}/answer`, { ...response, questionId });
+
+/** The student reached the end of the Abstraction step. */
+export const readFourAAbstraction = (lessonId) => api.post(`/lessons/${lessonId}/four-a/abstraction/read`, {});
+
 /**
  * Saves a lesson. changeNote is the optional "What did you change?" line;
  * baseVersion is the version the editor loaded, so the server can refuse a

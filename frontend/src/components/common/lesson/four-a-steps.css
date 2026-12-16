@@ -1,0 +1,371 @@
+/* 4 A's lesson steps. Theme colors only (green), 48 px tap targets, 16 px text. */
+.four-a-steps {
+  --four-a-target: 48px;
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+  font-size: 1rem;
+}
+
+.four-a-steps .btn,
+.four-a-steps .btn--sm,
+.four-a-steps .btn--md,
+.four-a-steps .btn--lg {
+  min-height: var(--four-a-target);
+}
+
+/* Step bar: stays visible while the student scrolls the step. */
+.four-a-stepbar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border, #e3dccb);
+  border-radius: 1rem;
+  background: var(--surface, #fff);
+  box-shadow: 0 4px 14px rgba(var(--ink-rgb, 11, 38, 23), 0.06);
+}
+
+.four-a-stepbar ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.four-a-stepbar__step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  width: 100%;
+  min-height: 56px;
+  padding: 0.4rem 0.25rem;
+  border: 2px solid transparent;
+  border-radius: 0.75rem;
+  background: var(--surface-muted, #f8faf6);
+  color: var(--text-body, #24382c);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.four-a-stepbar__step:hover { background: var(--green-50, #effaf2); }
+
+.four-a-stepbar__step.is-current {
+  border-color: var(--green-700, #0f7a3a);
+  background: var(--green-50, #effaf2);
+  color: var(--green-800, #0e4d2c);
+}
+
+.four-a-stepbar__icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface, #fff);
+  color: var(--green-700, #0f7a3a);
+}
+
+.four-a-stepbar__step.is-done .four-a-stepbar__icon {
+  background: var(--green-700, #0f7a3a);
+  color: #fff;
+}
+
+.four-a-stepbar__label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.four-a-stepbar__xp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0;
+  color: var(--text-muted, #5a6b60);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.four-a-stepbar__xp .icon,
+.four-a-stepbar__xp svg { color: var(--amber-600, #c46f05); }
+
+/* One step */
+.four-a-step {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.four-a-step__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.four-a-step__head h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.four-a-step__badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 0.85rem;
+  background: var(--green-700, #0f7a3a);
+  color: #fff;
+}
+
+.four-a-step__hint {
+  max-width: 70ch;
+  margin: 0.25rem 0 0;
+  color: var(--text-muted, #5a6b60);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.four-a-step__xp {
+  display: inline-block;
+  margin-left: 0.25rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: var(--amber-100, #fdf0d2);
+  color: var(--amber-900, #5a3d00);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.four-a-step__intro,
+.four-a-card__prompt,
+.four-a-feedback p {
+  max-width: 70ch;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.four-a-step__next {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Question card: one question per card. */
+.four-a-card {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--border, #e3dccb);
+  border-radius: 1.25rem;
+  background: var(--surface, #fff);
+  box-shadow: 0 2px 10px rgba(var(--ink-rgb, 11, 38, 23), 0.05);
+}
+
+.four-a-card__count {
+  margin: 0;
+  color: var(--green-700, #0f7a3a);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.four-a-card__heading {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.four-a-card__prompt { margin: 0; color: var(--text-body, #24382c); }
+
+.four-a-card__options {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.four-a-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: var(--four-a-target);
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--border-strong, #d2c8b1);
+  border-radius: 0.9rem;
+  background: var(--surface, #fff);
+  color: var(--text, #16261c);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.four-a-option:hover:not(:disabled) { border-color: var(--green-500, #22b35e); }
+.four-a-option:disabled { cursor: default; }
+
+.four-a-option__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--border-strong, #d2c8b1);
+  border-radius: 50%;
+}
+
+.four-a-option__text { min-width: 0; overflow-wrap: anywhere; }
+
+.four-a-option.is-selected {
+  border-color: var(--green-700, #0f7a3a);
+  background: var(--green-50, #effaf2);
+}
+
+.four-a-option.is-selected .four-a-option__mark {
+  border-color: var(--green-700, #0f7a3a);
+  box-shadow: inset 0 0 0 4px var(--surface, #fff);
+  background: var(--green-700, #0f7a3a);
+}
+
+.four-a-option.is-correct {
+  border-color: var(--green-700, #0f7a3a);
+  background: var(--green-100, #dcf5e4);
+}
+
+.four-a-option.is-correct .four-a-option__mark {
+  border-color: var(--green-700, #0f7a3a);
+  box-shadow: none;
+  background: var(--green-700, #0f7a3a);
+  color: #fff;
+}
+
+.four-a-option.is-wrong {
+  border-color: var(--red-600, #b42a26);
+  background: var(--red-100, #fde4e3);
+}
+
+.four-a-option.is-wrong .four-a-option__mark {
+  border-color: var(--red-600, #b42a26);
+  box-shadow: none;
+  background: var(--red-600, #b42a26);
+  color: #fff;
+}
+
+.four-a-feedback {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-left: 5px solid;
+  border-radius: 0.75rem;
+}
+
+.four-a-feedback p { margin: 0; }
+.four-a-feedback.is-correct { border-color: var(--green-700, #0f7a3a); background: var(--green-50, #effaf2); color: var(--green-900, #0b3a22); }
+.four-a-feedback.is-wrong { border-color: var(--amber-600, #c46f05); background: var(--amber-100, #fdf0d2); color: var(--amber-900, #5a3d00); }
+
+.four-a-feedback__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+
+.four-a-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+/* Missions on the Application step */
+.four-a-missions {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.four-a-mission-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--green-200, #b9ebcb);
+  border-radius: 1.25rem;
+  background: var(--green-50, #effaf2);
+}
+
+.four-a-mission-card .btn { grid-column: 1 / -1; justify-self: stretch; }
+.four-a-mission-card.is-final { border-color: var(--amber-200, #f6dca3); background: var(--amber-100, #fdf0d2); }
+
+.four-a-mission-card__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--green-700, #0f7a3a);
+  color: #fff;
+}
+
+.four-a-mission-card.is-final .four-a-mission-card__icon { background: var(--amber-600, #c46f05); }
+.four-a-mission-card__title { margin: 0; font-size: 1.125rem; font-weight: 700; }
+.four-a-mission-card__hint { margin: 0.15rem 0 0; color: var(--text-muted, #5a6b60); font-size: 1rem; }
+
+/* Celebration */
+.four-a-cheer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  background: var(--green-700, #0f7a3a);
+  color: #fff;
+  animation: four-a-pop 360ms ease-out;
+}
+
+.four-a-cheer p { margin: 0; }
+.four-a-cheer__title { font-weight: 700; font-size: 1.05rem; }
+.four-a-cheer.is-big { padding: 1rem 1.25rem; background: linear-gradient(135deg, var(--green-700, #0f7a3a), var(--green-500, #22b35e)); }
+
+@keyframes four-a-pop {
+  from { opacity: 0; transform: scale(0.92) translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.four-a-read-end { height: 1px; }
+
+.four-a-steps button:focus-visible,
+.four-a-steps a:focus-visible,
+.four-a-feedback:focus-visible {
+  outline: 3px solid var(--green-500, #22b35e);
+  outline-offset: 2px;
+}
+
+@media (min-width: 640px) {
+  .four-a-stepbar { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .four-a-stepbar__step { flex-direction: row; font-size: 0.95rem; }
+  .four-a-mission-card { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .four-a-mission-card .btn { grid-column: auto; justify-self: end; }
+}
+
+@media (max-width: 420px) {
+  .four-a-card { padding: 1rem; }
+  .four-a-card__actions .btn,
+  .four-a-step__next .btn { width: 100%; }
+  .four-a-stepbar__label { font-size: 0.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .four-a-cheer { animation: none; }
+}

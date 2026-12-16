@@ -18,6 +18,17 @@ const progressSchema = new Schema(
     studentId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     lessonId: { type: Schema.Types.ObjectId, ref: 'Lesson', required: true, index: true },
     status: { type: String, enum: PROGRESS_STATUSES, required: true },
+    /*
+     * 4 A's lesson steps. fourAStages holds the finished steps (activity,
+     * analysis, abstraction, application, bonus), each awarded once;
+     * fourACorrect holds "stage:questionId" keys answered correctly;
+     * fourAXp is the lesson XP (never above LESSON_XP_CAP, utils/lessonXp.js).
+     * fourABadgeAt is when the Lesson Complete badge was earned.
+     */
+    fourAStages: { type: [String], default: undefined },
+    fourACorrect: { type: [String], default: undefined },
+    fourAXp: { type: Number, default: 0, min: 0 },
+    fourABadgeAt: { type: Date, default: null },
     isSeedData: { type: Boolean, default: false },
   },
   { collection: 'progress', timestamps: true },

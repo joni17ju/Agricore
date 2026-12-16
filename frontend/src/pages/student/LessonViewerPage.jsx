@@ -5,7 +5,8 @@ import { useBreadcrumb } from '../../context/BreadcrumbContext.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { completeLesson, getLessonForStudent, markLessonViewed } from '../../services/progressService.js';
-import { answerFourAInteraction } from '../../services/lessonService.js';
+import { answerFourAInteraction, answerFourAQuestion, readFourAAbstraction } from '../../services/lessonService.js';
+import { LESSON_STATE } from '../../constants/rules.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { prefetchLesson } from '../../services/serviceContext.js';
 import Button from '../../components/common/Button.jsx';
@@ -63,6 +64,24 @@ export default function LessonViewerPage() {
     }
   };
   const checkFourA = (stage, response) => answerFourAInteraction(lessonId, stage, response);
+  const checkQuestion = (stage, questionId, response) => answerFourAQuestion(lessonId, stage, questionId, response);
+  const readEnd = () => readFourAAbstraction(lessonId);
+  // Application step: this topic's own level, and on the module's last topic the whole mission.
+  const lessonLevel = (data.levels ?? [])[0] ?? null;
+  const moduleLevel = lessonLevel ? moduleMission?.levels?.find((level) => String(level.mission._id) === String(lessonLevel.mission._id)) : null;
+  const levelLocked = !moduleLevel || moduleLevel.state === LESSON_STATE.LOCKED;
+  const lockedHint = 'Unlocks after you finish every topic in this module.';
+  const playMission = lessonLevel ? {
+    to: `/student/missions/${lessonLevel.mission._id}/play`,
+    label: `Level ${moduleLevel?.position ?? lessonLevel.mission.levelNumber}: ${lessonLevel.mission.scenarioData?.title ?? module.title}`,
+    locked: levelLocked,
+    hint: levelLocked ? lockedHint : 'Practice this topic in the mission level that matches it.',
+  } : null;
+  const finalMission = data.isLastInModule && moduleMission?.totalLevels > 0 ? {
+    to: `/student/modules/${module._id}/mission`,
+    locked: !moduleMission.isUnlocked,
+    hint: moduleMission.isUnlocked ? `Play all ${moduleMission.totalLevels} levels of ${moduleMission.title ?? 'this module'}.` : lockedHint,
+  } : null;
   let action = null;
   if (!isFinished) {
     action = <Button icon="check-circle" onClick={finish} isLoading={finishing} disabled={finishing}>I finished this topic</Button>;
@@ -79,6 +98,11 @@ export default function LessonViewerPage() {
         html={lesson.contentBody}
         fourAs={lesson.contentFormat === 'four-a' ? lesson.fourAs : null}
         onInteractionAnswer={checkFourA}
+        fourAProgress={lesson.fourAProgress}
+        onQuestionAnswer={checkQuestion}
+        onReadEnd={readEnd}
+        playMission={playMission}
+        finalMission={finalMission}
         mediaAssets={lesson.mediaAssets}
         theme={lesson.theme}
         aside={<LessonMissionPanel module={module} mission={moduleMission} lessonsLeft={lessonsLeft} closed={panelClosed} onToggle={togglePanel} />}

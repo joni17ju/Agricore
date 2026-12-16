@@ -38,10 +38,39 @@ export const fourAInteractionSchema = new Schema(
   { _id: false },
 );
 
+/**
+ * One question card of a stage in the 4 A's set (Activity, Analysis or
+ * Application). The answer key, the explanation and the evidence never leave
+ * the server for students (utils/fourAs.js publicFourAs).
+ * sourceAnchor names the lesson heading or figure the question comes from;
+ * answerEvidence is a quote that must appear in the lesson text.
+ */
+export const fourAQuestionSchema = new Schema(
+  {
+    id: { type: String, required: true },
+    heading: { type: String, default: '' },
+    type: { type: String, enum: ['choice', 'multi-select', 'scenario'], default: 'choice' },
+    prompt: { type: String, default: '' },
+    options: { type: [optionSchema], default: [] },
+    correctOptionId: { type: String, default: '' },
+    correctOptionIds: { type: [String], default: [] },
+    feedbackCorrect: { type: String, default: '' },
+    explanation: { type: String, default: '' },
+    sourceAnchor: { type: String, default: '' },
+    answerEvidence: { type: String, default: '' },
+  },
+  { _id: false },
+);
+
 export const fourAStageSchema = new Schema(
   {
     contentBody: { type: String, default: '' },
     interaction: { type: fourAInteractionSchema, default: () => ({}) },
+    // Present (even empty) only on lessons in the question-card format; older
+    // 4 A's lessons keep their one interaction per stage.
+    questions: { type: [fourAQuestionSchema], default: undefined },
+    // Application only: the module level that matches this lesson, or null.
+    missionLevelNumber: { type: Number, default: null },
   },
   { _id: false },
 );

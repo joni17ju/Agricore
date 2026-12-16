@@ -29,6 +29,60 @@ function cleanText(value, field, max = 2000) {
   return value.trim().slice(0, max);
 }
 
+export const QUESTION_STAGES = Object.freeze(['activity', 'analysis', 'application']);
+
+/**
+ * The question cards of one stage. Returns undefined when the stage has no
+ * questions list (an older one-interaction 4 A's lesson), [] for a stage in
+ * the card format with no questions (Abstraction).
+ * strict: every card must be complete (publishing); otherwise drafts may be partial.
+ */
+export function cleanQuestions(list, key, { strict = true } = {}) {
+  if (list === undefined || list === null) return undefined;
+  if (!Array.isArray(list)) throw httpError(400, `${key} questions must be a list.`);
+  if (list.length > 6) throw httpError(400, `The ${key} stage can have at most 6 questions.`);
+  if (strict && key === 'abstraction' && list.length) throw httpError(400, 'The abstraction stage has no questions.');
+  const seen = new Set();
+  return list.map((raw, index) => {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw httpError(400, `${key} question ${index + 1} is invalid.`);
+    const text = (value, max) => String(value ?? '').trim().slice(0, max);
+    const id = text(raw.id, 80) || `q${index + 1}`;
+    if (seen.has(id)) throw httpError(400, `${key} question ids must be unique.`);
+    seen.add(id);
+    const type = ['choice', 'multi-select', 'scenario'].includes(raw.type) ? raw.type : 'choice';
+    if (raw.options !== undefined && !Array.isArray(raw.options)) throw httpError(400, `${key} choices must be a list.`);
+    const options = (raw.options ?? []).slice(0, 8).map((option) => ({ id: text(option?.id, 80), text: text(option?.text, 500) }));
+    const question = {
+      id,
+      heading: text(raw.heading, 200),
+      type,
+      prompt: text(raw.prompt, 1000),
+      options,
+      correctOptionId: type === 'multi-select' ? '' : text(raw.correctOptionId, 80),
+      correctOptionIds: type === 'multi-select' && Array.isArray(raw.correctOptionIds) ? [...new Set(raw.correctOptionIds.map(String))].slice(0, 8) : [],
+      feedbackCorrect: text(raw.feedbackCorrect, 1000),
+      explanation: text(raw.explanation, 2000),
+      sourceAnchor: text(raw.sourceAnchor, 300),
+      answerEvidence: text(raw.answerEvidence, 1000),
+    };
+    if (!strict) return question;
+    const label = `${key} question ${index + 1}`;
+    if (!question.prompt) throw httpError(400, `Add a prompt to ${label}.`);
+    if (options.length < 2 || options.some((option) => !option.id || !option.text)) throw httpError(400, `${label} needs at least 2 choices with text.`);
+    const ids = new Set(options.map((option) => option.id));
+    if (ids.size !== options.length) throw httpError(400, `${label} choice ids must be unique.`);
+    const answers = type === 'multi-select' ? question.correctOptionIds : [question.correctOptionId];
+    if (!answers.length || answers.some((answer) => !ids.has(answer))) throw httpError(400, `Select the correct choice for ${label}.`);
+    if (!question.explanation) throw httpError(400, `Add an explanation to ${label}.`);
+    return question;
+  });
+}
+
+function cleanMissionLevel(value) {
+  const number = Number(value);
+  return Number.isInteger(number) && number > 0 ? number : null;
+}
+
 function cleanStage(stage, key) {
   if (!stage || typeof stage !== 'object' || Array.isArray(stage)) {
     throw httpError(400, `The ${key} stage must be an object.`);
@@ -37,6 +91,16 @@ function cleanStage(stage, key) {
   const plain = contentBody.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
   if (!plain) throw httpError(400, `Add learner-facing content to the ${key} stage.`);
 
+  const questions = cleanQuestions(stage.questions, key);
+  if (questions !== undefined) {
+    if (QUESTION_STAGES.includes(key) && !questions.length) throw httpError(400, `Add at least one question to the ${key} stage.`);
+    return {
+      contentBody,
+      interaction: emptyFourAs()[key].interaction,
+      questions,
+      missionLevelNumber: key === 'application' ? cleanMissionLevel(stage.missionLevelNumber) : null,
+    };
+  }
   const source = stage.interaction;
   if (!source || typeof source !== 'object' || Array.isArray(source)) {
     throw httpError(400, `Add a formative interaction to the ${key} stage.`);
@@ -124,8 +188,10 @@ export function cleanFourAsDraft(value) {
         text: option.text.trim().slice(0, 500),
       };
     });
+    const questions = cleanQuestions(stage.questions, key, { strict: false });
     return [key, {
       contentBody: sanitizeLessonHtml(typeof stage.contentBody === 'string' ? stage.contentBody : ''),
+      ...(questions === undefined ? {} : { questions, missionLevelNumber: key === 'application' ? cleanMissionLevel(stage.missionLevelNumber) : null }),
       interaction: {
         type,
         prompt: String(raw.prompt ?? '').trim().slice(0, 1000),
@@ -153,7 +219,14 @@ export function publicFourAs(value) {
       delete interaction.feedbackCorrect;
       delete interaction.feedbackIncorrect;
     }
-    return [key, { contentBody: stage.contentBody ?? '', interaction }];
+    const questions = Array.isArray(stage.questions)
+      ? stage.questions.map(({ id, heading, type, prompt, options }) => ({ id, heading, type, prompt, options: (options ?? []).map(({ id: optionId, text }) => ({ id: optionId, text })) }))
+      : undefined;
+    return [key, {
+      contentBody: stage.contentBody ?? '',
+      interaction,
+      ...(questions ? { questions, missionLevelNumber: stage.missionLevelNumber ?? null } : {}),
+    }];
   }));
 }
 
@@ -170,5 +243,22 @@ export function evaluateFourAInteraction(interaction, response) {
   return {
     isCorrect: correct,
     feedback: correct ? interaction.feedbackCorrect : interaction.feedbackIncorrect,
+  };
+}
+
+/** Grades one question card. Wrong answers get the explanation, so the student can retry. */
+export function evaluateFourAQuestion(question, response) {
+  let correct;
+  if (question.type === 'multi-select') {
+    const submitted = Array.isArray(response?.optionIds) ? [...new Set(response.optionIds.map(String))].sort() : [];
+    const expected = [...(question.correctOptionIds ?? [])].map(String).sort();
+    correct = submitted.length === expected.length && submitted.every((id, index) => id === expected[index]);
+  } else {
+    correct = String(response?.optionId ?? '') === question.correctOptionId;
+  }
+  return {
+    isCorrect: correct,
+    feedback: correct ? (question.feedbackCorrect || 'Nice work! That is right.') : 'Not quite. Read the hint and try again.',
+    explanation: question.explanation ?? '',
   };
 }

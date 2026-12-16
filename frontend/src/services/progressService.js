@@ -84,6 +84,8 @@ export async function getLessonForStudent(studentId, lessonId) {
       module: entry.module,
       state: entry.state,
       levels: entry.levels,
+      // The module's last topic shows the "Final mission" card on its Application step.
+      isLastInModule: !next || String(next.module._id) !== String(entry.module._id),
       // The module's one mission (it unlocks once every topic of the module is finished).
       moduleMission: curriculum.find((m) => String(m.module._id) === String(entry.module._id))?.mission ?? null,
       lessonsLeft: curriculum.find((m) => String(m.module._id) === String(entry.module._id))?.mission.lessonsLeft ?? 0,

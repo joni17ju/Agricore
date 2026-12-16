@@ -183,3 +183,51 @@ export default function FourAInteraction({ stageKey, value, onAnswer }) {
     </section>
   );
 }
+
+/**
+ * The question cards of one 4 A's step (lessons in the card format). The
+ * instructor can fix wording, choices, the correct choice and the
+ * explanation; the source anchor is shown so each card can be checked
+ * against the lesson. Saved with the draft, published as a new version.
+ */
+export function FourAQuestionsEditor({ stageKey, questions = [], missionLevelNumber = null, onChange }) {
+  const update = (index, patch) => onChange(questions.map((question, at) => (at === index ? { ...question, ...patch } : question)));
+  const updateOption = (index, optionIndex, text) => update(index, {
+    options: questions[index].options.map((option, at) => (at === optionIndex ? { ...option, text } : option)),
+  });
+  if (stageKey === 'abstraction') {
+    return <p className="four-a-interaction-editor text-muted">Abstraction has no questions. Students finish it by reading to the end.</p>;
+  }
+  return (
+    <section className="four-a-interaction-editor" aria-labelledby={`${stageKey}-questions-title`}>
+      <div className="four-a-interaction-editor__header">
+        <div>
+          <h3 id={`${stageKey}-questions-title`}>Question cards ({questions.length})</h3>
+          <p>Students see one card at a time. Keep each answer supported by the lesson text.</p>
+          {stageKey === 'application' && (
+            <p>{missionLevelNumber ? `The "Play the mission" button opens level ${missionLevelNumber} of this module.` : 'No matching mission level: students see only the scenario questions.'}</p>
+          )}
+        </div>
+      </div>
+      {questions.map((question, index) => (
+        <fieldset className="four-a-question-editor" key={question.id || index}>
+          <legend>Card {index + 1}{question.sourceAnchor ? `: from "${question.sourceAnchor}"` : ''}</legend>
+          <TextInput label="Heading (what to do)" maxLength={200} value={question.heading ?? ''} onChange={(event) => update(index, { heading: event.target.value })} />
+          <TextArea label="Question" rows={2} maxLength={1000} value={question.prompt ?? ''} onChange={(event) => update(index, { prompt: event.target.value })} />
+          <div className="four-a-choice-list">
+            {(question.options ?? []).map((option, optionIndex) => (
+              <div className="four-a-choice-list__row" key={option.id || optionIndex}>
+                <TextInput label={`Choice ${optionIndex + 1}`} maxLength={500} value={option.text ?? ''} onChange={(event) => updateOption(index, optionIndex, event.target.value)} />
+                <label className="four-a-choice-list__answer">
+                  <input type="radio" name={`${stageKey}-${question.id}-answer`} checked={question.correctOptionId === option.id} onChange={() => update(index, { correctOptionId: option.id })} />
+                  Correct
+                </label>
+              </div>
+            ))}
+          </div>
+          <TextArea label="Explanation shown after an answer" rows={2} maxLength={2000} value={question.explanation ?? ''} onChange={(event) => update(index, { explanation: event.target.value })} />
+        </fieldset>
+      ))}
+    </section>
+  );
+}

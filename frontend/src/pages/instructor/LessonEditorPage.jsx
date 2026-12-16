@@ -34,7 +34,7 @@ import { EditorLineFull } from '../../components/instructor/EditorLine.jsx';
 import { canEditCourseContent } from '../../utils/contentPermission.js';
 import { missionCode } from '../../utils/format.js';
 import { copyFourAs, FOUR_A_STAGES } from '../../constants/fourAs.js';
-import { FourAInteractionEditor } from '../../components/common/lesson/FourAInteraction.jsx';
+import { FourAInteractionEditor, FourAQuestionsEditor } from '../../components/common/lesson/FourAInteraction.jsx';
 
 /**
  * The editor bundles Tiptap, so it is loaded only when an instructor actually
@@ -436,11 +436,20 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
                             onFullscreenChange={setIsFullscreen}
                           />
                         </Suspense>
-                        <FourAInteractionEditor
-                          stageKey={activeStage}
-                          value={fourAs[activeStage]?.interaction}
-                          onChange={(interaction) => updateStage(activeStage, { interaction })}
-                        />
+                        {['activity', 'analysis', 'application'].some((key) => Array.isArray(fourAs[key]?.questions)) ? (
+                          <FourAQuestionsEditor
+                            stageKey={activeStage}
+                            questions={fourAs[activeStage]?.questions ?? []}
+                            missionLevelNumber={fourAs.application?.missionLevelNumber ?? null}
+                            onChange={(questions) => updateStage(activeStage, { questions })}
+                          />
+                        ) : (
+                          <FourAInteractionEditor
+                            stageKey={activeStage}
+                            value={fourAs[activeStage]?.interaction}
+                            onChange={(interaction) => updateStage(activeStage, { interaction })}
+                          />
+                        )}
                       </div>
                     ) : (
                       <Suspense fallback={<div className="rte rte--loading">Loading editor…</div>}>

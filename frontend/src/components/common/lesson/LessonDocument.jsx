@@ -7,6 +7,7 @@ import LessonFigures from './LessonFigures.jsx';
 import { LessonTocDropdown, LessonTocRail, useActiveSection } from './LessonToc.jsx';
 import { prepareLessonContent, renderLessonContent } from './lessonContent.jsx';
 import FourAInteraction from './FourAInteraction.jsx';
+import FourASteps from './FourASteps.jsx';
 import { FOUR_A_STAGES } from '../../../constants/fourAs.js';
 
 /**
@@ -37,6 +38,11 @@ export default function LessonDocument({
   html,
   fourAs = null,
   onInteractionAnswer,
+  fourAProgress = null,
+  onQuestionAnswer,
+  onReadEnd,
+  playMission = null,
+  finalMission = null,
   mediaAssets = [],
   aside = null,
   asideClosed = false,
@@ -65,7 +71,19 @@ export default function LessonDocument({
       ])
     : outline;
   const active = useActiveSection(stageOutline.map((item) => item.id));
-  const hasToc = fourAs ? true : outline.length > 1;
+  // Lessons in the question-card format show one step at a time with a step
+  // bar, so the step bar is the navigation there (no "On this page" list).
+  const isCardFormat = Boolean(fourAs) && ['activity', 'analysis', 'application'].some((key) => Array.isArray(fourAs[key]?.questions));
+  const hasToc = isCardFormat ? false : fourAs ? true : outline.length > 1;
+  const renderStageHtml = useCallback((stageHtml) => renderLessonContent(prepareLessonContent(stageHtml).root, { onZoom: setZoomed }), []);
+  // Preview (instructor): grade on the page from the full lesson; students are graded by the server.
+  const answerQuestion = (stageKey, questionId, response) => {
+    if (onQuestionAnswer) return onQuestionAnswer(stageKey, questionId, response);
+    const question = fourAs?.[stageKey]?.questions?.find((item) => item.id === questionId);
+    if (!question) return Promise.reject(new Error('This question is unavailable.'));
+    const isCorrect = response.optionId === question.correctOptionId;
+    return Promise.resolve({ isCorrect, explanation: question.explanation ?? '', xpAwarded: 0 });
+  };
 
   const answerInteraction = (stageKey, response) => {
     if (onInteractionAnswer) return onInteractionAnswer(stageKey, response);
@@ -106,7 +124,17 @@ export default function LessonDocument({
 
               {hasToc && <LessonTocDropdown outline={stageOutline} active={active} />}
 
-              {fourAs ? (
+              {isCardFormat ? (
+                <FourASteps
+                  fourAs={fourAs}
+                  progress={fourAProgress}
+                  onAnswer={answerQuestion}
+                  onReadEnd={onReadEnd}
+                  renderHtml={renderStageHtml}
+                  play={playMission}
+                  finalMission={finalMission}
+                />
+              ) : fourAs ? (
                 <div className="four-a-stages lesson-prose">
                   {stages.map((stage) => (
                     <section className="four-a-stage" id={stage.id} key={stage.key} aria-labelledby={`${stage.id}-heading`}>

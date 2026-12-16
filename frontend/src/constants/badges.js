@@ -90,6 +90,20 @@ export const BADGES = Object.freeze([
   },
 ]);
 
+/**
+ * The Lesson Complete badge: earned once per lesson when a student finishes
+ * all four 4 A's steps. It is stamped on that lesson's progress row
+ * (Progress.fourABadgeAt), not in user.earnedBadges, so it is kept out of
+ * BADGES and does not change the badge count or the leaderboard.
+ */
+export const LESSON_BADGE = Object.freeze({
+  code: 'LESSON_COMPLETE',
+  name: 'Lesson Complete',
+  description: 'You finished all four steps of a lesson: Activity, Analysis, Abstraction and Application.',
+  icon: 'check-circle',
+  rule: { type: 'lesson-complete' },
+});
+
 export const BADGES_BY_CODE = Object.freeze(
-  Object.fromEntries(BADGES.map((badge) => [badge.code, badge])),
+  Object.fromEntries([...BADGES, LESSON_BADGE].map((badge) => [badge.code, badge])),
 );
