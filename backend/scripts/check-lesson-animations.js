@@ -103,7 +103,9 @@ for (const setting of ['controls: 0', 'rel: 0', 'iv_load_policy: 3', 'disablekb:
 if (!api.includes("'https://www.youtube-nocookie.com'")) fail('YouTube must use the privacy enhanced domain');
 if (!player.includes('origin: window.location.origin')) fail('YouTubePlayer: origin must be this site');
 for (const needed of ['Replay', 'Mute', 'Captions', 'type="range"', 'Pause']) if (!controls.includes(needed)) fail(`PlayerControls: "${needed}" is missing`);
-for (const [name, text] of [['YouTubePlayer', player], ['VimeoPlayer', vimeo], ['HostedPlayer', hosted]]) if (!text.includes('<PlayerControls')) fail(`${name}: must use the shared controls`);
+for (const [name, text] of [['YouTubePlayer', player], ['VimeoPlayer', vimeo], ['HostedPlayer', hosted]]) if (!text.includes('<PlayerFrame')) fail(`${name}: must use the shared frame and controls`);
+const frameText = fs.readFileSync(path.join(import.meta.dirname, '../../frontend/src/components/common/lesson/PlayerFrame.jsx'), 'utf8');
+if (!frameText.includes('<PlayerControls')) fail('PlayerFrame: must use the shared controls');
 if (!player.includes('Tap to load the video')) fail('YouTubePlayer: the click to load card is missing');
 for (const needed of ['What you will see:', 'Open the source', '{item.credit}']) if (!card.includes(needed)) fail(`WatchCard: "${needed}" is missing`);
 if (!style.includes('min-height: 48px')) fail('WatchCard: buttons must be 48 px');
