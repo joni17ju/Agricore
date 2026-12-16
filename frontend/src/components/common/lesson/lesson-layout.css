@@ -27,7 +27,7 @@
 .lesson-doc__main { grid-area: main; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
 
 /* Wide: the outline becomes a sticky rail on the left. */
-@container lesson (min-width: 1120px) {
+@container lesson (min-width: 960px) {
   .lesson-doc__grid.has-toc { grid-template-columns: 11rem minmax(0, 1fr); grid-template-areas: 'toc main'; }
   .lesson-doc__toc { display: block; position: sticky; top: calc(var(--topbar-total) + var(--space-5)); }
   .lesson-toc--drop { display: none; }
