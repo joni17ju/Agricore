@@ -4,14 +4,16 @@
  * Every card has a credit, a source, a title, a caption, a text description and
  * an anchor found in its lesson; only the allowed video players are used and
  * they load only after a tap; nothing autoplays; a hosted file needs an open
- * licence, a poster and at most 1.5 MB; no long dashes. Exit code 1 on failure.
+ * licence, a poster and at most 1.5 MB; no long dashes. Each card must also be
+ * in the lesson as a student receives it. Exit code 1 on failure.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import cards from '../content/animations.js';
 import { plainText } from '../content/four-as/helpers.js';
-import { cleanMediaAssets, isVideoLink } from '../utils/lessonMedia.js';
+import Lesson from '../models/Lesson.js';
+import { cleanMediaAssets, forViewer, isVideoLink } from '../utils/lessonMedia.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const FRONT = path.join(ROOT, 'frontend');
@@ -48,6 +50,15 @@ for (const entry of cards) {
     if (!fs.existsSync(file) || fs.statSync(file).size > MAX_BYTES) fail(`${where}: hosted file missing or over 1.5 MB`);
     if (!fs.existsSync(file.replace(/\.(mp4|webm)$/, '.webp'))) fail(`${where}: hosted file has no poster`);
   }
+}
+
+// The student view: the stored lesson, serialized the way the lesson API sends it.
+for (const { asset } of cards) {
+  const stored = new Lesson({ title: 'x', contentFormat: 'four-a', mediaAssets: cleanMediaAssets([asset]) });
+  const sent = JSON.parse(JSON.stringify(forViewer(stored, { role: 'student' })));
+  const found = sent.mediaAssets?.find((item) => item.assetId === asset.assetId);
+  if (!found) fail(`${asset.assetId}: the student view drops the card`);
+  else for (const [field, value] of Object.entries(asset)) if (found[field] !== value) fail(`${asset.assetId}: the student view drops or changes ${field}`);
 }
 
 const card = read('frontend/src/components/common/lesson/WatchCard.jsx');

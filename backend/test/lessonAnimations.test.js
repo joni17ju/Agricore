@@ -1,14 +1,15 @@
 /**
  * "Watch and learn" cards: the migration adds one card as a new version, keeps
  * the lesson text, is idempotent and can be restored; card fields survive the
- * media cleaning and other figures keep their old shape.
+ * media cleaning and other figures keep their old shape; the student lesson API
+ * sends the card.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
-import { startTestServer } from './helpers.js';
+import { seedFixture, startTestServer } from './helpers.js';
 import cards from '../content/animations.js';
 import { cleanMediaAssets } from '../utils/lessonMedia.js';
 import { ADD_NOTE, applyAnimations, planAnimations, restoreAnimations } from '../scripts/migrate-lesson-animations.js';
@@ -54,4 +55,18 @@ test('the migration adds, repeats nothing and restores', async () => {
   saved = await Lesson.findById(lesson._id).lean();
   assert.equal(saved.mediaAssets.length, 0);
   assert.equal(await restoreAnimations(file, quiet), 0);
+});
+
+test('the student lesson API sends the card', async () => {
+  await Promise.all(Object.values(ctx.models).filter((m) => m?.collection).map((m) => m.collection.deleteMany({})));
+  const fx = await seedFixture(ctx);
+  const { asset } = cards[0];
+  await ctx.models.Lesson.updateOne({ _id: fx.lesson._id }, { $set: { mediaAssets: cleanMediaAssets([asset]) } });
+
+  const response = await ctx.call('GET', `/lessons/${fx.lesson._id}`, { token: fx.tokens.ana });
+  assert.equal(response.status, 200);
+  const sent = JSON.stringify(response.body);
+  for (const value of [asset.url, asset.anchor, asset.description, asset.credit, '"placement":"watch"']) {
+    assert.ok(sent.includes(value), `the card is missing ${value}`);
+  }
 });
