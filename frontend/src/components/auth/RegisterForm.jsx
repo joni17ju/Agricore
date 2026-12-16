@@ -81,12 +81,12 @@ function Reveal({ children }) {
   );
 }
 
-export default function RegisterForm({ onSuccess, onPendingApproval, onVerificationRequired, initialType = '' }) {
+export default function RegisterForm({ onSuccess, onPendingApproval, onVerificationRequired }) {
   const { register } = useAuth();
   // Public endpoint: whoever is filling this in has no account yet. Open sections only.
   const sections = useAsync(listSectionOptions, []);
   const formRef = useRef(null);
-  const [form, setForm] = useState(() => ({ ...EMPTY_FORM, accountType: initialType || EMPTY_FORM.accountType }));
+  const [form, setForm] = useState(EMPTY_FORM);
   // One message per field, shown under it (the first problem only).
   const [errors, setErrors] = useState({});
   // Anything that belongs to no field, shown at the top.

@@ -91,7 +91,7 @@ A successful sign-in clears that account's count. While paused, the answer is
 `429` "Too many attempts. Please try again in N minutes." with the real
 minutes left and a `Retry-After` header, whatever the password. Unknown emails
 get exactly the same answers, so nobody learns which accounts exist. The usual
-"Incorrect email/school ID or password." never says which part was wrong.
+"Invalid email or password." never says which part was wrong.
 
 Old entries are forgotten after the window and the number kept is capped, so
 memory stays small. A server restart clears every lockout (it only ever

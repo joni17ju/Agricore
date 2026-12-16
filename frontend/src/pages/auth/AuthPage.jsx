@@ -13,13 +13,11 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
  *
  * @param {{ initialView: 'login'|'register' }} props
  */
-export default function AuthPage({ initialView = AUTH_VIEWS.LOGIN, portal = 'student' }) {
-  const [currentPortal, setCurrentPortal] = useState(portal);
-  const loginPath = currentPortal === 'instructor' ? '/instructor/login' : '/login';
+export default function AuthPage({ initialView = AUTH_VIEWS.LOGIN }) {
   const [view, setView] = useState(initialView);
   const navigate = useNavigate();
 
-  useDocumentTitle(view === AUTH_VIEWS.REGISTER ? 'Create account' : currentPortal === 'instructor' ? 'Instructor login' : 'Student login');
+  useDocumentTitle(view === AUTH_VIEWS.REGISTER ? 'Create account' : 'Sign in');
 
   /*
    * Switching between sign-in and registration keeps the URL in step, so the
@@ -28,22 +26,14 @@ export default function AuthPage({ initialView = AUTH_VIEWS.LOGIN, portal = 'stu
    */
   const changeView = (next) => {
     setView(next);
-    if (next === AUTH_VIEWS.LOGIN) navigate(loginPath, { replace: true });
+    if (next === AUTH_VIEWS.LOGIN) navigate('/login', { replace: true });
     if (next === AUTH_VIEWS.REGISTER) navigate('/register', { replace: true });
   };
 
   return (
     <div className="auth-page">
       <div className="auth-page__card">
-        <AuthPanel
-          view={view}
-          onChangeView={changeView}
-          portal={portal}
-          onPortalChange={(next) => {
-            setCurrentPortal(next);
-            if (view === AUTH_VIEWS.LOGIN) navigate(next === 'instructor' ? '/instructor/login' : '/login', { replace: true });
-          }}
-        />
+        <AuthPanel view={view} onChangeView={changeView} />
       </div>
     </div>
   );

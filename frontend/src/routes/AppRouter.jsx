@@ -7,7 +7,7 @@ import RequireRole, { RedirectIfSignedIn } from './RequireRole.jsx';
 import { warmUpServer } from '../services/apiClient.js';
 
 /** Pages where a visitor usually reads for a while before signing in: start the server early. */
-const WARM_UP_PATHS = new Set(['/', '/login', '/instructor/login', '/register']);
+const WARM_UP_PATHS = new Set(['/', '/login', '/register']);
 
 /*
  * The landing and sign-in pages are part of the first download, because they
@@ -79,7 +79,6 @@ export default function AppRouter() {
               around it. */}
           <Route element={<RedirectIfSignedIn />}>
             <Route path="/login" element={<AuthPage initialView="login" />} />
-            <Route path="/instructor/login" element={<AuthPage initialView="login" portal="instructor" />} />
             <Route path="/register" element={<AuthPage initialView="register" />} />
           </Route>
 

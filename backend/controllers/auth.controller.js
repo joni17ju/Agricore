@@ -41,11 +41,11 @@ const publicUser = (user) => {
  * The same message is returned whether the email is unknown or the password is
  * wrong, so the endpoint cannot be used to enumerate which accounts exist.
  */
-/** The two logins. A request without a portal (older callers) is not checked. */
-const PORTALS = ['student', 'instructor'];
+/** The roles on the login screen. A request without one (older callers) is not checked. */
+const LOGIN_ROLES = ['student', 'instructor'];
 
 export async function login(req, res) {
-  const { identifier, email, password, portal } = req.body ?? {};
+  const { identifier, email, password, role } = req.body ?? {};
   // `email` is still accepted so older callers keep working.
   const signIn = identifier ?? email;
   if (!String(signIn ?? '').trim() || !password) {
@@ -73,7 +73,7 @@ export async function login(req, res) {
   const user = query ? await User.findOne(query) : null;
   // One message for an unknown identifier and a wrong password alike, so this
   // cannot be used to discover which emails or IDs exist.
-  const invalid = httpError(401, 'Incorrect email/school ID or password.');
+  const invalid = httpError(401, 'Invalid email or password.');
   if (!user) {
     if (!skipGuard) loginGuard.failed(accountKey, req.ip);
     throw invalid;
@@ -82,23 +82,18 @@ export async function login(req, res) {
   if (user.passwordHash === PLACEHOLDER_HASH) {
     throw httpError(403, 'This account has no password yet. Run scripts/set-passwords.js to set one.');
   }
-  if (!(await bcrypt.compare(String(password), user.passwordHash))) {
+  /*
+   * The role chosen on the login screen must match the account. A mismatch is
+   * handled exactly like a wrong password: the hash is still compared (same
+   * timing), it counts as a failed attempt, and the answer is the same 401.
+   * So the login cannot be used to find out which role an account has.
+   * Accounts with another role (admin) are not limited by the choice.
+   */
+  const passwordOk = await bcrypt.compare(String(password), user.passwordHash);
+  const roleOk = !LOGIN_ROLES.includes(role) || !LOGIN_ROLES.includes(user.role) || user.role === role;
+  if (!passwordOk || !roleOk) {
     if (!skipGuard) loginGuard.failed(accountKey, req.ip);
     throw invalid;
-  }
-  /*
-   * The login the person used (student or instructor). Checked only now, after
-   * the right password, so it reveals nothing about which accounts exist. The
-   * password was right, so this is not a failed attempt for the account, but
-   * it still counts toward the per address limit. No token is issued.
-   */
-  if (PORTALS.includes(portal) && user.role !== portal) {
-    loginGuard.failedAddress(req.ip);
-    const error = httpError(403, user.role === 'instructor'
-      ? 'This is an instructor account. Please use the Instructor login.'
-      : 'This is a student account. Please use the Student login.');
-    error.code = 'wrong_portal';
-    throw error;
   }
   loginGuard.succeeded(accountKey, req.ip);
   /*

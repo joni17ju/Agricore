@@ -153,7 +153,7 @@ describe('the rules on every route that sets a password', () => {
     for (let i = 0; i < LOGIN_LIMITS.perAccount; i += 1) {
       const r = await login(fx.ana.email, `wrong guess ${i}`);
       assert.equal(r.status, 401);
-      assert.equal(r.body.message, 'Incorrect email/school ID or password.', 'the generic message');
+      assert.equal(r.body.message, 'Invalid email or password.', 'the generic message');
     }
     const blocked = await login(fx.ana.email, 'Sunflower2026');
     assert.equal(blocked.status, 429, 'paused, even with the right password');

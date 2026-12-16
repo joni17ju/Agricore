@@ -18,22 +18,27 @@ import { useAuth } from '../../context/AuthContext.jsx';
  * @param {{ onSuccess: (user) => void, onForgotPassword: () => void }} props
  */
 
-export default function LoginForm({ onSuccess, onForgotPassword, onEmailUnverified, portal = ROLES.STUDENT, onOtherPortal }) {
+const ROLE_OPTIONS = [
+  { value: ROLES.STUDENT, label: 'Student', icon: 'sprout' },
+  { value: ROLES.INSTRUCTOR, label: 'Instructor', icon: 'user-check' },
+];
+
+export default function LoginForm({ onSuccess, onForgotPassword, onEmailUnverified }) {
   const { login } = useAuth();
-  const role = portal;
-  const [wrongPortal, setWrongPortal] = useState(false);
+  const [role, setRole] = useState(ROLES.STUDENT);
   const [form, setForm] = useState({ identifier: '', password: '' });
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   /*
-   * The login used (student or instructor) is sent as the portal. The server
-   * checks it after the password and refuses an account of the other role.
+   * The toggle sets the field label and placeholder and is sent with the login.
+   * The server refuses a student or instructor account of the other role with
+   * the same answer as a wrong password; admin accounts are not limited by it.
+   * onSuccess routes by the account's real role.
    */
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
-    setWrongPortal(false);
     setIsSubmitting(true);
     try {
       onSuccess(await login({ ...form, role }));
@@ -43,20 +48,38 @@ export default function LoginForm({ onSuccess, onForgotPassword, onEmailUnverifi
         onEmailUnverified({ email: form.identifier.trim(), maskedEmail: err.email ?? '' });
         return;
       }
-      setWrongPortal(err.code === 'wrong_portal');
       setError(err.message);
       setIsSubmitting(false);
     }
   };
 
+  const roleIndex = ROLE_OPTIONS.findIndex((option) => option.value === role);
+
   return (
     <form className="login-form" onSubmit={handleSubmit} noValidate>
+      <div>
+        <span className="login-form__label">Sign in as</span>
+        <div className="role-toggle" role="radiogroup" aria-label="Sign in as">
+          <span className="role-toggle__indicator" style={{ transform: `translateX(${roleIndex * 100}%)` }} aria-hidden="true" />
+          {ROLE_OPTIONS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              aria-checked={role === option.value}
+              className={`role-toggle__option ${role === option.value ? 'is-active' : ''}`}
+              onClick={() => setRole(option.value)}
+            >
+              <Icon name={option.icon} size={17} />
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {error && (
         <div className="form-error" role="alert">
           <Icon name="alert" size={16} /> {error}
-          {wrongPortal && onOtherPortal && (
-            <> <button type="button" className="link-button" onClick={onOtherPortal}>Go to the {role === ROLES.STUDENT ? 'Instructor' : 'Student'} login</button></>
-          )}
         </div>
       )}
 

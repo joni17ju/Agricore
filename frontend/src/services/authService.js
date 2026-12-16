@@ -46,15 +46,12 @@ async function signIn(identifier, password, role) {
   let result;
   try {
     // The server decides whether this is an email or a school ID.
-    // The portal is the login used; the server refuses an account of the other role.
-    result = await api.post('/auth/login', { identifier: String(identifier).trim(), password, ...(role ? { portal: role } : {}) });
+    // The chosen role is checked on the server; a mismatch looks like a wrong password.
+    result = await api.post('/auth/login', { identifier: String(identifier).trim(), password, ...(role ? { role } : {}) });
   } catch (error) {
-    // The API answers 401 identically for unknown email and wrong password;
-    // keep the prototype's wording, including the role hint when one was given.
-    if (error.status === 401) {
-      const roleText = role ? ` ${role}` : '';
-      throw new ServiceError(`No${roleText} account found with that email or school ID, or the password is incorrect.`, 401);
-    }
+    // The API answers 401 the same way for an unknown email, a wrong password
+    // and a role that does not match.
+    if (error.status === 401) throw new ServiceError('Invalid email or password.', 401);
     throw error;
   }
 

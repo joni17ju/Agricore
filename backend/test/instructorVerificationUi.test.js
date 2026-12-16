@@ -299,7 +299,7 @@ describe('signing in before the code is typed', { skip: !CHROME && 'Chrome not f
     const { page, errors } = await open('login', [
       ['POST', '/auth/login', (body) => (body.password === 'my rice field 2026'
         ? { status: 403, body: { message: 'Please confirm your email to finish creating your account.', code: 'email_unverified', email: 'm***@example.test', cooldownSeconds: 0 } }
-        : { status: 401, body: { message: 'Incorrect email/school ID or password.' } })],
+        : { status: 401, body: { message: 'Invalid email or password.' } })],
       ['POST', '/auth/resend-verification', RESEND],
       ['POST', '/auth/verify-email', VERIFY],
     ]);
