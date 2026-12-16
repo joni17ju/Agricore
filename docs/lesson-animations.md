@@ -332,6 +332,59 @@ Key claims: Weeds and crops compete for light, water, nutrients and space; Weeds
 | 5 | CWFP: the minimum time after emergence the crop must stay weed-free. | Yes |
 | 6 | Control early, and keep the crop weed-free through the critical period. | Yes |
 
+### M5 L1 Pest Problem Diagnosis
+
+Key claims: Diagnosis comes before control; Seven steps from normal plants to records; Biotic patterns spread; abiotic patterns are often uniform.
+
+| Step | What the scene shows | Needs instructor confirmation |
+| --- | --- | --- |
+| 1 | 1. Know what is normal: compare affected plants with healthy ones. | Yes |
+| 2 | 2. Look closely at all plant parts, with a hand lens. | Yes |
+| 3 | 3. Collect history: variety, planting date, fertilizer, pesticides and weather. | Yes |
+| 4 | 4. Biotic or abiotic? Check the pattern: patches that spread, or uniform damage. | Yes |
+| 5 | 5. Study symptoms and signs: cut stems, split roots, check for insects. | Yes |
+| 6 | 6. Identify with keys, photo guides or a specialist. | Yes |
+| 7 | 7. Confirm on more plants and keep written records. | Yes |
+
+### M5 L2 Pest Management Concepts
+
+Key claims: IPM keeps pests at an acceptable level; Identify, monitor, set thresholds, choose tactics, evaluate; Prevention runs through the cycle.
+
+| Step | What the scene shows | Needs instructor confirmation |
+| --- | --- | --- |
+| 1 | The goal is to keep pests at an acceptable level, not to reach zero. | Yes |
+| 2 | 1. Identify the pest, the host and the helpful organisms. | Yes |
+| 3 | 2. Monitor: scout fields on a schedule, use traps and record counts. | Yes |
+| 4 | 3. Compare the pest level with the action threshold. | Yes |
+| 5 | 4. Choose tactics: the least risky effective option first. | Yes |
+| 6 | 5. Evaluate the result. Prevention runs through the whole cycle. | Yes |
+
+### M5 L3 Pest Management Strategies
+
+Key claims: Prevention first and chemical control last; Cultural, physical, biological, resistance, regulatory and chemical tactics.
+
+| Step | What the scene shows | Needs instructor confirmation |
+| --- | --- | --- |
+| 1 | Start with prevention and monitoring. | Yes |
+| 2 | Cultural: change how the crop is grown, such as crop rotation and sanitation. | Yes |
+| 3 | Physical and mechanical: hand-weeding, traps and barriers. | Yes |
+| 4 | Biological: use predators, parasitoids and other living organisms. | Yes |
+| 5 | Host plant resistance: plant resistant or tolerant varieties. | Yes |
+| 6 | Chemical control is the last resort, used only when needed. | Yes |
+
+### M5 L4 Planning Pest Management Programs
+
+Key claims: A plan weighs consumer, environment, safety and profit; Partial budgeting compares what changes.
+
+| Step | What the scene shows | Needs instructor confirmation |
+| --- | --- | --- |
+| 1 | A plan should consider the consumer, the environment, safety and profit. | Yes |
+| 2 | Consumer: follow the label so residues stay below the legal limit. | Yes |
+| 3 | Environment: protect natural enemies, pollinators and water; avoid resistance. | Yes |
+| 4 | Safety: read the label and wear protective equipment when spraying. | Yes |
+| 5 | Profit: partial budgeting compares only the items that change. | Yes |
+| 6 | Weigh all four together before choosing the plan. | Yes |
+
 ## Lessons skipped
 
 No lesson is left without a card once all modules below are applied. Lessons without an accurate video have an original animation.
