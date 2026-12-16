@@ -191,7 +191,8 @@ export async function createFourADraft(req, res) {
     title: lesson.title,
     theme: normalizeLessonTheme(lesson.theme),
     mediaAssets: cleanMediaAssets(lesson.mediaAssets ?? []),
-    fourAs: emptyFourAs(),
+    // A lesson already in the 4 A's format starts its draft from what students see now.
+    fourAs: lesson.contentFormat === 'four-a' && lesson.fourAs ? lesson.fourAs.toObject() : emptyFourAs(),
     baseVersion: await currentVersionNumber('lesson', lesson._id),
     revision: 0,
     updatedBy: req.user?._id ?? null,
