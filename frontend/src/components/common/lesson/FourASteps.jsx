@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Button from '../Button.jsx';
 import Icon from '../Icon.jsx';
 import { FOUR_A_STAGES } from '../../../constants/fourAs.js';
@@ -6,9 +6,11 @@ import { playLessonSound } from './lessonSound.js';
 import './four-a-steps.css';
 
 /**
- * A lesson in the 4 A's card format: a slim step bar (Activity, Analysis,
- * Abstraction, Application), then one step at a time. It opens on Activity.
- * Any step can be opened; XP is paid by the server (utils/lessonXp.js).
+ * A lesson in the 4 A's card format: Activity, Analysis, Abstraction and
+ * Application stacked on one page, with a sticky step bar that scrolls to each
+ * section and marks the one being read. Every card stays mounted, so answers
+ * are kept while the student scrolls. XP is paid by the server
+ * (utils/lessonXp.js).
  *
  * @param {object} fourAs        stages with questions (answer keys never reach students)
  * @param {object} progress      { stages, correct, xp, lessonDone } from the server
@@ -22,14 +24,24 @@ export const STEP_ICONS = Object.freeze({ activity: 'play', analysis: 'search', 
 const STEP_HINTS = Object.freeze({
   activity: 'Warm up with a real example from this lesson.',
   analysis: 'Look closely and answer a few guided questions.',
-  abstraction: 'Read the main ideas. Scroll to the end to finish this step.',
+  abstraction: 'Read the main ideas all the way to the end.',
   application: 'Use what you learned on a real farm problem.',
 });
 const STEP_XP = Object.freeze({ activity: 5, analysis: 10, abstraction: 5, application: 10 });
 
+const STAGE_KEYS = FOUR_A_STAGES.map((stage) => stage.key);
+const stageLabel = (key) => FOUR_A_STAGES.find((stage) => stage.key === key)?.label ?? 'Step';
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-function QuestionCard({ stageKey, question, number, total, alreadyCorrect, onAnswer, onNext, isLast }) {
+/** Scrolls to a section (its scroll-margin keeps it below the sticky bars). */
+function scrollToSection(key, smooth) {
+  const node = document.getElementById(key);
+  if (!node) return;
+  node.scrollIntoView({ behavior: smooth && !reducedMotion() ? 'smooth' : 'auto', block: 'start' });
+  node.focus({ preventScroll: true });
+}
+
+function QuestionCard({ stageKey, question, number, total, alreadyCorrect, onAnswer }) {
   const [selected, setSelected] = useState(null);
   const [result, setResult] = useState(alreadyCorrect ? { isCorrect: true, feedback: 'You already got this one right.' } : null);
   const [busy, setBusy] = useState(false);
@@ -105,80 +117,189 @@ function QuestionCard({ stageKey, question, number, total, alreadyCorrect, onAns
       <div className="four-a-card__actions">
         {!result && <Button size="lg" icon="check" onClick={check} disabled={!selected} isLoading={busy}>Check</Button>}
         {result && !solved && <Button size="lg" variant="secondary" icon="refresh" onClick={retry}>Try again</Button>}
-        {solved && <Button size="lg" iconRight="arrow-right" onClick={onNext}>{isLast ? 'Finish this step' : 'Next question'}</Button>}
       </div>
     </article>
   );
 }
 
-function QuestionStep({ stageKey, questions, correct, onAnswer, onDone }) {
-  const firstOpen = Math.max(0, questions.findIndex((question) => !correct.has(`${stageKey}:${question.id}`)));
-  const [index, setIndex] = useState(firstOpen);
-  const question = questions[Math.min(index, questions.length - 1)];
-  if (!question) return null;
-  const isLast = index >= questions.length - 1;
-  return (
-    <QuestionCard
-      key={question.id}
-      stageKey={stageKey}
-      question={question}
-      number={index + 1}
-      total={questions.length}
-      alreadyCorrect={correct.has(`${stageKey}:${question.id}`)}
-      onAnswer={onAnswer}
-      isLast={isLast}
-      onNext={() => (isLast ? onDone() : setIndex(index + 1))}
-    />
-  );
-}
-
-/** Calls onEnd once when the end of the Abstraction scrolls into view. */
+/**
+ * The end marker of the Abstraction. It counts only after the student has
+ * really been in the section (its text at the middle of the screen for a
+ * moment) and the end then stays on screen, below the step bar. A quick jump
+ * or fling past the section does not count.
+ */
 function ReadEndMarker({ onEnd }) {
   const ref = useRef(null);
   const fired = useRef(false);
+  const end = useRef(onEnd);
+  end.current = onEnd;
   useEffect(() => {
     const node = ref.current;
-    if (!node || typeof IntersectionObserver === 'undefined') return undefined;
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting) && !fired.current) {
+    const section = node?.closest('.four-a-step');
+    if (!section) return undefined;
+    const TICK = 200;
+    let read = 0;
+    let atEnd = 0;
+    const timer = window.setInterval(() => {
+      if (fired.current || document.visibilityState === 'hidden') return;
+      const box = section.getBoundingClientRect();
+      const middle = window.innerHeight / 2;
+      if (box.top < middle && box.bottom > middle) read += TICK;
+      const marker = node.getBoundingClientRect();
+      const covered = document.querySelector('.four-a-stepbar')?.getBoundingClientRect().bottom ?? 0;
+      atEnd = marker.top >= Math.max(0, covered) && marker.bottom <= window.innerHeight ? atEnd + TICK : 0;
+      if (read >= 1200 && atEnd >= 800) {
         fired.current = true;
-        onEnd();
+        window.clearInterval(timer);
+        end.current();
       }
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [onEnd]);
+    }, TICK);
+    return () => window.clearInterval(timer);
+  }, []);
   return <div ref={ref} className="four-a-read-end" aria-hidden="true" />;
 }
 
+/**
+ * Sticky navigation. It alone follows the scroll, so scrolling never
+ * re-renders the cards.
+ */
+function StepBar({ done, xp }) {
+  const [current, setCurrent] = useState(STAGE_KEYS[0]);
+  const ref = useRef(null);
+
+  // Tell the page how tall the bar is, so nothing scrolls underneath it.
+  useEffect(() => {
+    const bar = ref.current;
+    if (!bar || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(() => bar.parentElement?.style.setProperty('--four-a-bar-height', `${bar.offsetHeight}px`));
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, []);
+
+  // Scroll spy: the last section whose top has passed just under the bar.
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = (ref.current?.getBoundingClientRect().bottom ?? 0) + 32;
+      const nodes = STAGE_KEYS.map((key) => document.getElementById(key)).filter(Boolean);
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      const passed = nodes.filter((node) => node.getBoundingClientRect().top <= (atBottom ? window.innerHeight / 2 : line));
+      setCurrent(passed.at(-1)?.id ?? STAGE_KEYS[0]);
+    };
+    const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  const go = (key) => {
+    // Replace, not push: a tap sets the address without filling the history.
+    window.history.replaceState(window.history.state, '', `#${key}`);
+    scrollToSection(key, true);
+  };
+
+  return (
+    <nav className="four-a-stepbar" aria-label="Lesson steps" ref={ref}>
+      <ol>
+        {FOUR_A_STAGES.map((item, index) => {
+          const isDone = done.has(item.key);
+          const isCurrent = item.key === current;
+          return (
+            <li key={item.key}>
+              <button
+                type="button"
+                className={['four-a-stepbar__step', isCurrent ? 'is-current' : '', isDone ? 'is-done' : ''].filter(Boolean).join(' ')}
+                aria-current={isCurrent ? 'step' : undefined}
+                aria-label={`Step ${index + 1}: ${item.label}${isDone ? ', finished' : ''}`}
+                onClick={() => go(item.key)}
+              >
+                <span className="four-a-stepbar__icon" aria-hidden="true">
+                  <Icon name={isDone ? 'check' : STEP_ICONS[item.key]} size={18} />
+                </span>
+                <span className="four-a-stepbar__label">{item.label}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="four-a-stepbar__foot">
+        <div
+          className="four-a-stepbar__progress"
+          role="progressbar"
+          aria-label="Sections finished"
+          aria-valuemin={0}
+          aria-valuemax={STAGE_KEYS.length}
+          aria-valuenow={done.size}
+        >
+          <span style={{ width: `${(done.size / STAGE_KEYS.length) * 100}%` }} />
+        </div>
+        <p className="four-a-stepbar__xp"><Icon name="star" size={16} /> <span>Lesson XP: {xp} of 40</span></p>
+      </div>
+    </nav>
+  );
+}
+
+/** One celebration at a time; later ones wait their turn. */
+function Cheers({ queue, onShown }) {
+  const cheer = queue[0] ?? null;
+  useEffect(() => {
+    if (!cheer) return undefined;
+    playLessonSound(cheer.sound);
+    const timer = window.setTimeout(onShown, cheer.big ? 5000 : 2600);
+    return () => window.clearTimeout(timer);
+  }, [cheer, onShown]);
+  return (
+    <div className="four-a-cheers" role="status">
+      {cheer && (
+        <div className={`four-a-cheer${cheer.big ? ' is-big' : ''}`} key={cheer.title}>
+          <Icon name={cheer.big ? 'award' : 'sparkles'} size={22} />
+          <div>
+            <p className="four-a-cheer__title">{cheer.title}</p>
+            <p>{cheer.text}</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, renderHtml, play = null, finalMission = null }) {
-  const [current, setCurrent] = useState('activity');
   const [done, setDone] = useState(() => new Set(progress?.stages ?? []));
   const [correct, setCorrect] = useState(() => new Set(progress?.correct ?? []));
   const [xp, setXp] = useState(progress?.xp ?? 0);
-  const [cheer, setCheer] = useState(null);
-  const barRef = useRef(null);
+  const [cheers, setCheers] = useState([]);
+  const shown = useCallback(() => setCheers((queue) => queue.slice(1)), []);
+
+  // A link or refresh with #analysis (and so on) lands on that section.
+  useEffect(() => {
+    const key = window.location.hash.slice(1);
+    if (!STAGE_KEYS.includes(key)) return undefined;
+    // After the app's own scroll to the top on a new page.
+    const timer = window.setTimeout(() => scrollToSection(key, false), 150);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const celebrate = (award, stageKey) => {
     if (!award) return;
     if (award.progress) {
-      setDone(new Set(award.progress.stages));
-      setCorrect(new Set(award.progress.correct));
-      setXp(award.progress.xp);
+      // Answers can arrive out of order, so progress only ever grows.
+      setDone((previous) => new Set([...previous, ...award.progress.stages]));
+      setCorrect((previous) => new Set([...previous, ...award.progress.correct]));
+      setXp((previous) => Math.max(previous, award.progress.xp));
     }
     if (award.xpAwarded > 0) {
-      const label = FOUR_A_STAGES.find((stage) => stage.key === stageKey)?.label ?? 'Step';
-      setCheer(award.lessonDone && award.badge
-        ? { title: 'Lesson Complete!', text: `You finished all four steps. +${award.xpAwarded} XP and a Lesson Complete badge.`, big: true }
-        : { title: `${label} done!`, text: `+${award.xpAwarded} XP` });
-      playLessonSound(award.badge ? 'badge' : 'chime');
+      const cheer = award.lessonDone && award.badge
+        ? { title: 'Lesson Complete!', text: `You finished all four steps. +${award.xpAwarded} XP and a Lesson Complete badge.`, big: true, sound: 'badge' }
+        : { title: `${stageLabel(stageKey)} done!`, text: `+${award.xpAwarded} XP`, sound: 'chime' };
+      setCheers((queue) => [...queue, cheer]);
     }
   };
-  useEffect(() => {
-    if (!cheer) return undefined;
-    const timer = window.setTimeout(() => setCheer(null), cheer.big ? 5000 : 2600);
-    return () => window.clearTimeout(timer);
-  }, [cheer]);
 
   const answer = async (stageKey, questionId, response) => {
     const result = await onAnswer(stageKey, questionId, response);
@@ -197,113 +318,74 @@ export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, rend
     }
   };
 
-  const go = (key) => {
-    setCurrent(key);
-    barRef.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
-  };
-  const order = FOUR_A_STAGES.map((stage) => stage.key);
-  const nextKey = order[order.indexOf(current) + 1] ?? null;
-  const stage = fourAs?.[current] ?? {};
-  const intro = useMemo(() => renderHtml(stage.contentBody ?? '', current), [renderHtml, stage.contentBody, current]);
-  const questions = stage.questions ?? [];
-  const label = FOUR_A_STAGES.find((item) => item.key === current)?.label;
-  const stepFinished = done.has(current);
+  const intros = useMemo(
+    () => Object.fromEntries(STAGE_KEYS.map((key) => [key, renderHtml(fourAs?.[key]?.contentBody ?? '', key)])),
+    [renderHtml, fourAs],
+  );
 
   return (
     <div className="four-a-steps">
-      <nav className="four-a-stepbar" aria-label="Lesson steps" ref={barRef}>
-        <ol>
-          {FOUR_A_STAGES.map((item, index) => {
-            const isDone = done.has(item.key);
-            const isCurrent = item.key === current;
-            return (
-              <li key={item.key}>
-                <button
-                  type="button"
-                  className={['four-a-stepbar__step', isCurrent ? 'is-current' : '', isDone ? 'is-done' : ''].filter(Boolean).join(' ')}
-                  aria-current={isCurrent ? 'step' : undefined}
-                  aria-label={`Step ${index + 1}: ${item.label}${isDone ? ', finished' : ''}`}
-                  onClick={() => go(item.key)}
-                >
-                  <span className="four-a-stepbar__icon" aria-hidden="true">
-                    <Icon name={isDone ? 'check' : STEP_ICONS[item.key]} size={18} />
-                  </span>
-                  <span className="four-a-stepbar__label">{item.label}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-        <p className="four-a-stepbar__xp"><Icon name="star" size={16} /> <span>Lesson XP: {xp} of 40</span></p>
-      </nav>
+      <StepBar done={done} xp={xp} />
+      <Cheers queue={cheers} onShown={shown} />
 
-      {cheer && (
-        <div className={`four-a-cheer${cheer.big ? ' is-big' : ''}`} role="status">
-          <Icon name={cheer.big ? 'award' : 'sparkles'} size={22} />
-          <div>
-            <p className="four-a-cheer__title">{cheer.title}</p>
-            <p>{cheer.text}</p>
-          </div>
-        </div>
-      )}
+      {STAGE_KEYS.map((key) => {
+        const questions = fourAs?.[key]?.questions ?? [];
+        return (
+          <section key={key} id={key} tabIndex={-1} className={`four-a-step four-a-step--${key}`} aria-labelledby={`four-a-${key}-title`}>
+            <header className="four-a-step__head">
+              <span className="four-a-step__badge" aria-hidden="true"><Icon name={STEP_ICONS[key]} size={22} /></span>
+              <div>
+                <h2 id={`four-a-${key}-title`}>{stageLabel(key)}</h2>
+                <p className="four-a-step__hint">
+                  {STEP_HINTS[key]} <span className="four-a-step__xp">+{STEP_XP[key]} XP</span>
+                  {done.has(key) && <span className="four-a-step__done"><Icon name="check-circle" size={16} /> Done</span>}
+                </p>
+              </div>
+            </header>
 
-      <section className={`four-a-step four-a-step--${current}`} aria-labelledby={`four-a-${current}-title`}>
-        <header className="four-a-step__head">
-          <span className="four-a-step__badge" aria-hidden="true"><Icon name={STEP_ICONS[current]} size={22} /></span>
-          <div>
-            <h2 id={`four-a-${current}-title`} tabIndex={-1}>{label}</h2>
-            <p className="four-a-step__hint">{STEP_HINTS[current]} {!stepFinished && <span className="four-a-step__xp">+{STEP_XP[current]} XP</span>}</p>
-          </div>
-        </header>
+            <div className={key === 'abstraction' ? 'rich-text lesson-prose' : 'rich-text four-a-step__intro'}>{intros[key]}</div>
 
-        <div className={current === 'abstraction' ? 'rich-text lesson-prose' : 'rich-text four-a-step__intro'}>{intro}</div>
+            {key === 'abstraction' && !done.has(key) && <ReadEndMarker onEnd={readEnd} />}
 
-        {current === 'abstraction' && <ReadEndMarker key="read-end" onEnd={readEnd} />}
+            {questions.map((question, index) => (
+              <QuestionCard
+                key={question.id}
+                stageKey={key}
+                question={question}
+                number={index + 1}
+                total={questions.length}
+                alreadyCorrect={correct.has(`${key}:${question.id}`)}
+                onAnswer={answer}
+              />
+            ))}
 
-        {questions.length > 0 && (
-          <QuestionStep
-            key={current}
-            stageKey={current}
-            questions={questions}
-            correct={correct}
-            onAnswer={answer}
-            onDone={() => nextKey && go(nextKey)}
-          />
-        )}
-
-        {current === 'application' && (play || finalMission) && (
-          <div className="four-a-missions">
-            {play && (
-              <div className="four-a-mission-card">
-                <span className="four-a-mission-card__icon" aria-hidden="true"><Icon name="target" size={24} /></span>
-                <div>
-                  <p className="four-a-mission-card__title">{play.label}</p>
-                  {play.hint && <p className="four-a-mission-card__hint">{play.hint}</p>}
+            {key === 'application' && (play || finalMission) && (
+              <div className="four-a-missions">
+              {play && (
+                <div className="four-a-mission-card">
+                  <span className="four-a-mission-card__icon" aria-hidden="true"><Icon name="target" size={24} /></span>
+                  <div>
+                    <p className="four-a-mission-card__title">{play.label}</p>
+                    {play.hint && <p className="four-a-mission-card__hint">{play.hint}</p>}
+                  </div>
+                  <Button size="lg" icon={play.locked ? 'lock' : 'play'} to={play.locked ? undefined : play.to} disabled={play.locked}>Play the mission</Button>
                 </div>
-                <Button size="lg" icon={play.locked ? 'lock' : 'play'} to={play.locked ? undefined : play.to} disabled={play.locked}>Play the mission</Button>
+              )}
+              {finalMission && (
+                <div className="four-a-mission-card is-final">
+                  <span className="four-a-mission-card__icon" aria-hidden="true"><Icon name="trophy" size={24} /></span>
+                  <div>
+                    <p className="four-a-mission-card__title">Final mission</p>
+                    <p className="four-a-mission-card__hint">{finalMission.hint || 'Play every level of this module.'}</p>
+                  </div>
+                  <Button size="lg" variant="secondary" icon={finalMission.locked ? 'lock' : 'trophy'} to={finalMission.locked ? undefined : finalMission.to} disabled={finalMission.locked}>Open the final mission</Button>
+                </div>
+              )}
               </div>
             )}
-            {finalMission && (
-              <div className="four-a-mission-card is-final">
-                <span className="four-a-mission-card__icon" aria-hidden="true"><Icon name="trophy" size={24} /></span>
-                <div>
-                  <p className="four-a-mission-card__title">Final mission</p>
-                  <p className="four-a-mission-card__hint">{finalMission.hint || 'Play every level of this module.'}</p>
-                </div>
-                <Button size="lg" variant="secondary" icon={finalMission.locked ? 'lock' : 'trophy'} to={finalMission.locked ? undefined : finalMission.to} disabled={finalMission.locked}>Open the final mission</Button>
-              </div>
-            )}
-          </div>
-        )}
-
-        {nextKey && (questions.length === 0 || stepFinished) && (
-          <div className="four-a-step__next">
-            <Button size="lg" iconRight="arrow-right" onClick={() => go(nextKey)}>
-              Next: {FOUR_A_STAGES.find((item) => item.key === nextKey)?.label}
-            </Button>
-          </div>
-        )}
-      </section>
+          </section>
+        );
+      })}
     </div>
   );
 }

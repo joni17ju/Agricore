@@ -103,6 +103,7 @@
   color: var(--ink-muted);
 }
 .lesson-toc__list { margin: 0; padding: 0; list-style: none; }
+.lesson-toc__list li.is-sub { padding-left: 0.9rem; }
 .lesson-toc__link {
   display: grid;
   grid-template-columns: 1.6em 1fr;

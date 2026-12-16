@@ -1,0 +1,180 @@
+/**
+ * The 4 A's lesson as one continuous page, in headless Chrome with the real
+ * component and CSS: four sections stacked in order, a step bar that scrolls
+ * to each one, checks on finished sections, answers kept while scrolling, the
+ * Abstraction end trigger, and old lessons as before.
+ * Skipped when Chrome is not installed.
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import { after, before, describe, test } from 'node:test';
+
+const FRONTEND = fs.realpathSync.native(path.resolve(new URL('../../frontend', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')));
+const CHROME = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => p && fs.existsSync(p));
+const css = (rel) => fs.readFileSync(path.join(FRONTEND, 'src', rel), 'utf8');
+const SHEETS = ['styles/tokens.css', 'styles/base.css', 'components/common/common.css', 'components/common/lesson/lesson.css', 'components/common/lesson/lesson-layout.css', 'components/common/lesson/four-a-steps.css'];
+const ORIGIN = 'http://agricore.test/lesson';
+
+let html;
+let browser;
+
+before(async () => {
+  if (!CHROME) return;
+  const { build } = await import(pathToFileURL(path.join(FRONTEND, 'node_modules/rolldown/dist/index.mjs')).href);
+  const dir = path.join(FRONTEND, 'node_modules/.cache/agricore-tests');
+  fs.mkdirSync(dir, { recursive: true });
+  const entry = path.join(dir, 'four-a-scroll-entry.jsx');
+  fs.writeFileSync(entry, `import { createRoot } from 'react-dom/client';
+import { MemoryRouter } from 'react-router-dom';
+import LessonDocument from '../../../src/components/common/lesson/LessonDocument.jsx';
+const card = (id) => ({ id, heading: 'Card ' + id, prompt: 'Pick one.', options: [{ id: 'a', text: 'First' }, { id: 'b', text: 'Second' }] });
+const text = (word, n) => Array.from({ length: n }, () => '<p>' + (word + ' ').repeat(40) + '</p>').join('');
+const fourAs = {
+  activity: { contentBody: '<p>Warm up.</p>', questions: [card('x1')] },
+  analysis: { contentBody: '<p>Look closely.</p>', questions: [card('n1'), card('n2')] },
+  abstraction: { contentBody: '<h2>Main idea</h2>' + text('crop', 8) + '<h2>More</h2>' + text('pest', 8), questions: [] },
+  application: { contentBody: '<p>Use it.</p>', questions: [card('p1')] },
+};
+window.reads = 0;
+const stages = ['activity'];
+const progress = () => ({ stages: [...stages], correct: [], xp: stages.length * 5 });
+const answer = async (stage, id, response) => {
+  const right = response.optionId === 'a';
+  if (right && stage === 'application') stages.push(stage);
+  return { isCorrect: right, explanation: 'Because of the lesson.', xpAwarded: right ? 10 : 0, progress: progress() };
+};
+const legacy = location.search === '?legacy';
+createRoot(document.getElementById('root')).render(
+  <MemoryRouter>
+    <LessonDocument kicker="Module 1" title="Test lesson"
+      html={legacy ? '<h2>Old heading</h2><p>Old lesson text.</p>' : ''}
+      fourAs={legacy ? null : fourAs}
+      fourAProgress={progress()}
+      onQuestionAnswer={answer}
+      onReadEnd={async () => { window.reads += 1; stages.push('abstraction'); return { xpAwarded: 5, progress: progress() }; }} />
+  </MemoryRouter>,
+);
+`);
+  const out = path.join(os.tmpdir(), `agricore-four-a-scroll-${process.pid}.js`);
+  await build({
+    input: entry,
+    platform: 'browser',
+    logLevel: 'silent',
+    moduleTypes: { '.css': 'empty', '.png': 'empty', '.svg': 'empty', '.webp': 'empty', '.jpg': 'empty' },
+    transform: { define: { 'import.meta.env.DEV': 'false', 'import.meta.env.VITE_API_URL': '""', 'process.env.NODE_ENV': '"production"' } },
+    output: { file: out, format: 'iife', codeSplitting: false },
+  });
+  const script = fs.readFileSync(out, 'utf8');
+  fs.rmSync(out, { force: true });
+  const styles = SHEETS.map((f) => `<style>${css(f)}</style>`).join('\n');
+  html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${styles}<style>body { padding-inline: 16px; }</style></head><body><div id="root"></div><script>${script.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
+  const puppeteer = createRequire(path.join(FRONTEND, 'package.json'))('puppeteer-core');
+  browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
+});
+after(async () => browser?.close());
+
+async function open(width = 1366, suffix = '') {
+  const tab = await browser.newPage();
+  await tab.setViewport({ width, height: width < 500 ? 780 : 900 });
+  await tab.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await tab.setRequestInterception(true);
+  tab.on('request', (request) => request.respond({ status: 200, contentType: 'text/html', body: html }));
+  await tab.goto(ORIGIN + suffix, { waitUntil: 'load' });
+  await tab.waitForSelector('.lesson-sheet');
+  return tab;
+}
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const step = (n) => `.four-a-stepbar li:nth-child(${n}) button`;
+const current = (tab) => tab.$eval('[aria-current="step"] .four-a-stepbar__label', (el) => el.textContent);
+
+describe('4 A\'s lesson on one page', { skip: !CHROME }, () => {
+  test('all four sections render in order, with no cut names at 360 and 1366 px', async () => {
+    for (const width of [360, 1366]) {
+      const tab = await open(width);
+      const view = await tab.evaluate(() => ({
+        ids: [...document.querySelectorAll('.four-a-step')].map((el) => el.id),
+        cards: document.querySelectorAll('.four-a-card').length,
+        cut: [...document.querySelectorAll('.four-a-stepbar__label')].filter((el) => el.scrollWidth > el.clientWidth + 1).length,
+        low: [...document.querySelectorAll('.four-a-stepbar__step')].filter((el) => el.getBoundingClientRect().height < 47.5).length,
+        sideways: document.documentElement.scrollWidth - window.innerWidth,
+      }));
+      assert.deepEqual(view.ids, ['activity', 'analysis', 'abstraction', 'application']);
+      assert.equal(view.cards, 4);
+      assert.equal(view.cut, 0, `cut names at ${width}`);
+      assert.equal(view.low, 0);
+      assert.equal(view.sideways, 0, `sideways scroll at ${width}`);
+      await tab.close();
+    }
+  });
+
+  test('the step bar scrolls to a section below the bar, sets the hash and checks finished ones', async () => {
+    const tab = await open(360);
+    for (const [index, key] of ['activity', 'analysis', 'abstraction', 'application'].entries()) {
+      await tab.click(step(index + 1));
+      await wait(250);
+      const place = await tab.evaluate((id) => ({
+        hash: location.hash,
+        gap: document.querySelector(`#${id} h2`).getBoundingClientRect().top - document.querySelector('.four-a-stepbar').getBoundingClientRect().bottom,
+      }), key);
+      assert.equal(place.hash, `#${key}`);
+      // The first section may sit lower: the page does not scroll above its top.
+      if (index > 0) assert.ok(place.gap >= 0 && place.gap < 120, `${key} lands below the bar (${place.gap}px)`);
+    }
+    assert.deepEqual(await tab.$$eval('.four-a-stepbar__step', (all) => all.map((el) => el.classList.contains('is-done'))), [true, false, false, false]);
+    await tab.close();
+  });
+
+  test('answers stay while scrolling, and a finished section gets a check', async () => {
+    const tab = await open();
+    await tab.click('#application .four-a-option:nth-child(1)');
+    await tab.click('#application .four-a-card__actions button');
+    await tab.waitForSelector('#application .four-a-feedback.is-correct');
+    await tab.click('#activity .four-a-option:nth-child(2)');
+    await tab.click('#activity .four-a-card__actions button');
+    await tab.waitForSelector('#activity .four-a-feedback.is-wrong');
+    await tab.click(step(3));
+    await tab.click(step(1));
+    assert.ok(await tab.$('#activity .four-a-feedback.is-wrong'));
+    assert.ok(await tab.$('#application .four-a-feedback.is-correct'));
+    assert.ok(await tab.$(`${step(4)}.is-done`));
+    assert.equal(await current(tab), 'Activity');
+    await tab.close();
+  });
+
+  test('jumping past the reading does not finish it; reading to the end does, once', async () => {
+    const tab = await open();
+    await wait(300);
+    await tab.click(step(4));
+    await wait(2500);
+    assert.equal(await tab.evaluate(() => window.reads), 0, 'a jump past the reading');
+    await tab.click(step(3));
+    await wait(1800);
+    assert.equal(await tab.evaluate(() => window.reads), 0, 'only the top was seen');
+    await tab.evaluate(() => document.querySelector('.four-a-read-end').scrollIntoView({ block: 'center' }));
+    await tab.waitForFunction(() => window.reads === 1, { timeout: 5000 });
+    await tab.waitForSelector(`${step(3)}.is-done`);
+    await wait(1200);
+    assert.equal(await tab.evaluate(() => window.reads), 1);
+    await tab.close();
+  });
+
+  test('a link with a section hash opens on that section', async () => {
+    const tab = await open(1366, '#analysis');
+    await wait(600);
+    const top = await tab.$eval('#analysis', (el) => el.getBoundingClientRect().top);
+    assert.ok(top > 0 && top < 300, `analysis is at ${top}px`);
+    assert.equal(await current(tab), 'Analysis');
+    await tab.close();
+  });
+
+  test('old lessons without sections render as before', async () => {
+    const tab = await open(1366, '?legacy');
+    assert.equal(await tab.$('.four-a-steps'), null);
+    assert.match(await tab.$eval('.lesson-prose', (el) => el.textContent), /Old lesson text\./);
+    await tab.close();
+  });
+});

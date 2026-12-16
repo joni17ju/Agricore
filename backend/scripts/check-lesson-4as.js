@@ -12,7 +12,9 @@
  * 5. lesson XP: each step pays once (the update filter) and a lesson pays 40 at most;
  * 6. old lessons without sections still render (the legacy branch of LessonDocument);
  * 7. no long dashes in the 4 A's files;
- * 8. tap targets in the shared 4 A's styles are at least 48 px with 8 px gaps.
+ * 8. tap targets in the shared 4 A's styles are at least 48 px with 8 px gaps;
+ * 9. the four sections are stacked on one page, in order, each scrolling below
+ *    the sticky step bar.
  * Exit code 1 when anything fails.
  */
 import fs from 'node:fs';
@@ -142,6 +144,14 @@ for (const selector of ['.four-a-card__options', '.four-a-stepbar ol', '.four-a-
   if (!gap || px(gap) < 8) fail(`four-a-steps.css: ${selector} gap must be at least 8px`);
 }
 if (!/\.four-a-steps \.btn[\s\S]*?min-height: var\(--four-a-target\)/.test(css)) fail('four-a-steps.css: buttons inside the steps must be 48px high');
+
+// 9. One continuous page.
+const steps = fs.readFileSync(path.join(FRONT, 'src', 'components', 'common', 'lesson', 'FourASteps.jsx'), 'utf8');
+if (!/STAGE_KEYS\.map\(\(key\) => \{[\s\S]*?<section key=\{key\} id=\{key\}/.test(steps)) fail('FourASteps.jsx: all four sections must render on one page');
+const stageOrder = fs.readFileSync(path.join(FRONT, 'src', 'constants', 'fourAs.js'), 'utf8').match(/key: '(activity|analysis|abstraction|application)'/g)?.map((hit) => hit.slice(6, -1)).join(',');
+if (stageOrder !== 'activity,analysis,abstraction,application') fail(`constants/fourAs.js: sections out of order (${stageOrder})`);
+if (!/\.four-a-steps \.four-a-step,[\s\S]*?scroll-margin-top:/.test(css)) fail('four-a-steps.css: sections need scroll-margin-top below the step bar');
+if (/\.four-a-stepbar__label[^}]*text-overflow/.test(css)) fail('four-a-steps.css: step names must not be truncated');
 
 console.log(`4 A's: ${lessonCount} lessons, ${cardCount} cards, ${clientFiles.length} client files scanned.`);
 for (const message of problems) console.log(`  FAIL ${message}`);

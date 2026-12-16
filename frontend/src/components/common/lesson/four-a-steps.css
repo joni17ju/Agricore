@@ -5,6 +5,7 @@
   gap: 1.25rem;
   min-width: 0;
   font-size: 1rem;
+  container: four-a / inline-size;
 }
 
 .four-a-steps .btn,
@@ -30,12 +31,19 @@
 }
 
 .four-a-stepbar ol {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
   gap: 0.5rem;
   margin: 0;
-  padding: 0;
+  padding: 0 0 2px;
   list-style: none;
+  /* Names are never cut: if large text does not fit, the row scrolls inside itself. */
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+
+.four-a-stepbar li {
+  flex: 1 0 auto;
+  scroll-snap-align: start;
 }
 
 .four-a-stepbar__step {
@@ -46,7 +54,7 @@
   gap: 0.25rem;
   width: 100%;
   min-height: 56px;
-  padding: 0.4rem 0.25rem;
+  padding: 0.4rem 0.125rem;
   border: 2px solid transparent;
   border-radius: 0.75rem;
   background: var(--surface-muted, #f8faf6);
@@ -80,32 +88,78 @@
   color: #fff;
 }
 
-.four-a-stepbar__label {
-  max-width: 100%;
+.four-a-stepbar__label { white-space: nowrap; }
+
+.four-a-stepbar__foot {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.four-a-stepbar__progress {
+  flex: 1;
+  height: 6px;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  border-radius: 999px;
+  background: var(--green-100, #dcf5e4);
+}
+
+.four-a-stepbar__progress span {
+  display: block;
+  height: 100%;
+  background: var(--green-700, #0f7a3a);
+  transition: width 300ms ease-out;
 }
 
 .four-a-stepbar__xp {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 0.35rem;
   margin: 0;
   color: var(--text-muted, #5a6b60);
   font-size: 0.875rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .four-a-stepbar__xp .icon,
 .four-a-stepbar__xp svg { color: var(--amber-600, #c46f05); }
 
-/* One step */
+/* The four sections, one after another. */
 .four-a-step {
   display: grid;
   gap: 1.25rem;
   min-width: 0;
+}
+
+.four-a-step + .four-a-step {
+  margin-top: 2rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--border, #e3dccb);
+}
+
+.four-a-step:focus { outline: none; }
+.four-a-step:focus-visible { outline: 3px solid var(--green-500, #22b35e); outline-offset: 4px; }
+
+/* Nothing scrolled into view hides under the top bar or the step bar. */
+.four-a-steps .four-a-step,
+.four-a-steps .four-a-card,
+.four-a-steps .four-a-option,
+.four-a-steps .four-a-feedback,
+.four-a-steps .btn,
+.four-a-steps .lesson-prose h2,
+.four-a-steps .lesson-prose h3 {
+  scroll-margin-top: calc(var(--topbar-total) + var(--four-a-bar-height, 7rem) + 1.25rem);
+}
+
+.four-a-step__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: 0.5rem;
+  color: var(--green-700, #0f7a3a);
+  font-size: 0.875rem;
+  font-weight: 700;
 }
 
 .four-a-step__head {
@@ -155,11 +209,6 @@
   max-width: 70ch;
   font-size: 1rem;
   line-height: 1.6;
-}
-
-.four-a-step__next {
-  display: flex;
-  justify-content: flex-end;
 }
 
 /* Question card: one question per card. */
@@ -323,7 +372,20 @@
 .four-a-mission-card__title { margin: 0; font-size: 1.125rem; font-weight: 700; }
 .four-a-mission-card__hint { margin: 0.15rem 0 0; color: var(--text-muted, #5a6b60); font-size: 1rem; }
 
-/* Celebration */
+/* Celebration: floats over the page, so nothing jumps while the student reads. */
+.four-a-cheers {
+  position: fixed;
+  right: 1rem;
+  bottom: 5rem;
+  left: 1rem;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.four-a-cheers .four-a-cheer { max-width: 26rem; box-shadow: 0 8px 24px rgba(var(--ink-rgb, 11, 38, 23), 0.25); }
+
 .four-a-cheer {
   display: flex;
   align-items: center;
@@ -354,19 +416,22 @@
 }
 
 @media (min-width: 640px) {
-  .four-a-stepbar { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-  .four-a-stepbar__step { flex-direction: row; font-size: 0.95rem; }
   .four-a-mission-card { grid-template-columns: auto minmax(0, 1fr) auto; }
   .four-a-mission-card .btn { grid-column: auto; justify-self: end; }
 }
 
 @media (max-width: 420px) {
   .four-a-card { padding: 1rem; }
-  .four-a-card__actions .btn,
-  .four-a-step__next .btn { width: 100%; }
+  .four-a-card__actions .btn { width: 100%; }
   .four-a-stepbar__label { font-size: 0.75rem; }
 }
 
+/* Icon beside the name only when the article is wide enough for all four. */
+@container four-a (min-width: 540px) {
+  .four-a-stepbar__step { flex-direction: row; min-height: var(--four-a-target); padding: 0.4rem 0.5rem; font-size: 0.95rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .four-a-stepbar__progress span { transition: none; }
   .four-a-cheer { animation: none; }
 }

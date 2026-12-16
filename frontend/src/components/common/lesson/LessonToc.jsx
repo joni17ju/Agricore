@@ -27,7 +27,10 @@ export function useActiveSection(ids) {
       let current = list[0];
       for (const id of list) {
         const element = document.getElementById(id);
-        if (element && element.getBoundingClientRect().top - offset <= 0) current = id;
+        if (!element) continue;
+        // A section that stops lower (under a second sticky bar) says so with its scroll margin.
+        const reach = Math.max(offset, (Number.parseFloat(getComputedStyle(element).scrollMarginTop) || 0) + 8);
+        if (element.getBoundingClientRect().top - reach <= 0) current = id;
       }
       setActive(current);
     };
@@ -61,7 +64,7 @@ function TocList({ outline, active, onNavigate }) {
   return (
     <ol className="lesson-toc__list">
       {outline.map((item) => (
-        <li key={item.id}>
+        <li key={item.id} className={item.sub ? 'is-sub' : undefined}>
           <a
             href={`#${item.id}`}
             className={`lesson-toc__link ${active === item.id ? 'is-current' : ''}`}

@@ -64,18 +64,21 @@ export default function LessonDocument({
     });
     return { ...stage, id: `four-a-${stage.key}`, prepared, outline: stageOutline };
   }), [fourAs]);
-  const stageOutline = fourAs
-    ? stages.flatMap((stage, index) => [
-        { id: stage.id, number: String(index + 1), title: stage.label },
-        ...stage.outline,
-      ])
-    : outline;
-  const active = useActiveSection(stageOutline.map((item) => item.id));
-  // Lessons in the question-card format show one step at a time with a step
-  // bar, so the step bar is the navigation there (no "On this page" list).
+  // Lessons in the question-card format stack the four sections, with a step bar on top.
   const isCardFormat = Boolean(fourAs) && ['activity', 'analysis', 'application'].some((key) => Array.isArray(fourAs[key]?.questions));
-  const hasToc = isCardFormat ? false : fourAs ? true : outline.length > 1;
-  const renderStageHtml = useCallback((stageHtml) => renderLessonContent(prepareLessonContent(stageHtml).root, { onZoom: setZoomed }), []);
+  const stageOutline = useMemo(() => (fourAs
+    ? stages.flatMap((stage, index) => [
+        { id: isCardFormat ? stage.key : stage.id, number: String(index + 1), title: stage.label },
+        // In the card format the lesson's own headings sit nested under their step.
+        ...stage.outline.map((item) => ({ ...item, sub: true })),
+      ])
+    : outline), [fourAs, stages, isCardFormat, outline]);
+  const active = useActiveSection(stageOutline.map((item) => item.id));
+  const hasToc = fourAs ? true : outline.length > 1;
+  const renderStageHtml = useCallback((stageHtml, stageKey) => {
+    const prepared = stages.find((stage) => stage.key === stageKey)?.prepared ?? prepareLessonContent(stageHtml);
+    return renderLessonContent(prepared.root, { onZoom: setZoomed });
+  }, [stages]);
   // Preview (instructor): grade on the page from the full lesson; students are graded by the server.
   const answerQuestion = (stageKey, questionId, response) => {
     if (onQuestionAnswer) return onQuestionAnswer(stageKey, questionId, response);
@@ -126,6 +129,7 @@ export default function LessonDocument({
 
               {isCardFormat ? (
                 <FourASteps
+                  key={title}
                   fourAs={fourAs}
                   progress={fourAProgress}
                   onAnswer={answerQuestion}
