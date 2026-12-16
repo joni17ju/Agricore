@@ -30,7 +30,7 @@ const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const load = async (file) => (await import(pathToFileURL(path.join(FRONT, 'src', 'data', file)).href)).default;
 
 // Grows as each module gets its animations.
-const DONE_MODULES = [1];
+const DONE_MODULES = [1, 2];
 const MAX_ANIMATION_GZIP = 15 * 1024;
 const ANIM = path.join(FRONT, 'src', 'animations');
 const shapes = new Set([...fs.readFileSync(path.join(ANIM, 'draw.jsx'), 'utf8').matchAll(/^  ([a-z]+)(?::|,)/gm)].map((m) => m[1]));

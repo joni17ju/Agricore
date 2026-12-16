@@ -176,6 +176,71 @@ Key claims: No single science is enough; Entomology, plant pathology, weed scien
 | 6 | When should we act? Use thresholds, forecasts and life cycles. | Yes |
 | 7 | Which tactics? Combine options with the least risk and cost. | Yes |
 
+### M2 L1 Plant Pathology
+
+Key claims: Check a plant in the same order: host, field, parts, symptoms, signs, biotic or abiotic; Pathogen diseases start in patches and spread; Abiotic problems do not spread.
+
+| Step | What the scene shows | Needs instructor confirmation |
+| --- | --- | --- |
+| 1 | Step 1: Identify the host: the crop, variety and growth stage. | Yes |
+| 2 | Step 2: Look at the whole field. Disease from pathogens usually starts in patches. | Yes |
+| 3 | Step 3: Examine all plant parts: leaves, stems, roots, flowers, fruits and seeds. | Yes |
+| 4 | Step 4: Describe the symptoms, then look for signs with a 10x hand lens. | Yes |
+| 5 | Step 5: Biotic or abiotic? A biotic disease can spread from plant to plant. | Yes |
+| 6 | An abiotic problem does not spread. Damage is often uniform or along one edge. | Yes |
+
+### M2 L2 Concepts of Plant Diseases
+
+Key claims: Disease needs a susceptible host, a pathogen and a favorable environment together; Removing one reduces or stops disease; The pathogen is not the same as the disease.
+
+| Step | What the scene shows | Needs instructor confirmation |
+| --- | --- | --- |
+| 1 | A host: a plant that is susceptible, at a stage the pathogen can attack. | Yes |
+| 2 | A pathogen: a living organism, virulent, with enough inoculum. | Yes |
+| 3 | A favorable environment, for example warm, wet weather. | Yes |
+| 4 | Only when all three are present together does disease occur. | Yes |
+| 5 | Remove any one side, and disease is reduced or stops. | Yes |
+| 6 | The pathogen is the cause. The disease is what happens to the plant. | Yes |
+
+### M2 L3 Causes of Plant Diseases
+
+Key claims: Biotic causes are living and include viruses, bacteria, fungi, nematodes, insects, parasitic plants and herbivores; Abiotic causes are non-living and do not spread.
+
+| Step | What the scene shows | Needs instructor confirmation |
+| --- | --- | --- |
+| 1 | Biotic causes are living things, such as viruses, bacteria, fungi and nematodes. | Yes |
+| 2 | Insects, parasitic plants and herbivores such as rats and birds also harm plants. | Yes |
+| 3 | A biotic disease starts on a plant. | Yes |
+| 4 | Then it can spread from plant to plant. | Yes |
+| 5 | Abiotic causes are non-living, such as drought, flooding, frost or herbicide damage. | Yes |
+| 6 | These do not spread. Damage often comes suddenly, over an area or along a line. | Yes |
+
+### M2 L5 Disease Epidemiology
+
+Key claims: An epidemic is disease developing and spreading in a population; Host, pathogen, environment, time and human activities affect it; Incidence and severity are different measures; Five principles of control.
+
+| Step | What the scene shows | Needs instructor confirmation |
+| --- | --- | --- |
+| 1 | Epidemiology studies how disease develops and spreads in a plant population. | Yes |
+| 2 | Over time, disease can spread to more plants. | Yes |
+| 3 | Host, pathogen, environment, time and human activities all affect an epidemic. | Yes |
+| 4 | Incidence is the share of plants that are diseased. | Yes |
+| 5 | Severity is the leaf area affected. Here: 18% × 10% = 1.8% over all hills. | Yes |
+| 6 | Control follows: exclusion, eradication, protection, resistance and therapy. | Yes |
+
+### M2 L6 Variability of Plant Pathogens
+
+Key claims: Races differ in which resistant varieties they overcome; A resistant variety can stop working; Rotate varieties and combine tactics.
+
+| Step | What the scene shows | Needs instructor confirmation |
+| --- | --- | --- |
+| 1 | Races are groups of a pathogen that differ in which resistant varieties they overcome. | Yes |
+| 2 | This variety resists race A, so the plants stay healthy. | Yes |
+| 3 | A new race appears or becomes common. | Yes |
+| 4 | The same variety may be susceptible to race B. Resistance stops working. | Yes |
+| 5 | So rotate varieties instead of planting the same one every season. | Yes |
+| 6 | Combine resistance with clean seed, sanitation and balanced fertilizer. | Yes |
+
 ## Lessons skipped
 
 No lesson is left without a card once all modules below are applied. Lessons without an accurate video have an original animation.
