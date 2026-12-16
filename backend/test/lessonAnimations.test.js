@@ -12,6 +12,7 @@ import { after, before, test } from 'node:test';
 import { seedFixture, startTestServer } from './helpers.js';
 import cards from '../content/animations.js';
 import { cleanMediaAssets } from '../utils/lessonMedia.js';
+import { REMOVE_NOTE, applyRemoval, planRemoval, restoreRemoval } from '../scripts/remove-drawn-animations.js';
 import { ADD_NOTE, applyAnimations, planAnimations, restoreAnimations } from '../scripts/migrate-lesson-animations.js';
 
 let ctx;
@@ -69,4 +70,25 @@ test('the student lesson API sends the card', async () => {
   for (const value of [asset.url, asset.anchor, asset.description, asset.credit, '"placement":"watch"']) {
     assert.ok(sent.includes(value), `the card is missing ${value}`);
   }
+});
+
+test('drawn cards are removed as a new version and can be put back', async () => {
+  await Promise.all(Object.values(ctx.models).filter((m) => m?.collection).map((m) => m.collection.deleteMany({})));
+  const fx = await seedFixture(ctx);
+  const video = cleanMediaAssets([cards[0].asset])[0];
+  const drawn = { ...video, assetId: 'watch-m1l2', url: null, animationId: 'm1l2' };
+  await ctx.models.Lesson.updateOne({ _id: fx.lesson._id }, { $set: { contentBody: '<p>Keep</p>', mediaAssets: [video, drawn] } });
+  const quiet = { log: () => {}, backupDir: dir };
+  const plan = await planRemoval();
+  assert.equal(plan.length, 1);
+  const file = await applyRemoval(plan, quiet);
+  const lesson = await ctx.models.Lesson.findById(fx.lesson._id).lean();
+  assert.deepEqual(lesson.mediaAssets.map((m) => m.assetId), [video.assetId]);
+  assert.equal(lesson.contentBody, '<p>Keep</p>');
+  const [last] = await ctx.models.LessonVersion.find({ lessonId: fx.lesson._id }).sort({ versionNumber: -1 }).limit(1).lean();
+  assert.equal(last.changeNote, REMOVE_NOTE);
+  assert.equal((await planRemoval()).length, 0);
+  assert.equal(await restoreRemoval(file, { ...quiet, apply: true }), 1);
+  assert.equal((await ctx.models.Lesson.findById(fx.lesson._id).lean()).mediaAssets.length, 2);
+  assert.equal(await restoreRemoval(file, quiet), 0);
 });

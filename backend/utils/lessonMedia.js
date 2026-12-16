@@ -82,8 +82,7 @@ export function cleanMediaAssets(list) {
 }
 
 /** Only items with a real picture or video: what students may see. */
-export const visibleMediaAssets = (list) => (list ?? []).filter((item) => (typeof item?.url === 'string' && item.url.trim() !== '')
-  || (item?.placement === 'watch' && Boolean(item.animationId)));
+export const visibleMediaAssets = (list) => (list ?? []).filter((item) => typeof item?.url === 'string' && item.url.trim() !== '');
 
 /** A lesson as a student receives it: no empty slots. */
 export function forViewer(lesson, user) {
