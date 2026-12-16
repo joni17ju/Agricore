@@ -5,7 +5,7 @@ import { useBreadcrumb } from '../../context/BreadcrumbContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
-import { createFourADraft, deleteLesson, getLessonForEditing, publishFourADraft, saveFourADraft, updateLesson } from '../../services/lessonService.js';
+import { createFourADraft, deleteLesson, getLessonForEditing, publishFourADraft, saveFourADraft, saveLessonMedia, updateLesson } from '../../services/lessonService.js';
 import { invalidateCourse } from '../../services/serviceContext.js';
 import { ChangeNoteInput, conflictMessage } from '../../components/history/SaveHelpers.jsx';
 import SyllabusContentNotice, { useSyllabusContent } from '../../components/instructor/SyllabusContentNotice.jsx';
@@ -21,6 +21,7 @@ import Tabs from '../../components/common/Tabs.jsx';
 import LessonLivePreview from '../../components/instructor/LessonLivePreview.jsx';
 import LessonThemeGallery from '../../components/instructor/LessonThemeGallery.jsx';
 import MediaManager from '../../components/instructor/MediaManager.jsx';
+import WatchCardEditor from '../../components/instructor/WatchCardEditor.jsx';
 import { UploadModal } from '../../components/instructor/MediaManager.jsx';
 import { MissionManager } from '../../components/instructor/MissionManager.jsx';
 import { gameIcon } from '../../components/student/CourseMap.jsx';
@@ -148,6 +149,21 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
   const editorLesson = isFourA && draftRevision !== null
     ? { ...lesson, mediaAssets: draftMediaAssets }
     : lesson;
+  // The "Watch and learn" card: part of the draft in the 4 A's editor, saved at once otherwise.
+  const changeWatchCards = async (nextMedia) => {
+    if (isFourA) {
+      setDraftMediaAssets(nextMedia);
+      return;
+    }
+    try {
+      const saved = await saveLessonMedia(lesson._id, nextMedia);
+      if (saved?.currentVersion !== undefined) setBaseVersion(saved.currentVersion);
+      toast.success('Video card saved.');
+      onChanged();
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
   const templateMission = moduleEntry.lessons.flatMap((l) => l.missions)[0] ?? null;
 
   const [changeNote, setChangeNote] = useState('');
@@ -406,6 +422,12 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
             ) : (
               <>
                 {isFourA && <div className="workspace-note" role="status">This draft is private. Students continue to see the last published lesson until you publish all four complete stages.</div>}
+                <WatchCardEditor
+                  items={editorLesson.mediaAssets}
+                  note={isFourA ? 'Changes are kept with this draft. Save the draft and publish so students see them.' : 'Changes are saved right away and kept in the version history.'}
+                  onSave={(assetId, patch) => changeWatchCards(editorLesson.mediaAssets.map((asset) => (asset.assetId === assetId ? { ...asset, ...patch } : asset)))}
+                  onRemove={(assetId) => changeWatchCards(editorLesson.mediaAssets.filter((asset) => asset.assetId !== assetId))}
+                />
                 <LessonThemeGallery value={theme} onChange={setTheme} onPreview={setPreviewTheme} userId={user?._id} />
                 <div className="lesson-split">
                   <div className="lesson-split__editor">

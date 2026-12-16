@@ -290,6 +290,9 @@ export async function moveFigure(lessonId, assetId, delta, draft = false) {
   }, draft);
 }
 
+/** Saves the whole figure list of a published lesson (a new version). */
+export const saveLessonMedia = (lessonId, mediaAssets) => saveMediaAssets(lessonId, mediaAssets, false);
+
 export async function updateMediaAsset(lessonId, assetId, { title, caption, credit }, draft = false) {
   const lesson = await requireMediaLesson(lessonId, draft);
   if (!(lesson.mediaAssets ?? []).some((asset) => asset.assetId === assetId)) {

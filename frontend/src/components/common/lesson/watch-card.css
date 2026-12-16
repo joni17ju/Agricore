@@ -1,0 +1,75 @@
+/* "Watch and learn" card inside a lesson. Uses the lesson theme's colors. */
+.watch-card {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  max-width: 100%;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid var(--border, #e3dccb);
+  border-radius: 1.25rem;
+  background: var(--surface, #fff);
+}
+
+.watch-card p { margin: 0; overflow-wrap: anywhere; }
+.watch-card__label { display: flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.watch-card .watch-card__title { font-size: 1.15rem; font-weight: 700; }
+
+/* The height is reserved before anything loads. */
+.watch-card__screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: #10261a;
+  color: #fff;
+}
+
+.watch-card__screen > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.watch-card__screen video { object-fit: contain; }
+
+.watch-card__poster {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem;
+  background: linear-gradient(135deg, #14532d, #10261a);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.watch-card__disc { display: grid; place-content: center; width: 4rem; height: 4rem; border-radius: 50%; background: #fff; color: #14532d; }
+.watch-card__failed { display: grid; place-content: center; padding: 1rem; text-align: center; }
+
+.watch-card__controls { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+.watch-card__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 7rem;
+  min-height: 48px;
+  padding: 0.5rem 1.25rem;
+  border: 2px solid #166534;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.watch-card__button.is-primary { background: #166534; color: #fff; }
+.watch-card__button:disabled { opacity: 0.5; cursor: default; }
+
+.watch-card__button:focus-visible,
+.watch-card__poster:focus-visible,
+.watch-card a:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.watch-card__poster:focus-visible { outline-offset: -5px; }
+
+.watch-card__credit { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.85rem; }

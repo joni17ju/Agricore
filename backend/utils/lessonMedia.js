@@ -12,7 +12,7 @@ import { publicFourAs } from './fourAs.js';
 
 export const MEDIA_TYPES = ['image', 'video', 'animation'];
 export const MAX_MEDIA_ITEMS = 40;
-const LIMITS = { assetId: 80, title: 200, caption: 600, credit: 300, creditUrl: 500, placeholderKey: 80 };
+const LIMITS = { assetId: 80, title: 200, caption: 600, credit: 300, creditUrl: 500, placeholderKey: 80, anchor: 300, description: 600 };
 
 const DATA_IMAGE = /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=\s]+$/;
 const DATA_VIDEO = /^data:video\/(mp4|webm|ogg);base64,[A-Za-z0-9+/=\s]+$/;
@@ -60,7 +60,12 @@ export function cleanMediaAssets(list) {
     if (!isAllowedMediaUrl(url, item.type)) throw httpError(400, `mediaAssets[${i}]: that picture or video link is not allowed. Upload a JPG, PNG or WebP image, or paste a YouTube or Vimeo link.`);
     const creditUrl = text(item.creditUrl, LIMITS.creditUrl, 'creditUrl');
     if (creditUrl && !/^https:\/\//.test(creditUrl)) throw httpError(400, `mediaAssets[${i}].creditUrl must start with https://.`);
+    // A card that students watch: only kept when it is marked as one.
+    const watch = item.placement === 'watch'
+      ? { placement: 'watch', anchor: text(item.anchor, LIMITS.anchor, 'anchor'), description: text(item.description, LIMITS.description, 'description') }
+      : {};
     return {
+      ...watch,
       assetId,
       type: item.type,
       title: text(item.title, LIMITS.title, 'title'),

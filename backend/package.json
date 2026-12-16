@@ -33,6 +33,7 @@
     "email:test-approval": "node scripts/email-test-approval.js",
     "check:batch-labels": "node scripts/check-batch-labels.js",
     "check:lesson-4as": "node scripts/check-lesson-4as.js",
+    "check:lesson-animations": "node scripts/check-lesson-animations.js",
     "migrate:lessons-4as": "node scripts/migrate-lessons-4as.js"
   },
   "engines": {

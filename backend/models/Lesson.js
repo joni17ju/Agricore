@@ -25,6 +25,12 @@ const mediaAssetSchema = new Schema(
     credit: { type: String, default: '' },
     creditUrl: { type: String, default: '' },
     placeholderKey: { type: String, default: null },
+    // "Watch and learn" card (placement 'watch'): shown inside the Abstraction
+    // after the paragraph that holds the anchor words. No defaults, so other
+    // figures keep their old shape.
+    placement: { type: String, enum: ['watch'] },
+    anchor: { type: String },
+    description: { type: String },
   },
   { _id: false },
 );

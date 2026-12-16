@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { figureKind, visibleFigures } from '../../../utils/lessonFigures.js';
+import { figureKind, isWatchCard, visibleFigures } from '../../../utils/lessonFigures.js';
 import Icon from '../Icon.jsx';
 import VideoEmbed from '../VideoEmbed.jsx';
 import FigureGallery, { FigureCredit } from './FigureGallery.jsx';
@@ -12,7 +12,7 @@ import FigureGallery, { FigureCredit } from './FigureGallery.jsx';
  * has no real figure.
  */
 export default function LessonFigures({ items }) {
-  const figures = visibleFigures(items).map((item) => ({ item, ...figureKind(item) })).filter((f) => f.kind !== 'none');
+  const figures = visibleFigures(items).filter((item) => !isWatchCard(item)).map((item) => ({ item, ...figureKind(item) })).filter((f) => f.kind !== 'none');
   const pictures = figures.filter((f) => f.kind === 'image').map((f) => f.item);
   const [open, setOpen] = useState(null);
   if (figures.length === 0) return null;

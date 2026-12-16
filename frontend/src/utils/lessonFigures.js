@@ -12,6 +12,10 @@ export const hasFigureMedia = (item) => typeof item?.url === 'string' && item.ur
 /** The figures students see, in order. */
 export const visibleFigures = (items) => (items ?? []).filter(hasFigureMedia);
 
+/** A "Watch and learn" card: shown inside the lesson, not with the figures at the end. */
+export const isWatchCard = (item) => item?.placement === 'watch';
+export const watchCards = (items) => visibleFigures(items).filter(isWatchCard);
+
 const VIDEO_FILE = /^data:video\/|\.(mp4|webm|ogg)$/i;
 
 /**

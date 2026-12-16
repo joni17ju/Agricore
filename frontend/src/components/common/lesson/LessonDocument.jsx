@@ -4,6 +4,8 @@ import Icon from '../Icon.jsx';
 import { lessonThemeAttributes } from '../../../constants/lessonThemes.js';
 import FigureDialog from './FigureDialog.jsx';
 import LessonFigures from './LessonFigures.jsx';
+import WatchCard from './WatchCard.jsx';
+import { watchCards } from '../../../utils/lessonFigures.js';
 import { LessonTocDropdown, LessonTocRail, useActiveSection } from './LessonToc.jsx';
 import { prepareLessonContent, renderLessonContent } from './lessonContent.jsx';
 import FourAInteraction from './FourAInteraction.jsx';
@@ -48,7 +50,11 @@ export default function LessonDocument({
   const [zoomed, setZoomed] = useState(null);
   const closeZoom = useCallback(() => setZoomed(null), []);
   const { root, outline } = useMemo(() => prepareLessonContent(html), [html]);
-  const content = useMemo(() => renderLessonContent(root, { onZoom: setZoomed }), [root]);
+  const watch = useMemo(
+    () => watchCards(mediaAssets).map((item) => ({ anchor: item.anchor, element: <WatchCard key={item.assetId} item={item} /> })),
+    [mediaAssets],
+  );
+  const content = useMemo(() => renderLessonContent(root, { onZoom: setZoomed, inserts: fourAs ? [] : watch }), [root, fourAs, watch]);
   const stages = useMemo(() => FOUR_A_STAGES.map((stage, stageIndex) => {
     const prepared = prepareLessonContent(fourAs?.[stage.key]?.contentBody ?? '');
     const headings = [...(prepared.root?.querySelectorAll?.('h2, h3') ?? [])];
@@ -72,8 +78,8 @@ export default function LessonDocument({
   const hasToc = fourAs ? true : outline.length > 1;
   const renderStageHtml = useCallback((stageHtml, stageKey) => {
     const prepared = stages.find((stage) => stage.key === stageKey)?.prepared ?? prepareLessonContent(stageHtml);
-    return renderLessonContent(prepared.root, { onZoom: setZoomed });
-  }, [stages]);
+    return renderLessonContent(prepared.root, { onZoom: setZoomed, inserts: stageKey === 'abstraction' ? watch : [] });
+  }, [stages, watch]);
   // Preview (instructor): grade on the page from the full lesson; students are graded by the server.
   const answerQuestion = (stageKey, questionId, response) => {
     if (onQuestionAnswer) return onQuestionAnswer(stageKey, questionId, response);
@@ -138,7 +144,7 @@ export default function LessonDocument({
                   {stages.map((stage) => (
                     <section className="four-a-stage" id={stage.id} key={stage.key} aria-labelledby={`${stage.id}-heading`}>
                       <h2 id={`${stage.id}-heading`}>{stage.label}</h2>
-                      <div className="rich-text">{renderLessonContent(stage.prepared.root, { onZoom: setZoomed })}</div>
+                      <div className="rich-text">{renderLessonContent(stage.prepared.root, { onZoom: setZoomed, inserts: stage.key === 'abstraction' ? watch : [] })}</div>
                       <FourAInteraction
                         stageKey={stage.key}
                         value={fourAs[stage.key]?.interaction}

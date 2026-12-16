@@ -329,7 +329,23 @@ function toReact(node, key, context) {
 }
 
 /** React elements for prepared lesson content. */
-export function renderLessonContent(root, { onZoom } = {}) {
+export function renderLessonContent(root, { onZoom, inserts = [] } = {}) {
   if (!root) return null;
-  return childrenOf(root, { onZoom });
+  if (!inserts.length) return childrenOf(root, { onZoom });
+  // Each insert goes after the first block that holds its anchor words, else at the end.
+  const plain = (value) => String(value ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const nodes = [...root.childNodes];
+  const places = inserts.map(({ anchor }) => {
+    const words = plain(anchor);
+    const found = words ? nodes.findIndex((node) => plain(node.textContent).includes(words)) : -1;
+    return found === -1 ? nodes.length - 1 : found;
+  });
+  const result = [];
+  nodes.forEach((node, index) => {
+    const element = toReact(node, index, { onZoom });
+    if (element !== null) result.push(element);
+    inserts.forEach((insert, i) => { if (places[i] === index) result.push(insert.element); });
+  });
+  if (!nodes.length) result.push(...inserts.map((insert) => insert.element));
+  return result;
 }
