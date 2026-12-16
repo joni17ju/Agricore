@@ -17,7 +17,8 @@
 /* Step bar: stays visible while the student scrolls the step. */
 .four-a-stepbar {
   position: sticky;
-  top: 0;
+  /* Stick below the app's top bar so the steps stay tappable. */
+  top: calc(var(--topbar-total) + 0.5rem);
   z-index: 3;
   display: grid;
   gap: 0.5rem;
