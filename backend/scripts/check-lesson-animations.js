@@ -61,14 +61,24 @@ for (const { asset } of cards) {
   else for (const [field, value] of Object.entries(asset)) if (found[field] !== value) fail(`${asset.assetId}: the student view drops or changes ${field}`);
 }
 
-const card = read('frontend/src/components/common/lesson/WatchCard.jsx');
+const DIR = 'frontend/src/components/common/lesson/';
+const card = read(`${DIR}WatchCard.jsx`);
+const player = read(`${DIR}YouTubePlayer.jsx`);
+const api = read(`${DIR}youtubeApi.js`);
+const style = read(`${DIR}watch-card.css`);
 if (/\sautoPlay\b/.test(card)) fail('WatchCard: a video may not autoplay');
-if (!/media\.kind === 'video-link' && started && src && \(\s*<iframe/.test(card)) fail('WatchCard: the player must load only after a tap');
-if ((card.match(/<iframe/g) ?? []).length !== 1) fail('WatchCard: exactly one player frame expected');
-if (/ytimg|youtube\.com\/iframe_api/.test(card)) fail('WatchCard: nothing may load from YouTube before a tap');
-for (const needed of ['What you will see:', 'Open the source', 'watch-card__poster', 'Pause']) if (!card.includes(needed)) fail(`WatchCard: "${needed}" is missing`);
-if (!read('frontend/src/components/common/lesson/watch-card.css').includes('min-height: 48px')) fail('WatchCard: buttons must be 48 px');
-if (!read('frontend/src/utils/richText.js').includes('https://www.youtube-nocookie.com/embed/')) fail('YouTube must use the privacy enhanced domain');
+if (!/\{started \? \(\s*<iframe/.test(card)) fail('WatchCard: a frame must load only after a tap');
+if (!/if \(!started\) return undefined;[\s\S]*loadYouTubeApi\(\)/.test(player)) fail('YouTubePlayer: the player must load only after a tap');
+if (/ytimg/.test(card + player + api)) fail('nothing may load from YouTube before a tap');
+for (const setting of ['controls: 0', 'rel: 0', 'iv_load_policy: 3', 'disablekb: 1', 'playsinline: 1', 'fs: 0', 'enablejsapi: 1']) if (!api.includes(setting)) fail(`youtubeApi: "${setting}" is missing`);
+if (!api.includes("'https://www.youtube-nocookie.com'")) fail('YouTube must use the privacy enhanced domain');
+if (!player.includes('origin: window.location.origin')) fail('YouTubePlayer: origin must be this site');
+for (const needed of ['Replay', 'Mute', 'Captions', 'type="range"', 'Tap to load the video']) if (!player.includes(needed)) fail(`YouTubePlayer: "${needed}" is missing`);
+for (const needed of ['What you will see:', 'Open the source', '{item.credit}']) if (!card.includes(needed)) fail(`WatchCard: "${needed}" is missing`);
+if (!style.includes('min-height: 48px')) fail('WatchCard: buttons must be 48 px');
+for (const rule of style.match(/[^{}]*iframe[^{}]*\{[^}]*\}/g) ?? []) {
+  if (/transform|scale|clip|margin|opacity|visibility|pointer-events|(?:top|left)\s*:\s*-|(?:width|height)\s*:\s*(?!100%)[0-9]/.test(rule.slice(rule.indexOf('{')))) fail(`watch-card.css: a rule changes or hides the video frame: ${rule.trim()}`);
+}
 
 const headers = JSON.parse(read('frontend/vercel.json')).headers.flatMap((item) => item.headers);
 const policy = headers.find((item) => item.key === 'Content-Security-Policy')?.value ?? '';
@@ -81,6 +91,8 @@ const files = [
   'backend/scripts/check-lesson-animations.js',
   'frontend/src/components/common/lesson/WatchCard.jsx',
   'frontend/src/components/common/lesson/watch-card.css',
+  'frontend/src/components/common/lesson/YouTubePlayer.jsx',
+  'frontend/src/components/common/lesson/youtubeApi.js',
   'frontend/src/components/instructor/WatchCardEditor.jsx',
   'docs/lesson-animations.md',
 ];
