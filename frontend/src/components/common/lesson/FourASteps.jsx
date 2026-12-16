@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Button from '../Button.jsx';
 import Icon from '../Icon.jsx';
+import QuestionPager from './QuestionPager.jsx';
 import { FOUR_A_STAGES } from '../../../constants/fourAs.js';
 import { playLessonSound } from './lessonSound.js';
 import './four-a-steps.css';
@@ -8,8 +9,8 @@ import './four-a-steps.css';
 /**
  * A lesson in the 4 A's card format: Activity, Analysis, Abstraction and
  * Application stacked on one page, with a sticky step bar that scrolls to each
- * section and marks the one being read. Every card stays mounted, so answers
- * are kept while the student scrolls. XP is paid by the server
+ * section and marks the one being read. A section shows one question card at a
+ * time (QuestionPager) and keeps every card mounted, so answers are kept. XP is paid by the server
  * (utils/lessonXp.js).
  *
  * @param {object} fourAs        stages with questions (answer keys never reach students)
@@ -31,6 +32,7 @@ const STEP_XP = Object.freeze({ activity: 5, analysis: 10, abstraction: 5, appli
 
 const STAGE_KEYS = FOUR_A_STAGES.map((stage) => stage.key);
 const stageLabel = (key) => FOUR_A_STAGES.find((stage) => stage.key === key)?.label ?? 'Step';
+const nextStage = (key) => FOUR_A_STAGES[STAGE_KEYS.indexOf(key) + 1] ?? null;
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** Scrolls to a section (its scroll-margin keeps it below the sticky bars). */
@@ -41,11 +43,20 @@ function scrollToSection(key, smooth) {
   node.focus({ preventScroll: true });
 }
 
-function QuestionCard({ stageKey, question, number, total, alreadyCorrect, onAnswer }) {
+/** "Finish lesson": on to the topic links under the lesson (or the section's end in a preview). */
+function scrollToTopicLinks() {
+  const links = document.querySelector('.lesson-foot');
+  const node = links ?? document.getElementById(STAGE_KEYS.at(-1));
+  node?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: links ? 'center' : 'end' });
+  links?.querySelector('a, button')?.focus({ preventScroll: true });
+}
+
+function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onAnswered }) {
   const [selected, setSelected] = useState(null);
   const [result, setResult] = useState(alreadyCorrect ? { isCorrect: true, feedback: 'You already got this one right.' } : null);
   const [busy, setBusy] = useState(false);
   const feedbackRef = useRef(null);
+  const checked = useRef(false);
   const solved = result?.isCorrect;
 
   const check = async () => {
@@ -53,15 +64,19 @@ function QuestionCard({ stageKey, question, number, total, alreadyCorrect, onAns
     setBusy(true);
     try {
       const answer = await onAnswer(stageKey, question.id, { optionId: selected });
+      checked.current = true;
       setResult(answer);
+      onAnswered();
       if (answer.isCorrect) playLessonSound('correct');
     } catch (error) {
+      checked.current = true;
       setResult({ isCorrect: false, feedback: error.message || 'We could not check that. Try again.' });
     } finally {
       setBusy(false);
     }
   };
-  useEffect(() => { if (result) feedbackRef.current?.focus(); }, [result]);
+  // Only after a check: a card solved on an earlier visit must not pull the page to itself.
+  useEffect(() => { if (result && checked.current) feedbackRef.current?.focus(); }, [result]);
 
   const retry = () => {
     setSelected(null);
@@ -71,7 +86,6 @@ function QuestionCard({ stageKey, question, number, total, alreadyCorrect, onAns
 
   return (
     <article className="four-a-card" aria-labelledby={`${groupId}-heading`}>
-      <p className="four-a-card__count">Question {number} of {total}</p>
       <h3 className="four-a-card__heading" id={`${groupId}-heading`}>{question.heading || 'Choose the best answer'}</h3>
       <p className="four-a-card__prompt" id={`${groupId}-prompt`}>{question.prompt}</p>
       <div className="four-a-card__options" role="radiogroup" aria-labelledby={`${groupId}-prompt`}>
@@ -347,17 +361,23 @@ export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, rend
 
             {key === 'abstraction' && !done.has(key) && <ReadEndMarker onEnd={readEnd} />}
 
-            {questions.map((question, index) => (
-              <QuestionCard
-                key={question.id}
-                stageKey={key}
-                question={question}
-                number={index + 1}
-                total={questions.length}
-                alreadyCorrect={correct.has(`${key}:${question.id}`)}
-                onAnswer={answer}
+            {questions.length > 0 && (
+              <QuestionPager
+                questions={questions}
+                isCorrect={(question) => correct.has(`${key}:${question.id}`)}
+                continueLabel={nextStage(key) ? `Continue to ${nextStage(key).label}` : 'Finish lesson'}
+                onContinue={() => (nextStage(key) ? scrollToSection(nextStage(key).key, true) : scrollToTopicLinks())}
+                renderCard={(question, onAnswered) => (
+                  <QuestionCard
+                    stageKey={key}
+                    question={question}
+                    alreadyCorrect={correct.has(`${key}:${question.id}`)}
+                    onAnswer={answer}
+                    onAnswered={onAnswered}
+                  />
+                )}
               />
-            ))}
+            )}
 
             {key === 'application' && (play || finalMission) && (
               <div className="four-a-missions">

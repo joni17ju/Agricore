@@ -14,7 +14,7 @@
  * 7. no long dashes in the 4 A's files;
  * 8. tap targets in the shared 4 A's styles are at least 48 px with 8 px gaps;
  * 9. the four sections are stacked on one page, in order, each scrolling below
- *    the sticky step bar.
+ *    the sticky step bar, showing one question card at a time with 48 px dots.
  * Exit code 1 when anything fails.
  */
 import fs from 'node:fs';
@@ -152,6 +152,11 @@ const stageOrder = fs.readFileSync(path.join(FRONT, 'src', 'constants', 'fourAs.
 if (stageOrder !== 'activity,analysis,abstraction,application') fail(`constants/fourAs.js: sections out of order (${stageOrder})`);
 if (!/\.four-a-steps \.four-a-step,[\s\S]*?scroll-margin-top:/.test(css)) fail('four-a-steps.css: sections need scroll-margin-top below the step bar');
 if (/\.four-a-stepbar__label[^}]*text-overflow/.test(css)) fail('four-a-steps.css: step names must not be truncated');
+const pager = fs.readFileSync(path.join(FRONT, 'src', 'components', 'common', 'lesson', 'QuestionPager.jsx'), 'utf8');
+if (!/<QuestionPager[\s\S]*?<QuestionCard/.test(steps)) fail('FourASteps.jsx: question cards must be shown through QuestionPager');
+if (!/\.four-a-pager__slide \{[^}]*visibility: hidden/.test(css)) fail('four-a-steps.css: only the current question card may be visible');
+if (!/\.four-a-dot \{[^}]*width: var\(--four-a-target\);[^}]*height: var\(--four-a-target\)/.test(css)) fail('four-a-steps.css: each dot needs a 48px tap area');
+if (/[–—]/.test(pager)) fail('QuestionPager.jsx has a long dash');
 
 console.log(`4 A's: ${lessonCount} lessons, ${cardCount} cards, ${clientFiles.length} client files scanned.`);
 for (const message of problems) console.log(`  FAIL ${message}`);

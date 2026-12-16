@@ -143,6 +143,7 @@
 
 /* Nothing scrolled into view hides under the top bar or the step bar. */
 .four-a-steps .four-a-step,
+.four-a-steps .four-a-pager,
 .four-a-steps .four-a-card,
 .four-a-steps .four-a-option,
 .four-a-steps .four-a-feedback,
@@ -214,7 +215,104 @@
 /* Lesson pictures load lazily: hold their place until the real shape is known. */
 .four-a-steps .lesson-prose img { aspect-ratio: auto 4 / 3; }
 
-/* Question card: one question per card. */
+/* Question card: one question at a time (QuestionPager). */
+.four-a-pager {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  border-radius: 1.25rem;
+}
+
+/* All cards share one cell: the area is as tall as the tallest, so nothing jumps. */
+.four-a-pager__stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  padding-bottom: 4px;
+  touch-action: pan-y pinch-zoom;
+}
+
+.four-a-pager__slide {
+  display: grid;
+  grid-area: 1 / 1;
+  min-width: 0;
+  visibility: hidden;
+}
+
+.four-a-pager__slide.is-current { visibility: visible; animation: four-a-slide 180ms ease-out; }
+.four-a-pager__slide .four-a-card { align-content: start; }
+
+@keyframes four-a-slide {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+.four-a-pager__dots-area {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+}
+
+.four-a-pager__count {
+  margin: 0;
+  color: var(--text-body, #24382c);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.four-a-pager__dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The dot is small; its tap area is a full target. */
+.four-a-dot {
+  display: grid;
+  place-items: center;
+  width: var(--four-a-target);
+  height: var(--four-a-target);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.four-a-dot__mark {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--green-700, #0f7a3a);
+  border-radius: 50%;
+  color: #fff;
+}
+
+.four-a-dot.is-done .four-a-dot__mark { width: 18px; height: 18px; background: var(--green-700, #0f7a3a); }
+.four-a-dot.is-current .four-a-dot__mark {
+  width: 22px;
+  height: 22px;
+  background: var(--green-700, #0f7a3a);
+  box-shadow: 0 0 0 3px var(--green-200, #b9ebcb);
+}
+
+/* Holds its height before "Next" appears, so the page below stays put. */
+.four-a-pager__nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: var(--four-a-target);
+}
+
+.four-a-pager__next { margin-left: auto; }
+
+.four-a-pager:focus-visible,
+.four-a-dot:focus-visible { outline: 3px solid var(--green-500, #22b35e); outline-offset: 2px; }
 .four-a-card {
   display: grid;
   gap: 1rem;
@@ -224,14 +322,6 @@
   border-radius: 1.25rem;
   background: var(--surface, #fff);
   box-shadow: 0 2px 10px rgba(var(--ink-rgb, 11, 38, 23), 0.05);
-}
-
-.four-a-card__count {
-  margin: 0;
-  color: var(--green-700, #0f7a3a);
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
 }
 
 .four-a-card__heading {
@@ -426,6 +516,7 @@
 @media (max-width: 420px) {
   .four-a-card { padding: 1rem; }
   .four-a-card__actions .btn { width: 100%; }
+  .four-a-pager__next { flex: 1; }
   .four-a-stepbar__label { font-size: 0.75rem; }
 }
 
@@ -436,5 +527,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .four-a-stepbar__progress span { transition: none; }
-  .four-a-cheer { animation: none; }
+  .four-a-cheer,
+  .four-a-pager__slide.is-current { animation: none; }
 }

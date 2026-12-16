@@ -35,9 +35,10 @@ const card = (id) => ({ id, heading: 'Card ' + id, prompt: 'Pick one.', options:
 const text = (word, n) => Array.from({ length: n }, () => '<p>' + (word + ' ').repeat(40) + '</p>').join('');
 const fourAs = {
   activity: { contentBody: '<p>Warm up.</p>', questions: [card('x1')] },
+  // Activity has one question (no dots); Analysis and Application are paged.
   analysis: { contentBody: '<p>Look closely.</p>', questions: [card('n1'), card('n2')] },
   abstraction: { contentBody: '<h2>Main idea</h2>' + text('crop', 8) + '<h2>More</h2>' + text('pest', 8), questions: [] },
-  application: { contentBody: '<p>Use it.</p>', questions: [card('p1')] },
+  application: { contentBody: '<p>Use it.</p>', questions: [card('p1'), card('p2')] },
 };
 window.reads = 0;
 const stages = ['activity'];
@@ -52,6 +53,7 @@ createRoot(document.getElementById('root')).render(
   <MemoryRouter>
     <LessonDocument kicker="Module 1" title="Test lesson"
       html={legacy ? '<h2>Old heading</h2><p>Old lesson text.</p>' : ''}
+      footer={<nav className="lesson-foot"><a href="#next">Next topic</a></nav>}
       fourAs={legacy ? null : fourAs}
       fourAProgress={progress()}
       onQuestionAnswer={answer}
@@ -103,7 +105,7 @@ describe('4 A\'s lesson on one page', { skip: !CHROME }, () => {
         sideways: document.documentElement.scrollWidth - window.innerWidth,
       }));
       assert.deepEqual(view.ids, ['activity', 'analysis', 'abstraction', 'application']);
-      assert.equal(view.cards, 4);
+      assert.equal(view.cards, 5);
       assert.equal(view.cut, 0, `cut names at ${width}`);
       assert.equal(view.low, 0);
       assert.equal(view.sideways, 0, `sideways scroll at ${width}`);
@@ -130,18 +132,76 @@ describe('4 A\'s lesson on one page', { skip: !CHROME }, () => {
 
   test('answers stay while scrolling, and a finished section gets a check', async () => {
     const tab = await open();
-    await tab.click('#application .four-a-option:nth-child(1)');
-    await tab.click('#application .four-a-card__actions button');
-    await tab.waitForSelector('#application .four-a-feedback.is-correct');
+    await tab.click('#application .is-current .four-a-option:nth-child(1)');
+    await tab.click('#application .is-current .four-a-card__actions button');
+    await tab.waitForSelector('#application .is-current .four-a-feedback.is-correct');
     await tab.click('#activity .four-a-option:nth-child(2)');
     await tab.click('#activity .four-a-card__actions button');
     await tab.waitForSelector('#activity .four-a-feedback.is-wrong');
     await tab.click(step(3));
     await tab.click(step(1));
     assert.ok(await tab.$('#activity .four-a-feedback.is-wrong'));
-    assert.ok(await tab.$('#application .four-a-feedback.is-correct'));
+    assert.ok(await tab.$('#application .is-current .four-a-feedback.is-correct'));
     assert.ok(await tab.$(`${step(4)}.is-done`));
     assert.equal(await current(tab), 'Activity');
+    await tab.close();
+  });
+
+  test('one card at a time, a dot per question, none for a single question', async () => {
+    const tab = await open(360);
+    const view = await tab.evaluate(() => [...document.querySelectorAll('.four-a-step')].map((section) => ({
+      id: section.id,
+      seen: [...section.querySelectorAll('.four-a-card')].filter((el) => getComputedStyle(el).visibility === 'visible').length,
+      dots: section.querySelectorAll('.four-a-dot').length,
+      small: [...section.querySelectorAll('.four-a-dot')].filter((el) => el.offsetWidth < 48 || el.offsetHeight < 48).length,
+    })));
+    assert.deepEqual(view.map((v) => [v.seen, v.dots, v.small]), [[1, 0, 0], [1, 2, 0], [0, 0, 0], [1, 2, 0]]);
+    assert.equal(await tab.$('#activity .four-a-pager[role="group"]'), null);
+    await tab.close();
+  });
+
+  test('dots, Next, Back and arrow keys move; answers are kept and nothing jumps', async () => {
+    const tab = await open(360);
+    const shown = () => tab.$eval('#analysis .four-a-pager__slide.is-current h3', (el) => el.textContent);
+    const top = () => tab.$eval('#abstraction', (el) => el.getBoundingClientRect().top + window.scrollY);
+    const before = await top();
+    assert.equal(await tab.$('#analysis .four-a-pager__next'), null, 'no Next before an answer');
+    await tab.click('#analysis .four-a-dot[aria-label^="Question 2"]');
+    assert.equal(await shown(), 'Card n2');
+    assert.equal(await top(), before, 'the page below does not move');
+    await tab.click('#analysis .four-a-dot[aria-label^="Question 1"]');
+    await tab.click('#analysis .is-current .four-a-option:nth-child(2)');
+    await tab.click('#analysis .is-current .four-a-card__actions button');
+    await tab.waitForSelector('#analysis .four-a-pager__next');
+    await tab.click('#analysis .four-a-pager__next');
+    assert.equal(await shown(), 'Card n2');
+    await tab.focus('#analysis .four-a-pager');
+    await tab.keyboard.press('ArrowLeft');
+    assert.equal(await shown(), 'Card n1');
+    assert.ok(await tab.$('#analysis .is-current .four-a-feedback.is-wrong'), 'the answer is kept');
+    await tab.close();
+  });
+
+  test('the last question continues to the next section, or to the topic links', async () => {
+    const tab = await open(360);
+    const answerHere = async (id) => {
+      await tab.click(`#${id} .is-current .four-a-option:nth-child(1)`);
+      await tab.click(`#${id} .is-current .four-a-card__actions button`);
+      await tab.waitForSelector(`#${id} .four-a-pager__next`);
+    };
+    const label = (id) => tab.$eval(`#${id} .four-a-pager__next`, (el) => el.textContent.trim());
+    await answerHere('activity');
+    assert.equal(await label('activity'), 'Continue to Analysis');
+    await tab.click('#activity .four-a-pager__next');
+    await wait(250);
+    const gap = await tab.evaluate(() => document.querySelector('#analysis h2').getBoundingClientRect().top - document.querySelector('.four-a-stepbar').getBoundingClientRect().bottom);
+    assert.ok(gap >= 0 && gap < 120, `analysis is ${gap}px below the bar`);
+    await tab.click('#application .four-a-dot[aria-label^="Question 2"]');
+    await answerHere('application');
+    assert.equal(await label('application'), 'Finish lesson');
+    await tab.click('#application .four-a-pager__next');
+    await wait(250);
+    assert.ok(await tab.$eval('.lesson-foot', (el) => el.getBoundingClientRect().top < window.innerHeight && el.getBoundingClientRect().bottom > 0));
     await tab.close();
   });
 
