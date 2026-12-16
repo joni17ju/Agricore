@@ -73,3 +73,4 @@
 .watch-card__poster:focus-visible { outline-offset: -5px; }
 
 .watch-card__credit { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.85rem; }
+.watch-card__credit a { display: inline-flex; align-items: center; min-height: 48px; }
