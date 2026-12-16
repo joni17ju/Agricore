@@ -71,7 +71,7 @@ function Overlay({ label, onClose, children, className = '' }) {
 }
 
 /** A side section as a sheet on tablets and phones (bottom, or right on a phone held sideways). */
-function Sheet({ side, label, onClose, children }) {
+function Sheet({ side, label, onClose, children, className = '' }) {
   const ref = useRef(null);
   const drag = useRef(null);
   const [offset, setOffset] = useState(0);
@@ -81,7 +81,7 @@ function Sheet({ side, label, onClose, children }) {
   return (
     <>
       <div className="pid-backdrop" onClick={onClose} aria-hidden="true" />
-      <div ref={ref} className={`pid-sheet is-${side}`} role="dialog" aria-modal="true" aria-label={label} style={{ ...(top ? { top } : {}), ...(offset ? { transform: side === 'right' ? `translateX(${offset}px)` : `translateY(${offset}px)`, transition: 'none' } : {}) }}>
+      <div ref={ref} className={`pid-sheet is-${side} ${className}`} role="dialog" aria-modal="true" aria-label={label} style={{ ...(top ? { top } : {}), ...(offset ? { transform: side === 'right' ? `translateX(${offset}px)` : `translateY(${offset}px)`, transition: 'none' } : {}) }}>
         <div
           className="pid-sheet__handle"
           onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture?.(e.pointerId); }}
@@ -144,6 +144,9 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
   const [lab, setLab] = useState(saved?.lab_ ?? {});
   const [defense, setDefense] = useState(saved?.defense ?? {});
   const [found, setFound] = useState(saved?.found ?? []);
+  // The question layer: opens by itself when a found part unlocks the key question.
+  const [ask, setAsk] = useState(false);
+  const stageRef = useRef(null);
   const [view, setView] = useState(saved?.view ?? 'lab');
   const [lit, setLit] = useState(null);
   const [stale, setStale] = useState(false);
@@ -187,6 +190,18 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
   const needCat = keyAt ? viewData.key.nodes[keyAt]?.needs || null : null;
   const lockedNow = Boolean(needCat) && !foundCats.includes(needCat);
   const doneCount = real.filter((s) => idDone(s.id)).length;
+
+  // While the question layer is open the page does not scroll (and does not jump when it closes).
+  useEffect(() => {
+    if (!ask) return undefined;
+    const root = document.documentElement;
+    const before = root.style.overflow;
+    root.style.overflow = 'hidden';
+    return () => { root.style.overflow = before; };
+  }, [ask]);
+  // A new specimen, or a key that is finished, closes the layer.
+  useEffect(() => { if (!keyAt) setAsk(false); }, [keyAt]);
+  useEffect(() => { setAsk(false); }, [specimen?.id]);
 
   const update = useCallback((id, fn) => setLab((all) => ({ ...all, [id]: fn(all[id] ?? emptyLab()) })), []);
 
@@ -241,6 +256,12 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
     sound.flip();
   };
 
+  // Close the question layer and give focus back to the specimen (no page jump).
+  const closeAsk = () => {
+    setAsk(false);
+    window.setTimeout(() => stageRef.current?.querySelector('button, [tabindex]')?.focus({ preventScroll: true }), 0);
+  };
+
   const reveal = (pid) => call(async () => {
     const id = specimen.id;
     const f = await api.reveal(id, pid);
@@ -248,6 +269,10 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
     const had = Object.values((lab[id] ?? emptyLab()).found ?? {}).some((x) => x.cat === f.cat);
     update(id, (s) => ({ ...s, found: { ...s.found, [pid]: { cat: f.cat, title: f.title, text: f.text } } }));
     const unlocks = f.cat === needCat && id === specimen.id;
+    if (unlocks) {
+      setSheet(null);
+      setAsk(true);
+    }
     if (!f.again) {
       setPop({ ...f, unlocks, key: Date.now() });
       // A Field Card slot lights up: a small animation and a chime (the question it was locking opens by itself).
@@ -274,6 +299,7 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
       }));
       if (r.result) sound.stamp(); else sound.flip();
       if (r.dex) discover(r.dex);
+      closeAsk();
     } else {
       update(id, (s) => ({
         ...s,
@@ -286,6 +312,7 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
       }));
       sound.wrong();
       if (r.shown) window.setTimeout(() => sound.stamp(), 250);
+      if (r.shown) closeAsk();
     }
   });
 
@@ -494,7 +521,7 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
       </header>
 
       <section className="pid-stagecol" aria-label={view === 'defend' ? 'Field defence' : 'Specimen stage'}>
-        <div className="pid-stagebox">
+        <div className="pid-stagebox" ref={stageRef}>
           {view === 'defend' && hasDefend ? (
             <DefenseField defense={data.defense} state={defense} onMatch={match} busy={busy || submitted} calm={calm} sound={sound} />
           ) : specimen && (
@@ -507,6 +534,11 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
               sound={sound}
               calm={calm}
             />
+          )}
+          {view === 'lab' && specimen && keyAt && !lockedNow && !ask && !submitted && !tour && (
+            <button type="button" className="pid-btn is-primary pid-askbtn" onClick={() => setAsk(true)}>
+              <Icon name="list-ordered" size={18} /> Answer question
+            </button>
           )}
           {pop && view === 'lab' && (
             <div key={pop.key} className="pid-pop" role="status">
@@ -567,6 +599,16 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
           {hasDefend && <button type="button" onClick={() => setSheet('defend')} data-tour="dock-defend"><Icon name="shield" size={20} /><span>Defend</span></button>}
           <button type="button" onClick={() => setOverlay('dex')}><Icon name="book" size={20} /><span>Pest Dex</span></button>
         </nav>
+      )}
+      {ask && view === 'lab' && specimen && !(compact && sheet === 'key') && (
+        <Sheet
+          side={compact && layout !== 'landscape' ? 'bottom' : 'right'}
+          className="is-ask"
+          label="Answer the question"
+          onClose={() => { if (!busy) closeAsk(); }}
+        >
+          {keyPanel}
+        </Sheet>
       )}
       {compact && sheet === 'card' && <Sheet side={layout === 'landscape' ? 'right' : 'bottom'} label="Field Card" onClose={() => setSheet(null)}>{cardPanel}</Sheet>}
       {compact && sheet === 'key' && <Sheet side={layout === 'landscape' ? 'right' : 'bottom'} label={keyTitle(viewData)} onClose={() => setSheet(null)}>{keyPanel}</Sheet>}

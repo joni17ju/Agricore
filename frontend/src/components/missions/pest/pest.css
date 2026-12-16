@@ -542,3 +542,10 @@
 .pid[data-layout="landscape"] .pid-medal { width: 44px; border-width: 3px; }
 .pid[data-layout="landscape"] .pid-plot__label { font-size: 0.64rem; }
 .pid[data-layout="landscape"] .pid-defense__intro, .pid[data-layout="phone"] .pid-defense__intro { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+
+/* The question layer: opens when a found part unlocks the key question, fully on screen. */
+.pid-sheet.is-ask.is-bottom { height: auto; max-height: 60dvh; }
+.pid-sheet.is-ask .pid-sheet__body { overflow-y: auto; }
+.pid-sheet.is-ask button { min-height: 48px; }
+.pid-sheet.is-ask .pid-sheet__handle { display: none; }
+.pid-askbtn { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 5; min-height: 48px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25); }
