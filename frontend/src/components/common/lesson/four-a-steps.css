@@ -211,6 +211,9 @@
   line-height: 1.6;
 }
 
+/* Lesson pictures load lazily: hold their place until the real shape is known. */
+.four-a-steps .lesson-prose img { aspect-ratio: auto 4 / 3; }
+
 /* Question card: one question per card. */
 .four-a-card {
   display: grid;
