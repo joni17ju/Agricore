@@ -5,6 +5,7 @@ import QuestionPager from './QuestionPager.jsx';
 import { FOUR_A_STAGES } from '../../../constants/fourAs.js';
 import { playLessonSound } from './lessonSound.js';
 import './four-a-steps.css';
+import ReadingLock from '../../student/ReadingLock.jsx';
 
 /**
  * A lesson in the 4 A's card format: Activity, Analysis, Abstraction and
@@ -399,7 +400,7 @@ export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, rend
                     )}
                     {play.hint && <p className="four-a-mission-card__hint">{play.hint}</p>}
                   </div>
-                  <Button size="lg" icon={play.locked ? 'lock' : 'play'} to={play.locked ? undefined : play.to} disabled={play.locked}>Play the mission</Button>
+                  {play.reading ? <ReadingLock reading={play.reading} compact /> : <Button size="lg" icon={play.locked ? 'lock' : 'play'} to={play.locked ? undefined : play.to} disabled={play.locked}>Play the mission</Button>}
                 </div>
               )}
               {finalMission && (
@@ -409,7 +410,7 @@ export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, rend
                     <p className="four-a-mission-card__title">Final mission</p>
                     <p className="four-a-mission-card__hint">{finalMission.hint || 'Play every level of this module.'}</p>
                   </div>
-                  <Button size="lg" variant="secondary" icon={finalMission.locked ? 'lock' : 'trophy'} to={finalMission.locked ? undefined : finalMission.to} disabled={finalMission.locked}>Open the final mission</Button>
+                  {finalMission.reading ? <ReadingLock reading={finalMission.reading} compact /> : <Button size="lg" variant="secondary" icon={finalMission.locked ? 'lock' : 'trophy'} to={finalMission.locked ? undefined : finalMission.to} disabled={finalMission.locked}>Open the final mission</Button>}
                 </div>
               )}
               </div>

@@ -5,6 +5,8 @@ import { LESSON_STATE } from '../../constants/rules.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { getStudentModule } from '../../services/progressService.js';
+import { getModuleReading } from '../../services/moduleService.js';
+import ReadingLock from '../../components/student/ReadingLock.jsx';
 import Button from '../../components/common/Button.jsx';
 import { ErrorState, LoadingState, PageHeader } from '../../components/common/Display.jsx';
 import Icon from '../../components/common/Icon.jsx';
@@ -62,6 +64,8 @@ export default function ModuleMissionPage() {
   // "Finish module" on the last level comes back here with a celebration.
   const finished = useLocation().state?.moduleFinished === true;
   const { data: entry, error, isLoading, reload } = useAsync(() => getStudentModule(user._id, moduleId), [user._id, moduleId]);
+  const { data: reading } = useAsync(() => getModuleReading(moduleId), [moduleId]);
+  const gated = Boolean(reading && !reading.unlocked);
   useDocumentTitle(entry ? entry.mission.title : 'Mission');
 
   if (isLoading) return <LoadingState label="Loading mission…" />;
@@ -77,7 +81,7 @@ export default function ModuleMissionPage() {
   const shownType = pestGame ? GAME_TYPES.PEST_ID : mission.mainGameType;
   const info = GAME_TYPE_INFO[shownType];
   const review = mission.levels.filter((level) => level.kind === 'review');
-  const next = mission.levels.find((level) => !level.isPassed && level.state !== LESSON_STATE.LOCKED);
+  const next = gated ? null : mission.levels.find((level) => !level.isPassed && level.state !== LESSON_STATE.LOCKED);
   const unfinished = entry.lessons.filter((lesson) => lesson.state !== LESSON_STATE.COMPLETED);
 
   return (
@@ -122,7 +126,9 @@ export default function ModuleMissionPage() {
         )}
       </section>
 
-      {!mission.isUnlocked && (
+      {gated && <ReadingLock reading={reading} />}
+
+      {!mission.isUnlocked && !gated && (
         <section className="mission-locked anim-fade-up" role="note">
           <Icon name="lock" size={22} />
           <div>
@@ -150,7 +156,7 @@ export default function ModuleMissionPage() {
           <section className="level-map" aria-label={`${mission.title}: levels`}>
             <h2 className="level-map__title"><Icon name={gameIcon(shownType)} size={18} /> {info?.label} levels</h2>
             <ol className="level-map__path">
-              {main.map((level, i) => <LevelStop key={level.mission._id} level={level} module={module} index={i} />)}
+              {main.map((level, i) => <LevelStop key={level.mission._id} level={gated ? { ...level, state: LESSON_STATE.LOCKED } : level} module={module} index={i} />)}
             </ol>
           </section>
           {review.length > 0 && (
@@ -158,7 +164,7 @@ export default function ModuleMissionPage() {
               <h2 className="level-map__title"><Icon name="refresh" size={18} /> Review scenarios</h2>
               <p className="text-sm text-muted">Extra levels that review the topics with another kind of game. They count toward the mission like every other level.</p>
               <ol className="level-map__path">
-                {review.map((level, i) => <LevelStop key={level.mission._id} level={level} module={module} index={main.length + i} />)}
+                {review.map((level, i) => <LevelStop key={level.mission._id} level={gated ? { ...level, state: LESSON_STATE.LOCKED } : level} module={module} index={main.length + i} />)}
               </ol>
             </section>
           )}

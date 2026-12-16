@@ -35,6 +35,7 @@ import { isPlayable as isPublished, playableLessonMissions } from '../utils/play
 import { applySettings, effectiveSettings, hiddenMissionIds, isPassedWith } from '../utils/gameSettings.js';
 import { currentTermId, termFilter } from '../utils/terms.js';
 import { assertStudentMissionAccessible } from '../utils/studentCurriculum.js';
+import { assertModuleRead } from '../utils/missionGate.js';
 
 /** Attempts longer than this are treated as an idle tab, not real play time. */
 const MAX_TIME_SECONDS = 60 * 60;
@@ -96,6 +97,8 @@ export async function startMissionAttempt(req, res) {
   // A level hidden for the student's section cannot be played (game settings).
   const sectionId = req.user.sectionId ?? null;
   if ((await hiddenMissionIds(sectionId)).has(String(mission._id))) throw httpError(404, 'Mission not found.');
+  // The whole module must be read first (a session already started can still finish).
+  await assertModuleRead(req.user, mission);
   await assertStudentMissionAccessible(req.user, mission._id);
   // The effective settings are copied into the session now: a later change never touches this play.
   const { values: settingsUsed } = await effectiveSettings(mission, gameType, sectionId);

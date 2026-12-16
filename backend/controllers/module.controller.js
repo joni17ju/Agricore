@@ -1,3 +1,4 @@
+import { moduleReading } from '../utils/missionGate.js';
 import { Lesson, LessonVersion, Mission, MissionAttempt, Module, ModuleVersion, SyllabusVersion, GAME_TYPES } from '../models/index.js';
 import { csvCell } from './activityLog.controller.js';
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
@@ -233,4 +234,14 @@ export async function updateModule(req, res) {
     await stampEditor('module', module._id, actor);
   }
   res.json({ ...module.toObject(), currentVersion: await currentVersionNumber('module', module._id) });
+}
+
+/**
+ * GET /api/modules/:id/reading: how much of this module the signed in student
+ * has read, for the mission lock. Staff are never gated.
+ */
+export async function getModuleReading(req, res) {
+  const id = toObjectId(req.params.id, 'id');
+  if (req.user.role !== 'student') return res.json({ read: 0, total: 0, nextLessonId: null, unlocked: true });
+  res.json(await moduleReading(req.user, id));
 }

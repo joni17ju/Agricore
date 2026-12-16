@@ -10,6 +10,9 @@ import { LESSON_STATE } from '../../constants/rules.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { prefetchLesson } from '../../services/serviceContext.js';
 import Button from '../../components/common/Button.jsx';
+import Icon from '../../components/common/Icon.jsx';
+import ReadingLock from '../../components/student/ReadingLock.jsx';
+import { getModuleReading } from '../../services/moduleService.js';
 import { ErrorState, LoadingState } from '../../components/common/Display.jsx';
 import LessonDocument, { LessonFooter } from '../../components/common/lesson/LessonDocument.jsx';
 
@@ -26,6 +29,21 @@ export default function LessonViewerPage() {
   const { data, error, isLoading, reload } = useAsync(() => getLessonForStudent(user._id, lessonId), [user._id, lessonId]);
   const toast = useToast();
   const [finishing, setFinishing] = useState(false);
+  // How much of the module is read: the mission stays locked until every lesson is.
+  const moduleId = data?.module?._id;
+  const [reading, setReading] = useState(null);
+  const [justUnlocked, setJustUnlocked] = useState(false);
+  const loadReading = async (announce = false) => {
+    if (!moduleId) return;
+    try {
+      const next = await getModuleReading(moduleId);
+      setReading((before) => {
+        if (announce && before && !before.unlocked && next.unlocked) setJustUnlocked(true);
+        return next;
+      });
+    } catch { /* the server still checks when a level starts */ }
+  };
+  useEffect(() => { setJustUnlocked(false); loadReading(); }, [moduleId, lessonId]); // eslint-disable-line react-hooks/exhaustive-deps
   useDocumentTitle(data?.lesson.title ?? 'Lesson');
   useBreadcrumb(
     data ? [{ label: 'Modules', to: '/student/modules' }, { label: data.lesson.title }] : null,
@@ -54,6 +72,7 @@ export default function LessonViewerPage() {
     try {
       await completeLesson(user._id, lessonId);
       await reload();
+      await loadReading(true);
       toast.success?.(lessonsLeft <= 1 && moduleMission?.totalLevels ? `Topic finished. The ${moduleMission.title} is unlocked!` : 'Topic finished. The next topic is unlocked.');
     } catch (err) {
       toast.error(err.message);
@@ -63,7 +82,12 @@ export default function LessonViewerPage() {
   };
   const checkFourA = (stage, response) => answerFourAInteraction(lessonId, stage, response);
   const checkQuestion = (stage, questionId, response) => answerFourAQuestion(lessonId, stage, questionId, response);
-  const readEnd = () => readFourAAbstraction(lessonId);
+  const readEnd = async () => {
+    const result = await readFourAAbstraction(lessonId);
+    loadReading(true);
+    return result;
+  };
+  const gated = Boolean(reading && !reading.unlocked);
   // Application step: this topic's own level, and on the module's last topic the whole mission.
   const lessonLevel = (data.levels ?? [])[0] ?? null;
   const moduleLevel = lessonLevel ? moduleMission?.levels?.find((level) => String(level.mission._id) === String(lessonLevel.mission._id)) : null;
@@ -72,20 +96,29 @@ export default function LessonViewerPage() {
   const playMission = lessonLevel ? {
     to: `/student/missions/${lessonLevel.mission._id}/play`,
     label: `Level ${moduleLevel?.position ?? lessonLevel.mission.levelNumber}: ${lessonLevel.mission.scenarioData?.title ?? module.title}`,
-    locked: levelLocked,
+    locked: levelLocked || gated,
+    reading: gated ? reading : null,
     status: lessonLevel.isPassed ? 'cleared' : lessonLevel.isAttempted ? 'in-progress' : 'not-played',
     hint: levelLocked ? lockedHint : 'Practice this topic in the mission level that matches it.',
   } : null;
   const finalMission = data.isLastInModule && moduleMission?.totalLevels > 0 ? {
     to: `/student/modules/${module._id}/mission`,
-    locked: !moduleMission.isUnlocked,
+    locked: !moduleMission.isUnlocked || gated,
+    reading: gated ? reading : null,
     hint: moduleMission.isUnlocked ? `Play all ${moduleMission.totalLevels} levels of ${moduleMission.title ?? 'this module'}.` : lockedHint,
   } : null;
   let action = null;
   if (!isFinished) {
     action = <Button icon="check-circle" onClick={finish} isLoading={finishing} disabled={finishing}>I finished this topic</Button>;
+  } else if (moduleMission?.totalLevels > 0 && gated) {
+    action = <ReadingLock reading={reading} compact />;
   } else if (moduleMission?.isUnlocked && moduleMission.totalLevels > 0) {
-    action = <Button icon="target" to={`/student/modules/${module._id}/mission`}>Open the module mission</Button>;
+    action = (
+      <>
+        {justUnlocked && <p className="reading-unlocked" role="status"><Icon name="check-circle" size={18} /> You read the whole module. The mission is unlocked!</p>}
+        <Button icon="target" to={`/student/modules/${module._id}/mission`}>Open the module mission</Button>
+      </>
+    );
   }
 
   return (

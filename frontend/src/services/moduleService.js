@@ -152,3 +152,8 @@ export async function updateModuleGame(moduleId, gameType, save = {}) {
   invalidateCourse();
   return updated;
 }
+
+/** How much of a module the student has read: { read, total, nextLessonId, unlocked }. Staff get unlocked. */
+export function getModuleReading(moduleId) {
+  return api.get(`/modules/${moduleId}/reading`);
+}
