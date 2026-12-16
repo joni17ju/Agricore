@@ -6,7 +6,7 @@ Date: 2026-12-16. Data: `backend/content/animations.js`. Script: `backend/script
 
 Important: nobody has watched these videos from start to end. Each was checked from its title, its description, its length, three still frames and the owner's name. So every row below says **Yes** under "needs instructor confirmation". Please watch each video once before the live migration. To drop one, delete its line in the data file (or use "Remove the card" in the lesson editor).
 
-All 7 videos use the owner's own YouTube player on youtube-nocookie.com. Nothing is downloaded or re-hosted. Hosted files: 0 (no free-licence animation on Wikimedia Commons was accurate enough). Added app media size: 0 bytes.
+All 27 cards use the owner's own player (26 YouTube on youtube-nocookie.com, 1 Vimeo). Nothing is downloaded or re-hosted. Hosted files: 0 (a scripted Wikimedia Commons search, 6 queries per lesson, found only live footage or off-topic clips). Added app media size: 0 bytes. Candidates were judged from one contact sheet of still frames, the title, the owner's description and the length; lectures, talking heads, slide readings and live footage were left out.
 
 ## The player
 
@@ -16,17 +16,37 @@ YouTube title and logo overlay: the old player options that hid it (showinfo, an
 
 ## Chosen animations
 
-| Module, lesson | Animation and source | Author | Licence | Length | Needs instructor confirmation |
-| --- | --- | --- | --- | --- | --- |
-| M2 L4 Disease Cycle | [Phytophthora disease cycle](https://www.youtube.com/watch?v=Rdq4Lohi3XQ) | Department of Horticulture, Oregon State University | embedded from owner | 65 s | Yes |
-| M3 L2 Why Insects Succeed | [Complete and Incomplete Metamorphosis](https://www.youtube.com/watch?v=6TGNIMEPS2k) | sci-ology | embedded from owner | 72 s | Yes |
-| M3 L4 Representative Insect Pests | [The Life Cycle of a Fall ArmyWorm](https://www.youtube.com/watch?v=xmD8Uqywm3o) | CropLife Philippines (source named: CABI) | embedded from owner | 92 s | Yes |
-| M4 L1 Weed Science | [The Weed Seed Bank](https://www.youtube.com/watch?v=j8vD_VUGXYI) | Bayer Crop Protection U.S. | embedded from owner | 90 s | Yes (made by a company) |
-| M4 L4 Reproduction and Establishment | [Dispersal of Seeds](https://www.youtube.com/watch?v=ZRHcKEGNyVY) | Macmillan Education India | embedded from owner | 113 s | Yes |
-| M4 L6 Change in Weed Population | [What is Herbicide Resistance?](https://www.youtube.com/watch?v=aqfC-tVOnCc) | Saskatchewan Pulse Growers | embedded from owner | 96 s | Yes (Canada, pulse crops) |
-| M4 L7 Invasive Species | [Invasive Species Cartoon Animation](https://www.youtube.com/watch?v=cm5kgrf1g1M) | UMN IGERT | embedded from owner | 120 s | Yes (examples not Philippine) |
+| Module, lesson | Animation and source | Author | Licence | Source type | Length | Needs instructor confirmation |
+| --- | --- | --- | --- | --- | --- | --- |
+| M1 L1 World Population and Food Supply | [Food by the Numbers](https://www.youtube.com/watch?v=CB9Enh6yP0w) | National Geographic | embedded from owner | YouTube | 102 s | Yes |
+| M1 L2 Role of Crop Protection | [How to Protect Plants and Crops from Pests and Disease](https://www.youtube.com/watch?v=V2NK7KjBkDw) | Animal and Plant Health Agency (UK), Jammy Custard Animation | embedded from owner | YouTube | 214 s | Yes (UK rules) |
+| M1 L3 Definition of Pests | [Pest Control](https://www.youtube.com/watch?v=g6LMw9I6rxU) | FuseSchool | embedded from owner | YouTube | 257 s | Yes (definition names animals mostly) |
+| M1 L4 Economic Importance of Pests | [Understanding global food security and nutrition](https://www.youtube.com/watch?v=QJG7HmQyYcY) | BMLEH | embedded from owner | YouTube | 252 s | Yes (closest: food security, not pest losses only) |
+| M1 L5 Disciplines in Crop Protection | [Integrated Pest Management](https://www.youtube.com/watch?v=GNjYBRgKVRg) | Indústria Brasileira de Árvores | embedded from owner | YouTube | 153 s | Yes (closest: forest IPM) |
+| M2 L1 Plant Pathology | [Plant Disease](https://www.youtube.com/watch?v=05ITJlgPcR0) | FuseSchool | embedded from owner | YouTube | 363 s | Yes |
+| M2 L2 Concepts of Plant Diseases | [Rust: the fungi that attacks plants](https://vimeo.com/214096959) | CSIRO | embedded from owner | Vimeo | 248 s | Yes (one disease as the example) |
+| M2 L3 Causes of Plant Diseases | [Plant Disease](https://www.youtube.com/watch?v=05ITJlgPcR0) | FuseSchool | embedded from owner | YouTube | 363 s | Yes (living causes only) |
+| M2 L5 Disease Epidemiology | [Phytoplasma infection model](https://www.youtube.com/watch?v=foyks_aruxs) | John Innes Centre | embedded from owner | YouTube | 40 s | Yes (model, no narration) |
+| M2 L6 Variability of Plant Pathogens | [Evolution of plant pathogenic bacteria](https://www.youtube.com/watch?v=nCZZfXBU2Wg) | Science Animated for UWE Bristol | embedded from owner | YouTube | 112 s | Yes |
+| M3 L1 Arthropod Pests | [Arthropods](https://www.youtube.com/watch?v=9ytn8Ain_xA) | EarthPen | embedded from owner | YouTube | 400 s | Yes |
+| M3 L3 Recognizing Insect Orders | [Arthropods](https://www.youtube.com/watch?v=9ytn8Ain_xA) | EarthPen | embedded from owner | YouTube | 400 s | Yes (closest: no insect order animation found) |
+| M3 L5 Vertebrate Pests | [How to control rice-field rats](https://www.youtube.com/watch?v=H3x0P21Wcgw) | IRRI | embedded from owner | YouTube | 499 s | Yes |
+| M3 L6 Natural Enemies | [Pest Control](https://www.youtube.com/watch?v=g6LMw9I6rxU) | FuseSchool | embedded from owner | YouTube | 257 s | Yes (only part is on natural enemies) |
+| M4 L3 Effects of Weeds | [Competition in Plants](https://www.youtube.com/watch?v=yGCFhiulDko) | Launchpad Learning | embedded from owner | YouTube | 104 s | Yes (woodland example) |
+| M4 L5 Crop-Weed Competition | [Competition in Plants](https://www.youtube.com/watch?v=yGCFhiulDko) | Launchpad Learning | embedded from owner | YouTube | 104 s | Yes (woodland example) |
+| M5 L1 Pest Problem Diagnosis | [Plant Disease](https://www.youtube.com/watch?v=05ITJlgPcR0) | FuseSchool | embedded from owner | YouTube | 363 s | Yes (closest: signs of disease) |
+| M5 L2 Pest Management Concepts | [Integrated Pest Management](https://www.youtube.com/watch?v=GNjYBRgKVRg) | Indústria Brasileira de Árvores | embedded from owner | YouTube | 153 s | Yes (forest IPM) |
+| M5 L3 Pest Management Strategies | [Pest Control](https://www.youtube.com/watch?v=g6LMw9I6rxU) | FuseSchool | embedded from owner | YouTube | 257 s | Yes |
+| M5 L4 Planning Pest Management Programs | [Integrated Pest Management](https://www.youtube.com/watch?v=GNjYBRgKVRg) | Indústria Brasileira de Árvores | embedded from owner | YouTube | 153 s | Yes (forest IPM) |
+| M2 L4 Disease Cycle | [Phytophthora disease cycle](https://www.youtube.com/watch?v=Rdq4Lohi3XQ) | Department of Horticulture, Oregon State University | embedded from owner | YouTube | 65 s | Yes |
+| M3 L2 Why Insects Succeed | [Complete and Incomplete Metamorphosis](https://www.youtube.com/watch?v=6TGNIMEPS2k) | sci-ology | embedded from owner | YouTube | 72 s | Yes |
+| M3 L4 Representative Insect Pests | [The Life Cycle of a Fall ArmyWorm](https://www.youtube.com/watch?v=xmD8Uqywm3o) | CropLife Philippines (source named: CABI) | embedded from owner | YouTube | 92 s | Yes |
+| M4 L1 Weed Science | [The Weed Seed Bank](https://www.youtube.com/watch?v=j8vD_VUGXYI) | Bayer Crop Protection U.S. | embedded from owner | YouTube | 90 s | Yes (made by a company) |
+| M4 L4 Reproduction and Establishment | [Dispersal of Seeds](https://www.youtube.com/watch?v=ZRHcKEGNyVY) | Macmillan Education India | embedded from owner | YouTube | 113 s | Yes |
+| M4 L6 Change in Weed Population | [What is Herbicide Resistance?](https://www.youtube.com/watch?v=aqfC-tVOnCc) | Saskatchewan Pulse Growers | embedded from owner | YouTube | 96 s | Yes (Canada, pulse crops) |
+| M4 L7 Invasive Species | [Invasive Species Cartoon Animation](https://www.youtube.com/watch?v=cm5kgrf1g1M) | UMN IGERT | embedded from owner | YouTube | 120 s | Yes (examples not Philippine) |
 
-Four are longer than the preferred 90 seconds (92, 96, 113 and 120 seconds).
+Many are longer than the preferred 90 seconds; shorter accurate animations were not found. The reason in the last column is also kept in the data file (confirm). Science sources for the new rows: FAO food security (https://www.fao.org/hunger/en/), FAO Integrated Pest Management (https://www.fao.org/pest-and-pesticide-management/ipm/integrated-pest-management/en/), APS disease triangle (https://www.apsnet.org/edcenter/foreducators/TeachingNotes/Pages/DiseaseTriangle.aspx), UC IPM natural enemies (https://ipm.ucanr.edu/natural-enemies/), IRRI Rice Knowledge Bank rats (http://www.knowledgebank.irri.org/).
 
 ## Match tables
 
@@ -111,7 +131,7 @@ Science source: https://ask.ifas.ufl.edu/publication/FR439
 
 ## Lessons skipped
 
-No lesson is left without a card once all modules below are applied. Lessons without an accurate video have an original animation.
+M4 L2 Classification of Weeds: no animation of weed classes (life cycle, leaf type, habitat) was found, only live talks and garden videos. It is listed in SKIPPED in the checker.
 
 ## Running it on the live database
 

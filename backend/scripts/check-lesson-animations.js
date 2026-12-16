@@ -30,7 +30,9 @@ const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const load = async (file) => (await import(pathToFileURL(path.join(FRONT, 'src', 'data', file)).href)).default;
 
 // Grows as each module gets its animations.
-const DONE_MODULES = [];
+const DONE_MODULES = [1, 2, 3, 4, 5];
+// Lessons with no accurate or closely related animation, and why (see docs/lesson-animations.md).
+const SKIPPED = { '4-2': 'no animation of weed classes (life cycle, leaf type, habitat) was found, only live talks' };
 const modules = await load('modules.js');
 const lessons = await load('lessons.js');
 const ids = new Set();
@@ -75,7 +77,7 @@ for (const { asset } of cards) {
 for (const moduleNumber of DONE_MODULES) {
   const module = modules.find((item) => item.moduleNumber === moduleNumber);
   for (const lesson of lessons.filter((item) => item.moduleId === module._id)) {
-    if (!cards.some((entry) => entry.moduleNumber === moduleNumber && entry.lessonNumber === lesson.lessonNumber)) fail(`Module ${moduleNumber} lesson ${lesson.lessonNumber} has no video or animation`);
+    if (!SKIPPED[`${moduleNumber}-${lesson.lessonNumber}`] && !cards.some((entry) => entry.moduleNumber === moduleNumber && entry.lessonNumber === lesson.lessonNumber)) fail(`Module ${moduleNumber} lesson ${lesson.lessonNumber} has no video or animation`);
   }
 }
 
