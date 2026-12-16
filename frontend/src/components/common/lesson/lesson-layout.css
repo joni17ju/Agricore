@@ -13,7 +13,7 @@
  * allows — e.g. when the mission panel is collapsed — and never beyond a
  * comfortable line.
  */
-:root { --lesson-measure: 36.5rem; }
+:root { --lesson-measure: 44rem; --lesson-sheet-max: 52rem; }
 
 .lesson-doc { container: lesson / inline-size; }
 .lesson-doc__grid {
@@ -28,10 +28,15 @@
 
 /* Wide: the outline becomes a sticky rail on the left. */
 @container lesson (min-width: 960px) {
-  .lesson-doc__grid.has-toc { grid-template-columns: 11rem minmax(0, 1fr); grid-template-areas: 'toc main'; }
+  .lesson-doc__grid.has-toc { grid-template-columns: 11rem minmax(0, var(--lesson-sheet-max)); grid-template-areas: 'toc main'; justify-content: center; }
   .lesson-doc__toc { display: block; position: sticky; top: calc(var(--topbar-total) + var(--space-5)); }
   .lesson-toc--drop { display: none; }
 }
+/* Room for a rail on both sides: the article sits in the middle of the page. */
+@container lesson (min-width: 1240px) {
+  .lesson-doc__grid.has-toc { grid-template-columns: 11rem minmax(0, var(--lesson-sheet-max)) 11rem; grid-template-areas: 'toc main .'; }
+}
+.lesson-doc__grid:not(.has-toc) .lesson-doc__main { width: 100%; max-width: var(--lesson-sheet-max); margin-inline: auto; }
 
 /* The article: a white sheet with the text column at reading width. */
 .lesson-sheet {
