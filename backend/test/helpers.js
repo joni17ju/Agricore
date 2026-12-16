@@ -62,6 +62,11 @@ export const TEST_SECTION_PASSWORD = 'join-test-1';
 // bcrypt of TEST_SECTION_PASSWORD at a low cost, made once (bcrypt is slow on purpose).
 const TEST_SECTION_PASSWORD_HASH = bcrypt.hashSync(TEST_SECTION_PASSWORD, 4);
 
+// Fixture school IDs come from a counter, so two students never share one (random IDs could repeat).
+// They stay in 2024-1000 to 2024-4999, clear of the fixed IDs other tests use, such as 2024-5555.
+let schoolIdCounter = 0;
+const nextSchoolId = () => `2024-${1000 + (schoolIdCounter++ % 4000)}`;
+
 /** Two sections, two students in each, one instructor per section, and one decision mission. */
 export async function seedFixture({ models, issueToken }, { moduleFields, missionFields } = {}) {
   const { Section, User, Module, Lesson, Mission, Progress } = models;
@@ -75,7 +80,7 @@ export async function seedFixture({ models, issueToken }, { moduleFields, missio
       lastName: 'Tester',
       email: `${name.toLowerCase()}@example.test`,
       passwordHash: 'x',
-      schoolId: role === 'student' ? `2024-${String(Math.floor(Math.random() * 9000) + 1000)}` : null,
+      schoolId: role === 'student' ? nextSchoolId() : null,
       ...extra,
     });
   const ana = await make('student', 'Ana', { sectionId: sectionA._id });

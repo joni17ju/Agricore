@@ -3,6 +3,7 @@
  */
 import { Link } from 'react-router-dom';
 import { PERFORMANCE_STATUS, PERFORMANCE_STATUS_LABELS } from '../../constants/rules.js';
+import { formatSectionLabel } from '../../utils/sectionLabel.js';
 import { Avatar, EmptyState, StatusPill } from '../common/Display.jsx';
 import { SelectInput } from '../common/Form.jsx';
 import Icon from '../common/Icon.jsx';
@@ -39,7 +40,7 @@ export function SectionFilter({ sections, value, onChange, allLabel = 'All Secti
         aria-label="Filter by section"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        options={[{ value: '', label: allLabel }, ...sections.map((section) => ({ value: section._id, label: section.sectionName }))]}
+        options={[{ value: '', label: allLabel }, ...sections.map((section) => ({ value: section._id, label: formatSectionLabel(section) }))]}
       />
     </div>
   );
