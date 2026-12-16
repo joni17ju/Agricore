@@ -293,6 +293,45 @@ Key claims: Natural enemies reduce pest numbers and are part of IPM; Philippine 
 | 5 | Rhinoceros beetle in coconut: green muscardine fungus and the Oryctes nudivirus. | Yes |
 | 6 | Natural enemies are key components of IPM. | Yes |
 
+### M4 L2 Classification of Weeds
+
+Key claims: Weeds are grouped by life cycle into annual, biennial and perennial; Grasses, sedges and broadleaves differ in stems and leaves; Identification guides control.
+
+| Step | What the scene shows | Needs instructor confirmation |
+| --- | --- | --- |
+| 1 | Annual weeds grow, flower, set seed and die within one year or less. | Yes |
+| 2 | Biennial weeds: a low rosette in year 1; flowers, seed and death in year 2. | Yes |
+| 3 | Perennial weeds live more than two years and often regrow from underground parts. | Yes |
+| 4 | By shape, the three major groups are grasses, sedges and broadleaves. | Yes |
+| 5 | Stems: grasses are round, usually hollow and jointed. Sedges are triangular and solid. | Yes |
+| 6 | Life cycle and group guide which control works and when. | Yes |
+
+### M4 L3 Effects of Weeds on Human Affairs
+
+Key claims: Weeds harm yield, cost, quality, health and water use; Weeds can also protect soil, give food and support biodiversity.
+
+| Step | What the scene shows | Needs instructor confirmation |
+| --- | --- | --- |
+| 1 | Harm: weeds compete with crops for light, water, nutrients and space. | Yes |
+| 2 | They raise production cost, and weedy rice can lower grain quality. | Yes |
+| 3 | Some weeds shelter pests and pathogens. Aquatic weeds can block canals. | Yes |
+| 4 | Help: ground cover reduces erosion, and weed biomass adds organic matter. | Yes |
+| 5 | Some weeds are food, feed or medicine, and flowering weeds can support helpful insects. | Yes |
+| 6 | So weigh the harm and the benefit of the weeds in each place. | Yes |
+
+### M4 L5 Crop-Weed Competition
+
+Key claims: Weeds and crops compete for light, water, nutrients and space; Weeds that emerge with the crop damage most; CTWR and CWFP bound the critical period.
+
+| Step | What the scene shows | Needs instructor confirmation |
+| --- | --- | --- |
+| 1 | Crops and weeds compete for light, water, nutrients and space. | Yes |
+| 2 | Weeds that come up with the crop are the most damaging. | Yes |
+| 3 | The critical period: weeds must be controlled then to prevent yield loss. | Yes |
+| 4 | CTWR: the longest time early weeds can be tolerated before unacceptable loss. | Yes |
+| 5 | CWFP: the minimum time after emergence the crop must stay weed-free. | Yes |
+| 6 | Control early, and keep the crop weed-free through the critical period. | Yes |
+
 ## Lessons skipped
 
 No lesson is left without a card once all modules below are applied. Lessons without an accurate video have an original animation.

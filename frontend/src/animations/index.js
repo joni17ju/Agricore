@@ -14,4 +14,7 @@ export const ANIMATIONS = {
   m3l3: () => import('./m3l3.js'),
   m3l5: () => import('./m3l5.js'),
   m3l6: () => import('./m3l6.js'),
+  m4l2: () => import('./m4l2.js'),
+  m4l3: () => import('./m4l3.js'),
+  m4l5: () => import('./m4l5.js'),
 };

@@ -90,6 +90,9 @@ const SHAPES = {
   mite: () => <g {...line}><path d="M-9 -7L-20 -16M-11 -1L-24 -4M-11 5L-23 10M-8 11L-16 22M9 -7L20 -16M11 -1L24 -4M11 5L23 10M8 11L16 22" fill="none" /><ellipse cy="2" rx="12" ry="15" fill={COLORS.red} /></g>,
   // An earwig: long body with pincers at the tail.
   earwig: () => <g {...line}><path d="M-4 -18L-12 -26M4 -18L12 -26M-5 -6L-15 -10M-5 0L-16 0M-5 6L-14 11M5 -6L15 -10M5 0L16 0M5 6L14 11" fill="none" /><ellipse cy="4" rx="6" ry="16" fill={COLORS.brown} /><circle cy="-15" r="5" fill={COLORS.brown} /><path d="M-3 19Q-11 26 -3 32M3 19Q11 26 3 32" fill="none" strokeWidth="2.6" /></g>,
+  // Stem cross sections: hollow and round, or solid with three sides.
+  hollow: () => <g {...line}><circle r="14" fill={COLORS.light} /><circle r="7" fill={COLORS.white} /></g>,
+  triangle: () => <path d="M0 -16L15 11H-15Z" fill={COLORS.green} {...line} />,
   // A true fly: one pair of wings.
   fly: () => <g {...line}><ellipse cx="-13" cy="-3" rx="13" ry="6" fill={COLORS.sky} transform="rotate(25 -13 -3)" /><ellipse cx="13" cy="-3" rx="13" ry="6" fill={COLORS.sky} transform="rotate(-25 13 -3)" /><ellipse cy="4" rx="6" ry="11" fill={COLORS.gray} /><circle cy="-10" r="5" fill={COLORS.red} /></g>,
   spider: () => <g {...line}><path d="M-5 -4L-17 -14M-6 0L-20 -2M-6 4L-19 12M-4 6L-11 18M5 -4L17 -14M6 0L20 -2M6 4L19 12M4 6L11 18" fill="none" /><ellipse cy="5" rx="8" ry="9" fill={COLORS.gray} /><circle cy="-6" r="5" fill={COLORS.gray} /></g>,
