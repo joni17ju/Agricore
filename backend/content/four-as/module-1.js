@@ -11,6 +11,11 @@ import { q } from './helpers.js';
 
 export default {
   moduleNumber: 1,
+  // Cards an instructor should double check (lesson:step:card, reason).
+  needsConfirmation: [
+    ['1:analysis:n2', 'The year comes from the lesson text; please check the figure matches.'],
+    ['1:analysis:n3', 'Uses the same heading; the figure itself was not inspected.'],
+  ],
   lessons: [
     {
       lessonNumber: 1,

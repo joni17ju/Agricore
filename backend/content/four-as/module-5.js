@@ -6,6 +6,10 @@ import { q } from './helpers.js';
 
 export default {
   moduleNumber: 5,
+  // Cards an instructor should double check (lesson:step:card, reason).
+  needsConfirmation: [
+    ['3:application:p1', 'Scenario: wilting eggplant shoots; the answer follows the tactics pyramid, not an eggplant fact.'],
+  ],
   lessons: [
     {
       lessonNumber: 1,

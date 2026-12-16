@@ -6,6 +6,11 @@ import { q } from './helpers.js';
 
 export default {
   moduleNumber: 2,
+  // Cards an instructor should double check (lesson:step:card, reason).
+  needsConfirmation: [
+    ['1:analysis:n3', 'The hand lens fact is in the text; please check the figure shows signs.'],
+    ['4:application:p1', 'Scenario: white powder on cucumber described as repeating cycles; the lesson does not name this disease.'],
+  ],
   lessons: [
     {
       lessonNumber: 1,

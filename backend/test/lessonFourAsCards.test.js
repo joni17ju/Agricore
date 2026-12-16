@@ -3,7 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { seedFixture, startTestServer } from './helpers.js';
-import { applyMigration, planMigration } from '../scripts/migrate-lessons-4as.js';
+import { applyMigration, planMigration, restoreBackup, RESTORE_NOTE } from '../scripts/migrate-lessons-4as.js';
 import { EDIT_NOTE } from '../content/four-as/helpers.js';
 import moduleOne from '../content/four-as/module-1.js';
 
@@ -34,7 +34,7 @@ async function migrateFixtureLesson() {
   });
   await ctx.models.Mission.updateOne({ _id: fx.mission._id }, { $set: { levelNumber: 1 } });
   const plan = await planMigration({ moduleNumbers: [1] });
-  await applyMigration(plan, { log: () => {} });
+  plan.backupFile = await applyMigration(plan, { log: () => {} });
   return plan;
 }
 
@@ -64,6 +64,17 @@ describe("4 A's question cards and lesson XP", () => {
     assert.equal(versions[1].changeNote, EDIT_NOTE);
     const again = await planMigration({ moduleNumbers: [1] });
     assert.equal(again.changes.length, 0);
+  });
+
+  test('restore puts the old format back as a new version, and a second restore changes nothing', async () => {
+    const plan = await migrateFixtureLesson();
+    assert.equal(await restoreBackup(plan.backupFile, { apply: true, log: () => {} }), 1);
+    const lesson = await ctx.models.Lesson.findById(fx.lesson._id).lean();
+    assert.equal(lesson.contentFormat, 'legacy');
+    assert.equal(lesson.contentBody, seedLesson.contentBody);
+    const latest = await ctx.models.LessonVersion.findOne({ lessonId: fx.lesson._id }).sort({ versionNumber: -1 }).lean();
+    assert.equal(latest.changeNote, RESTORE_NOTE);
+    assert.equal(await restoreBackup(plan.backupFile, { apply: true, log: () => {} }), 0);
   });
 
   test('the mapped level exists and belongs to the lesson', async () => {

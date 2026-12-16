@@ -6,6 +6,10 @@ import { q } from './helpers.js';
 
 export default {
   moduleNumber: 4,
+  // Cards an instructor should double check (lesson:step:card, reason).
+  needsConfirmation: [
+    ['2:analysis:n4', 'Purple nutsedge is in the text; please check the figure labels.'],
+  ],
   lessons: [
     {
       lessonNumber: 1,
