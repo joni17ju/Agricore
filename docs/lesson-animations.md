@@ -241,6 +241,58 @@ Key claims: Races differ in which resistant varieties they overcome; A resistant
 | 5 | So rotate varieties instead of planting the same one every season. | Yes |
 | 6 | Combine resistance with clean seed, sanitation and balanced fertilizer. | Yes |
 
+### M3 L1 Arthropod Pests
+
+Key claims: Insects and mites are arthropods that molt to grow; Insects have 3 body regions, 6 legs and antennae; Mites have 8 legs and no antennae.
+
+| Step | What the scene shows | Needs instructor confirmation |
+| --- | --- | --- |
+| 1 | Insects and mites are arthropods: segmented body, jointed legs and a hard outer skin. | Yes |
+| 2 | Count the legs: six means insect, eight means mite or spider. | Yes |
+| 3 | Count the body regions: head, thorax and abdomen mean insect. | Yes |
+| 4 | Antennae are present in insects and absent in mites and spiders. | Yes |
+| 5 | Then note the wings, the mouthparts and the shape of the young. | Yes |
+| 6 | The hard skin cannot grow, so insects molt to get bigger. | Yes |
+
+### M3 L3 Recognizing Insect Orders
+
+Key claims: Main insect orders differ in wings, mouthparts and metamorphosis.
+
+| Step | What the scene shows | Needs instructor confirmation |
+| --- | --- | --- |
+| 1 | Orthoptera, such as grasshoppers: chewing mouthparts and gradual metamorphosis. | Yes |
+| 2 | Hemiptera, such as planthoppers and aphids: a piercing and sucking beak. | Yes |
+| 3 | Coleoptera, beetles: hard front wings that meet in a straight line. | Yes |
+| 4 | Lepidoptera, moths and butterflies: wings covered with scales; the larvae chew. | Yes |
+| 5 | Diptera, true flies: only one pair of wings. | Yes |
+| 6 | Hymenoptera, wasps, bees and ants: two pairs of thin wings; many are helpful. | Yes |
+
+### M3 L5 Vertebrate Pests
+
+Key claims: Rats and birds reduce yield; Rats breed fast and are mobile; Synchronous planting helps; Birds damage rice from milky stage to early maturity.
+
+| Step | What the scene shows | Needs instructor confirmation |
+| --- | --- | --- |
+| 1 | Rats and birds eat and cut crops, so farmers harvest less. | Yes |
+| 2 | Rats breed fast: pregnancy lasts about 21 days. | Yes |
+| 3 | A female can have as many as 120 young in a cropping season. | Yes |
+| 4 | Planting at different times keeps food available longer. Plant within about two weeks of neighbors. | Yes |
+| 5 | Birds do most damage from the milky stage to early maturity of rice. | Yes |
+| 6 | Vary the scaring method, target only birds that cause damage, and protect helpful birds. | Yes |
+
+### M3 L6 Natural Enemies of Insects and Vertebrate Pests
+
+Key claims: Natural enemies reduce pest numbers and are part of IPM; Philippine examples for stem borers, fall armyworm and rhinoceros beetle.
+
+| Step | What the scene shows | Needs instructor confirmation |
+| --- | --- | --- |
+| 1 | Natural enemies kill or reduce the numbers of pests. | Yes |
+| 2 | Stem borers in rice: tiny wasps parasitize their eggs. | Yes |
+| 3 | Fall armyworm in corn: Trichogramma attacks the eggs. | Yes |
+| 4 | Earwigs and the fungus Metarhizium also help against fall armyworm. | Yes |
+| 5 | Rhinoceros beetle in coconut: green muscardine fungus and the Oryctes nudivirus. | Yes |
+| 6 | Natural enemies are key components of IPM. | Yes |
+
 ## Lessons skipped
 
 No lesson is left without a card once all modules below are applied. Lessons without an accurate video have an original animation.
