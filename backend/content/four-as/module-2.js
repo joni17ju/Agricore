@@ -75,7 +75,7 @@ export default {
       analysis: [
         q('n1', 'Compare disease and injury', 'How is a disease different from an injury?',
           ['A disease is a one-time damage', 'A disease disturbs normal processes over time; an injury is a one-time damage', 'They are the same', 'An injury always spreads'], 1,
-          'A plant is diseased when its normal processes are disturbed over time, unlike injury, which is a one-time damage.',
+          'Disease disturbs the plant\'s normal processes over time. Injury is a one-time damage.',
           'Disease, disorder and injury', 'unlike injury, which is a one-time damage'),
         q('n2', 'Tell the pathogen from the disease', 'In the late blight example, which one is the pathogen?',
           ['Late blight', 'Phytophthora infestans', 'The potato', 'Wet weather'], 1,
