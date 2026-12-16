@@ -6,7 +6,7 @@ Date: 2026-12-16. Data: `backend/content/animations.js`. Script: `backend/script
 
 Important: nobody has watched these videos from start to end. Each was checked from its title, its description, its length, three still frames and the owner's name. So every row below says **Yes** under "needs instructor confirmation". Please watch each video once before the live migration. To drop one, delete its line in the data file (or use "Remove the card" in the lesson editor).
 
-All 27 cards use the owner's own player (26 YouTube on youtube-nocookie.com, 1 Vimeo). Nothing is downloaded or re-hosted. Hosted files: 0 (a scripted Wikimedia Commons search, 6 queries per lesson, found only live footage or off-topic clips). Added app media size: 0 bytes. Candidates were judged from one contact sheet of still frames, the title, the owner's description and the length; lectures, talking heads, slide readings and live footage were left out.
+All 27 cards use the owner's own player (all YouTube on youtube-nocookie.com; the one accurate Vimeo animation, CSIRO rust, refuses to play on other sites). Nothing is downloaded or re-hosted. Hosted files: 0 (a scripted Wikimedia Commons search, 6 queries per lesson, found only live footage or off-topic clips). Added app media size: 0 bytes. Candidates were judged from one contact sheet of still frames, the title, the owner's description and the length; lectures, talking heads, slide readings and live footage were left out.
 
 ## The player
 
@@ -24,7 +24,7 @@ YouTube title and logo overlay: the old player options that hid it (showinfo, an
 | M1 L4 Economic Importance of Pests | [Understanding global food security and nutrition](https://www.youtube.com/watch?v=QJG7HmQyYcY) | BMLEH | embedded from owner | YouTube | 252 s | Yes (closest: food security, not pest losses only) |
 | M1 L5 Disciplines in Crop Protection | [Integrated Pest Management](https://www.youtube.com/watch?v=GNjYBRgKVRg) | Indústria Brasileira de Árvores | embedded from owner | YouTube | 153 s | Yes (closest: forest IPM) |
 | M2 L1 Plant Pathology | [Plant Disease](https://www.youtube.com/watch?v=05ITJlgPcR0) | FuseSchool | embedded from owner | YouTube | 363 s | Yes |
-| M2 L2 Concepts of Plant Diseases | [Rust: the fungi that attacks plants](https://vimeo.com/214096959) | CSIRO | embedded from owner | Vimeo | 248 s | Yes (one disease as the example) |
+| M2 L2 Concepts of Plant Diseases | [Plant Disease](https://www.youtube.com/watch?v=05ITJlgPcR0) | FuseSchool | embedded from owner | YouTube | 363 s | Yes (no environment side of the triangle) |
 | M2 L3 Causes of Plant Diseases | [Plant Disease](https://www.youtube.com/watch?v=05ITJlgPcR0) | FuseSchool | embedded from owner | YouTube | 363 s | Yes (living causes only) |
 | M2 L5 Disease Epidemiology | [Phytoplasma infection model](https://www.youtube.com/watch?v=foyks_aruxs) | John Innes Centre | embedded from owner | YouTube | 40 s | Yes (model, no narration) |
 | M2 L6 Variability of Plant Pathogens | [Evolution of plant pathogenic bacteria](https://www.youtube.com/watch?v=nCZZfXBU2Wg) | Science Animated for UWE Bristol | embedded from owner | YouTube | 112 s | Yes |

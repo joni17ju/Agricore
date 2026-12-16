@@ -28,6 +28,7 @@ import { cleanMediaAssets } from '../utils/lessonMedia.js';
 import { lessonSnapshot, recordLessonChange, SYSTEM } from '../utils/contentHistory.js';
 
 export const ADD_NOTE = 'Added animation';
+export const REPLACE_NOTE = 'Replaced animation';
 export const REMOVE_NOTE = 'Restored from the backup made before adding the animation';
 const BACKUP_DIR = path.resolve(import.meta.dirname, '..', 'backups');
 const hasCard = (lesson) => (lesson.mediaAssets ?? []).some((item) => item.placement === 'watch');
@@ -41,6 +42,9 @@ export async function planAnimations({ module: only = null } = {}) {
     const lesson = module && await Lesson.findOne({ moduleId: module._id, lessonNumber: entry.lessonNumber });
     if (!lesson || lesson.title.trim() !== entry.title) {
       plan.skipped.push({ where, reason: lesson ? `title in the database is "${lesson.title}"` : 'lesson not found' });
+    } else if ((lesson.mediaAssets ?? []).some((item) => item.assetId === entry.asset.assetId && item.url !== entry.asset.url)) {
+      // Our own card, with a video that the data file now replaces (for example one that stopped playing on other sites).
+      plan.changes.push({ where, lesson, asset: cleanMediaAssets([entry.asset])[0], replace: true });
     } else if (hasCard(lesson)) {
       plan.skipped.push({ where, reason: 'already has a video card' });
     } else if (lesson.fourAsDraft) {
@@ -66,19 +70,33 @@ export async function applyAnimations(plan, { log = console.log, backupDir = BAC
   const backup = plan.changes.map(({ lesson, asset }) => ({ lessonId: String(lesson._id), assetId: asset.assetId, lesson: lesson.toObject() }));
   fs.writeFileSync(file, JSON.stringify(backup, null, 2));
   log(`Backup: ${file}`);
-  for (const { lesson, asset } of plan.changes) {
-    await save(lesson, () => lesson.mediaAssets.push(asset), 'edited', ADD_NOTE);
+  for (const { lesson, asset, replace } of plan.changes) {
+    if (replace) {
+      await save(lesson, () => { lesson.mediaAssets = lesson.mediaAssets.map((item) => (item.assetId === asset.assetId ? asset : item)); }, 'edited', REPLACE_NOTE);
+    } else {
+      await save(lesson, () => lesson.mediaAssets.push(asset), 'edited', ADD_NOTE);
+    }
   }
   return file;
 }
 
-/** Takes away the cards the backup says were added, each as a new version. */
+/** Takes away the cards the backup says were added (or puts back the card a replace changed), each as a new version. */
 export async function restoreAnimations(file, { apply = false, log = console.log } = {}) {
   const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
   let count = 0;
-  for (const { lessonId, assetId } of saved) {
+  for (const { lessonId, assetId, lesson: old } of saved) {
     const lesson = await Lesson.findById(lessonId);
     if (!lesson || !lesson.mediaAssets.some((item) => item.assetId === assetId)) continue;
+    const before = (old?.mediaAssets ?? []).find((item) => item.assetId === assetId);
+    if (before) {
+      const current = lesson.mediaAssets.find((item) => item.assetId === assetId);
+      if (current.url === before.url) continue;
+      count += 1;
+      log(`  put back the earlier card in: ${lesson.title}`);
+      const [asset] = cleanMediaAssets([before]);
+      if (apply) await save(lesson, () => { lesson.mediaAssets = lesson.mediaAssets.map((item) => (item.assetId === assetId ? asset : item)); }, 'restored', REMOVE_NOTE);
+      continue;
+    }
     count += 1;
     log(`  remove the card from: ${lesson.title}`);
     if (apply) await save(lesson, () => { lesson.mediaAssets = lesson.mediaAssets.filter((item) => item.assetId !== assetId); }, 'restored', REMOVE_NOTE);
@@ -105,7 +123,7 @@ async function main() {
     const moduleNumber = moduleAt > -1 ? Number(process.argv[moduleAt + 1]) : null;
     if (moduleAt > -1 && !Number.isInteger(moduleNumber)) throw new Error('--module needs a module number.');
     const plan = await planAnimations({ module: moduleNumber });
-    for (const change of plan.changes) console.log(`  add: ${change.where}: ${change.asset.animationId ? `animation ${change.asset.animationId}` : change.asset.url}`);
+    for (const change of plan.changes) console.log(`  ${change.replace ? 'replace' : 'add'}: ${change.where}: ${change.asset.animationId ? `animation ${change.asset.animationId}` : change.asset.url}`);
     for (const item of plan.skipped) console.log(`  skip: ${item.where}: ${item.reason}`);
     if (!plan.changes.length) console.log('Nothing to change.');
     if (apply) await applyAnimations(plan);
