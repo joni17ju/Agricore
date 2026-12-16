@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Icon from '../Icon.jsx';
-import PlayerControls from './PlayerControls.jsx';
+import PlayerFrame from './PlayerFrame.jsx';
 import { loadYouTubeApi, YOUTUBE_HOST, YOUTUBE_PLAYER_VARS } from './youtubeApi.js';
 
 const PLAYING = 1;
@@ -22,6 +22,8 @@ export default function YouTubePlayer({ videoId, title, source }) {
   const [tracks, setTracks] = useState([]);
   const [captions, setCaptions] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [volume, setVolume] = useState(1);
+  const [speed, setSpeed] = useState(1);
   const holder = useRef(null);
   const player = useRef(null);
 
@@ -36,6 +38,7 @@ export default function YouTubePlayer({ videoId, title, source }) {
     setTracks([]);
     setCaptions(false);
     setMuted(false);
+    setSpeed(1);
   }, []);
 
   useEffect(() => {
@@ -118,28 +121,49 @@ export default function YouTubePlayer({ videoId, title, source }) {
     setCaptions(!captions);
   };
 
-  return (
-    <>
+  const changeVolume = (value) => {
+    player.current?.setVolume?.(Math.round(value * 100));
+    if (value === 0) player.current?.mute?.();
+    else player.current?.unMute?.();
+    setVolume(value);
+    setMuted(value === 0);
+  };
+  const changeSpeed = (value) => {
+    player.current?.setPlaybackRate?.(value);
+    setSpeed(value);
+  };
+
+  if (failed) {
+    return (
       <div className="watch-card__screen">
-        {failed && <p className="watch-card__failed" role="status">This video could not play. Open the source instead.</p>}
-        <div ref={holder} className="watch-card__player" hidden={failed || !started} />
-        {!failed && !started && (
+        <p className="watch-card__failed" role="status">
+          This video could not play. {source && <a href={source} target="_blank" rel="noopener noreferrer">Open the source</a>}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <PlayerFrame
+      title={title}
+      controls={{
+        title, playing, ready, muted, time, length, captions, volume, speed,
+        onToggle: toggle, onReplay: replay, onMute: mute,
+        onVolume: changeVolume,
+        onSpeed: changeSpeed,
+        onCaptions: tracks.length > 0 ? toggleCaptions : null,
+        onSeek: (value) => { setTime(value); player.current?.seekTo(value, true); },
+      }}
+    >
+      <div className="watch-card__screen">
+        <div ref={holder} className="watch-card__player" hidden={!started} />
+        {!started && (
           <button type="button" className="watch-card__poster" onClick={toggle} aria-label={`Play video: ${title}`}>
             <span className="watch-card__disc" aria-hidden="true"><Icon name="play" size={28} /></span>
             <span aria-hidden="true">Tap to load the video</span>
           </button>
         )}
       </div>
-
-      {!failed && (
-        <PlayerControls
-          title={title} playing={playing} ready={ready} muted={muted} time={time} length={length} captions={captions}
-          onToggle={toggle} onReplay={replay} onMute={mute}
-          onCaptions={tracks.length > 0 ? toggleCaptions : null}
-          onSeek={(value) => { setTime(value); player.current?.seekTo(value, true); }}
-        />
-      )}
-      {failed && source && <p><a href={source} target="_blank" rel="noopener noreferrer">Watch it on YouTube</a></p>}
-    </>
+    </PlayerFrame>
   );
 }

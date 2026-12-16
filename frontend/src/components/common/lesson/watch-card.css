@@ -86,3 +86,77 @@
   .watch-card__controls { gap: 0.5rem; }
   .watch-card__button { flex: 1 1 40%; min-width: 0; padding-inline: 0.75rem; }
 }
+
+/* The wrapper of screen and bar: what goes full screen or expanded. */
+.watch-card__stage { display: grid; gap: 0.75rem; min-width: 0; outline: none; }
+.watch-card__stage:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+.watch-card__controls { transition: opacity 0.3s ease; }
+/* While playing and nobody moves, the bar fades but keeps its space (no shift). */
+.watch-card__stage.is-idle .watch-card__controls { opacity: 0; }
+.watch-card__stage.is-idle .watch-card__controls:has(:focus-visible) { opacity: 1; }
+
+.watch-card__speed,
+.watch-card__volume { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 48px; font-weight: 700; }
+.watch-card__speed select { min-height: 48px; padding: 0 0.75rem; border: 2px solid #166534; border-radius: 999px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.watch-card__volume input { width: 7rem; height: 48px; accent-color: #166534; cursor: pointer; }
+.watch-card__speed select:focus-visible,
+.watch-card__volume input:focus-visible,
+.watch-card__scrub input:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.watch-card__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.watch-card__keys { font-size: 0.8rem; opacity: 0.8; }
+.watch-card__turn { display: none; font-size: 0.85rem; text-align: center; }
+
+/* Full screen (Fullscreen API) and expanded mode (where full screen is missing). */
+.watch-card__stage.is-full,
+.watch-card__stage.is-expanded {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: #0b1a12;
+  color: #fff;
+}
+.watch-card__stage.is-expanded { position: fixed; inset: 0; z-index: 1000; overflow: auto; }
+.watch-card__stage.is-full .watch-card__screen,
+.watch-card__stage.is-expanded .watch-card__screen { flex: 1 1 auto; min-height: 0; aspect-ratio: auto; border-radius: 0; }
+.watch-card__stage.is-full .watch-card__button,
+.watch-card__stage.is-expanded .watch-card__button,
+.watch-card__stage.is-full .watch-card__speed select,
+.watch-card__stage.is-expanded .watch-card__speed select { border-color: #86efac; }
+.watch-card__stage.is-full .watch-card__button.is-primary,
+.watch-card__stage.is-expanded .watch-card__button.is-primary { background: #86efac; color: #0b1a12; }
+.watch-card__close {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 48px;
+  padding: 0 1rem;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.watch-card__close:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+@media (max-width: 720px) {
+  .watch-card__volume { display: none; }
+}
+@media (max-width: 900px), (hover: none) {
+  .watch-card__keys { display: none; }
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  .watch-card__stage.is-full .watch-card__turn,
+  .watch-card__stage.is-expanded .watch-card__turn { display: block; }
+}
+@media (max-width: 480px) {
+  .watch-card__speed { flex: 1 1 40%; justify-content: center; }
+  .watch-card__full { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .watch-card__controls { transition: none; }
+}

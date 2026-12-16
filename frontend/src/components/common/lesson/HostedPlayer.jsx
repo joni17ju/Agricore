@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react';
 import Icon from '../Icon.jsx';
-import PlayerControls from './PlayerControls.jsx';
+import PlayerFrame from './PlayerFrame.jsx';
 
 /**
  * A video file shipped with the app: no logo, no overlay, our own controls.
  * Nothing is downloaded before Play (preload none). At the end it goes back
  * to the start and shows the poster again.
  */
-export default function HostedPlayer({ src, title }) {
+export default function HostedPlayer({ src, title, source }) {
   const video = useRef(null);
   const [started, setStarted] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -17,6 +17,9 @@ export default function HostedPlayer({ src, title }) {
   const [failed, setFailed] = useState(false);
   const captions = video.current?.textTracks?.length > 0;
   const [showCaptions, setShowCaptions] = useState(false);
+  const [volume, setVolume] = useState(1);
+  const [speed, setSpeed] = useState(1);
+  const pip = typeof document !== 'undefined' && document.pictureInPictureEnabled;
 
   const toggle = () => {
     const node = video.current;
@@ -33,6 +36,7 @@ export default function HostedPlayer({ src, title }) {
     node.pause();
     node.currentTime = 0;
     node.load();
+    node.playbackRate = speed;
     setStarted(false);
     setTime(0);
   };
@@ -42,10 +46,48 @@ export default function HostedPlayer({ src, title }) {
     setShowCaptions(!showCaptions);
   };
 
-  return (
-    <>
+  const changeVolume = (value) => {
+    video.current.volume = value;
+    video.current.muted = value === 0;
+    setVolume(value);
+    setMuted(value === 0);
+  };
+  const changeSpeed = (value) => {
+    video.current.playbackRate = value;
+    setSpeed(value);
+  };
+  const togglePip = () => {
+    if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {});
+    else video.current.requestPictureInPicture?.().catch(() => {});
+  };
+  const link = source || src;
+
+  if (failed) {
+    return (
       <div className="watch-card__screen">
-        {failed ? <p className="watch-card__failed" role="status">This video could not play. Open the source instead.</p> : (
+        <p className="watch-card__failed" role="status">
+          This video could not play. {link && <a href={link} target="_blank" rel="noopener noreferrer">Open the source</a>}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <PlayerFrame
+      title={title}
+      controls={{
+        title, playing, ready: started, muted, time, length, captions: showCaptions, volume, speed,
+        onToggle: toggle, onReplay: replay,
+        onMute: () => { video.current.muted = !muted; setMuted(!muted); },
+        onVolume: changeVolume,
+        onSpeed: changeSpeed,
+        onCaptions: captions ? toggleCaptions : null,
+        onPip: pip ? togglePip : null,
+        onSeek: (value) => { video.current.currentTime = value; setTime(value); },
+      }}
+    >
+      <div className="watch-card__screen">
+        {(
           <video
             ref={video}
             src={src}
@@ -62,21 +104,12 @@ export default function HostedPlayer({ src, title }) {
             onError={() => setFailed(true)}
           />
         )}
-        {!failed && !started && (
+        {!started && (
           <button type="button" className="watch-card__poster is-clear" onClick={toggle} aria-label={`Play video: ${title}`}>
             <span className="watch-card__disc" aria-hidden="true"><Icon name="play" size={28} /></span>
           </button>
         )}
       </div>
-      {!failed && (
-        <PlayerControls
-          title={title} playing={playing} ready={started} muted={muted} time={time} length={length} captions={showCaptions}
-          onToggle={toggle} onReplay={replay}
-          onMute={() => { video.current.muted = !muted; setMuted(!muted); }}
-          onCaptions={captions ? toggleCaptions : null}
-          onSeek={(value) => { video.current.currentTime = value; setTime(value); }}
-        />
-      )}
-    </>
+    </PlayerFrame>
   );
 }

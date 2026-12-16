@@ -11,8 +11,10 @@ import { execFileSync } from 'node:child_process';
 import { after, before, describe, test } from 'node:test';
 import { CHROME, FRONTEND, openPage } from './browserPage.js';
 
+const SRC = FRONTEND.replace(/\\/g, '/') + '/src';
+
 const SOURCE = `import { createRoot } from 'react-dom/client';
-import WatchCard from '../../../src/components/common/lesson/WatchCard.jsx';
+import WatchCard from '${SRC}/components/common/lesson/WatchCard.jsx';
 window.calls = [];
 window.made = 0;
 window.YT = { Player: class {
@@ -99,7 +101,7 @@ describe('hosted video card', { skip: !CHROME || !FFMPEG }, () => {
     const src = `data:video/mp4;base64,${fs.readFileSync(file).toString('base64')}`;
     fs.rmSync(file, { force: true });
     page = await openPage('hosted-card', `import { createRoot } from 'react-dom/client';
-import WatchCard from '../../../src/components/common/lesson/WatchCard.jsx';
+import WatchCard from '${SRC}/components/common/lesson/WatchCard.jsx';
 createRoot(document.getElementById('root')).render(<WatchCard item={{ assetId: 'h', title: 'Clip', url: ${JSON.stringify(src)}, credit: 'Video by Someone, CC BY', description: 'Bars.' }} />);
 `, ['components/common/lesson/watch-card.css']);
   });
@@ -115,7 +117,7 @@ createRoot(document.getElementById('root')).render(<WatchCard item={{ assetId: '
     await tab.waitForFunction(() => document.querySelector('video').currentTime > 0.5);
     await click('Pause');
     assert.equal((await video()).paused, true);
-    await tab.$eval('input[type=range]', (input) => {
+    await tab.$eval('.watch-card__scrub input', (input) => {
       const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
       set.call(input, '2');
       input.dispatchEvent(new Event('input', { bubbles: true }));

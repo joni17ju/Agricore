@@ -23,7 +23,7 @@ export default function WatchCard({ item }) {
       <p className="watch-card__title" id={titleId}>{title}</p>
       {item.caption && <p className="watch-card__caption">{item.caption}</p>}
 
-      {media.kind === 'video-file' && <HostedPlayer src={item.url} title={title} />}
+      {media.kind === 'video-file' && <HostedPlayer src={item.url} title={title} source={item.creditUrl} />}
       {media.kind === 'video-link' && media.video.provider === 'youtube' && <YouTubePlayer videoId={media.video.id} title={title} source={source} />}
       {media.kind === 'video-link' && media.video.provider === 'vimeo' && <VimeoPlayer videoId={media.video.id} title={title} />}
 

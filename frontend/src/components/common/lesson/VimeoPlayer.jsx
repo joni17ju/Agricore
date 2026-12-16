@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from '../Icon.jsx';
-import PlayerControls from './PlayerControls.jsx';
+import PlayerFrame from './PlayerFrame.jsx';
 
 const ORIGIN = 'https://player.vimeo.com';
 
@@ -16,6 +16,7 @@ export default function VimeoPlayer({ videoId, title }) {
   const [muted, setMuted] = useState(false);
   const [time, setTime] = useState(0);
   const [length, setLength] = useState(0);
+  const [volume, setVolume] = useState(1);
   const frame = useRef(null);
   const send = (method, value) => frame.current?.contentWindow?.postMessage(JSON.stringify(value === undefined ? { method } : { method, value }), ORIGIN);
 
@@ -50,7 +51,17 @@ export default function VimeoPlayer({ videoId, title }) {
   };
 
   return (
-    <>
+    <PlayerFrame
+      title={title}
+      controls={{
+        title, playing, ready, muted, time, length, volume,
+        onToggle: toggle,
+        onReplay: () => { send('setCurrentTime', 0); send('play'); },
+        onMute: () => { send('setVolume', muted ? volume || 1 : 0); setMuted(!muted); },
+        onVolume: (value) => { send('setVolume', value); setVolume(value); setMuted(value === 0); },
+        onSeek: (value) => { send('setCurrentTime', value); setTime(value); },
+      }}
+    >
       <div className="watch-card__screen">
         {started ? (
           <iframe
@@ -68,13 +79,6 @@ export default function VimeoPlayer({ videoId, title }) {
           </button>
         )}
       </div>
-      <PlayerControls
-        title={title} playing={playing} ready={ready} muted={muted} time={time} length={length}
-        onToggle={toggle}
-        onReplay={() => { send('setCurrentTime', 0); send('play'); }}
-        onMute={() => { send('setVolume', muted ? 1 : 0); setMuted(!muted); }}
-        onSeek={(value) => { send('setCurrentTime', value); setTime(value); }}
-      />
-    </>
+    </PlayerFrame>
   );
 }
