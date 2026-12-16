@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import Icon from '../Icon.jsx';
 import { lessonThemeAttributes } from '../../../constants/lessonThemes.js';
 import FigureDialog from './FigureDialog.jsx';
-import LessonFigures from './LessonFigures.jsx';
+import LessonFigures, { FigureCard, figureCards } from './LessonFigures.jsx';
+import FigureGallery from './FigureGallery.jsx';
 import WatchCard from './WatchCard.jsx';
 import { watchCards } from '../../../utils/lessonFigures.js';
 import { LessonTocDropdown, LessonTocRail, useActiveSection } from './LessonToc.jsx';
@@ -50,9 +51,24 @@ export default function LessonDocument({
   const [zoomed, setZoomed] = useState(null);
   const closeZoom = useCallback(() => setZoomed(null), []);
   const { root, outline } = useMemo(() => prepareLessonContent(html), [html]);
+  // In a 4 A's lesson the figures sit inside the Abstraction, after the block their anchor names
+  // (no anchor: at the end of the Abstraction). Old format lessons keep them at the end.
+  const [gallery, setGallery] = useState(null);
+  const figures = useMemo(() => (fourAs ? figureCards(mediaAssets) : []), [fourAs, mediaAssets]);
+  const pictures = useMemo(() => figures.filter((f) => f.kind === 'image').map((f) => f.item), [figures]);
   const watch = useMemo(
-    () => watchCards(mediaAssets).map((item) => ({ anchor: item.anchor, element: <WatchCard key={item.assetId} item={item} /> })),
-    [mediaAssets],
+    () => [
+      ...figures.map(({ item, kind, video }) => ({
+        anchor: item.anchor,
+        element: (
+          <div key={item.assetId} className="lesson-figure-inline">
+            <FigureCard item={item} kind={kind} video={video} onOpen={(opener) => setGallery({ index: pictures.indexOf(item), opener })} />
+          </div>
+        ),
+      })),
+      ...watchCards(mediaAssets).map((item) => ({ anchor: item.anchor, element: <WatchCard key={item.assetId} item={item} /> })),
+    ],
+    [mediaAssets, figures, pictures],
   );
   const content = useMemo(() => renderLessonContent(root, { onZoom: setZoomed, inserts: fourAs ? [] : watch }), [root, fourAs, watch]);
   const stages = useMemo(() => FOUR_A_STAGES.map((stage, stageIndex) => {
@@ -158,7 +174,7 @@ export default function LessonDocument({
               )}
 
               {/* Only figures with a real picture or video; none means no section. */}
-              <LessonFigures items={mediaAssets} />
+              {!fourAs && <LessonFigures items={mediaAssets} />}
 
               {afterContent}
             </div>
@@ -168,6 +184,7 @@ export default function LessonDocument({
       </div>
 
       <FigureDialog figure={zoomed} onClose={closeZoom} />
+      {fourAs && <FigureGallery items={pictures} index={gallery?.index ?? null} opener={gallery?.opener} onIndex={(index) => setGallery((g) => ({ ...g, index }))} onClose={() => setGallery(null)} />}
     </div>
   );
 }

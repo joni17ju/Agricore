@@ -64,6 +64,11 @@ export function cleanMediaAssets(list) {
     const watch = item.placement === 'watch'
       ? { placement: 'watch', anchor: text(item.anchor, LIMITS.anchor, 'anchor'), description: text(item.description, LIMITS.description, 'description') }
       : {};
+    // A figure's place in the Abstraction: after the block that holds these words (kept only when set).
+    if (item.placement !== 'watch') {
+      const anchor = text(item.anchor, LIMITS.anchor, 'anchor');
+      if (anchor) watch.anchor = anchor;
+    }
     const animationId = item.placement === 'watch' ? text(item.animationId, LIMITS.animationId, 'animationId') : '';
     if (animationId && !/^[a-z0-9-]+$/.test(animationId)) throw httpError(400, `mediaAssets[${i}].animationId is not valid.`);
     if (animationId) watch.animationId = animationId;

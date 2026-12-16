@@ -24,6 +24,7 @@ const draftMediaAssetSchema = new Schema(
     // after the paragraph that holds the anchor words. No defaults, so other
     // figures keep their old shape.
     placement: { type: String, enum: ['watch'] },
+    // Also a figure's place in the Abstraction (after the block holding these words).
     anchor: { type: String },
     description: { type: String },
     // An original animation drawn by the app instead of a video (no url then).

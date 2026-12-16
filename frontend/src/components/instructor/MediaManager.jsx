@@ -5,7 +5,8 @@ import { addFigure, moveFigure, removeMediaAsset, setFigureImage, setFigureVideo
 import { figureKind, hasFigureMedia } from '../../utils/lessonFigures.js';
 import Button, { IconButton } from '../common/Button.jsx';
 import { EmptyState } from '../common/Display.jsx';
-import { TextArea, TextInput } from '../common/Form.jsx';
+import { SelectInput, TextArea, TextInput } from '../common/Form.jsx';
+import { abstractionPlaces, placeIndexFor } from '../../utils/abstractionPlaces.js';
 import Icon from '../common/Icon.jsx';
 import Modal, { ConfirmDialog } from '../common/Modal.jsx';
 
@@ -23,6 +24,9 @@ export default function MediaManager({ lesson, onChanged, uploadOpen, onUploadOp
   const [isRemoving, setIsRemoving] = useState(false);
   const toast = useToast();
   const items = lesson.mediaAssets ?? [];
+  // 4 A's lessons: each figure shows inside the Abstraction; the instructor picks the part.
+  const abstractionHtml = lesson.fourAs?.abstraction?.contentBody ?? '';
+  const places = abstractionHtml ? abstractionPlaces(abstractionHtml) : null;
 
   const run = async (action, success) => {
     try {
@@ -67,6 +71,8 @@ export default function MediaManager({ lesson, onChanged, uploadOpen, onUploadOp
               run={run}
               draft={draft}
               onRemove={() => setAssetToRemove(asset)}
+              places={asset.placement === 'watch' ? null : places}
+              abstractionHtml={abstractionHtml}
             />
           ))}
         </ol>
@@ -107,7 +113,7 @@ function FigureThumb({ asset, onPickPhoto, onAddLink, isBusy }) {
   );
 }
 
-function FigureCard({ lessonId, asset, isFirst, isLast, run, onRemove, draft = false }) {
+function FigureCard({ lessonId, asset, isFirst, isLast, run, onRemove, draft = false, places = null, abstractionHtml = '' }) {
   const [title, setTitle] = useState(asset.title ?? '');
   const [caption, setCaption] = useState(asset.caption ?? '');
   const [credit, setCredit] = useState(asset.credit ?? '');
@@ -170,6 +176,19 @@ function FigureCard({ lessonId, asset, isFirst, isLast, run, onRemove, draft = f
         <TextInput label="Title" value={title} onChange={(e) => setTitle(e.target.value)} onBlur={() => saveField('title', title)} maxLength={200} />
         <TextArea label="Caption" rows={2} value={caption} onChange={(e) => setCaption(e.target.value)} onBlur={() => saveField('caption', caption)} maxLength={600} placeholder="What should students notice?" />
         <TextInput label="Photo credit (optional)" value={credit} onChange={(e) => setCredit(e.target.value)} onBlur={() => saveField('credit', credit)} maxLength={300} placeholder="e.g. Photo: J. Cruz, CC BY 4.0" />
+        {places?.length > 0 && (
+          <SelectInput
+            label="Shown in the Abstraction, in"
+            hint="Students see this figure inside this part of the Abstraction, after its last paragraph."
+            value={String(placeIndexFor(abstractionHtml, asset.anchor ?? ''))}
+            options={[...places.map((place, index) => ({ value: String(index), label: place.title })), { value: '-1', label: 'End of the Abstraction' }]}
+            onChange={(e) => {
+              const index = Number(e.target.value);
+              const anchor = index >= 0 ? places[index].anchor : '';
+              if ((asset.anchor ?? '') !== anchor) run(() => updateMediaAsset(lessonId, asset.assetId, { anchor }, draft), 'Figure moved.');
+            }}
+          />
+        )}
       </div>
 
       <div className="figure-card__actions">

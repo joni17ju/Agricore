@@ -397,3 +397,7 @@
   .lesson-figcard__open:hover img { transform: scale(1.03); }
 }
 .lesson-preview__note svg { flex: none; }
+
+/* A figure inside the Abstraction, after the paragraph it illustrates. */
+.lesson-figure-inline { margin: var(--space-4) 0; max-width: 36rem; }
+.lesson-figure-inline .lesson-figcard img { width: 100%; height: auto; display: block; }

@@ -293,14 +293,14 @@ export async function moveFigure(lessonId, assetId, delta, draft = false) {
 /** Saves the whole figure list of a published lesson (a new version). */
 export const saveLessonMedia = (lessonId, mediaAssets) => saveMediaAssets(lessonId, mediaAssets, false);
 
-export async function updateMediaAsset(lessonId, assetId, { title, caption, credit }, draft = false) {
+export async function updateMediaAsset(lessonId, assetId, { title, caption, credit, anchor }, draft = false) {
   const lesson = await requireMediaLesson(lessonId, draft);
   if (!(lesson.mediaAssets ?? []).some((asset) => asset.assetId === assetId)) {
     throw new ServiceError('Media asset not found.', 404);
   }
   const mediaAssets = lesson.mediaAssets.map((asset) =>
     asset.assetId === assetId
-      ? { ...asset, ...(title !== undefined && { title }), ...(caption !== undefined && { caption }), ...(credit !== undefined && { credit }) }
+      ? { ...asset, ...(title !== undefined && { title }), ...(caption !== undefined && { caption }), ...(credit !== undefined && { credit }), ...(anchor !== undefined && { anchor }) }
       : asset,
   );
   return saveMediaAssets(lessonId, mediaAssets, draft);
