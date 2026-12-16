@@ -1,15 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Icon from '../Icon.jsx';
+import PlayerControls from './PlayerControls.jsx';
 import { loadYouTubeApi, YOUTUBE_HOST, YOUTUBE_PLAYER_VARS } from './youtubeApi.js';
 
 const PLAYING = 1;
 const PAUSED = 2;
 const ENDED = 0;
-
-const clock = (seconds) => {
-  const total = Math.max(0, Math.round(seconds || 0));
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
-};
 
 /**
  * A YouTube video with our own controls under it. The player keeps its own
@@ -112,11 +108,6 @@ export default function YouTubePlayer({ videoId, title, source }) {
     setTime(0);
     player.current.playVideo();
   };
-  const seek = (event) => {
-    const next = Number(event.target.value);
-    setTime(next);
-    player.current?.seekTo(next, true);
-  };
   const mute = () => {
     if (muted) player.current.unMute();
     else player.current.mute();
@@ -141,20 +132,12 @@ export default function YouTubePlayer({ videoId, title, source }) {
       </div>
 
       {!failed && (
-        <div className="watch-card__controls" role="group" aria-label={`Video controls: ${title}`}>
-          <button type="button" className="watch-card__button is-primary" onClick={toggle}>
-            <Icon name={playing ? 'pause' : 'play'} size={18} /> {playing ? 'Pause' : 'Play'}
-          </button>
-          <button type="button" className="watch-card__button" onClick={replay} disabled={!ready}><Icon name="refresh" size={18} /> Replay</button>
-          <button type="button" className="watch-card__button" onClick={mute} disabled={!ready} aria-pressed={muted}>{muted ? 'Sound off' : 'Mute'}</button>
-          {tracks.length > 0 && (
-            <button type="button" className="watch-card__button" onClick={toggleCaptions} aria-pressed={captions}>{captions ? 'Captions on' : 'Captions'}</button>
-          )}
-          <div className="watch-card__scrub">
-            <input type="range" min="0" max={Math.max(1, Math.round(length))} step="1" value={Math.round(time)} onChange={seek} disabled={!ready} aria-label="Video position" aria-valuetext={`${clock(time)} of ${clock(length)}`} />
-            <span>{clock(time)} / {length ? clock(length) : '0:00'}</span>
-          </div>
-        </div>
+        <PlayerControls
+          title={title} playing={playing} ready={ready} muted={muted} time={time} length={length} captions={captions}
+          onToggle={toggle} onReplay={replay} onMute={mute}
+          onCaptions={tracks.length > 0 ? toggleCaptions : null}
+          onSeek={(value) => { setTime(value); player.current?.seekTo(value, true); }}
+        />
       )}
       {failed && source && <p><a href={source} target="_blank" rel="noopener noreferrer">Watch it on YouTube</a></p>}
     </>

@@ -5,7 +5,9 @@
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { after, before, describe, test } from 'node:test';
 import { CHROME, FRONTEND, openPage } from './browserPage.js';
 
@@ -83,6 +85,48 @@ describe('clean YouTube card', { skip: !CHROME }, () => {
     assert.ok((await tab.evaluate(() => window.calls)).includes('destroy'));
     assert.equal(await tab.$$eval('iframe', (f) => f.length), 0);
     assert.ok(await tab.evaluate(() => document.body.innerText.includes('Video by Somebody')));
+    await tab.close();
+  });
+});
+
+const FFMPEG = (() => { try { execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' }); return true; } catch { return false; } })();
+
+describe('hosted video card', { skip: !CHROME || !FFMPEG }, () => {
+  let page;
+  before(async () => {
+    const file = path.join(os.tmpdir(), `agricore-clip-${process.pid}.mp4`);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc=size=160x90:rate=10:duration=3', '-pix_fmt', 'yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', file]);
+    const src = `data:video/mp4;base64,${fs.readFileSync(file).toString('base64')}`;
+    fs.rmSync(file, { force: true });
+    page = await openPage('hosted-card', `import { createRoot } from 'react-dom/client';
+import WatchCard from '../../../src/components/common/lesson/WatchCard.jsx';
+createRoot(document.getElementById('root')).render(<WatchCard item={{ assetId: 'h', title: 'Clip', url: ${JSON.stringify(src)}, credit: 'Video by Someone, CC BY', description: 'Bars.' }} />);
+`, ['components/common/lesson/watch-card.css']);
+  });
+  after(async () => { await page?.browser.close(); });
+
+  test('our controls play, pause, seek and replay, and the poster returns', async () => {
+    const tab = await page.tab();
+    const click = (label) => tab.$$eval('.watch-card__button', (buttons, text) => buttons.find((b) => b.innerText.trim().startsWith(text)).click(), label);
+    const video = () => tab.$eval('video', (v) => ({ paused: v.paused, time: v.currentTime, controls: v.controls, preload: v.preload }));
+    await tab.waitForSelector('.watch-card__poster');
+    assert.deepEqual(await video(), { paused: true, time: 0, controls: false, preload: 'none' });
+    await click('Play');
+    await tab.waitForFunction(() => document.querySelector('video').currentTime > 0.5);
+    await click('Pause');
+    assert.equal((await video()).paused, true);
+    await tab.$eval('input[type=range]', (input) => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      set.call(input, '2');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await tab.waitForFunction(() => Math.round(document.querySelector('video').currentTime) === 2);
+    await click('Replay');
+    await tab.waitForFunction(() => !document.querySelector('video').paused);
+    await tab.waitForSelector('.watch-card__poster', { timeout: 8000 });
+    assert.equal((await video()).time, 0);
+    assert.ok(await tab.evaluate(() => document.body.innerText.includes('Video by Someone')));
+    assert.equal(await tab.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0);
     await tab.close();
   });
 });

@@ -20,7 +20,9 @@ import { cleanMediaAssets, forViewer, isVideoLink } from '../utils/lessonMedia.j
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const FRONT = path.join(ROOT, 'frontend');
 const OPEN_LICENCES = ['CC0', 'Public domain', 'CC BY', 'CC BY-SA'];
-const MAX_BYTES = 1.5 * 1024 * 1024;
+const MAX_BYTES = 2.5 * 1024 * 1024;
+const MAX_TOTAL = 40 * 1024 * 1024;
+let hostedTotal = 0;
 const FRAME_HOSTS = ["'self'", 'blob:', 'https://www.youtube-nocookie.com', 'https://player.vimeo.com'];
 const problems = [];
 const fail = (message) => problems.push(message);
@@ -52,10 +54,14 @@ for (const entry of cards) {
   } else {
     const file = path.join(FRONT, 'public', asset.url);
     if (!OPEN_LICENCES.includes(entry.licence)) fail(`${where}: a hosted file needs an open licence`);
-    if (!fs.existsSync(file) || fs.statSync(file).size > MAX_BYTES) fail(`${where}: hosted file missing or over 1.5 MB`);
+    if (!fs.existsSync(file) || fs.statSync(file).size > MAX_BYTES) fail(`${where}: hosted file missing or over 2.5 MB`);
+    else hostedTotal += fs.statSync(file).size;
+    if (!asset.credit.includes(entry.licence)) fail(`${where}: the credit must name the licence`);
     if (!fs.existsSync(file.replace(/\.(mp4|webm)$/, '.webp'))) fail(`${where}: hosted file has no poster`);
   }
 }
+
+if (hostedTotal > MAX_TOTAL) fail('hosted files are over 40 MB in total');
 
 // The student view: the stored lesson, serialized the way the lesson API sends it.
 for (const { asset } of cards) {
@@ -79,16 +85,24 @@ for (const file of fs.readdirSync(path.join(ROOT, DIR))) if (/LessonAnimation|le
 if (leftovers.length) fail(`drawn animation code remains: ${leftovers.join(', ')}`);
 const card = read(`${DIR}WatchCard.jsx`);
 const player = read(`${DIR}YouTubePlayer.jsx`);
+const vimeo = read(`${DIR}VimeoPlayer.jsx`);
+const hosted = read(`${DIR}HostedPlayer.jsx`);
+const controls = read(`${DIR}PlayerControls.jsx`);
 const api = read(`${DIR}youtubeApi.js`);
 const style = read(`${DIR}watch-card.css`);
-if (/\sautoPlay\b/.test(card)) fail('WatchCard: a video may not autoplay');
-if (!/\{started \? \(\s*<iframe/.test(card)) fail('WatchCard: a frame must load only after a tap');
+if (/\sautoPlay\b/.test(card + hosted + vimeo)) fail('a video may not autoplay before a tap');
+if (!/\{started \? \(\s*<iframe/.test(vimeo)) fail('VimeoPlayer: the frame must load only after a tap');
+for (const option of ['title=0', 'byline=0', 'portrait=0']) if (!vimeo.includes(option)) fail(`VimeoPlayer: "${option}" is missing`);
+if (!hosted.includes('preload="none"') || /<video[^>]*\scontrols[\s>=]/.test(hosted)) fail('HostedPlayer: nothing loads before Play and only our controls show');
+if (!/onEnded=\{ended\}/.test(hosted) || !/finish/.test(vimeo) || !/ENDED/.test(player)) fail('every player must return to the poster at the end');
 if (!/if \(!started\) return undefined;[\s\S]*loadYouTubeApi\(\)/.test(player)) fail('YouTubePlayer: the player must load only after a tap');
 if (/ytimg/.test(card + player + api)) fail('nothing may load from YouTube before a tap');
 for (const setting of ['controls: 0', 'rel: 0', 'iv_load_policy: 3', 'disablekb: 1', 'playsinline: 1', 'fs: 0', 'enablejsapi: 1']) if (!api.includes(setting)) fail(`youtubeApi: "${setting}" is missing`);
 if (!api.includes("'https://www.youtube-nocookie.com'")) fail('YouTube must use the privacy enhanced domain');
 if (!player.includes('origin: window.location.origin')) fail('YouTubePlayer: origin must be this site');
-for (const needed of ['Replay', 'Mute', 'Captions', 'type="range"', 'Tap to load the video']) if (!player.includes(needed)) fail(`YouTubePlayer: "${needed}" is missing`);
+for (const needed of ['Replay', 'Mute', 'Captions', 'type="range"', 'Pause']) if (!controls.includes(needed)) fail(`PlayerControls: "${needed}" is missing`);
+for (const [name, text] of [['YouTubePlayer', player], ['VimeoPlayer', vimeo], ['HostedPlayer', hosted]]) if (!text.includes('<PlayerControls')) fail(`${name}: must use the shared controls`);
+if (!player.includes('Tap to load the video')) fail('YouTubePlayer: the click to load card is missing');
 for (const needed of ['What you will see:', 'Open the source', '{item.credit}']) if (!card.includes(needed)) fail(`WatchCard: "${needed}" is missing`);
 if (!style.includes('min-height: 48px')) fail('WatchCard: buttons must be 48 px');
 for (const rule of style.match(/[^{}]*iframe[^{}]*\{[^}]*\}/g) ?? []) {
@@ -108,6 +122,9 @@ const files = [
   'frontend/src/components/common/lesson/watch-card.css',
   'frontend/src/components/common/lesson/YouTubePlayer.jsx',
   'frontend/src/components/common/lesson/youtubeApi.js',
+  'frontend/src/components/common/lesson/VimeoPlayer.jsx',
+  'frontend/src/components/common/lesson/HostedPlayer.jsx',
+  'frontend/src/components/common/lesson/PlayerControls.jsx',
   'frontend/src/components/instructor/WatchCardEditor.jsx',
   'docs/lesson-animations.md',
 ];

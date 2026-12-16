@@ -1,33 +1,9 @@
-import { useState } from 'react';
 import Icon from '../Icon.jsx';
 import { figureKind } from '../../../utils/lessonFigures.js';
-import { videoPlayerUrl } from '../../../utils/richText.js';
+import HostedPlayer from './HostedPlayer.jsx';
+import VimeoPlayer from './VimeoPlayer.jsx';
 import YouTubePlayer from './YouTubePlayer.jsx';
 import './watch-card.css';
-
-/** Vimeo keeps its own controls; the frame is made only after a tap. */
-function VimeoPlayer({ videoId, title }) {
-  const [started, setStarted] = useState(false);
-  return (
-    <div className="watch-card__screen">
-      {started ? (
-        <iframe
-          src={`${videoPlayerUrl('vimeo', videoId)}?autoplay=1`}
-          title={title}
-          referrerPolicy="strict-origin-when-cross-origin"
-          allow="autoplay; picture-in-picture; fullscreen"
-          allowFullScreen
-          sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"
-        />
-      ) : (
-        <button type="button" className="watch-card__poster" onClick={() => setStarted(true)} aria-label={`Play video: ${title}`}>
-          <span className="watch-card__disc" aria-hidden="true"><Icon name="play" size={28} /></span>
-          <span aria-hidden="true">Tap to load the video</span>
-        </button>
-      )}
-    </div>
-  );
-}
 
 /**
  * The "Watch and learn" card of a lesson. Nothing from the video's owner loads
@@ -47,11 +23,7 @@ export default function WatchCard({ item }) {
       <p className="watch-card__title" id={titleId}>{title}</p>
       {item.caption && <p className="watch-card__caption">{item.caption}</p>}
 
-      {media.kind === 'video-file' && (
-        <div className="watch-card__screen">
-          <video src={item.url} poster={item.url.replace(/\.(mp4|webm)$/, '.webp')} controls muted playsInline preload="none" aria-label={title} />
-        </div>
-      )}
+      {media.kind === 'video-file' && <HostedPlayer src={item.url} title={title} />}
       {media.kind === 'video-link' && media.video.provider === 'youtube' && <YouTubePlayer videoId={media.video.id} title={title} source={source} />}
       {media.kind === 'video-link' && media.video.provider === 'vimeo' && <VimeoPlayer videoId={media.video.id} title={title} />}
 
