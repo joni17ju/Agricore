@@ -14,6 +14,8 @@
 /* Paints the warm paper behind a whole lesson page; the rest of the app keeps
    its canvas. */
 .app-main:has(.lesson-page) { background: var(--paper); }
+/* Lesson pages use the whole width beside the sidebar, so the article can sit in its middle. */
+.app-content:has(.lesson-page) { max-width: none; }
 .lesson-surface { background: var(--paper); color: var(--ink); font-family: var(--font-text); }
 
 /* ───────── Prose ───────── */

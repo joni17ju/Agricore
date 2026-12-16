@@ -13,7 +13,7 @@
  * allows — e.g. when the mission panel is collapsed — and never beyond a
  * comfortable line.
  */
-:root { --lesson-measure: 44rem; --lesson-sheet-max: 52rem; }
+:root { --lesson-measure: 44rem; --lesson-sheet-max: 52rem; --lesson-sheet-wide: 65rem; --lesson-rail: 15.5rem; }
 
 .lesson-doc { container: lesson / inline-size; }
 .lesson-doc__grid {
@@ -26,17 +26,28 @@
 .lesson-doc__toc { grid-area: toc; display: none; }
 .lesson-doc__main { grid-area: main; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
 
-/* Wide: the outline becomes a sticky rail on the left. */
-@container lesson (min-width: 960px) {
-  .lesson-doc__grid.has-toc { grid-template-columns: 11rem minmax(0, var(--lesson-sheet-max)); grid-template-areas: 'toc main'; justify-content: center; }
-  .lesson-doc__toc { display: block; position: sticky; top: calc(var(--topbar-total) + var(--space-5)); }
+/* Narrow: no rail ("On this page" is a dropdown above the text); the article is centered. */
+.lesson-doc__main { width: 100%; max-width: var(--lesson-sheet-max); margin-inline: auto; }
+
+/*
+ * Wide (a content area of about 1280px or more): three columns, the rail, the
+ * article and an empty column as wide as the rail. The gutters match, so the
+ * article's middle is the content area's middle, and the rail sits at the
+ * left edge of the content area.
+ */
+@container lesson (min-width: 1232px) {
+  .lesson-doc__grid.has-toc { grid-template-columns: var(--lesson-rail) minmax(0, 1fr) var(--lesson-rail); grid-template-areas: 'toc main .'; column-gap: var(--space-5); }
+  .lesson-doc__grid.has-toc .lesson-doc__main { max-width: var(--lesson-sheet-wide); }
+  .lesson-doc__toc {
+    display: block;
+    position: sticky;
+    top: calc(var(--topbar-total) + var(--space-5));
+    max-height: calc(100dvh - var(--topbar-total) - 2 * var(--space-5));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
   .lesson-toc--drop { display: none; }
 }
-/* Room for a rail on both sides: the article sits in the middle of the page. */
-@container lesson (min-width: 1240px) {
-  .lesson-doc__grid.has-toc { grid-template-columns: 11rem minmax(0, var(--lesson-sheet-max)) 11rem; grid-template-areas: 'toc main .'; }
-}
-.lesson-doc__grid:not(.has-toc) .lesson-doc__main { width: 100%; max-width: var(--lesson-sheet-max); margin-inline: auto; }
 
 /* The article: a white sheet with the text column at reading width. */
 .lesson-sheet {
