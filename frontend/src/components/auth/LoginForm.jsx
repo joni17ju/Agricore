@@ -18,70 +18,45 @@ import { useAuth } from '../../context/AuthContext.jsx';
  * @param {{ onSuccess: (user) => void, onForgotPassword: () => void }} props
  */
 
-const ROLE_OPTIONS = [
-  { value: ROLES.STUDENT, label: 'Student', icon: 'sprout' },
-  { value: ROLES.INSTRUCTOR, label: 'Instructor', icon: 'user-check' },
-];
-
-export default function LoginForm({ onSuccess, onForgotPassword, onEmailUnverified }) {
+export default function LoginForm({ onSuccess, onForgotPassword, onEmailUnverified, portal = ROLES.STUDENT, onOtherPortal }) {
   const { login } = useAuth();
-  const [role, setRole] = useState(ROLES.STUDENT);
+  const role = portal;
+  const [wrongPortal, setWrongPortal] = useState(false);
   const [form, setForm] = useState({ identifier: '', password: '' });
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   /*
-   * The toggle tailors the field label and placeholder, but it is deliberately
-   * not sent as a filter: passing it made the service reject any account whose
-   * role did not match, and the toggle only offers Student and Instructor.
-   * An account whose role did not match the toggle was refused outright, which
-   * locked out anyone the toggle has no option for. The server authenticates
-   * on credentials alone and onSuccess routes by the account's real role.
+   * The login used (student or instructor) is sent as the portal. The server
+   * checks it after the password and refuses an account of the other role.
    */
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
+    setWrongPortal(false);
     setIsSubmitting(true);
     try {
-      onSuccess(await login(form));
+      onSuccess(await login({ ...form, role }));
     } catch (err) {
       // Right password, but the teacher has not typed their email code yet.
       if (err.code === 'email_unverified' && onEmailUnverified) {
         onEmailUnverified({ email: form.identifier.trim(), maskedEmail: err.email ?? '' });
         return;
       }
+      setWrongPortal(err.code === 'wrong_portal');
       setError(err.message);
       setIsSubmitting(false);
     }
   };
 
-  const roleIndex = ROLE_OPTIONS.findIndex((option) => option.value === role);
-
   return (
     <form className="login-form" onSubmit={handleSubmit} noValidate>
-      <div>
-        <span className="login-form__label">Sign in as</span>
-        <div className="role-toggle" role="radiogroup" aria-label="Sign in as">
-          <span className="role-toggle__indicator" style={{ transform: `translateX(${roleIndex * 100}%)` }} aria-hidden="true" />
-          {ROLE_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              role="radio"
-              aria-checked={role === option.value}
-              className={`role-toggle__option ${role === option.value ? 'is-active' : ''}`}
-              onClick={() => setRole(option.value)}
-            >
-              <Icon name={option.icon} size={17} />
-              {option.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
       {error && (
         <div className="form-error" role="alert">
           <Icon name="alert" size={16} /> {error}
+          {wrongPortal && onOtherPortal && (
+            <> <button type="button" className="link-button" onClick={onOtherPortal}>Go to the {role === ROLES.STUDENT ? 'Instructor' : 'Student'} login</button></>
+          )}
         </div>
       )}
 

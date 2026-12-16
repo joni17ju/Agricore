@@ -46,7 +46,8 @@ async function signIn(identifier, password, role) {
   let result;
   try {
     // The server decides whether this is an email or a school ID.
-    result = await api.post('/auth/login', { identifier: String(identifier).trim(), password });
+    // The portal is the login used; the server refuses an account of the other role.
+    result = await api.post('/auth/login', { identifier: String(identifier).trim(), password, ...(role ? { portal: role } : {}) });
   } catch (error) {
     // The API answers 401 identically for unknown email and wrong password;
     // keep the prototype's wording, including the role hint when one was given.
@@ -57,10 +58,6 @@ async function signIn(identifier, password, role) {
     throw error;
   }
 
-  if (role && result.user.role !== role) {
-    setToken(null);
-    throw new ServiceError(`No ${role} account found with that email or school ID.`, 401);
-  }
   assertCanSignIn(result.user);
   setToken(result.token);
   clearLegacySession();

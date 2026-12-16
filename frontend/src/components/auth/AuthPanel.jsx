@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { returnPathFor } from '../../routes/RequireRole.jsx';
@@ -36,7 +36,15 @@ const HEADINGS = {
   [AUTH_VIEWS.VERIFY]: { title: 'Check your email', subtitle: null },
 };
 
-export default function AuthPanel({ view, onChangeView, onClose }) {
+export default function AuthPanel({ view, onChangeView, onClose, portal: startPortal = ROLES.STUDENT, onPortalChange }) {
+  // Which login this is: the student login or the instructor login.
+  const [portal, setPortal] = useState(startPortal);
+  useEffect(() => setPortal(startPortal), [startPortal]);
+  const otherPortal = portal === ROLES.INSTRUCTOR ? ROLES.STUDENT : ROLES.INSTRUCTOR;
+  const switchPortal = () => {
+    setPortal(otherPortal);
+    onPortalChange?.(otherPortal);
+  };
   const navigate = useNavigate();
   // The reset flow owns its step titles and reports them up.
   const [resetTitle, setResetTitle] = useState('Reset password');
@@ -65,7 +73,9 @@ export default function AuthPanel({ view, onChangeView, onClose }) {
   const heading =
     view === AUTH_VIEWS.FORGOT
       ? { title: resetTitle, subtitle: null }
-      : HEADINGS[view] ?? HEADINGS[AUTH_VIEWS.LOGIN];
+      : view === AUTH_VIEWS.LOGIN || !HEADINGS[view]
+        ? { title: portal === ROLES.INSTRUCTOR ? 'Instructor login' : 'Student login', subtitle: HEADINGS[AUTH_VIEWS.LOGIN].subtitle }
+        : HEADINGS[view];
 
   return (
     <div className={`auth-split auth-split--${view}`}>
@@ -110,10 +120,19 @@ export default function AuthPanel({ view, onChangeView, onClose }) {
                 </p>
               )}
               <LoginForm
+                key={portal}
+                portal={portal}
+                onOtherPortal={switchPortal}
                 onSuccess={goHome}
                 onForgotPassword={() => onChangeView(AUTH_VIEWS.FORGOT)}
                 onEmailUnverified={(info) => askForCode({ ...info, fromLogin: true, cooldownSeconds: 0 })}
               />
+              <p className="auth-switch">
+                {portal === ROLES.INSTRUCTOR ? 'Not an instructor?' : 'Are you an instructor?'}{' '}
+                <button type="button" className="auth-switch__link" onClick={switchPortal}>
+                  {portal === ROLES.INSTRUCTOR ? 'Student login' : 'Instructor login'}
+                </button>
+              </p>
               <p className="auth-switch">
                 Don&apos;t have an account?{' '}
                 <button type="button" className="auth-switch__link" onClick={() => onChangeView(AUTH_VIEWS.REGISTER)}>
@@ -126,6 +145,7 @@ export default function AuthPanel({ view, onChangeView, onClose }) {
           {view === AUTH_VIEWS.REGISTER && (
             <>
               <RegisterForm
+                initialType={portal === ROLES.INSTRUCTOR ? ROLES.INSTRUCTOR : ''}
                 // A student account is active immediately, so registering signs them in.
                 onSuccess={() => {
                   onClose?.();

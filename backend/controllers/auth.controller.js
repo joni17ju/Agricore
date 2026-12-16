@@ -41,8 +41,11 @@ const publicUser = (user) => {
  * The same message is returned whether the email is unknown or the password is
  * wrong, so the endpoint cannot be used to enumerate which accounts exist.
  */
+/** The two logins. A request without a portal (older callers) is not checked. */
+const PORTALS = ['student', 'instructor'];
+
 export async function login(req, res) {
-  const { identifier, email, password } = req.body ?? {};
+  const { identifier, email, password, portal } = req.body ?? {};
   // `email` is still accepted so older callers keep working.
   const signIn = identifier ?? email;
   if (!String(signIn ?? '').trim() || !password) {
@@ -82,6 +85,20 @@ export async function login(req, res) {
   if (!(await bcrypt.compare(String(password), user.passwordHash))) {
     if (!skipGuard) loginGuard.failed(accountKey, req.ip);
     throw invalid;
+  }
+  /*
+   * The login the person used (student or instructor). Checked only now, after
+   * the right password, so it reveals nothing about which accounts exist. The
+   * password was right, so this is not a failed attempt for the account, but
+   * it still counts toward the per address limit. No token is issued.
+   */
+  if (PORTALS.includes(portal) && user.role !== portal) {
+    loginGuard.failedAddress(req.ip);
+    const error = httpError(403, user.role === 'instructor'
+      ? 'This is an instructor account. Please use the Instructor login.'
+      : 'This is a student account. Please use the Student login.');
+    error.code = 'wrong_portal';
+    throw error;
   }
   loginGuard.succeeded(accountKey, req.ip);
   /*

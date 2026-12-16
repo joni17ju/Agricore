@@ -80,6 +80,20 @@ export function createLoginGuard(limits = LOGIN_LIMITS) {
       }
       guard.sweep(MAX_ENTRIES);
     },
+    /** Counts toward the per address limit only (a right password at the wrong login). */
+    failedAddress(address) {
+      const t = guard.now();
+      const key = addressKey(address);
+      const e = entries.get(key) ?? { fails: [], pausedUntil: 0 };
+      e.fails = e.fails.filter((at) => t - at < limits.windowMs);
+      e.fails.push(t);
+      if (e.fails.length >= limits.perAddress) {
+        e.pausedUntil = t + limits.pauseMs;
+        e.fails = [];
+      }
+      entries.delete(key);
+      entries.set(key, e);
+    },
     /** A successful sign-in clears that account's count on that address. */
     succeeded(account, address) {
       entries.delete(accountKey(account));
