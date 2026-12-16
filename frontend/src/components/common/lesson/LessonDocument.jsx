@@ -16,14 +16,11 @@ import { FOUR_A_STAGES } from '../../../constants/fourAs.js';
  *
  * A container query (not the viewport) picks the grid, because the app
  * sidebar and the mission panel both change the width available:
- *   wide    — "On this page" rail | article | side panel
- *   medium  — article | side panel, with "On this page" as a dropdown
- *   narrow  — one column; the side panel follows the article
+ *   wide    : "On this page" rail | article
+ *   narrower: one column, with "On this page" as a dropdown
  *
  * @param {string} kicker            small letter-spaced label, e.g. "Module 4 · Topic 3"
  * @param {string} [context]         muted text after the kicker, e.g. the module title
- * @param {React.ReactNode} [aside]  the side panel (student mission panel)
- * @param {boolean} [asideClosed]    the side panel is collapsed to its tab
  * @param {React.ReactNode} [afterContent] shown at the end of the article
  * @param {React.ReactNode} [footer] shown under the article
  * @param {string} [theme]           the lesson's theme key (constants/lessonThemes.js);
@@ -44,8 +41,6 @@ export default function LessonDocument({
   playMission = null,
   finalMission = null,
   mediaAssets = [],
-  aside = null,
-  asideClosed = false,
   afterContent = null,
   footer = null,
   theme,
@@ -107,7 +102,7 @@ export default function LessonDocument({
 
   return (
     <div className="lesson-doc" {...lessonThemeAttributes(theme)}>
-      <div className={['lesson-doc__grid', hasToc ? 'has-toc' : '', aside ? 'has-aside' : '', asideClosed ? 'is-aside-closed' : ''].filter(Boolean).join(' ')}>
+      <div className={hasToc ? 'lesson-doc__grid has-toc' : 'lesson-doc__grid'}>
         {hasToc && (
           <div className="lesson-doc__toc">
             <LessonTocRail outline={stageOutline} active={active} />
@@ -164,8 +159,6 @@ export default function LessonDocument({
           </article>
           {footer}
         </div>
-
-        {aside && <div className="lesson-doc__aside">{aside}</div>}
       </div>
 
       <FigureDialog figure={zoomed} onClose={closeZoom} />

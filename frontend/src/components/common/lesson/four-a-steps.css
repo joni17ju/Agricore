@@ -463,6 +463,23 @@
 
 .four-a-mission-card.is-final .four-a-mission-card__icon { background: var(--amber-600, #c46f05); }
 .four-a-mission-card__title { margin: 0; font-size: 1.125rem; font-weight: 700; }
+.four-a-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.35rem 0;
+  padding: 0.15rem 0.65rem;
+  border: 1px solid var(--border-strong, #d2c8b1);
+  border-radius: 999px;
+  background: var(--surface, #fff);
+  color: var(--text-body, #24382c);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.four-a-status.is-cleared { border-color: var(--green-700, #0f7a3a); color: var(--green-800, #0e4d2c); }
+.four-a-status.is-in-progress { border-color: var(--amber-600, #c46f05); color: var(--amber-900, #5a3d00); }
+
 .four-a-mission-card__hint { margin: 0.15rem 0 0; color: var(--text-muted, #5a6b60); font-size: 1rem; }
 
 /* Celebration: floats over the page, so nothing jumps while the student reads. */

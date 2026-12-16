@@ -12,7 +12,6 @@ import { prefetchLesson } from '../../services/serviceContext.js';
 import Button from '../../components/common/Button.jsx';
 import { ErrorState, LoadingState } from '../../components/common/Display.jsx';
 import LessonDocument, { LessonFooter } from '../../components/common/lesson/LessonDocument.jsx';
-import LessonMissionPanel, { useMissionPanelState } from '../../components/student/LessonMissionPanel.jsx';
 
 /**
  * A lesson as the student reads it: the shared lesson layout (see
@@ -25,7 +24,6 @@ export default function LessonViewerPage() {
   const { lessonId } = useParams();
   const { user } = useAuth();
   const { data, error, isLoading, reload } = useAsync(() => getLessonForStudent(user._id, lessonId), [user._id, lessonId]);
-  const [panelClosed, togglePanel] = useMissionPanelState();
   const toast = useToast();
   const [finishing, setFinishing] = useState(false);
   useDocumentTitle(data?.lesson.title ?? 'Lesson');
@@ -75,6 +73,7 @@ export default function LessonViewerPage() {
     to: `/student/missions/${lessonLevel.mission._id}/play`,
     label: `Level ${moduleLevel?.position ?? lessonLevel.mission.levelNumber}: ${lessonLevel.mission.scenarioData?.title ?? module.title}`,
     locked: levelLocked,
+    status: lessonLevel.isPassed ? 'cleared' : lessonLevel.isAttempted ? 'in-progress' : 'not-played',
     hint: levelLocked ? lockedHint : 'Practice this topic in the mission level that matches it.',
   } : null;
   const finalMission = data.isLastInModule && moduleMission?.totalLevels > 0 ? {
@@ -105,8 +104,6 @@ export default function LessonViewerPage() {
         finalMission={finalMission}
         mediaAssets={lesson.mediaAssets}
         theme={lesson.theme}
-        aside={<LessonMissionPanel module={module} mission={moduleMission} lessonsLeft={lessonsLeft} closed={panelClosed} onToggle={togglePanel} />}
-        asideClosed={panelClosed}
         footer={(
           <LessonFooter
             previous={footer.previous}

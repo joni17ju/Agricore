@@ -18,7 +18,7 @@ import './four-a-steps.css';
  * @param {(stage, questionId, response) => Promise} onAnswer  grades one card
  * @param {() => Promise} [onReadEnd]   the student reached the end of Abstraction
  * @param {(root) => node} renderHtml   renders a stage's rich text (lesson figures stay)
- * @param {object} [play]         { to, label, locked, hint } the matching mission level
+ * @param {object} [play]         { to, label, locked, hint, status } the matching mission level
  * @param {object} [finalMission] { to, locked, hint } on the module's last lesson
  */
 export const STEP_ICONS = Object.freeze({ activity: 'play', analysis: 'search', abstraction: 'book', application: 'target' });
@@ -27,6 +27,11 @@ const STEP_HINTS = Object.freeze({
   analysis: 'Look closely and answer a few guided questions.',
   abstraction: 'Read the main ideas all the way to the end.',
   application: 'Use what you learned on a real farm problem.',
+});
+const LEVEL_STATUS = Object.freeze({
+  cleared: { icon: 'check-circle', text: 'Cleared' },
+  'in-progress': { icon: 'clock', text: 'In progress' },
+  'not-played': { icon: 'target', text: 'Not played yet' },
 });
 const STEP_XP = Object.freeze({ activity: 5, analysis: 10, abstraction: 5, application: 10 });
 
@@ -386,6 +391,12 @@ export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, rend
                   <span className="four-a-mission-card__icon" aria-hidden="true"><Icon name="target" size={24} /></span>
                   <div>
                     <p className="four-a-mission-card__title">{play.label}</p>
+                    {LEVEL_STATUS[play.status] && (
+                      <p className={`four-a-status is-${play.status}`}>
+                        <Icon name={LEVEL_STATUS[play.status].icon} size={16} />
+                        <span>{LEVEL_STATUS[play.status].text}</span>
+                      </p>
+                    )}
                     {play.hint && <p className="four-a-mission-card__hint">{play.hint}</p>}
                   </div>
                   <Button size="lg" icon={play.locked ? 'lock' : 'play'} to={play.locked ? undefined : play.to} disabled={play.locked}>Play the mission</Button>

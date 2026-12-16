@@ -30,7 +30,7 @@ before(async () => {
   const entry = path.join(dir, 'four-a-scroll-entry.jsx');
   fs.writeFileSync(entry, `import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
-import LessonDocument from '../../../src/components/common/lesson/LessonDocument.jsx';
+import LessonDocument, { LessonFooter } from '../../../src/components/common/lesson/LessonDocument.jsx';
 const card = (id) => ({ id, heading: 'Card ' + id, prompt: 'Pick one.', options: [{ id: 'a', text: 'First' }, { id: 'b', text: 'Second' }] });
 const text = (word, n) => Array.from({ length: n }, () => '<p>' + (word + ' ').repeat(40) + '</p>').join('');
 const fourAs = {
@@ -53,7 +53,8 @@ createRoot(document.getElementById('root')).render(
   <MemoryRouter>
     <LessonDocument kicker="Module 1" title="Test lesson"
       html={legacy ? '<h2>Old heading</h2><p>Old lesson text.</p>' : ''}
-      footer={<nav className="lesson-foot"><a href="#next">Next topic</a></nav>}
+      playMission={{ to: '/play', label: 'Level 1: Test', locked: false, hint: 'Practice.', status: location.search.slice(1) || 'not-played' }}
+      footer={<LessonFooter previous={null} next={{ to: '/next', title: 'Next' }} action={<a className="btn" href="/student/modules/m1/mission">Open the module mission</a>} />}
       fourAs={legacy ? null : fourAs}
       fourAProgress={progress()}
       onQuestionAnswer={answer}
@@ -143,6 +144,7 @@ describe('4 A\'s lesson on one page', { skip: !CHROME }, () => {
     assert.ok(await tab.$('#activity .four-a-feedback.is-wrong'));
     assert.ok(await tab.$('#application .is-current .four-a-feedback.is-correct'));
     assert.ok(await tab.$(`${step(4)}.is-done`));
+    await wait(250); // the step bar follows the scroll on the next frame
     assert.equal(await current(tab), 'Activity');
     await tab.close();
   });
@@ -229,6 +231,19 @@ describe('4 A\'s lesson on one page', { skip: !CHROME }, () => {
     assert.ok(top > 0 && top < 300, `analysis is at ${top}px`);
     assert.equal(await current(tab), 'Analysis');
     await tab.close();
+  });
+
+  test('no practice side panel; the Application card shows the level status; one mission button', async () => {
+    const page = fs.readFileSync(path.join(FRONTEND, 'src/pages/student/LessonViewerPage.jsx'), 'utf8');
+    assert.doesNotMatch(page, /LessonMissionPanel|aside=/);
+    for (const [suffix, text] of [['', 'Not played yet'], ['?in-progress', 'In progress'], ['?cleared', 'Cleared']]) {
+      const tab = await open(1366, suffix);
+      assert.equal(await tab.$eval('#application .four-a-status', (el) => el.textContent.trim()), text);
+      assert.ok(await tab.$('#application .four-a-status svg'), 'an icon with the text');
+      assert.equal(await tab.$('.mission-panel, .lesson-doc__aside'), null);
+      assert.equal(await tab.$$eval('a, button', (all) => all.filter((el) => el.textContent.trim() === 'Open the module mission').length), 1);
+      await tab.close();
+    }
   });
 
   test('old lessons without sections render as before', async () => {
