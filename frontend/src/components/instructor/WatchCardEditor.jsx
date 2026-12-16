@@ -18,7 +18,8 @@ function WatchCardForm({ item, onSave, onRemove }) {
 
   const save = async () => {
     const url = values.url.trim();
-    if (!parseVideoUrl(url) || !url.startsWith('https://')) {
+    const keepAnimation = Boolean(item.animationId) && !url;
+    if (!keepAnimation && (!parseVideoUrl(url) || !url.startsWith('https://'))) {
       setError('Paste a full YouTube or Vimeo link that starts with https://.');
       return;
     }
@@ -26,7 +27,10 @@ function WatchCardForm({ item, onSave, onRemove }) {
     setBusy(true);
     try {
       // A different video has a different source page.
-      await onSave({ ...values, url, creditUrl: url === item.url ? item.creditUrl ?? '' : url });
+      // A video link takes the place of the drawn animation.
+      await onSave(keepAnimation
+        ? { ...values, url: null }
+        : { ...values, url, animationId: '', creditUrl: url === item.url ? item.creditUrl ?? '' : url });
     } finally {
       setBusy(false);
     }
@@ -35,6 +39,7 @@ function WatchCardForm({ item, onSave, onRemove }) {
   return (
     <div className="stack">
       <TextInput label="Card title" value={values.title} onChange={set('title')} />
+      {item.animationId && <p className="text-muted text-sm">This card shows a drawn animation. Paste a video link to replace it, or leave the link empty to keep it.</p>}
       <TextInput label="Video link (YouTube or Vimeo)" value={values.url} onChange={set('url')} error={error} />
       <TextInput label="What to notice (one sentence)" value={values.caption} onChange={set('caption')} />
       <TextArea label="What you will see" value={values.description} onChange={set('description')} rows={3} />

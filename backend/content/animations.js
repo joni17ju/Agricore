@@ -1,6 +1,7 @@
 /**
- * The "Watch and learn" videos, one per lesson that has an accurate animation.
- * All are shown with the owner's own YouTube player; no file is copied.
+ * The "Watch and learn" cards, one per lesson. A lesson with an accurate video
+ * shows it with the owner's own YouTube player (no file is copied); the other
+ * lessons have an original animation.
  * anchor: words from the paragraph of the lesson that the card follows.
  * See docs/lesson-animations.md for the match tables.
  */
@@ -24,7 +25,47 @@ const card = (moduleNumber, lessonNumber, title, videoId, owner, anchor, cardTit
   },
 });
 
+/** A lesson with no video: an original animation in frontend/src/animations/<id>.js. */
+const drawn = (moduleNumber, lessonNumber, title, anchor, cardTitle, caption, description) => ({
+  moduleNumber,
+  lessonNumber,
+  title,
+  asset: {
+    assetId: `watch-m${moduleNumber}l${lessonNumber}`,
+    type: 'animation',
+    placement: 'watch',
+    animationId: `m${moduleNumber}l${lessonNumber}`,
+    anchor,
+    title: cardTitle,
+    caption,
+    description,
+    url: null,
+    credit: 'Animation drawn for AgriCore',
+    creditUrl: '',
+  },
+});
+
 export default [
+  drawn(1, 1, 'World Population and Food Supply', 'Reduce losses and waste',
+    'More people, more food needed',
+    'Notice how crop protection helps more of the harvest reach people.',
+    'Drawings of the growing world population, hunger, the ways to close the food gap, and crops protected from pests.'),
+  drawn(1, 2, 'Role of Crop Protection', 'Crop protection is the branch of agriculture',
+    'What crop protection does',
+    'Notice that protection starts in the field and continues after harvest.',
+    'A crop is attacked by pests, then protected with several strategies, and the food is kept safe in storage until it reaches people.'),
+  drawn(1, 3, 'Definition of Pests', 'A pest is any organism',
+    'When is an organism a pest?',
+    'Notice that the same organism is a pest only when it harms something people value.',
+    'An insect needs air, water and food, injures a crop, and is compared with other groups of pests.'),
+  drawn(1, 4, 'Economic Importance of Pests', 'The density at which control starts',
+    'When is control worth the cost?',
+    'Notice that control starts at the ET, before the numbers reach the EIL.',
+    'Bars show pest numbers rising over time with three lines: GEP, ET and EIL. Then a worked example of the EIL.'),
+  drawn(1, 5, 'Various Disciplines Involved in Crop Protection', 'is where the disciplines come together',
+    'Many experts, one plan',
+    'Notice the three questions that IPM helps a farmer answer.',
+    'Five fields of study come together in IPM, then the three IPM questions appear one by one.'),
   card(2, 4, 'Disease Cycle', 'Rdq4Lohi3XQ', 'Department of Horticulture, Oregon State University',
     'Secondary cycles repeat steps 1 to 6',
     'A disease cycle in motion: Phytophthora',

@@ -26,6 +26,8 @@ const draftMediaAssetSchema = new Schema(
     placement: { type: String, enum: ['watch'] },
     anchor: { type: String },
     description: { type: String },
+    // An original animation drawn by the app instead of a video (no url then).
+    animationId: { type: String },
   },
   { _id: false },
 );

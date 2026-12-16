@@ -6,6 +6,8 @@
  * Skipped, and reported: lessons that already have a card, lessons with an
  * open 4 A's draft, and lessons whose title does not match.
  *
+ * --module N limits the run to one module.
+ *
  * Dry run by default. Before --apply, the lessons that will change are saved
  * to backend/backups/<timestamp>-lesson-animations.json.
  *
@@ -31,9 +33,9 @@ const BACKUP_DIR = path.resolve(import.meta.dirname, '..', 'backups');
 const hasCard = (lesson) => (lesson.mediaAssets ?? []).some((item) => item.placement === 'watch');
 
 /** What would change, without writing anything. */
-export async function planAnimations() {
+export async function planAnimations({ module: only = null } = {}) {
   const plan = { changes: [], skipped: [] };
-  for (const entry of cards) {
+  for (const entry of cards.filter((card) => only === null || card.moduleNumber === only)) {
     const where = `Module ${entry.moduleNumber}, Lesson ${entry.lessonNumber} "${entry.title}"`;
     const module = await Module.findOne({ moduleNumber: entry.moduleNumber }).lean();
     const lesson = module && await Lesson.findOne({ moduleId: module._id, lessonNumber: entry.lessonNumber });
@@ -99,8 +101,11 @@ async function main() {
       await restoreAnimations(path.resolve(process.argv[at + 1] ?? ''), { apply });
       return;
     }
-    const plan = await planAnimations();
-    for (const change of plan.changes) console.log(`  add: ${change.where}: ${change.asset.url}`);
+    const moduleAt = process.argv.indexOf('--module');
+    const moduleNumber = moduleAt > -1 ? Number(process.argv[moduleAt + 1]) : null;
+    if (moduleAt > -1 && !Number.isInteger(moduleNumber)) throw new Error('--module needs a module number.');
+    const plan = await planAnimations({ module: moduleNumber });
+    for (const change of plan.changes) console.log(`  add: ${change.where}: ${change.asset.animationId ? `animation ${change.asset.animationId}` : change.asset.url}`);
     for (const item of plan.skipped) console.log(`  skip: ${item.where}: ${item.reason}`);
     if (!plan.changes.length) console.log('Nothing to change.');
     if (apply) await applyAnimations(plan);

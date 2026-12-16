@@ -7,7 +7,8 @@
 import { parseVideoUrl } from './richText.js';
 
 /** True when the item has a real picture or video. */
-export const hasFigureMedia = (item) => typeof item?.url === 'string' && item.url.trim() !== '';
+export const hasFigureMedia = (item) => (typeof item?.url === 'string' && item.url.trim() !== '')
+  || (item?.placement === 'watch' && Boolean(item.animationId));
 
 /** The figures students see, in order. */
 export const visibleFigures = (items) => (items ?? []).filter(hasFigureMedia);
@@ -24,7 +25,7 @@ const VIDEO_FILE = /^data:video\/|\.(mp4|webm|ogg)$/i;
  * its provider and id.
  */
 export function figureKind(item) {
-  if (!hasFigureMedia(item)) return { kind: 'none' };
+  if (!hasFigureMedia(item) || !item.url) return { kind: 'none' };
   if (VIDEO_FILE.test(item.url)) return { kind: 'video-file' };
   if (/^https?:\/\//i.test(item.url)) {
     const video = parseVideoUrl(item.url);

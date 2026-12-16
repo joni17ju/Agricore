@@ -12,7 +12,7 @@ import { publicFourAs } from './fourAs.js';
 
 export const MEDIA_TYPES = ['image', 'video', 'animation'];
 export const MAX_MEDIA_ITEMS = 40;
-const LIMITS = { assetId: 80, title: 200, caption: 600, credit: 300, creditUrl: 500, placeholderKey: 80, anchor: 300, description: 600 };
+const LIMITS = { assetId: 80, title: 200, caption: 600, credit: 300, creditUrl: 500, placeholderKey: 80, anchor: 300, description: 600, animationId: 40 };
 
 const DATA_IMAGE = /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=\s]+$/;
 const DATA_VIDEO = /^data:video\/(mp4|webm|ogg);base64,[A-Za-z0-9+/=\s]+$/;
@@ -64,6 +64,9 @@ export function cleanMediaAssets(list) {
     const watch = item.placement === 'watch'
       ? { placement: 'watch', anchor: text(item.anchor, LIMITS.anchor, 'anchor'), description: text(item.description, LIMITS.description, 'description') }
       : {};
+    const animationId = item.placement === 'watch' ? text(item.animationId, LIMITS.animationId, 'animationId') : '';
+    if (animationId && !/^[a-z0-9-]+$/.test(animationId)) throw httpError(400, `mediaAssets[${i}].animationId is not valid.`);
+    if (animationId) watch.animationId = animationId;
     return {
       ...watch,
       assetId,
@@ -79,7 +82,8 @@ export function cleanMediaAssets(list) {
 }
 
 /** Only items with a real picture or video: what students may see. */
-export const visibleMediaAssets = (list) => (list ?? []).filter((item) => typeof item?.url === 'string' && item.url.trim() !== '');
+export const visibleMediaAssets = (list) => (list ?? []).filter((item) => (typeof item?.url === 'string' && item.url.trim() !== '')
+  || (item?.placement === 'watch' && Boolean(item.animationId)));
 
 /** A lesson as a student receives it: no empty slots. */
 export function forViewer(lesson, user) {

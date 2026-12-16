@@ -103,22 +103,86 @@ Science sources: https://courses.ems.psu.edu/geog3/node/1186 and https://crops.e
 
 Science source: https://ask.ifas.ufl.edu/publication/FR439
 
+## Original animations
+
+Drawn for AgriCore as vector shapes; no existing artwork is copied. Every step comes from the lesson text and uses its terms. No outside facts were added. Nobody on the instructor side has reviewed them yet.
+
+### M1 L1 World Population and Food Supply
+
+Key claims: World population is about 8.3 billion and projected to reach 10 billion in 2060; Hunger and food insecurity continue; There are several ways to close the food gap; Crop protection reduces losses before and after harvest.
+
+| Step | What the scene shows | Needs instructor confirmation |
+| --- | --- | --- |
+| 1 | World population is about 8.3 billion people. | Yes |
+| 2 | It is projected to reach 9 billion in 2037. | Yes |
+| 3 | And 10 billion in 2060. More people need more food. | Yes |
+| 4 | Hunger is still here: about 673 million people faced it in 2024. | Yes |
+| 5 | Options to close the food gap: higher yields, more cropping, more area, less waste, diets and trade. | Yes |
+| 6 | Crop protection cuts losses from pests, so more of the harvest reaches people. | Yes |
+
+### M1 L2 Role of Crop Protection
+
+Key claims: Crop protection keeps pests and diseases from holding back crops; It combines regulatory, cultural, resistance, biological, physical, chemical and IPM strategies; It protects yield, quality, stored food and supply.
+
+| Step | What the scene shows | Needs instructor confirmation |
+| --- | --- | --- |
+| 1 | Farmers grow crops in the field to get food. | Yes |
+| 2 | Pests and diseases can stop the crop from doing well. | Yes |
+| 3 | Crop protection keeps pests from holding back the crop. | Yes |
+| 4 | It uses many strategies, such as cultural, biological, physical and chemical, combined in IPM. | Yes |
+| 5 | It safeguards yield and protects quality and safety. | Yes |
+| 6 | After harvest, it guards stored food from insects, rodents and moulds. | Yes |
+| 7 | More food reaches people, and prices and incomes are more stable. | Yes |
+
+### M1 L3 Definition of Pests
+
+Key claims: A pest is an organism that interferes with crops and causes injury; Pest status depends on time, place, numbers and value; Insects, pathogens, weeds and vertebrates; Key and occasional pests differ in how often they damage.
+
+| Step | What the scene shows | Needs instructor confirmation |
+| --- | --- | --- |
+| 1 | An organism needs air, water and food to survive and multiply. | Yes |
+| 2 | When it injures something people value, such as a crop, it is a pest. | Yes |
+| 3 | A pest interferes with growth, yield, quality, storage or marketing. | Yes |
+| 4 | Pests include insects, pathogens, weeds and vertebrates. | Yes |
+| 5 | A key pest is at damaging levels regularly, in most seasons. | Yes |
+| 6 | An occasional pest reaches damaging levels only sometimes. | Yes |
+| 7 | So "pest" is not fixed: it depends on time, place, numbers and what people value. | Yes |
+
+### M1 L4 Economic Importance of Pests
+
+Key claims: A pest matters when it causes economic harm; GEP, ET and EIL are different pest densities; Control starts at the ET, below the EIL; EIL = C / (V x I x D x K).
+
+| Step | What the scene shows | Needs instructor confirmation |
+| --- | --- | --- |
+| 1 | A pest is only a problem when it causes economic harm. | Yes |
+| 2 | GEP is the long term average pest density. | Yes |
+| 3 | EIL is the lowest density that causes economic damage. | Yes |
+| 4 | ET is set below the EIL, to give control time to work. | Yes |
+| 5 | When numbers reach the ET, control starts. | Yes |
+| 6 | Control keeps the numbers from reaching the EIL. | Yes |
+| 7 | Example: cost ₱1,800 ÷ (₱20 × 10 kg × 0.9) gives an EIL of 10 caterpillars per square meter. | Yes |
+
+### M1 L5 Various Disciplines Involved in Crop Protection
+
+Key claims: No single science is enough; Entomology, plant pathology, weed science, nematology and vertebrate pest management; IPM brings them together around three questions.
+
+| Step | What the scene shows | Needs instructor confirmation |
+| --- | --- | --- |
+| 1 | No single science can solve pest problems alone. | Yes |
+| 2 | Entomology studies insects and mites. Plant pathology studies diseases. | Yes |
+| 3 | Weed science, nematology and vertebrate pest management add their skills. | Yes |
+| 4 | IPM is where the disciplines come together. | Yes |
+| 5 | IPM asks: Is action needed? Identify and monitor the pest. | Yes |
+| 6 | When should we act? Use thresholds, forecasts and life cycles. | Yes |
+| 7 | Which tactics? Combine options with the least risk and cost. | Yes |
+
 ## Lessons skipped
 
-No animation was accurate enough, so nothing was forced.
-
-| Lessons | Reason |
-| --- | --- |
-| Module 1, all 5 lessons | Only lectures, slideshows or region specific food security videos |
-| M2 L1, L3, L5, L6 | No animation found; one had outdated terms |
-| M2 L2 Concepts of Plant Diseases | Disease triangle videos are slides or a talking presenter |
-| M3 L1, L3, L5, L6 | Lectures, live footage or slides |
-| M4 L2, L3, L5 | Live footage only, or nothing |
-| Module 5, all 4 lessons | Live or talk videos; the resistance animation found is about malaria mosquitoes; IPM videos are live footage or forestry |
+No lesson is left without a card once all modules below are applied. Lessons without an accurate video have an original animation.
 
 ## Running it on the live database
 
-From `backend/` (dry run first):
+From `backend/` (dry run first). Add `--module N` to apply one module:
 
 ```
 node --env-file=.env scripts/migrate-lesson-animations.js

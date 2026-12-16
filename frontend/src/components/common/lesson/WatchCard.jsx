@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Icon from '../Icon.jsx';
 import { figureKind } from '../../../utils/lessonFigures.js';
 import { videoPlayerUrl } from '../../../utils/richText.js';
+import LessonAnimation from './LessonAnimation.jsx';
 import YouTubePlayer from './YouTubePlayer.jsx';
 import './watch-card.css';
 
@@ -35,7 +36,8 @@ function VimeoPlayer({ videoId, title }) {
  */
 export default function WatchCard({ item }) {
   const media = figureKind(item);
-  if (media.kind !== 'video-link' && media.kind !== 'video-file') return null;
+  const animated = media.kind === 'none' && Boolean(item.animationId);
+  if (media.kind !== 'video-link' && media.kind !== 'video-file' && !animated) return null;
 
   const title = item.title || 'Lesson video';
   const source = item.creditUrl || (media.kind === 'video-link' ? item.url : '');
@@ -47,6 +49,7 @@ export default function WatchCard({ item }) {
       <p className="watch-card__title" id={titleId}>{title}</p>
       {item.caption && <p className="watch-card__caption">{item.caption}</p>}
 
+      {animated && <LessonAnimation animationId={item.animationId} title={title} />}
       {media.kind === 'video-file' && (
         <div className="watch-card__screen">
           <video src={item.url} poster={item.url.replace(/\.(mp4|webm)$/, '.webp')} controls muted playsInline preload="none" aria-label={title} />

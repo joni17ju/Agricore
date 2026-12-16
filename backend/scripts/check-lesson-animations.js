@@ -1,6 +1,9 @@
 /**
  * Checks the "Watch and learn" cards:   npm run check:lesson-animations   (from backend/)
  *
+ * Every lesson of the modules in DONE_MODULES has a card. A drawn animation is
+ * registered, has 4 to 10 captioned steps of known shapes and is under 15 KB
+ * gzip.
  * Every card has a credit, a source, a title, a caption, a text description and
  * an anchor found in its lesson; only the allowed video players are used and
  * they load only after a tap; nothing autoplays; a hosted file needs an open
@@ -9,6 +12,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 import cards from '../content/animations.js';
 import { plainText } from '../content/four-as/helpers.js';
@@ -25,6 +29,12 @@ const fail = (message) => problems.push(message);
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const load = async (file) => (await import(pathToFileURL(path.join(FRONT, 'src', 'data', file)).href)).default;
 
+// Grows as each module gets its animations.
+const DONE_MODULES = [1];
+const MAX_ANIMATION_GZIP = 15 * 1024;
+const ANIM = path.join(FRONT, 'src', 'animations');
+const shapes = new Set([...fs.readFileSync(path.join(ANIM, 'draw.jsx'), 'utf8').matchAll(/^  ([a-z]+)(?::|,)/gm)].map((m) => m[1]));
+const { ANIMATIONS } = await import(pathToFileURL(path.join(ANIM, 'index.js')).href);
 const modules = await load('modules.js');
 const lessons = await load('lessons.js');
 const ids = new Set();
@@ -33,7 +43,8 @@ for (const entry of cards) {
   const where = asset.assetId;
   if (ids.has(where)) fail(`${where}: used twice`);
   ids.add(where);
-  for (const field of ['title', 'caption', 'description', 'anchor', 'credit', 'url', 'creditUrl']) {
+  const animated = Boolean(asset.animationId);
+  for (const field of ['title', 'caption', 'description', 'anchor', 'credit', ...(animated ? [] : ['url', 'creditUrl'])]) {
     if (!String(asset[field] ?? '').trim()) fail(`${where}: missing ${field}`);
   }
   const clean = cleanMediaAssets([asset])[0];
@@ -42,7 +53,23 @@ for (const entry of cards) {
   const lesson = lessons.find((item) => item.moduleId === module?._id && item.lessonNumber === entry.lessonNumber);
   if (!lesson || lesson.title !== entry.title) fail(`${where}: no lesson titled "${entry.title}"`);
   else if (!plainText(lesson.contentBody).toLowerCase().includes(asset.anchor.toLowerCase())) fail(`${where}: the anchor words are not in the lesson`);
-  if (isVideoLink(asset.url)) {
+  if (animated) {
+    const file = path.join(ANIM, `${asset.animationId}.js`);
+    if (!ANIMATIONS[asset.animationId] || !fs.existsSync(file)) {
+      fail(`${where}: animation ${asset.animationId} is not registered or has no file`);
+      continue;
+    }
+    if (zlib.gzipSync(fs.readFileSync(file)).length > MAX_ANIMATION_GZIP) fail(`${where}: animation is over 15 KB gzip`);
+    if (/[\u2013\u2014]/.test(fs.readFileSync(file, 'utf8'))) fail(`${where}: animation has a long dash`);
+    const { steps = [] } = (await ANIMATIONS[asset.animationId]()).default;
+    if (steps.length < 4 || steps.length > 10) fail(`${where}: ${steps.length} steps (4 to 10 is 12 to 30 seconds)`);
+    steps.forEach(([caption, items], i) => {
+      if (!String(caption ?? '').trim()) fail(`${where}: step ${i + 1} has no caption`);
+      const keys = items.map((item) => item[0]);
+      if (new Set(keys).size !== keys.length) fail(`${where}: step ${i + 1} uses a key twice`);
+      for (const [key, name, x, y] of items) if (!shapes.has(name) || !Number.isFinite(x) || !Number.isFinite(y)) fail(`${where}: step ${i + 1}: bad item ${key}`);
+    });
+  } else if (isVideoLink(asset.url)) {
     if (!asset.credit.includes(entry.owner)) fail(`${where}: the credit does not name the owner`);
   } else {
     const file = path.join(FRONT, 'public', asset.url);
@@ -61,7 +88,17 @@ for (const { asset } of cards) {
   else for (const [field, value] of Object.entries(asset)) if (found[field] !== value) fail(`${asset.assetId}: the student view drops or changes ${field}`);
 }
 
+for (const moduleNumber of DONE_MODULES) {
+  const module = modules.find((item) => item.moduleNumber === moduleNumber);
+  for (const lesson of lessons.filter((item) => item.moduleId === module._id)) {
+    if (!cards.some((entry) => entry.moduleNumber === moduleNumber && entry.lessonNumber === lesson.lessonNumber)) fail(`Module ${moduleNumber} lesson ${lesson.lessonNumber} has no video or animation`);
+  }
+}
+
 const DIR = 'frontend/src/components/common/lesson/';
+const animation = read(`${DIR}LessonAnimation.jsx`);
+if (!animation.includes('const [playing, setPlaying] = useState(false)') || /autoPlay|setPlaying\(true\)[^\n]*useEffect/.test(animation)) fail('LessonAnimation: it must start paused');
+for (const control of ['play', 'previous', 'next', 'replay']) if (!animation.includes(`data-anim="${control}"`)) fail(`LessonAnimation: the ${control} control is missing`);
 const card = read(`${DIR}WatchCard.jsx`);
 const player = read(`${DIR}YouTubePlayer.jsx`);
 const api = read(`${DIR}youtubeApi.js`);
@@ -93,6 +130,9 @@ const files = [
   'frontend/src/components/common/lesson/watch-card.css',
   'frontend/src/components/common/lesson/YouTubePlayer.jsx',
   'frontend/src/components/common/lesson/youtubeApi.js',
+  'frontend/src/components/common/lesson/LessonAnimation.jsx',
+  'frontend/src/components/common/lesson/lesson-animation.css',
+  'frontend/src/animations/draw.jsx',
   'frontend/src/components/instructor/WatchCardEditor.jsx',
   'docs/lesson-animations.md',
 ];
@@ -103,4 +143,5 @@ if (problems.length) {
   for (const problem of problems) console.error(`  ${problem}`);
   process.exit(1);
 }
-console.log(`check:lesson-animations PASS: ${cards.length} cards.`);
+const drawnCount = cards.filter((entry) => entry.asset.animationId).length;
+console.log(`check:lesson-animations PASS: ${cards.length} cards (${cards.length - drawnCount} videos, ${drawnCount} animations); complete modules: ${DONE_MODULES.join(', ') || 'none yet'}.`);
