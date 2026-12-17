@@ -3,7 +3,7 @@
  * watch items, red only for Needs help. Text is 14 px or more; tap targets are 44 px or more.
  * Layout: 1366 px and up three columns; 1024 and 768 px two; phones one, in the order of the page.
  */
-.cd-page { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.cd-page { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; overflow-x: clip; }
 .cd-page *, .cd-page *::before, .cd-page *::after { min-width: 0; }
 
 /* Header */
@@ -226,3 +226,7 @@
   .cd-pager > div .btn { flex: 1; }
   .cd-drawer__stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
+
+/* Tooltip shown by a tap on a bar (touch screens) */
+.cd-chart { position: relative; }
+.cd-tip--tap { position: absolute; z-index: 5; transform: translate(-50%, -100%); white-space: nowrap; pointer-events: none; }

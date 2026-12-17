@@ -41,8 +41,8 @@ import {
   students,
 } from './dashboardText.js';
 
-const TOKEN_NAMES = ['--green-300', '--green-600', '--green-700', '--green-800', '--green-900', '--gray-200', '--gray-600', '--gray-700', '--amber-600', '--red-600', '--text', '--text-muted', '--surface'];
-const FALLBACK = { '--green-300': '#86d9a5', '--green-600': '#15924a', '--green-700': '#0f7a3a', '--green-800': '#0e4d2c', '--green-900': '#0b3a22', '--gray-200': '#e2e8df', '--gray-600': '#5a6b60', '--gray-700': '#3b4b41', '--amber-600': '#c46f05', '--red-600': '#b42a26', '--text': '#16261c', '--text-muted': '#5a6b60', '--surface': '#ffffff' };
+const TOKEN_NAMES = ['--green-300', '--green-600', '--green-700', '--green-800', '--green-900', '--gray-200', '--gray-600', '--gray-700', '--amber-600', '--amber-700', '--red-600', '--text', '--text-muted', '--surface'];
+const FALLBACK = { '--green-300': '#86d9a5', '--green-600': '#15924a', '--green-700': '#0f7a3a', '--green-800': '#0e4d2c', '--green-900': '#0b3a22', '--gray-200': '#e2e8df', '--gray-600': '#5a6b60', '--gray-700': '#3b4b41', '--amber-600': '#c46f05', '--amber-700': '#945209', '--red-600': '#b42a26', '--text': '#16261c', '--text-muted': '#5a6b60', '--surface': '#ffffff' };
 
 function useTokens() {
   return useMemo(() => {
@@ -52,6 +52,23 @@ function useTokens() {
 }
 
 const TICK = { fontSize: 14 };
+
+/** Touch screens: a tap shows the tooltip (the buttons under the chart do the filtering). */
+const isTouch = () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(hover: none), (pointer: coarse)').matches);
+
+/** On touch screens a tap on a bar shows this small tooltip above the bar. */
+function useTapTip() {
+  const [tip, setTip] = useState(null);
+  const onBar = (entry, text, filter) => {
+    if (!isTouch()) { filter(); return; }
+    const x = (entry?.x ?? 0) + (entry?.width ?? 0) / 2;
+    setTip((current) => (current?.text === text ? null : { x, y: entry?.y ?? 0, text }));
+  };
+  const node = tip && (
+    <div className="cd-tip cd-tip--tap" role="status" style={{ left: tip.x, top: Math.max(0, tip.y - 8) }}>{tip.text}</div>
+  );
+  return { onBar, node };
+}
 
 /** An x axis label on two lines ("Needs" / "help", "0 to" / "59"), so labels never run into each other on phones. */
 function WrapTick({ x, y, payload, fill }) {
@@ -84,6 +101,7 @@ function StatusChart({ counts, selected, onStatus, t }) {
   const color = { 'needs-help': t['--red-600'], 'not-started': t['--gray-600'], 'on-track': t['--green-600'], finished: t['--green-800'] };
   const data = STATUS_KEYS.map((key) => ({ key, name: STATUS_LABELS[key], count: counts[key] ?? 0 }));
   const total = data.reduce((sum, d) => sum + d.count, 0);
+  const tap = useTapTip();
   return (
     <ChartCard
       id="cd-status"
@@ -94,13 +112,14 @@ function StatusChart({ counts, selected, onStatus, t }) {
     >
       {total === 0 ? <Empty>No students to show yet.</Empty> : (
         <div className="cd-chart" role="img" aria-label={`Column chart of students by status. ${statusSummary(counts)}`}>
+          {tap.node}
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={data} margin={{ top: 16, right: 8, bottom: 4, left: -16 }}>
               <CartesianGrid vertical={false} stroke={t['--gray-200']} />
               <XAxis dataKey="name" tick={<WrapTick fill={t['--text']} />} height={44} interval={0} tickLine={false} stroke={t['--gray-700']} />
               <YAxis allowDecimals={false} tick={TICK} width={44} stroke={t['--gray-700']} />
               <Tooltip cursor={{ fill: 'rgba(15,122,58,0.08)' }} content={<ChartTip format={(i) => students(i.value)} />} />
-              <Bar dataKey="count" name="Students" radius={[6, 6, 0, 0]} cursor="pointer" onClick={(entry) => onStatus(entry?.payload?.key ?? entry?.key)} label={{ position: 'top', fontSize: 14, fill: t['--text'] }}>
+              <Bar dataKey="count" name="Students" radius={[6, 6, 0, 0]} cursor="pointer" onClick={(entry) => { const d = entry?.payload ?? entry; tap.onBar(entry, `${d.name}: ${students(d.count)}`, () => onStatus(d.key)); }} label={{ position: 'top', fontSize: 14, fill: t['--text'] }}>
                 {data.map((d) => <Cell key={d.key} fill={color[d.key]} fillOpacity={selected && selected !== d.key ? 0.35 : 1} />)}
               </Bar>
             </BarChart>
@@ -122,6 +141,7 @@ function StatusChart({ counts, selected, onStatus, t }) {
 function ScoreChart({ buckets, passMark, selected, onBucket, t }) {
   const data = buckets.map((b) => ({ ...b, name: b.label }));
   const total = data.reduce((sum, d) => sum + d.count, 0);
+  const tap = useTapTip();
   return (
     <ChartCard
       id="cd-scores"
@@ -132,16 +152,17 @@ function ScoreChart({ buckets, passMark, selected, onBucket, t }) {
     >
       {total === 0 ? <Empty icon="target">No scores yet for these filters.</Empty> : (
         <div className="cd-chart" role="img" aria-label={`Histogram of average scores. ${bucketSummary(buckets, passMark)}`}>
+          {tap.node}
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={data} margin={{ top: 22, right: 8, bottom: 4, left: -16 }} barCategoryGap={4}>
               <CartesianGrid vertical={false} stroke={t['--gray-200']} />
               <XAxis dataKey="name" tick={<WrapTick fill={t['--text']} />} height={44} interval={0} tickLine={false} stroke={t['--gray-700']} />
               <YAxis allowDecimals={false} tick={TICK} width={44} stroke={t['--gray-700']} />
               <Tooltip cursor={{ fill: 'rgba(15,122,58,0.08)' }} content={<ChartTip format={(i) => students(i.value)} />} />
-              <Bar dataKey="count" name="Students" cursor="pointer" onClick={(entry) => onBucket(entry?.payload?.key ?? entry?.key)} label={{ position: 'top', fontSize: 14, fill: t['--text'] }}>
+              <Bar dataKey="count" name="Students" cursor="pointer" onClick={(entry) => { const d = entry?.payload ?? entry; tap.onBar(entry, `Average ${d.label}: ${students(d.count)}`, () => onBucket(d.key)); }} label={{ position: 'top', fontSize: 14, fill: t['--text'] }}>
                 {data.map((d) => <Cell key={d.key} fill={d.max < passMark ? t['--green-600'] : t['--green-800']} fillOpacity={selected && selected !== d.key ? 0.35 : 1} />)}
               </Bar>
-              <ReferenceLine x="70 to 79" position="start" stroke={t['--amber-600']} strokeWidth={3} strokeDasharray="6 4" label={{ value: `Pass mark ${passMark}`, position: 'top', fontSize: 14, fill: t['--amber-600'] }} ifOverflow="extendDomain" />
+              <ReferenceLine x="70 to 79" position="start" stroke={t['--amber-600']} strokeWidth={3} strokeDasharray="6 4" label={{ value: `Pass mark ${passMark}`, position: 'top', fontSize: 14, fill: t['--amber-700'] }} ifOverflow="extendDomain" />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -266,7 +287,7 @@ function RadarCard({ modules, t }) {
               <PolarRadiusAxis angle={54} domain={[0, 100]} tick={{ fontSize: 14, fill: t['--text-muted'] }} tickCount={3} />
               <Radar name="Average score" dataKey="score" stroke={t['--green-800']} strokeWidth={2} fill={t['--green-600']} fillOpacity={0.3} />
               <Radar name="Completion" dataKey="completion" stroke={t['--green-600']} strokeWidth={2} strokeDasharray="6 4" fill={t['--green-300']} fillOpacity={0.15} />
-              <Legend wrapperStyle={{ fontSize: 14 }} />
+              <Legend wrapperStyle={{ fontSize: 14 }} formatter={(value) => <span style={{ color: t['--text'] }}>{value}</span>} />
               <Tooltip content={<ChartTip format={(i) => `${i.name}: ${i.value}%`} />} labelFormatter={(label) => label} />
             </RadarChart>
           </ResponsiveContainer>

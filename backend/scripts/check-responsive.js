@@ -83,6 +83,8 @@ const CHECKS = String(function runChecks() {
   // 1. No sideways page scroll.
   const over = document.documentElement.scrollWidth - W;
   if (over > 1) add('horizontal-scroll', null, `page is ${over}px wider than the screen`);
+  // A phone zooms out (a wider layout) when something, even a hidden tooltip, sticks out at load.
+  if (navigator.maxTouchPoints > 0 && W > screen.width + 1) add('horizontal-scroll', null, `the page lays out ${W}px wide on a ${screen.width}px screen, so the phone zooms out`);
 
   // 2. Nothing sticks out past the left or right edge (unless inside a scroll box).
   for (const el of shown) {
@@ -253,6 +255,37 @@ function serveBuild(port) {
  * half the screen height or more on a phone), the buttons are big enough, a
  * zoomed photo moves with a drag, and a tap puts a circle with a friendly answer.
  */
+/**
+ * The Class Dashboard: six tiles and the charts load, the tap targets are 44 px, no password
+ * text is on the page, a bar shows its tooltip on tap (phones) or hover, and a status button
+ * filters the table and writes the filter into the address.
+ */
+async function checkDashboard(tab, width) {
+  const out = [];
+  const ready = await tab.waitForFunction(() => document.querySelectorAll('.cd-kpi').length === 6 && document.querySelectorAll('[data-chart] .recharts-surface').length >= 3, { timeout: 15000 }).then(() => true).catch(() => false);
+  if (!ready) return [{ check: 'dashboard', detail: 'the six tiles or the charts did not load' }];
+  const small = await tab.evaluate(() => [...document.querySelectorAll('.cd-kpi__tap, .cd-key, .cd-lessonbtn, .cd-sort, .cd-studentcard, .cd-attention__action, .cd-filter select, .cd-filters__open')]
+    .filter((el) => el.offsetParent).map((el) => el.getBoundingClientRect()).filter((r) => r.height < 43.5).length);
+  if (small) out.push({ check: 'dashboard', detail: `${small} dashboard control(s) under 44 px` });
+  if (/\b1234\b|temporary password:/i.test(await tab.evaluate(() => document.body.innerText))) out.push({ check: 'dashboard', detail: 'password text on the page' });
+  await tab.evaluate(() => document.querySelector('[data-chart="cd-status"]')?.scrollIntoView({ block: 'center' }));
+  await wait(400);
+  const bar = await tab.evaluate(() => {
+    const el = [...document.querySelectorAll('[data-chart="cd-status"] .recharts-bar-rectangle path, [data-chart="cd-status"] .recharts-rectangle')].find((p) => p.getBoundingClientRect().height > 2);
+    const r = el?.getBoundingClientRect();
+    return r ? { x: r.x + r.width / 2, y: r.y + Math.min(r.height / 2, 20) } : null;
+  });
+  if (bar) {
+    if (width < 1024) await tab.touchscreen.tap(bar.x, bar.y); else await tab.mouse.move(bar.x, bar.y);
+    const tip = await tab.waitForSelector('[data-chart="cd-status"] .cd-tip', { timeout: 3000 }).then(() => true).catch(() => false);
+    if (!tip) out.push({ check: 'dashboard', detail: `no tooltip after a ${width < 1024 ? 'tap' : 'hover'} on a bar` });
+  }
+  await tab.evaluate(() => document.querySelector('[data-chart="cd-status"] .cd-key--needs-help')?.click());
+  const filtered = await tab.waitForFunction(() => location.search.includes('status=needs-help'), { timeout: 4000 }).then(() => true).catch(() => false);
+  if (!filtered) out.push({ check: 'dashboard', detail: 'the status button did not put the filter in the address' });
+  return out;
+}
+
 async function checkClinicCard(tab, width, height) {
   const out = [];
   const clickText = (re) => tab.evaluate((src) => { const b = [...document.querySelectorAll('button')].find((x) => new RegExp(src, 'i').test(x.innerText.trim())); b?.click(); return Boolean(b); }, re.source);
@@ -338,7 +371,7 @@ async function pageList(models) {
     { name: 'leaderboard', path: '/student/leaderboard', as: S },
     { name: 'profile', path: '/student/profile', as: S },
     { name: 'notifications', path: '/student/notifications', as: S },
-    { name: 'instructor-dashboard', path: '/instructor', as: I },
+    { name: 'instructor-dashboard', path: '/instructor', as: I, dashboard: true, extraViewports: ['1366x768'] },
     { name: 'sections', path: '/instructor/sections', as: I },
     { name: 'roster', path: '/instructor/roster', as: I },
     { name: 'requests', path: '/instructor/requests', as: I },
@@ -409,7 +442,8 @@ async function main() {
   try {
     for (const page of list) {
       if (!page.path) { skipped.push({ page: page.name, reason: 'no seeded mission for this game' }); continue; }
-      for (const vp of viewports) {
+      const pageViewports = arg('viewports') ? viewports : [...new Set([...viewports, ...(page.extraViewports ?? [])])];
+      for (const vp of pageViewports) {
         const [width, height] = vp.split('x').map(Number);
         const tab = await browser.newPage();
         await tab.setViewport({ width, height, isMobile: width < 1024, hasTouch: width < 1024 });
@@ -451,6 +485,7 @@ async function main() {
             if (!fits && width <= 412 && height > width) findings.push({ check: 'game-fit', detail: `the game scrolls (${await tab.evaluate(() => document.documentElement.scrollHeight)}px in ${height}px)` });
             if (page.clinic) findings.push(...(await checkClinicCard(tab, width, height)));
           }
+          if (page.dashboard) findings.push(...(await checkDashboard(tab, width)));
         } catch (error) {
           findings.push({ check: 'load', detail: String(error.message).slice(0, 160) });
         }
