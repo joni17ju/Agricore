@@ -29,10 +29,9 @@ Three roles: student, instructor, admin.
 | Student progress, results | `/instructor/performance`, `GET /progress`, `/missionAttempts` | instructor | instructor (admin reads too) |
 | Leaderboard | `/instructor/leaderboard`, `GET /leaderboard` | instructor | instructor (own sections), admin (all) |
 | Notifications to students | `/notifications` | instructor | instructor |
-| View modules and lessons (read only) | `GET /modules`, `GET /lessons`, `/instructor/modules` | instructor | instructor read only, admin edits |
-| Create, edit, publish modules, lessons, missions | `POST/PATCH/DELETE /modules`, `/lessons`, `/missions` | Course access | admin |
-| Version history, restore, archive | `/modules/:id/versions`, `/lessons/:id/versions`, `*/archived`, `*/unarchive` | Course access | admin |
-| 4 A's drafts and publish | `/lessons/:id/four-a-*` | Course access | admin |
+| Course Content: view, create, edit, publish, unpublish, reorder, archive | `/modules`, `/lessons`, `/missions`, `/instructor/course-content`, `/admin/course-content` | instructor read only, admin edits | instructor and admin (`requireContentManager`) |
+| Course Content: version history, restore own versions, 4 A's drafts | `/modules/:id/versions`, `/lessons/:id/versions`, `/lessons/:id/four-a-*` | admin | instructor and admin (an instructor restores only versions they saved) |
+| Course Content: permanent delete, restore any version | `DELETE /modules/:id/permanent`, `DELETE /lessons/:id/permanent` | none | admin only |
 | Game settings | `/game-settings*` | instructor | admin |
 | Syllabus versions | `/syllabus-versions*`, `PUT /terms/:id/syllabus` | Course access | admin |
 | School years and batches | `/terms*`, `/instructor/school-years` | Course access | admin |
@@ -52,7 +51,7 @@ Unclear ones went to admin: game settings, syllabus, section create and rename.
 
 Instructor addresses for moved features (`/instructor/school-years`, `/instructor/course-access`,
 `/instructor/game-settings`, `/instructor/terms`) send the instructor to their dashboard.
-`/instructor/modules` stays as a read only view of the lessons.
+`/instructor/modules` and `/admin/modules` redirect to `/instructor/course-content` and `/admin/course-content`. See `docs/course-content-access.md`.
 
 ## Two login pages
 

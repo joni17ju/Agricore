@@ -16,7 +16,7 @@ export default function InstructorModuleCard({ module, lessonCount, missionCount
   const canOpen = !syllabusLessons || Boolean(editSearch);
   const Card = canOpen ? Link : 'article';
   const link = canOpen ? {
-    to: `${portalBase()}/modules/${module._id}${editSearch ?? sharedSearch}`,
+    to: `${portalBase()}/course-content/${module._id}${editSearch ?? sharedSearch}`,
     'aria-label': `${editSearch ? 'Edit learning content for' : 'Edit'} Module ${module.moduleNumber}: ${module.title}`,
   } : {};
 

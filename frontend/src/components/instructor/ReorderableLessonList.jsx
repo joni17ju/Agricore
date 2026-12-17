@@ -194,7 +194,7 @@ export default function ReorderableLessonList({ module, lessons, onReorder, isSa
             <Icon name="menu" size={16} />
           </span>}
           <Link
-            to={`${portalBase()}/modules/${module._id}/lessons/${lesson._id}${search}`}
+            to={`${portalBase()}/course-content/${module._id}/lessons/${lesson._id}${search}`}
             className="lesson-row"
             onClick={(event) => {
               if (suppressClickRef.current) event.preventDefault();

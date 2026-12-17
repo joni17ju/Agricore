@@ -8,15 +8,15 @@ import { listPendingStudents } from '../services/userService.js';
 /**
  * Instructor navigation.
  *
- * Classroom features only. Course content, school years, game settings,
- * instructor accounts and reports belong to the administrator (AdminLayout).
+ * Classroom features and Course Content (modules, lessons, missions).
+ * School years, game rules, instructor accounts and reports belong to the administrator (AdminLayout).
  */
 const navGroups = (pendingCount) => [
   { label: 'Overview', items: [{ to: '/instructor', label: 'Dashboard', icon: 'dashboard', end: true }] },
   {
     label: 'Management',
     items: [
-      { to: '/instructor/modules', label: 'Lessons (view only)', icon: 'folder' },
+      { to: '/instructor/course-content', label: 'Course Content', icon: 'folder' },
       { to: '/instructor/roster', label: 'Roster and Enrollment', icon: 'users' },
       { to: '/instructor/requests', label: 'Account Requests', icon: 'user-check', badge: pendingCount },
       { to: '/instructor/sections', label: 'My sections', icon: 'layers' },

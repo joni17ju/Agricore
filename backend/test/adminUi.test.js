@@ -25,8 +25,8 @@ window.__mount = (at) => createRoot(document.getElementById('root')).render(
 );
 `;
 
-const ADMIN_ITEMS = ['Overview', 'Course content', 'Game settings', 'School years', 'Manage instructors', 'All sections', 'Reports', 'Activity log', 'System settings', 'Profile'];
-const INSTRUCTOR_ITEMS = ['Dashboard', 'Lessons (view only)', 'Roster and Enrollment', 'Account Requests', 'My sections', 'Student Performance', 'Leaderboard', 'Profile'];
+const ADMIN_ITEMS = ['Overview', 'Course Content', 'Game settings', 'School years', 'Manage instructors', 'All sections', 'Reports', 'Activity log', 'System settings', 'Profile'];
+const INSTRUCTOR_ITEMS = ['Dashboard', 'Course Content', 'Roster and Enrollment', 'Account Requests', 'My sections', 'Student Performance', 'Leaderboard', 'Profile'];
 const MOVED = ['School years', 'School Years', 'Game settings', 'Course access', 'Manage instructors', 'System settings', 'Reports', 'Activity log', 'All sections', 'Administrator'];
 
 let browser;
@@ -138,6 +138,20 @@ const clickText = (page, text, rootSelector = 'body') => page.evaluate(({ label,
 const pathOf = (page) => page.evaluate(() => document.querySelector('[data-test-path]')?.dataset.testPath ?? '');
 
 describe('the administrator on screen', { skip: !CHROME && 'Chrome not found' }, () => {
+  test('Course Content: old addresses redirect, the tabs read right on both sides', async () => {
+    for (const [role, from, to] of [['instructor', '/instructor/modules', '/instructor/course-content'], ['admin', '/admin/modules', '/admin/course-content']]) {
+      const { page, errors } = await open({ role, at: from });
+      await page.waitForFunction((target) => [...document.querySelectorAll('.sidebar a[aria-current="page"]')].some((a) => a.getAttribute('href') === target && a.textContent.includes('Course Content')), { timeout: 8000 }, to);
+      await waitText(page, 'Course Content');
+      const text = await textOf(page);
+      for (const tab of ['Modules', 'Lessons', 'Missions']) assert.ok(text.includes(tab), `${role} has the ${tab} tab`);
+      assert.equal(text.includes('Game rules'), role === 'admin', `${role}: Game rules tab is for the admin only`);
+      assert.ok(!/Manage Modules/.test(text), 'the old heading is gone');
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+  });
+
   test('menu items per role, in the same shell', async () => {
     const admin = await open({ role: 'admin', at: '/admin' });
     await waitText(admin.page, 'The whole school at a glance');
@@ -154,6 +168,9 @@ describe('the administrator on screen', { skip: !CHROME && 'Chrome not found' },
     for (const gone of MOVED) assert.ok(!teacherLabels.includes(gone), `instructor menu has no ${gone}`);
     const teacherShell = await teacher.page.evaluate(() => [...document.querySelector('.sidebar').classList].join(' ') + ' ' + [...document.querySelector('.sidebar').parentElement.classList].join(' '));
     assert.equal(adminShell, teacherShell, 'the same sidebar and shell classes');
+    const order = (await navLabels(teacher.page)).filter((l) => ['Course Content', 'Roster and Enrollment', 'Account Requests', 'My sections'].includes(l));
+    assert.deepEqual(order, ['Course Content', 'Roster and Enrollment', 'Account Requests', 'My sections'], 'menu order');
+    assert.ok(!/view only/i.test(teacherLabels), 'no view only wording in the menu');
     assert.deepEqual([...admin.errors, ...teacher.errors], []);
     await admin.page.close();
     await teacher.page.close();
@@ -212,7 +229,7 @@ describe('the administrator on screen', { skip: !CHROME && 'Chrome not found' },
     assert.doesNotMatch(await textOf(student.page), /Administrator/i);
     await student.page.close();
 
-    const out = await open({ role: null, at: '/admin/modules' });
+    const out = await open({ role: null, at: '/admin/course-content' });
     await waitText(out.page, 'Administrator Login');
     await out.page.close();
   });

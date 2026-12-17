@@ -33,7 +33,7 @@ export default function SyllabusContentNotice({ versions, moduleId, lessonId, ve
           </li>)}
         </ul>
       </details>}
-      {version && <p>Use <Link to={`${portalBase()}/modules${syllabusSearch(version._id)}`}>Manage Modules</Link> to create a draft for curriculum revisions.</p>}
+      {version && <p>Use <Link to={`${portalBase()}/course-content${syllabusSearch(version._id)}`}>Course Content</Link> to create a draft for curriculum revisions.</p>}
     </section>
   );
 }

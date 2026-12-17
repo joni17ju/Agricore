@@ -3,7 +3,7 @@
  * for people who may see the history, the drawer opens and closes with focus
  * handled, the filters are pressed buttons, "View versions" opens the
  * versions in the same drawer and Back returns, and the old Activity log
- * route goes to Manage modules.
+ * route goes to Course Content.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -183,9 +183,9 @@ describe('a module History button and drawer', { skip: !CHROME && 'Chrome is not
     });
   }
 
-  test('the old Activity log route goes to Manage modules and the menu item is gone', () => {
+  test('the old Activity log route goes to Course Content and the menu item is gone', () => {
     const router = fs.readFileSync(path.join(FRONTEND, 'src/routes/AppRouter.jsx'), 'utf8');
-    assert.match(router, /<Route path="activity" element=\{<Navigate to="\/instructor\/modules" replace \/>\} \/>/);
+    assert.match(router, /<Route path="activity" element=\{<Navigate to="\/instructor\/course-content" replace \/>\} \/>/);
     assert.ok(!router.includes('ActivityLogPage'));
     assert.ok(!fs.existsSync(path.join(FRONTEND, 'src/pages/instructor/ActivityLogPage.jsx')));
     assert.ok(!fs.readFileSync(path.join(FRONTEND, 'src/layouts/InstructorLayout.jsx'), 'utf8').includes('Activity log'));

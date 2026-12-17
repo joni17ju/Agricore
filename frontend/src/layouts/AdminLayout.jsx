@@ -12,7 +12,7 @@ export const adminNavGroups = [
   {
     label: 'Course',
     items: [
-      { to: '/admin/modules', label: 'Course content', icon: 'folder' },
+      { to: '/admin/course-content', label: 'Course Content', icon: 'folder' },
       { to: '/admin/game-settings', label: 'Game settings', icon: 'settings' },
       { to: '/admin/school-years', label: 'School years', icon: 'layers' },
     ],

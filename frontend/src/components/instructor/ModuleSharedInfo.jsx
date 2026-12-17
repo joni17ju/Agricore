@@ -1,7 +1,7 @@
 import Icon from '../common/Icon.jsx';
 import { EditorLineFull } from './EditorLine.jsx';
 
-export const SHARED_CONTENT_LABEL = 'Course content, shared by the department';
+export const SHARED_CONTENT_LABEL = 'Course Content, shared by the department';
 export const CARRY_OVER_NOTE = 'Modules carry over every school year. Only sections and student records change.';
 
 /**

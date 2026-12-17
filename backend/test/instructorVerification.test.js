@@ -484,28 +484,21 @@ describe('settings', () => {
 });
 
 describe('course content editing', () => {
-  test('a new teacher manages their sections but gets 403 on shared content (only the administrator edits it)', async () => {
+  test('a new teacher manages their sections and edits shared content, but not the admin only parts', async () => {
     await register();
     const { token } = (await verify(mail.codeFor(EMAIL))).body;
     assert.equal((await ctx.call('GET', '/sections/mine', { token })).status, 200, 'their own sections');
-    assert.equal((await ctx.call('GET', '/modules', { token })).status, 200, 'they can see and preview lessons');
+    assert.equal((await ctx.call('GET', '/modules', { token })).status, 200);
     const lesson = await ctx.models.Lesson.findOne().lean();
-    for (const [method, path, body] of [
-      ['POST', '/modules', { title: 'X', moduleNumber: 9 }],
-      ['PATCH', `/lessons/${lesson._id}`, { title: 'Y' }],
-      ['POST', '/missions', { title: 'Z' }],
-      ['PATCH', '/lessons/reorder', { moduleId: String(lesson.moduleId), lessonIds: [] }],
-    ]) {
-      const r = await ctx.call(method, path, { token, body });
-      assert.equal(r.status, 403, `${method} ${path}`);
-      assert.equal(r.body.message, 'You can view this module. Only the administrator can change shared course content.');
+    assert.equal((await ctx.call('PATCH', `/lessons/${lesson._id}`, { token, body: { title: 'Y' } })).status, 200);
+    for (const [method, path] of [['DELETE', `/lessons/${lesson._id}/permanent`], ['GET', '/game-settings/sections'], ['GET', '/terms']]) {
+      assert.equal((await ctx.call(method, path, { token })).status, 403, `${method} ${path}`);
     }
   });
 
-  test('even an instructor with the old Course access flag is not an editor', async () => {
+  test('the old Course access flag does not unlock admin only routes', async () => {
     await ctx.models.User.collection.updateOne({ _id: fx.teachA._id }, { $set: { canEditCourseContent: true } });
-    const lesson = await ctx.models.Lesson.findOne().lean();
-    const r = await ctx.call('PATCH', `/lessons/${lesson._id}`, { token: fx.tokens.teachA, body: { title: lesson.title } });
+    const r = await ctx.call('GET', '/game-settings/sections', { token: fx.tokens.teachA });
     assert.equal(r.status, 403, JSON.stringify(r.body));
   });
 });

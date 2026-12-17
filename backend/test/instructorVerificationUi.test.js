@@ -42,9 +42,9 @@ window.__mount = (name, at = '/') => {
         <ToastProvider>
           <Routes>
             <Route path="/instructor" element={<p>Instructor home</p>} />
-            <Route path="/instructor/modules" element={<ModulesOverviewPage />} />
-            <Route path="/instructor/modules/:moduleId" element={<ModuleLessonsPage />} />
-            <Route path="/instructor/modules/:moduleId/lessons/:lessonId" element={<LessonEditorPage />} />
+            <Route path="/instructor/course-content" element={<ModulesOverviewPage />} />
+            <Route path="/instructor/course-content/:moduleId" element={<ModuleLessonsPage />} />
+            <Route path="/instructor/course-content/:moduleId/lessons/:lessonId" element={<LessonEditorPage />} />
             <Route path="*" element={<Panel start={name} />} />
           </Routes>
         </ToastProvider>
@@ -343,22 +343,22 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
     ['GET', '/syllabus/overview', () => ({ body: { syllabus: null } })],
   ];
 
-  test('without content editing: no Add Module, Add Lesson, reorder or module settings; the note instead', async () => {
-    const { page, errors } = await open('login', course(false), { at: '/instructor/modules/m1', token: 'tok' });
+  test('an instructor manages Course Content: Add Lesson and reorder show, syllabus tools and delete for good do not', async () => {
+    const { page, errors } = await open('login', course(false), { at: '/instructor/course-content/m1', token: 'tok' });
     await waitText(page, 'First lesson');
     let text = await textOf(page);
-    assert.ok(text.includes('You can view this module. Only the administrator can change shared course content.'));
-    assert.equal(await buttonLike(page, /^Add Lesson$/), null);
-    assert.equal(await page.$('.lesson-row__grip'), null, 'no reorder handle');
-    assert.ok(!/Delete module|Module settings/i.test(text));
+    assert.ok(!/view only/i.test(text.replace(/preview only/gi, '')), 'no view only wording');
+    assert.ok(await buttonLike(page, /^Add Lesson$/), 'instructor can add a lesson');
+    assert.ok(await page.$('.lesson-row__grip'), 'instructor can reorder');
     await page.close();
 
-    const overview = await open('login', course(false), { at: '/instructor/modules', token: 'tok' });
-    await waitText(overview.page, 'Manage Modules');
+    const overview = await open('login', course(false), { at: '/instructor/course-content', token: 'tok' });
+    await waitText(overview.page, 'Course Content');
     await waitText(overview.page, 'No syllabus has been published yet.');
     text = await textOf(overview.page);
-    assert.ok(text.includes('You can view this module. Only the administrator can change shared course content.'));
-    assert.ok(!/Add (a )?module/i.test(text), 'no Add Module tile');
+    assert.ok(await overview.page.$('[aria-label="Add module"]'), 'Add Module tile');
+    assert.ok(/Modules/.test(text) && /Lessons/.test(text) && /Missions/.test(text), 'the tabs');
+    assert.ok(!/Game rules/.test(text), 'Game rules tab is admin only');
     assert.equal(await buttonLike(overview.page, /^(View Syllabus|Edit Curriculum|Version History|Batch Assignments|New Version)$/), null);
     assert.deepEqual([...errors, ...overview.errors], []);
     await overview.page.close();
@@ -368,9 +368,9 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
     const { page, errors } = await open('login', [
       ['GET', '/syllabus-versions', () => ({ body: [] })],
       ...course(true),
-    ], { at: '/instructor/modules/m1', token: 'tok' });
+    ], { at: '/instructor/course-content/m1', token: 'tok' });
     await waitText(page, 'First lesson');
-    assert.ok(!(await textOf(page)).includes('You can view this module. Only the administrator can change shared course content.'));
+    assert.ok(!(await textOf(page)).includes('Only an instructor or the administrator can change course content.'));
     assert.ok(await buttonLike(page, /^Add Lesson$/));
     assert.ok(await page.$('.lesson-row__grip'));
     assert.deepEqual(errors, []);
@@ -391,7 +391,8 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
       ['PATCH', '/lessons/l1', (body) => ({ body: { ...body, mediaAssets: [], currentVersion: 2 } })],
       ...course(true),
     ];
-    const { page, errors } = await open('login', routes, { at: '/instructor/modules?syllabus=v1', token: 'tok' });
+    const { page, errors } = await open('login', routes, { at: '/instructor/course-content?syllabus=v1', token: 'tok' });
+    page.on('dialog', (dialog) => dialog.accept()); // the leave warning, when the mock leaves the lesson unsaved
     try {
       await waitText(page, 'Original syllabus');
       await page.waitForSelector('.module-card__history');
@@ -416,9 +417,9 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
       const update = await page.evaluate(() => window.__calls.find((call) => call.method === 'PATCH' && call.path === '/lessons/l1'));
       assert.equal(update?.body.title, 'Improved lesson');
       assert.ok(await page.evaluate(() => window.__calls.filter((call) => call.method !== 'GET').every((call) => call.path === '/lessons/l1')));
-      await page.click('a[href="/instructor/modules/m1?syllabus=v1"]');
+      await page.click('a[href="/instructor/course-content/m1?syllabus=v1"]');
       await waitText(page, 'Edit Learning Content');
-      await page.click('a[href="/instructor/modules?syllabus=v1"]');
+      await page.click('a[href="/instructor/course-content?syllabus=v1"]');
       await page.waitForFunction(() => document.querySelector('.course-syllabus select')?.value === 'v1');
       assert.deepEqual(errors, []);
     } finally {
@@ -449,7 +450,7 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
       ] })],
       ...course(false),
     ];
-    const { page, errors } = await open('login', routes, { at: '/instructor/modules', token: 'tok' });
+    const { page, errors } = await open('login', routes, { at: '/instructor/course-content', token: 'tok' });
     try {
       await page.waitForSelector('.syllabus-card-lessons');
       const cards = () => page.$$eval('.module-grid article', (items) => items.map((card) => [
@@ -478,7 +479,7 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
       ...course(true),
       ['GET', '/modules/archived', () => ({ body: [] })],
     ];
-    const { page, errors } = await open('login', routes, { at: '/instructor/modules', token: 'tok' });
+    const { page, errors } = await open('login', routes, { at: '/instructor/course-content', token: 'tok' });
     try {
       const css = ['components/common/common.css', 'components/common/syllabus.css'];
       await page.addStyleTag({ content: css.map((file) => fs.readFileSync(path.join(FRONTEND, 'src', file), 'utf8')).join('\n') });
@@ -606,7 +607,7 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
         return { body: {} };
       }],
     ];
-    const { page, errors } = await open('login', routes, { at: '/instructor/modules', token: 'tok', width: 360 });
+    const { page, errors } = await open('login', routes, { at: '/instructor/course-content', token: 'tok', width: 360 });
     try {
       const closeDialog = async () => {
         await page.click('[role="dialog"] button[aria-label="Close"]');

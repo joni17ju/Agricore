@@ -62,6 +62,12 @@ const StudentPerformancePage = lazy(() => import('../pages/instructor/StudentPer
 const InstructorLeaderboardPage = lazy(() => import('../pages/instructor/InstructorLeaderboardPage.jsx'));
 const InstructorProfilePage = lazy(() => import('../pages/instructor/InstructorProfilePage.jsx'));
 
+/** /instructor/modules and /admin/modules (and what is under them) now live under /course-content. */
+function OldContentRedirect() {
+  const { pathname, search, hash } = useLocation();
+  return <Navigate to={`${pathname.replace(/^\/(instructor|admin)\/modules/, '/$1/course-content')}${search}${hash}`} replace />;
+}
+
 export default function AppRouter() {
   const location = useLocation();
   // One silent health ping per page load (warmUpServer ignores later calls), never awaited.
@@ -112,17 +118,19 @@ export default function AppRouter() {
           <Route element={<RequireRole role={ROLES.INSTRUCTOR} />}>
             <Route path="/instructor" element={<InstructorLayout />}>
               <Route index element={<InstructorDashboard />} />
-              <Route path="modules" element={<ModulesOverviewPage />} />
-              <Route path="modules/:moduleId" element={<ModuleLessonsPage />} />
-              <Route path="modules/:moduleId/lessons/:lessonId" element={<LessonEditorPage />} />
+              <Route path="course-content" element={<ModulesOverviewPage />} />
+              <Route path="course-content/:moduleId" element={<ModuleLessonsPage />} />
+              <Route path="course-content/:moduleId/lessons/:lessonId" element={<LessonEditorPage />} />
+              {/* Old addresses keep working. */}
+              <Route path="modules/*" element={<OldContentRedirect />} />
               <Route path="roster" element={<RosterPage />} />
               <Route path="requests" element={<AccountRequestsPage />} />
               {/* The activity log now lives in each module's History button. */}
-              <Route path="activity" element={<Navigate to="/instructor/modules" replace />} />
+              <Route path="activity" element={<Navigate to="/instructor/course-content" replace />} />
               {/* Moved to the administrator: old links go to the dashboard. */}
               <Route path="game-settings" element={<Navigate to="/instructor" replace />} />
               <Route path="school-years" element={<Navigate to="/instructor" replace />} />
-              <Route path="syllabus" element={<Navigate to="/instructor/modules" replace />} />
+              <Route path="syllabus" element={<Navigate to="/instructor/course-content" replace />} />
               <Route path="course-access" element={<Navigate to="/instructor" replace />} />
               <Route path="terms" element={<Navigate to="/instructor" replace />} />
               <Route path="sections" element={<SectionsPage />} />
@@ -136,12 +144,14 @@ export default function AppRouter() {
           <Route element={<RequireRole role={ROLES.ADMIN} />}>
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<AdminOverviewPage />} />
-              <Route path="modules" element={<ModulesOverviewPage />} />
-              <Route path="modules/:moduleId" element={<ModuleLessonsPage />} />
-              <Route path="modules/:moduleId/lessons/:lessonId" element={<LessonEditorPage />} />
+              <Route path="course-content" element={<ModulesOverviewPage />} />
+              <Route path="course-content/:moduleId" element={<ModuleLessonsPage />} />
+              <Route path="course-content/:moduleId/lessons/:lessonId" element={<LessonEditorPage />} />
+              {/* Old addresses keep working. */}
+              <Route path="modules/*" element={<OldContentRedirect />} />
               <Route path="game-settings" element={<GameSettingsPage />} />
               <Route path="school-years" element={<SchoolYearsPage />} />
-              <Route path="syllabus" element={<Navigate to="/admin/modules" replace />} />
+              <Route path="syllabus" element={<Navigate to="/admin/course-content" replace />} />
               <Route path="terms" element={<Navigate to="/admin/school-years" replace />} />
               <Route path="instructors" element={<ManageInstructorsPage />} />
               <Route path="sections" element={<SectionsPage />} />

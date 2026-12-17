@@ -38,7 +38,7 @@ export default function ModuleLessonsPage() {
   const navigate = useNavigate();
   const { data: structure, error, isLoading, reload } = useAsync(getCourseStructure, []);
   const syllabus = useSyllabusContent(isAdmin, structure);
-  const modulesPath = `${portalBase()}/modules${syllabus.search}`;
+  const modulesPath = `${portalBase()}/course-content${syllabus.search}`;
   const [addOpen, setAddOpen] = useState(false);
   const [isReordering, setIsReordering] = useState(false);
   const [moduleHistoryOpen, setModuleHistoryOpen] = useState(false);
@@ -63,7 +63,7 @@ export default function ModuleLessonsPage() {
 
   useDocumentTitle(entry ? `Module ${entry.module.moduleNumber}` : 'Module');
   useBreadcrumb(
-    entry ? [{ label: 'Modules', to: modulesPath }, { label: `Module ${entry.module.moduleNumber}: ${entry.module.title}` }] : null,
+    entry ? [{ label: 'Course Content', to: modulesPath }, { label: `Module ${entry.module.moduleNumber}: ${entry.module.title}` }] : null,
   );
 
   if ((isLoading && !structure) || syllabus.isLoading) return <LoadingState label="Loading lessons…" />;
@@ -82,7 +82,7 @@ export default function ModuleLessonsPage() {
         title={`Module ${module.moduleNumber}: ${module.title}`}
         subtitle={syllabus.scoped ? 'Edit Learning Content · select a mapped lesson to edit its content, media and missions.' : `${lessons.length} lesson${lessons.length === 1 ? '' : 's'} · select a lesson to edit its content, media and missions`}
         backTo={modulesPath}
-        backLabel="Back to modules"
+        backLabel="Back to Course Content"
         actions={canEdit ? (
           <>
             <Button variant="secondary" icon="clock" onClick={() => setModuleHistoryOpen(true)}>History</Button>
@@ -147,7 +147,7 @@ export default function ModuleLessonsPage() {
             contentBody: description.trim() ? `<p>${description.trim()}</p>` : '',
           });
           toast.success('Lesson created. Now add its content.');
-          navigate(`${portalBase()}/modules/${moduleId}/lessons/${lesson._id}${syllabus.search}`);
+          navigate(`${portalBase()}/course-content/${moduleId}/lessons/${lesson._id}${syllabus.search}`);
         }}
       />}
     </div>
@@ -217,7 +217,7 @@ function ModuleSettingsCard({ module, lessonCount, canChangeStructure, onSaved, 
     setIsDeleting(true);
     try {
       await deleteModule(module._id);
-      toast.success(`Module ${module.moduleNumber} archived. You can restore it from the Modules page.`);
+      toast.success(`Module ${module.moduleNumber} archived. You can restore it from Course Content.`);
       onDeleted();
     } catch (err) {
       // The server refuses a module that still has lessons; show its reason.
@@ -335,7 +335,7 @@ function ModuleSettingsCard({ module, lessonCount, canChangeStructure, onSaved, 
       <div className="row">
         <p className="text-sm text-muted" style={{ flex: 1, minWidth: 220 }}>
           {lessonCount === 0
-            ? 'This module has no lessons, so it can be archived. Students no longer see it, nothing is deleted, and you can restore it from the Modules page. Later modules are renumbered.'
+            ? 'This module has no lessons, so it can be archived. Students no longer see it, nothing is deleted, and you can restore it from Course Content. Later modules are renumbered.'
             : `This module has ${lessonCount} lesson${lessonCount === 1 ? '' : 's'}. Archive them first.`}
         </p>
         <Button

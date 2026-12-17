@@ -1,5 +1,6 @@
 import { lazy, Suspense, useId, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { CourseContentTabBar, LessonsTab, MissionsTab, RulesTab } from '../../components/instructor/CourseContentTabs.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { getCourseStructure } from '../../services/moduleService.js';
@@ -120,7 +121,7 @@ function CourseSyllabusOverview({ structure, canEdit, catalog, version, curricul
 
 /** Step 1 of module management: pick a module to edit. */
 export default function ModulesOverviewPage() {
-  useDocumentTitle('Manage Modules');
+  useDocumentTitle('Course Content');
   const { user } = useAuth();
   const canEdit = isAdminUser(user); // syllabus tools: admin only
   const canManage = canManageCourseContent(user);
@@ -129,9 +130,12 @@ export default function ModulesOverviewPage() {
   const [params, setParams] = useSearchParams();
   const selectedId = params.get('syllabus');
   const setSelectedId = (id) => setParams(syllabusSearch(id), { replace: true });
+  const requestedTab = params.get('tab');
+  const tab = requestedTab === 'rules' && !canEdit ? 'modules' : (['lessons', 'missions', 'rules'].includes(requestedTab) ? requestedTab : 'modules');
+  const setTab = (next) => setParams(next === 'modules' ? {} : { tab: next }, { replace: true });
   const [historyOf, setHistoryOf] = useState(null);
 
-  if (isLoading && !structure) return <LoadingState label="Loading modules…" />;
+  if (isLoading && !structure) return <LoadingState label="Loading Course Content…" />;
   if (error) return <ErrorState error={error} onRetry={reload} />;
 
   const versions = (catalog.data?.versions ?? []).filter(({ status }) => canEdit || status !== 'draft');
@@ -164,9 +168,15 @@ export default function ModulesOverviewPage() {
     <div className="page">
       <PageHeader
         eyebrow={COURSE_NAME}
-        title="Manage Modules"
-        subtitle="Browse the shared course or the curriculum mapped to a syllabus version."
+        title="Course Content"
+        subtitle="Modules, lessons and missions. Browse the shared course or the curriculum mapped to a syllabus version."
       />
+      <CourseContentTabBar value={tab} onChange={setTab} isAdmin={canEdit}
+        counts={{ modules: structure.length, lessons: structure.reduce((n, e) => n + e.lessons.length, 0), missions: structure.reduce((n, e) => n + e.lessons.reduce((m, l) => m + l.missions.length, 0), 0) }} />
+      {tab === 'lessons' && <LessonsTab structure={structure} />}
+      {tab === 'missions' && <MissionsTab structure={structure} />}
+      {tab === 'rules' && canEdit && <RulesTab />}
+      {tab === 'modules' && <>
       <CourseSyllabusOverview structure={structure} canEdit={canEdit} catalog={catalog}
         version={version} curriculum={curriculum} onSelect={setSelectedId} onVersionChange={updateVersion} />
       {!canManage && <ContentManagedNote />}
@@ -191,6 +201,7 @@ export default function ModulesOverviewPage() {
       </div>
       {canManage && !version && <div style={{ marginTop: 'var(--space-6)' }}><ArchivedList kind="module" onChanged={reload} /></div>}
       {canManage && historyOf && <ModuleHistoryDrawer canDownloadHistory={canManage} isOpen={Boolean(historyOf)} onClose={() => setHistoryOf(null)} module={historyOf} onRestored={reload} />}
+      </>}
     </div>
   );
 }

@@ -5,7 +5,7 @@ Students keep the words "Modules" and "Lessons". Nothing there changes.
 
 ## Audit (before this change)
 
-- The instructor menu showed "Lessons (view only)". Instructors could read modules and lessons only.
+- The instructor menu showed a read only lessons item. Instructors could read modules and lessons only.
 - Every write route used `requireContentEditor`, which let in only the admin.
 - Archive was done with `DELETE /modules/:id` and `DELETE /lessons/:id`. Nothing was ever deleted for good.
 - Game settings, the syllabus, school years and the activity log were admin only.
@@ -45,3 +45,8 @@ Yes = allowed. 403 = refused by the server.
 
 - Instructor: `/instructor/course-content`. Admin: `/admin/course-content`.
 - Old addresses `/instructor/modules` and `/admin/modules` redirect to the new ones.
+
+## Tabs inside Course Content
+
+Modules, Lessons, Missions, and Game rules (admin only, it opens the game settings page).
+Students keep "Modules" and "Lessons" in their own menu.
