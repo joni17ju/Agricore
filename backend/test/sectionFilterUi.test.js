@@ -104,10 +104,12 @@ for (const width of [360, 1366]) {
   });
 }
 
-test('production performance page keeps school year and section filters connected to analytics', () => {
+test('production performance page keeps its filters (section with its school year, module, dates, status) connected to the server numbers', () => {
+  // The Student Performance redesign: one filter row in the address bar; each section label carries its school year.
   const source = fs.readFileSync(path.join(FRONTEND, 'src/pages/instructor/StudentPerformancePage.jsx'), 'utf8');
-  assert.match(source, /termId: termId \|\| undefined/);
-  assert.match(source, /setYearChoice\(value\); setSectionId\(''\);/);
-  assert.match(source, /<SectionFilter sections=\{data\.sections\} value=\{sectionId\} onChange=\{setSectionId\} allLabel="Filter by Section" \/>/);
-  assert.match(source, /value=\{data\.summary\.totalStudents\}/);
+  assert.match(source, /const filters = readFilters\(params\);/);
+  assert.match(source, /useAsync\(\(\) => getStudentPerformancePage\(filters\), \[filterKey\]\)/);
+  assert.match(source, /<FilterBar\s+options=\{data\.options\}/);
+  const server = fs.readFileSync(path.join(FRONTEND, '../backend/utils/studentPerformance.js'), 'utf8');
+  assert.match(server, /sections: sections\.map\(\(s\) => \(\{ id: String\(s\._id\), label: formatSectionLabel\(s\) \}\)\)/);
 });

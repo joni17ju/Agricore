@@ -31,7 +31,11 @@ export default function AdminReportsPage() {
   if (isLoading || !data) return <LoadingState label="Loading reports..." />;
   return (
     <div className="page admin-page">
-      <PageHeader title="Reports" subtitle="Progress across all sections. Download any list as a CSV file for Excel." />
+      <PageHeader
+        title="Reports"
+        subtitle="Progress across all sections. Download any list as a CSV file for Excel."
+        actions={<Button to="/admin/performance" variant="secondary" className="btn-touch" icon="trend-up">Open Student Performance</Button>}
+      />
       <Card title="Progress per section" icon="layers" actions={<ExportButton type="sections" />}>
         {data.sections.length === 0 ? <EmptyState title="No sections yet" message="Sections will show here once they are made." /> : (
           <ul className="course-access-list">

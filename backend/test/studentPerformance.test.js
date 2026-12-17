@@ -146,3 +146,31 @@ describe('the Student Performance endpoint', () => {
     assert.equal((await get('/performance/export.csv', fx.tokens.ana)).status, 403);
   });
 });
+
+describe('panel and page words: counts, singular and plural', async () => {
+  const detail = await import('../../frontend/src/components/instructor/studentDetail/detailText.js');
+  const perf = await import('../../frontend/src/components/instructor/performance/performanceText.js');
+  test('the student panel', () => {
+    assert.equal(detail.countOf(1, 25), '1 of 25');
+    assert.equal(detail.attemptsText(1), '1 attempt');
+    assert.equal(detail.attemptsText(3), '3 attempts');
+    assert.equal(detail.badgesLine(1), '1 badge');
+    assert.equal(detail.badgesLine(0), '0 badges');
+    assert.equal(detail.lastActiveLine(22), 'Last active 22 days ago');
+    assert.equal(detail.lastActiveLine(1), 'Last active yesterday');
+    assert.equal(detail.lastActiveLine(null), 'Not active yet');
+    assert.equal(detail.scoreText(null), 'No score yet');
+    assert.deepEqual(detail.summaryTiles({ progressPercent: 4, averageScore: 52, levelsPassed: 1, levelsTotal: 25, xp: 1200, badges: [] }).map((t) => t.label), ['Overall progress', 'Average score', 'Mission levels passed', 'XP and badges']);
+  });
+  test('Student Performance', () => {
+    assert.equal(perf.tries(1), '1 try');
+    assert.equal(perf.tries(2), '2 tries');
+    const tiles = perf.performanceTiles({ students: 2, averageScore: 80, scoredStudents: 1, firstTryPassRate: 50, firstTries: 1, attempts: 3, levelsPassed: 1, levelsTotal: 25, needHelp: 1, topScore: null });
+    assert.deepEqual(tiles.map((t) => t.label), ['Average score', 'First try pass rate', 'Mission attempts', 'Mission levels passed', 'Students who need help', 'Top score']);
+    assert.equal(tiles[0].help, '1 student with scores');
+    assert.equal(tiles[1].help, 'Passed on the first of 1 try');
+    assert.equal(tiles[3].display, '1 of 25');
+    assert.equal(perf.heatCellText({ level: 2, passed: 1, students: 1, percent: 100 }, 3), 'Module 3, level 2: 100% passed (1 of 1 student)');
+    assert.equal(perf.triesSummary([{ firstTry: 1, afterRetries: 0, notYet: 0 }]), 'Of 1 student level tried: 1 passed on the first try, 0 after retries, 0 not passed yet.');
+  });
+});

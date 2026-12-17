@@ -30,7 +30,6 @@ export const buildAdminNav = (pendingCount = 0) => [
   {
     label: 'Reports',
     items: [
-      { to: '/admin/performance', label: 'Student Performance', icon: 'trend-up' },
       { to: '/admin/reports', label: 'Reports', icon: 'chart' },
       { to: '/admin/activity', label: 'Activity log', icon: 'clock' },
     ],

@@ -200,6 +200,31 @@ function payload(params) {
   };
 }
 
+/** A Student Performance answer like the server's, built on the dashboard rows. */
+function perfPayload() {
+  const base = payload(new URLSearchParams());
+  const id = (i) => `aaaaaaaaaaaaaaaaaaaaaa${String(i).padStart(2, '0')}`;
+  const people = (list) => list.map((r) => ({ id: r.id, name: r.name, initials: 'S', avatarColor: 1, avatar: null, section: r.section, averageScore: r.averageScore, status: r.status, statusLabel: r.statusLabel, reason: r.reason }));
+  return {
+    refreshedAt: base.refreshedAt,
+    filters: {},
+    options: base.options,
+    rule: { passMark: 70 },
+    kpis: { students: 12, averageScore: 78, scoredStudents: 11, firstTryPassRate: 61, firstTries: 33, attempts: 40, levelsPassed: 36, levelsTotal: 120, needHelp: 3, topScore: { score: 98, name: 'Student 05', id: id(4) }, passMark: 70 },
+    statusCounts: base.statusCounts,
+    chartSections: [{ id: 's1', label: 'BSA 1-A' }, { id: 's2', label: 'BSA 1-B' }],
+    byModule: base.modules.map((m) => ({ moduleId: m.moduleId, moduleNumber: m.moduleNumber, title: m.title, average: m.averageScore, bySection: { s1: m.averageScore, s2: m.averageScore - 5 } })),
+    trend: Array.from({ length: 8 }, (_, i) => ({ week: new Date(Date.now() - (7 - i) * 7 * 86400000).toISOString().slice(0, 10), average: i < 3 ? null : 70 + i, tries: i < 3 ? 0 : 4 })),
+    heatmap: base.modules.map((m, mi) => ({ moduleId: m.moduleId, moduleNumber: m.moduleNumber, title: m.title, levels: [1, 2, 3].map((l) => ({ missionId: id(50 + mi * 3 + l), level: l, lessonNumber: l, passed: 6 - l, students: 12, percent: Math.round(((6 - l) / 12) * 100) })) })),
+    triesByModule: base.modules.map((m) => ({ moduleId: m.moduleId, moduleNumber: m.moduleNumber, title: m.title, firstTry: 8, afterRetries: 3, notYet: 2 })),
+    scoreBuckets: base.scoreBuckets,
+    topPerformers: people(base.table.rows.slice(4, 9)),
+    toSupport: people(base.table.rows.slice(0, 3)),
+    level: null,
+    table: base.table,
+  };
+}
+
 async function open({ width = 1366, at = '/instructor', empty = false } = {}) {
   const page = await browser.newPage();
   const errors = [];
@@ -211,7 +236,7 @@ async function open({ width = 1366, at = '/instructor', empty = false } = {}) {
     else request.abort();
   });
   await page.goto('http://app.test/');
-  await page.evaluate(({ src, detailSrc, isEmpty }) => {
+  await page.evaluate(({ src, detailSrc, perf, isEmpty }) => {
     localStorage.clear();
     sessionStorage.clear();
     const payloadOf = new Function(`return ${src}`)();
@@ -236,13 +261,20 @@ async function open({ width = 1366, at = '/instructor', empty = false } = {}) {
       } else if (/^\/students\/[a-f0-9]{24}\/reminder$/.test(route) && options.method === 'POST') {
         window.__reminders += 1;
         result = { sent: true, message: 'Reminder sent to Student.', body: 'Hi Student, your instructor invites you to continue Module 1 in AgriCore.', nextAllowedAt: new Date(Date.now() + 86400000).toISOString() };
+      } else if (route === '/performance') {
+        const level = parsed.searchParams.get('level');
+        result = { ...perf, level: level ? { missionId: level, label: 'Module 1, level 2' } : null };
+      } else if (route === '/users' && parsed.searchParams.get('role') === 'student' && parsed.searchParams.get('sectionId') !== 's1') {
+        result = [];
+      } else if (route === '/users' && parsed.searchParams.get('role') === 'student') {
+        result = payloadOf(new URLSearchParams()).table.rows.slice(0, 3).map((r, i) => ({ _id: r.id, role: 'student', status: 'active', firstName: 'Student', lastName: `0${i + 1}`, sectionId: 's1', schoolId: `2026-000${i}` }));
       } else if (route === '/account-requests') result = { requests: [] };
       else if (route === '/sections/mine') result = [];
       else if (route === '/notifications/unread-count') result = { count: 0 };
       else if (route === '/health') result = { status: 'ok' };
       return new Response(JSON.stringify(result), { status: 200, headers: { 'Content-Type': 'application/json' } });
     };
-  }, { src: payload.toString(), detailSrc: detailStub.toString(), isEmpty: empty });
+  }, { src: payload.toString(), detailSrc: detailStub.toString(), perf: perfPayload(), isEmpty: empty });
   await page.addStyleTag({ content: styles });
   await page.addScriptTag({ content: bundle });
   await page.evaluate((to) => window.__mount(to), at);
@@ -290,6 +322,8 @@ describe('the Class Dashboard on screen', { skip: !CHROME && 'Chrome not found' 
     await page.waitForFunction(() => window.__loc.includes('section=s2'));
     await page.waitForFunction(() => document.querySelector('[data-kpi="students"] .cd-kpi__value')?.innerText === '2');
     await page.select('#cd-f-section', '');
+    // One change at a time: each builds on the address of the last render.
+    await page.waitForFunction(() => !window.__loc.includes('section='));
     await page.select('#cd-f-status', '');
     await waitText(page, '1 to 10 of 12');
     await clickText(page, '.cd-sort', 'Average score');
@@ -369,6 +403,44 @@ describe('the Class Dashboard on screen', { skip: !CHROME && 'Chrome not found' 
     assert.equal(Math.round(box.w), 360);
     assert.ok(box.sw <= 360, 'no sideways scroll');
     assert.equal(await page.$eval('.sd-head .student-avatar', (el) => el.getBoundingClientRect().width), 56);
+    await page.close();
+  });
+
+  test('Student Performance: tiles, charts, a heatmap cell filters the table, a top performer opens the panel', async () => {
+    const { page, errors } = await open({ at: '/instructor/performance' });
+    await waitText(page, 'How each student and section is performing in assessments and missions');
+    await page.waitForFunction(() => document.querySelectorAll('.cd-kpi').length === 6 && document.querySelector('[data-chart="sp-people"]'));
+    const text = await textOf(page);
+    for (const words of ['First try pass rate', 'Mission attempts', 'Students who need help', 'Top score', 'Average score by module', 'Score trend', 'Mission level pass rate', 'First try or retry', 'Score distribution', 'Top performers', 'Students to support', 'First try pass rate']) assert.ok(text.includes(words), words);
+    await page.waitForSelector('.sp-heat__cell');
+    assert.match(await page.$eval('.sp-heat__cell', (el) => el.getAttribute('aria-label')), /Module 1, level 1: 42% passed \(5 of 12 students\)/);
+    await page.click('.sp-heat tbody tr:first-child td:nth-of-type(2) .sp-heat__cell');
+    await page.waitForFunction(() => window.__loc.includes('level='));
+    await waitText(page, 'Showing students who have not passed Module 1, level 2.');
+    await clickText(page, '.sp-person', 'Student 05');
+    await panelName(page, 'Student 05');
+    assert.ok((await page.evaluate(() => window.__calls)).some((c) => /^\/students\/[a-f0-9]{24}\/detail\?list=performance.*level=/.test(c)), 'the arrows follow the filtered table');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('.sd-drawer'));
+    await page.click('.cd-table tbody tr .cd-namebtn');
+    await panelName(page, 'Student 01');
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  test('the roster opens the same panel from a row or a name', async () => {
+    const { page, errors } = await open({ at: '/instructor/roster' });
+    await page.waitForSelector('.cell-userbtn', { timeout: 20000 });
+    await page.click('.cell-userbtn');
+    await panelName(page, 'Student 01');
+    assert.ok((await page.evaluate(() => window.__calls)).some((c) => /detail\?list=roster/.test(c)));
+    assert.ok(!(await textOf(page)).includes('View in roster'), 'no link to the page it is already on');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('.sd-drawer'));
+    assert.match(await page.evaluate(() => document.activeElement?.className ?? ''), /cell-userbtn/, 'focus returns to the name');
+    await page.evaluate(() => document.querySelectorAll('tbody tr')[1]?.querySelector('td:nth-last-child(3)')?.click());
+    await panelName(page, 'Student 02');
+    assert.deepEqual(errors, []);
     await page.close();
   });
 
