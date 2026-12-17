@@ -99,6 +99,12 @@ for (const entry of visuals) {
   if (!seed || !lesson) { fail(`${where}: no such lesson`); continue; }
   if (!['activity', 'analysis'].includes(entry.stage)) fail(`${where}: only Activity and Analysis cards change`);
   if (!(seed[entry.stage] ?? []).some((card) => card.id === entry.replaces)) fail(`${where}: replaces "${entry.replaces}", which is not a card of that step`);
+  if (entry.removes && !(seed[entry.stage] ?? []).some((card) => card.id === entry.removes)) fail(`${where}: removes "${entry.removes}", which is not a card of that step`);
+  if (entry.removes) {
+    const left = (seed[entry.stage] ?? []).length - visuals.filter((other) => other.module === entry.module && other.lesson === entry.lesson && other.stage === entry.stage && other.removes).length;
+    if (left < RANGES[entry.stage][0]) fail(`${where}: the step would keep only ${left} cards`);
+  }
+  if (!entry.card) { fail(`${where}: the cards it is built from were not found`); continue; }
   const key = `${entry.module}:${entry.lesson}:${entry.stage}:${entry.replaces}`;
   if (seen.has(key)) fail(`${where}: replaces the same card twice (the card count would change)`);
   seen.add(key);
