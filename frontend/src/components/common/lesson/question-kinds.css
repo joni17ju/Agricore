@@ -159,3 +159,7 @@
 @media (prefers-reduced-motion: reduce) {
   .qk-celebrate .four-a-feedback__title svg { animation: none; }
 }
+
+/* Pictures stay a comfortable size on wide screens, so Check stays close. */
+.qk-picture,
+.qk-spot { width: 100%; max-width: 40rem; justify-self: center; }
