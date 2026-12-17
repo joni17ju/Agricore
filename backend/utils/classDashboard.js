@@ -351,12 +351,12 @@ export function normalizeQuery(query = {}) {
 /** Two letters for the initials circle. */
 export const initialsOf = (u) => `${(u?.firstName ?? '').trim()[0] ?? ''}${(u?.lastName ?? '').trim()[0] ?? ''}`.toUpperCase() || '?';
 
-/** A stable color (0 to 7) for a student's initials circle, from the id, so it never changes between pages. */
+/** A stable color (0 to 5, the frontend AVATAR_TONES) for a student's initials circle, from the id, so it never changes between pages. */
 export function avatarColorOf(id) {
   const text = String(id ?? '');
   let hash = 0;
   for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
-  return hash % 8;
+  return hash % 6;
 }
 
 /** The address of a student's picture (served by GET /api/students/:id/avatar), or null without one. */

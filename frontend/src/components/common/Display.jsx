@@ -31,16 +31,16 @@ export function XPPill({ xp, prefix = '', animate = true, className = '' }) {
   );
 }
 
-const AVATAR_TONES = ['green', 'teal', 'amber', 'blue', 'rose', 'olive'];
+export const AVATAR_TONES = ['green', 'teal', 'amber', 'blue', 'rose', 'olive'];
 
 /**
  * Initials avatar, or the user's uploaded picture when `src` is given.
  * `src` is the user record's optional avatarUrl (a data URL in the prototype);
  * without it this falls back to the coloured initials exactly as before.
  */
-export function Avatar({ firstName = '', lastName = '', size = 36, className = '', src = null }) {
-  const initials = `${firstName[0] ?? ''}${lastName[0] ?? ''}`.toUpperCase();
-  const tone = AVATAR_TONES[(initials.charCodeAt(0) + (initials.charCodeAt(1) || 0)) % AVATAR_TONES.length];
+export function Avatar({ firstName = '', lastName = '', size = 36, className = '', src = null, initials: given = null, tone: toneIndex = null, onError }) {
+  const initials = given ?? `${firstName[0] ?? ''}${lastName[0] ?? ''}`.toUpperCase();
+  const tone = Number.isInteger(toneIndex) ? AVATAR_TONES[toneIndex % AVATAR_TONES.length] : AVATAR_TONES[(initials.charCodeAt(0) + (initials.charCodeAt(1) || 0)) % AVATAR_TONES.length];
   if (src) {
     return (
       <img
@@ -51,6 +51,8 @@ export function Avatar({ firstName = '', lastName = '', size = 36, className = '
         className={`avatar avatar--photo ${className}`}
         style={{ width: size, height: size }}
         aria-hidden="true"
+        loading="lazy"
+        onError={onError}
       />
     );
   }

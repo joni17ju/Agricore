@@ -31,6 +31,8 @@ export default function Modal({
   label,
   // "drawer": slides in from the right edge, full height (same focus trap and Esc).
   placement = 'center',
+  // Extra class on the dialog surface (for a drawer with its own sizes).
+  className = '',
 }) {
   const [isRendered, setIsRendered] = useState(isOpen);
   // Unique per dialog, so two dialogs open at once never share a title id.
@@ -103,7 +105,7 @@ export default function Modal({
     >
       <div
         ref={dialogRef}
-        className={`modal modal--${size} ${placement === 'drawer' ? 'modal--drawer' : ''} ${bare ? 'modal--bare' : ''}`}
+        className={`modal modal--${size} ${placement === 'drawer' ? 'modal--drawer' : ''} ${bare ? 'modal--bare' : ''} ${className}`}
         role="dialog"
         aria-modal="true"
         // Without a rendered title there is nothing to point aria-labelledby at.

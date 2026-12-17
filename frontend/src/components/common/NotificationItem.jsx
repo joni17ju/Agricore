@@ -18,6 +18,7 @@ export const NOTIFICATION_STYLES = {
   'student-at-risk': { icon: 'alert', tone: 'amber' },
   'account-request': { icon: 'user-plus', tone: 'amber' },
   'account-approved': { icon: 'check-circle', tone: 'indigo' },
+  reminder: { icon: 'bell', tone: 'green' },
 };
 
 const FALLBACK = { icon: 'bell', tone: 'neutral' };
