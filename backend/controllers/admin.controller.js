@@ -12,9 +12,13 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const fullName = (u) => `${u.firstName} ${u.lastName}`.trim();
 const notArchived = { archivedAt: null };
 
+/** Ids of the student accounts. Records kept from an account that is no longer a student must never be counted. */
+const studentIdList = async () => (await User.find({ role: 'student' }).select('_id').lean()).map((u) => u._id);
+
 /** GET /api/admin/overview: school wide counts and the latest changes. */
 export async function overview(req, res) {
   const since = new Date(Date.now() - WEEK_MS);
+  const studentIds = await studentIdList();
   const [students, instructors, admins, sections, modules, lessons, active, recent] = await Promise.all([
     User.countDocuments({ role: 'student', status: 'active' }),
     User.countDocuments({ role: 'instructor', status: 'active' }),
@@ -22,7 +26,7 @@ export async function overview(req, res) {
     Section.countDocuments({}),
     Module.countDocuments(notArchived),
     Lesson.countDocuments(notArchived),
-    MissionAttempt.distinct('studentId', { attemptedAt: { $gte: since } }),
+    MissionAttempt.distinct('studentId', { studentId: { $in: studentIds }, attemptedAt: { $gte: since } }),
     ActivityLog.find().sort({ at: -1 }).limit(8).lean(),
   ]);
   res.json({
@@ -279,7 +283,7 @@ async function moduleReport() {
     Lesson.find({ ...notArchived, isPublished: { $ne: false } }).select('moduleId').lean(),
   ]);
   const students = await User.countDocuments({ role: 'student', status: 'active' });
-  const done = await Progress.aggregate([{ $match: { status: 'completed' } }, { $group: { _id: '$lessonId', n: { $sum: 1 } } }]);
+  const done = await Progress.aggregate([{ $match: { status: 'completed', studentId: { $in: await studentIdList() } } }, { $group: { _id: '$lessonId', n: { $sum: 1 } } }]);
   const doneBy = new Map(done.map((d) => [String(d._id), d.n]));
   const lessonsOf = (id) => lessons.filter((l) => String(l.moduleId) === String(id));
   const allLessons = await Lesson.find({ ...notArchived, isPublished: { $ne: false } }).select('_id moduleId').lean();
@@ -292,6 +296,7 @@ async function moduleReport() {
 
 async function leaderboardReport(limit = 20) {
   const top = await MissionAttempt.aggregate([
+    { $match: { studentId: { $in: await studentIdList() } } },
     { $group: { _id: '$studentId', xp: { $sum: '$xpEarned' } } },
     { $sort: { xp: -1 } },
     { $limit: limit * 3 },

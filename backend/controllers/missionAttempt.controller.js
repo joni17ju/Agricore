@@ -71,6 +71,8 @@ export async function listMissionAttempts(req, res) {
   const filter = {};
   if (req.query.studentId) filter.studentId = toObjectId(req.query.studentId, 'studentId');
   if (req.query.missionId) filter.missionId = toObjectId(req.query.missionId, 'missionId');
+  // Records kept from an account that is no longer a student are not listed.
+  if (!req.query.studentId && req.user?.role !== 'student') filter.studentId = { $in: (await User.find({ role: 'student' }).select('_id').lean()).map((u) => u._id) };
   // Records by term (the first term also holds attempts from before terms existed).
   if (req.query.termId) Object.assign(filter, await termFilter(toObjectId(req.query.termId, 'termId')));
   res.json(await MissionAttempt.find(filter).sort({ attemptedAt: -1 }).lean());

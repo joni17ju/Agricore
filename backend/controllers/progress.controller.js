@@ -1,4 +1,4 @@
-import { PROGRESS_STATUSES, Progress } from '../models/index.js';
+import { PROGRESS_STATUSES, Progress, User } from '../models/index.js';
 import { httpError, toObjectId } from '../utils/http.js';
 import { assertStudentLessonAccessible } from '../utils/studentCurriculum.js';
 import { studentSyllabusScope } from '../utils/studentSyllabus.js';
@@ -8,6 +8,8 @@ export async function listProgress(req, res) {
   const filter = {};
   if (req.query.studentId) filter.studentId = toObjectId(req.query.studentId, 'studentId');
   if (req.query.lessonId) filter.lessonId = toObjectId(req.query.lessonId, 'lessonId');
+  // Records kept from an account that is no longer a student are not listed.
+  if (!req.query.studentId && req.user?.role !== 'student') filter.studentId = { $in: (await User.find({ role: 'student' }).select('_id').lean()).map((u) => u._id) };
   if (req.user?.role === 'student') {
     const syllabus = await studentSyllabusScope(req.user);
     if (syllabus) filter.lessonId = { $in: [...syllabus.lessonIds] };
