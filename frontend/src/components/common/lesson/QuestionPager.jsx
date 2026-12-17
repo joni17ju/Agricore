@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import Button from '../Button.jsx';
-import Icon from '../Icon.jsx';
 
 const SWIPE = 60;
 // Gestures that start on these belong to them, not to the pager.
@@ -97,7 +96,7 @@ export default function QuestionPager({ questions, isCorrect, renderCard, contin
                     aria-label={`Question ${position + 1}, ${right ? 'answered correctly' : 'not answered yet'}`}
                     onClick={() => go(position)}
                   >
-                    <span className="four-a-dot__mark" aria-hidden="true">{right && <Icon name="check" size={12} />}</span>
+                    <span className="four-a-dot__mark" aria-hidden="true" />
                   </button>
                 </li>
               );

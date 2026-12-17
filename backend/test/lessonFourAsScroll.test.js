@@ -15,6 +15,7 @@ import { after, before, describe, test } from 'node:test';
 
 const FRONTEND = fs.realpathSync.native(path.resolve(new URL('../../frontend', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')));
 const CHROME = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => p && fs.existsSync(p));
+const SRC = FRONTEND.replace(/\\/g, '/') + '/src';
 const css = (rel) => fs.readFileSync(path.join(FRONTEND, 'src', rel), 'utf8');
 const SHEETS = ['styles/tokens.css', 'styles/base.css', 'components/common/common.css', 'components/common/lesson/lesson.css', 'components/common/lesson/lesson-layout.css', 'components/common/lesson/four-a-steps.css'];
 const ORIGIN = 'http://agricore.test/lesson';
@@ -30,7 +31,7 @@ before(async () => {
   const entry = path.join(dir, 'four-a-scroll-entry.jsx');
   fs.writeFileSync(entry, `import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
-import LessonDocument, { LessonFooter } from '../../../src/components/common/lesson/LessonDocument.jsx';
+import LessonDocument, { LessonFooter } from '${SRC}/components/common/lesson/LessonDocument.jsx';
 const card = (id) => ({ id, heading: 'Card ' + id, prompt: 'Pick one.', options: [{ id: 'a', text: 'First' }, { id: 'b', text: 'Second' }] });
 const text = (word, n) => Array.from({ length: n }, () => '<p>' + (word + ' ').repeat(40) + '</p>').join('');
 const fourAs = {
@@ -155,10 +156,19 @@ describe('4 A\'s lesson on one page', { skip: !CHROME }, () => {
       id: section.id,
       seen: [...section.querySelectorAll('.four-a-card')].filter((el) => getComputedStyle(el).visibility === 'visible').length,
       dots: section.querySelectorAll('.four-a-dot').length,
-      small: [...section.querySelectorAll('.four-a-dot')].filter((el) => el.offsetWidth < 48 || el.offsetHeight < 48).length,
+      small: [...section.querySelectorAll('.four-a-dot')].filter((el) => el.offsetWidth < 24 || el.offsetHeight < 32).length,
     })));
     assert.deepEqual(view.map((v) => [v.seen, v.dots, v.small]), [[1, 0, 0], [1, 2, 0], [0, 0, 0], [1, 2, 0]]);
     assert.equal(await tab.$('#activity .four-a-pager[role="group"]'), null);
+    const look = await tab.evaluate(() => {
+      const marks = [...document.querySelectorAll('#analysis .four-a-dot__mark')].map((m) => m.getBoundingClientRect());
+      const count = document.querySelector('#analysis .four-a-pager__count');
+      return { sizes: marks.map((r) => Math.round(r.width)), gap: Math.round(marks[1].left - marks[0].right), font: getComputedStyle(count).fontSize, countToDots: Math.round(marks[0].top - count.getBoundingClientRect().bottom) };
+    });
+    assert.deepEqual(look.sizes, [10, 8], 'current dot 10px, others 8px');
+    assert.ok(look.gap >= 6 && look.gap <= 12, `visible gap ${look.gap}px`);
+    assert.equal(look.font, '14px');
+    assert.ok(look.countToDots <= 12, `count to dots ${look.countToDots}px`);
     await tab.close();
   });
 

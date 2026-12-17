@@ -250,32 +250,39 @@
 .four-a-pager__dots-area {
   display: grid;
   justify-items: center;
-  gap: 0.25rem;
+  gap: 0;
+  margin-top: -0.5rem;
 }
 
 .four-a-pager__count {
   margin: 0;
-  color: var(--text-body, #24382c);
-  font-size: 1rem;
+  color: var(--ink-muted, #5b6b60);
+  font-size: 0.875rem;
   font-weight: 600;
+  line-height: 1.2;
 }
 
 .four-a-pager__dots {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
+  gap: 0;
+  margin: -4px 0 0;
+  padding: 0 3px;
   list-style: none;
 }
 
-/* The dot is small; its tap area is a full target. */
+/*
+ * The dot is small and close to the next one; its invisible tap area is 24 by
+ * 32px (overlapping its neighbours by 3px on each side). Back and Next stay the
+ * main way to move; the dots are a shortcut.
+ */
 .four-a-dot {
   display: grid;
   place-items: center;
-  width: var(--four-a-target);
-  height: var(--four-a-target);
+  width: 24px;
+  height: 32px;
+  margin: 0 -3px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -283,22 +290,21 @@
   cursor: pointer;
 }
 
+/* Not answered: a hollow ring. Answered right: filled. Current: a bit larger with a thin outer ring. */
 .four-a-dot__mark {
-  display: grid;
-  place-items: center;
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--green-700, #0f7a3a);
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--green-700, #0f7a3a);
   border-radius: 50%;
-  color: #fff;
+  background: transparent;
 }
 
-.four-a-dot.is-done .four-a-dot__mark { width: 18px; height: 18px; background: var(--green-700, #0f7a3a); }
+.four-a-dot.is-done .four-a-dot__mark { background: var(--green-700, #0f7a3a); }
 .four-a-dot.is-current .four-a-dot__mark {
-  width: 22px;
-  height: 22px;
-  background: var(--green-700, #0f7a3a);
-  box-shadow: 0 0 0 3px var(--green-200, #b9ebcb);
+  width: 10px;
+  height: 10px;
+  box-shadow: 0 0 0 2px var(--surface, #fff), 0 0 0 3.5px var(--green-700, #0f7a3a);
 }
 
 /* Holds its height before "Next" appears, so the page below stays put. */
@@ -312,7 +318,7 @@
 .four-a-pager__next { margin-left: auto; }
 
 .four-a-pager:focus-visible,
-.four-a-dot:focus-visible { outline: 3px solid var(--green-500, #22b35e); outline-offset: 2px; }
+.four-a-dot:focus-visible { outline: 3px solid var(--green-500, #22b35e); outline-offset: -2px; border-radius: 8px; }
 .four-a-card {
   display: grid;
   gap: 1rem;
