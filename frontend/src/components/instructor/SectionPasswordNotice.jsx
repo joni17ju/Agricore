@@ -94,13 +94,13 @@ export function ClosedSectionsPrompt() {
 }
 
 /** The exact reminder for a section on the school's temporary password. */
-export const temporaryPasswordText = (sectionLabel) => `Your section ${sectionLabel} uses the temporary password 1234. Change it before sharing it with students.`;
+export const temporaryPasswordText = (sectionLabel) => `Your section ${sectionLabel} still uses a temporary password. Change it before sharing it with students.`;
 
 /**
  * One line per section still on the temporary password (dashboard and My
  * sections), with a "Temporary" label and Change password. It goes away once
- * the password is changed. The password itself is never sent by the server:
- * 1234 is the school's known starting password.
+ * the password is changed. The password itself is never sent by the server and
+ * never shown on any page.
  */
 export function TemporaryPasswordBanner({ sections, onChange }) {
   const navigate = useNavigate();

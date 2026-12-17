@@ -58,6 +58,17 @@ export async function getStudentCurriculumState(student) {
   const passed = new Set(attempts.filter((attempt) => attempt.isPassed).map((attempt) => String(attempt.missionId)));
   const completed = new Map(progress.map((record) => [String(record.lessonId), record.status === 'completed']));
 
+  const { accessibleLessons, accessibleMissions } = curriculumChain({ modules, lessons, missions, lessonsById, passed, completed });
+  return { accessibleLessons, accessibleMissions, lessonsById, modulesById };
+}
+
+/**
+ * The unlock chain, pure: which lessons and levels a student can reach, which lessons count as
+ * done (done AND reachable, the same as the frontend's LESSON_STATE.COMPLETED) and which modules are
+ * cleared. `modules` must be in module order. `passed` holds passed mission ids, `completed` maps a
+ * lesson id to true when its progress row is completed. Used by the gate and the Class Dashboard.
+ */
+export function curriculumChain({ modules, lessons, missions, lessonsById, passed, completed }) {
   const lessonsByModule = new Map(modules.map((module) => [String(module._id), []]));
   for (const lesson of lessons) {
     if (lessonsByModule.has(String(lesson.moduleId))) lessonsByModule.get(String(lesson.moduleId)).push(lesson);
@@ -73,17 +84,23 @@ export async function getStudentCurriculumState(student) {
   let previousModuleCleared = true;
   const accessibleLessons = new Set();
   const accessibleMissions = new Set();
+  const completedLessons = new Set();
+  const moduleStates = [];
 
   for (const module of modules) {
     const moduleLessons = lessonsByModule.get(String(module._id)) ?? [];
     const moduleUnlocked = previousModuleCleared;
     let previousLessonCompleted = true;
     const lessonCompletion = new Map();
+    let completedInModule = 0;
     for (const lesson of moduleLessons) {
       const lessonLevels = missionsByLesson.get(String(lesson._id)) ?? [];
       const passedLevels = lessonLevels.filter((mission) => passed.has(String(mission._id))).length;
       const isCompleted = completed.get(String(lesson._id)) === true || (lessonLevels.length > 0 && passedLevels === lessonLevels.length);
-      if (moduleUnlocked && previousLessonCompleted) accessibleLessons.add(String(lesson._id));
+      if (moduleUnlocked && previousLessonCompleted) {
+        accessibleLessons.add(String(lesson._id));
+        if (isCompleted) { completedLessons.add(String(lesson._id)); completedInModule += 1; }
+      }
       lessonCompletion.set(String(lesson._id), isCompleted);
       previousLessonCompleted = previousLessonCompleted && isCompleted;
     }
@@ -104,10 +121,19 @@ export async function getStudentCurriculumState(student) {
       previousLevelPassed = isPassed;
     }
     const allLevelsPassed = orderedLevels.every((mission) => passed.has(String(mission._id)));
-    previousModuleCleared = hasLessons ? missionUnlocked && allLevelsPassed : previousModuleCleared;
+    const isCleared = missionUnlocked && allLevelsPassed;
+    moduleStates.push({
+      moduleId: String(module._id),
+      totalLessons: moduleLessons.length,
+      completedLessons: completedInModule,
+      totalLevels: orderedLevels.length,
+      passedLevels: orderedLevels.filter((mission) => passed.has(String(mission._id))).length,
+      isCleared: hasLessons && isCleared,
+    });
+    previousModuleCleared = hasLessons ? isCleared : previousModuleCleared;
   }
 
-  return { accessibleLessons, accessibleMissions, lessonsById, modulesById };
+  return { accessibleLessons, accessibleMissions, completedLessons, modules: moduleStates };
 }
 
 export async function assertStudentLessonAccessible(student, lessonId) {

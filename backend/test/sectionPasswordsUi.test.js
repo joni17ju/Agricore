@@ -683,7 +683,7 @@ describe('BSA sections, claiming, the temporary password and Generate', { skip: 
       ['POST', '/sections/bsaC/claim', () => ({ status: 200, body: { claimed: true } })],
     ];
     const { page, errors } = await open('sections', routes, { token: 'test-token' });
-    await waitText(page, 'Your section BSA 1-A uses the temporary password 1234. Change it before sharing it with students.');
+    await waitText(page, 'Your section BSA 1-A still uses a temporary password. Change it before sharing it with students.');
     const text = await textOf(page);
     assert.ok(!text.includes('Your section Test A uses'), 'only the temporary one');
     assert.equal(await page.evaluate(() => document.querySelectorAll('[data-temporary-banner] .temporary-label').length), 1);

@@ -822,7 +822,7 @@ a.module-card:hover .module-card__edit { transform: scale(1.12); background: var
 .auto-chip.is-on { background: var(--green-100); color: var(--green-800); }
 .auto-approved-label { display: inline-flex; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--green-100); color: var(--green-800); font-size: var(--text-xs); font-weight: 700; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .auto-switch__track, .auto-switch__knob { transition: none; } }
-/* A section still on the school's temporary password (1234). */
+/* A section still on the school's temporary password. */
 .temporary-label {
   display: inline-flex;
   align-items: center;

@@ -4,6 +4,7 @@
  */
 import { MASTERY_BANDS, PERFORMANCE_RULES, PERFORMANCE_STATUS } from '../constants/rules.js';
 import { countCompletedLessons } from './curriculum.js';
+import { studentStatusOf } from './studentStatus.js';
 import {
   calculateLevel,
   calculateStreak,
@@ -104,35 +105,11 @@ export function publishedCourse(course) {
   };
 }
 
-const plural = (n, one, many) => (n === 1 ? one : many);
-
 /**
- * The ONE rule for the status of a student. Every instructor page reads this result.
- *
- * @param {object} metrics  from computeStudentMetrics
- * @param {{ accountCreatedAt?: string|Date|null, firstModuleNumber?: number, now?: Date }} [context]
- * @returns {{ status: string, reason: string, reasonCode: string, inactive: boolean }}
+ * The ONE rule for the status of a student lives in ./studentStatus.js (the same file as the
+ * server's backend/utils/studentStatus.js). Every instructor page reads this result.
  */
-export function studentStatusOf(metrics, { accountCreatedAt = null, firstModuleNumber = 1, now = new Date() } = {}) {
-  const { inactiveDays, passMark } = PERFORMANCE_RULES;
-  if (metrics.totalLessons > 0 && metrics.progressPercent >= 100) {
-    return { status: PERFORMANCE_STATUS.FINISHED, reason: 'Finished every lesson', reasonCode: 'finished', inactive: false };
-  }
-  if (metrics.attemptsCount === 0) {
-    const age = accountCreatedAt ? daysSince(accountCreatedAt, now) : null;
-    const reason = `Has not started Module ${firstModuleNumber}`;
-    return age !== null && age >= inactiveDays
-      ? { status: PERFORMANCE_STATUS.NEEDS_HELP, reason, reasonCode: 'never-started', inactive: true }
-      : { status: PERFORMANCE_STATUS.NOT_STARTED, reason, reasonCode: 'not-started', inactive: false };
-  }
-  if (metrics.daysInactive !== null && metrics.daysInactive >= inactiveDays) {
-    return { status: PERFORMANCE_STATUS.NEEDS_HELP, reason: `No activity for ${metrics.daysInactive} ${plural(metrics.daysInactive, 'day', 'days')}`, reasonCode: 'inactive', inactive: true };
-  }
-  if (metrics.averageBestScore !== null && metrics.averageBestScore < passMark) {
-    return { status: PERFORMANCE_STATUS.NEEDS_HELP, reason: `Average score ${metrics.averageBestScore}%`, reasonCode: 'low-score', inactive: false };
-  }
-  return { status: PERFORMANCE_STATUS.ON_TRACK, reason: 'Doing well', reasonCode: 'on-track', inactive: false };
-}
+export { studentStatusOf };
 
 /** Status only (kept for older callers). */
 export const determinePerformanceStatus = (metrics, context) => studentStatusOf(metrics, context).status;
