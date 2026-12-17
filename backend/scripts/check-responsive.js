@@ -260,6 +260,28 @@ function serveBuild(port) {
  * text is on the page, a bar shows its tooltip on tap (phones) or hover, and a status button
  * filters the table and writes the filter into the address.
  */
+/** Student dashboard: hero button, Continue reading cards, Next Mission and the page order on phones. */
+async function checkStudentDashboard(tab, width) {
+  const out = [];
+  const m = await tab.evaluate(() => {
+    const rect = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
+    const order = ['.welcome-banner', '.continue-reading', '.next-mission', '.dash-leaderboard'].map((sel) => rect(sel)?.y ?? null);
+    const track = rect('.cr-track');
+    const card = rect('.cr-track__item');
+    return { button: rect('.welcome-banner__continue'), banner: rect('.welcome-banner'), section: rect('.continue-reading'), track, card, next: rect('.next-mission'), order, weekly: document.querySelectorAll('.weekly-chart__label').length };
+  });
+  if (!m.button) out.push({ check: 'student-dashboard', detail: 'no Continue button in the hero' });
+  if (!m.section) out.push({ check: 'student-dashboard', detail: 'no Continue reading section' });
+  if (!m.next) out.push({ check: 'student-dashboard', detail: 'no Next Mission card' });
+  if (m.weekly !== 7) out.push({ check: 'student-dashboard', detail: `Weekly Activity shows ${m.weekly} day labels, not 7` });
+  if (m.button && m.button.h < 44) out.push({ check: 'student-dashboard', detail: `the hero button is ${Math.round(m.button.h)} px high` });
+  if (width <= 760 && m.button && m.banner && m.button.w < m.banner.w * 0.7) out.push({ check: 'student-dashboard', detail: 'the hero button is not full width on a phone' });
+  if (width <= 760 && m.track && m.card && !(m.card.w < m.track.w && m.card.w > m.track.w * 0.7)) out.push({ check: 'student-dashboard', detail: 'phones should show one card with a peek of the next' });
+  const ys = m.order.filter((y) => y !== null);
+  if (width <= 760 && ys.some((y, i) => i > 0 && y < ys[i - 1])) out.push({ check: 'student-dashboard', detail: 'phone order is not hero, Continue reading, Next Mission, Leaderboard' });
+  return out;
+}
+
 async function checkDashboard(tab, width) {
   const out = [];
   const ready = await tab.waitForFunction(() => document.querySelectorAll('.cd-kpi').length === 6 && document.querySelectorAll('[data-chart] .recharts-surface').length >= 3, { timeout: 15000 }).then(() => true).catch(() => false);
@@ -359,7 +381,7 @@ async function pageList(models) {
     { name: 'login', path: '/login' },
     { name: 'register-student', path: '/register', action: 'student' },
     { name: 'register-instructor', path: '/register', action: 'instructor' },
-    { name: 'student-dashboard', path: '/student', as: S },
+    { name: 'student-dashboard', path: '/student', as: S, studentDashboard: true, extraViewports: ['1366x768'] },
     { name: 'modules', path: '/student/modules', as: S },
     { name: 'module', path: `/student/modules/${m1._id}`, as: S },
     { name: 'lesson-top', path: `/student/lessons/${l1._id}`, as: S },
@@ -486,6 +508,7 @@ async function main() {
             if (page.clinic) findings.push(...(await checkClinicCard(tab, width, height)));
           }
           if (page.dashboard) findings.push(...(await checkDashboard(tab, width)));
+          if (page.studentDashboard) findings.push(...(await checkStudentDashboard(tab, width)));
         } catch (error) {
           findings.push({ check: 'load', detail: String(error.message).slice(0, 160) });
         }
