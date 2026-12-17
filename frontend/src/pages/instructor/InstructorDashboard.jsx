@@ -1,79 +1,93 @@
-import { useMemo } from 'react';
+import { Suspense, lazy, useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
-import { getInstructorDashboard } from '../../services/analyticsService.js';
-import { listPendingStudents } from '../../services/userService.js';
-import { useClosedSections } from '../../hooks/useClosedSections.js';
+import { useToast } from '../../context/ToastContext.jsx';
+import { downloadDashboardCsv, getClassDashboard } from '../../services/classDashboardService.js';
 import { IconButton } from '../../components/common/Button.jsx';
+import Button from '../../components/common/Button.jsx';
 import Icon from '../../components/common/Icon.jsx';
-import Card from '../../components/common/Card.jsx';
-import { ErrorState, LoadingState } from '../../components/common/Display.jsx';
-import { formatSectionLabel } from '../../utils/sectionLabel.js';
+import { ErrorState } from '../../components/common/Display.jsx';
 import {
-  LessonsToReteach,
-  SectionFilter,
-  StudentsFirstList,
-  SyllabusAnalytics,
-} from '../../components/instructor/InstructorWidgets.jsx';
-import { AttentionCard, HowToRead, QuickActions, SummaryTiles, attentionRows } from '../../components/instructor/DashboardPanels.jsx';
-import { NEEDS_HELP_RULE_TEXT } from '../../constants/rules.js';
+  AttentionStrip,
+  ChartsSkeleton,
+  DashboardHeader,
+  DashboardSkeleton,
+  FilterBar,
+  HowToRead,
+  KpiTiles,
+  QuickActions,
+  helpSeen,
+  markHelpSeen,
+} from '../../components/instructor/dashboard/DashboardChrome.jsx';
+import StudentTable from '../../components/instructor/dashboard/StudentTable.jsx';
+import { LessonDrawer, StudentDrawer } from '../../components/instructor/dashboard/DashboardDrawers.jsx';
+import { FILTER_KEYS, readFilters } from '../../components/instructor/dashboard/dashboardText.js';
+import '../../components/instructor/dashboard/classDashboard.css';
 
-const FILTER_NAMES = ['all', 'needs-help', 'inactive', 'not-started', 'finished'];
+// Recharts is only in this chunk, loaded after the numbers.
+const DashboardCharts = lazy(() => import('../../components/instructor/dashboard/DashboardCharts.jsx'));
 
+const DEFAULTS = { range: 'all', sort: 'status', dir: 'asc', page: 1 };
+
+/**
+ * Class Dashboard (instructor overview). One server request returns every number for the
+ * filters in the address bar (?section=&module=&range=&status=...), so a reload or a shared
+ * link shows the same view, and a filter change updates everything without a full reload.
+ */
 export default function InstructorDashboard() {
-  useDocumentTitle('Instructor Dashboard');
+  useDocumentTitle('Class Dashboard');
   const { user, welcomeNotice, clearWelcomeNotice } = useAuth();
-  // The section and the list filter are kept in the address, so a reload or a shared link shows the same view.
+  const toast = useToast();
   const [params, setParams] = useSearchParams();
-  const sectionId = params.get('section') ?? '';
-  const filter = FILTER_NAMES.includes(params.get('show')) ? params.get('show') : 'all';
-  const setParam = (key, value) => {
-    const next = new URLSearchParams(params);
-    if (value && value !== 'all') next.set(key, value); else next.delete(key);
-    setParams(next, { replace: true });
+  const filters = readFilters(params);
+  const filterKey = FILTER_KEYS.map((key) => filters[key]).join('|');
+  const { data, error, isLoading, reload } = useAsync(() => getClassDashboard(filters), [filterKey]);
+  const [studentId, setStudentId] = useState(null);
+  const [lessonId, setLessonId] = useState(null);
+  const [helpOpen, setHelpOpen] = useState(() => !helpSeen(user._id));
+
+  const setFilters = useCallback((changes, { keepPage = false } = {}) => {
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      for (const [key, value] of Object.entries(changes)) {
+        if (value === '' || value === null || value === undefined || String(value) === String(DEFAULTS[key] ?? '')) next.delete(key);
+        else next.set(key, String(value));
+      }
+      if (!keepPage) next.delete('page');
+      return next;
+    }, { replace: true });
+  }, [setParams]);
+
+  const showTable = () => document.getElementById('cd-students')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  const applyStatus = (status) => { setFilters({ status: filters.status === status ? '' : status, bucket: '' }); showTable(); };
+  const applyBucket = (bucket) => { setFilters({ bucket: filters.bucket === bucket ? '' : bucket }); showTable(); };
+  const applyTile = (changes) => { setFilters(changes); if (!changes.range) showTable(); };
+  const closeHelp = () => { setHelpOpen(false); markHelpSeen(user._id); };
+  const exportCsv = async () => {
+    try {
+      await downloadDashboardCsv(filters);
+    } catch (problem) {
+      toast?.error?.(problem.message ?? 'The CSV could not be made. Please try again.');
+    }
   };
-  const { data, error, isLoading, reload } = useAsync(
-    () => getInstructorDashboard(user._id, { sectionId: sectionId || undefined }),
-    [user._id, sectionId],
-  );
-  /*
-   * Separate from the dashboard analytics on purpose: the section filter above
-   * must not hide requests. The server returns only this instructor's own
-   * sections' requests (and unassigned ones).
-   */
-  const pending = useAsync(listPendingStudents, []);
-  const mine = useClosedSections();
 
-  const rows = useMemo(() => {
-    if (!data) return [];
-    const sections = mine.data ?? [];
-    const scoped = sectionId ? sections.filter((s) => s._id === sectionId) : sections;
-    return attentionRows({
-      pendingCount: (pending.data ?? []).length,
-      needsHelp: data.summary.needsHelpCount,
-      inactive: data.summary.inactiveCount,
-      temporarySections: scoped.filter((s) => s.isTemporary),
-      passwordOffSections: scoped.filter((s) => s.requireSectionPassword === false),
-    });
-  }, [data, mine.data, pending.data, sectionId]);
+  if (error && !data) return <ErrorState error={error} onRetry={reload} />;
 
-  if (isLoading && !data) return <LoadingState label="Loading dashboard…" />;
-  if (error) return <ErrorState error={error} onRetry={reload} />;
-
-  const sectionLabel = sectionId ? formatSectionLabel(data.sections.find((s) => s._id === sectionId)) : 'All assigned sections';
-  const showFilter = (name) => {
-    setParam('show', name);
-    document.getElementById('students-first')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
-  };
+  const hasStudents = data && data.kpis.students > 0;
+  const filtered = Boolean(filters.section || filters.module || filters.range !== 'all');
 
   return (
-    <div className="page">
-      <div className="row" style={{ justifyContent: 'space-between' }}>
-        <h1 className="page-header__title anim-fade-up">Dashboard Overview</h1>
-        {data.sections.length > 1 && <SectionFilter sections={data.sections} value={sectionId} onChange={(value) => setParam('section', value)} />}
-      </div>
+    <div className="page cd-page">
+      <DashboardHeader
+        refreshedAt={data?.refreshedAt}
+        isRefreshing={isLoading && Boolean(data)}
+        onRefresh={reload}
+        onExport={exportCsv}
+        onHelp={() => setHelpOpen(true)}
+        canExport={Boolean(data?.table.total)}
+      />
 
       {welcomeNotice && (
         <div className="welcome-notice" role="status">
@@ -83,39 +97,61 @@ export default function InstructorDashboard() {
         </div>
       )}
 
-      <AttentionCard rows={rows} onFilter={showFilter} />
-
-      <section className="instructor-banner anim-fade-up">
-        <div>
-          <h2>Welcome back, Prof. {user.lastName} <span aria-hidden="true">🌾</span></h2>
-          <p>Principles of Crop Protection I · {sectionLabel}</p>
-        </div>
-        <SummaryTiles summary={data.summary} filter={filter} onFilter={(name) => setParam('show', name)} />
-      </section>
-      <details className="rule-info"><summary><Icon name="info" size={16} /> What does "Need help" mean?</summary><p>{NEEDS_HELP_RULE_TEXT}</p></details>
-
-      <QuickActions pendingCount={(pending.data ?? []).length} />
-      <HowToRead userId={user._id} />
-
-      {data.sections.length === 0 ? (
-        <Card><p className="text-muted">You have no assigned sections yet. Assign yourself to one from the Sections page.</p></Card>
-      ) : (
-        <div className="dashboard-grid dashboard-grid--overview">
-          <Card title="Students who need help first" icon="users" className="span-4 anim-fade-up" style={{ '--i': 1 }} id="students-first">
-            <StudentsFirstList rows={data.rows} filter={filter} onClearFilter={() => setParam('show', 'all')} />
-          </Card>
-          <Card title="Syllabus Descriptive Analytics" icon="chart" className="span-8 anim-fade-up" style={{ '--i': 2 }}>
-            <p className="panel-note">Class-wide averages across the published modules, and how far each module has been cleared.</p>
-            <div className="analytics-split">
-              <SyllabusAnalytics summary={data.summary} moduleCompletionRates={data.moduleCompletionRates} />
-              <div>
-                <h3 className="analytics-split__title">Lessons to reteach</h3>
-                <LessonsToReteach reteach={data.reteach} watchList={data.watchList} />
+      {!data ? <DashboardSkeleton /> : (
+        <>
+          <AttentionStrip attention={data.attention} onStatus={applyStatus} />
+          <QuickActions pendingCount={data.attention.pendingRequests} />
+          <HowToRead open={helpOpen} onClose={closeHelp} />
+          {data.options.sections.length === 0 ? (
+            <section className="card card--padded cd-empty-page">
+              <Icon name="layers" size={28} />
+              <h2>No sections yet</h2>
+              <p>When you look after a section, your students and their numbers show here.</p>
+              <Button to="/instructor/sections" className="btn-touch" icon="layers">Open My sections</Button>
+            </section>
+          ) : (
+            <>
+              <FilterBar
+                options={data.options}
+                filters={filters}
+                onChange={(changes) => setFilters(changes)}
+                onReset={() => setFilters({ section: '', module: '', range: '', status: '', bucket: '', q: '' })}
+              />
+              <div className={`cd-body ${isLoading ? 'is-loading' : ''}`} aria-busy={isLoading || undefined}>
+                {!hasStudents ? (
+                  <section className="card card--padded cd-empty-page">
+                    <Icon name="users" size={28} />
+                    <h2>{filtered ? 'No students for these filters' : 'No students yet'}</h2>
+                    <p>{filtered ? 'Try another section, module or date range.' : 'Approved students in your sections will show here. New students wait in Account Requests until you approve them.'}</p>
+                    {filtered
+                      ? <Button variant="secondary" className="btn-touch" onClick={() => setFilters({ section: '', module: '', range: '' })}>Clear filters</Button>
+                      : <Button to="/instructor/requests" className="btn-touch" icon="user-check">Open Account Requests</Button>}
+                  </section>
+                ) : (
+                  <>
+                    <KpiTiles kpis={data.kpis} filters={filters} onApply={applyTile} />
+                    <Suspense fallback={<ChartsSkeleton />}>
+                      <DashboardCharts data={data} filters={filters} onStatus={applyStatus} onBucket={applyBucket} onLesson={setLessonId} />
+                    </Suspense>
+                    <StudentTable
+                      table={data.table}
+                      filters={filters}
+                      statusCounts={data.statusCounts}
+                      onChange={setFilters}
+                      onOpen={setStudentId}
+                      onExport={exportCsv}
+                      isBusy={isLoading}
+                    />
+                  </>
+                )}
               </div>
-            </div>
-          </Card>
-        </div>
+            </>
+          )}
+        </>
       )}
+
+      <StudentDrawer studentId={studentId} onClose={() => setStudentId(null)} />
+      <LessonDrawer lessonId={lessonId} filters={filters} onClose={() => setLessonId(null)} />
     </div>
   );
 }

@@ -256,4 +256,6 @@ export const api = {
     },
   }),
   downloadPdf: (path) => request(path, { method: 'GET', responseType: 'blob' }),
+  // Any file download (a CSV export, for example), with the sign-in token.
+  downloadFile: (path, params) => request(`${path}${query(params)}`, { method: 'GET', responseType: 'blob' }),
 };

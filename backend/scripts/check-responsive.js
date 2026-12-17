@@ -5,6 +5,7 @@
  *   npm run check:responsive -- --pages lesson,roster --viewports 360x740
  *   npm run check:responsive -- --reuse-build      skip the frontend build
  *   npm run check:responsive -- --sheets-all       contact sheets of every page, not only failing ones
+ *   npm run check:responsive -- --full-shots       whole page screenshots instead of the first screen
  *
  * Nothing touches the live site or a real account. The script starts an
  * in-memory MongoDB, fills it with the course seed (scripts/seed.js) and the
@@ -46,6 +47,7 @@ const onlyPages = arg('pages')?.split(',').map((p) => p.trim()).filter(Boolean) 
 const viewports = arg('viewports')?.split(',').map((v) => v.trim()).filter(Boolean) ?? VIEWPORTS;
 const reuseBuild = process.argv.includes('--reuse-build');
 const sheetsAll = process.argv.includes('--sheets-all');
+const fullShots = process.argv.includes('--full-shots');
 
 /* ── The checks, run inside the page. Returns [{ check, detail }]. ── */
 const CHECKS = String(function runChecks() {
@@ -454,7 +456,7 @@ async function main() {
         }
         if (errors.length) findings.push(...errors.slice(0, 2).map((e) => ({ check: 'page-error', detail: e })));
         const shot = findings.length || sheetsAll ? path.join(shots, `${vp}__${page.name}.png`) : null;
-        if (shot) await tab.screenshot({ path: shot, fullPage: false }).catch(() => {});
+        if (shot) await tab.screenshot({ path: shot, fullPage: fullShots }).catch(() => {});
         results.push({ page: page.name, path: page.path, viewport: vp, ok: findings.length === 0, findings, shot: shot ? path.relative(REPORTS, shot) : null });
         await tab.close();
       }

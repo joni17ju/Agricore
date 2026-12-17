@@ -275,6 +275,12 @@ export function sortRows(rows, sort = 'status', dir = 'asc') {
   });
 }
 
+/** The table's status chip (a status, or "inactive": no activity for 7 days or more) and score bucket. */
+export function filterRows(rows, { status = null, bucket = null } = {}) {
+  return rows.filter((r) => (!status || (status === 'inactive' ? r.inactive : r.status === status))
+    && (!bucket || scoreBucketOf(r.averageScore) === bucket));
+}
+
 export function searchRows(rows, q) {
   const term = String(q ?? '').trim().toLowerCase();
   if (!term) return rows;
@@ -304,7 +310,8 @@ export function tableRow(row) {
 
 export function normalizeQuery(query = {}) {
   const range = Object.prototype.hasOwnProperty.call(RANGES, query.range) ? query.range : 'all';
-  const status = Object.values(STATUS).includes(query.status) ? query.status : null;
+  const status = [...Object.values(STATUS), 'inactive'].includes(query.status) ? query.status : null;
+  const bucket = SCORE_BUCKETS.some((b) => b.key === query.bucket) ? query.bucket : null;
   const sort = SORTS.includes(query.sort) ? query.sort : 'status';
   const dir = query.dir === 'desc' ? 'desc' : 'asc';
   const page = Math.max(1, Number.parseInt(query.page, 10) || 1);
@@ -314,6 +321,7 @@ export function normalizeQuery(query = {}) {
     moduleId: ok(query.module) ? query.module : null,
     range,
     status,
+    bucket,
     q: typeof query.q === 'string' ? query.q.slice(0, 80) : '',
     sort,
     dir,
@@ -379,13 +387,13 @@ export async function buildClassDashboard(instructor, rawQuery = {}, now = new D
     activity.push({ date: dayKey(day), active });
   }
 
-  const tableAll = sortRows(searchRows(query.status ? rows.filter((r) => r.status === query.status) : rows, query.q), query.sort, query.dir);
+  const tableAll = sortRows(searchRows(filterRows(rows, query), query.q), query.sort, query.dir);
   const pages = Math.max(1, Math.ceil(tableAll.length / PAGE_SIZE));
   const page = Math.min(query.page, pages);
 
   return {
     refreshedAt: now.toISOString(),
-    filters: { section: query.sectionId, module: query.moduleId, range: query.range, status: query.status, q: query.q, sort: query.sort, dir: query.dir, page },
+    filters: { section: query.sectionId, module: query.moduleId, range: query.range, status: query.status, bucket: query.bucket, q: query.q, sort: query.sort, dir: query.dir, page },
     options: {
       sections: sections.map((s) => ({ id: String(s._id), label: formatSectionLabel(s) })),
       modules: course.modules.map((m) => ({ id: String(m._id), moduleNumber: m.moduleNumber, title: m.title })),
