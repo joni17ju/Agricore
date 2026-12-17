@@ -29,11 +29,12 @@ export const INSPECTOR_HINT = 'Drag to move. Pinch or use + and − to zoom.';
  * Props: src, alt, width and height (the photo's pixel size, for its shape),
  * placeholder (shown while loading), maxZoom, doubleZoom, onTap, onZoom,
  * label (for screen readers), disabled (no taps; moving still works),
- * hint (false to hide the first-open hint), children, className.
+ * hint (false to hide the first-open hint), children (on the photo), overlay
+ * (over the view, not moving), actions (more buttons in the bar), className.
  * Ref: zoomTo(xPct, yPct, zoom), reset(), getView().
  */
 const ImageInspector = forwardRef(function ImageInspector(
-  { src = null, alt = '', width = 1, height = 1, placeholder = null, maxZoom = 4, doubleZoom = 2.5, onTap, onZoom, label = '', disabled = false, hint = true, children, className = '', fallback = null, busy = false },
+  { src = null, alt = '', width = 1, height = 1, placeholder = null, maxZoom = 4, doubleZoom = 2.5, onTap, onZoom, label = '', disabled = false, hint = true, children, overlay = null, actions = null, className = '', fallback = null, busy = false },
   ref,
 ) {
   const viewRef = useRef(null);
@@ -351,6 +352,7 @@ const ImageInspector = forwardRef(function ImageInspector(
               : fallback}
           <div className="ii__over">{children}</div>
         </div>
+        {overlay}
         {showHint && <p className="ii__hint" aria-hidden="true">{INSPECTOR_HINT}</p>}
         <span className="ii__zoom" aria-hidden="true">{zoomText}</span>
       </div>
@@ -358,6 +360,7 @@ const ImageInspector = forwardRef(function ImageInspector(
         <button type="button" className="ii__btn" onClick={() => zoomBy(1 / 1.5)} disabled={z <= 1.001} aria-label="Zoom out"><Icon name="minus" size={20} /></button>
         <button type="button" className="ii__btn ii__btn--text" onClick={reset} disabled={z <= 1.001 && Math.abs(view.tx - (box.w - base.w) / 2) < 1 && Math.abs(view.ty - (box.h - base.h) / 2) < 1}>Reset</button>
         <button type="button" className="ii__btn" onClick={() => zoomBy(1.5)} disabled={z >= maxZoom - 0.001} aria-label="Zoom in"><Icon name="plus" size={20} /></button>
+        {actions}
       </div>
     </div>
   );

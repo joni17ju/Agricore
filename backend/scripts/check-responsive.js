@@ -248,8 +248,8 @@ function serveBuild(port) {
 /**
  * Opens the first client of a Plant Clinic level in Closer Inspection and
  * checks the image inspector: the photo shows, the view is a good size (about
- * half the screen height or more on a phone), the buttons are big enough, and
- * a zoomed photo moves with a drag.
+ * half the screen height or more on a phone), the buttons are big enough, a
+ * zoomed photo moves with a drag, and a tap puts a circle with a friendly answer.
  */
 async function checkClinicCard(tab, width, height) {
   const out = [];
@@ -287,6 +287,13 @@ async function checkClinicCard(tab, width, height) {
   await wait(400);
   const t1 = await tab.$eval('.ii__layer', (el) => el.style.transform);
   if (t0 === t1) out.push({ check: 'clinic-card', detail: 'a drag did not move the zoomed photo' });
+  // The goal line shows; a tap on the leaf puts a circle and gets a friendly answer.
+  const goal = await tab.$eval('.pc-say', (el) => el.textContent).catch(() => '');
+  if (!/sick spot/i.test(goal)) out.push({ check: 'clinic-card', detail: 'no goal line over the photo' });
+  await tab.mouse.click(cx, cy);
+  const said = await tab.waitForFunction(() => /great eye|almost|closer/i.test(document.querySelector('.pc-say')?.textContent ?? ''), { timeout: 5000 }).then(() => true).catch(() => false);
+  if (!said) out.push({ check: 'clinic-card', detail: 'a tap on the leaf got no friendly answer' });
+  if (!(await tab.$('.pc-mark'))) out.push({ check: 'clinic-card', detail: 'a tap on the leaf put no circle' });
   return out;
 }
 

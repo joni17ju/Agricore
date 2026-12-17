@@ -217,6 +217,8 @@ export default function ClinicResultPanel({ result, data, pages, levelTitle, bes
   const cardRefs = useRef({});
   const breakdown = result.breakdown ?? {};
   const review = (breakdown.review ?? []).filter((r) => r.submitted);
+  // The end-of-level summary: the leaf photos of the pages that were all right.
+  const rightLeaves = review.filter((r) => r.fields.length > 0 && r.fields.every((x) => x.right) && r.photos?.leaf?.src);
   const [detail, setDetail] = useState(() => (initialDetail && review.some((r) => r.plantId === initialDetail) ? initialDetail : null));
   const lastCard = useRef(null);
   const closeDetail = () => {
@@ -300,6 +302,19 @@ export default function ClinicResultPanel({ result, data, pages, levelTitle, bes
                   <Tile tone="wrong" icon={<Icon name="x" size={22} />} label="Wrong" value={totals.wrong} />
                   <Tile tone="guess" icon={<span className="pcp-tile__g">?</span>} label="Guesses" value={totals.guesses} />
                 </div>
+                {rightLeaves.length > 0 && (
+                  <>
+                    <h3 className="pcp-h3">Leaves you got right</h3>
+                    <ul className="pcp-leaves">
+                      {rightLeaves.map((r) => (
+                        <li key={r.plantId}>
+                          <img src={r.photos.leaf.small ?? r.photos.leaf.src} alt={`Leaf of ${r.tag}`} loading="lazy" decoding="async" />
+                          <span>{r.tag}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
                 <h3 id={`${titleId}-dx`} className="pcp-h3">Your diagnoses <small>tap one for details</small></h3>
                 <ol className="pcp-cards">
                   {review.map((r) => (

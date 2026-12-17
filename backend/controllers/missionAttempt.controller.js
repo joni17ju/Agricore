@@ -15,7 +15,7 @@ import { scoreMission } from '../utils/scoring.js';
 import { validateActions } from '../utils/populationSim.js';
 import { validateFarmLog } from '../utils/ipmFarm.js';
 import { checkRound, dealCards, factsFor, hintFor, labellingRules, revealRound, roundsOf } from '../utils/photoLabelling.js';
-import { checkClinicAnswers, clinicPagesStale, clinicProgress, clinicReady, clinicRules, hintFor as clinicHintFor, applyToolUse, submitClinicPage, submittedPages } from '../utils/plantClinic.js';
+import { checkClinicAnswers, checkClinicMark, clinicPagesStale, clinicProgress, clinicReady, clinicRules, hintFor as clinicHintFor, applyToolUse, spotHintFor, submitClinicPage, submittedPages } from '../utils/plantClinic.js';
 import { speedFactor, speedXp, timeLimitOf } from '../utils/speedBonus.js';
 import { LAB_VERSION, applyDefend, applyKey, applyReveal, applySpecies, checkPestAnswers, pestFinished, recOf } from '../utils/pestId.js';
 
@@ -711,18 +711,39 @@ export async function clinicToolRoute(req, res) {
 }
 
 /**
- * POST /api/missionAttempts/:attemptId/clinic/hint
- * Names a plant worth examining, and records the hint (it lowers the score a little).
+ * POST /api/missionAttempts/:attemptId/clinic/hint  { plantId? }
+ * Names a plant worth examining or, with a plantId, where to look on that
+ * plant's leaf. Either way it records one hint (it lowers the score a little).
  */
 export async function clinicHintRoute(req, res) {
   const { session, mission } = await clinicSession(req);
   const rules = clinicRules(mission.scenarioData);
   const hints = session.clinic.hints ?? 0;
   if (hints >= rules.hintsPerLevel) throw httpError(409, 'No hints left in this level.');
+  if (req.body?.plantId) {
+    const spot = spotHintFor(mission.scenarioData, session.clinic, req.body.plantId);
+    if (!spot.ok) throw httpError(400, spot.error);
+    await saveClinic(session, { ...session.clinic, hints: hints + 1, spotHints: [...(session.clinic.spotHints ?? []), spot.key] });
+    res.json({ plantId: String(req.body.plantId), spot: spot.spot, text: spot.text, hintsLeft: rules.hintsPerLevel - hints - 1, penalty: rules.hintPenalty });
+    return;
+  }
   const hint = clinicHintFor(mission.scenarioData, session.clinic);
   if (!hint) throw httpError(409, 'There is nothing left to hint at.');
   await saveClinic(session, { ...session.clinic, hints: hints + 1, hinted: [...(session.clinic.hinted ?? []), hint.plantId] });
   res.json({ ...hint, hintsLeft: rules.hintsPerLevel - hints - 1, penalty: rules.hintPenalty });
+}
+
+/**
+ * POST /api/missionAttempts/:attemptId/clinic/mark  { plantId, x, y, zoom }
+ * Friendly feedback for one circle on the leaf: found, closer or miss. It
+ * saves nothing and does not change the score (the page is scored from its marks).
+ */
+export async function clinicMarkRoute(req, res) {
+  const { session, mission } = await clinicSession(req);
+  const plantId = String(req.body?.plantId ?? '');
+  const r = checkClinicMark(mission.scenarioData, session.clinic, plantId, { x: req.body?.x, y: req.body?.y, zoom: req.body?.zoom });
+  if (!r.ok) throw httpError(400, r.error);
+  res.json({ plantId, result: r.result });
 }
 
 /** This student's Plant Clinic attempt, if it was already completed (submitted, with its recorded attempt). */

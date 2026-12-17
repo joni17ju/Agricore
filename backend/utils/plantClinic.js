@@ -30,7 +30,7 @@
  * Answers: { pages: { [plantId]: { status: 'healthy' | 'sick', symptoms: [id],
  *   cause, disease, request, marks: [{ x, y, zoom }], pinned: [tool] } } }
  *   (request 'none' = the student chose None; pinned = the tools whose clue is on the page)
- * Record (server): { uses: { [tool]: n }, seen: { [plantId:tool]: true }, hints, hinted: [plantId],
+ * Record (server): { uses: { [tool]: n }, seen: { [plantId:tool]: true }, hints, hinted: [plantId], spotHints: [plantId:spotId],
  *   pages: { [plantId]: page } }  (the pages submitted one by one, locked; see submitClinicPage)
  *
  * The four tools: scope (Closer Inspection, the zoom scope, unlimited),
@@ -256,6 +256,40 @@ const cleanMarks = (marks) => arr(marks)
   .filter((m) => isObj(m) && Number.isFinite(Number(m.x)) && Number.isFinite(Number(m.y)))
   .slice(0, CLINIC_DEFAULTS.maxMarks)
   .map((m) => ({ x: Number(m.x), y: Number(m.y), zoom: Number.isFinite(Number(m.zoom)) ? clamp(Math.round(Number(m.zoom) * 10) / 10, 1, 20) : 1 }));
+
+/**
+ * One circle on a leaf, checked for the inspector's friendly feedback:
+ * 'found' (on a symptom, at its zoom or closer), 'closer' (on a symptom, zoom
+ * in more) or 'miss'. Only after Closer Inspection was used on that plant.
+ * It changes nothing: the page is still scored from its marks as before.
+ */
+export function checkClinicMark(data, record, plantId, mark) {
+  const plant = plantById(data, String(plantId ?? ''));
+  if (!plant) return { ok: false, error: 'This plant is not in the level.' };
+  if (!record?.seen?.[`${plant.id}:scope`]) return { ok: false, error: 'Use Closer Inspection on this plant first.' };
+  const m = cleanMarks([mark])[0];
+  if (!m) return { ok: false, error: 'That mark is not on the leaf.' };
+  const on = spotsOf(plant).filter((s) => onSpot(s, m));
+  if (on.some((s) => m.zoom >= spotMinZoom(s) - 0.01)) return { ok: true, result: 'found' };
+  return { ok: true, result: on.length ? 'closer' : 'miss' };
+}
+
+/**
+ * A spot hint for one plant's leaf: where to look (the next symptom not
+ * hinted yet), or no spot when the leaf shows none. It is one of the level's
+ * hints, with the same cost as the plant hint. Only after Closer Inspection.
+ */
+export function spotHintFor(data, record, plantId) {
+  const plant = plantById(data, String(plantId ?? ''));
+  if (!plant) return { ok: false, error: 'This plant is not in the level.' };
+  if (!record?.seen?.[`${plant.id}:scope`]) return { ok: false, error: 'Use Closer Inspection on this plant first.' };
+  const spots = spotsOf(plant);
+  if (!spots.length) return { ok: true, key: `${plant.id}:none`, spot: null, text: 'Look all over the leaf. Not every leaf has a sick spot.' };
+  const done = new Set(record?.spotHints ?? []);
+  const s = spots.find((x) => !done.has(`${plant.id}:${x.id}`)) ?? spots[0];
+  const r = Math.max(num(s.rx, num(s.r, 8)), num(s.ry, num(s.r, 8)));
+  return { ok: true, key: `${plant.id}:${s.id}`, spot: { x: num(s.x, 50), y: num(s.y, 50), r, zoom: spotMinZoom(s) }, text: spotMinZoom(s) > 1 ? 'Look here, and zoom in close.' : 'Look here.' };
+}
 
 /**
  * Refuses journals that are not finished or not well formed: every client

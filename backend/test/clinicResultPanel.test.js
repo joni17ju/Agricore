@@ -103,6 +103,12 @@ describe('Plant Clinic result panel', () => {
     assert.equal(count(html, /class="lab-actions__row"/g), 1, 'one row of buttons');
     assert.equal(count(html, /data-result-panel/g), 1, 'one panel');
     for (const label of ['Review my journal', 'Next level: Who Is the Culprit?', 'Retry level', 'Back to module missions']) assert.ok(html.includes(label), label);
+    // The end-of-level summary shows the leaf photos of the pages that were all right.
+    const rightLeaves = rows.filter((r) => r.fields.every((f) => f.right) && r.photos?.leaf?.src);
+    assert.ok(rightLeaves.length > 0, 'some pages were all right');
+    assert.match(html, /Leaves you got right/);
+    assert.equal(count(html, /<li><img src="\/images\/inspection\/module-2\/c\/[a-f0-9]{8}(-s)?\.webp"/g), rightLeaves.length, 'one leaf photo per page that was all right');
+    for (const r of rightLeaves) assert.ok(html.includes(`alt="Leaf of ${r.tag}"`), r.tag);
     // Nothing repeated in the summary: no points table, no answers table, no separate clients section, no details.
     for (const gone of ['pcp-points__list', 'pcp-table', 'Your clients</h3>', 'pcp-drawer', 'What to fix']) assert.ok(!html.includes(gone), `not in the summary: ${gone}`);
   });
