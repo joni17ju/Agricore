@@ -4,6 +4,7 @@ import { httpError } from '../utils/http.js';
 import { RESEND_COOLDOWN_SECONDS, codeMatches, isExpired, isWellFormedCode, MAX_VERIFY_ATTEMPTS, nextSendCount } from '../utils/emailCode.js';
 import { awaitingEmailCode, canDeliverCodes, maskEmail, sendAllowance, sendVerificationCode } from '../utils/instructorVerification.js';
 import { approveTeacherRequest } from '../utils/teacherRequest.js';
+import { getSystemSettings } from '../utils/systemSettings.js';
 
 /**
  * POST /api/auth/verify-email          { email, code }
@@ -17,6 +18,7 @@ export const WRONG_CODE = 'That code is not correct.';
 export const EXPIRED_SENT = 'That code has expired. We sent you a new one.';
 export const EXPIRED_WAIT = 'That code has expired. Tap Resend code to get a new one.';
 export const CODE_SENT = 'If this email is waiting for a code, we sent a new one.';
+export const WAITING = 'Your email is confirmed. Your account is waiting for approval by the program head.';
 export const WELCOME = 'Welcome to AgriCore! Your email is confirmed and your instructor account is ready.';
 
 const coded = (status, message, code, details) => {
@@ -102,6 +104,14 @@ export async function verifyEmail(req, res) {
     throw wrongCode();
   }
 
+  // With approval on, the email check is only the first step: the program head approves next.
+  if ((await getSystemSettings()).requireInstructorApproval) {
+    await User.updateOne(
+      { _id: user._id },
+      { $set: { emailVerified: true, 'emailVerification.codeHash': null, 'emailVerification.expiresAt': null, 'emailVerification.attemptCount': 0, 'emailVerification.verifiedAt': new Date() } },
+    );
+    return res.json({ awaitingApproval: true, message: WAITING, token: null });
+  }
   const active = await activate(user);
   res.json({ token: issueToken(active), user: publicUser(active), welcome: WELCOME });
 }

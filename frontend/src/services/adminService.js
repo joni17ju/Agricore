@@ -10,8 +10,6 @@ export const rejectInstructor = (id) => api.del(`/admin/instructors/${id}`);
 export const setInstructorStatus = (id, status) => api.patch(`/admin/instructors/${id}/status`, { status });
 export const resetInstructorAccess = (id) => api.post(`/admin/instructors/${id}/reset-access`, {});
 export const changeAccountRole = (id, role) => api.patch(`/admin/users/${id}/role`, { role });
-export const getAccessCodeStatus = () => api.get('/admin/instructor-access-code/status');
-export const rotateAccessCode = () => api.post('/admin/instructor-access-code', {});
 export const listAllSections = () => api.get('/admin/sections');
 export const assignSectionInstructor = (sectionId, instructorId) => api.put(`/admin/sections/${sectionId}/instructor`, { instructorId });
 export const getSettings = () => api.get('/admin/settings');

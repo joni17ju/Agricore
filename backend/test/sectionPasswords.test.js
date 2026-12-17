@@ -10,13 +10,11 @@ import { mockMail } from './mailMock.js';
 import { SECTION_JOIN_LIMITS, sectionJoinGuard, sectionPasswordProblems, WRONG_SECTION_PASSWORD } from '../utils/sectionPassword.js';
 import { createInstructorWithSection } from '../utils/sectionSetup.js';
 import { teacherRequestGuard } from '../utils/teacherRequest.js';
-import { setInitialInstructorAccessCode } from '../utils/instructorAccessCode.js';
 
 let ctx;
 let fx;
 let teachB;
 let tokenB;
-let instructorAccessCode;
 const OWN_PASSWORD = 'Teacher pass 2026';
 
 before(async () => {
@@ -28,7 +26,6 @@ after(async () => {
 beforeEach(async () => {
   await Promise.all(Object.values(ctx.models).filter((m) => m?.deleteMany).map((m) => m.deleteMany({})));
   fx = await seedFixture(ctx);
-  instructorAccessCode = (await setInitialInstructorAccessCode()).code;
   sectionJoinGuard.reset();
   teacherRequestGuard.reset();
   sectionJoinGuard.now = () => Date.now();
@@ -134,11 +131,11 @@ describe('instructors are made with their first section', () => {
     const mail = mockMail();
     after(() => mail.restore());
     // Without a first section: refused, nothing made.
-    const r = await register(student(1, { role: 'instructor', instructorAccessCode }));
+    const r = await register(student(1, { role: 'instructor' }));
     assert.equal(r.status, 400);
     assert.equal(await ctx.models.User.countDocuments({ email: 'rosa1@example.test' }), 0);
     // With one: only an unconfirmed account until the email code is typed (see instructorVerification.test.js).
-    const ok = await register(student(2, { role: 'instructor', instructorAccessCode, sectionName: 'BSA 9-Z', sectionPassword: 'Corn field 9' }));
+    const ok = await register(student(2, { role: 'instructor', sectionName: 'BSA 9-Z', sectionPassword: 'Corn field 9' }));
     mail.restore();
     assert.equal(ok.status, 201);
     assert.equal(ok.body.token, null);

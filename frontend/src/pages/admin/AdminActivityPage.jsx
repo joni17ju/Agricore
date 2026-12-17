@@ -17,7 +17,6 @@ const TYPES = [
   { value: 'section', label: 'Sections' },
   { value: 'user', label: 'Accounts and roles' },
   { value: 'settings', label: 'System settings' },
-  { value: 'instructorAccessCode', label: 'Instructor access code' },
 ];
 
 export default function AdminActivityPage() {

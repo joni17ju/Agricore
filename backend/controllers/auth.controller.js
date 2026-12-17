@@ -17,11 +17,10 @@ import { TOO_MANY_TEACHER_REQUESTS, teacherRequestFields, teacherRequestGuard } 
 import { awaitingEmailCode, canDeliverCodes, defaultContentEdit, emailDomainAllowed, maskEmail, sendVerificationCode } from '../utils/instructorVerification.js';
 import { unverifiedLoginError } from './emailVerification.controller.js';
 import { RESEND_COOLDOWN_SECONDS } from '../utils/emailCode.js';
-import { InstructorAccessCode } from '../models/index.js';
-import { instructorAccessCodeGuard } from '../middleware/instructorAccessCodeGuard.js';
-import { INSTRUCTOR_ACCESS_CODE_CLOSED, INSTRUCTOR_ACCESS_CODE_INVALID, validateAndFenceInstructorAccessCode, verifyInstructorAccessCode } from '../utils/instructorAccessCode.js';
 
 import { registrationOpen } from '../utils/systemSettings.js';
+
+const INSTRUCTOR_WAITING = 'Your account is waiting for approval by the program head.';
 
 const isBlankValue = (value) => value === undefined || value === null || String(value).trim() === '';
 
@@ -131,6 +130,11 @@ async function signIn(req, res, { admin }) {
    * deactivated accounts get their own wording.
    */
   if (awaitingEmailCode(user)) throw unverifiedLoginError(user);
+  if (user.role === 'instructor' && user.status === 'pending') {
+    const waiting = httpError(403, INSTRUCTOR_WAITING);
+    waiting.code = 'pending_approval';
+    throw waiting;
+  }
   if (user.status === 'pending') {
     const section = user.sectionId ? await sectionLabelById(user.sectionId, { inline: true, fallback: '' }) : '';
     const error = httpError(403, section
@@ -284,23 +288,8 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * register. At most 3 requests an hour from one address.
  */
 async function registerTeacher(req, res) {
-  const { firstName, lastName, email, password, instructorAccessCode, sectionName, sectionPassword, confirmSectionPassword, acceptedTerms, termsVersion } = req.body ?? {};
-  const codeRecord = await InstructorAccessCode.findById('active').select('+hash').lean();
-  if (!codeRecord) throw codedError(403, INSTRUCTOR_ACCESS_CODE_CLOSED, 'instructor_registration_closed');
-
+  const { firstName, lastName, email, password, sectionName, sectionPassword, confirmSectionPassword, acceptedTerms, termsVersion } = req.body ?? {};
   const normalisedEmail = String(email ?? '').trim().toLowerCase();
-  const accountKey = accountKeyOf(normalisedEmail);
-  const codeWait = instructorAccessCodeGuard.blockedFor(accountKey, req.ip);
-  if (codeWait > 0) {
-    res.set('Retry-After', String(codeWait));
-    throw codedError(429, tooManyAttemptsMessage(codeWait), 'too_many_attempts');
-  }
-  const codeValid = await verifyInstructorAccessCode(instructorAccessCode, codeRecord);
-  if (!codeValid) {
-    instructorAccessCodeGuard.failed(accountKey, req.ip);
-    throw codedError(400, INSTRUCTOR_ACCESS_CODE_INVALID, 'instructor_access_code_invalid');
-  }
-
   if (!EMAIL_PATTERN.test(normalisedEmail)) throw httpError(400, 'Enter a valid email address.');
   if (!emailDomainAllowed(normalisedEmail)) {
     throw codedError(400, 'Please use your school email address to register as an instructor.', 'instructor_domain');
@@ -326,10 +315,6 @@ async function registerTeacher(req, res) {
   const session = await mongoose.startSession();
   try {
     await session.withTransaction(async () => {
-      const validation = await validateAndFenceInstructorAccessCode(instructorAccessCode, session);
-      if (validation === 'missing') throw codedError(403, INSTRUCTOR_ACCESS_CODE_CLOSED, 'instructor_registration_closed');
-      if (validation !== 'valid') throw codedError(400, INSTRUCTOR_ACCESS_CODE_INVALID, 'instructor_access_code_invalid');
-
       const current = await User.findOne({ email: normalisedEmail }).select('_id role status emailVerified').session(session).lean();
       const canReplace = current && current.role === 'instructor' && current.status === 'pending' && current.emailVerified === false;
       if (current && (!canReplace || !replace || String(current._id) !== String(replace._id))) {
@@ -358,13 +343,9 @@ async function registerTeacher(req, res) {
       }], { session });
       user = created;
     });
-  } catch (error) {
-    if (error?.code === 'instructor_access_code_invalid') instructorAccessCodeGuard.failed(accountKey, req.ip);
-    throw error;
   } finally {
     await session.endSession();
   }
-  instructorAccessCodeGuard.succeeded(accountKey, req.ip);
   teacherRequestGuard.made(req.ip);
 
   try {

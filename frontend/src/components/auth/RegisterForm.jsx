@@ -524,28 +524,11 @@ export default function RegisterForm({ onSuccess, onPendingApproval, onAccountRe
                 </div>
               </fieldset>
 
-              <div className="login-field">
-                <TextInput
-                  label="Instructor access code"
-                  type="password"
-                  autoComplete="off"
-                  autoCapitalize="characters"
-                  spellCheck={false}
-                  value={form.instructorAccessCode}
-                  onChange={update('instructorAccessCode')}
-                  hint="Ask your program head for this code"
-                  error={errors.instructorAccessCode}
-                  maxLength={8}
-                  data-field="instructorAccessCode"
-                  required
-                />
-              </div>
-
               {passwordFields}
 
               <p className="register-hint">
                 <Icon name="info" size={14} />
-                We will send a 6-digit code to your email. Your account and your first section open as soon as you type it.
+                We will send a 6-digit code to your email. After you type it, the program head approves your account.
               </p>
 
               {termsField}

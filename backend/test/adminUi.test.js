@@ -88,7 +88,7 @@ async function open({ role = 'admin', at = '/admin', width = 1280, height = 900 
       localStorage.setItem('agricore.token', `x.${payload}.x`);
     }
     window.__people = people.map((p) => ({ ...p }));
-    window.__code = { configured: true, createdBy: 'Ari Head', updatedAt: '2026-12-13T08:00:00.000Z', rotatedAt: null };
+    window.__settings = { registrationOpen: true, autoApproveStudents: false, requireSectionPassword: true, requireInstructorApproval: true };
     window.__calls = [];
     window.fetch = async (url, options = {}) => {
       const parsed = new URL(url);
@@ -100,8 +100,8 @@ async function open({ role = 'admin', at = '/admin', width = 1280, height = 900 
       let result = [];
       if (route === '/auth/me') result = { user: { _id: 'head-1', role: accountRole, status: 'active', firstName: 'Ari', lastName: 'Head', email: 'ari@example.test' } };
       else if (route === '/admin/instructors' && method === 'GET') result = window.__people;
-      else if (route === '/admin/instructor-access-code/status') result = window.__code;
-      else if (route === '/admin/instructor-access-code' && method === 'POST') result = { code: 'ABCD2345', createdBy: 'Ari Head', updatedAt: '2026-12-13T08:30:00.000Z', rotatedAt: '2026-12-13T08:30:00.000Z' };
+      else if (route === '/admin/settings' && method === 'GET') result = window.__settings;
+      else if (route === '/admin/settings' && method === 'PUT') { window.__settings = { ...window.__settings, ...body }; result = window.__settings; }
       else if (route.startsWith('/admin/users/') && route.endsWith('/role') && method === 'PATCH') {
         const id = route.split('/')[3];
         window.__people = window.__people.map((p) => (p._id === id ? { ...p, role: body.role } : p));
@@ -251,7 +251,7 @@ describe('the administrator on screen', { skip: !CHROME && 'Chrome not found' },
     await page.close();
   });
 
-  test('Manage instructors: confirmed promote, a one time code, on a phone and a desktop', async () => {
+  test('Manage instructors: confirmed promote, on a phone and a desktop', async () => {
     for (const width of [360, 1280]) {
       const { page, errors } = await open({ width, at: '/admin/instructors' });
       await waitText(page, 'Bina Teacher');
@@ -263,15 +263,27 @@ describe('the administrator on screen', { skip: !CHROME && 'Chrome not found' },
       await waitText(page, 'An administrator can change all course content');
       await clickText(page, 'Make administrator', '.modal__footer');
       await page.waitForFunction(() => window.__calls.some((c) => c.method === 'PATCH' && c.body.role === 'admin'));
-      await clickText(page, 'Rotate instructor code');
-      await waitText(page, 'A new code will be shown once.');
-      await clickText(page, 'Rotate code', '.modal__footer');
-      await waitText(page, 'ABCD2345');
-      await clickText(page, 'I saved the code');
-      assert.ok(!(await textOf(page)).includes('ABCD2345'));
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `no sideways scroll at ${width}`);
       assert.deepEqual(errors, []);
       await page.close();
     }
+  });
+  test('System settings: the instructor approval switch and its warning when it is off', async () => {
+    const { page, errors } = await open({ width: 360, at: '/admin/settings' });
+    await waitText(page, 'Approve instructor accounts');
+    const text = await textOf(page);
+    assert.ok(text.includes('On: only accounts you approve can log in as instructors. Off: new instructor accounts are accepted right away.'));
+    assert.ok(!text.includes('Anyone who registers as an instructor'), 'no warning while it is on');
+    await page.evaluate(() => document.querySelector('[aria-describedby="set-approve-instructors-help"]').click());
+    await waitText(page, 'Anyone who registers as an instructor will get instructor access. Turn this on again after the instructor sign up is done.');
+    assert.ok(await page.evaluate(() => window.__calls.some((c) => c.method === 'PUT' && c.body.requireInstructorApproval === false)));
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  test('the menu shows how many instructor accounts wait for approval', async () => {
+    const { page } = await open({ width: 1280, at: '/admin' });
+    await page.waitForFunction(() => /Manage instructors \(\d+ waiting\)/.test(document.querySelector('.sidebar')?.innerHTML + [...document.querySelectorAll('.sidebar a')].map((a) => a.getAttribute('aria-label')).join('|')));
+    await page.close();
   });
 });

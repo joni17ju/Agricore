@@ -160,19 +160,9 @@ async function registerTeacher(page) {
   await type('Section name', 'BSA 4-A');
   await type('Section password', 'Corn field 44');
   await type('Confirm section password', 'Corn field 44');
-  await type('Instructor access code', 'ABCDEFGH');
   await type('Password', 'my rice field 2026');
   await type('Confirm password', 'my rice field 2026');
   await page.click('.terms-check input');
-  await page.evaluate(() => {
-    const code = document.querySelector('[data-field="instructorAccessCode"]');
-    const password = document.querySelector('[data-field="password"]');
-    window.__accessCodeField = {
-      codeBeforePassword: Boolean(code.compareDocumentPosition(password) & 4),
-      required: code.required,
-      helper: document.body.innerText.includes('Ask your program head for this code'),
-    };
-  });
   await clickButton(page, 'Create account');
 }
 
@@ -188,11 +178,8 @@ describe('the "Check your email" screen', { skip: !CHROME && 'Chrome not found' 
     const { page, errors } = await open('register', routes);
     await registerTeacher(page);
     const formRequest = await page.evaluate(() => window.__calls.find((call) => call.path === '/auth/register'));
-    assert.equal(formRequest.body.instructorAccessCode, 'ABCDEFGH');
-    const order = await page.evaluate(() => window.__accessCodeField);
-    assert.equal(order.codeBeforePassword, true);
-    assert.equal(order.required, true);
-    assert.equal(order.helper, true);
+    assert.ok(!Object.keys(formRequest.body).some((key) => /code/i.test(key)), 'no code is sent');
+    assert.equal(await page.$('[data-field="' + 'instructor' + 'Access' + 'Code"]'), null, 'no code field');
     await waitText(page, 'We sent a 6-digit code to m***@example.test');
     assert.ok((await textOf(page)).includes('Check your email'));
     assert.ok(!(await textOf(page)).includes('approval'), 'no approval step');
@@ -245,7 +232,7 @@ describe('the "Check your email" screen', { skip: !CHROME && 'Chrome not found' 
     await page.close();
   });
 
-  test('student registration hides and does not send an instructor access code', async () => {
+  test('student registration sends no code', async () => {
     const studentRoutes = [
       ['GET', '/sections/options', () => ({ status: 200, body: [{ _id: 's1', sectionName: 'BSA 1-A', instructorName: 'Ana Reyes', isOpen: true, claimable: false }] })],
       ['POST', '/auth/register', () => ({ status: 201, body: { requiresApproval: true, token: null, user: { role: 'student' } } })],
@@ -262,7 +249,6 @@ describe('the "Check your email" screen', { skip: !CHROME && 'Chrome not found' 
     const accountType = await page.evaluate(() => [...document.querySelectorAll('label')].find((el) => el.textContent.trim().startsWith('Account type'))?.htmlFor);
     await page.select(`[id="${accountType}"]`, 'student');
     await page.waitForFunction(() => document.body.innerText.includes('School ID number'));
-    assert.equal(await page.$('[data-field="instructorAccessCode"]'), null);
     await type('School ID number', '2025-1001');
     const section = await page.evaluate(() => [...document.querySelectorAll('label')].find((el) => el.textContent.trim().startsWith('Section'))?.htmlFor);
     await page.select(`[id="${section}"]`, 's1');
@@ -274,7 +260,7 @@ describe('the "Check your email" screen', { skip: !CHROME && 'Chrome not found' 
     await clickButton(page, 'Create account');
     const request = await page.evaluate(() => window.__calls.find((call) => call.path === '/auth/register'));
     assert.equal(request.body.role, 'student');
-    assert.ok(!Object.hasOwn(request.body, 'instructorAccessCode'));
+    assert.ok(!Object.keys(request.body).some((key) => /code/i.test(key)));
   });
 
   test('fits a 320 px screen with nothing cut off; "Use a different email" goes back to the form', async () => {

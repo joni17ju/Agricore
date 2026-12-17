@@ -39,7 +39,6 @@ export const EMPTY_FORM = Object.freeze({
   sectionId: '',
   sectionPassword: '',
   // Instructor only: their first section.
-  instructorAccessCode: '',
   sectionName: '',
   newSectionPassword: '',
   confirmSectionPassword: '',
@@ -83,7 +82,6 @@ export function registerProblems(form, { agreed }) {
     const sectionProblems = sectionPasswordProblems(form.newSectionPassword, form.sectionName);
     if (sectionProblems.length) add('newSectionPassword', sectionProblems[0]);
     else if (form.confirmSectionPassword !== form.newSectionPassword) add('confirmSectionPassword', MESSAGES.sectionPasswordsDiffer);
-    if (isBlank(form.instructorAccessCode)) add('instructorAccessCode', 'Enter the instructor access code.');
   }
   const context = { firstName: form.firstName, lastName: form.lastName, email: form.email, schoolId: isStudent ? form.schoolId : '' };
   const password = validatePassword(form.password ?? '', context);

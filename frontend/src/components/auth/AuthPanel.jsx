@@ -46,6 +46,7 @@ export default function AuthPanel({ view, onChangeView, onClose, admin = false }
   const [resetTitle, setResetTitle] = useState('Reset password');
   // The section the new student asked to join, for the "Request sent" screen.
   const [pendingSection, setPendingSection] = useState('');
+  const [waitingForHead, setWaitingForHead] = useState(false);
   // The email of a student whose section approved them right away, filled in on the login.
   const [readyEmail, setReadyEmail] = useState('');
   // A teacher who has to type the code sent to their email (from registering or signing in).
@@ -182,6 +183,11 @@ export default function AuthPanel({ view, onChangeView, onClose, admin = false }
               fromLogin={verifyInfo.fromLogin}
               onVerified={(user) => {
                 setVerifyInfo(null);
+                if (user.awaitingApproval) {
+                  setWaitingForHead(true);
+                  onChangeView(AUTH_VIEWS.PENDING);
+                  return;
+                }
                 onClose?.();
                 navigate(ROLE_HOME[user.role] ?? ROLE_HOME[ROLES.INSTRUCTOR], { replace: true });
               }}
@@ -230,12 +236,16 @@ export default function AuthPanel({ view, onChangeView, onClose, admin = false }
               <span className="auth-pending__icon">
                 <Icon name="user-check" size={28} />
               </span>
+              {waitingForHead ? (
+                <p role="status">Your email is confirmed. Your account is waiting for approval by the program head. You can sign in as soon as it has been approved.</p>
+              ) : (
               <p role="status">
                 {pendingSection
                   ? <>Request sent. Your instructor for <strong>{pendingSection}</strong> will approve your account.</>
                   : 'Request sent. Your instructor will approve your account.'}{' '}
                 You can sign in as soon as it has been approved.
               </p>
+              )}
               <div className="auth-view__actions">
                 <Button onClick={() => onChangeView(AUTH_VIEWS.LOGIN)}>Back to sign in</Button>
               </div>

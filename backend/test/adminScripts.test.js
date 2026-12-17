@@ -111,6 +111,33 @@ describe('admin scripts', () => {
     });
   });
 
+  describe('remove-access-code', () => {
+    test('dry run, apply (backup first), nothing to change the second time, restore; accounts and other settings stay', async () => {
+      await reset();
+      const db = mongoose.connection.db;
+      await db.collection('instructorAccessCode').insertOne({ _id: 'active', hash: 'x'.repeat(20), createdAt: new Date() });
+      await db.collection('systemSettings').replaceOne({ _id: 'system' }, { _id: 'system', registrationOpen: false }, { upsert: true });
+      const users = await ctx.models.User.find().lean();
+      const dry = run('remove-access-code.js', []);
+      assert.match(dry.out, /dry run/i);
+      assert.equal(await db.collection('instructorAccessCode').countDocuments(), 1);
+      const done = run('remove-access-code.js', ['--apply']);
+      const name = /Backup written: (\S+)/.exec(done.out)?.[1];
+      assert.ok(name, done.out);
+      const file = path.join(BACKUP_DIR, name);
+      made.push(file);
+      assert.equal(await db.collection('instructorAccessCode').countDocuments(), 0);
+      const row = await db.collection('systemSettings').findOne({ _id: 'system' });
+      assert.equal(row.requireInstructorApproval, true);
+      assert.equal(row.registrationOpen, false, 'other settings stay');
+      assert.deepEqual(await ctx.models.User.find().lean(), users, 'no account changed');
+      assert.match(run('remove-access-code.js', ['--apply']).out, /Nothing to change/);
+      assert.match(run('remove-access-code.js', ['--restore', file, '--apply']).out, /Restored/);
+      assert.equal(await db.collection('instructorAccessCode').countDocuments(), 1);
+      assert.equal((await db.collection('systemSettings').findOne({ _id: 'system' })).requireInstructorApproval, undefined);
+    });
+  });
+
   test('the planner is pure and masks emails', () => {
     assert.equal(maskEmail('maria@dorsu.edu.ph'), 'm***@dorsu.edu.ph');
     const plan = planRolesMigration([{ _id: 1, role: 'instructor', status: 'active', email: 'a@x.test', canEditCourseContent: true }], null);

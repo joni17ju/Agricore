@@ -50,7 +50,7 @@ export function emailDomainAllowed(email, domains = instructorDomainsFrom()) {
 export const defaultContentEdit = (env = process.env) => String(env.INSTRUCTOR_DEFAULT_CONTENT_EDIT ?? '').trim().toLowerCase() === 'true';
 
 /** Is this account a teacher who still has to type their email code? */
-export const awaitingEmailCode = (user) => user?.role === 'instructor' && (user.emailVerified === false || user.status === 'pending');
+export const awaitingEmailCode = (user) => user?.role === 'instructor' && (user.emailVerified === false || (user.status === 'pending' && user.emailVerified !== true));
 
 /**
  * May another code be sent now? Returns { ok, retryAfter } where retryAfter

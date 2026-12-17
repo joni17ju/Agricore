@@ -1,11 +1,11 @@
 import { randomInt } from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import { ActivityLog, InstructorAccessCode, Lesson, MissionAttempt, Module, Progress, Section, SystemSetting, User } from '../models/index.js';
+import { ActivityLog, Lesson, MissionAttempt, Module, Progress, Section, SystemSetting, User } from '../models/index.js';
 import { SALT_ROUNDS } from '../constants/auth.js';
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { actorOf, logActivity } from '../utils/contentHistory.js';
 import { getSystemSettings } from '../utils/systemSettings.js';
-import { rotateInstructorAccessCode } from '../utils/instructorAccessCode.js';
+import { approveTeacherRequest } from '../utils/teacherRequest.js';
 import { batchNamesOf, sectionLabelById } from '../utils/sectionLabel.js';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -122,9 +122,14 @@ export async function setInstructorStatus(req, res) {
 
 /** POST /api/admin/instructors/:id/approve: an instructor still waiting for the email code. */
 export async function approveInstructor(req, res) {
-  const target = await findOr404(User, req.params.id, 'Account');
+  let target = await findOr404(User, req.params.id, 'Account');
   if (target.role !== 'instructor') throw httpError(404, 'Account not found.');
   if (target.status === 'pending' || target.emailVerified === false) {
+    if (target.status === 'pending' && target.teacherRequest?.sectionName) {
+      // Makes their first section from the request and turns the account on.
+      await approveTeacherRequest(target._id);
+    }
+    target = await User.findById(target._id);
     target.status = 'active';
     target.emailVerified = true;
     await target.save();
@@ -157,21 +162,6 @@ export async function resetAccess(req, res) {
   await target.save();
   await logActivity({ entityType: 'user', entityId: target._id, entityTitle: fullName(target), action: 'reset-access', actor: actorOf(req.user), summary: `Reset the access of ${fullName(target)} with a temporary password.` });
   res.json({ temporaryPassword: password });
-}
-
-/* ---------- Instructor access code ---------- */
-
-export async function accessCodeStatus(req, res) {
-  const record = await InstructorAccessCode.findById('active').select('createdBy updatedAt rotatedAt').lean();
-  res.json(record
-    ? { configured: true, createdBy: record.createdBy, updatedAt: record.updatedAt, rotatedAt: record.rotatedAt }
-    : { configured: false, createdBy: null, updatedAt: null, rotatedAt: null });
-}
-
-export async function rotateAccessCode(req, res) {
-  const result = await rotateInstructorAccessCode({ _id: req.user._id, name: fullName(req.user), role: req.user.role });
-  if (!result?.code) throw httpError(500, 'The instructor access code could not be created.');
-  res.status(201).json({ code: result.code, createdBy: result.record.createdBy, updatedAt: result.record.updatedAt, rotatedAt: result.record.rotatedAt });
 }
 
 /* ---------- Sections ---------- */
@@ -226,7 +216,7 @@ export async function getSettings(req, res) {
   res.json(await getSystemSettings());
 }
 
-const SETTING_KEYS = ['registrationOpen', 'autoApproveStudents', 'requireSectionPassword'];
+const SETTING_KEYS = ['registrationOpen', 'autoApproveStudents', 'requireSectionPassword', 'requireInstructorApproval'];
 
 /** PUT /api/admin/settings { registrationOpen?, autoApproveStudents?, requireSectionPassword? } */
 export async function saveSettings(req, res) {

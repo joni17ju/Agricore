@@ -27,8 +27,8 @@ The principal workflow is:
 
 1. A student registers into an open section with its join password. The account
    waits for approval by an instructor responsible for that section.
-2. An instructor registers with the instructor access code, verifies their
-   email, and creates or claims a first section.
+2. An instructor registers, verifies their email, and creates or claims a first
+   section. The program head approves the account (a system setting).
 3. An approved student reads unlocked lessons and marks each topic finished.
 4. Finishing all topics in a module unlocks its mission sequence. Passing levels
    records results and may award XP, progress, and badges.
@@ -319,10 +319,9 @@ page.
 - Student registration requires name, email, school ID, section, section
   password, account password, and acceptance of the legal terms. The student
   account starts pending; no session is issued until instructor approval.
-- Instructor registration requires an instructor access code, email, password,
-  and first section details. The code is verified against a stored hash. The
-  instructor account is pending/unverified until the email code is verified;
-  verification activates the account and creates or claims the first section.
+- Instructor registration requires name, email, password and first section
+  details. The account is pending until the email code is verified, and then,
+  while "Approve instructor accounts" is on, until the program head approves it.
 - Instructor email verification uses six-digit codes with expiry, attempt
   limits, and resend limits. A correct password at login for an unverified
   instructor presents the email-verification flow rather than granting a
@@ -369,7 +368,7 @@ Frontend: `AuthPage`, `AuthPanel`, `RegisterForm`, `LoginForm`,
 `VerifyEmailScreen`, `PasswordResetFlow`, `AuthContext`, and `authService`.
 Backend: `auth.routes.js`, `auth.controller.js`,
 `emailVerification.controller.js`, `passwordReset.controller.js`,
-`instructorAccessCode.controller.js`, `middleware/auth.js`, and `models/User.js`.
+`middleware/auth.js`, and `models/User.js`.
 Email messages are sent through the shared `backend/mail/send.js` utility with
 AgriCore-specific templates.
 
@@ -388,14 +387,14 @@ AgriCore-specific templates.
 | Enrollment and account requests | Student joins section with password, then section instructor approves/rejects; bulk approval is available per owned section. | `RegisterForm`, `AccountRequestsPage`, `RosterPage`. | `/sections/options`, `/account-requests*`, `/users*`; section/account-request/user controllers. | `User`, `Section`, `Notification`. | Pending request keeps its chosen section; unassigned requests are visible to instructors. |
 | Section management | Create/claim sections; set owner-only join passwords; inspect sections and roster counts; rename/delete subject to constraints. | `SectionsPage`, `ManagementModals`, password-notice components. | `/sections*`; `section.controller.js`. | `Section`, `User`, `Term`. | Passwords are hashed; section password changes require the instructor's current account password. |
 | Roster and student administration | Search/filter roster; deactivate/reactivate or delete students; inspect progress. | `RosterPage`, `DataTable`. | `/users`, `/users/:id`, `/users/:id` DELETE; `user.controller.js`. | `User`, `Section`, progress/attempt records. | Instructors cannot edit student names, email, section, or school ID from roster; delete directly removes the user record, while dependent-record cleanup is unverified. |
-| Instructor Course access | Grant/revoke shared-content authority and rotate the instructor access code. | `CourseAccessPage`. | `/users/instructors/course-access`, `/users/:id/course-access`, `/users/instructor-access-code*`; user/access-code controllers. | `User`, `CourseAccessState`, `InstructorAccessCode`, `ActivityLog`. | Explicit `true` grants content edit; last active Course access holder is protected from revocation. |
+| Manage instructors (admin) | Approve or reject new instructors, promote or demote, deactivate, reset access; the approval switch is in System settings. | `ManageInstructorsPage`, `AdminSettingsPage`. | `/admin/instructors*`, `/admin/users/:id/role`, `/admin/settings`. | Admin only. |
 | Shared course content editing | Edit modules/lessons/media/themes/missions; archive, restore, inspect versions and history. | `ModulesOverviewPage`, `ModuleLessonsPage`, `LessonEditorPage`, history drawers. | `/modules*`, `/lessons*`, `/missions*`, `/modules/:id/activity*`; corresponding controllers. | `Module`, `Lesson`, `Mission`, `ContentVersion`, `ActivityLog`. | Requires Course access; history restore creates a new version; archives preserve results. |
 | Game settings | Section-specific pass threshold, time/tries and level visibility overrides. | `GameSettingsPage`. | `/game-settings*`; `gameSettings.controller.js`. | `MissionSetting`, `MissionSession`, `MissionAttempt`, `Section`, `ActivityLog`. | Snapshot of settings is used for new game sessions/attempts; questions and answers cannot be changed here. |
 | School years and snapshots | Create, rename, make current, inspect sections, and read ended-batch content snapshots. Newly created batches use the current syllabus version when one exists. | `SchoolYearsPage`, `SnapshotView`. | `/terms*`; `term.controller.js`. | `Term`, `TermSnapshot`, `ContentVersion`, `Section`, `SyllabusVersion`. | Course content stays shared; snapshots store content-version references and remain read-only. Existing unassigned terms require explicit assignment. |
 | Syllabus version management | Create numbered drafts, upload the official PDF, map existing published lessons, publish immutable versions, review excluded Mission levels, and assign the current version to an active batch. | `ModulesOverviewPage`, `SyllabusManagerPage`. | `/syllabus/overview`, `/syllabus-versions*`, `/terms/:id/syllabus`, `/syllabus/assigned`; `syllabus.controller.js`. | `SyllabusVersion`, `SyllabusSequence`, `Term.syllabusVersionId`, append-only `Term.syllabusAssignments`; private GridFS PDF bucket. | PDF limit is 25 MB; existing batch records are not auto-assigned or migrated. Shared module/lesson/Mission content is not frozen per batch. |
 | Notifications | User-scoped notice feed, unread count, read-one/read-all, pagination. | `NotificationBell`, `NotificationsPage`, `NotificationContext`. | `/notifications*`; `notification.controller.js`. | `Notification`, `User`. | Notifications are attached to a user; delivery/display is in-app and distinct from email. |
 | Activity and content history | Per-module timeline, version views, restore, CSV export and archive actions. | Module/lesson history drawers and `historyService`. | `/modules/:moduleId/activity*`, version/archive routes; activity/module/lesson controllers. | `ActivityLog`, `ContentVersion`, `Module`, `Lesson`. | Restricted to Course access instructors; activity records avoid storing content bodies in changed-field summaries. |
-| Authentication and transactional email | Login/register, instructor verification, password reset, password changes. | Auth forms and `AuthContext`. | `/auth/*`; auth, email-verification and password-reset controllers. | `User`, `InstructorAccessCode`. | Email delivery depends on external Brevo configuration and deliverability; local code cannot verify inbox receipt. |
+| Authentication and transactional email | Login/register, instructor verification, password reset, password changes. | Auth forms and `AuthContext`. | `/auth/*`; auth, email-verification and password-reset controllers. | `User`. | Email delivery depends on external Brevo configuration and deliverability; local code cannot verify inbox receipt. |
 
 ## 8. User Workflows
 
@@ -411,16 +410,17 @@ AgriCore-specific templates.
    Approval activates the account without moving it to another section.
 5. The student signs in using email or school ID and can access student pages.
 
-### Instructor registration and access-code verification
+### Instructor registration and approval
 
-1. Choose Instructor and provide account details, instructor access code,
+1. Choose Instructor and provide account details,
    password, and first-section details (or identify a claimable section).
-2. The server verifies the access code and creates an unverified pending
+2. The server creates an unverified pending
    instructor request; it does not issue a protected session yet.
 3. The instructor receives a six-digit email code and verifies it in
    `VerifyEmailScreen`; a resend action is available after its cooldown.
-4. Successful verification activates the instructor, creates or claims the
-   first section with the chosen password, and signs the instructor in.
+4. Successful verification activates the instructor right away when approval is
+   off. When it is on, the account waits for the program head, who approves it
+   on Manage instructors (that creates or claims the first section).
 5. They land on the instructor dashboard; shared course-edit rights are not
    implied by email verification.
 
@@ -590,7 +590,6 @@ roster, leaderboard, game-setting, or student-history scope.
 | `SyllabusVersion` / `SyllabusSequence` | `SyllabusVersion` stores globally numbered draft/current/archived editions, an immutable module/lesson mapping, PDF metadata and publication actors/times. `SyllabusSequence` allocates version numbers. PDF bytes live in the private MongoDB GridFS bucket `syllabusPdfs`. |
 | `Notification` | Belongs to a user; stores notification type, text/link/metadata and read state. |
 | `ActivityLog` | Records who changed course/settings/term entities, when, summary and changed-field names; linked to module/lesson activity views. |
-| `InstructorAccessCode` / `CourseAccessState` | Singleton-style records for hashed instructor registration code and permission-state coordination. |
 
 ### Shared versus section/batch-specific data
 

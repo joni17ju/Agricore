@@ -14,6 +14,7 @@ const systemSettingSchema = new Schema(
     registrationOpen: { type: Boolean, default: true },
     autoApproveStudents: { type: Boolean, default: false },
     requireSectionPassword: { type: Boolean, default: true },
+    requireInstructorApproval: { type: Boolean, default: true },
     updatedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
   },
   { collection: 'systemSettings', timestamps: true },

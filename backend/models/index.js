@@ -19,4 +19,3 @@ export { default as SyllabusVersion } from './SyllabusVersion.js';
 export { default as SyllabusSequence } from './SyllabusSequence.js';
 export { default as CourseAccessState } from './CourseAccessState.js';
 export { default as SystemSetting } from './SystemSetting.js';
-export { default as InstructorAccessCode } from './InstructorAccessCode.js';

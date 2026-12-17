@@ -9,11 +9,9 @@ import { useToast } from '../../context/ToastContext.jsx';
 import {
   approveInstructor,
   changeAccountRole,
-  getAccessCodeStatus,
   listInstructorAccounts,
   rejectInstructor,
   resetInstructorAccess,
-  rotateAccessCode,
   setInstructorStatus,
 } from '../../services/adminService.js';
 
@@ -26,7 +24,6 @@ const CONFIRMS = {
   deactivate: (p) => ({ title: `Deactivate ${p.firstName} ${p.lastName}?`, message: 'They cannot sign in until you activate the account again. Nothing is deleted.', label: 'Deactivate', variant: 'danger' }),
   reject: (p) => ({ title: `Reject ${p.firstName} ${p.lastName}?`, message: 'This removes the request. They can ask again with a new sign up.', label: 'Reject', variant: 'danger' }),
   reset: (p) => ({ title: `Reset access for ${p.firstName} ${p.lastName}?`, message: 'A temporary password is made and shown once. They must change it the first time they sign in.', label: 'Reset access', variant: 'danger' }),
-  code: (_p, configured) => ({ title: configured ? 'Rotate the instructor code?' : 'Generate an instructor code?', message: 'A new code will be shown once. Copy and share it securely. If a code already exists, the old code stops working right away.', label: configured ? 'Rotate code' : 'Generate code', variant: 'danger' }),
 };
 
 export default function ManageInstructorsPage() {
@@ -34,11 +31,9 @@ export default function ManageInstructorsPage() {
   const { user } = useAuth();
   const toast = useToast();
   const [people, setPeople] = useState(null);
-  const [codeStatus, setCodeStatus] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [confirm, setConfirm] = useState(null);
-  const [newCode, setNewCode] = useState('');
   const [tempPassword, setTempPassword] = useState(null);
   const [copied, setCopied] = useState(false);
   const sending = useRef(false);
@@ -46,9 +41,7 @@ export default function ManageInstructorsPage() {
   const load = useCallback(async () => {
     setLoadError(null);
     try {
-      const [accounts, status] = await Promise.all([listInstructorAccounts(), getAccessCodeStatus()]);
-      setPeople(accounts);
-      setCodeStatus(status);
+      setPeople(await listInstructorAccounts());
     } catch (error) {
       setLoadError(error);
     }
@@ -56,7 +49,7 @@ export default function ManageInstructorsPage() {
   useEffect(() => { load(); }, [load]);
 
   if (loadError && !people) return <ErrorState error={loadError} onRetry={load} />;
-  if (!people || !codeStatus) return <LoadingState label="Loading instructors..." />;
+  if (!people) return <LoadingState label="Loading instructors..." />;
 
   const pending = people.filter((p) => p.role === 'instructor' && p.status === 'pending');
   const others = people.filter((p) => !(p.role === 'instructor' && p.status === 'pending'));
@@ -92,18 +85,6 @@ export default function ManageInstructorsPage() {
       if (result?.temporaryPassword) setTempPassword({ name: `${person.firstName} ${person.lastName}`, password: result.temporaryPassword });
       return undefined;
     }
-    setBusyId('code');
-    try {
-      const result = await rotateAccessCode();
-      setNewCode(result.code);
-      setCodeStatus({ configured: true, createdBy: result.createdBy, updatedAt: result.updatedAt, rotatedAt: result.rotatedAt });
-      toast.success('The new instructor access code is ready. Copy and share it securely.');
-      setConfirm(null);
-    } catch (error) {
-      toast.error(error.message);
-    } finally {
-      setBusyId(null);
-    }
     return undefined;
   };
 
@@ -117,11 +98,11 @@ export default function ManageInstructorsPage() {
     }
   };
 
-  const dialog = confirm ? CONFIRMS[confirm.kind](confirm.person, codeStatus.configured) : null;
+  const dialog = confirm ? CONFIRMS[confirm.kind](confirm.person) : null;
 
   return (
     <div className="page course-access-page">
-      <PageHeader title="Manage instructors" subtitle="Approve new instructors, choose who is an administrator, and share the instructor access code." />
+      <PageHeader title="Manage instructors" subtitle="Approve new instructors, and choose who is an administrator." />
       {loadError && <p className="form-error" role="alert">{loadError.message}</p>}
 
       {pending.length > 0 && (
@@ -192,35 +173,6 @@ export default function ManageInstructorsPage() {
           </div>
         </Card>
       )}
-
-      <Card title="Instructor access code" icon="lock">
-        <p className="text-muted">New instructors need this code to sign up. The current code cannot be viewed again after it is made. Only you can rotate it.</p>
-        {codeStatus.configured ? (
-          <div className="course-access-code-status">
-            <StatusPill tone="green">Code is set</StatusPill>
-            <span>Set by {codeStatus.createdBy || 'an administrator'}</span>
-            <span>Last updated {when(codeStatus.updatedAt)}</span>
-            {codeStatus.rotatedAt && <span>Last rotated {when(codeStatus.rotatedAt)}</span>}
-          </div>
-        ) : (
-          <p className="text-muted">No instructor access code is set. Instructor sign up is closed until a code is made.</p>
-        )}
-        {newCode ? (
-          <div className="course-access-new-code" role="status">
-            <strong>Copy this new code now</strong>
-            <p>It is shown only once. Share it only with instructors. Rotating again stops this code from working.</p>
-            <code className="course-access-new-code__value">{newCode}</code>
-            <div className="course-access-new-code__actions">
-              <Button size="sm" variant="secondary" icon="copy" onClick={() => copy(newCode, 'The new code was copied. Store and share it securely.')}>{copied ? 'Copied' : 'Copy code'}</Button>
-              <Button size="sm" variant="ghost" onClick={() => { setNewCode(''); setCopied(false); }}>I saved the code</Button>
-            </div>
-          </div>
-        ) : (
-          <Button variant={codeStatus.configured ? 'danger' : 'primary'} icon="lock" onClick={() => setConfirm({ kind: 'code' })}>
-            {codeStatus.configured ? 'Rotate instructor code' : 'Generate instructor code'}
-          </Button>
-        )}
-      </Card>
 
       <ConfirmDialog
         isOpen={Boolean(confirm)}

@@ -323,7 +323,7 @@ describe('the register form, step by step by account type', { skip: !CHROME && '
     await (await field(page, 'Email address')).type('maria@example.test');
     await (await field(page, 'Account type')).select('instructor');
     await waitText(page, 'Instructor fields shown');
-    assert.deepEqual(await shownLabels(page), ['First name', 'Last name', 'Email address', 'Account type', 'Section name', 'Section password', 'Confirm section password', 'Instructor access code', 'Password', 'Confirm password', 'terms']);
+    assert.deepEqual(await shownLabels(page), ['First name', 'Last name', 'Email address', 'Account type', 'Section name', 'Section password', 'Confirm section password', 'Password', 'Confirm password', 'terms']);
     const text = await textOf(page);
     assert.ok(text.includes('Your first section'));
     assert.ok(text.includes('Students will type this to join your section. Share it only with your class.'));
@@ -331,7 +331,6 @@ describe('the register form, step by step by account type', { skip: !CHROME && '
     await (await field(page, 'Section name')).type('BSA 4-A');
     await (await field(page, 'Section password')).type('Corn field 44');
     await (await field(page, 'Confirm section password')).type('Corn field 44');
-    await (await field(page, 'Instructor access code')).type('ABCDEFGH');
     await (await field(page, 'Password')).type('my rice field 2026');
     await (await field(page, 'Confirm password')).type('my rice field 2026');
     await page.click('.terms-check input');
@@ -341,7 +340,7 @@ describe('the register form, step by step by account type', { skip: !CHROME && '
     const [call] = await page.evaluate(() => window.__calls.filter((c) => c.path === '/auth/register'));
     assert.equal(call.body.role, 'instructor');
     assert.equal(call.body.sectionName, 'BSA 4-A');
-    assert.equal(call.body.instructorAccessCode, 'ABCDEFGH');
+    assert.ok(!Object.keys(call.body).some((key) => /code/i.test(key)));
     assert.equal(call.body.sectionPassword, 'Corn field 44');
     assert.equal(call.body.confirmSectionPassword, 'Corn field 44');
     assert.equal(call.body.sectionId, null);

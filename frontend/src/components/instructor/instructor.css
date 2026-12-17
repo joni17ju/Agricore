@@ -903,3 +903,5 @@ a.module-card:hover .module-card__edit { transform: scale(1.12); background: var
 /* Administrator pages reuse the list rows above. */
 .admin-page { display: grid; gap: var(--space-5); }
 .admin-page .select { max-width: 360px; }
+
+.admin-warning { margin: var(--space-3) 0 0; padding: var(--space-3); border: 1px solid var(--amber-200); border-radius: var(--radius-md); background: var(--amber-100); color: var(--warning-fg); font-size: 0.9375rem; }

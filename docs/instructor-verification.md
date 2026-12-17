@@ -6,7 +6,7 @@ Teachers no longer wait for the head's approval. They confirm their email with a
 ## The flow
 
 1. On the register page the teacher picks "Instructor" and fills in their name, email,
-   Instructor access code, password and "Your first section" (section name, section password twice).
+   Password and "Your first section" (section name, section password twice).
 2. The server makes an unconfirmed account (`status: pending`, `emailVerified: false`)
    and sends a 6-digit code to the email. No token is given; the account cannot use
    any protected route yet. No section is made yet.
@@ -25,31 +25,9 @@ Registering again with the email of an account that never typed its code replace
 that account and sends a new code. Unconfirmed accounts (and any section of theirs
 that never opened) are removed automatically 24 hours after they registered.
 
-## Instructor access code
+## Approval by the program head
 
-Instructor sign-up also requires the program's current 8-character access code.
-Missing and incorrect values receive the same response. The code is compared
-against a bcrypt hash in the singleton `instructorAccessCode` record. Only
-instructors with Course access can create or rotate it at
-`POST /api/users/instructor-access-code`; each successful response shows the new
-plaintext once. The previous value stops working after rotation. Student
-registration does not request or send this code.
-
-Incorrect attempts are guarded by email and client IP using the login guard
-limits. `DEMO_SKIP_LOGIN_LIMIT=true` skips this guard only for marked seed
-instructor accounts. Access-code activity records include the actor and action,
-never the plaintext or hash.
-
-The setup script is idempotent and defaults to a dry run:
-
-```bash
-cd backend
-npm run set-instructor-code
-npm run set-instructor-code -- --apply
-```
-
-The setup script does not replace an existing code. Rotate an existing code
-through the Course access protected API.
+With **Approve instructor accounts** ON (System settings, default), an instructor who typed the email code waits as pending until the admin approves them. With it OFF the account is active right after the email check. See docs/admin-role.md.
 
 ## Code rules (backend/utils/emailCode.js, shared with the password reset)
 

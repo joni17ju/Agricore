@@ -7,6 +7,7 @@ export async function getSystemSettings() {
     registrationOpen: saved?.registrationOpen !== false,
     autoApproveStudents: saved?.autoApproveStudents === true,
     requireSectionPassword: saved?.requireSectionPassword !== false,
+    requireInstructorApproval: saved?.requireInstructorApproval !== false,
   };
 }
 

@@ -6,8 +6,8 @@ Three roles: student, instructor, admin.
 
 - Roles before: `student` and `instructor` only. An older admin role was removed earlier.
 - "Course access" (`canEditCourseContent` on an instructor) decided who could edit modules, lessons,
-  missions, school years, the activity log and the instructor access code.
-- The instructor access code (`InstructorAccessCode`) is used on the instructor register form.
+  missions, school years and the activity log.
+- Instructors signed up with a shared code. That code is gone now (see Approving new instructors).
 - No admin routes, no admin login.
 
 ## Decision
@@ -36,7 +36,7 @@ Three roles: student, instructor, admin.
 | Syllabus versions | `/syllabus-versions*`, `PUT /terms/:id/syllabus` | Course access | admin |
 | School years and batches | `/terms*`, `/instructor/school-years` | Course access | admin |
 | Activity log | `/modules/:id/activity*`, `/admin/activity` | Course access | admin |
-| Instructor access code (view, rotate) | `/users/instructor-access-code*` | Course access | admin |
+| Approve instructor accounts (switch) | `/admin/settings` | none | admin |
 | Course access list and switch | `/users/instructors/course-access`, `PATCH /users/:id/course-access` | Course access | removed (replaced by Manage instructors) |
 | Instructor accounts (list, activate, deactivate) | `PATCH /users/:id`, `/admin/instructors*` | Course access | admin |
 | Promote or demote | `PATCH /admin/users/:id/role` | none | admin |
@@ -83,3 +83,12 @@ Instructor addresses for moved features (`/instructor/school-years`, `/instructo
 * Admin sees all sections read only and may switch the section password setting of any section, but does not approve students.
 * Sections have no archive flag: the admin removes an empty section.
 * Usability test results do not exist in the app, so Reports has none.
+
+## Approving new instructors
+
+* An instructor registers with the normal fields (name, email, password) and the first section, then types the code sent to their email. There is no shared sign up code any more.
+* System settings has the switch **Approve instructor accounts** (`requireInstructorApproval`, default ON).
+  * ON: after the email check the account stays pending. It cannot log in ("Your account is waiting for approval by the program head."). The admin approves or rejects it on **Manage instructors**. Approving makes the first section and turns the account on. The menu shows how many are waiting.
+  * OFF: the account is active right after the email check. The page warns that anyone who signs up gets instructor access.
+* Only the admin reads or changes the switch. Every change is in the activity log. An instructor can never approve another instructor.
+* The old stored code is removed with `node scripts/remove-access-code.js` (dry run, `--apply`, `--restore`). It also sets the switch to ON when it is missing.

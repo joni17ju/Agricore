@@ -54,17 +54,8 @@ Table systemSettings {
   registrationOpen boolean [note: 'false stops new student and instructor sign ups']
   autoApproveStudents boolean [note: 'default for new sections']
   requireSectionPassword boolean [note: 'default for new sections']
+  requireInstructorApproval boolean [note: 'default true: new instructors wait for the admin']
   updatedBy varchar [note: 'users._id of the admin']
-}
-
-Table instructorAccessCode {
-  _id varchar [pk, note: 'fixed active singleton id']
-  hash varchar [note: 'bcrypt hash only; never returned by the API']
-  revision int [note: 'transaction fence shared by registration and rotation']
-  createdBy varchar [note: 'display name that set the current code']
-  createdAt timestamp
-  updatedAt timestamp
-  rotatedAt timestamp [null]
 }
 
 // users.assignedSectionIds: array of section ids (instructors).

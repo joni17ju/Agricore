@@ -63,7 +63,6 @@ shape without real values.
 | `npm run email:test-approval -- you@your-school.edu.ph` | Sends ONE sample approval email to that address through Brevo. Run by hand only. Needs `BREVO_API_KEY` and `MAIL_FROM_EMAIL`. |
 | `INSTRUCTOR_PASSWORD=… SECTION_PASSWORD=… node scripts/create-instructor.js --first … --last … --email … --section "…"` | Makes an instructor together with their first section and its section password. Dry run by default; `--apply` creates both or neither. |
 | `npm run migrate:course-access` | Dry run. Add `--apply` to back up and convert legacy administrator permission fields; use `--restore <backup>` to inspect or restore that backup. |
-| `npm run set-instructor-code` | Dry run. Add `-- --apply` to create the first bcrypt-hashed instructor access code and print it once. Existing codes are never overwritten. |
 | `node --env-file=.env scripts/test-roles.js` | Checks student approval, the instructor's management powers, and the safety rules — that a student is refused on every instructor-only route, and that an instructor cannot promote a student, edit another instructor, or delete themselves. Removes everything it creates. |
 | `node --env-file=.env scripts/test-notifications.js` | Submits a real mission attempt for a throwaway student and checks that badges are awarded, notifications are written, replays do not duplicate, marking read works and one user cannot touch another's rows. Removes everything it created. |
 | `TEST_EMAIL=you@example.com node --env-file=.env scripts/test-password-reset.js` | Checks the reset rate limit, attempt budget, expiry and enumeration behaviour against a running API. `TEST_EMAIL` must name an existing account on an inbox you can read; two of the checks send real mail. |
@@ -168,7 +167,7 @@ password like any other account.
 
 Three roles: **student**, **instructor** and **admin** (the program head). Only
 the admin edits shared content, school years, game settings, instructor accounts,
-the instructor access code and system settings (see docs/admin-role.md). The old
+system settings and the approval of new instructors (see docs/admin-role.md). The old
 Course access flag is no longer used. An admin is made only with
 `npm run create-admin` (or `npm run migrate:roles -- --admin-email <email> --apply`),
 never from a public page. The admin signs in at the hidden address `/admin/login`.

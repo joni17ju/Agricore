@@ -1,7 +1,7 @@
 /**
  * The administrator role: who may open which route, the two login pages,
  * the lockout shared by both, the forced password change, the last admin,
- * promote and demote in the log, the access code, and password reset
+ * promote and demote in the log, and password reset
  * from the admin page only.
  */
 import assert from 'node:assert/strict';
@@ -33,7 +33,6 @@ describe('administrator role', () => {
     const adminRoutes = [
       ['GET', '/admin/overview'], ['GET', '/admin/activity'], ['GET', '/admin/instructors'], ['GET', '/admin/sections'],
       ['GET', '/admin/settings'], ['GET', '/admin/reports'], ['GET', '/admin/reports/export?type=sections'],
-      ['GET', '/admin/instructor-access-code/status'], ['POST', '/admin/instructor-access-code'],
       ['GET', '/terms'], ['GET', '/game-settings/sections'],
       ['GET', '/syllabus-versions'], ['POST', '/sections'],
     ];
@@ -185,20 +184,6 @@ describe('administrator role', () => {
     });
     test('an instructor cannot be deactivated through the old route either', async () => {
       assert.equal((await as('teachA', 'PATCH', `/users/${fx.teachA._id}`, { status: 'inactive' })).status, 403);
-    });
-  });
-
-  describe('instructor access code', () => {
-    test('only the admin views the status and rotates; the code is not in the status', async () => {
-      const rotated = await as('admin', 'POST', '/admin/instructor-access-code', {});
-      assert.equal(rotated.status, 201);
-      assert.match(rotated.body.code, /^[A-Z2-9]{8}$/);
-      const status = await as('admin', 'GET', '/admin/instructor-access-code/status');
-      assert.equal(status.body.configured, true);
-      assert.doesNotMatch(JSON.stringify(status.body), new RegExp(rotated.body.code));
-      assert.equal((await as('teachA', 'POST', '/admin/instructor-access-code', {})).status, 403);
-      assert.equal((await as('teachA', 'GET', '/admin/instructor-access-code/status')).status, 403);
-      assert.equal((await as('teachA', 'POST', '/users/instructor-access-code', {})).status, 404, 'the old route is gone');
     });
   });
 

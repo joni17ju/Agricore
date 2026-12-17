@@ -99,7 +99,9 @@ export function AuthProvider({ children }) {
 
   const verifyEmail = useCallback(async (details) => {
     clearSessionCaches();
-    const { user: verified, welcome } = await authService.verifyEmail(details);
+    const answer = await authService.verifyEmail(details);
+    if (answer.awaitingApproval) return { awaitingApproval: true };
+    const { user: verified, welcome } = answer;
     warmHome({ id: verified._id, role: verified.role });
     setSessionNotice(null);
     setWelcomeNotice(welcome);

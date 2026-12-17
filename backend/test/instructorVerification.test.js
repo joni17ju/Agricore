@@ -20,14 +20,11 @@ import { removeStaleUnverifiedTeachers } from '../utils/unverifiedCleanup.js';
 import { codeMatches, hashCode } from '../utils/emailCode.js';
 import { verificationEmail } from '../mail/verificationCodeEmail.js';
 import { planInstructorVerification, restoreWrites } from '../scripts/lib/instructorVerificationPlan.js';
-import { generateInstructorAccessCode, INSTRUCTOR_ACCESS_CODE_ALPHABET, INSTRUCTOR_ACCESS_CODE_CLOSED, INSTRUCTOR_ACCESS_CODE_INVALID, rotateInstructorAccessCode, setInitialInstructorAccessCode } from '../utils/instructorAccessCode.js';
-import { instructorAccessCodeGuard } from '../middleware/instructorAccessCodeGuard.js';
 
 let ctx;
 let fx;
 let mail;
 let ipCounter = 0;
-let ACCESS_CODE;
 const PASSWORD = 'my rice field 2026';
 
 before(async () => {
@@ -45,8 +42,8 @@ beforeEach(async () => {
   sectionJoinGuard.reset();
   teacherRequestGuard.reset();
   loginGuard.reset();
-  instructorAccessCodeGuard.reset();
-  ACCESS_CODE = (await setInitialInstructorAccessCode()).code;
+  // These tests are about the email check, so approval by the program head is off here (see the approval tests below).
+  await ctx.models.SystemSetting.updateOne({ _id: 'system' }, { $set: { requireInstructorApproval: false } }, { upsert: true });
   resetResendShadow();
   ipCounter += 1;
 });
@@ -65,7 +62,6 @@ const teacher = (extra = {}) => ({
   lastName: 'Santos',
   email: EMAIL,
   password: PASSWORD,
-  instructorAccessCode: ACCESS_CODE,
   sectionName: 'BSA 4-1',
   sectionPassword: 'Corn field 44',
   confirmSectionPassword: 'Corn field 44',
@@ -80,176 +76,22 @@ const setState = (fields) => ctx.models.User.updateOne({ email: EMAIL }, { $set:
 const wrongOf = (code) => String((Number(code) + 1) % 1000000).padStart(6, '0');
 
 describe('registering and typing the code', () => {
-  test('instructor access codes are eight cryptographically selected unambiguous characters', () => {
-    const one = generateInstructorAccessCode();
-    const two = generateInstructorAccessCode();
-    assert.match(one, /^[A-HJ-NP-Z2-9]{8}$/);
-    assert.equal(one.length, 8);
-    assert.ok([...one].every((char) => INSTRUCTOR_ACCESS_CODE_ALPHABET.includes(char)));
-    assert.notEqual(one, two);
+  test('an instructor registers with the normal fields only: no code, a pending account', async () => {
+    const body = teacher();
+    assert.equal(Object.keys(body).some((k) => /code/i.test(k)), false);
+    const r = await call('POST', '/auth/register', { body });
+    assert.equal(r.status, 201, JSON.stringify(r.body));
+    const user = await saved();
+    assert.equal(user.status, 'pending');
+    assert.equal(user.emailVerified, false);
   });
 
-  test('missing and incorrect access codes return the same generic response and create no account', async () => {
-    const missing = await register({ instructorAccessCode: '' });
-    const incorrect = await register({ email: 'other@example.test', instructorAccessCode: 'ABCDEFGH' });
-    assert.equal(missing.status, 400);
-    assert.equal(incorrect.status, 400);
-    assert.equal(missing.body.message, INSTRUCTOR_ACCESS_CODE_INVALID);
-    assert.equal(incorrect.body.message, INSTRUCTOR_ACCESS_CODE_INVALID);
-    assert.equal(missing.body.code, incorrect.body.code);
-    assert.equal(await ctx.models.User.countDocuments({ role: 'instructor', email: { $in: [EMAIL, 'other@example.test'] } }), 0);
-  });
-
-  test('instructor registration is closed with the specified message until a code is set', async () => {
-    await ctx.models.InstructorAccessCode.deleteMany({});
-    const result = await register();
-    assert.equal(result.status, 403);
-    assert.equal(result.body.message, INSTRUCTOR_ACCESS_CODE_CLOSED);
-  });
-
-  test('the setup operation creates one hashed code and is idempotent', async () => {
-    await ctx.models.InstructorAccessCode.deleteMany({});
-    const oldLogCount = await ctx.models.ActivityLog.countDocuments({ entityType: 'instructorAccessCode' });
-    const first = await setInitialInstructorAccessCode();
-    const second = await setInitialInstructorAccessCode();
-    const stored = await ctx.models.InstructorAccessCode.findById('active').select('+hash').lean();
-    assert.equal(first.created, true);
-    assert.equal(second.created, false);
-    assert.equal(typeof first.code, 'string');
-    assert.ok(await bcrypt.compare(first.code, stored.hash));
-    assert.notEqual(stored.hash, first.code);
-    assert.equal(await ctx.models.InstructorAccessCode.countDocuments(), 1);
-    const logs = await ctx.models.ActivityLog.find({ entityType: 'instructorAccessCode' }).lean();
-    assert.equal(logs.length, oldLogCount + 1);
-    assert.equal(logs.at(-1).action, 'create');
-    assert.ok(!JSON.stringify(logs).includes(first.code));
-    assert.ok(!JSON.stringify(logs).includes(stored.hash));
-  });
-
-  test('only the latest rotated code works and hashes stay out of API and activity log', async () => {
-    const storedBefore = await ctx.models.InstructorAccessCode.findById('active').select('+hash').lean();
-    const rotated = await call('POST', '/admin/instructor-access-code', { token: fx.tokens.admin });
-    assert.equal(rotated.status, 201, JSON.stringify(rotated.body));
-    assert.equal(rotated.body.code.length, 8);
-    assert.equal(rotated.body.createdBy, 'Admin Tester');
-    assert.ok(rotated.body.updatedAt);
-    assert.ok(rotated.body.rotatedAt);
-    assert.ok(!JSON.stringify(rotated.body).includes(storedBefore.hash));
-    const storedAfter = await ctx.models.InstructorAccessCode.findById('active').select('+hash').lean();
-    assert.ok(await bcrypt.compare(rotated.body.code, storedAfter.hash));
-    assert.notEqual(storedBefore.hash, storedAfter.hash);
-    assert.ok(storedAfter.rotatedAt instanceof Date);
-    assert.equal(storedAfter.createdBy, 'Admin Tester');
-    assert.ok(storedAfter.updatedAt instanceof Date);
-
-    const stale = await register({ instructorAccessCode: ACCESS_CODE });
-    assert.equal(stale.status, 400);
-    assert.equal(stale.body.message, INSTRUCTOR_ACCESS_CODE_INVALID);
-    const current = await register({ email: 'current@example.test', instructorAccessCode: rotated.body.code });
-    assert.equal(current.status, 201, JSON.stringify(current.body));
-    const logs = await ctx.models.ActivityLog.find({ entityType: 'instructorAccessCode' }).lean();
-    assert.equal(logs.length, 2);
-    assert.deepEqual(logs.map((entry) => entry.action).sort(), ['create', 'rotate']);
-    assert.equal(logs.find((entry) => entry.action === 'rotate').actorName, 'Admin Tester');
-    const serialized = JSON.stringify(logs);
-    assert.ok(!serialized.includes(rotated.body.code));
-    assert.ok(!serialized.includes(storedAfter.hash));
-    assert.ok(!JSON.stringify(current.body).includes(storedAfter.hash));
-  });
-
-  test('access code attempts are limited independently by email and IP and seed emails cannot bypass registration limits', async () => {
-    const limited = [];
-    for (let index = 0; index < 11; index += 1) {
-      limited.push(await call('POST', '/auth/register', {
-        body: teacher({ instructorAccessCode: 'ABCDEFGH' }),
-        headers: { 'X-Forwarded-For': `10.8.${index}.1` },
-      }));
-    }
-    assert.ok(limited.slice(0, 10).every((response) => response.status === 400));
-    assert.equal(limited[10].status, 429);
-
-    const seedEmail = 'seed-instructor@example.test';
-    await ctx.models.User.create({ role: 'instructor', firstName: 'Seed', lastName: 'Teacher', email: seedEmail, passwordHash: 'x', status: 'active', isSeedData: true });
-    process.env.DEMO_SKIP_LOGIN_LIMIT = 'true';
-    try {
-      const spoofed = [];
-      for (let index = 0; index < 11; index += 1) {
-        spoofed.push(await call('POST', '/auth/register', {
-          body: teacher({ email: seedEmail, instructorAccessCode: 'ABCDEFGH' }),
-          headers: { 'X-Forwarded-For': `10.9.${index}.1` },
-        }));
-      }
-      assert.ok(spoofed.slice(0, 10).every((response) => response.status === 400));
-      assert.equal(spoofed[10].status, 429);
-    } finally {
-      delete process.env.DEMO_SKIP_LOGIN_LIMIT;
-    }
-  });
-
-  test('rotation requires the administrator', async () => {
-    const path = '/admin/instructor-access-code';
-    const statusPath = '/admin/instructor-access-code/status';
-    assert.equal((await call('POST', path)).status, 401);
-    assert.equal((await call('POST', path, { token: fx.tokens.ana })).status, 403);
-    assert.equal((await call('GET', statusPath)).status, 401);
-    assert.equal((await call('GET', statusPath, { token: fx.tokens.ana })).status, 403);
-    const regular = await ctx.models.User.create({ role: 'instructor', firstName: 'Regular', lastName: 'Teacher', email: 'regular@example.test', passwordHash: 'x', status: 'active', canEditCourseContent: false });
-    assert.equal((await call('POST', path, { token: ctx.issueToken(regular) })).status, 403);
-    assert.equal((await call('GET', statusPath, { token: ctx.issueToken(regular) })).status, 403);
-    const status = await call('GET', statusPath, { token: fx.tokens.admin });
-    const stored = await ctx.models.InstructorAccessCode.findById('active').select('+hash').lean();
-    assert.equal(status.status, 200);
-    assert.equal(status.body.configured, true);
-    assert.ok(!JSON.stringify(status.body).includes(stored.hash));
-    const authorized = await call('POST', path, { token: fx.tokens.admin });
-    assert.equal(authorized.status, 201);
-  });
-
-  test('a failed audit-log write rolls back code rotation and its audit row', async () => {
-    const before = await ctx.models.InstructorAccessCode.findById('active').select('+hash revision').lean();
-    const count = await ctx.models.ActivityLog.countDocuments({ entityType: 'instructorAccessCode' });
-    const originalCreate = ctx.models.ActivityLog.create;
-    ctx.models.ActivityLog.create = async () => { throw new Error('forced activity log failure'); };
-    try {
-      await assert.rejects(() => rotateInstructorAccessCode({ _id: fx.teachA._id, name: 'TeachA Tester', role: 'instructor' }), /forced activity log failure/);
-    } finally {
-      ctx.models.ActivityLog.create = originalCreate;
-    }
-    const after = await ctx.models.InstructorAccessCode.findById('active').select('+hash revision').lean();
-    assert.equal(after.hash, before.hash);
-    assert.equal(after.revision, before.revision);
-    assert.equal(await ctx.models.ActivityLog.countDocuments({ entityType: 'instructorAccessCode' }), count);
-  });
-
-  test('a registration overlapping a committed rotation cannot use the old code', async () => {
-    const originalCompare = bcrypt.compare;
-    let calls = 0;
-    let signalSecondCompare;
-    const secondCompareStarted = new Promise((resolve) => { signalSecondCompare = resolve; });
-    let releaseSecondCompare;
-    const waitForRelease = new Promise((resolve) => { releaseSecondCompare = resolve; });
-    bcrypt.compare = async (...args) => {
-      calls += 1;
-      if (calls === 2) {
-        signalSecondCompare();
-        await waitForRelease;
-      }
-      return originalCompare(...args);
-    };
-    try {
-      const registering = register({ email: 'race@example.test', instructorAccessCode: ACCESS_CODE });
-      await secondCompareStarted;
-      const rotation = await call('POST', '/admin/instructor-access-code', { token: fx.tokens.admin });
-      assert.equal(rotation.status, 201, JSON.stringify(rotation.body));
-      releaseSecondCompare();
-      const result = await registering;
-      assert.equal(result.status, 400);
-      assert.equal(result.body.message, INSTRUCTOR_ACCESS_CODE_INVALID);
-      assert.equal(await ctx.models.User.countDocuments({ email: 'race@example.test' }), 0);
-    } finally {
-      releaseSecondCompare();
-      bcrypt.compare = originalCompare;
-    }
+  test('a request that still sends an old code field is accepted and the field is ignored', async () => {
+    const old = { ['access' + 'Code']: 'ABCD2345', ['instructor' + 'Access' + 'Code']: 'WRONG000' };
+    const r = await register(old);
+    assert.equal(r.status, 201, JSON.stringify(r.body));
+    const user = await ctx.models.User.findOne({ email: EMAIL }).lean();
+    assert.equal(JSON.stringify(user).includes('ABCD2345'), false);
   });
 
   test('makes an unconfirmed account, sends a code, gives no token', async () => {
@@ -570,5 +412,71 @@ describe('the migration', () => {
     // An older waiting account is never timed out.
     const pia = await ctx.models.User.findOne({ email: 'pia@example.test' }).select('+emailVerification').lean();
     assert.equal(pia.emailVerification.registeredAt, null);
+  });
+});
+
+describe('approval of new instructors by the program head', () => {
+  const setApproval = (on) => ctx.models.SystemSetting.updateOne({ _id: 'system' }, { $set: { requireInstructorApproval: on } }, { upsert: true });
+  const asAdmin = (method, path, body) => ctx.call(method, path, { token: fx.tokens.admin, body, headers: ip() });
+
+  test('the default is ON, also when nothing was ever saved', async () => {
+    await ctx.models.SystemSetting.deleteMany({});
+    assert.equal((await asAdmin('GET', '/admin/settings')).body.requireInstructorApproval, true);
+  });
+
+  test('ON: the email check ends in a pending account that cannot log in until the admin approves it', async () => {
+    await setApproval(true);
+    await register();
+    const r = await verify(mail.codeFor(EMAIL));
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.equal(r.body.awaitingApproval, true);
+    assert.equal(r.body.token, null);
+    assert.equal((await saved()).status, 'pending');
+    const login = await call('POST', '/auth/login', { body: { identifier: EMAIL, password: PASSWORD, role: 'instructor' } });
+    assert.equal(login.status, 403);
+    assert.equal(login.body.message, 'Your account is waiting for approval by the program head.');
+    const person = await ctx.models.User.findOne({ email: EMAIL }).lean();
+    // Another instructor cannot approve it.
+    assert.equal((await ctx.call('POST', `/admin/instructors/${person._id}/approve`, { token: fx.tokens.teachA, headers: ip() })).status, 403);
+    assert.equal((await asAdmin('POST', `/admin/instructors/${person._id}/approve`)).status, 200);
+    const after = await saved();
+    assert.equal(after.status, 'active');
+    assert.ok(await ctx.models.Section.findOne({ sectionName: 'BSA 4-1' }), 'the first section is made on approval');
+    const ok = await call('POST', '/auth/login', { body: { identifier: EMAIL, password: PASSWORD, role: 'instructor' } });
+    assert.equal(ok.status, 200, JSON.stringify(ok.body));
+  });
+
+  test('ON: the admin can reject a waiting account', async () => {
+    await setApproval(true);
+    await register();
+    await verify(mail.codeFor(EMAIL));
+    const person = await ctx.models.User.findOne({ email: EMAIL }).lean();
+    assert.equal((await asAdmin('DELETE', `/admin/instructors/${person._id}`)).status, 200);
+    assert.equal(await ctx.models.User.countDocuments({ email: EMAIL }), 0);
+  });
+
+  test('OFF: a new instructor is active right after the email check', async () => {
+    await setApproval(false);
+    await register();
+    const r = await verify(mail.codeFor(EMAIL));
+    assert.ok(r.body.token);
+    assert.equal(r.body.user.status, 'active');
+  });
+
+  test('only the admin reads or changes the switch; a change is logged; it survives a restart', async () => {
+    for (const who of ['teachA', 'ana']) {
+      assert.equal((await ctx.call('GET', '/admin/settings', { token: fx.tokens[who] })).status, 403);
+      assert.equal((await ctx.call('PUT', '/admin/settings', { token: fx.tokens[who], body: { requireInstructorApproval: false } })).status, 403);
+    }
+    await setApproval(true);
+    const changed = await asAdmin('PUT', '/admin/settings', { requireInstructorApproval: false });
+    assert.equal(changed.body.requireInstructorApproval, false);
+    const log = await ctx.models.ActivityLog.findOne({ entityType: 'settings' }).sort({ at: -1 }).lean();
+    assert.match(log.summary, /requireInstructorApproval/);
+    assert.equal(log.actorRole, 'admin');
+    assert.ok(log.at);
+    // Stored in the database, so a new server reads the same value.
+    assert.equal((await ctx.models.SystemSetting.findById('system').lean()).requireInstructorApproval, false);
+    assert.equal((await asAdmin('PUT', '/admin/settings', { requireInstructorApproval: 'no' })).status, 400);
   });
 });

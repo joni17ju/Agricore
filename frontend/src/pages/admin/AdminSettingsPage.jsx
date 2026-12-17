@@ -41,6 +41,17 @@ export default function AdminSettingsPage() {
           busy={busy === 'registrationOpen'}
           onToggle={(value) => change('registrationOpen', value)}
         />
+        <SettingSwitch
+          id="set-approve-instructors"
+          label="Approve instructor accounts"
+          help="On: only accounts you approve can log in as instructors. Off: new instructor accounts are accepted right away."
+          on={settings.requireInstructorApproval}
+          busy={busy === 'requireInstructorApproval'}
+          onToggle={(value) => change('requireInstructorApproval', value)}
+        />
+        {settings.requireInstructorApproval === false && (
+          <p className="admin-warning" role="alert">Anyone who registers as an instructor will get instructor access. Turn this on again after the instructor sign up is done.</p>
+        )}
       </Card>
       <Card title="New sections" icon="layers">
         <p className="text-muted">These two choices are the starting point for sections made from now on. Each section can still change them.</p>
