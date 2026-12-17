@@ -82,9 +82,9 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
   }, []);
 
-  const login = useCallback(async (credentials) => {
+  const login = useCallback(async (credentials, options) => {
     clearSessionCaches();
-    const signedIn = await authService.login(credentials);
+    const signedIn = await authService.login(credentials, options);
     warmHome({ id: signedIn._id, role: signedIn.role });
     setSessionNotice(null);
     setUser(signedIn);

@@ -86,7 +86,9 @@ export async function seedFixture({ models, issueToken }, { moduleFields, missio
   const ana = await make('student', 'Ana', { sectionId: sectionA._id });
   const ben = await make('student', 'Ben', { sectionId: sectionA._id });
   const cara = await make('student', 'Cara', { sectionId: sectionB._id });
-  const teachA = await make('instructor', 'TeachA', { assignedSectionIds: [sectionA._id], canEditCourseContent: true });
+  const teachA = await make('instructor', 'TeachA', { assignedSectionIds: [sectionA._id] });
+  // The administrator (program head): edits shared course content, manages accounts and settings.
+  const admin = await make('admin', 'Admin', { status: 'active', emailVerified: true });
   await Section.updateOne({ _id: sectionA._id }, { instructorId: teachA._id });
 
   const module = await Module.create({ moduleNumber: 1, title: 'Test module', gameType: 'decision-making', ...moduleFields });
@@ -116,6 +118,7 @@ export async function seedFixture({ models, issueToken }, { moduleFields, missio
     ben,
     cara,
     teachA,
+    admin,
     module,
     lesson,
     mission,
@@ -124,6 +127,7 @@ export async function seedFixture({ models, issueToken }, { moduleFields, missio
       ben: issueToken(ben),
       cara: issueToken(cara),
       teachA: issueToken(teachA),
+      admin: issueToken(admin),
     },
   };
 }

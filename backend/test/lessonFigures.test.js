@@ -45,7 +45,7 @@ after(async () => {
 
 describe('lesson figures over the API', () => {
   test('students get only figures with a picture or video; the instructor gets every figure', async () => {
-    const saved = await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.teachA, body: { mediaAssets: figures() } });
+    const saved = await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.admin, body: { mediaAssets: figures() } });
     assert.equal(saved.status, 200, JSON.stringify(saved.body));
     assert.equal(saved.body.mediaAssets.length, 3, 'a lesson can be saved with an empty figure');
 
@@ -54,31 +54,31 @@ describe('lesson figures over the API', () => {
     const listed = await ctx.call('GET', `/lessons?moduleId=${fx.module._id}`, { token: fx.tokens.ana });
     assert.ok(listed.body[0].mediaAssets.every((a) => a.url), 'the course list has no empty figure either');
 
-    const asInstructor = await ctx.call('GET', `/lessons/${fx.lesson._id}`, { token: fx.tokens.teachA });
+    const asInstructor = await ctx.call('GET', `/lessons/${fx.lesson._id}`, { token: fx.tokens.admin });
     assert.deepEqual(asInstructor.body.mediaAssets.map((a) => a.assetId), ['f_empty', 'f_photo', 'f_video']);
     assert.equal(asInstructor.body.mediaAssets[1].credit, 'Photo: A. Person, CC BY 4.0');
   });
 
   test('an upload (data URL) is stored and a removal drops only that figure', async () => {
     const withUpload = [...figures().map((f) => (f.assetId === 'f_empty' ? { ...f, url: PNG } : f))];
-    const up = await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.teachA, body: { mediaAssets: withUpload } });
+    const up = await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.admin, body: { mediaAssets: withUpload } });
     assert.equal(up.status, 200);
     assert.equal(up.body.mediaAssets[0].url, PNG);
     const seen = await ctx.call('GET', `/lessons/${fx.lesson._id}`, { token: fx.tokens.ana });
     assert.equal(seen.body.mediaAssets.length, 3, 'the filled figure now reaches students');
 
-    const removed = await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.teachA, body: { mediaAssets: withUpload.filter((f) => f.assetId !== 'f_video') } });
+    const removed = await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.admin, body: { mediaAssets: withUpload.filter((f) => f.assetId !== 'f_video') } });
     assert.deepEqual(removed.body.mediaAssets.map((a) => a.assetId), ['f_empty', 'f_photo']);
   });
 
   test('a url that is not allowed is refused and nothing changes', async () => {
     for (const url of ['javascript:alert(1)', 'https://example.com/a.jpg', 'data:text/html;base64,PGI+', '/images/../../etc/passwd.jpg']) {
-      const r = await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.teachA, body: { mediaAssets: [{ assetId: 'x', type: 'image', title: 'x', url }] } });
+      const r = await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.admin, body: { mediaAssets: [{ assetId: 'x', type: 'image', title: 'x', url }] } });
       assert.equal(r.status, 400, url);
     }
-    const bad = await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.teachA, body: { mediaAssets: [{ assetId: 'x', type: 'image', title: 'x', url: null, creditUrl: 'http://x' }] } });
+    const bad = await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.admin, body: { mediaAssets: [{ assetId: 'x', type: 'image', title: 'x', url: null, creditUrl: 'http://x' }] } });
     assert.equal(bad.status, 400, 'a credit link must be https');
-    const still = await ctx.call('GET', `/lessons/${fx.lesson._id}`, { token: fx.tokens.teachA });
+    const still = await ctx.call('GET', `/lessons/${fx.lesson._id}`, { token: fx.tokens.admin });
     assert.deepEqual(still.body.mediaAssets.map((a) => a.assetId), ['f_empty', 'f_photo']);
   });
 

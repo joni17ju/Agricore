@@ -59,6 +59,8 @@ export async function requestScope(instructor) {
  */
 export async function isHiddenRequest(instructor, user, scope) {
   if (!user || user.status !== 'pending') return false;
+  // An admin may read every class (read only; they do not approve students).
+  if (instructor?.role === 'admin') return false;
   if (user.role === 'instructor') return String(user._id) !== String(instructor?._id);
   if (user.role !== 'student') return false;
   return !(scope ?? (await requestScope(instructor))).allows(user.sectionId);

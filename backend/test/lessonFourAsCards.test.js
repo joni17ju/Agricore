@@ -146,17 +146,17 @@ describe("4 A's question cards and lesson XP", () => {
 
   test('an instructor edit of a card publishes a new version and v1 stays unchanged', async () => {
     await migrateFixtureLesson();
-    const draft = await ctx.call('POST', `/lessons/${fx.lesson._id}/four-a-draft`, { token: fx.tokens.teachA });
+    const draft = await ctx.call('POST', `/lessons/${fx.lesson._id}/four-a-draft`, { token: fx.tokens.admin });
     assert.equal(draft.status, 201, JSON.stringify(draft.body));
     const fourAs = draft.body.fourAsDraft.fourAs;
     assert.equal(fourAs.activity.questions.length, 3);
     fourAs.activity.questions[0].prompt = 'Edited prompt for the first card.';
     const saved = await ctx.call('PATCH', `/lessons/${fx.lesson._id}/four-a-draft`, {
-      token: fx.tokens.teachA,
+      token: fx.tokens.admin,
       body: { fourAs, baseDraftRevision: draft.body.fourAsDraft.revision },
     });
     assert.equal(saved.status, 200, JSON.stringify(saved.body));
-    const published = await ctx.call('POST', `/lessons/${fx.lesson._id}/four-a-publish`, { token: fx.tokens.teachA });
+    const published = await ctx.call('POST', `/lessons/${fx.lesson._id}/four-a-publish`, { token: fx.tokens.admin });
     assert.equal(published.status, 200, JSON.stringify(published.body));
     assert.equal(published.body.fourAs.activity.questions[0].prompt, 'Edited prompt for the first card.');
     assert.equal(published.body.fourAs.activity.questions[0].sourceAnchor, entry.activity[0].sourceAnchor);

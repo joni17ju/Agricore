@@ -31,6 +31,8 @@ const byXP = (a, b) =>
  */
 async function allowedSectionIds(user) {
   if (user.role === 'student') return user.sectionId ? [String(user.sectionId)] : [];
+  // The administrator reads every section.
+  if (user.role === 'admin') return (await Section.find().select('_id').lean()).map((s) => String(s._id));
   const assigned = (user.assignedSectionIds ?? []).map(String);
   const owned = (await Section.find({ instructorId: user._id }).select('_id').lean()).map((s) => String(s._id));
   return [...new Set([...assigned, ...owned])];

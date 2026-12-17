@@ -42,12 +42,12 @@ function assertCanSignIn(user) {
   }
 }
 
-async function signIn(identifier, password, role) {
+async function signIn(identifier, password, role, { admin = false } = {}) {
   let result;
   try {
     // The server decides whether this is an email or a school ID.
     // The chosen role is checked on the server; a mismatch looks like a wrong password.
-    result = await api.post('/auth/login', { identifier: String(identifier).trim(), password, ...(role ? { role } : {}) });
+    result = await api.post(admin ? '/auth/admin-login' : '/auth/login', { identifier: String(identifier).trim(), password, ...(role ? { role } : {}) });
   } catch (error) {
     // The API answers 401 the same way for an unknown email, a wrong password
     // and a role that does not match.
@@ -70,14 +70,14 @@ async function signIn(identifier, password, role) {
  *
  * @param {{ identifier?: string, email?: string, password: string, role?: 'student' | 'instructor' }} credentials
  */
-export async function login({ identifier, email, password, role }) {
+export async function login({ identifier, email, password, role }, { admin = false } = {}) {
   const signInAs = String(identifier ?? email ?? '').trim();
   if (isBlank(signInAs)) throw new ServiceError('Enter your email address or school ID number.');
   if (signInAs.includes('@') && !isValidEmail(signInAs)) {
     throw new ServiceError('Enter a valid email address.');
   }
   if (isBlank(password)) throw new ServiceError('Enter your password.');
-  return signIn(signInAs, password, role);
+  return signIn(signInAs, password, role, { admin });
 }
 
 /**
@@ -211,32 +211,32 @@ export async function changePassword({ currentPassword, newPassword, confirmPass
 export const RESET_CODE_LENGTH = 6;
 
 /** Step 1: ask for a code. `identifier` is an email address or a school ID. */
-export async function requestPasswordReset(identifier) {
+export async function requestPasswordReset(identifier, portal) {
   const value = String(identifier ?? '').trim();
   if (isBlank(value)) throw new ServiceError('Enter your email address or school ID.');
   // An identifier with no "@" is treated as a school ID by the server, so the
   // only thing worth checking here is that an email-shaped one is well formed.
   if (value.includes('@') && !isValidEmail(value)) throw new ServiceError('Enter a valid email address.');
 
-  return api.post('/auth/forgot-password', { identifier: value });
+  return api.post('/auth/forgot-password', { identifier: value, ...(portal ? { portal } : {}) });
 }
 
 /** Step 2: exchange the emailed code for a short-lived reset token. */
-export async function verifyResetCode({ identifier, code }) {
+export async function verifyResetCode({ identifier, code, portal }) {
   const digits = String(code ?? '').trim();
   if (digits.length !== RESET_CODE_LENGTH || !/^\d+$/.test(digits)) {
     throw new ServiceError(`Enter the ${RESET_CODE_LENGTH}-digit code from your email.`);
   }
 
-  return api.post('/auth/verify-reset-code', { identifier: String(identifier ?? '').trim(), code: digits });
+  return api.post('/auth/verify-reset-code', { identifier: String(identifier ?? '').trim(), code: digits, ...(portal ? { portal } : {}) });
 }
 
 /** Step 3: set the new password using the token from step 2. */
-export async function resetPassword({ resetToken, newPassword, confirmPassword, context = {} }) {
+export async function resetPassword({ resetToken, newPassword, confirmPassword, context = {}, portal }) {
   // The server also checks the account's name and school ID, which this page does not know.
   checkNewPassword(newPassword, context);
   if (newPassword !== confirmPassword) throw new ServiceError('New passwords do not match.');
 
-  await api.post('/auth/reset-password', { resetToken, newPassword });
+  await api.post('/auth/reset-password', { resetToken, newPassword, ...(portal ? { portal } : {}) });
   return { updated: true };
 }

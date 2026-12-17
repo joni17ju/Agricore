@@ -6,6 +6,7 @@ import { httpError } from './http.js';
 import { assertGoodPassword } from './passwordCheck.js';
 import { assertGoodSectionPassword, sectionPasswordFields } from './sectionPassword.js';
 import { sectionYearFilter } from './terms.js';
+import { getSystemSettings } from './systemSettings.js';
 
 const escapeRegex = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -42,9 +43,12 @@ export async function createSectionFor({ sectionName, joinPassword, instructorId
   const name = cleanSectionName(sectionName);
   assertGoodSectionPassword(joinPassword, name);
   await assertSectionNameFree(name);
+  const defaults = await getSystemSettings();
   const [section] = await Section.create([{
     sectionName: name,
     instructorId,
+    autoApproveStudents: defaults.autoApproveStudents,
+    requireSectionPassword: defaults.requireSectionPassword,
     ...(await sectionPasswordFields(joinPassword, createdBy ?? instructorId)),
   }], session ? { session } : {});
   if (instructorId) await User.updateOne({ _id: instructorId }, { $addToSet: { assignedSectionIds: section._id } }, session ? { session } : {});

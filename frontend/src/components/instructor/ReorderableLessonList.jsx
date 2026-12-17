@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Icon from '../common/Icon.jsx';
 import { EditorLineCompact } from './EditorLine.jsx';
 import { summarizeHtml } from '../common/SafeHtml.jsx';
+import { portalBase } from '../../utils/portalBase.js';
 
 /**
  * Hold this long before a press becomes a drag rather than a tap.
@@ -193,7 +194,7 @@ export default function ReorderableLessonList({ module, lessons, onReorder, isSa
             <Icon name="menu" size={16} />
           </span>}
           <Link
-            to={`/instructor/modules/${module._id}/lessons/${lesson._id}${search}`}
+            to={`${portalBase()}/modules/${module._id}/lessons/${lesson._id}${search}`}
             className="lesson-row"
             onClick={(event) => {
               if (suppressClickRef.current) event.preventDefault();

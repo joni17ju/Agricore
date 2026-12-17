@@ -3,6 +3,7 @@ import Button from '../components/common/Button.jsx';
 import { PageLoader } from '../components/common/Display.jsx';
 import { ROLE_HOME } from '../constants/roles.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import ForcedPasswordChange from '../components/auth/ForcedPasswordChange.jsx';
 
 /**
  * Where to go after signing in: back to the page the guard sent the visitor
@@ -35,10 +36,14 @@ export default function RequireRole({ role }) {
 
   if (!isReady) return <StartupGate />;
   if (!user) {
+    // The administrator pages send a signed out visitor to the hidden admin login, never to the public one.
+    if (location.pathname === '/admin' || location.pathname.startsWith('/admin/')) return <Navigate to="/admin/login" replace />;
     // The full address, so signing in returns to the exact page, query and section.
     return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}${location.hash}` }} />;
   }
   if (user.role !== role) return <Navigate to={ROLE_HOME[user.role]} replace />;
+  // A temporary password has to be replaced before anything else opens.
+  if (user.mustChangePassword === true) return <ForcedPasswordChange />;
   return <Outlet />;
 }
 

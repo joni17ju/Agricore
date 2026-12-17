@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAsync } from '../../hooks/useAsync.js';
 import { formatSyllabusVersion, getPublishedSyllabusOverview, listSyllabusVersions, mappingInSharedOrder } from '../../services/syllabusService.js';
+import { portalBase } from '../../utils/portalBase.js';
 import '../common/syllabus.css';
 
 export function syllabusSearch(selection) {
@@ -32,7 +33,7 @@ export default function SyllabusContentNotice({ versions, moduleId, lessonId, ve
           </li>)}
         </ul>
       </details>}
-      {version && <p>Use <Link to={`/instructor/modules${syllabusSearch(version._id)}`}>Manage Modules</Link> to create a draft for curriculum revisions.</p>}
+      {version && <p>Use <Link to={`${portalBase()}/modules${syllabusSearch(version._id)}`}>Manage Modules</Link> to create a draft for curriculum revisions.</p>}
     </section>
   );
 }

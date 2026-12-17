@@ -20,7 +20,7 @@ beforeEach(async () => {
   const { models } = ctx;
   await Promise.all(Object.values(models).filter((m) => m?.deleteMany).map((m) => (m.collection ? m.collection.deleteMany({}) : m.deleteMany({}))));
   fx = await seedFixture(ctx);
-  courseToken = fx.tokens.teachA;
+  courseToken = fx.tokens.admin;
   const regular = await models.User.create({ role: 'instructor', firstName: 'Regular', lastName: 'Teacher', email: 'regular@example.test', passwordHash: 'x', status: 'active', canEditCourseContent: false });
   regularToken = ctx.issueToken(regular);
   await applyTerms(await planTerms({ TERM_NAME: 'A.Y. 2026-2027' }));

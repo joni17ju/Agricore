@@ -37,8 +37,8 @@ const owner = async (section) => String((await ctx.models.Section.findById(secti
 
 describe('a section keeps its instructor', () => {
   for (const [who, value] of [['another instructor', () => String(teachB._id)], ['nobody (unassign)', () => null]]) {
-    test(`changing the instructor to ${who} is refused with 403 and a clear message`, async () => {
-      const r = await ctx.call('PATCH', `/sections/${fx.sectionA._id}`, { token: fx.tokens.teachA, body: { instructorId: value() } });
+    test(`changing the instructor to ${who} through the rename route is refused with 403 and a clear message`, async () => {
+      const r = await ctx.call('PATCH', `/sections/${fx.sectionA._id}`, { token: fx.tokens.admin, body: { instructorId: value() } });
       assert.equal(r.status, 403);
       assert.equal(r.body.code, 'section_instructor_locked');
       assert.match(r.body.message, LOCKED);
@@ -62,17 +62,19 @@ describe('a section keeps its instructor', () => {
     assert.equal(same.status, 200);
   });
 
-  test('renaming, repeating the same instructor, the section password, create, claim and delete still work', async () => {
-    const rename = await ctx.call('PATCH', `/sections/${fx.sectionA._id}`, { token: fx.tokens.teachA, body: { sectionName: 'Test A renamed', instructorId: String(fx.teachA._id) } });
+  test('the administrator renames, creates and deletes; the instructor keeps the section password and claim', async () => {
+    const rename = await ctx.call('PATCH', `/sections/${fx.sectionA._id}`, { token: fx.tokens.admin, body: { sectionName: 'Test A renamed', instructorId: String(fx.teachA._id) } });
     assert.equal(rename.status, 200);
     assert.equal(rename.body.sectionName, 'Test A renamed');
 
     const password = await ctx.call('PUT', `/sections/${fx.sectionA._id}/password`, { token: fx.tokens.teachA, body: { currentPassword: 'account-pass-1', joinPassword: 'green-field-27' } });
     assert.equal(password.status, 200);
 
-    const created = await ctx.call('POST', '/sections', { token: tokenB, body: { sectionName: 'Test C', joinPassword: 'green-field-28' } });
+    const refused = await ctx.call('POST', '/sections', { token: tokenB, body: { sectionName: 'Test C', joinPassword: 'green-field-28' } });
+    assert.equal(refused.status, 403, 'an instructor no longer creates sections');
+    const created = await ctx.call('POST', '/sections', { token: fx.tokens.admin, body: { sectionName: 'Test C', joinPassword: 'green-field-28', instructorId: String(teachB._id) } });
     assert.equal(created.status, 201);
-    assert.equal(await owner(created.body), String(teachB._id), 'the creator is the instructor');
+    assert.equal(await owner(created.body), String(teachB._id), 'the administrator named the instructor');
 
     const free = { _id: (await ctx.models.Section.collection.insertOne({ sectionName: 'Test D', instructorId: null, joinPasswordHash: null, joinPasswordSetAt: null })).insertedId };
     const claim = await ctx.call('POST', `/sections/${free._id}/claim`, { token: tokenB, body: { joinPassword: 'green-field-29', confirmJoinPassword: 'green-field-29' } });
@@ -80,7 +82,8 @@ describe('a section keeps its instructor', () => {
     assert.equal(await owner(free), String(teachB._id), 'claiming sets the instructor');
 
     const empty = await ctx.models.Section.create({ sectionName: 'Test E', instructorId: teachB._id, joinPasswordHash: 'x', joinPasswordSetAt: new Date() });
-    const removed = await ctx.call('DELETE', `/sections/${empty._id}`, { token: tokenB });
+    assert.equal((await ctx.call('DELETE', `/sections/${empty._id}`, { token: tokenB })).status, 403, 'an instructor cannot delete sections');
+    const removed = await ctx.call('DELETE', `/sections/${empty._id}`, { token: fx.tokens.admin });
     assert.equal(removed.status, 200);
   });
 });

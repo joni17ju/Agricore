@@ -164,7 +164,7 @@ function SchoolYearRow({ year, onView, onRenamed, onMakeCurrent }) {
 }
 
 /**
- * School years (instructors with Course access). The course runs once a year, so a
+ * School years (the administrator). The course runs once a year, so a
  * school year is the "batch" of its sections and
  * students: create the next batch, make it current, see the sections in each,
  * rename one, and view each ended batch's snapshot, read only.
@@ -187,7 +187,7 @@ export default function SchoolYearsPage() {
   const load = useCallback(() => listTerms().then((list) => { setYears(list); setName((n) => n || nextBatchName(list.map((t) => t.name))); }).catch(setError), []);
   useEffect(() => { if (canEditCourse) load(); }, [canEditCourse, load]);
 
-  // Instructors without Course access go to their dashboard.
+  // Anyone who is not the administrator goes to their dashboard.
   if (!isReady && !user) return <LoadingState label="Loading school years…" />;
   if (!canEditCourse) return <Navigate to="/instructor" replace />;
   if (error && !years) return <ErrorState error={error} onRetry={load} />;

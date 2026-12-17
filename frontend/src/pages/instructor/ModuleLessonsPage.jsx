@@ -26,6 +26,7 @@ import { ChangeNoteInput, conflictMessage } from '../../components/history/SaveH
 import SyllabusContentNotice, { useSyllabusContent } from '../../components/instructor/SyllabusContentNotice.jsx';
 import { api } from '../../services/apiClient.js';
 import { ModuleCover, gameIcon } from '../../components/student/CourseMap.jsx';
+import { portalBase } from '../../utils/portalBase.js';
 
 /** Step 2: the lessons inside one module. */
 export default function ModuleLessonsPage() {
@@ -36,7 +37,7 @@ export default function ModuleLessonsPage() {
   const navigate = useNavigate();
   const { data: structure, error, isLoading, reload } = useAsync(getCourseStructure, []);
   const syllabus = useSyllabusContent(canEdit, structure);
-  const modulesPath = `/instructor/modules${syllabus.search}`;
+  const modulesPath = `${portalBase()}/modules${syllabus.search}`;
   const [addOpen, setAddOpen] = useState(false);
   const [isReordering, setIsReordering] = useState(false);
   const [moduleHistoryOpen, setModuleHistoryOpen] = useState(false);
@@ -145,7 +146,7 @@ export default function ModuleLessonsPage() {
             contentBody: description.trim() ? `<p>${description.trim()}</p>` : '',
           });
           toast.success('Lesson created. Now add its content.');
-          navigate(`/instructor/modules/${moduleId}/lessons/${lesson._id}${syllabus.search}`);
+          navigate(`${portalBase()}/modules/${moduleId}/lessons/${lesson._id}${syllabus.search}`);
         }}
       />}
     </div>

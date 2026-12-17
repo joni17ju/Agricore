@@ -19,19 +19,19 @@ beforeEach(async () => {
 
 const raw = (Model, id) => Model.collection.findOne({ _id: id });
 const second = async () => {
-  const maria = await ctx.models.User.create({ role: 'instructor', firstName: 'Maria', lastName: 'Santos', email: 'maria.names@example.test', passwordHash: 'x', status: 'active', canEditCourseContent: true });
+  const maria = await ctx.models.User.create({ role: 'admin', firstName: 'Maria', lastName: 'Santos', email: 'maria.names@example.test', passwordHash: 'x', status: 'active' });
   return { maria, token: ctx.issueToken(maria) };
 };
 
 describe('who created and last edited', () => {
   test('create, edit and restore set the editor; createdBy never changes', async () => {
-    const made = await ctx.call('POST', '/lessons', { token: fx.tokens.teachA, body: { moduleId: fx.module._id, title: 'Weeds', contentBody: '<p>One.</p>' } });
+    const made = await ctx.call('POST', '/lessons', { token: fx.tokens.admin, body: { moduleId: fx.module._id, title: 'Weeds', contentBody: '<p>One.</p>' } });
     assert.equal(made.status, 201);
     const id = new mongoose.Types.ObjectId(made.body._id);
     let doc = await raw(ctx.models.Lesson, id);
-    assert.equal(String(doc.createdBy), String(fx.teachA._id));
-    assert.equal(doc.createdByName, 'TeachA Tester');
-    assert.equal(doc.updatedByName, 'TeachA Tester');
+    assert.equal(String(doc.createdBy), String(fx.admin._id));
+    assert.equal(doc.createdByName, 'Admin Tester');
+    assert.equal(doc.updatedByName, 'Admin Tester');
     const { maria, token } = await second();
     const stages = ['activity', 'analysis', 'abstraction', 'application'];
     const fourAs = Object.fromEntries(stages.map((stage) => [stage, {
@@ -46,11 +46,11 @@ describe('who created and last edited', () => {
     doc = await raw(ctx.models.Lesson, id);
     assert.equal(String(doc.updatedBy), String(maria._id));
     assert.equal(doc.updatedByName, 'Maria Santos');
-    assert.equal(String(doc.createdBy), String(fx.teachA._id));
-    await ctx.call('POST', `/lessons/${id}/versions/1/restore`, { token: fx.tokens.teachA });
+    assert.equal(String(doc.createdBy), String(fx.admin._id));
+    await ctx.call('POST', `/lessons/${id}/versions/1/restore`, { token: fx.tokens.admin });
     doc = await raw(ctx.models.Lesson, id);
-    assert.equal(doc.updatedByName, 'TeachA Tester');
-    assert.equal(doc.createdByName, 'TeachA Tester');
+    assert.equal(doc.updatedByName, 'Admin Tester');
+    assert.equal(doc.createdByName, 'Admin Tester');
     // A module: the game change also counts as an edit.
     const mod = await ctx.call('PATCH', `/modules/${fx.module._id}`, { token, body: { title: 'Renamed module' } });
     assert.equal(mod.status, 200);
@@ -62,18 +62,18 @@ describe('who created and last edited', () => {
     await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token, body: { contentBody: '<p>Edited.</p>' } });
     // The fixture lesson existed before history: its creator is "System" after the backfill.
     await applyEditorNames(await planEditorNames(), mongoose);
-    let got = (await ctx.call('GET', `/lessons/${fx.lesson._id}`, { token: fx.tokens.teachA })).body;
+    let got = (await ctx.call('GET', `/lessons/${fx.lesson._id}`, { token: fx.tokens.admin })).body;
     assert.equal(got.updatedByName, 'Maria Santos');
     assert.equal(got.createdByName, 'System');
     await ctx.models.User.updateOne({ _id: maria._id }, { $set: { firstName: 'Mariel' } });
-    got = (await ctx.call('GET', `/lessons/${fx.lesson._id}`, { token: fx.tokens.teachA })).body;
+    got = (await ctx.call('GET', `/lessons/${fx.lesson._id}`, { token: fx.tokens.admin })).body;
     assert.equal(got.updatedByName, 'Mariel Santos');
     await ctx.models.User.deleteOne({ _id: maria._id });
-    got = (await ctx.call('GET', `/lessons/${fx.lesson._id}`, { token: fx.tokens.teachA })).body;
+    got = (await ctx.call('GET', `/lessons/${fx.lesson._id}`, { token: fx.tokens.admin })).body;
     assert.equal(got.updatedByName, 'Maria Santos');
     // A saved id with no saved name and no account: "Former user".
     await ctx.models.Lesson.collection.updateOne({ _id: fx.lesson._id }, { $unset: { updatedByName: '' } });
-    got = (await ctx.call('GET', `/lessons/${fx.lesson._id}`, { token: fx.tokens.teachA })).body;
+    got = (await ctx.call('GET', `/lessons/${fx.lesson._id}`, { token: fx.tokens.admin })).body;
     assert.equal(got.updatedByName, 'Former user');
     // Only names: no email or school ID anywhere in the reply.
     assert.ok(!JSON.stringify(got).includes('@example.test'));
@@ -99,7 +99,7 @@ describe('who created and last edited', () => {
   });
 
   test('students never receive the editor fields', async () => {
-    await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.teachA, body: { contentBody: '<p>Edited.</p>' } });
+    await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.admin, body: { contentBody: '<p>Edited.</p>' } });
     const replies = [
       await ctx.call('GET', '/modules', { token: fx.tokens.ana }),
       await ctx.call('GET', `/modules/${fx.module._id}`, { token: fx.tokens.ana }),
@@ -114,21 +114,21 @@ describe('who created and last edited', () => {
       for (const f of FIELDS) assert.ok(!text.includes(`"${f}"`), `${f} leaked`);
     }
     // Instructors do get them.
-    const staff = await ctx.call('GET', '/lessons', { token: fx.tokens.teachA });
-    assert.equal(staff.body[0].updatedByName, 'TeachA Tester');
+    const staff = await ctx.call('GET', '/lessons', { token: fx.tokens.admin });
+    assert.equal(staff.body[0].updatedByName, 'Admin Tester');
   });
 
   test('history rows and the log carry the shown name and a role badge; settings show the last change', async () => {
     const { token } = await second();
     await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token, body: { contentBody: '<p>Edited.</p>' } });
-    const versions = (await ctx.call('GET', `/lessons/${fx.lesson._id}/versions`, { token: fx.tokens.teachA })).body.versions;
+    const versions = (await ctx.call('GET', `/lessons/${fx.lesson._id}/versions`, { token: fx.tokens.admin })).body.versions;
     assert.deepEqual(versions.map((v) => [v.editorName, v.role]), [['Maria Santos', 'instructor'], ['System', 'system']]);
-    const log = (await ctx.call('GET', `/modules/${fx.module._id}/activity`, { token: fx.tokens.teachA })).body.items;
+    const log = (await ctx.call('GET', `/modules/${fx.module._id}/activity`, { token: fx.tokens.admin })).body.items;
     assert.ok(log.every((r) => ['instructor', 'system'].includes(r.role)));
-    await ctx.call('PUT', `/game-settings/${fx.mission._id}`, { token: fx.tokens.teachA, body: { sectionId: fx.sectionA._id, values: { passMark: 80 } } });
-    const settings = (await ctx.call('GET', `/game-settings?sectionId=${fx.sectionA._id}`, { token: fx.tokens.teachA })).body;
+    await ctx.call('PUT', `/game-settings/${fx.mission._id}`, { token: fx.tokens.admin, body: { sectionId: fx.sectionA._id, values: { passMark: 80 } } });
+    const settings = (await ctx.call('GET', `/game-settings?sectionId=${fx.sectionA._id}`, { token: fx.tokens.admin })).body;
     const level = settings.modules[0].levels[0];
-    assert.equal(level.lastChange.name, 'TeachA Tester');
+    assert.equal(level.lastChange.name, 'Admin Tester');
     assert.ok(level.lastChange.at);
   });
 });

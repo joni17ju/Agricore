@@ -23,7 +23,7 @@ const ROLE_OPTIONS = [
   { value: ROLES.INSTRUCTOR, label: 'Instructor', icon: 'user-check' },
 ];
 
-export default function LoginForm({ onSuccess, onForgotPassword, onEmailUnverified, initialIdentifier = '' }) {
+export default function LoginForm({ onSuccess, onForgotPassword, onEmailUnverified, initialIdentifier = '', admin = false }) {
   const { login } = useAuth();
   const [role, setRole] = useState(ROLES.STUDENT);
   // A student who just registered gets their email filled in.
@@ -49,7 +49,8 @@ export default function LoginForm({ onSuccess, onForgotPassword, onEmailUnverifi
     setError('');
     setIsSubmitting(true);
     try {
-      onSuccess(await login({ ...form, role }));
+      // The administrator page sends no role and has no toggle; the server accepts admin accounts there only.
+      onSuccess(await login(admin ? { ...form } : { ...form, role }, { admin }));
     } catch (err) {
       // Right password, but the teacher has not typed their email code yet.
       if (err.code === 'email_unverified' && onEmailUnverified) {
@@ -65,7 +66,7 @@ export default function LoginForm({ onSuccess, onForgotPassword, onEmailUnverifi
 
   return (
     <form className="login-form" onSubmit={handleSubmit} noValidate>
-      <div>
+      {!admin && <div>
         <span className="login-form__label">Sign in as</span>
         <div className="role-toggle" role="radiogroup" aria-label="Sign in as">
           <span className="role-toggle__indicator" style={{ transform: `translateX(${roleIndex * 100}%)` }} aria-hidden="true" />
@@ -83,7 +84,7 @@ export default function LoginForm({ onSuccess, onForgotPassword, onEmailUnverifi
             </button>
           ))}
         </div>
-      </div>
+      </div>}
 
       {error && (
         <div className="form-error" role="alert">
@@ -93,15 +94,15 @@ export default function LoginForm({ onSuccess, onForgotPassword, onEmailUnverifi
 
       <div className="login-field">
         <TextInput
-          label={role === ROLES.STUDENT ? 'Email or school ID' : 'Email address'}
+          label={!admin && role === ROLES.STUDENT ? 'Email or school ID' : 'Email address'}
           /* Not type="email": the browser would reject a school ID. */
           type="text"
           autoComplete="username"
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
-          placeholder={role === ROLES.STUDENT ? 'juan.delacruz@dorsu.edu.ph' : 'c.reyes@dorsu.edu.ph'}
-          hint={role === ROLES.STUDENT ? 'Sign in with your email address or your school ID number.' : undefined}
+          placeholder={!admin && role === ROLES.STUDENT ? 'juan.delacruz@dorsu.edu.ph' : 'c.reyes@dorsu.edu.ph'}
+          hint={!admin && role === ROLES.STUDENT ? 'Sign in with your email address or your school ID number.' : undefined}
           value={form.identifier}
           onChange={(event) => setForm({ ...form, identifier: event.target.value })}
           required

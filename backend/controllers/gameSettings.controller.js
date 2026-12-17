@@ -19,6 +19,7 @@ import { PUBLISHED } from '../utils/missionView.js';
  */
 
 async function allowedSectionIds(user) {
+  if (user.role === 'admin') return null;
   return new Set(await sectionIdsOf(user));
 }
 

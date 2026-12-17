@@ -65,13 +65,13 @@ describe('syllabus versions and batch scope', () => {
       versionNumber: 1, title: 'Official syllabus v1', status: 'current', moduleCount: 1, lessonCount: 1,
     });
     assert.deepEqual(overview.body.versions.map(({ versionNumber }) => versionNumber), [1]);
-    const editorOverview = await ctx.call('GET', '/syllabus/overview', { token: fx.tokens.teachA });
+    const editorOverview = await ctx.call('GET', '/syllabus/overview', { token: fx.tokens.admin });
     assert.deepEqual(editorOverview.body.versions.map(({ versionNumber }) => versionNumber), [4, 1]);
     assert.equal((await ctx.call('PATCH', `/modules/${fx.module._id}`, {
-      token: fx.tokens.teachA, body: { title: 'Updated module' },
+      token: fx.tokens.admin, body: { title: 'Updated module' },
     })).status, 200);
     assert.equal((await ctx.call('POST', '/modules', {
-      token: fx.tokens.teachA, body: { title: 'New module', gameType: 'decision-making' },
+      token: fx.tokens.admin, body: { title: 'New module', gameType: 'decision-making' },
     })).status, 201);
     assert.equal(await ctx.models.SyllabusVersion.countDocuments(), 2);
     assert.deepEqual((await ctx.call('GET', '/syllabus/overview', { token: regularToken })).body, overview.body);
@@ -79,7 +79,7 @@ describe('syllabus versions and batch scope', () => {
   });
 
   test('versions can start empty or copy an ordered mapping, then validate changes before publishing', async () => {
-    const token = fx.tokens.teachA;
+    const token = fx.tokens.admin;
     const prefix = '/syllabus-versions';
     const source = await ctx.call('POST', prefix, { token, body: { title: 'First curriculum' } });
     const otherModule = await ctx.models.Module.create({ moduleNumber: 2, title: 'Another module', gameType: 'decision-making' });
@@ -119,7 +119,7 @@ describe('syllabus versions and batch scope', () => {
   });
 
   test('default drafts and copies use shared order without rewriting a legacy published mapping', async () => {
-    const token = fx.tokens.teachA;
+    const token = fx.tokens.admin;
     const second = await ctx.models.Module.create({ moduleNumber: 2, title: 'Second module', gameType: 'decision-making' });
     const lesson = await ctx.models.Lesson.create({ moduleId: second._id, lessonNumber: 1, title: 'Other topic' });
     const firstRow = { moduleId: String(fx.module._id), lessonIds: [String(extraLesson._id), String(fx.lesson._id)] };
@@ -144,18 +144,18 @@ describe('syllabus versions and batch scope', () => {
 
   test('only Course editors manage versions, and published versions become immutable', async () => {
     assert.equal((await ctx.call('POST', '/syllabus-versions', { token: regularToken, body: { title: 'Draft syllabus' } })).status, 403);
-    const made = await ctx.call('POST', '/syllabus-versions', { token: fx.tokens.teachA, body: { title: 'Official syllabus v1' } });
+    const made = await ctx.call('POST', '/syllabus-versions', { token: fx.tokens.admin, body: { title: 'Official syllabus v1' } });
     assert.equal(made.status, 201, JSON.stringify(made.body));
     assert.equal(made.body.status, 'draft');
     const saved = await ctx.call('PATCH', `/syllabus-versions/${made.body._id}`, {
-      token: fx.tokens.teachA,
+      token: fx.tokens.admin,
       body: { title: 'Official syllabus v1', mapping: [{ moduleId: fx.module._id, lessonIds: [fx.lesson._id, extraLesson._id] }] },
     });
     assert.equal(saved.status, 200, JSON.stringify(saved.body));
     const invalidPdf = await fetch(`${ctx.base}/syllabus-versions/${made.body._id}/pdf`, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${fx.tokens.teachA}`,
+        Authorization: `Bearer ${fx.tokens.admin}`,
         'Content-Type': 'application/pdf',
         'X-File-Name': encodeURIComponent('invalid.pdf'),
       },
@@ -165,7 +165,7 @@ describe('syllabus versions and batch scope', () => {
     await invalidPdf.arrayBuffer();
     const oversized = await fetch(`${ctx.base}/syllabus-versions/${made.body._id}/pdf`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${fx.tokens.teachA}`, 'Content-Type': 'application/pdf' },
+      headers: { Authorization: `Bearer ${fx.tokens.admin}`, 'Content-Type': 'application/pdf' },
       body: Buffer.alloc(MAX_SYLLABUS_PDF_BYTES + 1),
     });
     assert.equal(oversized.status, 413);
@@ -173,7 +173,7 @@ describe('syllabus versions and batch scope', () => {
     const pdf = await fetch(`${ctx.base}/syllabus-versions/${made.body._id}/pdf`, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${fx.tokens.teachA}`,
+        Authorization: `Bearer ${fx.tokens.admin}`,
         'Content-Type': 'application/pdf',
         'X-File-Name': encodeURIComponent('official syllabus.pdf'),
       },
@@ -181,14 +181,14 @@ describe('syllabus versions and batch scope', () => {
     });
     assert.equal(pdf.status, 200, await pdf.text());
     await ctx.models.Lesson.updateOne({ _id: extraLesson._id }, { $set: { isArchived: true } });
-    const staleMapping = await ctx.call('POST', `/syllabus-versions/${made.body._id}/publish`, { token: fx.tokens.teachA });
+    const staleMapping = await ctx.call('POST', `/syllabus-versions/${made.body._id}/publish`, { token: fx.tokens.admin });
     assert.equal(staleMapping.status, 400, JSON.stringify(staleMapping.body));
     await ctx.models.Lesson.updateOne({ _id: extraLesson._id }, { $set: { isArchived: false } });
-    const published = await ctx.call('POST', `/syllabus-versions/${made.body._id}/publish`, { token: fx.tokens.teachA, body: {} });
+    const published = await ctx.call('POST', `/syllabus-versions/${made.body._id}/publish`, { token: fx.tokens.admin, body: {} });
     assert.equal(published.status, 200, JSON.stringify(published.body));
     assert.equal(published.body.status, 'current');
     const changed = await ctx.call('PATCH', `/syllabus-versions/${made.body._id}`, {
-      token: fx.tokens.teachA,
+      token: fx.tokens.admin,
       body: { title: 'Changed after publishing' },
     });
     assert.equal(changed.status, 409);
@@ -200,7 +200,7 @@ describe('syllabus versions and batch scope', () => {
     await ctx.models.Section.updateOne({ _id: fx.sectionA._id }, { $set: { termId: assignedTerm._id } });
     await ctx.models.Section.updateOne({ _id: fx.sectionB._id }, { $set: { termId: unassignedTerm._id } });
     const assigned = await ctx.call('PUT', `/terms/${assignedTerm._id}/syllabus`, {
-      token: fx.tokens.teachA,
+      token: fx.tokens.admin,
       body: {
         syllabusVersionId: made.body._id,
         missionCoverageAcknowledged: true,
@@ -221,12 +221,12 @@ describe('syllabus versions and batch scope', () => {
     await otherStudentPdf.arrayBuffer();
     await regularInstructorPdf.arrayBuffer();
 
-    const newBatch = await ctx.call('POST', '/terms', { token: fx.tokens.teachA, body: { name: 'A.Y. 2026-2027' } });
+    const newBatch = await ctx.call('POST', '/terms', { token: fx.tokens.admin, body: { name: 'A.Y. 2026-2027' } });
     assert.equal(newBatch.status, 201, JSON.stringify(newBatch.body));
     assert.equal(String(newBatch.body.syllabusVersionId), String(made.body._id));
 
     const next = await ctx.call('POST', '/syllabus-versions', {
-      token: fx.tokens.teachA,
+      token: fx.tokens.admin,
       body: { title: 'Official syllabus v2' },
     });
     assert.equal(next.status, 201);
@@ -234,12 +234,12 @@ describe('syllabus versions and batch scope', () => {
     const nextId = next.body._id;
     const nextPdf = await fetch(`${ctx.base}/syllabus-versions/${nextId}/pdf`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${fx.tokens.teachA}`, 'Content-Type': 'application/pdf' },
+      headers: { Authorization: `Bearer ${fx.tokens.admin}`, 'Content-Type': 'application/pdf' },
       body: Buffer.from('%PDF-1.4\nsecond document'),
     });
     assert.equal(nextPdf.status, 200, await nextPdf.text());
     const nextPublished = await ctx.call('POST', `/syllabus-versions/${nextId}/publish`, {
-      token: fx.tokens.teachA,
+      token: fx.tokens.admin,
       body: { title: 'Official syllabus v2 final', mapping: [{ moduleId: fx.module._id, lessonIds: [fx.lesson._id] }] },
     });
     assert.equal(nextPublished.status, 200, JSON.stringify(nextPublished.body));
@@ -304,12 +304,12 @@ describe('syllabus versions and batch scope', () => {
   test('coverage acknowledgment is required to assign a syllabus that excludes Mission levels', async () => {
     const { version, term } = await setCurrentSyllabus();
     const missingAcknowledgement = await ctx.call('PUT', `/terms/${term._id}/syllabus`, {
-      token: fx.tokens.teachA,
+      token: fx.tokens.admin,
       body: { syllabusVersionId: version._id },
     });
     assert.equal(missingAcknowledgement.status, 400);
     const assigned = await ctx.call('PUT', `/terms/${term._id}/syllabus`, {
-      token: fx.tokens.teachA,
+      token: fx.tokens.admin,
       body: {
         syllabusVersionId: version._id,
         missionCoverageAcknowledged: true,
@@ -329,7 +329,7 @@ describe('syllabus versions and batch scope', () => {
   test('a new batch is not silently assigned a syllabus that needs Mission coverage acknowledgment', async () => {
     const { version } = await setCurrentSyllabus();
     const created = await ctx.call('POST', '/terms', {
-      token: fx.tokens.teachA,
+      token: fx.tokens.admin,
       body: { name: 'A.Y. 2026-2027' },
     });
     assert.equal(created.status, 201, JSON.stringify(created.body));

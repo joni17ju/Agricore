@@ -7,7 +7,7 @@ const router = Router();
 router.get('/lessons', requireAuth, listLessons);
 const fourAAnswerLimit = rateLimit({ name: 'four-a-answer', windowMs: 5 * 60 * 1000, max: 120 });
 // History and archive: instructors with Course access only.
-const editor = [requireAuth, requireRole('instructor'), requireContentEditor];
+const editor = [requireAuth, requireContentEditor];
 router.get('/lessons/archived', ...editor, listArchivedLessons);
 router.get('/lessons/:id/versions', ...editor, listLessonVersions);
 router.get('/lessons/:id/versions/:number', ...editor, getLessonVersion);
@@ -19,8 +19,8 @@ router.post('/lessons/:id/four-a/abstraction/read', requireAuth, requireRole('st
 router.post('/lessons/:id/four-a/:stage/answer', requireAuth, requireRole('student'), fourAAnswerLimit, answerFourAInteraction);
 router.post('/lessons/:id/unarchive', ...editor, unarchiveLesson);
 router.get('/lessons/:id', requireAuth, getLesson);
-router.post('/lessons', requireAuth, requireRole('instructor'), requireContentEditor, createLesson);
-router.patch('/lessons/reorder', requireAuth, requireRole('instructor'), requireContentEditor, reorderLessons);
-router.patch('/lessons/:id', requireAuth, requireRole('instructor'), requireContentEditor, updateLesson);
-router.delete('/lessons/:id', requireAuth, requireRole('instructor'), requireContentEditor, deleteLesson);
+router.post('/lessons', requireAuth, requireContentEditor, createLesson);
+router.patch('/lessons/reorder', requireAuth, requireContentEditor, reorderLessons);
+router.patch('/lessons/:id', requireAuth, requireContentEditor, updateLesson);
+router.delete('/lessons/:id', requireAuth, requireContentEditor, deleteLesson);
 export default router;

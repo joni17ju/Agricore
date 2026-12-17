@@ -50,6 +50,37 @@ Unclear ones went to admin: game settings, syllabus, section create and rename.
 
 ## Old instructor links
 
-Instructor URLs for moved features (`/instructor/school-years`, `/instructor/course-access`,
-`/instructor/game-settings`, `/instructor/modules/:id/lessons/...` editing) send the instructor to the
-instructor dashboard. `/instructor/modules` stays as a read only view.
+Instructor addresses for moved features (`/instructor/school-years`, `/instructor/course-access`,
+`/instructor/game-settings`, `/instructor/terms`) send the instructor to their dashboard.
+`/instructor/modules` stays as a read only view of the lessons.
+
+## Two login pages
+
+| Page | Address | Accepts | Notes |
+|---|---|---|---|
+| Main login | `/login` | student, instructor | Has the Student and Instructor toggle and the Register link. An admin account gets "Invalid email or password." (401). |
+| Administrator login | `/admin/login` | admin only | Same card, logo and colors (same components). No toggle, no Register link. Title "Administrator Login". A student or instructor gets "Invalid email or password." (401). |
+
+* API: `POST /api/auth/login` and `POST /api/auth/admin-login`. Wrong page, wrong password and unknown email give the same answer, the same timing (the password is always checked) and count toward the same lockout (10 tries in 15 minutes per account, 100 per address). The admin route also has its own limit of 120 tries in 15 minutes per address.
+* Nothing links to `/admin/login`. It has a noindex meta tag, an `X-Robots-Tag: noindex` header (vercel.json) and is not in a sitemap (there is none).
+* Forgot password on the admin page sends `portal: 'admin'`. An admin can reset only from there. The normal pages answer as if the account did not exist.
+* A signed in admin who opens `/admin/login` goes to `/admin`. A student or instructor who opens it goes to their own home. A signed out visitor on any `/admin` page goes to `/admin/login`. Sign out from the admin side returns to `/admin/login`.
+* An account made with a temporary password (`mustChangePassword`) can only open the change password screen until it is changed. The server refuses every other route (403 `password_change_required`).
+
+## Making and changing administrators
+
+* The first admin: `node scripts/create-admin.js --first <first> --last <last> --email <email> [--password <temp>] --apply` (dry run without --apply; a second run prints "Nothing to change.").
+* Or promote an existing active instructor: `node scripts/migrate-roles.js --admin-email <email> --apply` (backup in backend/backups/ first, `--restore <file> --apply` undoes it).
+* After that an admin promotes or demotes on **Manage instructors**. Every change is logged with who and when (never a password). The last active admin cannot be demoted, deactivated or removed.
+* No public register page can make an admin.
+
+## System settings
+
+`/admin/settings`: registration open or closed, and the default for new sections of auto approve and the section password. Each section can still change its own.
+
+## Notes and choices
+
+* Course access (`canEditCourseContent`) was mapped to the admin role. The old field stays in the database, unused.
+* Admin sees all sections read only and may switch the section password setting of any section, but does not approve students.
+* Sections have no archive flag: the admin removes an empty section.
+* Usability test results do not exist in the app, so Reports has none.

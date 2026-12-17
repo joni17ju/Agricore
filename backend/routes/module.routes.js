@@ -4,7 +4,7 @@ import { requireAuth, requireContentEditor, requireRole } from '../middleware/au
 
 const router = Router();
 router.get('/modules', requireAuth, listModules);
-const editor = [requireAuth, requireRole('instructor'), requireContentEditor];
+const editor = [requireAuth, requireContentEditor];
 router.get('/modules/archived', ...editor, listArchivedModules);
 router.get('/modules/:id/versions', ...editor, listModuleVersions);
 router.get('/modules/:id/versions/export', ...editor, exportModuleVersions);
@@ -13,8 +13,8 @@ router.post('/modules/:id/versions/:number/restore', ...editor, restoreModuleVer
 router.post('/modules/:id/unarchive', ...editor, unarchiveModule);
 router.get('/modules/:id/reading', requireAuth, getModuleReading);
 router.get('/modules/:id', requireAuth, getModule);
-router.get('/modules/:id/game-lock', requireAuth, requireRole('instructor'), getModuleGameLock);
-router.post('/modules', requireAuth, requireRole('instructor'), requireContentEditor, createModule);
-router.patch('/modules/:id', requireAuth, requireRole('instructor'), requireContentEditor, updateModule);
-router.delete('/modules/:id', requireAuth, requireRole('instructor'), requireContentEditor, deleteModule);
+router.get('/modules/:id/game-lock', requireAuth, requireRole('instructor', 'admin'), getModuleGameLock);
+router.post('/modules', requireAuth, requireContentEditor, createModule);
+router.patch('/modules/:id', requireAuth, requireContentEditor, updateModule);
+router.delete('/modules/:id', requireAuth, requireContentEditor, deleteModule);
 export default router;

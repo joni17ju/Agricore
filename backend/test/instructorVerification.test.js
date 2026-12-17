@@ -20,7 +20,6 @@ import { removeStaleUnverifiedTeachers } from '../utils/unverifiedCleanup.js';
 import { codeMatches, hashCode } from '../utils/emailCode.js';
 import { verificationEmail } from '../mail/verificationCodeEmail.js';
 import { planInstructorVerification, restoreWrites } from '../scripts/lib/instructorVerificationPlan.js';
-import { setContentEdit } from '../scripts/lib/contentEdit.js';
 import { generateInstructorAccessCode, INSTRUCTOR_ACCESS_CODE_ALPHABET, INSTRUCTOR_ACCESS_CODE_CLOSED, INSTRUCTOR_ACCESS_CODE_INVALID, rotateInstructorAccessCode, setInitialInstructorAccessCode } from '../utils/instructorAccessCode.js';
 import { instructorAccessCodeGuard } from '../middleware/instructorAccessCodeGuard.js';
 
@@ -129,10 +128,10 @@ describe('registering and typing the code', () => {
 
   test('only the latest rotated code works and hashes stay out of API and activity log', async () => {
     const storedBefore = await ctx.models.InstructorAccessCode.findById('active').select('+hash').lean();
-    const rotated = await call('POST', '/users/instructor-access-code', { token: fx.tokens.teachA });
+    const rotated = await call('POST', '/admin/instructor-access-code', { token: fx.tokens.admin });
     assert.equal(rotated.status, 201, JSON.stringify(rotated.body));
     assert.equal(rotated.body.code.length, 8);
-    assert.equal(rotated.body.createdBy, 'TeachA Tester');
+    assert.equal(rotated.body.createdBy, 'Admin Tester');
     assert.ok(rotated.body.updatedAt);
     assert.ok(rotated.body.rotatedAt);
     assert.ok(!JSON.stringify(rotated.body).includes(storedBefore.hash));
@@ -140,7 +139,7 @@ describe('registering and typing the code', () => {
     assert.ok(await bcrypt.compare(rotated.body.code, storedAfter.hash));
     assert.notEqual(storedBefore.hash, storedAfter.hash);
     assert.ok(storedAfter.rotatedAt instanceof Date);
-    assert.equal(storedAfter.createdBy, 'TeachA Tester');
+    assert.equal(storedAfter.createdBy, 'Admin Tester');
     assert.ok(storedAfter.updatedAt instanceof Date);
 
     const stale = await register({ instructorAccessCode: ACCESS_CODE });
@@ -151,7 +150,7 @@ describe('registering and typing the code', () => {
     const logs = await ctx.models.ActivityLog.find({ entityType: 'instructorAccessCode' }).lean();
     assert.equal(logs.length, 2);
     assert.deepEqual(logs.map((entry) => entry.action).sort(), ['create', 'rotate']);
-    assert.equal(logs.find((entry) => entry.action === 'rotate').actorName, 'TeachA Tester');
+    assert.equal(logs.find((entry) => entry.action === 'rotate').actorName, 'Admin Tester');
     const serialized = JSON.stringify(logs);
     assert.ok(!serialized.includes(rotated.body.code));
     assert.ok(!serialized.includes(storedAfter.hash));
@@ -187,9 +186,9 @@ describe('registering and typing the code', () => {
     }
   });
 
-  test('rotation requires an authenticated instructor with Course access', async () => {
-    const path = '/users/instructor-access-code';
-    const statusPath = '/users/instructor-access-code/status';
+  test('rotation requires the administrator', async () => {
+    const path = '/admin/instructor-access-code';
+    const statusPath = '/admin/instructor-access-code/status';
     assert.equal((await call('POST', path)).status, 401);
     assert.equal((await call('POST', path, { token: fx.tokens.ana })).status, 403);
     assert.equal((await call('GET', statusPath)).status, 401);
@@ -197,12 +196,12 @@ describe('registering and typing the code', () => {
     const regular = await ctx.models.User.create({ role: 'instructor', firstName: 'Regular', lastName: 'Teacher', email: 'regular@example.test', passwordHash: 'x', status: 'active', canEditCourseContent: false });
     assert.equal((await call('POST', path, { token: ctx.issueToken(regular) })).status, 403);
     assert.equal((await call('GET', statusPath, { token: ctx.issueToken(regular) })).status, 403);
-    const status = await call('GET', statusPath, { token: fx.tokens.teachA });
+    const status = await call('GET', statusPath, { token: fx.tokens.admin });
     const stored = await ctx.models.InstructorAccessCode.findById('active').select('+hash').lean();
     assert.equal(status.status, 200);
     assert.equal(status.body.configured, true);
     assert.ok(!JSON.stringify(status.body).includes(stored.hash));
-    const authorized = await call('POST', path, { token: fx.tokens.teachA });
+    const authorized = await call('POST', path, { token: fx.tokens.admin });
     assert.equal(authorized.status, 201);
   });
 
@@ -240,7 +239,7 @@ describe('registering and typing the code', () => {
     try {
       const registering = register({ email: 'race@example.test', instructorAccessCode: ACCESS_CODE });
       await secondCompareStarted;
-      const rotation = await call('POST', '/users/instructor-access-code', { token: fx.tokens.teachA });
+      const rotation = await call('POST', '/admin/instructor-access-code', { token: fx.tokens.admin });
       assert.equal(rotation.status, 201, JSON.stringify(rotation.body));
       releaseSecondCompare();
       const result = await registering;
@@ -485,7 +484,7 @@ describe('settings', () => {
 });
 
 describe('course content editing', () => {
-  test('a new teacher manages their sections but gets 403 on shared content; the script turns it on', async () => {
+  test('a new teacher manages their sections but gets 403 on shared content (only the administrator edits it)', async () => {
     await register();
     const { token } = (await verify(mail.codeFor(EMAIL))).body;
     assert.equal((await ctx.call('GET', '/sections/mine', { token })).status, 200, 'their own sections');
@@ -499,16 +498,12 @@ describe('course content editing', () => {
     ]) {
       const r = await ctx.call(method, path, { token, body });
       assert.equal(r.status, 403, `${method} ${path}`);
-      assert.equal(r.body.message, 'You can view this module. Ask an instructor with Course access for edit access.');
+      assert.equal(r.body.message, 'You can view this module. Only the administrator can change shared course content.');
     }
-    assert.deepEqual(await setContentEdit(EMAIL, true), { found: true, changed: true, value: true, name: 'Maria Santos' });
-    const r = await ctx.call('PATCH', `/lessons/${lesson._id}`, { token, body: { title: 'Y' } });
-    assert.notEqual(r.status, 403);
-    assert.equal((await setContentEdit('nobody@example.test', true)).found, false);
   });
 
-  test('instructors with no explicit Course access are not editors', async () => {
-    await ctx.models.User.collection.updateOne({ _id: fx.teachA._id }, { $unset: { canEditCourseContent: '' } });
+  test('even an instructor with the old Course access flag is not an editor', async () => {
+    await ctx.models.User.collection.updateOne({ _id: fx.teachA._id }, { $set: { canEditCourseContent: true } });
     const lesson = await ctx.models.Lesson.findOne().lean();
     const r = await ctx.call('PATCH', `/lessons/${lesson._id}`, { token: fx.tokens.teachA, body: { title: lesson.title } });
     assert.equal(r.status, 403, JSON.stringify(r.body));

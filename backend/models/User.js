@@ -18,8 +18,10 @@ function stripTeacherSecret(ret) {
  */
 const userSchema = new Schema(
   {
-    // Two account types only.
-    role: { type: String, enum: ['student', 'instructor'], required: true },
+    // Three roles. An admin is made only by scripts/create-admin.js or by another admin (never by a public form).
+    role: { type: String, enum: ['student', 'instructor', 'admin'], required: true },
+    // Set for an account made with a temporary password: the next sign-in must change it first.
+    mustChangePassword: { type: Boolean, default: undefined },
     firstName: { type: String, required: true, trim: true },
     lastName: { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },

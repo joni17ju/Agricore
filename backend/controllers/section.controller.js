@@ -82,7 +82,8 @@ export async function getSection(req, res) {
  */
 export async function createSection(req, res) {
   const { sectionName, joinPassword, instructorId = null } = req.body ?? {};
-  let owner = req.user._id;
+  // Only an admin creates sections now. Without a named instructor the section waits to be claimed.
+  let owner = req.user.role === 'admin' ? null : req.user._id;
   if (instructorId) {
     const chosen = await User.findOne({ _id: toObjectId(instructorId, 'instructor id'), role: 'instructor', status: 'active' }).select('_id');
     if (!chosen) throw httpError(400, 'Only active instructors can be assigned to a section.');

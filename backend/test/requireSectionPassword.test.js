@@ -82,7 +82,7 @@ describe('require a section password', () => {
     assert.equal((await turn(false, fx.tokens.ana)).status, 403, 'a student');
     assert.equal((await turn('no')).status, 400);
     assert.equal((await turn(false, tokenB, fx.sectionB._id)).status, 200, 'the owner');
-    assert.equal((await turn(true, fx.tokens.teachA, fx.sectionB._id)).status, 200, 'course access');
+    assert.equal((await turn(true, fx.tokens.admin, fx.sectionB._id)).status, 200, 'the administrator');
     const log = await ctx.models.ActivityLog.find({ entityType: 'section' }).sort({ at: 1 }).lean();
     assert.deepEqual(log.map((x) => x.action), ['require-password-off', 'require-password-on']);
     assert.doesNotMatch(JSON.stringify(log), /\$2[aby]\$|Rice/);

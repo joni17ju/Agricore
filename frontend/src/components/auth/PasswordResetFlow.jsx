@@ -40,7 +40,7 @@ const TITLES = {
   [RESET_STEPS.DONE]: 'Password updated',
 };
 
-export default function PasswordResetFlow({ onTitleChange, onCancel, onSignIn }) {
+export default function PasswordResetFlow({ onTitleChange, onCancel, onSignIn, portal }) {
   const [step, setStep] = useState(RESET_STEPS.REQUEST);
   const [form, setForm] = useState(EMPTY_RESET);
   const [notice, setNotice] = useState('');
@@ -74,14 +74,14 @@ export default function PasswordResetFlow({ onTitleChange, onCancel, onSignIn })
 
   const sendCode = () =>
     run(async () => {
-      const result = await requestPasswordReset(form.identifier);
+      const result = await requestPasswordReset(form.identifier, portal);
       setNotice(result.message);
       setStep(RESET_STEPS.CODE);
     });
 
   const checkCode = () =>
     run(async () => {
-      const { resetToken } = await verifyResetCode({ identifier: form.identifier, code: form.code });
+      const { resetToken } = await verifyResetCode({ identifier: form.identifier, code: form.code, portal });
       set({ resetToken });
       setNotice('');
       setStep(RESET_STEPS.PASSWORD);
@@ -95,6 +95,7 @@ export default function PasswordResetFlow({ onTitleChange, onCancel, onSignIn })
           newPassword: form.newPassword,
           confirmPassword: form.confirmPassword,
           context: person,
+          portal,
         });
       } catch (err) {
         if (err.code !== 'weak_password') throw err;

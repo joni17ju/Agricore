@@ -44,16 +44,14 @@ where they can open their history or be brought back (at the end of the list).
 
 ## Who can do what
 
-* Viewing the history, restoring, archiving and the activity log: instructors
-  with Course access (`canEditCourseContent: true`).
+* Viewing the history, restoring, archiving and the activity log: the administrator.
 * Everyone else gets 403. Students never see any of it.
-* Grant or revoke Course access through the instructor permissions endpoint.
 
 ## History button of a module
 
 The activity log has no page of its own any more. Each module has a "History"
 button (clock icon) on its Manage modules card and in its page header, shown
-only to instructors with Course access. The old address
+only to the administrator. The old address
 `/instructor/activity` now goes to Manage modules.
 
 The button opens a drawer, "History of <module title>" (right side on a

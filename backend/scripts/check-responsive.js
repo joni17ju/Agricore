@@ -313,9 +313,12 @@ async function pageList(models) {
   };
   const student = await User.findOne({ email: 'juan.delacruz@dorsu.edu.ph' }) ?? await User.findOne({ role: 'student', status: 'active' });
   const instructor = await User.findOne({ role: 'instructor', status: 'active' });
-  await User.updateOne({ _id: instructor._id }, { $set: { canEditCourseContent: true, emailVerified: true } });
+  await User.updateOne({ _id: instructor._id }, { $set: { emailVerified: true } });
+  // The administrator (program head): made here only for the check, in the in-memory database.
+  const admin = await User.create({ role: 'admin', firstName: 'Program', lastName: 'Head', email: 'program.head@example.test', passwordHash: 'x', status: 'active', emailVerified: true });
   const S = 'student';
   const I = 'instructor';
+  const A = 'admin';
   const list = [
     { name: 'landing', path: '/' },
     { name: 'login', path: '/login' },
@@ -337,13 +340,24 @@ async function pageList(models) {
     { name: 'sections', path: '/instructor/sections', as: I },
     { name: 'roster', path: '/instructor/roster', as: I },
     { name: 'requests', path: '/instructor/requests', as: I },
-    { name: 'module-editor', path: `/instructor/modules/${m1._id}`, as: I },
-    { name: 'lesson-editor', path: `/instructor/modules/${m1._id}/lessons/${l1._id}`, as: I },
-    { name: 'history-panel', path: `/instructor/modules/${m1._id}`, as: I, action: 'history' },
-    { name: 'game-settings', path: '/instructor/game-settings', as: I },
+    { name: 'module-view', path: `/instructor/modules/${m1._id}`, as: I },
+    // The administrator's pages, and their hidden login.
+    { name: 'admin-login', path: '/admin/login' },
+    { name: 'admin-overview', path: '/admin', as: A },
+    { name: 'admin-modules', path: '/admin/modules', as: A },
+    { name: 'module-editor', path: `/admin/modules/${m1._id}`, as: A },
+    { name: 'lesson-editor', path: `/admin/modules/${m1._id}/lessons/${l1._id}`, as: A },
+    { name: 'history-panel', path: `/admin/modules/${m1._id}`, as: A, action: 'history' },
+    { name: 'game-settings', path: '/admin/game-settings', as: A },
+    { name: 'admin-school-years', path: '/admin/school-years', as: A },
+    { name: 'admin-instructors', path: '/admin/instructors', as: A },
+    { name: 'admin-sections', path: '/admin/sections', as: A },
+    { name: 'admin-reports', path: '/admin/reports', as: A },
+    { name: 'admin-activity', path: '/admin/activity', as: A },
+    { name: 'admin-settings', path: '/admin/settings', as: A },
   ];
   const { issueToken } = await import('../middleware/auth.js');
-  const tokens = { [S]: issueToken(student), [I]: issueToken(await User.findById(instructor._id)) };
+  const tokens = { [S]: issueToken(student), [I]: issueToken(await User.findById(instructor._id)), [A]: issueToken(admin) };
   return { list: list.filter((p) => !onlyPages || onlyPages.some((o) => p.name.startsWith(o))), tokens };
 }
 

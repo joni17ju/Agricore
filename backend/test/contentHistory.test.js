@@ -31,11 +31,11 @@ beforeEach(async () => {
   fx = await seedFixture(ctx);
   other = await ctx.models.User.create({ role: 'instructor', firstName: 'No', lastName: 'Edit', email: 'noedit@example.test', passwordHash: 'x', canEditCourseContent: false });
   otherToken = ctx.issueToken(other);
-  courseEditor = await ctx.models.User.create({ role: 'instructor', firstName: 'Ada', lastName: 'Editor', email: 'editor@example.test', passwordHash: 'x', canEditCourseContent: true });
+  courseEditor = await ctx.models.User.create({ role: 'admin', firstName: 'Ada', lastName: 'Editor', email: 'editor@example.test', passwordHash: 'x' });
   courseEditorToken = ctx.issueToken(courseEditor);
 });
 
-const T = () => fx.tokens.teachA;
+const T = () => fx.tokens.admin;
 const versions = (lessonId = fx.lesson._id) => ctx.models.LessonVersion.find({ lessonId }).sort({ versionNumber: 1 }).lean();
 const logs = (filter = {}) => ctx.models.ActivityLog.find(filter).sort({ at: 1 }).lean();
 const editLesson = (body, token = T(), id = fx.lesson._id) => ctx.call('PATCH', `/lessons/${id}`, { token, body });
@@ -80,7 +80,7 @@ test('published curriculum and student records survive learning content edits', 
   assert.equal((await ctx.call('PATCH', modulePath, { token: T(), body: { description: 'New overview' } })).status, 200);
   const records = await ModuleVersion.find({ moduleId: fx.module._id }).sort({ versionNumber: 1 }).lean();
   assert.deepEqual(records.map((row) => row.description), [null, 'New overview']);
-  assert.equal((await versions()).at(-1).editorName, 'TeachA Tester');
+  assert.equal((await versions()).at(-1).editorName, 'Admin Tester');
   assert.equal((await ctx.call('DELETE', `/lessons/${fx.lesson._id}`, { token: T() })).status, 409);
   assert.equal((await ctx.call('DELETE', modulePath, { token: T() })).status, 409);
   assert.equal((await ctx.call('PATCH', '/lessons/reorder', { token: T(), body: {
@@ -108,9 +108,9 @@ describe('lesson versions', () => {
     const published = await ctx.call('POST', `/lessons/${r.body._id}/four-a-publish`, { token: T() });
     assert.equal(published.status, 200);
     const [v1] = await versions(r.body._id);
-    assert.deepEqual([v1.versionNumber, v1.changeType, v1.isOriginal, v1.editorName, v1.contentFormat, v1.fourAs.activity.contentBody], [1, 'created', true, 'TeachA Tester', 'four-a', '<p>activity lesson content</p>']);
+    assert.deepEqual([v1.versionNumber, v1.changeType, v1.isOriginal, v1.editorName, v1.contentFormat, v1.fourAs.activity.contentBody], [1, 'created', true, 'Admin Tester', 'four-a', '<p>activity lesson content</p>']);
     const [log] = await logs({ entityId: v1.lessonId });
-    assert.deepEqual([log.action, log.entityType, log.actorName, log.actorRole], ['create', 'lesson', 'TeachA Tester', 'instructor']);
+    assert.deepEqual([log.action, log.entityType, log.actorName, log.actorRole], ['create', 'lesson', 'Admin Tester', 'admin']);
   });
 
   test('editing a lesson made before history first saves the original, then the edit', async () => {
@@ -313,7 +313,7 @@ describe('the history of one module', () => {
     assert.equal(all.items[2].sentence, `edited the lesson ${fx.lesson.title}`);
     assert.equal(String(all.items[2].lessonId), String(fx.lesson._id));
     assert.ok(all.lessons.some((l) => String(l._id) === String(fx.lesson._id)));
-    assert.deepEqual(all.people.map((p) => p.name), ['TeachA Tester']);
+    assert.deepEqual(all.people.map((p) => p.name), ['Admin Tester']);
     assert.ok(!all.items.some((e) => e.entityTitle === 'Other'));
 
     const count = async (q) => (await ctx.call('GET', url(q), { token: T() })).body.total;
@@ -321,7 +321,7 @@ describe('the history of one module', () => {
     assert.equal(await count('?kind=lessons'), 1);
     assert.equal(await count(`?kind=lessons&lessonId=${fx.lesson._id}`), 1);
     assert.equal(await count('?kind=settings'), 1);
-    assert.equal(await count(`?actorId=${fx.teachA._id}`), 3);
+    assert.equal(await count(`?actorId=${fx.admin._id}`), 3);
     assert.equal(await count('?actorId=system'), 0);
     assert.equal((await ctx.call('GET', url('?kind=bad'), { token: T() })).status, 400);
     assert.equal((await ctx.call('GET', url(`?kind=lessons&lessonId=${otherModule}`), { token: T() })).status, 400);
@@ -345,7 +345,7 @@ describe('the history of one module', () => {
     const lines = body.trim().split('\r\n');
     assert.match(lines[0], /"Date","User","Role","Type","What happened"/);
     assert.equal(lines.length, 2, 'the CSV has the same filter as the list');
-    assert.match(lines[1], /"Setting changed","TeachA Tester changed the pass mark/);
+    assert.match(lines[1], /"Setting changed","Admin Tester changed the pass mark/);
     assert.ok(!body.includes('CHOICE-B'));
     assert.equal(csvCell('=SUM(A1)'), `"'=SUM(A1)"`, 'spreadsheet formulas are made harmless');
   });

@@ -57,8 +57,15 @@ const nextRequestCount = (reset) => nextSendCount(reset, 'requestCount');
  * form uses, so someone who signs in with their student number can reset with
  * it too.
  */
+/**
+ * An admin account resets only from the admin page, and every other account
+ * only from the normal pages. The other page behaves as if the account did
+ * not exist, so nothing about the role is revealed.
+ */
+const forPortal = (user, portal) => (user && (portal === 'admin') === (user.role === 'admin') ? user : null);
+
 export async function requestPasswordReset(req, res) {
-  const { identifier } = req.body ?? {};
+  const { identifier, portal } = req.body ?? {};
   if (!String(identifier ?? '').trim()) throw httpError(400, 'Enter your email address or school ID.');
 
   /*
@@ -69,7 +76,7 @@ export async function requestPasswordReset(req, res) {
   if (!isEmailConfigured()) throw httpError(503, 'Password reset email is not configured on this server.');
 
   const query = buildIdentifierQuery(identifier);
-  const user = query ? await User.findOne(query) : null;
+  const user = forPortal(query ? await User.findOne(query) : null, portal);
 
   // Unknown account: answer exactly as if one had been found, and send nothing.
   if (!user) return res.json({ message: GENERIC_REQUEST_MESSAGE });
@@ -117,12 +124,12 @@ export async function requestPasswordReset(req, res) {
  * whole flow stays inside the one advertised window.
  */
 export async function verifyResetCode(req, res) {
-  const { identifier, code } = req.body ?? {};
+  const { identifier, code, portal } = req.body ?? {};
   if (!String(identifier ?? '').trim()) throw httpError(400, 'Enter your email address or school ID.');
   if (!isWellFormedCode(code)) throw badCode();
 
   const query = buildIdentifierQuery(identifier);
-  const user = query ? await User.findOne(query) : null;
+  const user = forPortal(query ? await User.findOne(query) : null, portal);
   if (!user) throw badCode();
 
   const reset = user.passwordReset;
@@ -165,7 +172,7 @@ export async function verifyResetCode(req, res) {
  * once at the login screen — which also confirms it was stored as intended.
  */
 export async function resetPassword(req, res) {
-  const { resetToken, newPassword } = req.body ?? {};
+  const { resetToken, newPassword, portal } = req.body ?? {};
   // A quick check first (nothing personal yet); the full rules once the account is known.
   assertGoodPassword(newPassword, {});
 
@@ -173,7 +180,7 @@ export async function resetPassword(req, res) {
   const userId = readResetToken(resetToken);
   if (!userId) throw expired;
 
-  const user = await User.findById(userId);
+  const user = forPortal(await User.findById(userId), portal);
   if (!user) throw expired;
 
   // The token alone is not enough: the account must still be in the verified
@@ -184,6 +191,7 @@ export async function resetPassword(req, res) {
 
   user.passwordHash = await bcrypt.hash(String(newPassword), SALT_ROUNDS);
   user.passwordIsWeak = false;
+  user.mustChangePassword = undefined;
   // Clearing this consumes the reset: the same token cannot be used twice, and
   // any code still outstanding for this account dies with it.
   user.passwordReset = null;

@@ -33,7 +33,7 @@ describe('lesson theme field', () => {
   });
 
   test('an instructor saves a theme and it is returned', async () => {
-    const saved = await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.teachA, body: { theme: 'night-lab' } });
+    const saved = await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.admin, body: { theme: 'night-lab' } });
     assert.equal(saved.status, 200);
     assert.equal(saved.body.theme, 'night-lab');
     const read = await ctx.call('GET', `/lessons/${fx.lesson._id}`, { token: fx.tokens.ana });
@@ -42,16 +42,16 @@ describe('lesson theme field', () => {
 
   test('an unknown theme falls back to Classic', async () => {
     for (const bad of ['neon', 42, null, '<script>']) {
-      const saved = await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.teachA, body: { theme: bad } });
+      const saved = await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.admin, body: { theme: bad } });
       assert.equal(saved.status, 200);
       assert.equal(saved.body.theme, 'classic', String(bad));
     }
   });
 
   test('a new lesson takes the requested theme, or Classic', async () => {
-    const a = await ctx.call('POST', '/lessons', { token: fx.tokens.teachA, body: { moduleId: fx.module._id, title: 'Themed', theme: 'meadow' } });
+    const a = await ctx.call('POST', '/lessons', { token: fx.tokens.admin, body: { moduleId: fx.module._id, title: 'Themed', theme: 'meadow' } });
     assert.equal(a.body.theme, 'meadow');
-    const b = await ctx.call('POST', '/lessons', { token: fx.tokens.teachA, body: { moduleId: fx.module._id, title: 'Plain' } });
+    const b = await ctx.call('POST', '/lessons', { token: fx.tokens.admin, body: { moduleId: fx.module._id, title: 'Plain' } });
     assert.equal(b.body.theme, 'classic');
   });
 

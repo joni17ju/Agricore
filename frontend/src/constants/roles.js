@@ -1,20 +1,23 @@
 /**
- * Two account types: student and instructor.
+ * Three roles: student, instructor and admin (the program head).
  */
 export const ROLES = Object.freeze({
   STUDENT: 'student',
   INSTRUCTOR: 'instructor',
+  ADMIN: 'admin',
 });
 
 export const ROLE_LABELS = Object.freeze({
   [ROLES.STUDENT]: 'Student',
   [ROLES.INSTRUCTOR]: 'Instructor',
+  [ROLES.ADMIN]: 'Administrator',
 });
 
 /** Where each role lands after signing in. */
 export const ROLE_HOME = Object.freeze({
   [ROLES.STUDENT]: '/student',
   [ROLES.INSTRUCTOR]: '/instructor',
+  [ROLES.ADMIN]: '/admin',
 });
 
 export const USER_STATUS = Object.freeze({

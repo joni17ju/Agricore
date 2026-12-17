@@ -13,7 +13,7 @@ import {
   setSectionPassword,
   updateSection,
 } from '../controllers/section.controller.js';
-import { requireAuth, requireRole } from '../middleware/auth.js';
+import { requireAdmin, requireAuth, requireRole } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 
 // Changing a section password asks for the instructor's own password, so it is
@@ -29,10 +29,10 @@ router.get('/sections/mine', requireAuth, requireRole('instructor'), listMySecti
 router.get('/sections/unassigned', requireAuth, requireRole('instructor'), listUnassignedSections);
 router.post('/sections/:id/claim', requireAuth, requireRole('instructor'), passwordChangeLimit, claimSection);
 router.get('/sections/:id', requireAuth, getSection);
-router.post('/sections', requireAuth, requireRole('instructor'), createSection);
+router.post('/sections', requireAuth, requireAdmin, createSection);
 router.put('/sections/:id/password', requireAuth, requireRole('instructor'), passwordChangeLimit, setSectionPassword);
-router.put('/sections/:id/require-password', requireAuth, requireRole('instructor'), setRequirePassword);
-router.put('/sections/:id/auto-approve', requireAuth, requireRole('instructor'), setAutoApprove);
-router.patch('/sections/:id', requireAuth, requireRole('instructor'), updateSection);
-router.delete('/sections/:id', requireAuth, requireRole('instructor'), deleteSection);
+router.put('/sections/:id/require-password', requireAuth, requireRole('instructor', 'admin'), setRequirePassword);
+router.put('/sections/:id/auto-approve', requireAuth, requireRole('instructor', 'admin'), setAutoApprove);
+router.patch('/sections/:id', requireAuth, requireAdmin, updateSection);
+router.delete('/sections/:id', requireAuth, requireAdmin, deleteSection);
 export default router;

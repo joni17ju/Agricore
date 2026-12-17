@@ -16,16 +16,16 @@ import { requireAuth, requireContentEditor, requireRole } from '../middleware/au
 import { httpError } from '../utils/http.js';
 
 const router = Router();
-const editor = [requireAuth, requireRole('instructor'), requireContentEditor];
+const editor = [requireAuth, requireContentEditor];
 
 function allowStudentOrCourseEditor(req, res, next) {
   if (req.user?.role === 'student') return next();
-  if (req.user?.role !== 'instructor') return next(httpError(403, 'This action is not allowed for this account.'));
+  if (req.user?.role !== 'admin') return next(httpError(403, 'This action is not allowed for this account.'));
   return requireContentEditor(req, res, next);
 }
 
 router.get('/syllabus/assigned', requireAuth, requireRole('student'), getAssignedSyllabus);
-router.get('/syllabus/overview', requireAuth, requireRole('instructor'), getPublishedSyllabusOverview);
+router.get('/syllabus/overview', requireAuth, requireRole('instructor', 'admin'), getPublishedSyllabusOverview);
 router.get('/syllabus-versions', ...editor, listSyllabusVersions);
 router.post('/syllabus-versions', ...editor, createSyllabusVersion);
 router.get('/syllabus-versions/:id', ...editor, getSyllabusVersion);

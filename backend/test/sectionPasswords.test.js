@@ -73,7 +73,7 @@ describe('the section password rules', () => {
 describe('creating sections', () => {
   test('a section cannot be created without a valid section password (server side)', async () => {
     for (const joinPassword of [undefined, '', '   ', 'abc', 'New Section']) {
-      const r = await ctx.call('POST', '/sections', { token: fx.tokens.teachA, body: { sectionName: 'New Section', joinPassword } });
+      const r = await ctx.call('POST', '/sections', { token: fx.tokens.admin, body: { sectionName: 'New Section', joinPassword } });
       assert.equal(r.status, 400, String(joinPassword));
     }
     assert.equal(await ctx.models.Section.countDocuments({ sectionName: 'New Section' }), 0);
@@ -82,14 +82,14 @@ describe('creating sections', () => {
   });
 
   test('with a password it is created open, linked to its instructor both ways, and the hash is never sent', async () => {
-    const r = await ctx.call('POST', '/sections', { token: fx.tokens.teachA, body: { sectionName: 'BSA 1-D', joinPassword: 'Rice-field' } });
+    const r = await ctx.call('POST', '/sections', { token: fx.tokens.admin, body: { sectionName: 'BSA 1-D', joinPassword: 'Rice-field', instructorId: String(fx.teachA._id) } });
     assert.equal(r.status, 201, JSON.stringify(r.body));
     noHash(r);
     const saved = await ctx.models.Section.findById(r.body._id).select('+joinPasswordHash').lean();
     assert.ok(await bcrypt.compare('Rice-field', saved.joinPasswordHash));
     assert.equal(String(saved.instructorId), String(fx.teachA._id));
     assert.ok((await ctx.models.User.findById(fx.teachA._id)).assignedSectionIds.map(String).includes(String(saved._id)));
-    assert.equal((await ctx.call('POST', '/sections', { token: fx.tokens.teachA, body: { sectionName: 'bsa 1-d', joinPassword: 'Other-pass' } })).status, 409);
+    assert.equal((await ctx.call('POST', '/sections', { token: fx.tokens.admin, body: { sectionName: 'bsa 1-d', joinPassword: 'Other-pass' } })).status, 409);
   });
 
   test('the hash never appears in any response that carries a section or a user', async () => {

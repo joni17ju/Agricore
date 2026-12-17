@@ -532,9 +532,17 @@ describe('My sections', { skip: !CHROME && 'Chrome not found' }, () => {
     await page.close();
   });
 
-  test('Create section refuses to send without a section password', async () => {
+  test('an instructor has no Create section button; the administrator does', async () => {
     const { page } = await open('sections', routes, { token: 'test-token' });
     await waitText(page, 'My sections');
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Create section')), false);
+    await page.close();
+  });
+
+  test('Create section (administrator) refuses to send without a section password', async () => {
+    const adminRoutes = routes.map((r) => (r[1] === '/auth/me' ? ['GET', '/auth/me', () => ({ status: 200, body: { user: { _id: 'inst1', role: 'admin', status: 'active', firstName: 'Ana', lastName: 'Reyes', email: 'ana@example.test', assignedSectionIds: [] } } })] : r));
+    const { page } = await open('sections', adminRoutes, { token: 'test-token' });
+    await waitText(page, 'All sections').catch(async (e) => { throw new Error(await page.evaluate(() => document.body.innerText.slice(0, 400))); });
     await clickButton(page, 'Create section');
     await waitText(page, 'Students will type this to join your section. Share it only with your class.');
     const d = '[role="dialog"]';

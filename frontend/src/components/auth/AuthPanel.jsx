@@ -40,7 +40,7 @@ const HEADINGS = {
   [AUTH_VIEWS.VERIFY]: { title: 'Check your email', subtitle: null },
 };
 
-export default function AuthPanel({ view, onChangeView, onClose }) {
+export default function AuthPanel({ view, onChangeView, onClose, admin = false }) {
   const navigate = useNavigate();
   // The reset flow owns its step titles and reports them up.
   const [resetTitle, setResetTitle] = useState('Reset password');
@@ -71,7 +71,9 @@ export default function AuthPanel({ view, onChangeView, onClose }) {
   const heading =
     view === AUTH_VIEWS.FORGOT
       ? { title: resetTitle, subtitle: null }
-      : HEADINGS[view] ?? HEADINGS[AUTH_VIEWS.LOGIN];
+      : admin
+        ? { title: 'Administrator Login', subtitle: 'Sign in with your administrator account.' }
+        : HEADINGS[view] ?? HEADINGS[AUTH_VIEWS.LOGIN];
 
   return (
     <div className={`auth-split auth-split--${view}`}>
@@ -116,17 +118,20 @@ export default function AuthPanel({ view, onChangeView, onClose }) {
                 </p>
               )}
               <LoginForm
+                admin={admin}
                 initialIdentifier={readyEmail}
                 onSuccess={goHome}
                 onForgotPassword={() => onChangeView(AUTH_VIEWS.FORGOT)}
                 onEmailUnverified={(info) => askForCode({ ...info, fromLogin: true, cooldownSeconds: 0 })}
               />
-              <p className="auth-switch">
-                Don&apos;t have an account?{' '}
-                <button type="button" className="auth-switch__link" onClick={() => onChangeView(AUTH_VIEWS.REGISTER)}>
-                  Create Account
-                </button>
-              </p>
+              {!admin && (
+                <p className="auth-switch">
+                  Don&apos;t have an account?{' '}
+                  <button type="button" className="auth-switch__link" onClick={() => onChangeView(AUTH_VIEWS.REGISTER)}>
+                    Create Account
+                  </button>
+                </p>
+              )}
             </>
           )}
 
@@ -160,6 +165,7 @@ export default function AuthPanel({ view, onChangeView, onClose }) {
 
           {view === AUTH_VIEWS.FORGOT && (
             <PasswordResetFlow
+              portal={admin ? 'admin' : undefined}
               onTitleChange={handleResetTitle}
               // With no modal to close, cancelling returns to the sign-in view.
               onCancel={() => (onClose ? onClose() : onChangeView(AUTH_VIEWS.LOGIN))}

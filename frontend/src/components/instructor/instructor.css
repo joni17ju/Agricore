@@ -899,3 +899,7 @@ a.module-card:hover .module-card__edit { transform: scale(1.12); background: var
   .course-access-new-code { width: 100%; }
   .course-access-new-code__value { max-width: 100%; font-size: var(--text-lg); overflow-wrap: anywhere; }
 }
+
+/* Administrator pages reuse the list rows above. */
+.admin-page { display: grid; gap: var(--space-5); }
+.admin-page .select { max-width: 360px; }

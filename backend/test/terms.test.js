@@ -16,7 +16,7 @@ beforeEach(async () => {
   const { models } = ctx;
   await Promise.all(Object.values(models).filter((m) => m?.deleteMany).map((m) => (m.collection ? m.collection.deleteMany({}) : m.deleteMany({}))));
   fx = await seedFixture(ctx);
-  courseEditor = await models.User.create({ role: 'instructor', firstName: 'Head', lastName: 'Teacher', email: 'head@example.test', passwordHash: 'x', status: 'active', canEditCourseContent: true });
+  courseEditor = await models.User.create({ role: 'admin', firstName: 'Head', lastName: 'Teacher', email: 'head@example.test', passwordHash: 'x', status: 'active' });
   courseEditorToken = ctx.issueToken(courseEditor);
   const regular = await models.User.create({ role: 'instructor', firstName: 'Regular', lastName: 'Teacher', email: 'regular@example.test', passwordHash: 'x', status: 'active', canEditCourseContent: false });
   regularToken = ctx.issueToken(regular);
@@ -111,33 +111,33 @@ describe('terms and snapshots', () => {
 
   test('the snapshot is read only and shows the content as it was, after later edits', async () => {
     const old = await current();
-    await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.teachA, body: { contentBody: '<p>Taught in the first term.</p>' } });
+    await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.admin, body: { contentBody: '<p>Taught in the first term.</p>' } });
     await startTerm(courseEditorToken, 'A.Y. 2026-2027', old._id);
     await ctx.models.LessonVersion.updateMany({}, { $set: { editedAt: new Date(Date.now() - 3600e3) } }, { allowOriginal: true });
-    await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.teachA, body: { contentBody: '<p>Changed in the second term.</p>' } });
-    const view = await ctx.call('GET', `/terms/${old._id}/snapshot`, { token: fx.tokens.teachA });
+    await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.admin, body: { contentBody: '<p>Changed in the second term.</p>' } });
+    const view = await ctx.call('GET', `/terms/${old._id}/snapshot`, { token: fx.tokens.admin });
     assert.equal(view.status, 200);
     assert.equal(view.body.label, 'Snapshot of A.Y. 2025-2026, read only');
-    const lesson = await ctx.call('GET', `/terms/${old._id}/snapshot/lessons/${fx.lesson._id}`, { token: fx.tokens.teachA });
+    const lesson = await ctx.call('GET', `/terms/${old._id}/snapshot/lessons/${fx.lesson._id}`, { token: fx.tokens.admin });
     assert.match(lesson.body.version.contentBody, /Taught in the first term/);
-    const mod = await ctx.call('GET', `/terms/${old._id}/snapshot/modules/${fx.module._id}`, { token: fx.tokens.teachA });
+    const mod = await ctx.call('GET', `/terms/${old._id}/snapshot/modules/${fx.module._id}`, { token: fx.tokens.admin });
     assert.equal(mod.body.version.title, fx.module.title);
     // There is no route that writes to a snapshot.
     assert.equal((await ctx.call('PATCH', `/terms/${old._id}/snapshot/lessons/${fx.lesson._id}`, { token: courseEditorToken, body: {} })).status, 404);
-    const list = await ctx.call('GET', '/terms', { token: fx.tokens.teachA });
+    const list = await ctx.call('GET', '/terms', { token: fx.tokens.admin });
     assert.deepEqual(list.body.map((t) => t.name), ['A.Y. 2026-2027', 'A.Y. 2025-2026']);
   });
 
   test('term snapshots preserve published 4 A’s content and omit unpublished lesson drafts', async () => {
     const old = await current();
-    const started = await ctx.call('POST', `/lessons/${fx.lesson._id}/four-a-draft`, { token: fx.tokens.teachA });
+    const started = await ctx.call('POST', `/lessons/${fx.lesson._id}/four-a-draft`, { token: fx.tokens.admin });
     assert.equal(started.status, 201);
     const saved = await ctx.call('PATCH', `/lessons/${fx.lesson._id}/four-a-draft`, {
-      token: fx.tokens.teachA,
+      token: fx.tokens.admin,
       body: { title: fx.lesson.title, fourAs: fourAsStages(), baseDraftRevision: 0 },
     });
     assert.equal(saved.status, 200);
-    assert.equal((await ctx.call('POST', `/lessons/${fx.lesson._id}/four-a-publish`, { token: fx.tokens.teachA })).status, 200);
+    assert.equal((await ctx.call('POST', `/lessons/${fx.lesson._id}/four-a-publish`, { token: fx.tokens.admin })).status, 200);
 
     const privateDraft = await ctx.models.Lesson.create({
       moduleId: fx.module._id,
@@ -153,14 +153,13 @@ describe('terms and snapshots', () => {
     assert.equal(String(snapshot.lessons[0].lessonId), String(fx.lesson._id));
     assert.equal(await ctx.models.LessonVersion.countDocuments({ lessonId: privateDraft._id }), 0);
 
-    const archivedLesson = await ctx.call('GET', `/terms/${old._id}/snapshot/lessons/${fx.lesson._id}`, { token: fx.tokens.teachA });
+    const archivedLesson = await ctx.call('GET', `/terms/${old._id}/snapshot/lessons/${fx.lesson._id}`, { token: fx.tokens.admin });
     assert.equal(archivedLesson.status, 200);
     assert.equal(archivedLesson.body.version.contentFormat, 'four-a');
     assert.equal(archivedLesson.body.version.fourAs.application.contentBody, '<p>application snapshot content.</p>');
   });
 
-  test('viewing terms needs course editing rights; the names list is for every instructor', async () => {
-    await ctx.models.User.updateOne({ _id: fx.teachA._id }, { $set: { canEditCourseContent: false } });
+  test('viewing terms is for the administrator; the names list is for every instructor', async () => {
     assert.equal((await ctx.call('GET', '/terms', { token: fx.tokens.teachA })).status, 403);
     assert.equal((await ctx.call('GET', '/terms', { token: fx.tokens.ana })).status, 403);
     const names = await ctx.call('GET', '/terms/names', { token: fx.tokens.teachA });
@@ -198,9 +197,9 @@ describe('terms and snapshots', () => {
     await startTerm(courseEditorToken, 'A.Y. 2026-2027', first._id);
     await play(fx.tokens.cara, fx.cara);
     const second = await current();
-    const inFirst = await ctx.call('GET', `/missionAttempts?termId=${first._id}`, { token: fx.tokens.teachA });
+    const inFirst = await ctx.call('GET', `/missionAttempts?termId=${first._id}`, { token: fx.tokens.admin });
     assert.deepEqual(inFirst.body.map((a) => String(a.studentId)).sort(), [String(fx.ana._id), String(fx.ben._id)].sort());
-    const inSecond = await ctx.call('GET', `/missionAttempts?termId=${second._id}`, { token: fx.tokens.teachA });
+    const inSecond = await ctx.call('GET', `/missionAttempts?termId=${second._id}`, { token: fx.tokens.admin });
     assert.deepEqual(inSecond.body.map((a) => String(a.studentId)), [String(fx.cara._id)]);
   });
 });

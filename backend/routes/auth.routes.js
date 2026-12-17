@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { changePassword, login, me, register } from '../controllers/auth.controller.js';
+import { adminLogin, changePassword, login, me, register } from '../controllers/auth.controller.js';
 import { requestPasswordReset, resetPassword, verifyResetCode } from '../controllers/passwordReset.controller.js';
 import { resendVerification, verifyEmail } from '../controllers/emailVerification.controller.js';
 import { requireAuth } from '../middleware/auth.js';
@@ -10,7 +10,10 @@ const router = Router();
 // these per-address ceilings stop one machine trying many accounts.
 const verifyLimit = rateLimit({ name: 'verify-email', windowMs: 15 * 60 * 1000, max: 40, message: 'Too many tries. Please wait a few minutes and try again.' });
 const resendLimit = rateLimit({ name: 'resend-verification', windowMs: 15 * 60 * 1000, max: 20, message: 'Too many tries. Please wait a few minutes and try again.' });
+const adminLoginLimit = rateLimit({ name: 'admin-login', windowMs: 15 * 60 * 1000, max: 120, message: 'Too many attempts. Please try again in a few minutes.' });
 router.post('/auth/login', login);
+// The hidden administrator page. Its own route and its own address limit; the lockout is shared with the main login.
+router.post('/auth/admin-login', adminLoginLimit, adminLogin);
 router.post('/auth/register', register);
 router.post('/auth/verify-email', verifyLimit, verifyEmail);
 router.post('/auth/resend-verification', resendLimit, resendVerification);

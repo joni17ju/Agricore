@@ -21,6 +21,8 @@ import { InstructorAccessCode } from '../models/index.js';
 import { instructorAccessCodeGuard } from '../middleware/instructorAccessCodeGuard.js';
 import { INSTRUCTOR_ACCESS_CODE_CLOSED, INSTRUCTOR_ACCESS_CODE_INVALID, validateAndFenceInstructorAccessCode, verifyInstructorAccessCode } from '../utils/instructorAccessCode.js';
 
+import { registrationOpen } from '../utils/systemSettings.js';
+
 const isBlankValue = (value) => value === undefined || value === null || String(value).trim() === '';
 
 /** The account types the register form offers. Stored as the role, unchanged. */
@@ -46,7 +48,17 @@ const publicUser = (user) => {
 /** The roles on the login screen. A request without one (older callers) is not checked. */
 const LOGIN_ROLES = ['student', 'instructor'];
 
-export async function login(req, res) {
+/** POST /api/auth/login: students and instructors. An admin account is refused here, like a wrong password. */
+export const login = (req, res) => signIn(req, res, { admin: false });
+
+/**
+ * POST /api/auth/admin-login  { email, password }
+ * The hidden administrator page. It accepts admin accounts only; any other
+ * account gets the same 401 as a wrong password.
+ */
+export const adminLogin = (req, res) => signIn(req, res, { admin: true });
+
+async function signIn(req, res, { admin }) {
   const { identifier, email, password, role } = req.body ?? {};
   // `email` is still accepted so older callers keep working.
   const signIn = identifier ?? email;
@@ -92,7 +104,10 @@ export async function login(req, res) {
    * Accounts with another role (admin) are not limited by the choice.
    */
   const passwordOk = await bcrypt.compare(String(password), user.passwordHash);
-  const roleOk = !LOGIN_ROLES.includes(role) || !LOGIN_ROLES.includes(user.role) || user.role === role;
+  // The admin page takes admins only; the main page never takes an admin.
+  const roleOk = admin
+    ? user.role === 'admin'
+    : user.role !== 'admin' && (!LOGIN_ROLES.includes(role) || !LOGIN_ROLES.includes(user.role) || user.role === role);
   if (!passwordOk || !roleOk) {
     if (!skipGuard) loginGuard.failed(accountKey, req.ip);
     throw invalid;
@@ -153,6 +168,10 @@ export async function register(req, res) {
    * not mention it at all comes from the form as it was before the notice
    * existed and is accepted as before, with nothing recorded.
    */
+  if (!(await registrationOpen())) {
+    throw codedError(403, 'New accounts are closed for now. Please ask your program head.', 'registration_closed');
+  }
+
   if (acceptedTerms === false) {
     throw httpError(400, 'Please agree to the Terms and Conditions and the Privacy Notice to create an account.');
   }
@@ -394,6 +413,8 @@ export async function changePassword(req, res) {
 
   user.passwordHash = await bcrypt.hash(String(newPassword), SALT_ROUNDS);
   user.passwordIsWeak = false;
+  // A temporary password has now been replaced.
+  user.mustChangePassword = undefined;
   await user.save();
   res.json({ updated: true });
 }

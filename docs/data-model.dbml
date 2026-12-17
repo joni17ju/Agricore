@@ -13,8 +13,9 @@ Project agricore {
 
 Table users {
   _id varchar [pk]
-  role varchar [not null, note: 'student | instructor']
-  canEditCourseContent boolean [note: 'explicit Course access; missing and false mean no access']
+  role varchar [not null, note: 'student | instructor | admin. An admin is made only by scripts/create-admin.js or by another admin.']
+  canEditCourseContent boolean [note: 'old Course access flag. No longer used: only role admin edits shared content. Kept, nothing deleted.']
+  mustChangePassword boolean [note: 'true for a temporary password: the next sign in must change it']
   firstName varchar [not null]
   lastName varchar [not null]
   email varchar [not null, unique]
@@ -44,8 +45,16 @@ Table users {
 }
 
 Table courseAccessState {
-  _id varchar [pk, note: 'single coordination row for serialized Course access changes']
+  _id varchar [pk, note: 'old coordination row for Course access changes. No longer used. Kept, nothing deleted.']
   revision int [not null]
+}
+
+Table systemSettings {
+  _id varchar [pk, note: 'single row, id system. Only an admin changes it.']
+  registrationOpen boolean [note: 'false stops new student and instructor sign ups']
+  autoApproveStudents boolean [note: 'default for new sections']
+  requireSectionPassword boolean [note: 'default for new sections']
+  updatedBy varchar [note: 'users._id of the admin']
 }
 
 Table instructorAccessCode {

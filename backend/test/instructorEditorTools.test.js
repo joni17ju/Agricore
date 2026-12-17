@@ -27,10 +27,10 @@ describe('module game lock (server)', () => {
     await ctx?.stop();
   });
 
-  const patchGame = (module, gameType, token = fx.tokens.teachA) => ctx.call('PATCH', `/modules/${module._id}`, { token, body: { gameType } });
+  const patchGame = (module, gameType, token = fx.tokens.admin) => ctx.call('PATCH', `/modules/${module._id}`, { token, body: { gameType } });
 
   test('a module with levels reports locked, and a changed game is refused with a clear message', async () => {
-    const lock = await ctx.call('GET', `/modules/${fx.module._id}/game-lock`, { token: fx.tokens.teachA });
+    const lock = await ctx.call('GET', `/modules/${fx.module._id}/game-lock`, { token: fx.tokens.admin });
     assert.equal(lock.status, 200);
     assert.deepEqual(lock.body, { missionCount: 1, hasAttempts: false, locked: true });
 
@@ -42,22 +42,22 @@ describe('module game lock (server)', () => {
   });
 
   test('sending the same game again is not a change, and title edits still work', async () => {
-    const r = await ctx.call('PATCH', `/modules/${fx.module._id}`, { token: fx.tokens.teachA, body: { gameType: 'decision-making', title: 'Renamed module' } });
+    const r = await ctx.call('PATCH', `/modules/${fx.module._id}`, { token: fx.tokens.admin, body: { gameType: 'decision-making', title: 'Renamed module' } });
     assert.equal(r.status, 200);
     assert.equal(r.body.title, 'Renamed module');
   });
 
   test('a student result locks the game too', async () => {
     await ctx.models.MissionAttempt.create({ studentId: fx.ana._id, missionId: fx.mission._id, score: 50, xpEarned: 0, timeSpentSeconds: 10, isPassed: false });
-    const lock = await ctx.call('GET', `/modules/${fx.module._id}/game-lock`, { token: fx.tokens.teachA });
+    const lock = await ctx.call('GET', `/modules/${fx.module._id}/game-lock`, { token: fx.tokens.admin });
     assert.equal(lock.body.hasAttempts, true);
     assert.equal(lock.body.locked, true);
   });
 
   test('a module with no levels is open: the game can be changed', async () => {
-    const created = await ctx.call('POST', '/modules', { token: fx.tokens.teachA, body: { title: 'Empty module', gameType: 'decision-making' } });
+    const created = await ctx.call('POST', '/modules', { token: fx.tokens.admin, body: { title: 'Empty module', gameType: 'decision-making' } });
     assert.equal(created.status, 201);
-    const lock = await ctx.call('GET', `/modules/${created.body._id}/game-lock`, { token: fx.tokens.teachA });
+    const lock = await ctx.call('GET', `/modules/${created.body._id}/game-lock`, { token: fx.tokens.admin });
     assert.deepEqual(lock.body, { missionCount: 0, hasAttempts: false, locked: false });
     const r = await patchGame(created.body, 'matching');
     assert.equal(r.status, 200);
@@ -67,14 +67,14 @@ describe('module game lock (server)', () => {
   test('an unknown game is a 400, a student is refused, and a missing module is a 404 (never a 500)', async () => {
     assert.equal((await patchGame(fx.module, 'chess')).status, 400);
     assert.equal((await ctx.call('GET', `/modules/${fx.module._id}/game-lock`, { token: fx.tokens.ana })).status, 403);
-    assert.equal((await ctx.call('GET', '/modules/000000000000000000000000/game-lock', { token: fx.tokens.teachA })).status, 404);
+    assert.equal((await ctx.call('GET', '/modules/000000000000000000000000/game-lock', { token: fx.tokens.admin })).status, 404);
   });
 
   test('saving a lesson keeps its figures and captions (the figure tools are only hidden)', async () => {
     const asset = { assetId: 'f1', type: 'image', title: 'Leaf spot', caption: 'Brown spots', url: '/images/x.jpg' };
     await ctx.models.Lesson.updateOne({ _id: fx.lesson._id }, { mediaAssets: [asset] });
     const body = '<p>Intro</p><figure data-layout="center"><img src="/images/x.jpg" alt="Leaf"><figcaption>Brown spots on a leaf</figcaption></figure>';
-    const r = await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.teachA, body: { contentBody: body } });
+    const r = await ctx.call('PATCH', `/lessons/${fx.lesson._id}`, { token: fx.tokens.admin, body: { contentBody: body } });
     assert.equal(r.status, 200);
     const saved = await ctx.models.Lesson.findById(fx.lesson._id).lean();
     assert.match(saved.contentBody, /<figure[^>]*>.*<figcaption>Brown spots on a leaf<\/figcaption><\/figure>/s);

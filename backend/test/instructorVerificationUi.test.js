@@ -332,8 +332,8 @@ describe('signing in before the code is typed', { skip: !CHROME && 'Chrome not f
 describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () => {
   const course = (canEdit) => [
     ['GET', '/auth/me', canEdit
-      ? () => ({ status: 200, body: { user: { _id: 'i1', role: 'instructor', status: 'active', firstName: 'Ana', lastName: 'Reyes', assignedSectionIds: [], canEditCourseContent: true } } })
-      : () => ({ status: 200, body: { user: { _id: 'i1', role: 'instructor', status: 'active', firstName: 'Ana', lastName: 'Reyes', assignedSectionIds: [], canEditCourseContent: false } } })],
+      ? () => ({ status: 200, body: { user: { _id: 'i1', role: 'admin', status: 'active', firstName: 'Ana', lastName: 'Reyes', assignedSectionIds: [] } } })
+      : () => ({ status: 200, body: { user: { _id: 'i1', role: 'instructor', status: 'active', firstName: 'Ana', lastName: 'Reyes', assignedSectionIds: [] } } })],
     ['GET', '/modules', () => ({ status: 200, body: [{ _id: 'm1', moduleNumber: 1, title: 'Insects', description: 'About insects', gameType: 'scenario', isPublished: true }] })],
     ['GET', '/lessons', () => ({ status: 200, body: [
       { _id: 'l1', moduleId: 'm1', lessonNumber: 1, title: 'First lesson', contentBody: '<p>One</p>', mediaAssets: [], isPublished: true },
@@ -347,7 +347,7 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
     const { page, errors } = await open('login', course(false), { at: '/instructor/modules/m1', token: 'tok' });
     await waitText(page, 'First lesson');
     let text = await textOf(page);
-    assert.ok(text.includes('You can view this module. Ask an instructor with Course access for edit access.'));
+    assert.ok(text.includes('You can view this module. Only the administrator can change shared course content.'));
     assert.equal(await buttonLike(page, /^Add Lesson$/), null);
     assert.equal(await page.$('.lesson-row__grip'), null, 'no reorder handle');
     assert.ok(!/Delete module|Module settings/i.test(text));
@@ -357,20 +357,20 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
     await waitText(overview.page, 'Manage Modules');
     await waitText(overview.page, 'No syllabus has been published yet.');
     text = await textOf(overview.page);
-    assert.ok(text.includes('You can view this module. Ask an instructor with Course access for edit access.'));
+    assert.ok(text.includes('You can view this module. Only the administrator can change shared course content.'));
     assert.ok(!/Add (a )?module/i.test(text), 'no Add Module tile');
     assert.equal(await buttonLike(overview.page, /^(View Syllabus|Edit Curriculum|Version History|Batch Assignments|New Version)$/), null);
     assert.deepEqual([...errors, ...overview.errors], []);
     await overview.page.close();
   });
 
-  test('instructors with Course access keep every control', async () => {
+  test('the administrator keeps every control', async () => {
     const { page, errors } = await open('login', [
       ['GET', '/syllabus-versions', () => ({ body: [] })],
       ...course(true),
     ], { at: '/instructor/modules/m1', token: 'tok' });
     await waitText(page, 'First lesson');
-    assert.ok(!(await textOf(page)).includes('You can view this module. Ask an instructor with Course access for edit access.'));
+    assert.ok(!(await textOf(page)).includes('You can view this module. Only the administrator can change shared course content.'));
     assert.ok(await buttonLike(page, /^Add Lesson$/));
     assert.ok(await page.$('.lesson-row__grip'));
     assert.deepEqual(errors, []);

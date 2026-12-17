@@ -58,7 +58,6 @@ shape without real values.
 | `node scripts/install-section-passwords.js` | Adds the section password fields to every section (no password yet: closed to new students). Dry run by default; `--apply` backs up to `backups/` first; a second run reports "already installed"; `--restore <file>` puts it back. |
 | `node scripts/install-sections.js` | Makes BSA 1-A, 1-B and 1-C if missing (no instructor, so they can be claimed) and gives every section with no password, or the temporary one, the temporary password 1234 (flagged; instructors are asked to change it). Never touches an instructor's own password. Dry run by default; `--apply` backs up to `backups/` first; a second run says "Nothing to change."; `--restore <file> --apply` puts it back. See docs/section-passwords.md. |
 | `node scripts/approve-instructor.js [--email … [--reject] [--apply]]` | Instructor requests from the register page. With no email it lists them; with `--email` it shows what would happen; `--apply` approves (makes their first section, open with the section password they chose, and turns the account on) or, with `--reject`, removes the request. Teachers now confirm their email with a code instead (docs/instructor-verification.md); this stays as a fallback. |
-| `npm run set-content-edit -- <email> true\|false` | Grants or revokes one instructor's Course access, preserving the last-holder safeguard. |
 | `node scripts/install-instructor-verification.js [--apply] [--restore <backup>]` | Moves instructor accounts to the email code check. Dry run by default; `--apply` backs up to `backups/` first. |
 | `npm run email:preview` | Renders the approval email with sample data to `email-preview/` (HTML, text, and screenshots at 600 and 375 px, dark, forced dark and images off). Sends nothing. |
 | `npm run email:test-approval -- you@your-school.edu.ph` | Sends ONE sample approval email to that address through Brevo. Run by hand only. Needs `BREVO_API_KEY` and `MAIL_FROM_EMAIL`. |
@@ -167,10 +166,12 @@ password like any other account.
 
 ## Accounts and approval
 
-Two roles: **student** and **instructor**. Course access is the explicit
-`canEditCourseContent` permission on an instructor account. Instructors with
-Course access can edit shared content and manage school years. Game settings
-remain limited to each instructor's assigned sections.
+Three roles: **student**, **instructor** and **admin** (the program head). Only
+the admin edits shared content, school years, game settings, instructor accounts,
+the instructor access code and system settings (see docs/admin-role.md). The old
+Course access flag is no longer used. An admin is made only with
+`npm run create-admin` (or `npm run migrate:roles -- --admin-email <email> --apply`),
+never from a public page. The admin signs in at the hidden address `/admin/login`.
 
 Students self-register through `POST /auth/register` and land as `pending`.
 They cannot sign in until an instructor approves them; a correct password on a

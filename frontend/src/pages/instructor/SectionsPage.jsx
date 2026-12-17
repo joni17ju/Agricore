@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useToast } from '../../context/ToastContext.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { SelectInput } from '../../components/common/Form.jsx';
+import { assignSectionInstructor } from '../../services/adminService.js';
 import { ROLES, USER_STATUS } from '../../constants/roles.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
@@ -41,7 +44,7 @@ const registerUrl = () => `${window.location.origin}/register`;
  * One on or off setting of a section: a 48px button with a visible On or Off
  * label (never color alone) and one helper line.
  */
-function SettingSwitch({ id, label, help, on, busy, onToggle }) {
+export function SettingSwitch({ id, label, help, on, busy, onToggle }) {
   const helpId = `${id}-help`;
   return (
     <div className="my-sections__auto">
@@ -63,7 +66,7 @@ function SettingSwitch({ id, label, help, on, busy, onToggle }) {
   );
 }
 
-function MySections({ mine, unassigned, onCreate, onChangePassword, onClaim, onToggleAuto, onTogglePassword, autoBusy }) {
+function MySections({ mine, unassigned, onChangePassword, onClaim, onToggleAuto, onTogglePassword, autoBusy }) {
   const toast = useToast();
   const copy = async (section) => {
     const text = joinInstructions(formatSectionLabel(section), registerUrl());
@@ -80,13 +83,12 @@ function MySections({ mine, unassigned, onCreate, onChangePassword, onClaim, onT
       title="My sections"
       icon="lock"
       className="anim-fade-up my-sections"
-      actions={<Button size="sm" className="btn-touch" icon="plus" onClick={onCreate}>Create section</Button>}
     >
       <p className="text-sm text-muted my-sections__intro">
         Students join a section by typing its section password on the register page. Share it only with your class.
       </p>
       {mine.length === 0 ? (
-        <p className="text-muted">You have no sections yet. Create your first one.</p>
+        <p className="text-muted">You have no sections yet. Claim a free section below, or ask the administrator to give you one.</p>
       ) : (
         <ul className="my-sections__list">
           {mine.map((s) => (
@@ -163,9 +165,11 @@ function MySections({ mine, unassigned, onCreate, onChangePassword, onClaim, onT
 export default function SectionsPage() {
   useDocumentTitle('Sections');
   const toast = useToast();
+  // The administrator sees every section and manages them; an instructor sees only their own.
+  const adminView = useAuth().user?.role === ROLES.ADMIN;
   const [params, setParams] = useSearchParams();
   const sections = useAsync(listSectionsWithDetails, []);
-  const mine = useAsync(listMySections, []);
+  const mine = useAsync(adminView ? () => Promise.resolve([]) : listMySections, []);
   const [autoBusy, setAutoBusy] = useState(null);
   const autoToast = useToast();
   const togglePassword = async (section, value) => {
@@ -192,7 +196,7 @@ export default function SectionsPage() {
       setAutoBusy(null);
     }
   };
-  const unassigned = useAsync(listUnassignedSections, []);
+  const unassigned = useAsync(adminView ? () => Promise.resolve([]) : listUnassignedSections, []);
   const instructors = useAsync(() => listUsers({ role: ROLES.INSTRUCTOR, status: USER_STATUS.ACTIVE }), []);
   const [modal, setModal] = useState(null); // { type: 'create' | 'rename' | 'delete' | 'password' | 'claim', section? }
 
@@ -224,20 +228,20 @@ export default function SectionsPage() {
   return (
     <div className="page">
       <PageHeader
-        title="Sections"
-        subtitle="Your sections and their section passwords, then every section. A section can only be deleted once no students are enrolled in it."
+        title={adminView ? 'All sections' : 'My sections'}
+        subtitle={adminView ? 'Every section: create, rename, give a section to an instructor, or remove an empty one.' : 'Your sections and their section passwords.'}
+        actions={adminView ? <Button icon="plus" onClick={() => setModal({ type: 'create' })}>Create section</Button> : undefined}
       />
 
       <TemporaryPasswordBanner sections={temporary} onChange={(section) => setModal({ type: 'password', section })} />
       <ClosedSectionsBanner sections={closed} />
 
-      {mine.error ? (
+      {adminView ? null : mine.error ? (
         <ErrorState error={mine.error} onRetry={mine.reload} />
       ) : (
         <MySections
           mine={mine.data ?? []}
           unassigned={unassigned.data ?? []}
-          onCreate={() => setModal({ type: 'create' })}
           onChangePassword={(section) => setModal({ type: 'password', section })}
           onClaim={(section) => setModal({ type: 'claim', section })}
           onToggleAuto={toggleAuto}
@@ -246,8 +250,7 @@ export default function SectionsPage() {
         />
       )}
 
-      <h2 className="sections-all-title">All sections</h2>
-      {sections.data.length === 0 ? (
+      {adminView && (sections.data.length === 0 ? (
         <EmptyState icon="layers" title="No sections yet" action={<Button icon="plus" onClick={() => setModal({ type: 'create' })}>Create section</Button>} />
       ) : (
         <div className="section-grid">
@@ -260,8 +263,8 @@ export default function SectionsPage() {
                   <p className="text-sm text-muted">{studentCount} students · {activeStudentCount} active · {section.joinPasswordSetAt ? 'Open' : 'Closed'}</p>
                 </div>
                 <div className="cell-actions">
-                  <IconButton icon="edit" label="Rename section" size="sm" onClick={() => setModal({ type: 'rename', section })} />
-                  <IconButton icon="trash" label="Delete section" size="sm" variant="danger" onClick={() => setModal({ type: 'delete', section })} />
+                  {adminView && <><IconButton icon="edit" label="Rename section" size="sm" onClick={() => setModal({ type: 'rename', section })} />
+                  <IconButton icon="trash" label="Delete section" size="sm" variant="danger" onClick={() => setModal({ type: 'delete', section })} /></>}
                 </div>
               </header>
               <div className={`section-card__instructor ${instructor ? '' : 'is-empty'}`}>
@@ -284,12 +287,19 @@ export default function SectionsPage() {
                 )}
               </div>
               <footer className="section-card__footer">
+                <SelectInput
+                  label="Instructor"
+                  value={section.instructorId ?? ''}
+                  placeholder="No instructor"
+                  options={(instructors.data ?? []).map((u) => ({ value: u._id, label: `Prof. ${u.firstName} ${u.lastName}` }))}
+                  onChange={(event) => run(() => assignSectionInstructor(section._id, event.target.value || null), 'The instructor of this section was changed.').catch((err) => toast.error(err.message))}
+                />
                 {instructor ? <StatusPill tone="green" icon="user-check">Assigned</StatusPill> : <StatusPill tone="amber" icon="alert">Unassigned</StatusPill>}
               </footer>
             </article>
           ))}
         </div>
-      )}
+      ))}
 
       <SectionFormModal
         isOpen={modal?.type === 'create' || modal?.type === 'rename'}

@@ -19,6 +19,7 @@ const WARM_UP_PATHS = new Set(['/', '/login', '/register']);
  */
 import AuthPage from '../pages/auth/AuthPage.jsx';
 import LandingPage from '../pages/LandingPage.jsx';
+import AdminLoginPage from '../pages/auth/AdminLoginPage.jsx';
 
 const LegalPage = lazy(() => import('../pages/legal/LegalPage.jsx'));
 const NotificationsPage = lazy(() => import('../pages/NotificationsPage.jsx'));
@@ -50,7 +51,12 @@ const RosterPage = lazy(() => import('../pages/instructor/RosterPage.jsx'));
 const AccountRequestsPage = lazy(() => import('../pages/instructor/AccountRequestsPage.jsx'));
 const GameSettingsPage = lazy(() => import('../pages/instructor/GameSettingsPage.jsx'));
 const SchoolYearsPage = lazy(() => import('../pages/instructor/SchoolYearsPage.jsx'));
-const CourseAccessPage = lazy(() => import('../pages/instructor/CourseAccessPage.jsx'));
+const AdminLayout = lazy(() => import('../layouts/AdminLayout.jsx'));
+const AdminOverviewPage = lazy(() => import('../pages/admin/AdminOverviewPage.jsx'));
+const ManageInstructorsPage = lazy(() => import('../pages/admin/ManageInstructorsPage.jsx'));
+const AdminReportsPage = lazy(() => import('../pages/admin/AdminReportsPage.jsx'));
+const AdminActivityPage = lazy(() => import('../pages/admin/AdminActivityPage.jsx'));
+const AdminSettingsPage = lazy(() => import('../pages/admin/AdminSettingsPage.jsx'));
 const SectionsPage = lazy(() => import('../pages/instructor/SectionsPage.jsx'));
 const StudentPerformancePage = lazy(() => import('../pages/instructor/StudentPerformancePage.jsx'));
 const InstructorLeaderboardPage = lazy(() => import('../pages/instructor/InstructorLeaderboardPage.jsx'));
@@ -80,6 +86,8 @@ export default function AppRouter() {
           <Route element={<RedirectIfSignedIn />}>
             <Route path="/login" element={<AuthPage initialView="login" />} />
             <Route path="/register" element={<AuthPage initialView="register" />} />
+            {/* The administrator sign in. Direct address only: nothing links here. */}
+            <Route path="/admin/login" element={<AdminLoginPage />} />
           </Route>
 
           <Route element={<RequireRole role={ROLES.STUDENT} />}>
@@ -111,15 +119,35 @@ export default function AppRouter() {
               <Route path="requests" element={<AccountRequestsPage />} />
               {/* The activity log now lives in each module's History button. */}
               <Route path="activity" element={<Navigate to="/instructor/modules" replace />} />
-              <Route path="game-settings" element={<GameSettingsPage />} />
-              {/* School years: the page sends instructors without Course access to their dashboard. */}
-              <Route path="school-years" element={<SchoolYearsPage />} />
+              {/* Moved to the administrator: old links go to the dashboard. */}
+              <Route path="game-settings" element={<Navigate to="/instructor" replace />} />
+              <Route path="school-years" element={<Navigate to="/instructor" replace />} />
               <Route path="syllabus" element={<Navigate to="/instructor/modules" replace />} />
-              <Route path="course-access" element={<CourseAccessPage />} />
-              <Route path="terms" element={<Navigate to="/instructor/school-years" replace />} />
+              <Route path="course-access" element={<Navigate to="/instructor" replace />} />
+              <Route path="terms" element={<Navigate to="/instructor" replace />} />
               <Route path="sections" element={<SectionsPage />} />
               <Route path="performance" element={<StudentPerformancePage />} />
               <Route path="leaderboard" element={<InstructorLeaderboardPage />} />
+              <Route path="profile" element={<InstructorProfilePage />} />
+              <Route path="notifications" element={<NotificationsPage />} />
+            </Route>
+          </Route>
+
+          <Route element={<RequireRole role={ROLES.ADMIN} />}>
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<AdminOverviewPage />} />
+              <Route path="modules" element={<ModulesOverviewPage />} />
+              <Route path="modules/:moduleId" element={<ModuleLessonsPage />} />
+              <Route path="modules/:moduleId/lessons/:lessonId" element={<LessonEditorPage />} />
+              <Route path="game-settings" element={<GameSettingsPage />} />
+              <Route path="school-years" element={<SchoolYearsPage />} />
+              <Route path="syllabus" element={<Navigate to="/admin/modules" replace />} />
+              <Route path="terms" element={<Navigate to="/admin/school-years" replace />} />
+              <Route path="instructors" element={<ManageInstructorsPage />} />
+              <Route path="sections" element={<SectionsPage />} />
+              <Route path="reports" element={<AdminReportsPage />} />
+              <Route path="activity" element={<AdminActivityPage />} />
+              <Route path="settings" element={<AdminSettingsPage />} />
               <Route path="profile" element={<InstructorProfilePage />} />
               <Route path="notifications" element={<NotificationsPage />} />
             </Route>

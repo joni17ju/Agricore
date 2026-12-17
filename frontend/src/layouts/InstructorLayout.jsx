@@ -4,34 +4,22 @@ import AppShell from '../components/layout/AppShell.jsx';
 import { StatusPill } from '../components/common/Display.jsx';
 import { ClosedSectionsPrompt } from '../components/instructor/SectionPasswordNotice.jsx';
 import { listPendingStudents } from '../services/userService.js';
-import { useAuth } from '../context/AuthContext.jsx';
-import { canEditCourseContent } from '../utils/contentPermission.js';
 
 /**
  * Instructor navigation.
  *
- * Section and account management used to live under the administrator role;
- * they sit here now that the programme head does that job as an instructor.
+ * Classroom features only. Course content, school years, game settings,
+ * instructor accounts and reports belong to the administrator (AdminLayout).
  */
-const navGroups = (pendingCount, canEditCourse = false) => [
+const navGroups = (pendingCount) => [
   { label: 'Overview', items: [{ to: '/instructor', label: 'Dashboard', icon: 'dashboard', end: true }] },
   {
     label: 'Management',
     items: [
-      { to: '/instructor/modules', label: 'Modules', icon: 'folder' },
+      { to: '/instructor/modules', label: 'Lessons (view only)', icon: 'folder' },
       { to: '/instructor/roster', label: 'Roster and Enrollment', icon: 'users' },
       { to: '/instructor/requests', label: 'Account Requests', icon: 'user-check', badge: pendingCount },
-      {
-        id: 'sections-menu',
-        label: 'Sections',
-        icon: 'layers',
-        children: [
-          { to: '/instructor/sections', label: 'Manage Sections', icon: 'layers' },
-          ...(canEditCourse ? [{ to: '/instructor/school-years', label: 'School Years', icon: 'folder' }] : []),
-        ],
-      },
-      { to: '/instructor/game-settings', label: 'Game settings', icon: 'settings' },
-      ...(canEditCourse ? [{ to: '/instructor/course-access', label: 'Course access', icon: 'user-check' }] : []),
+      { to: '/instructor/sections', label: 'My sections', icon: 'layers' },
     ],
   },
   {
@@ -53,7 +41,6 @@ const PENDING_POLL_MS = 45000;
 export default function InstructorLayout() {
   const [pendingCount, setPendingCount] = useState(0);
   const location = useLocation();
-  const { user } = useAuth();
 
   const refresh = useCallback(async () => {
     try {
@@ -81,7 +68,7 @@ export default function InstructorLayout() {
   return (
     <>
       <AppShell
-        navGroups={navGroups(pendingCount, canEditCourseContent(user))}
+        navGroups={navGroups(pendingCount)}
         homePath="/instructor"
         topbarRight={<StatusPill tone="green" icon="user-check">Instructor</StatusPill>}
       />

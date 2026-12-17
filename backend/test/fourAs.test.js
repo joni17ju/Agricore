@@ -24,7 +24,7 @@ const stages = () => Object.fromEntries(['activity', 'analysis', 'abstraction', 
 
 async function createDraft(title = 'Four A lesson') {
   const created = await ctx.call('POST', '/lessons', {
-    token: fx.tokens.teachA,
+    token: fx.tokens.admin,
     body: { moduleId: String(fx.module._id), title, contentBody: '<p>Observe the field example.</p>' },
   });
   return created;
@@ -32,7 +32,7 @@ async function createDraft(title = 'Four A lesson') {
 
 async function saveCompleteDraft(lessonId, title = 'Four A lesson') {
   return ctx.call('PATCH', `/lessons/${lessonId}/four-a-draft`, {
-    token: fx.tokens.teachA,
+    token: fx.tokens.admin,
     body: { title, fourAs: stages(), baseDraftRevision: 0 },
   });
 }
@@ -74,7 +74,7 @@ describe('4 A’s lesson authoring and delivery', () => {
       token: fx.tokens.ana,
       body: { studentId: fx.ana._id, missionId: hiddenMission._id, answers: { choices: { s1: 'good' } }, timeSpentSeconds: 30 },
     })).status, 404);
-    assert.equal((await ctx.call('POST', `/lessons/${created.body._id}/four-a-publish`, { token: fx.tokens.teachA })).status, 400);
+    assert.equal((await ctx.call('POST', `/lessons/${created.body._id}/four-a-publish`, { token: fx.tokens.admin })).status, 400);
     const unchanged = await ctx.models.Lesson.findById(created.body._id).lean();
     assert.equal(unchanged.isPublished, false);
     assert.equal(unchanged.fourAs, undefined);
@@ -84,7 +84,7 @@ describe('4 A’s lesson authoring and delivery', () => {
   test('all stages publish together; the student API hides answer keys and grades without storing answers', async () => {
     const created = await createDraft();
     assert.equal((await saveCompleteDraft(created.body._id)).status, 200);
-    const published = await ctx.call('POST', `/lessons/${created.body._id}/four-a-publish`, { token: fx.tokens.teachA });
+    const published = await ctx.call('POST', `/lessons/${created.body._id}/four-a-publish`, { token: fx.tokens.admin });
     assert.equal(published.status, 200, JSON.stringify(published.body));
     assert.equal(published.body.isPublished, true);
     assert.equal(published.body.contentFormat, 'four-a');
@@ -115,12 +115,12 @@ describe('4 A’s lesson authoring and delivery', () => {
   });
 
   test('draft changes never replace the published legacy content and stale draft revisions are rejected', async () => {
-    const start = await ctx.call('POST', `/lessons/${fx.lesson._id}/four-a-draft`, { token: fx.tokens.teachA });
+    const start = await ctx.call('POST', `/lessons/${fx.lesson._id}/four-a-draft`, { token: fx.tokens.admin });
     assert.equal(start.status, 201);
     const body = { title: 'New draft title', fourAs: stages(), baseDraftRevision: 0 };
-    const saved = await ctx.call('PATCH', `/lessons/${fx.lesson._id}/four-a-draft`, { token: fx.tokens.teachA, body });
+    const saved = await ctx.call('PATCH', `/lessons/${fx.lesson._id}/four-a-draft`, { token: fx.tokens.admin, body });
     assert.equal(saved.status, 200);
-    assert.equal((await ctx.call('PATCH', `/lessons/${fx.lesson._id}/four-a-draft`, { token: fx.tokens.teachA, body })).status, 409);
+    assert.equal((await ctx.call('PATCH', `/lessons/${fx.lesson._id}/four-a-draft`, { token: fx.tokens.admin, body })).status, 409);
 
     const live = await ctx.call('GET', `/lessons/${fx.lesson._id}`, { token: fx.tokens.ana });
     assert.equal(live.status, 200);
@@ -128,7 +128,7 @@ describe('4 A’s lesson authoring and delivery', () => {
     assert.equal(live.body.contentFormat, 'legacy');
     assert.equal(live.body.fourAs, null);
 
-    const published = await ctx.call('POST', `/lessons/${fx.lesson._id}/four-a-publish`, { token: fx.tokens.teachA });
+    const published = await ctx.call('POST', `/lessons/${fx.lesson._id}/four-a-publish`, { token: fx.tokens.admin });
     assert.equal(published.status, 200, JSON.stringify(published.body));
     const current = await ctx.call('GET', `/lessons/${fx.lesson._id}`, { token: fx.tokens.ana });
     assert.equal(current.body.title, 'New draft title');

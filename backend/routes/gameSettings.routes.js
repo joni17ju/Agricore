@@ -1,9 +1,10 @@
 import { Router } from 'express';
-import { requireAuth, requireRole } from '../middleware/auth.js';
+import { requireAdmin, requireAuth } from '../middleware/auth.js';
 import { getSectionSettings, listHiddenLevels, listSettingSections, saveLevelSettings } from '../controllers/gameSettings.controller.js';
 
 const router = Router();
-const instructor = [requireAuth, requireRole('instructor')];
+// Game settings belong to the administrator (the program head).
+const instructor = [requireAuth, requireAdmin];
 
 router.get('/game-settings/sections', ...instructor, listSettingSections);
 router.get('/game-settings/hidden', ...instructor, listHiddenLevels);

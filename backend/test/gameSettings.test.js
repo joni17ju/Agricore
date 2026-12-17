@@ -70,7 +70,7 @@ describe('game settings', () => {
   });
 
   test('strict validation gives a clear 400', async () => {
-    const t = fx.tokens.teachA;
+    const t = fx.tokens.admin;
     const s = fx.sectionA._id;
     for (const [values, word] of [
       [{ passMark: 95 }, 'from 50 to 90'],
@@ -87,21 +87,21 @@ describe('game settings', () => {
     assert.equal((await put(t, quiz._id, s, [])).status, 400);
   });
 
-  test('Course access does not widen game settings beyond assigned sections; students never', async () => {
-    assert.equal((await put(fx.tokens.teachA, quiz._id, fx.sectionB._id, { passMark: 80 })).status, 403);
+  test('game settings belong to the administrator: any section; instructors and students never', async () => {
+    assert.equal((await put(fx.tokens.teachA, quiz._id, fx.sectionA._id, { passMark: 80 })).status, 403, 'even the section instructor');
     assert.equal((await put(fx.tokens.ana, quiz._id, fx.sectionA._id, { passMark: 80 })).status, 403);
-    const courseEditor = await ctx.models.User.create({ role: 'instructor', firstName: 'Head', lastName: 'Editor', email: 'head.editor@example.test', passwordHash: 'x', status: 'active', canEditCourseContent: true, assignedSectionIds: [fx.sectionA._id] });
-    assert.equal((await put(ctx.issueToken(courseEditor), quiz._id, fx.sectionB._id, { passMark: 80 })).status, 403);
-    assert.equal((await put(ctx.issueToken(courseEditor), quiz._id, fx.sectionA._id, { passMark: 80 })).status, 200);
-    const sections = await ctx.call('GET', '/game-settings/sections', { token: fx.tokens.teachA });
-    assert.deepEqual(sections.body.map((x) => String(x._id)), [String(fx.sectionA._id)]);
+    assert.equal((await put(fx.tokens.admin, quiz._id, fx.sectionB._id, { passMark: 80 })).status, 200);
+    assert.equal((await put(fx.tokens.admin, quiz._id, fx.sectionA._id, { passMark: 80 })).status, 200);
+    const sections = await ctx.call('GET', '/game-settings/sections', { token: fx.tokens.admin });
+    assert.deepEqual(sections.body.map((x) => String(x._id)).sort(), [String(fx.sectionA._id), String(fx.sectionB._id)].sort());
+    assert.equal((await ctx.call('GET', '/game-settings/sections', { token: fx.tokens.teachA })).status, 403);
   });
 
   test('a new pass mark applies to new games only; started games and past results keep theirs; it is logged', async () => {
     const old = await play(fx.tokens.ana, fx.ana, quiz._id, 3); // 75, passed under 70
     assert.equal(old.status, 201);
     const started = await start(fx.tokens.ben, quiz._id); // started before the change
-    const saved = await put(fx.tokens.teachA, quiz._id, fx.sectionA._id, { passMark: 80 });
+    const saved = await put(fx.tokens.admin, quiz._id, fx.sectionA._id, { passMark: 80 });
     assert.equal(saved.status, 200);
     assert.deepEqual(saved.body.changes.map((c) => [c.key, c.from, c.to]), [['passMark', 70, 80]]);
     // The old attempt is untouched.
@@ -128,12 +128,12 @@ describe('game settings', () => {
     assert.equal(log.details.sectionName, fx.sectionA.sectionName);
     assert.deepEqual(log.changedFields, ['passMark']);
     // Reset to default removes the override.
-    await put(fx.tokens.teachA, quiz._id, fx.sectionA._id, { passMark: 70 });
+    await put(fx.tokens.admin, quiz._id, fx.sectionA._id, { passMark: 70 });
     assert.equal(await ctx.models.MissionSetting.countDocuments(), 0);
   });
 
   test('a hidden level is not shown, counted or playable for that section only; the last level cannot be hidden', async () => {
-    assert.equal((await put(fx.tokens.teachA, quiz._id, fx.sectionA._id, { published: false })).status, 200);
+    assert.equal((await put(fx.tokens.admin, quiz._id, fx.sectionA._id, { published: false })).status, 200);
     const listA = await ctx.call('GET', `/missions?lessonId=${fx.lesson._id}`, { token: fx.tokens.ana });
     assert.ok(!listA.body.some((m) => String(m._id) === String(quiz._id)));
     const listB = await ctx.call('GET', `/missions?lessonId=${fx.lesson._id}`, { token: fx.tokens.cara });
@@ -143,8 +143,8 @@ describe('game settings', () => {
     assert.equal((await start(fx.tokens.cara, quiz._id)).status, 201);
     // Lesson completion for Ana needs only the shown levels.
     await play(fx.tokens.ana, fx.ana, fx.mission._id, 0).catch(() => {});
-    assert.equal((await put(fx.tokens.teachA, quiz2._id, fx.sectionA._id, { published: false })).status, 200);
-    const last = await put(fx.tokens.teachA, fx.mission._id, fx.sectionA._id, { published: false });
+    assert.equal((await put(fx.tokens.admin, quiz2._id, fx.sectionA._id, { published: false })).status, 200);
+    const last = await put(fx.tokens.admin, fx.mission._id, fx.sectionA._id, { published: false });
     assert.equal(last.status, 400);
     assert.match(last.body.message ?? last.body.error, /At least one level/);
   });
@@ -159,7 +159,7 @@ describe('game settings', () => {
   });
 
   test('the settings never hold answers or text: only registry keys are stored', async () => {
-    await put(fx.tokens.teachA, quiz._id, fx.sectionA._id, { passMark: 85 });
+    await put(fx.tokens.admin, quiz._id, fx.sectionA._id, { passMark: 85 });
     const row = await ctx.models.MissionSetting.findOne().lean();
     assert.deepEqual(Object.keys(row.values), ['passMark']);
     const mission = await ctx.models.Mission.findById(quiz._id).lean();

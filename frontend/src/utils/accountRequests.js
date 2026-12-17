@@ -1,3 +1,4 @@
+import { portalBase } from './portalBase.js';
 /**
  * Pure helpers for the per-section Account Requests page and the closed
  * section reminders (kept apart from the components so they can be tested).
@@ -29,4 +30,4 @@ export function requestsFor(data, view) {
 }
 
 /** Where "Set now" goes: the Sections page, with that section's password dialog open. */
-export const setPasswordPath = (sectionId) => `/instructor/sections?set=${encodeURIComponent(sectionId)}`;
+export const setPasswordPath = (sectionId) => `${portalBase()}/sections?set=${encodeURIComponent(sectionId)}`;

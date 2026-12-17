@@ -5,7 +5,7 @@ import { httpError } from '../utils/http.js';
 /**
  * JWT payload â€” deliberately small.
  *
- *   { sub: <user _id>, role: <student|instructor> }
+ *   { sub: <user _id>, role: <student|instructor|admin> }
  *
  * Only the id and role go in the token. Everything else (name, email, section,
  * avatar) is read from the database per request, so a profile edit takes effect
@@ -66,6 +66,9 @@ export function readResetToken(token) {
   }
 }
 
+/** The only routes open while a temporary password is still in use. */
+const PASSWORD_CHANGE_OPEN = ['/auth/me', '/auth/change-password'];
+
 /**
  * Verifies the bearer token and attaches the live user record as req.user.
  * Rejects tokens whose user has since been deleted or deactivated.
@@ -94,6 +97,13 @@ export async function requireAuth(req, res, next) {
   // A teacher who has not typed their email code cannot use any protected route.
   if (user.role === 'instructor' && user.emailVerified === false) return next(httpError(403, 'Please confirm your email first.'));
 
+  // An account made with a temporary password must set its own first.
+  if (user.mustChangePassword === true && !PASSWORD_CHANGE_OPEN.some((tail) => req.originalUrl.split('?')[0].endsWith(tail))) {
+    const error = httpError(403, 'Please change your temporary password first.');
+    error.code = 'password_change_required';
+    return next(error);
+  }
+
   req.user = user;
   req.tokenPayload = payload;
   return next();
@@ -114,15 +124,25 @@ export function requireRole(...roles) {
   };
 }
 
-export const CONTENT_MANAGED_MESSAGE = 'You can view this module. Ask an instructor with Course access for edit access.';
+export const CONTENT_MANAGED_MESSAGE = 'You can view this module. Only the administrator can change shared course content.';
 
-/** Course access is granted only by an explicit true value. */
-export const canEditCourseContent = (user) => user?.role === 'instructor' && user.canEditCourseContent === true;
+/**
+ * Course access is now the administrator role: only an admin edits shared
+ * content (modules, lessons, missions, school years, game settings).
+ * The old canEditCourseContent flag on an instructor is no longer used.
+ */
+export const canEditCourseContent = (user) => user?.role === 'admin';
+
+/** Administrator only. Used after requireAuth. Instructors and students get 403. */
+export function requireAdmin(req, res, next) {
+  if (!req.user) return next(httpError(401, 'Authentication required.'));
+  if (req.user.role !== 'admin') return next(httpError(403, 'Only the administrator can do this.'));
+  return next();
+}
 
 /**
  * Shared course content (modules, lessons, missions, themes): used after
- * requireRole('instructor'). An instructor without explicit Course access
- * gets 403 with a clear message. Change it with scripts/set-content-edit.js.
+ * requireRole('admin'). Kept as its own gate so a route reads clearly.
  */
 export function requireContentEditor(req, res, next) {
   if (!req.user) return next(httpError(401, 'Authentication required.'));

@@ -36,6 +36,7 @@ import { canEditCourseContent } from '../../utils/contentPermission.js';
 import { missionCode } from '../../utils/format.js';
 import { copyFourAs, FOUR_A_STAGES } from '../../constants/fourAs.js';
 import { FourAInteractionEditor, FourAQuestionsEditor } from '../../components/common/lesson/FourAInteraction.jsx';
+import { portalBase } from '../../utils/portalBase.js';
 
 /**
  * The editor bundles Tiptap, so it is loaded only when an instructor actually
@@ -52,8 +53,8 @@ export default function LessonEditorPage() {
   const syllabus = useSyllabusContent(canEdit, structure);
   const toast = useToast();
   const navigate = useNavigate();
-  const modulesPath = `/instructor/modules${syllabus.search}`;
-  const modulePath = `/instructor/modules/${moduleId}${syllabus.search}`;
+  const modulesPath = `${portalBase()}/modules${syllabus.search}`;
+  const modulePath = `${portalBase()}/modules/${moduleId}${syllabus.search}`;
 
   const byModule = new Map(structure?.map((entry) => [entry.module._id, entry]));
   const curriculum = syllabus.scoped ? syllabus.mapping.flatMap(({ moduleId: id, lessonIds }) => {
@@ -369,7 +370,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
     <Card className={`anim-fade-up ${tab === 'content' ? 'workspace--editor workspace--themed' : ''}`} padded={false}>
       <div className="workspace-header">
         <div className="workspace-header__crumbs">
-          <Button variant="ghost" size="sm" icon="arrow-left" to={`/instructor/modules/${module._id}${search}`}>Back to lessons</Button>
+          <Button variant="ghost" size="sm" icon="arrow-left" to={`${portalBase()}/modules/${module._id}${search}`}>Back to lessons</Button>
           <StatusPill tone="green" icon={gameIcon(module.gameType)}>Module {module.moduleNumber}</StatusPill>
           <span className="text-muted text-sm">{module.title} · Lesson {module.moduleNumber}.{lesson.lessonNumber}</span>
           {isFourA && <StatusPill tone={draftRevision === null && lesson.isPublished !== false ? 'green' : 'amber'}>{draftRevision === null && lesson.isPublished !== false ? '4 A’s published' : 'Unpublished 4 A’s draft'}</StatusPill>}
@@ -646,7 +647,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
 function LessonPreview({ structure, moduleEntry, lesson, missions, title, html, fourAs, mediaAssets, theme, isDirty, search, onEditLesson, onEditMissions, canAddMission }) {
   const { module, lessons } = moduleEntry;
   const index = lessons.findIndex((item) => item.lesson._id === lesson._id);
-  const neighbour = (item, owner = module) => (item ? { to: `/instructor/modules/${owner._id}/lessons/${item.lesson._id}${search}`, title: item.lesson.title } : null);
+  const neighbour = (item, owner = module) => (item ? { to: `${portalBase()}/modules/${owner._id}/lessons/${item.lesson._id}${search}`, title: item.lesson.title } : null);
   // Past the ends of the module, step into the neighbouring module, as students do.
   const filled = (structure ?? []).filter((entry) => entry.lessons.length > 0);
   const at = filled.findIndex((entry) => entry.module._id === module._id);

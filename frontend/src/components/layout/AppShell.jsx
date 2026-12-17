@@ -112,8 +112,10 @@ function AppShellInner({ navGroups, topbarRight, homePath, outletContext }) {
    */
   const handleLogout = () => {
     setIsDrawerOpen(false);
+    const wasAdmin = user?.role === 'admin';
     logout();
-    navigate('/', { replace: true });
+    // The administrator returns to their own hidden login, not the public home page.
+    navigate(wasAdmin ? '/admin/login' : '/', { replace: true });
   };
 
   return (

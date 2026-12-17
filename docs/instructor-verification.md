@@ -72,13 +72,10 @@ A section with no instructor keeps the old rule (open when it has a password).
 
 Every instructor can manage their own sections, see their students and reports, and
 preview lessons. Editing the shared course content (modules, lessons, missions,
-themes) needs `canEditCourseContent` on the account:
+themes) is for the administrator only (see docs/admin-role.md). The old
+`canEditCourseContent` flag and `INSTRUCTOR_DEFAULT_CONTENT_EDIT` no longer grant anything.
 
-* only `true` grants Course access; missing and `false` both mean no access;
-* new teachers get `INSTRUCTOR_DEFAULT_CONTENT_EDIT` (default `false`);
-* change it for one person: `npm run set-content-edit -- <email> true|false`.
-
-Without it the server answers 403 "You can view this module. Ask an instructor with Course access for edit access."
+An instructor who tries to change shared content gets 403 "You can view this module. Only the administrator can change shared course content."
 and the app hides the editing controls and shows that note instead.
 
 ## Settings (backend/.env)

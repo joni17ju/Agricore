@@ -24,7 +24,7 @@ beforeEach(async () => {
   // As on the live site: the sections and students were made before school years.
   fx = await seedFixture(ctx);
   await models.Term.create({ name: 'Current term', startedAt: new Date('2026-08-01'), isCurrent: true });
-  courseEditor = await models.User.create({ role: 'instructor', firstName: 'Head', lastName: 'Teacher', email: 'head@example.test', passwordHash: 'x', status: 'active', canEditCourseContent: true });
+  courseEditor = await models.User.create({ role: 'admin', firstName: 'Head', lastName: 'Teacher', email: 'head@example.test', passwordHash: 'x', status: 'active' });
   courseEditorToken = ctx.issueToken(courseEditor);
   const regular = await models.User.create({ role: 'instructor', firstName: 'Regular', lastName: 'Teacher', email: 'regular@example.test', passwordHash: 'x', status: 'active', canEditCourseContent: false });
   regularToken = ctx.issueToken(regular);
@@ -107,7 +107,7 @@ describe('the batch of a student', () => {
     assert.ok(r.body.enrolledAt);
     assert.deepEqual(Object.keys(r.body).sort(), ['enrolledAt', 'instructorName', 'schoolYear', 'sectionName']);
     assert.ok(!JSON.stringify(r.body).includes('@'), 'no email');
-    assert.equal((await ctx.call('GET', '/users/me/batch', { token: fx.tokens.teachA })).status, 403);
+    assert.equal((await ctx.call('GET', '/users/me/batch', { token: fx.tokens.admin })).status, 403);
     assert.equal((await ctx.call('GET', `/users/${fx.ben._id}`, { token: fx.tokens.ana })).status, 403, "not another student's data");
   });
 
@@ -127,7 +127,7 @@ describe('a new school year', () => {
     const options = async () => (await ctx.call('GET', '/sections/options')).body.map((s) => s.sectionName).sort();
     assert.deepEqual(await options(), ['Test A', 'Test B']);
     // Same name in the same school year: refused.
-    assert.equal((await ctx.call('POST', '/sections', { token: fx.tokens.teachA, body: { sectionName: 'test a', joinPassword: 'Rice-field' } })).status, 409);
+    assert.equal((await ctx.call('POST', '/sections', { token: fx.tokens.admin, body: { sectionName: 'test a', joinPassword: 'Rice-field' } })).status, 409);
 
     await ctx.models.Term.updateOne({ _id: old._id }, { $set: { name: 'A.Y. 2025-2026' } });
     const started = await ctx.call('POST', '/terms/start', { token: courseEditorToken, body: { name: '', currentTermId: old._id, confirm: true } });
@@ -135,13 +135,13 @@ describe('a new school year', () => {
     assert.match(started.body.term.name, /^A\.Y\. \d{4}-\d{4}$/, 'named from the date when no name is given');
     assert.deepEqual(await options(), [], 'the new school year starts with no sections');
 
-    const made = await ctx.call('POST', '/sections', { token: fx.tokens.teachA, body: { sectionName: 'Test A', joinPassword: 'Rice-field' } });
+    const made = await ctx.call('POST', '/sections', { token: fx.tokens.admin, body: { sectionName: 'Test A', joinPassword: 'Rice-field' } });
     assert.equal(made.status, 201);
     const fresh = await ctx.models.Section.findById(made.body._id).lean();
     assert.equal(String(fresh.termId), String(started.body.term._id));
     assert.deepEqual(await options(), ['Test A']);
 
-    const all = (await ctx.call('GET', '/sections', { token: fx.tokens.teachA })).body;
+    const all = (await ctx.call('GET', '/sections', { token: fx.tokens.admin })).body;
     assert.equal(all.length, 3, 'the old sections are kept');
     assert.deepEqual(all.filter((s) => s.sectionName === 'Test A').map((s) => s.schoolYear.isCurrent).sort(), [false, true]);
     assert.equal((await ctx.models.User.findById(fx.ana._id).lean()).sectionId.toString(), fx.sectionA._id.toString(), 'students stay in their year');

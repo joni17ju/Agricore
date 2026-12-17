@@ -9,6 +9,8 @@ export function preloadHome(role) {
       ? [import('../layouts/StudentLayout.jsx'), import('../pages/student/StudentDashboard.jsx')]
       : role === 'instructor'
         ? [import('../layouts/InstructorLayout.jsx'), import('../pages/instructor/InstructorDashboard.jsx')]
-        : [];
+        : role === 'admin'
+          ? [import('../layouts/AdminLayout.jsx'), import('../pages/admin/AdminOverviewPage.jsx')]
+          : [];
   Promise.all(load).catch(() => {});
 }

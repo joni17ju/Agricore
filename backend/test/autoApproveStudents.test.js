@@ -153,12 +153,12 @@ describe('approve students automatically', () => {
     assert.equal((await turn(true, fx.tokens.ana)).status, 403);
     // The owner of section B may change it.
     assert.equal((await turn(true, tokenB, fx.sectionB._id)).status, 200);
-    // teachA has course access: may change section B too.
-    assert.equal((await turn(false, fx.tokens.teachA, fx.sectionB._id)).status, 200);
+    // The administrator may change section B too.
+    assert.equal((await turn(false, fx.tokens.admin, fx.sectionB._id)).status, 200);
     assert.equal((await turn('yes')).status, 400);
     const section = await ctx.models.Section.findById(fx.sectionB._id).lean();
     assert.equal(section.autoApproveStudents, false);
-    assert.equal(String(section.autoApproveUpdatedBy), String(fx.teachA._id));
+    assert.equal(String(section.autoApproveUpdatedBy), String(fx.admin._id));
     const log = await ctx.models.ActivityLog.find({ entityType: 'section' }).sort({ at: 1 }).lean();
     assert.deepEqual(log.map((x) => x.action), ['auto-approve-on', 'auto-approve-off']);
     assert.doesNotMatch(JSON.stringify(log), /password/i);

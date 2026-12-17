@@ -70,7 +70,7 @@ before(async () => {
 after(async () => { await browser?.close(); });
 
 const USERS = {
-  courseEditor: { _id: 'edit1', role: 'instructor', status: 'active', firstName: 'Head', lastName: 'Teacher', email: 'x@example.test', canEditCourseContent: true, assignedSectionIds: [] },
+  courseEditor: { _id: 'edit1', role: 'admin', status: 'active', firstName: 'Head', lastName: 'Teacher', email: 'x@example.test', assignedSectionIds: [] },
   instructor: { _id: 'ins1', role: 'instructor', status: 'active', firstName: 'Ana', lastName: 'Reyes', email: 'y@example.test', assignedSectionIds: [] },
   student: { _id: 'stu1', role: 'student', status: 'active', firstName: 'Rosa', lastName: 'Cruz', email: 'z@example.test', sectionId: 's1' },
 };
@@ -206,16 +206,16 @@ describe('school years on screen', { skip: !CHROME && 'Chrome is not installed' 
 });
 
 describe('menu, routes and words', () => {
-  test('School Years is nested under Sections for Course access instructors', () => {
+  test('School Years is in the administrator menu only, not the instructor menu', () => {
     const layout = fs.readFileSync(path.join(FRONTEND, 'src/layouts/InstructorLayout.jsx'), 'utf8');
-    assert.match(layout, /id: 'sections-menu',[\s\S]*label: 'Sections',[\s\S]*children: \[[\s\S]*to: '\/instructor\/sections', label: 'Manage Sections',[\s\S]*\.\.\.\(canEditCourse \? \[\{ to: '\/instructor\/school-years', label: 'School Years', icon: 'folder' \}\] : \[\]\)/);
-    const management = layout.slice(layout.indexOf("label: 'Management'"), layout.indexOf("label: 'Analytics'"));
-    assert.equal((management.match(/to: '\/instructor\/school-years'/g) ?? []).length, 1, 'School Years appears only once in the management navigation configuration');
-    assert.match(layout, /navGroups\(pendingCount, canEditCourseContent\(user\)\)/);
-    assert.ok(!/label: 'Terms'/.test(layout));
+    assert.ok(!/school-years|School Years/.test(layout), 'the instructor menu has no School Years');
+    const admin = fs.readFileSync(path.join(FRONTEND, 'src/layouts/AdminLayout.jsx'), 'utf8');
+    assert.match(admin, /to: '\/admin\/school-years', label: 'School years'/);
+    assert.ok(!/label: 'Terms'/.test(layout + admin));
     const router = fs.readFileSync(path.join(FRONTEND, 'src/routes/AppRouter.jsx'), 'utf8');
-    assert.match(router, /<Route path="terms" element=\{<Navigate to="\/instructor\/school-years" replace \/>\} \/>/);
+    assert.match(router, /<Route path="terms" element=\{<Navigate to="\/admin\/school-years" replace \/>\} \/>/);
     assert.match(router, /<Route path="school-years" element=\{<SchoolYearsPage \/>\} \/>/);
+    assert.match(router, /<Route path="school-years" element=\{<Navigate to="\/instructor" replace \/>\} \/>/, 'the old instructor link goes to the dashboard');
   });
 
   test('no "semester" anywhere in the app, its scripts or the school year docs', () => {

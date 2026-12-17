@@ -51,7 +51,7 @@ plays **exactly as before** (pass mark 70).
 
 ## Who can change them
 
-Instructors for their own sections. Course access does not widen this scope.
+The administrator, for every section. Instructors no longer change game settings.
 Students never.
 Every change is in the Activity log (section, module, level, setting, old and new value,
 who).

@@ -17,6 +17,7 @@ import progressRoutes from './progress.routes.js';
 import sectionRoutes from './section.routes.js';
 import userRoutes from './user.routes.js';
 import syllabusRoutes from './syllabus.routes.js';
+import adminRoutes from './admin.routes.js';
 
 const router = Router();
 router.use(healthRoutes);
@@ -37,4 +38,5 @@ router.use(activityLogRoutes);
 router.use(gameSettingsRoutes);
 router.use(termRoutes);
 router.use(syllabusRoutes);
+router.use(adminRoutes);
 export default router;

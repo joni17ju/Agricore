@@ -3,6 +3,7 @@ import { moduleGameLabel } from '../../constants/gameTypes.js';
 import Icon from '../common/Icon.jsx';
 import { EditorLineCompact } from './EditorLine.jsx';
 import { ModuleCover, gameIcon, moduleDescription } from '../student/CourseMap.jsx';
+import { portalBase } from '../../utils/portalBase.js';
 
 /**
  * Module card for the instructor's modules overview.
@@ -15,7 +16,7 @@ export default function InstructorModuleCard({ module, lessonCount, missionCount
   const canOpen = !syllabusLessons || Boolean(editSearch);
   const Card = canOpen ? Link : 'article';
   const link = canOpen ? {
-    to: `/instructor/modules/${module._id}${editSearch ?? sharedSearch}`,
+    to: `${portalBase()}/modules/${module._id}${editSearch ?? sharedSearch}`,
     'aria-label': `${editSearch ? 'Edit learning content for' : 'Edit'} Module ${module.moduleNumber}: ${module.title}`,
   } : {};
 
