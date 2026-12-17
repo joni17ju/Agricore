@@ -9,7 +9,7 @@ export function dashboardQuery(filters = {}) {
   const out = {};
   for (const key of ['section', 'module', 'range', 'status', 'bucket', 'q', 'sort', 'dir', 'page']) {
     const value = filters[key];
-    if (value !== undefined && value !== null && value !== '' && !(key === 'range' && value === 'all') && !(key === 'page' && Number(value) === 1)) out[key] = value;
+    if (value !== undefined && value !== null && value !== '' && !(key === 'range' && value === 'all') && !(key === 'page' && Number(value) === 1) && !(key === 'sort' && value === 'status') && !(key === 'dir' && value === 'asc')) out[key] = value;
   }
   return out;
 }

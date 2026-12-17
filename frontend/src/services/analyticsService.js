@@ -137,30 +137,6 @@ async function instructorStudents(instructorId, sectionId) {
 const sortBySeverity = (rows) => [...rows].sort(comparePriority);
 
 /**
- * Instructor dashboard overview.
- * @param {string} instructorId
- * @param {{ sectionId?: string }} options  omit sectionId for all assigned sections
- */
-export async function getInstructorDashboard(instructorId, { sectionId } = {}) {
-  // Everything at once: the students, the course, all activity and the sections.
-  const [{ instructor, students }, course, activityOf, sectionList] = await Promise.all([
-    instructorStudents(instructorId, sectionId),
-    getCourse(),
-    loadActivityByStudent(),
-    api.get('/sections'),
-  ]);
-  const analysis = await analyzeStudents(students, course, { activityOf, sectionList });
-  const assigned = new Set((instructor.assignedSectionIds ?? []).map(String));
-  return {
-    instructor,
-    sections: sectionList.filter((section) => assigned.has(String(section._id))),
-    selectedSectionId: sectionId ?? null,
-    ...analysis,
-    rows: sortBySeverity(analysis.rows),
-  };
-}
-
-/**
  * Student Performance page: mastery heatmap and individual records.
  * @param {{ sectionId?: string, search?: string, status?: string }} filters
  */

@@ -125,7 +125,12 @@ export const markHelpSeen = (userId) => { try { window.localStorage.setItem(help
 /** "How to read this dashboard": four short lines. */
 export function HowToRead({ open, onClose }) {
   const ref = useRef(null);
-  useEffect(() => { if (open) ref.current?.focus(); }, [open]);
+  // Focus only when opened from the menu, not when it opens by itself on the first visit (no jump).
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    if (open && !wasOpen.current) ref.current?.focus({ preventScroll: false });
+    wasOpen.current = open;
+  }, [open]);
   if (!open) return null;
   return (
     <section className="cd-help anim-fade-up" aria-labelledby="cd-help-title" tabIndex={-1} ref={ref}>

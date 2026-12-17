@@ -59,3 +59,65 @@ said "uses the temporary password 1234", so the password was shown in plain text
 | "4 haven't attempted" did not match the list | The number counted only students with an old attempt date; students with no attempt at all had no date and were left out of the number but shown in the list. |
 | Unpublished or test module in module completion | Every module was listed, also M6 "testing" with no published lesson. |
 | Section password shown in plain text | The My sections banner text included the starting password. |
+
+## Part 2: the Class Dashboard (now)
+
+### One endpoint
+
+`GET /api/instructor/dashboard` (instructor only) returns every number for the chosen filters:
+`section`, `module`, `range` (`7d`, `30d` or all time), `status`, `bucket`, `q`, `sort`, `dir`, `page`.
+The code is `backend/utils/classDashboard.js`. Also instructor only:
+
+* `GET /api/instructor/dashboard/export.csv`: the student table for the current filters (names and numbers only, no emails or school ids; a cell cannot start a spreadsheet formula).
+* `GET /api/instructor/dashboard/students/:id`: the student drawer (module progress, recent attempts, why this status). Only a student in one of the instructor's own sections.
+* `GET /api/instructor/dashboard/lessons/:id`: the lesson drawer. Numbers only: each level's students, average and first try pass rate. No questions and no answer keys.
+
+A section that is not the instructor's gives 403. With the live data it answers in about 1 second.
+
+### Who and what counts
+
+* Students: role student, status active, in the instructor's own sections. Admins, pending and rejected (inactive) accounts and test accounts (an example or `.test` email address, or the name "Test") are left out.
+* Content: only published lessons and levels of modules that have a published lesson. A placeholder module ("test", "testing", "sample") is left out, so M6 "testing" is gone.
+* Progress: lessons done in unlock order (the same chain the student side uses, `curriculumChain` in `utils/studentCurriculum.js`), out of all published lessons. Levels a section hides do not count for its students.
+
+### The one status rule
+
+`studentStatus.js` is one file, kept the same in `backend/utils/` and `frontend/src/utils/` (a test checks every byte). The Class Dashboard, the roster and Student Performance all use it.
+
+| Status | Rule |
+|---|---|
+| Finished | 100% of the lessons done. Never flagged. |
+| Not started | No attempt yet and the account is less than 7 days old. Counted on its own. |
+| Needs help | Not finished, and: average score below 70, or no activity for 7 days or more, or no attempt yet with an account 7 days old or more. |
+| On track | Everything else. |
+
+The status always uses the whole course, so a student has the same status on every tile, chart, table row and export.
+
+### Filters
+
+Section and module narrow everything. The date range narrows scores, pass rates and lessons (progress is all time). The status filter and the score bucket narrow only the student table; the charts keep the whole class and mark the choice. All filters are in the address, so a reload or a shared link shows the same view.
+
+### The page, top to bottom
+
+1. **Header**: "Class Dashboard", the course, "Data refreshed at", Refresh, and a More menu (Export CSV, How to read this dashboard).
+2. **Needs your attention**: pending requests, students who need help, students with no activity for 7 days or more, and one neutral line when sections still use a temporary password. Rows with zero are hidden; "All caught up." when there is nothing. No password is ever shown.
+3. **Quick actions**: Approve requests (with a count), View roster, Open Course Content.
+4. **How to read this dashboard**: four short lines. Open on the first visit (remembered per user), then from the More menu.
+5. **Filters**: Section, Module, Date range, Status. On phones one Filters button opens a bottom sheet.
+6. **Six tiles**: Students, Average progress, Average score (with a thin pass mark line), Mission pass rate, Need help, Active this week. A tap applies the matching filter or sort.
+7. **Charts**: Students by status, Score distribution (pass mark line at 70), Module completion ("N of M students"), Lessons to reteach (below 70 or 10 points under the class average; otherwise "No blind spots" and a watch list of 3; "Few students" under 5), Score and completion by module (radar with a table view), Activity in the last 30 days. Each has a one line subtitle, an info icon and a text summary.
+8. **Student details**: sortable columns, search, status chips, 10 per page ("1 to 10 of N"), Needs help first. A row opens a drawer with "Why this status". On phones the table is a card list.
+
+### Look
+
+Theme tokens only: greens for normal data, amber only for the pass mark and watch items, red only for Needs help. A status always has an icon and words. Chart text is 14 px; tooltips work on hover, and on touch screens a tap on a bar shows it. Recharts is loaded lazily with the charts only.
+
+### Layout
+
+1366 px and wider: filters in one row, 6 tiles in one row, charts in 3 columns (the radar and the activity chart span wider). 1024 px and 768 px: 2 columns. 360 to 412 px: one column, in page order, with the filters in a sheet and the students as cards.
+
+### Checking
+
+* `backend/test/classDashboard.test.js`: the rule, who counts, published modules, equal counts, buckets, filters, sort, search, paging, CSV, drawers.
+* `backend/test/instructorDashboard.test.js`: the page in Chrome with a stubbed API.
+* `npm run check:responsive -- --pages instructor-dashboard`: 360x740 to 1366x768, with tile and chart taps.

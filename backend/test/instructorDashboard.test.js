@@ -1,7 +1,8 @@
 /**
- * The instructor dashboard overview: the one "needs help" rule, equal counts on the tile, the
- * attention card and the list, no section password anywhere, only published modules, grammar,
- * and the Few students tag. The page runs in Chrome against a stubbed API.
+ * The Class Dashboard page: the one status rule in the browser, the attention strip and tile
+ * words (singular and plural, never a password), and the page in Chrome against a stubbed
+ * /instructor/dashboard: tiles, charts, table sort, search and paging, filters in the address,
+ * the drawer, the help panel, empty states and the phone layout.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,7 +12,16 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { after, before, describe, test } from 'node:test';
 import { studentStatusOf, findLessonsToReteach, comparePriority, publishedCourse } from '../../frontend/src/utils/analytics.js';
-import { attentionRows } from '../../frontend/src/utils/dashboardAttention.js';
+import {
+  attentionRows,
+  bucketSummary,
+  kpiTiles,
+  lastActiveText,
+  moduleSummary,
+  pageText,
+  readFilters,
+  statusSummary,
+} from '../../frontend/src/components/instructor/dashboard/dashboardText.js';
 import { seedFixture, startTestServer } from './helpers.js';
 
 const FRONTEND = fs.realpathSync.native(path.resolve(new URL('../../frontend', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')));
@@ -22,8 +32,7 @@ const metrics = (over = {}) => ({ totalLessons: 4, progressPercent: 50, attempts
 
 describe('the one needs help rule', () => {
   test('a student at 100% is Finished and never flagged, even when quiet for weeks', () => {
-    const verdict = studentStatusOf(metrics({ progressPercent: 100, daysInactive: 40, averageBestScore: 30 }));
-    assert.equal(verdict.status, 'finished');
+    assert.equal(studentStatusOf(metrics({ progressPercent: 100, daysInactive: 40, averageBestScore: 30 })).status, 'finished');
   });
   test('no activity for 7 days needs help; 6 days does not', () => {
     assert.equal(studentStatusOf(metrics({ daysInactive: 7 })).status, 'needs-help');
@@ -53,18 +62,35 @@ describe('the one needs help rule', () => {
   });
 });
 
-describe('attention rows and course', () => {
-  test('rows with zero items are left out; singular and plural are right', () => {
+describe('dashboard words', () => {
+  test('attention rows: zero rows left out; singular and plural are right; never a password', () => {
     assert.deepEqual(attentionRows({}), []);
-    const rows = attentionRows({ pendingCount: 1, needsHelp: 1, inactive: 2 });
-    assert.deepEqual(rows.map((r) => r.text), ['1 student request is waiting for you', '1 student needs help', '2 students have had no activity for 7 days or more']);
-    assert.equal(attentionRows({ needsHelp: 3 })[0].text, '3 students need help');
+    const rows = attentionRows({ pendingRequests: 1, needHelp: 1, inactive: 2, temporaryPasswordSections: 1 });
+    assert.deepEqual(rows.map((r) => r.text), [
+      '1 student request is waiting for you',
+      '1 student needs help',
+      '2 students have had no activity for 7 days or more',
+      '1 section still uses a temporary password. Change it in My sections.',
+    ]);
+    assert.equal(attentionRows({ needHelp: 3 })[0].text, '3 students need help');
+    assert.equal(attentionRows({ temporaryPasswordSections: 2 })[0].text, '2 sections still use a temporary password. Change it in My sections.');
+    assert.ok(!/1234|password:/i.test(JSON.stringify(rows)));
   });
-  test('the password row never carries a password', () => {
-    const rows = attentionRows({ temporarySections: [{ sectionName: 'BSA 1-A', joinPassword: 'Corn field 44' }], passwordOffSections: [{ sectionName: 'BSA 1-B' }] });
-    assert.equal(JSON.stringify(rows).includes('Corn field'), false);
-    assert.match(rows[0].text, /^1 section still uses a temporary password\. Change it in My sections\.$/);
-    assert.equal(rows[0].chip, 'Section password is off for BSA 1-B');
+  test('tiles, summaries, pages and dates in easy words', () => {
+    const tiles = kpiTiles({ students: 1, averageProgress: 50, averageScore: null, scoredStudents: 0, missionPassRate: null, tries: 0, needHelp: 0, activeThisWeek: 1, passMark: 70 });
+    assert.deepEqual(tiles.map((t) => t.label), ['Students', 'Average progress', 'Average score', 'Mission pass rate', 'Need help', 'Active this week']);
+    assert.deepEqual(tiles.map((t) => t.display), ['1', '50%', 'No data', 'No data', '0', '1']);
+    assert.equal(tiles[2].help, 'No scores yet');
+    assert.match(tiles[3].info, /0 mission level tries/);
+    assert.equal(statusSummary({ 'needs-help': 1, 'not-started': 0, 'on-track': 2, finished: 0 }), 'Needs help: 1, Not started: 0, On track: 2, Finished: 0.');
+    assert.equal(bucketSummary([{ max: 59, count: 1 }, { max: 100, count: 0 }]), '1 student with scores. 1 below the pass mark of 70, 0 at or above it.');
+    assert.equal(bucketSummary([{ max: 59, count: 0 }]), 'No scores yet.');
+    assert.equal(moduleSummary([{ moduleNumber: 1, cleared: 1, students: 1 }]), 'Module 1: 1 of 1 student.');
+    assert.equal(pageText({ page: 2, pageSize: 10, total: 23 }), '11 to 20 of 23');
+    assert.equal(pageText({ page: 1, pageSize: 10, total: 0 }), '0 of 0');
+    assert.deepEqual([null, 0, 1, 9].map(lastActiveText), ['Never', 'Today', 'Yesterday', '9 days ago']);
+    const f = readFilters(new URLSearchParams('status=bad&range=forever&page=-2&bucket=70-79'));
+    assert.deepEqual([f.status, f.range, f.page, f.bucket], ['', 'all', 1, '70-79']);
   });
   test('only published modules with published lessons are listed; a testing module is not', () => {
     const course = {
@@ -76,14 +102,10 @@ describe('attention rows and course', () => {
     assert.deepEqual(kept.modules.map((m) => m._id), ['m1']);
     assert.deepEqual(kept.missions.map((m) => m._id), ['x1']);
   });
-  test('lessons to reteach: below the pass mark or 10 under the average; otherwise a watch list of 3', () => {
+  test('lessons to reteach (Student Performance page): below the pass mark or 10 under the average; else a watch list of 3', () => {
     const lesson = (id, averageScore) => ({ lessonId: id, averageScore, firstAttemptPassRate: 50 });
-    const some = findLessonsToReteach([lesson('a', 60), lesson('b', 90), lesson('c', 95), lesson('d', 92)]);
-    assert.deepEqual(some.reteach.map((l) => l.lessonId), ['a']);
-    assert.equal(some.watchList.length, 0);
-    const none = findLessonsToReteach([lesson('a', 80), lesson('b', 82), lesson('c', 85), lesson('d', 90)]);
-    assert.equal(none.reteach.length, 0);
-    assert.deepEqual(none.watchList.map((l) => l.lessonId), ['a', 'b', 'c']);
+    assert.deepEqual(findLessonsToReteach([lesson('a', 60), lesson('b', 90), lesson('c', 95), lesson('d', 92)]).reteach.map((l) => l.lessonId), ['a']);
+    assert.deepEqual(findLessonsToReteach([lesson('a', 80), lesson('b', 82), lesson('c', 85), lesson('d', 90)]).watchList.map((l) => l.lessonId), ['a', 'b', 'c']);
   });
 });
 
@@ -102,13 +124,14 @@ describe('who counts on the server', () => {
 });
 
 const ENTRY = `import { createRoot } from 'react-dom/client';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { AuthProvider } from '../../../src/context/AuthContext.jsx';
 import { NotificationProvider } from '../../../src/context/NotificationContext.jsx';
 import { ToastProvider } from '../../../src/context/ToastContext.jsx';
 import AppRouter from '../../../src/routes/AppRouter.jsx';
+function Spy() { const l = useLocation(); window.__loc = l.pathname + l.search; return null; }
 window.__mount = (at) => createRoot(document.getElementById('root')).render(
-  <MemoryRouter initialEntries={[at]}><AuthProvider><ToastProvider><NotificationProvider><AppRouter /></NotificationProvider></ToastProvider></AuthProvider></MemoryRouter>,
+  <MemoryRouter initialEntries={[at]}><Spy /><AuthProvider><ToastProvider><NotificationProvider><AppRouter /></NotificationProvider></ToastProvider></AuthProvider></MemoryRouter>,
 );
 `;
 let browser;
@@ -120,9 +143,9 @@ before(async () => {
   const { build } = await import(pathToFileURL(path.join(FRONTEND, 'node_modules/rolldown/dist/index.mjs')).href);
   const dir = path.join(FRONTEND, 'node_modules/.cache/agricore-tests');
   fs.mkdirSync(dir, { recursive: true });
-  const entry = path.join(dir, 'dash-entry.jsx');
+  const entry = path.join(dir, 'class-dash-entry.jsx');
   fs.writeFileSync(entry, ENTRY);
-  const out = path.join(os.tmpdir(), `agricore-dash-${process.pid}.js`);
+  const out = path.join(os.tmpdir(), `agricore-class-dash-${process.pid}.js`);
   await build({
     input: entry,
     platform: 'browser',
@@ -135,163 +158,202 @@ before(async () => {
   fs.rmSync(out, { force: true });
   fs.rmSync(entry, { force: true });
   const main = fs.readFileSync(path.join(FRONTEND, 'src/main.jsx'), 'utf8');
-  styles = [...main.matchAll(/import '\.\/([^']+\.css)'/g)].map((m) => fs.readFileSync(path.join(FRONTEND, 'src', m[1]), 'utf8').replace(/@import[^;]+;/g, '')).join('\n');
+  styles = [...main.matchAll(/import '\.\/([^']+\.css)'/g)].map((m) => fs.readFileSync(path.join(FRONTEND, 'src', m[1]), 'utf8').replace(/@import[^;]+;/g, '')).join('\n')
+    + fs.readFileSync(path.join(FRONTEND, 'src/components/instructor/dashboard/classDashboard.css'), 'utf8');
   const puppeteer = createRequire(path.join(FRONTEND, 'package.json'))('puppeteer-core');
   browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
 });
 after(async () => { await browser?.close(); });
 
-const day = (n) => new Date(Date.now() - n * 86400000).toISOString();
-const student = (id, first, createdDaysAgo, extra = {}) => ({ _id: id, role: 'student', status: 'active', firstName: first, lastName: 'Test', email: `${first}@x.test`, sectionId: 's1', createdAt: day(createdDaysAgo), ...extra });
-const attempt = (id, studentId, missionId, score, daysAgo) => ({ _id: id, studentId, missionId, score, xpEarned: score, timeSpentSeconds: 60, isPassed: score >= 70, attemptedAt: day(daysAgo) });
+/** A dashboard answer like the server's, 12 students, for the stubbed API. */
+function payload(params) {
+  const status = params.get('status') ?? null;
+  const section = params.get('section') ?? null;
+  const n = section === 's2' ? 2 : 12;
+  const statuses = ['needs-help', 'needs-help', 'needs-help', 'not-started', 'on-track', 'on-track', 'on-track', 'on-track', 'on-track', 'on-track', 'on-track', 'finished'].slice(0, n);
+  let rows = statuses.map((s, i) => ({
+    id: `u${i}`, name: `Student ${String(i + 1).padStart(2, '0')}`, sortName: `${i}`, sectionId: 's1', section: 'BSA 1-A', progressPercent: s === 'finished' ? 100 : 40,
+    averageScore: s === 'not-started' ? null : s === 'needs-help' ? 52 : 85, missionsPassed: 3, missionsTotal: 10, lastActiveAt: new Date().toISOString(), daysInactive: s === 'needs-help' ? 9 : 1,
+    status: s, statusLabel: { 'needs-help': 'Needs help', 'not-started': 'Not started', 'on-track': 'On track', finished: 'Finished' }[s], reason: s === 'needs-help' ? 'No activity for 9 days' : 'Doing well',
+  }));
+  if (status) rows = rows.filter((r) => r.status === status);
+  const q = (params.get('q') ?? '').toLowerCase();
+  if (q) rows = rows.filter((r) => r.name.toLowerCase().includes(q));
+  const page = Math.max(1, Number(params.get('page') ?? 1));
+  const pages = Math.max(1, Math.ceil(rows.length / 10));
+  const count = (s) => statuses.filter((x) => x === s).length;
+  return {
+    refreshedAt: new Date().toISOString(),
+    filters: {},
+    options: { sections: [{ id: 's1', label: 'BSA 1-A' }, { id: 's2', label: 'BSA 1-B' }], modules: [{ id: 'm1', moduleNumber: 1, title: 'Pest Basics' }, { id: 'm2', moduleNumber: 2, title: 'Plant Pathology' }, { id: 'm3', moduleNumber: 3, title: 'Weeds' }] },
+    rule: { passMark: 70, inactiveDays: 7 },
+    attention: { pendingRequests: 2, needHelp: count('needs-help'), inactive: count('needs-help'), temporaryPasswordSections: 1 },
+    kpis: { students: n, averageProgress: 45, averageScore: 78, scoredStudents: n - 1, missionPassRate: 64, tries: 40, needHelp: count('needs-help'), activeThisWeek: 8, passMark: 70 },
+    statusCounts: { 'needs-help': count('needs-help'), 'not-started': count('not-started'), 'on-track': count('on-track'), finished: count('finished') },
+    scoreBuckets: [{ key: '0-59', label: '0 to 59', min: 0, max: 59, count: 3 }, { key: '60-69', label: '60 to 69', min: 60, max: 69, count: 0 }, { key: '70-79', label: '70 to 79', min: 70, max: 79, count: 0 }, { key: '80-89', label: '80 to 89', min: 80, max: 89, count: 8 }, { key: '90-100', label: '90 to 100', min: 90, max: 100, count: 0 }],
+    modules: [1, 2, 3].map((i) => ({ moduleId: `m${i}`, moduleNumber: i, title: ['Pest Basics', 'Plant Pathology', 'Weeds'][i - 1], cleared: 1, students: n, completionRate: 8, averageScore: 70 + i })),
+    lessons: { reteach: [{ lessonId: 'l1', moduleId: 'm1', moduleNumber: 1, lessonNumber: 2, title: 'Natural enemies of rice pests and how to keep them in the field', averageScore: 55, firstTryPassRate: 40, students: 3, fewStudents: true }], watchList: [], classAverage: 78 },
+    activity: Array.from({ length: 30 }, (_, i) => ({ date: new Date(Date.now() - (29 - i) * 86400000).toISOString().slice(0, 10), active: i % 3 })),
+    table: { rows: rows.slice((page - 1) * 10, page * 10), total: rows.length, page, pageSize: 10, pages },
+  };
+}
 
-const DATA = {
-  students: [
-    student('u-fin', 'Fin', 60), student('u-low', 'Low', 60), student('u-idle', 'Idle', 60),
-    student('u-new', 'New', 1), student('u-old', 'Old', 30), student('u-good', 'Good', 60),
-    student('u-pend', 'Pending', 3, { status: 'pending' }),
-  ],
-  modules: [{ _id: 'm1', moduleNumber: 1, title: 'Pest Basics', gameType: 'decision-making' }, { _id: 'm6', moduleNumber: 6, title: 'testing', gameType: 'decision-making' }],
-  lessons: [
-    { _id: 'l1', moduleId: 'm1', lessonNumber: 1, title: 'Know the pests' }, { _id: 'l2', moduleId: 'm1', lessonNumber: 2, title: 'Natural enemies' },
-    { _id: 'l6', moduleId: 'm6', lessonNumber: 1, title: 'Hidden', isPublished: false },
-  ],
-  missions: [
-    { _id: 'x1', lessonId: 'l1', levelNumber: 1, maxXP: 100, isPublished: true }, { _id: 'x2', lessonId: 'l2', levelNumber: 1, maxXP: 100, isPublished: true },
-    { _id: 'x6', lessonId: 'l6', levelNumber: 1, maxXP: 100, isPublished: true },
-  ],
-  attempts: [
-    attempt('a1', 'u-fin', 'x1', 95, 20), attempt('a2', 'u-fin', 'x2', 90, 20),
-    attempt('a3', 'u-low', 'x1', 50, 1),
-    attempt('a4', 'u-idle', 'x1', 90, 10),
-    attempt('a5', 'u-good', 'x1', 85, 1),
-  ],
-  progress: [
-    { _id: 'p1', studentId: 'u-fin', lessonId: 'l1', status: 'completed' }, { _id: 'p2', studentId: 'u-fin', lessonId: 'l2', status: 'completed' },
-  ],
-  pending: [{ _id: 'r1', firstName: 'Req', lastName: 'One', email: 'r1@x.test', sectionId: 's1' }, { _id: 'r2', firstName: 'Req', lastName: 'Two', email: 'r2@x.test', sectionId: 's1' }],
-  mine: [
-    { _id: 's1', sectionName: 'BSA 1-A', isOpen: true, isTemporary: true, requireSectionPassword: true },
-    { _id: 's2', sectionName: 'BSA 1-B', isOpen: true, isTemporary: false, requireSectionPassword: false },
-  ],
-};
-
-async function open(data, { width = 1280, at = '/instructor' } = {}) {
+async function open({ width = 1366, at = '/instructor', empty = false } = {}) {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(String(error)));
-  await page.setViewport({ width, height: 900 });
+  await page.setViewport({ width, height: 900, isMobile: width < 1024, hasTouch: width < 1024 });
   await page.setRequestInterception(true);
   page.on('request', (request) => {
-    if (request.url().startsWith('http://app.test/')) request.respond({ status: 200, contentType: 'text/html', body: '<!doctype html><html><head></head><body><div id="root"></div></body></html>' });
+    if (request.url().startsWith('http://app.test/')) request.respond({ status: 200, contentType: 'text/html', body: '<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><div id="root"></div></body></html>' });
     else request.abort();
   });
   await page.goto('http://app.test/');
-  await page.evaluate(({ d }) => {
+  await page.evaluate(({ src, isEmpty }) => {
     localStorage.clear();
     sessionStorage.clear();
-    const payload = btoa(JSON.stringify({ sub: 'teach-1', role: 'instructor' })).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
-    localStorage.setItem('agricore.token', `x.${payload}.x`);
-    const me = { _id: 'teach-1', role: 'instructor', status: 'active', firstName: 'Tess', lastName: 'Teacher', email: 't@x.test', assignedSectionIds: ['s1'] };
+    const payloadOf = new Function(`return ${src}`)();
+    const token = btoa(JSON.stringify({ sub: 'teach-1', role: 'instructor' })).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+    localStorage.setItem('agricore.token', `x.${token}.x`);
+    const me = { _id: 'teach-1', role: 'instructor', status: 'active', firstName: 'Tess', lastName: 'Teacher', email: 't@x.test', assignedSectionIds: ['s1', 's2'] };
     window.__calls = [];
-    window.fetch = async (url, options = {}) => {
+    window.fetch = async (url) => {
       const parsed = new URL(url);
       const route = parsed.pathname.replace(/^\/api/, '');
       window.__calls.push(route + parsed.search);
       let result = [];
       if (route === '/auth/me') result = { user: me };
       else if (route === '/users/teach-1') result = me;
-      else if (route === '/users') result = parsed.searchParams.get('sectionId') === 's1' ? d.students : [];
-      else if (route === '/modules') result = d.modules;
-      else if (route === '/lessons') result = d.lessons;
-      else if (route === '/missions') result = d.missions;
-      else if (route === '/missionAttempts') result = d.attempts;
-      else if (route === '/progress') result = d.progress;
-      else if (route === '/sections') result = [{ _id: 's1', sectionName: 'BSA 1-A' }, { _id: 's2', sectionName: 'BSA 1-B' }];
-      else if (route === '/sections/mine') result = d.mine;
-      else if (route === '/account-requests') result = { requests: d.pending };
-      else if (route === '/game-settings/hidden') result = {};
+      else if (route === '/instructor/dashboard') {
+        result = payloadOf(parsed.searchParams);
+        if (isEmpty) result = { ...result, kpis: { ...result.kpis, students: 0 }, attention: { pendingRequests: 0, needHelp: 0, inactive: 0, temporaryPasswordSections: 0 } };
+      } else if (route.startsWith('/instructor/dashboard/students/')) {
+        result = { student: payloadOf(new URLSearchParams()).table.rows[0], modules: [{ moduleId: 'm1', moduleNumber: 1, title: 'Pest Basics', completedLessons: 1, totalLessons: 4, passedLevels: 2, totalLevels: 6, isCleared: false }], recent: [{ id: 'a1', lesson: 'Module 1, Lesson 1: Know the pests', level: 1, score: 52, isPassed: false, attemptedAt: new Date().toISOString() }], why: 'No activity for 9 days' };
+      } else if (route === '/account-requests') result = { requests: [] };
+      else if (route === '/sections/mine') result = [];
       else if (route === '/notifications/unread-count') result = { count: 0 };
       else if (route === '/health') result = { status: 'ok' };
       return new Response(JSON.stringify(result), { status: 200, headers: { 'Content-Type': 'application/json' } });
     };
-  }, { d: data });
+  }, { src: payload.toString(), isEmpty: empty });
   await page.addStyleTag({ content: styles });
   await page.addScriptTag({ content: bundle });
   await page.evaluate((to) => window.__mount(to), at);
   return { page, errors };
 }
 const textOf = (page) => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
-const waitText = (page, text) => page.waitForFunction((t) => document.body.innerText.replace(/\s+/g, ' ').includes(t), { timeout: 15000 }, text);
+const waitText = (page, text) => page.waitForFunction((t) => document.body.innerText.replace(/\s+/g, ' ').includes(t), { timeout: 20000 }, text);
+const lastCall = (page) => page.evaluate(() => window.__calls.filter((c) => c.startsWith('/instructor/dashboard')).at(-1));
+const clickText = (page, selector, text) => page.evaluate((s, t) => [...document.querySelectorAll(s)].find((el) => el.innerText.replace(/\s+/g, ' ').includes(t))?.click(), selector, text);
 
-describe('the dashboard on screen', { skip: !CHROME && 'Chrome not found' }, () => {
-  test('one attention card, equal counts, reasons, no passwords, only published modules', async () => {
-    const { page, errors } = await open(DATA);
-    await waitText(page, 'Needs your attention');
+describe('the Class Dashboard on screen', { skip: !CHROME && 'Chrome not found' }, () => {
+  test('header, attention strip, six tiles, six charts and the table; equal counts; no password', async () => {
+    const { page, errors } = await open();
+    await waitText(page, 'Class Dashboard');
+    await waitText(page, 'Student details');
+    await page.waitForFunction(() => document.querySelectorAll('[data-chart] .recharts-surface').length >= 3, { timeout: 20000 });
     const text = await textOf(page);
-    for (const line of ['2 student requests are waiting for you', '3 students need help', '2 students have had no activity for 7 days or more', '1 section still uses a temporary password. Change it in My sections.', 'Section password is off for BSA 1-B']) {
+    for (const line of ['How your students are doing in Principles of Crop Protection I', 'Data refreshed at', '2 student requests are waiting for you', '3 students need help', '1 section still uses a temporary password. Change it in My sections.', 'Students by status', 'Score distribution', 'Module completion', 'Lessons to reteach', 'Score and completion by module', 'Activity in the last 30 days', '1 of 12 students', 'based on 3 students', 'Few students', '1 to 10 of 12']) {
       assert.ok(text.includes(line), line);
     }
-    // The old banners are gone.
-    assert.ok(!/Set a section password so students can join|temporary password: /i.test(text));
-    // Tiles and their help lines; the pending student is not counted.
-    await waitText(page, '6 Students Approved');
-    await waitText(page, '3 Need help Low score');
-    const tiles = await page.$$eval('.banner-tile', (els) => els.map((el) => el.innerText.replace(/\s+/g, ' ').trim()));
-    assert.match(tiles[0], /^6 Students Approved students in your sections$/);
-    assert.match(tiles[2], /^3 Need help Low score or no activity for 7 days$/);
-    // The same 3 are in the list, in priority order, with reasons.
-    const items = await page.$$eval('.student-progress li', (els) => els.map((el) => el.innerText.replace(/\s+/g, ' ')));
-    assert.equal(items.length, 5, 'top 5 only');
-    assert.match(items[0], /Idle Test.*Needs help/);
-    assert.match(items.join('|'), /Old Test.*Needs help.*Has not started Module 1/);
-    assert.match(items.join('|'), /Idle Test.*No activity for 10 days/);
-    assert.match(items.join('|'), /Low Test.*Average score 50%/);
-    assert.match(items.join('|'), /New Test.*Not started/);
-    assert.ok(!items.join('|').includes('Fin Test'), 'the finished student is last, so not in the top 5');
-    assert.equal(items.filter((i) => i.includes('Needs help')).length, 3);
-    // Finished is never red.
-    assert.equal(await page.$$eval('.pill--red', (els) => els.filter((el) => /Finished|On track/.test(el.innerText)).length), 0);
-    // No section password text anywhere, and no unpublished module.
-    assert.ok(!/Corn field|joinPassword|TEMP-/.test(text));
-    assert.ok(text.includes('Module 1: Pest Basics'));
-    assert.ok(!text.includes('testing'));
-    // Grammar and the Few students tag.
-    assert.ok(text.includes('based on 1 student'));
-    assert.ok(!text.includes('1 students'));
-    assert.ok(text.includes('Few students'));
-    assert.ok(text.includes('Students who need help first'));
+    assert.equal(await page.$$eval('.cd-kpi', (els) => els.length), 6);
+    const needHelpTile = await page.$eval('[data-kpi="needs-help"] .cd-kpi__value', (el) => el.innerText);
+    const chip = await page.$eval('.cd-chips .cd-key--needs-help strong', (el) => el.innerText);
+    assert.equal(needHelpTile, '3');
+    assert.equal(chip, '3');
+    assert.ok(!/1234|joinPassword|testing/.test(text));
+    // Needs help first, with an icon and words.
+    const first = await page.$eval('.cd-table tbody tr .cd-chip', (el) => el.innerText.trim());
+    assert.equal(first, 'Needs help');
+    assert.equal(await page.$$eval('.cd-chip--finished, .cd-chip--on-track', (els) => els.filter((el) => getComputedStyle(el).color === 'rgb(180, 42, 38)').length), 0, 'red only for Needs help');
     assert.deepEqual(errors, []);
     await page.close();
   });
 
-  test('tapping the Need help tile filters the list to the same count, and the choice is in the address', async () => {
-    const { page } = await open(DATA);
-    await waitText(page, 'Needs your attention');
-    await page.evaluate(() => [...document.querySelectorAll('.banner-tile')].find((el) => el.innerText.includes('Need help')).click());
-    await waitText(page, 'Students who need help: 3');
-    assert.equal((await page.$$('.student-progress li')).length, 3);
+  test('filters, sort, search and paging change the request and the address', async () => {
+    const { page } = await open();
+    await waitText(page, 'Student details');
+    await page.click('[data-kpi="needs-help"] .cd-kpi__tap');
+    await page.waitForFunction(() => window.__loc.includes('status=needs-help'));
+    await page.waitForFunction(() => window.__calls.some((c) => c.startsWith('/instructor/dashboard?') && c.includes('status=needs-help')));
+    assert.match(await lastCall(page), /status=needs-help/);
+    await waitText(page, '1 to 3 of 3');
+    await page.select('#cd-f-section', 's2');
+    await page.waitForFunction(() => window.__loc.includes('section=s2'));
+    await page.waitForFunction(() => document.querySelector('[data-kpi="students"] .cd-kpi__value')?.innerText === '2');
+    await page.select('#cd-f-section', '');
+    await page.select('#cd-f-status', '');
+    await waitText(page, '1 to 10 of 12');
+    await clickText(page, '.cd-sort', 'Average score');
+    await page.waitForFunction(() => window.__loc.includes('sort=score'));
+    await page.type('.cd-search input', 'Student 1');
+    await page.waitForFunction(() => window.__loc.includes('q=Student'), { timeout: 5000 });
+    await page.focus('.cd-search input');
+    await page.keyboard.down('Control');
+    await page.keyboard.press('KeyA');
+    await page.keyboard.up('Control');
+    await page.keyboard.press('Backspace');
+    assert.equal(await page.$eval('.cd-search input', (el) => el.value), '');
+    await page.waitForFunction(() => !window.__loc.includes('q='), { timeout: 5000 });
+    await waitText(page, '1 to 10 of 12');
+    await clickText(page, '.cd-pager button', 'Next');
+    await page.waitForFunction(() => window.__loc.includes('page=2'));
+    await waitText(page, '11 to 12 of 12');
     await page.close();
   });
 
-  test('nothing to do: All caught up, with no zero rows', async () => {
-    const calm = { ...DATA, pending: [], mine: [{ _id: 's1', sectionName: 'BSA 1-A', isOpen: true, isTemporary: false, requireSectionPassword: true }], students: [DATA.students[0], DATA.students[5]], attempts: DATA.attempts.filter((a) => a.studentId === 'u-fin' || a.studentId === 'u-good') };
-    const { page } = await open(calm);
-    await waitText(page, 'All caught up. Nothing needs your attention right now.');
-    assert.equal((await page.$$('.attention-card__list li')).length, 0);
+  test('a chart button filters the table; a row opens the drawer with why', async () => {
+    const { page } = await open();
+    await waitText(page, 'Student details');
+    await page.waitForSelector('[data-chart="cd-status"] .cd-key--finished');
+    await page.click('[data-chart="cd-status"] .cd-key--finished');
+    await page.waitForFunction(() => window.__loc.includes('status=finished'));
+    await waitText(page, '1 to 1 of 1');
+    await page.click('[data-chart="cd-scores"] .cd-key');
+    await page.waitForFunction(() => window.__loc.includes('bucket=0-59'));
+    await page.click('.cd-table tbody tr .cd-namebtn');
+    await waitText(page, 'Why this status: No activity for 9 days.');
+    await waitText(page, 'Recent attempts');
     await page.close();
   });
 
-  test('the quick actions, the help box and a phone layout', async () => {
-    const { page, errors } = await open(DATA, { width: 360 });
-    await waitText(page, 'Needs your attention');
+  test('help on the first visit only, and from the More menu', async () => {
+    const { page } = await open();
+    await waitText(page, 'How to read this dashboard');
+    await clickText(page, '.cd-help button', 'Got it');
+    await page.waitForFunction(() => !document.querySelector('.cd-help'));
+    assert.equal(await page.evaluate(() => localStorage.getItem('agricore.classDashboard.help.seen.teach-1')), '1');
+    await clickText(page, '.cd-header button', 'More');
+    await clickText(page, '.cd-menu__list button', 'How to read this dashboard');
+    await page.waitForSelector('.cd-help');
     const text = await textOf(page);
-    assert.ok(text.includes('Approve requests 2'));
-    assert.ok(text.includes('View roster') && text.includes('Open Course Content'));
-    assert.ok(text.includes('How to read this dashboard'));
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, 'no sideways scroll');
-    const order = await page.evaluate(() => ['.attention-card', '.instructor-banner', '#students-first'].map((s) => document.querySelector(s).getBoundingClientRect().top));
-    assert.ok(order[0] < order[1] && order[1] < order[2], 'attention, tiles, students');
+    assert.ok(text.includes('Approve requests') && text.includes('View roster') && text.includes('Open Course Content'));
+    assert.equal(await page.$eval('.cd-quick .cd-quick__count', (el) => el.innerText), '2');
+    await page.close();
+  });
+
+  test('empty: no students yet, and All caught up', async () => {
+    const { page } = await open({ empty: true });
+    await waitText(page, 'No students yet');
+    await waitText(page, 'All caught up.');
+    assert.equal(await page.$$eval('.cd-kpi', (els) => els.length), 0);
+    await page.close();
+  });
+
+  test('a phone: one Filters button with a sheet, tiles two by two, student cards, no sideways scroll', async () => {
+    const { page, errors } = await open({ width: 360 });
+    await waitText(page, 'Student details');
+    assert.equal(await page.evaluate(() => window.scrollY), 0, 'the first visit does not jump down the page');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.cd-filters__row')).display), 'none');
+    await page.click('.cd-filters__open');
+    await page.waitForSelector('#cd-s-section');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.cd-kpis')).gridTemplateColumns.split(' ').length), 2);
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.cd-table--wide')).display), 'none');
+    assert.ok((await page.$$('.cd-cards li')).length >= 1);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth && window.innerWidth === 360), true, 'no sideways scroll, no zoom out');
+    const order = await page.evaluate(() => ['.cd-attention', '.cd-filters', '.cd-kpis', '[data-chart="cd-status"]', '[data-chart="cd-scores"]', '[data-chart="cd-modules"]', '[data-chart="cd-reteach"]', '[data-chart="cd-radar"]', '[data-chart="cd-activity"]', '.cd-cards'].map((s) => (document.querySelector(s)?.getBoundingClientRect().top ?? -9999) + window.scrollY));
+    assert.ok(order.every((top, i) => top >= 0 && (i === 0 || top > order[i - 1])), `phone order ${order.join(', ')}`);
     assert.deepEqual(errors, []);
     await page.close();
   });
