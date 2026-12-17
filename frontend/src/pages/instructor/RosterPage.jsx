@@ -24,6 +24,7 @@ import { ClosedSectionsBanner } from '../../components/instructor/SectionPasswor
 import { useClosedSections } from '../../hooks/useClosedSections.js';
 import { formatSectionLabel } from '../../utils/sectionLabel.js';
 import BatchBadge from '../../components/common/BatchBadge.jsx';
+import StudentDetailDrawer, { useStudentDrawer } from '../../components/instructor/studentDetail/StudentDetailDrawer.jsx';
 
 const STATUS_TONES = { active: 'green', inactive: 'neutral', pending: 'amber' };
 
@@ -32,6 +33,7 @@ export default function RosterPage() {
   const { user } = useAuth();
   const toast = useToast();
   const [search, setSearch] = useState('');
+  const drawer = useStudentDrawer();
   const [sectionId, setSectionId] = useState('');
   const [status, setStatus] = useState('');
   const [selectedKeys, setSelectedKeys] = useState(new Set());
@@ -144,12 +146,12 @@ export default function RosterPage() {
       header: 'Name',
       primary: true,
       render: (student) => (
-        <span className="cell-user roster-user">
+        <button type="button" className="cell-user cell-userbtn roster-user" onClick={() => drawer.open(student._id)} aria-label={`Open details for ${student.firstName} ${student.lastName}`}>
           <Avatar firstName={student.firstName} lastName={student.lastName} size={34} src={student.avatarUrl} />
           <span>
             <strong>{student.firstName} {student.lastName}</strong>
           </span>
-        </span>
+        </button>
       ),
     },
     { key: 'schoolId', header: 'School ID', render: (s) => s.schoolId ?? 'Not set' },
@@ -239,6 +241,7 @@ export default function RosterPage() {
           rows={rows}
           getRowKey={(s) => s._id}
           pageSize={10}
+          onRowClick={(s) => drawer.open(s._id)}
           selectable
           selectedKeys={selectedKeys}
           onSelectionChange={setSelectedKeys}
@@ -270,6 +273,7 @@ export default function RosterPage() {
         message={`${selectedKeys.size} student(s) will be marked inactive.`}
         confirmLabel="Deactivate"
       />
+      <StudentDetailDrawer studentId={drawer.studentId} context={{ list: 'roster', ...(sectionId ? { section: sectionId } : {}) }} onClose={drawer.close} onNavigate={drawer.open} />
     </div>
   );
 }

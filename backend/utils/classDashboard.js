@@ -504,48 +504,6 @@ export function toCsv(rows) {
   return [head, ...lines].map((line) => line.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
 
-/** The drawer for one student: module progress, recent attempts and why this status. */
-export async function studentDetail(instructor, studentId, now = new Date()) {
-  const ids = await sectionIdsOf(instructor);
-  const student = await User.findOne({ _id: studentId, role: 'student', status: 'active', sectionId: { $in: ids } })
-    .select('firstName lastName email sectionId createdAt enrolledAt').lean();
-  if (!student || isTestAccount(student)) throw httpError(404, 'Student not found in your sections.');
-  const [{ scoped }, course] = await Promise.all([instructorSections(instructor, String(student.sectionId)), loadPublishedCourse()]);
-  const { rows } = await analyzeClass({ students: [student], sections: scoped, course, now });
-  const row = rows[0];
-  const recent = [...row.attempts].sort((a, b) => b.attemptedAt - a.attemptedAt).slice(0, 8).map((a) => {
-    const mission = course.missionsById.get(String(a.missionId));
-    const lesson = course.lessonsById.get(String(mission?.lessonId));
-    const module = course.modulesById.get(String(lesson?.moduleId));
-    return {
-      id: String(a._id),
-      lesson: lesson ? `Module ${module?.moduleNumber}, Lesson ${lesson.lessonNumber}: ${lesson.title}` : 'A level',
-      level: mission?.levelNumber ?? null,
-      score: a.score,
-      isPassed: a.isPassed,
-      attemptedAt: a.attemptedAt,
-    };
-  });
-  return {
-    student: tableRow(row),
-    modules: course.modules.map((m) => {
-      const state = row.chain.modules.find((x) => x.moduleId === String(m._id));
-      return {
-        moduleId: String(m._id),
-        moduleNumber: m.moduleNumber,
-        title: m.title,
-        completedLessons: state?.completedLessons ?? 0,
-        totalLessons: state?.totalLessons ?? 0,
-        passedLevels: state?.passedLevels ?? 0,
-        totalLevels: state?.totalLevels ?? 0,
-        isCleared: Boolean(state?.isCleared),
-      };
-    }),
-    recent,
-    why: row.reason,
-  };
-}
-
 /**
  * The drawer for one lesson: each level's class numbers (students, average, first try pass rate).
  * Attempts keep no answers to single questions, so this is the closest "missed most" view.

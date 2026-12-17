@@ -74,7 +74,8 @@ export default function DataTable({
                   key={key}
                   className={`anim-fade-up ${onRowClick ? 'is-clickable' : ''} ${rowClassName?.(row) ?? ''}`}
                   style={{ '--i': Math.min(index, 10) }}
-                  onClick={onRowClick ? () => onRowClick(row) : undefined}
+                  // A click on a button, link or box inside the row does its own job, not the row's.
+                  onClick={onRowClick ? (event) => { if (!event.target.closest?.('button, a, input, select, textarea, label')) onRowClick(row); } : undefined}
                 >
                   {selectable && (
                     <td className="data-table__check" onClick={(event) => event.stopPropagation()}>

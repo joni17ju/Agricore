@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import StudentAvatar from '../../common/StudentAvatar.jsx';
 import Button from '../../common/Button.jsx';
 import Icon from '../../common/Icon.jsx';
 import { StatusChip } from './DashboardChrome.jsx';
@@ -92,7 +93,7 @@ export default function StudentTable({ table, filters, statusCounts, onChange, o
               <tbody>
                 {table.rows.map((row) => (
                   <tr key={row.id} className={row.status === 'needs-help' ? 'is-risk' : ''} onClick={() => onOpen(row.id)}>
-                    <th scope="row"><button type="button" className="cd-namebtn" onClick={(event) => { event.stopPropagation(); onOpen(row.id); }}>{row.name}</button></th>
+                    <th scope="row"><button type="button" className="cd-namebtn" onClick={(event) => { event.stopPropagation(); onOpen(row.id); }}><StudentAvatar student={row} size={32} />{row.name}</button></th>
                     <td>{row.section}</td>
                     <td><span className="cd-progress"><span className="cd-progress__bar"><span style={{ width: `${row.progressPercent}%` }} /></span>{row.progressPercent}%</span></td>
                     <td>{scoreText(row)}</td>
@@ -109,7 +110,7 @@ export default function StudentTable({ table, filters, statusCounts, onChange, o
             {table.rows.map((row) => (
               <li key={row.id}>
                 <button type="button" className={`cd-studentcard ${row.status === 'needs-help' ? 'is-risk' : ''}`} onClick={() => onOpen(row.id)}>
-                  <span className="cd-studentcard__top"><strong>{row.name}</strong><StatusChip status={row.status} label={row.statusLabel} /></span>
+                  <span className="cd-studentcard__top"><span className="cd-studentcard__who"><StudentAvatar student={row} size={36} /><strong>{row.name}</strong></span><StatusChip status={row.status} label={row.statusLabel} /></span>
                   <span className="cd-studentcard__section">{row.section}</span>
                   <span className="cd-studentcard__why">{row.reason}</span>
                   <span className="cd-studentcard__stats">

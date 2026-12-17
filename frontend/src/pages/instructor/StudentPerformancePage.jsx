@@ -13,7 +13,7 @@ import { Avatar, ErrorState, LoadingState, PageHeader, StatTile } from '../../co
 import { SearchInput, SelectInput } from '../../components/common/Form.jsx';
 import InfoTooltip from '../../components/common/InfoTooltip.jsx';
 import { MasteryHeatmap, PerformancePill, SchoolYearFilter, SectionFilter } from '../../components/instructor/InstructorWidgets.jsx';
-import StudentHistoryModal from '../../components/instructor/StudentHistoryModal.jsx';
+import StudentDetailDrawer, { useStudentDrawer } from '../../components/instructor/studentDetail/StudentDetailDrawer.jsx';
 import BatchBadge from '../../components/common/BatchBadge.jsx';
 
 export default function StudentPerformancePage() {
@@ -22,7 +22,7 @@ export default function StudentPerformancePage() {
   const [sectionId, setSectionId] = useState('');
   const [status, setStatus] = useState('');
   const [search, setSearch] = useState('');
-  const [viewing, setViewing] = useState(null);
+  const drawer = useStudentDrawer();
   // The school year: the current one until another is chosen ('' is every school year).
   const { years, currentId, yearOf } = useSchoolYears();
   const [yearChoice, setYearChoice] = useState(null);
@@ -44,10 +44,10 @@ export default function StudentPerformancePage() {
       header: 'Name',
       primary: true,
       render: (row) => (
-        <span className="cell-user">
+        <button type="button" className="cell-user cell-userbtn" onClick={() => drawer.open(row.student._id)}>
           <Avatar firstName={row.student.firstName} lastName={row.student.lastName} size={34} src={row.student.avatarUrl} />
           <strong>{row.student.firstName} {row.student.lastName}</strong>
-        </span>
+        </button>
       ),
     },
     { key: 'schoolId', header: 'School ID', render: (row) => row.student.schoolId ?? 'Not set', hideOnMobile: true },
@@ -80,7 +80,7 @@ export default function StudentPerformancePage() {
       header: 'Actions',
       render: (row) => (
         <div className="cell-actions">
-          <IconButton icon="search" label={`View full performance history for ${row.student.firstName}`} variant="outline" size="sm" onClick={() => setViewing(row.student._id)} />
+          <IconButton icon="search" label={`View full performance history for ${row.student.firstName}`} variant="outline" size="sm" onClick={() => drawer.open(row.student._id)} />
         </div>
       ),
     },
@@ -139,7 +139,7 @@ export default function StudentPerformancePage() {
         <DataTable columns={columns} rows={data.rows} getRowKey={(row) => row.student._id} pageSize={10} emptyMessage="No students match your filters." />
       </Card>
 
-      <StudentHistoryModal instructorId={user._id} studentId={viewing} onClose={() => setViewing(null)} />
+      <StudentDetailDrawer studentId={drawer.studentId} context={{ list: 'performance' }} onClose={drawer.close} onNavigate={drawer.open} />
     </div>
   );
 }

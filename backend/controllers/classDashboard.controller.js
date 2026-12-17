@@ -5,7 +5,7 @@
  */
 import { User } from '../models/index.js';
 import { httpError, toObjectId } from '../utils/http.js';
-import { buildClassDashboard, lessonDetail, studentDetail, toCsv } from '../utils/classDashboard.js';
+import { buildClassDashboard, lessonDetail, toCsv } from '../utils/classDashboard.js';
 
 async function signedInInstructor(req) {
   const instructor = await User.findOne({ _id: req.user._id ?? req.user.id, role: 'instructor', status: 'active' })
@@ -29,12 +29,6 @@ export async function exportClassDashboard(req, res) {
   res.set('Content-Type', 'text/csv; charset=utf-8');
   res.set('Content-Disposition', `attachment; filename="class-dashboard-${day}.csv"`);
   res.send(`﻿${toCsv(_all)}`);
-}
-
-export async function getDashboardStudent(req, res) {
-  const instructor = await signedInInstructor(req);
-  res.set('Cache-Control', 'no-store');
-  res.json(await studentDetail(instructor, toObjectId(req.params.studentId, 'student id')));
 }
 
 export async function getDashboardLesson(req, res) {

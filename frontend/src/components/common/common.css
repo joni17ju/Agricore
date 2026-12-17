@@ -451,6 +451,9 @@
 .cell-user { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
 .cell-user strong { display: block; white-space: nowrap; }
 .cell-user small { color: var(--text-muted); }
+/* A student's name as a button that opens the student detail panel. */
+.cell-userbtn { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cell-userbtn:hover strong { color: var(--green-700); text-decoration: underline; }
 .cell-actions { display: flex; gap: 4px; justify-content: flex-end; }
 .cell-progress { min-width: 120px; }
 .cell-section { display: inline-flex; flex-direction: column; min-width: 0; }

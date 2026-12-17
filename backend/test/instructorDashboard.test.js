@@ -23,6 +23,7 @@ import {
   statusSummary,
 } from '../../frontend/src/components/instructor/dashboard/dashboardText.js';
 import { seedFixture, startTestServer } from './helpers.js';
+import { detailStub } from './studentDetailStub.js';
 
 const FRONTEND = fs.realpathSync.native(path.resolve(new URL('../../frontend', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')));
 const CHROME = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium']
@@ -159,7 +160,8 @@ before(async () => {
   fs.rmSync(entry, { force: true });
   const main = fs.readFileSync(path.join(FRONTEND, 'src/main.jsx'), 'utf8');
   styles = [...main.matchAll(/import '\.\/([^']+\.css)'/g)].map((m) => fs.readFileSync(path.join(FRONTEND, 'src', m[1]), 'utf8').replace(/@import[^;]+;/g, '')).join('\n')
-    + fs.readFileSync(path.join(FRONTEND, 'src/components/instructor/dashboard/classDashboard.css'), 'utf8');
+    + fs.readFileSync(path.join(FRONTEND, 'src/components/instructor/dashboard/classDashboard.css'), 'utf8')
+    + fs.readFileSync(path.join(FRONTEND, 'src/components/instructor/studentDetail/studentDetail.css'), 'utf8');
   const puppeteer = createRequire(path.join(FRONTEND, 'package.json'))('puppeteer-core');
   browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
 });
@@ -172,7 +174,7 @@ function payload(params) {
   const n = section === 's2' ? 2 : 12;
   const statuses = ['needs-help', 'needs-help', 'needs-help', 'not-started', 'on-track', 'on-track', 'on-track', 'on-track', 'on-track', 'on-track', 'on-track', 'finished'].slice(0, n);
   let rows = statuses.map((s, i) => ({
-    id: `u${i}`, name: `Student ${String(i + 1).padStart(2, '0')}`, sortName: `${i}`, sectionId: 's1', section: 'BSA 1-A', progressPercent: s === 'finished' ? 100 : 40,
+    id: `aaaaaaaaaaaaaaaaaaaaaa${String(i).padStart(2, '0')}`, name: `Student ${String(i + 1).padStart(2, '0')}`, sortName: `${i}`, sectionId: 's1', section: 'BSA 1-A', progressPercent: s === 'finished' ? 100 : 40,
     averageScore: s === 'not-started' ? null : s === 'needs-help' ? 52 : 85, missionsPassed: 3, missionsTotal: 10, lastActiveAt: new Date().toISOString(), daysInactive: s === 'needs-help' ? 9 : 1,
     status: s, statusLabel: { 'needs-help': 'Needs help', 'not-started': 'Not started', 'on-track': 'On track', finished: 'Finished' }[s], reason: s === 'needs-help' ? 'No activity for 9 days' : 'Doing well',
   }));
@@ -209,15 +211,17 @@ async function open({ width = 1366, at = '/instructor', empty = false } = {}) {
     else request.abort();
   });
   await page.goto('http://app.test/');
-  await page.evaluate(({ src, isEmpty }) => {
+  await page.evaluate(({ src, detailSrc, isEmpty }) => {
     localStorage.clear();
     sessionStorage.clear();
     const payloadOf = new Function(`return ${src}`)();
+    const detailOf = new Function(`return ${detailSrc}`)();
+    window.__reminders = 0;
     const token = btoa(JSON.stringify({ sub: 'teach-1', role: 'instructor' })).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
     localStorage.setItem('agricore.token', `x.${token}.x`);
     const me = { _id: 'teach-1', role: 'instructor', status: 'active', firstName: 'Tess', lastName: 'Teacher', email: 't@x.test', assignedSectionIds: ['s1', 's2'] };
     window.__calls = [];
-    window.fetch = async (url) => {
+    window.fetch = async (url, options = {}) => {
       const parsed = new URL(url);
       const route = parsed.pathname.replace(/^\/api/, '');
       window.__calls.push(route + parsed.search);
@@ -227,20 +231,24 @@ async function open({ width = 1366, at = '/instructor', empty = false } = {}) {
       else if (route === '/instructor/dashboard') {
         result = payloadOf(parsed.searchParams);
         if (isEmpty) result = { ...result, kpis: { ...result.kpis, students: 0 }, attention: { pendingRequests: 0, needHelp: 0, inactive: 0, temporaryPasswordSections: 0 } };
-      } else if (route.startsWith('/instructor/dashboard/students/')) {
-        result = { student: payloadOf(new URLSearchParams()).table.rows[0], modules: [{ moduleId: 'm1', moduleNumber: 1, title: 'Pest Basics', completedLessons: 1, totalLessons: 4, passedLevels: 2, totalLevels: 6, isCleared: false }], recent: [{ id: 'a1', lesson: 'Module 1, Lesson 1: Know the pests', level: 1, score: 52, isPassed: false, attemptedAt: new Date().toISOString() }], why: 'No activity for 9 days' };
+      } else if (/^\/students\/[a-f0-9]{24}\/detail$/.test(route)) {
+        result = detailOf(route.split('/')[2], payloadOf(new URLSearchParams()).table.rows.map((r) => r.id), parsed.searchParams.get('list'));
+      } else if (/^\/students\/[a-f0-9]{24}\/reminder$/.test(route) && options.method === 'POST') {
+        window.__reminders += 1;
+        result = { sent: true, message: 'Reminder sent to Student.', body: 'Hi Student, your instructor invites you to continue Module 1 in AgriCore.', nextAllowedAt: new Date(Date.now() + 86400000).toISOString() };
       } else if (route === '/account-requests') result = { requests: [] };
       else if (route === '/sections/mine') result = [];
       else if (route === '/notifications/unread-count') result = { count: 0 };
       else if (route === '/health') result = { status: 'ok' };
       return new Response(JSON.stringify(result), { status: 200, headers: { 'Content-Type': 'application/json' } });
     };
-  }, { src: payload.toString(), isEmpty: empty });
+  }, { src: payload.toString(), detailSrc: detailStub.toString(), isEmpty: empty });
   await page.addStyleTag({ content: styles });
   await page.addScriptTag({ content: bundle });
   await page.evaluate((to) => window.__mount(to), at);
   return { page, errors };
 }
+const panelName = (page, name) => page.waitForFunction((n) => document.querySelector('.sd-head__name')?.innerText === n && document.querySelector('.sd-actions'), { timeout: 20000 }, name);
 const textOf = (page) => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
 const waitText = (page, text) => page.waitForFunction((t) => document.body.innerText.replace(/\s+/g, ' ').includes(t), { timeout: 20000 }, text);
 const lastCall = (page) => page.evaluate(() => window.__calls.filter((c) => c.startsWith('/instructor/dashboard')).at(-1));
@@ -302,8 +310,8 @@ describe('the Class Dashboard on screen', { skip: !CHROME && 'Chrome not found' 
     await page.close();
   });
 
-  test('a chart button filters the table; a row opens the drawer with why', async () => {
-    const { page } = await open();
+  test('a chart button filters the table; a row opens the student panel with why', async () => {
+    const { page, errors } = await open();
     await waitText(page, 'Student details');
     await page.waitForSelector('[data-chart="cd-status"] .cd-key--finished');
     await page.click('[data-chart="cd-status"] .cd-key--finished');
@@ -313,7 +321,54 @@ describe('the Class Dashboard on screen', { skip: !CHROME && 'Chrome not found' 
     await page.waitForFunction(() => window.__loc.includes('bucket=0-59'));
     await page.click('.cd-table tbody tr .cd-namebtn');
     await waitText(page, 'Why this status: No activity for 9 days.');
-    await waitText(page, 'Recent attempts');
+    await waitText(page, 'Mission levels passed');
+    await waitText(page, '1 of 25');
+    await waitText(page, 'Module progress');
+    await waitText(page, 'Locked until the module is read');
+    assert.ok(await page.$('.sd-drawer .sd-head .student-avatar'), 'the profile circle is shown');
+    assert.ok((await page.evaluate(() => window.__calls)).some((c) => /^\/students\/[a-f0-9]{24}\/detail\?list=dashboard/.test(c)), 'the new endpoint is used');
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  test('the student panel: URL, arrows and keys, focus trap, Esc returns focus, reminder', async () => {
+    const { page } = await open();
+    await waitText(page, 'Student details');
+    await page.focus('.cd-table tbody tr:nth-child(2) .cd-namebtn');
+    await page.keyboard.press('Enter');
+    await panelName(page, 'Student 02');
+    await page.waitForFunction(() => window.__loc.includes('student=aaaaaaaaaaaaaaaaaaaaaa01'));
+    await waitText(page, '2 of 10');
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(() => window.__loc.includes('student=aaaaaaaaaaaaaaaaaaaaaa02'));
+    await panelName(page, 'Student 03');
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForFunction(() => window.__loc.includes('student=aaaaaaaaaaaaaaaaaaaaaa01'));
+    await panelName(page, 'Student 02');
+    await page.click('.sd-actions button[aria-label="Next student"]');
+    await page.waitForFunction(() => window.__loc.includes('student=aaaaaaaaaaaaaaaaaaaaaa02'));
+    await panelName(page, 'Student 03');
+    for (let i = 0; i < 30; i += 1) await page.keyboard.press('Tab');
+    assert.ok(await page.evaluate(() => Boolean(document.activeElement?.closest('.sd-drawer'))), 'Tab stays inside the panel');
+    await clickText(page, '.sd-actions button', 'Send a reminder');
+    await waitText(page, 'Send a reminder to Student?');
+    await clickText(page, '.modal__footer button', 'Send reminder');
+    await waitText(page, 'They will see: "Hi Student');
+    assert.equal(await page.evaluate(() => window.__reminders), 1);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('.sd-drawer'));
+    await page.waitForFunction(() => !window.__loc.includes('student='));
+    assert.match(await page.evaluate(() => document.activeElement?.className + ' ' + document.activeElement?.innerText), /cd-namebtn.*Student 02/s, 'focus returns to the clicked row');
+    await page.close();
+  });
+
+  test('a link with ?student= opens the panel; a phone gets the full screen sheet', async () => {
+    const { page } = await open({ width: 360, at: '/instructor?student=aaaaaaaaaaaaaaaaaaaaaa03' });
+    await panelName(page, 'Student 04');
+    const box = await page.$eval('.sd-drawer', (el) => { const r = el.getBoundingClientRect(); return { w: r.width, sw: document.documentElement.scrollWidth }; });
+    assert.equal(Math.round(box.w), 360);
+    assert.ok(box.sw <= 360, 'no sideways scroll');
+    assert.equal(await page.$eval('.sd-head .student-avatar', (el) => el.getBoundingClientRect().width), 56);
     await page.close();
   });
 

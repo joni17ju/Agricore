@@ -15,7 +15,6 @@ export function dashboardQuery(filters = {}) {
 }
 
 export const getClassDashboard = (filters) => api.get('/instructor/dashboard', dashboardQuery(filters));
-export const getDashboardStudent = (studentId) => api.get(`/instructor/dashboard/students/${studentId}`);
 export const getDashboardLesson = (lessonId, filters) => api.get(`/instructor/dashboard/lessons/${lessonId}`, dashboardQuery({ section: filters?.section, range: filters?.range }));
 
 /** Downloads the student table for the current filters as a CSV file. */

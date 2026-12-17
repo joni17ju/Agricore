@@ -174,17 +174,6 @@ describe('the Class Dashboard endpoint', () => {
     assert.equal((await get(`/instructor/dashboard?section=${fx.sectionB._id}`)).status, 403);
     assert.equal((await get('/instructor/dashboard', fx.tokens.ana)).status, 403);
     assert.equal((await get('/instructor/dashboard', fx.tokens.admin)).status, 403);
-    assert.equal((await get(`/instructor/dashboard/students/${fx.cara._id}`)).status, 404);
-    assert.equal((await get(`/instructor/dashboard/students/${ids.Fin}`, fx.tokens.ana)).status, 403);
-  });
-
-  test('the student drawer: module progress, recent attempts and why, without personal data', async () => {
-    const r = await get(`/instructor/dashboard/students/${ids.Low}`);
-    assert.equal(r.status, 200);
-    assert.equal(r.body.why, 'Average score 50%');
-    assert.equal(r.body.recent.length, 2);
-    assert.equal(r.body.modules.length, 1);
-    assert.ok(!/@|schoolId|passwordHash/.test(JSON.stringify(r.body)));
   });
 
   test('the lesson drawer is numbers only: no answer keys or choices', async () => {

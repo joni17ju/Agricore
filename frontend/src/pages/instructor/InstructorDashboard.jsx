@@ -22,7 +22,9 @@ import {
   markHelpSeen,
 } from '../../components/instructor/dashboard/DashboardChrome.jsx';
 import StudentTable from '../../components/instructor/dashboard/StudentTable.jsx';
-import { LessonDrawer, StudentDrawer } from '../../components/instructor/dashboard/DashboardDrawers.jsx';
+import { LessonDrawer } from '../../components/instructor/dashboard/DashboardDrawers.jsx';
+import StudentDetailDrawer, { useStudentDrawer } from '../../components/instructor/studentDetail/StudentDetailDrawer.jsx';
+import { detailContext } from '../../services/studentDetailService.js';
 import { FILTER_KEYS, readFilters } from '../../components/instructor/dashboard/dashboardText.js';
 import '../../components/instructor/dashboard/classDashboard.css';
 
@@ -44,7 +46,7 @@ export default function InstructorDashboard() {
   const filters = readFilters(params);
   const filterKey = FILTER_KEYS.map((key) => filters[key]).join('|');
   const { data, error, isLoading, reload } = useAsync(() => getClassDashboard(filters), [filterKey]);
-  const [studentId, setStudentId] = useState(null);
+  const drawer = useStudentDrawer();
   const [lessonId, setLessonId] = useState(null);
   const [helpOpen, setHelpOpen] = useState(() => !helpSeen(user._id));
 
@@ -140,7 +142,7 @@ export default function InstructorDashboard() {
                       filters={filters}
                       statusCounts={data.statusCounts}
                       onChange={setFilters}
-                      onOpen={setStudentId}
+                      onOpen={drawer.open}
                       onExport={exportCsv}
                       isBusy={isLoading}
                     />
@@ -152,7 +154,7 @@ export default function InstructorDashboard() {
         </>
       )}
 
-      <StudentDrawer studentId={studentId} onClose={() => setStudentId(null)} />
+      <StudentDetailDrawer studentId={drawer.studentId} context={detailContext('dashboard', filters)} onClose={drawer.close} onNavigate={drawer.open} />
       <LessonDrawer lessonId={lessonId} filters={filters} onClose={() => setLessonId(null)} />
     </div>
   );

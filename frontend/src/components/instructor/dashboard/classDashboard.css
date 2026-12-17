@@ -230,3 +230,8 @@
 /* Tooltip shown by a tap on a bar (touch screens) */
 .cd-chart { position: relative; }
 .cd-tip--tap { position: absolute; z-index: 5; transform: translate(-50%, -100%); white-space: nowrap; pointer-events: none; }
+
+/* Student rows and cards carry a small profile circle next to the name. */
+.cd-namebtn { display: inline-flex; align-items: center; gap: var(--space-2); }
+.cd-studentcard__who { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.cd-studentcard__who strong { overflow-wrap: anywhere; }
