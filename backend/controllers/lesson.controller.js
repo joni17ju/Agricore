@@ -15,6 +15,7 @@ import { completeStep, progressOf, recordCorrectAnswer } from '../utils/lessonXp
 import { assertStudentLessonAccessible } from '../utils/studentCurriculum.js';
 import { studentSyllabusScope } from '../utils/studentSyllabus.js';
 import { withMatchOrders } from '../utils/matchOrder.js';
+import { POSITION_STAGES } from '../utils/continueReading.js';
 
 /**
  * Lesson content as it may be stored: a string, run through the same
@@ -292,6 +293,31 @@ export async function readFourAAbstraction(req, res) {
   await assertStudentLessonAccessible(req.user, lesson._id);
   if (!QUESTION_STAGES.some((key) => Array.isArray(lesson.fourAs?.[key]?.questions))) throw httpError(400, 'This lesson has no 4 A\u2019s steps to track.');
   res.json(await completeStep({ student: req.user, lessonId: lesson._id, step: 'abstraction' }));
+}
+
+/** How often a student's reading position may be saved. */
+export const POSITION_THROTTLE_MS = 15 * 1000;
+
+/**
+ * PUT /api/lessons/:id/position  { stage }  (students): remembers the 4 A's
+ * step the student is on, so Continue reading can open it again. Saved at
+ * most once every 15 seconds; a faster call answers { saved: false }.
+ */
+export async function saveLessonPosition(req, res) {
+  const stage = req.body?.stage;
+  if (!POSITION_STAGES.includes(stage)) throw httpError(400, 'stage must be activity, analysis, abstraction or application.');
+  const lesson = await Lesson.findOne({ _id: toObjectId(req.params.id, 'Lesson id'), isPublished: { $ne: false } }).select('_id').lean();
+  if (!lesson) throw httpError(404, 'Lesson not found.');
+  await assertStudentLessonAccessible(req.user, lesson._id);
+  const now = new Date();
+  const key = { studentId: req.user._id, lessonId: lesson._id };
+  const fresh = { $or: [{ lastStageAt: { $exists: false } }, { lastStageAt: null }, { lastStageAt: { $lte: new Date(now.getTime() - POSITION_THROTTLE_MS) } }] };
+  const updated = await Progress.updateOne({ ...key, ...fresh }, { $set: { lastStage: stage, lastStageAt: now } });
+  if (updated.matchedCount === 0) {
+    if (await Progress.exists(key)) return res.json({ saved: false, throttled: true });
+    await Progress.updateOne(key, { $set: { lastStage: stage, lastStageAt: now }, $setOnInsert: { status: 'in-progress', fourAXp: 0 } }, { upsert: true });
+  }
+  res.json({ saved: true, stage, at: now });
 }
 
 /** PATCH /api/lessons/:id */

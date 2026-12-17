@@ -7,6 +7,7 @@ import { PLAYABLE } from '../utils/playableMissions.js';
 import { forStudentSection } from '../utils/gameSettings.js';
 import { batchNamesOf } from '../utils/sectionLabel.js';
 import { studentSyllabusScope } from '../utils/studentSyllabus.js';
+import { continueReading } from '../utils/continueReading.js';
 
 /** How many of the top ranks the dashboard's leaderboard card shows. */
 const PREVIEW_ROWS = 5;
@@ -80,6 +81,8 @@ export async function getDashboard(req, res) {
     attempts,
     progress,
     leaderboard: { period: 'overall', totalStudents: ranking.length, rows },
+    // Continue reading, per module states and the next mission (utils/continueReading.js).
+    reading: continueReading({ modules, lessons, missions, attempts, progress }),
     generatedAt: new Date().toISOString(),
   });
 }

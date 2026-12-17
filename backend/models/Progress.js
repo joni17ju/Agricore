@@ -31,6 +31,13 @@ const progressSchema = new Schema(
     fourAMatchOrders: { type: Map, of: [String], default: undefined },
     fourAXp: { type: Number, default: 0, min: 0 },
     fourABadgeAt: { type: Date, default: null },
+    /*
+     * Optional reading position: the 4 A's step the student was last on, and
+     * when. Saved at most once every 15 seconds (PUT /lessons/:id/position).
+     * Old rows simply have none; Continue then opens the lesson at its start.
+     */
+    lastStage: { type: String, default: undefined },
+    lastStageAt: { type: Date, default: undefined },
     isSeedData: { type: Boolean, default: false },
   },
   { collection: 'progress', timestamps: true },
