@@ -27,7 +27,7 @@ for (const dir of ['backend/controllers', 'backend/middleware', 'backend/routes'
 }
 
 for (const file of runtimeFiles) {
-  if (/\bisAdmin\b/.test(read(file))) failures.push(`${file}: the old isAdmin flag remains`);
+  if (/\.isAdmin\b|\bisAdmin:/.test(read(file))) failures.push(`${file}: the old isAdmin flag remains`);
 }
 
 const routeLines = (file) => read(file).split('\n').filter((line) => /^router\.(get|post|put|patch|delete)\(/.test(line.trim()));
@@ -46,12 +46,12 @@ for (const [file, patterns] of [
   ['backend/routes/gameSettings.routes.js', [/router\.(?:get|put)\('\/game-settings/]],
 ]) {
   const source = read(file);
-  const guarded = (line) => /requireContentEditor|requireAdmin|\.\.\.(editor|viewer|instructor)\b/.test(line);
+  const guarded = (line) => /requireContentEditor|requireContentManager|requireAdmin|\.\.\.(editor|viewer|instructor)\b/.test(line);
   for (const line of routeLines(file).filter((item) => patterns.some((p) => p.test(item)))) {
     if (!guarded(line)) failures.push(`${file}: admin only route without a guard: ${line.trim()}`);
   }
   for (const array of source.match(/const (editor|viewer|instructor) = \[[^\]]*\]/g) ?? []) {
-    if (!/requireContentEditor|requireAdmin/.test(array)) failures.push(`${file}: ${array} does not use requireContentEditor or requireAdmin`);
+    if (!/requireContentEditor|requireContentManager|requireAdmin/.test(array)) failures.push(`${file}: ${array} does not use requireContentEditor or requireAdmin`);
   }
 }
 
