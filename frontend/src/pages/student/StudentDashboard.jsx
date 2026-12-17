@@ -13,6 +13,7 @@ import {
   WeeklyActivityChart,
   WelcomeBanner,
 } from '../../components/student/DashboardWidgets.jsx';
+import { ContinueReadingSection, HeroContinueButton, NextMissionCard } from '../../components/student/ContinueReading.jsx';
 
 /** Placeholder in the dashboard's own layout, shown until its first data arrives. */
 function DashboardSkeleton() {
@@ -36,10 +37,14 @@ function DashboardSkeleton() {
           <span className="skeleton" style={{ width: '40%' }} />
         </div>
       </div>
+      <div className="dash-skeleton__card continue-reading" aria-hidden="true">
+        <span className="skeleton" style={{ width: '30%', height: '1.1em' }} />
+        <span className="skeleton" style={{ width: '100%', height: '9em' }} />
+      </div>
       <div className="dashboard-grid">
         {card(4, 'span-4', 'a')}
         {card(4, 'span-4', 'b')}
-        {card(4, 'span-4', 'c')}
+        {card(4, 'span-4 dash-leaderboard', 'c')}
         {card(3, 'span-6', 'd')}
         {card(3, 'span-6', 'e')}
       </div>
@@ -70,7 +75,7 @@ export default function StudentDashboard() {
 
   if (!view && error) return <ErrorState error={error} onRetry={reload} />;
   if (!view) return <DashboardSkeleton />;
-  const { dashboard, badges } = view;
+  const { dashboard, badges, reading = null } = view;
   const board = fullBoard.data ?? view.board;
 
   return (
@@ -81,12 +86,18 @@ export default function StudentDashboard() {
         streak={dashboard.streak}
         level={dashboard.level}
         currentModule={dashboard.currentModule}
+        action={<HeroContinueButton reading={reading} />}
       />
       <BatchLine className="batch-line--dashboard" />
+      <ContinueReadingSection reading={reading} />
       <div className="dashboard-grid">
-        <div className="span-4"><CurrentModuleCard moduleEntry={dashboard.currentModule} nextStep={dashboard.nextStep} index={1} /></div>
+        <div className="span-4">
+          {reading
+            ? <NextMissionCard next={reading.nextMission} index={1} />
+            : <CurrentModuleCard moduleEntry={dashboard.currentModule} nextStep={dashboard.nextStep} index={1} />}
+        </div>
         <div className="span-4"><AchievementsCard badges={badges} index={2} /></div>
-        <div className="span-4"><LeaderboardPreview board={board} studentId={user._id} index={3} /></div>
+        <div className="span-4 dash-leaderboard"><LeaderboardPreview board={board} studentId={user._id} index={3} /></div>
         <div className="span-6"><ActiveObjectives objectives={dashboard.objectives} index={4} /></div>
         <div className="span-6"><WeeklyActivityChart days={dashboard.weeklyActivity} index={5} /></div>
       </div>

@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useBreadcrumb } from '../../context/BreadcrumbContext.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { completeLesson, getLessonForStudent, markLessonViewed } from '../../services/progressService.js';
-import { answerFourAInteraction, answerFourAQuestion, readFourAAbstraction } from '../../services/lessonService.js';
+import { answerFourAInteraction, answerFourAQuestion, readFourAAbstraction, saveLessonPosition } from '../../services/lessonService.js';
 import { LESSON_STATE } from '../../constants/rules.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { prefetchLesson } from '../../services/serviceContext.js';
@@ -23,11 +23,50 @@ import LessonDocument, { LessonFooter } from '../../components/common/lesson/Les
  * neighbouring module, or back to the dashboard after the last topic (see
  * lessonFooterLinks).
  */
+/** The server keeps at most one reading position save per 15 seconds; the page waits as long. */
+export const POSITION_SAVE_MS = 15000;
+
+/**
+ * Remembers the 4 A's step the student is on, for Continue reading on the
+ * dashboard. The first second after opening is ignored (the page may still be
+ * scrolling to a saved step), then the latest step is saved at most once
+ * every 15 seconds, and once more when the student leaves.
+ */
+function usePositionSaver(lessonId) {
+  const state = useRef({ openedAt: 0, lastSaved: 0, pending: null, sent: null, timer: 0 });
+  useEffect(() => {
+    const s = state.current;
+    s.openedAt = Date.now();
+    s.lastSaved = 0;
+    s.pending = null;
+    s.sent = null;
+    const flush = () => {
+      window.clearTimeout(s.timer);
+      s.timer = 0;
+      if (!s.pending || s.pending === s.sent) return;
+      s.sent = s.pending;
+      s.lastSaved = Date.now();
+      saveLessonPosition(lessonId, s.pending).catch(() => {});
+    };
+    s.flush = flush;
+    return () => flush();
+  }, [lessonId]);
+  return useCallback((stage) => {
+    const s = state.current;
+    if (Date.now() - s.openedAt < 1000) return;
+    s.pending = stage;
+    const wait = s.lastSaved + POSITION_SAVE_MS - Date.now();
+    if (wait <= 0) s.flush?.();
+    else if (!s.timer) s.timer = window.setTimeout(() => s.flush?.(), wait);
+  }, []);
+}
+
 export default function LessonViewerPage() {
   const { lessonId } = useParams();
   const { user } = useAuth();
   const { data, error, isLoading, reload } = useAsync(() => getLessonForStudent(user._id, lessonId), [user._id, lessonId]);
   const toast = useToast();
+  const savePosition = usePositionSaver(lessonId);
   const [finishing, setFinishing] = useState(false);
   // How much of the module is read: the mission stays locked until every lesson is.
   const moduleId = data?.module?._id;
@@ -141,6 +180,7 @@ export default function LessonViewerPage() {
         finalMission={finalMission}
         mediaAssets={lesson.mediaAssets}
         theme={lesson.theme}
+        onStageChange={user.role === 'student' ? savePosition : null}
         footer={(
           <LessonFooter
             previous={footer.previous}

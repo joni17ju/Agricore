@@ -12,7 +12,7 @@ import { ProgressBar, ProgressRing } from '../common/Progress.jsx';
 import BadgeTile from './BadgeTile.jsx';
 import BatchBadge from '../../components/common/BatchBadge.jsx';
 
-export function WelcomeBanner({ student, totalXP, streak, level, currentModule }) {
+export function WelcomeBanner({ student, totalXP, streak, level, currentModule, action = null }) {
   return (
     <section className="welcome-banner anim-fade-up">
       <div className="welcome-banner__text">
@@ -30,6 +30,7 @@ export function WelcomeBanner({ student, totalXP, streak, level, currentModule }
           <ProgressBar value={level.progressPercent} tone="gold" size="sm" />
           <span>{level.xpIntoLevel}/{level.xpForNextLevel} XP</span>
         </div>
+        {action}
       </div>
       <div className="welcome-banner__stats">
         <div className="welcome-stat">
@@ -177,6 +178,7 @@ export function ActiveObjectives({ objectives, index = 0 }) {
 export function WeeklyActivityChart({ days, index = 0 }) {
   const max = Math.max(50, ...days.map((day) => day.xp));
   const total = days.reduce((sum, day) => sum + day.xp, 0);
+  const dayName = (day) => (day.isToday ? 'Today' : day.label);
   return (
     <Card
       title="Weekly Activity"
@@ -185,17 +187,27 @@ export function WeeklyActivityChart({ days, index = 0 }) {
       style={{ '--i': index }}
       actions={<span className="chip">+{total.toLocaleString()} XP this week</span>}
     >
-      <div className="weekly-chart" role="img" aria-label={`XP earned over the last 7 days, ${total} total`}>
+      {total === 0 && (
+        <p className="weekly-empty" role="status"><Icon name="sprout" size={16} /> No activity yet this week. Read a lesson or play a mission to start your streak.</p>
+      )}
+      <div className="weekly-chart" role="list" aria-label={`XP earned over the last 7 days, ${total} total`}>
         {days.map((day, i) => (
-          <div key={day.dayKey} className={`weekly-chart__col ${day.isToday ? 'is-today' : ''}`}>
-            <span className="weekly-chart__value">{day.xp > 0 ? day.xp : ''}</span>
-            <div className="weekly-chart__bar-wrap">
+          <div
+            key={day.dayKey}
+            role="listitem"
+            tabIndex={0}
+            title={`${dayName(day)}: ${day.xp} XP`}
+            aria-label={`${dayName(day)}: ${day.xp} XP${day.attempts ? `, ${day.attempts} ${day.attempts === 1 ? 'mission' : 'missions'}` : ''}`}
+            className={`weekly-chart__col ${day.isToday ? 'is-today' : ''}`}
+          >
+            <span className={`weekly-chart__value ${day.xp === 0 ? 'is-zero' : ''}`} aria-hidden="true">{day.xp}</span>
+            <div className="weekly-chart__bar-wrap" aria-hidden="true">
               <div
                 className={`weekly-chart__bar ${day.xp === 0 ? 'is-empty' : ''}`}
                 style={{ height: `${Math.max(4, (day.xp / max) * 100)}%`, animationDelay: `${i * 70}ms` }}
               />
             </div>
-            <span className="weekly-chart__label">{day.label}</span>
+            <span className="weekly-chart__label" aria-hidden="true">{dayName(day)}</span>
           </div>
         ))}
       </div>

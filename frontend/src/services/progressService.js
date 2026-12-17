@@ -263,7 +263,7 @@ async function fetchDashboardView(studentId) {
         currentStudentRow: rows.find((row) => String(row.student._id) === String(studentId)) ?? null,
       }
     : null;
-  return { dashboard, badges: badgesFor(raw.user), board };
+  return { dashboard, badges: badgesFor(raw.user), board, reading: raw.reading ?? null };
 }
 
 /** Load (or reuse an in-flight load of) the dashboard, and remember it. */

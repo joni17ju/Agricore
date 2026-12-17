@@ -200,9 +200,14 @@ function ReadEndMarker({ onEnd }) {
  * Sticky navigation. It alone follows the scroll, so scrolling never
  * re-renders the cards.
  */
-function StepBar({ done, xp }) {
+function StepBar({ done, xp, onStageChange = null }) {
   const [current, setCurrent] = useState(STAGE_KEYS[0]);
   const ref = useRef(null);
+
+  // Lets the page remember the step the student is on (Continue reading).
+  const report = useRef(onStageChange);
+  report.current = onStageChange;
+  useEffect(() => { report.current?.(current); }, [current]);
 
   // Tell the page how tall the bar is, so nothing scrolls underneath it.
   useEffect(() => {
@@ -335,7 +340,7 @@ function Cheers({ queue, onShown }) {
   );
 }
 
-export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, renderHtml, play = null, finalMission = null, assets = {}, onZoom = null }) {
+export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, renderHtml, play = null, finalMission = null, assets = {}, onZoom = null, onStageChange = null }) {
   const [done, setDone] = useState(() => new Set(progress?.stages ?? []));
   const [correct, setCorrect] = useState(() => new Set(progress?.correct ?? []));
   const [xp, setXp] = useState(progress?.xp ?? 0);
@@ -391,7 +396,7 @@ export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, rend
 
   return (
     <div className="four-a-steps">
-      <StepBar done={done} xp={xp} />
+      <StepBar done={done} xp={xp} onStageChange={onStageChange} />
       <Cheers queue={cheers} onShown={shown} />
 
       {STAGE_KEYS.map((key) => {

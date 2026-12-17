@@ -102,6 +102,9 @@ export const answerFourAQuestion = (lessonId, stage, questionId, response) =>
   api.post(`/lessons/${lessonId}/four-a/${stage}/answer`, { ...response, questionId });
 
 /** The student reached the end of the Abstraction step. */
+/** Remembers the 4 A's step a student is on (the server keeps at most one save per 15 seconds). */
+export const saveLessonPosition = (lessonId, stage) => api.put(`/lessons/${lessonId}/position`, { stage });
+
 export const readFourAAbstraction = (lessonId) => api.post(`/lessons/${lessonId}/four-a/abstraction/read`, {});
 
 /**

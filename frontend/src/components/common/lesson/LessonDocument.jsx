@@ -47,6 +47,7 @@ export default function LessonDocument({
   afterContent = null,
   footer = null,
   theme,
+  onStageChange = null,
 }) {
   const [zoomed, setZoomed] = useState(null);
   const closeZoom = useCallback(() => setZoomed(null), []);
@@ -158,6 +159,7 @@ export default function LessonDocument({
                   finalMission={finalMission}
                   assets={assets}
                   onZoom={setZoomed}
+                  onStageChange={onStageChange}
                 />
               ) : fourAs ? (
                 <div className="four-a-stages lesson-prose">
