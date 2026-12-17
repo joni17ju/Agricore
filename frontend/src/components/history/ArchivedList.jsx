@@ -3,10 +3,12 @@ import './history.css';
 import Button from '../common/Button.jsx';
 import Card from '../common/Card.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
-import { listArchived, unarchive } from '../../services/historyService.js';
+import { deletePermanently, listArchived, unarchive } from '../../services/historyService.js';
 import { listArchivedMissions, unarchiveMission } from '../../services/missionService.js';
 import { formatWhen } from '../instructor/EditorLine.jsx';
 import HistoryDrawer from './HistoryDrawer.jsx';
+import { ConfirmDialog } from '../common/Modal.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 /**
  * Archived lessons of a module (kind "lesson" with moduleId), archived
@@ -20,6 +22,9 @@ const titleOf = (item) => item.title ?? item.scenarioData?.title ?? 'Mission lev
 
 export default function ArchivedList({ kind, moduleId, lessonId, onChanged, bare = false, refreshKey = 0 }) {
   const toast = useToast();
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
+  const [purge, setPurge] = useState(null);
   const [items, setItems] = useState([]);
   const [shown, setShown] = useState(false);
   const [busy, setBusy] = useState(null);
@@ -52,6 +57,19 @@ export default function ArchivedList({ kind, moduleId, lessonId, onChanged, bare
     }
   };
 
+  const removeForGood = async () => {
+    const item = purge;
+    setPurge(null);
+    try {
+      await deletePermanently(kind, item._id);
+      toast.success(`"${titleOf(item)}" was deleted for good.`);
+      await load();
+      onChanged?.();
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
   if (items.length === 0) return null;
   const label = LABELS[kind];
 
@@ -73,10 +91,19 @@ export default function ArchivedList({ kind, moduleId, lessonId, onChanged, bare
             <span className="row">
               {kind !== 'mission' && <Button className="touch-44" variant="ghost" size="sm" icon="clock" onClick={() => setHistory(item)}>History</Button>}
               <Button className="touch-44" variant="secondary" size="sm" icon="undo" onClick={() => bringBack(item)} isLoading={busy === item._id}>Restore</Button>
+              {isAdmin && kind !== 'mission' && <Button className="touch-44" variant="ghost" size="sm" icon="trash" onClick={() => setPurge(item)}>Delete for good</Button>}
             </span>
           </li>
         ))}
       </ul>}
+      <ConfirmDialog
+        isOpen={Boolean(purge)}
+        onClose={() => setPurge(null)}
+        onConfirm={removeForGood}
+        title="Delete for good?"
+        message="This removes the archived item and all its saved versions. It cannot be undone."
+        confirmLabel="Delete for good"
+      />
       {history && (
         <HistoryDrawer isOpen onClose={() => setHistory(null)} kind={kind} id={history._id} title={history.title} onRestored={load} />
       )}

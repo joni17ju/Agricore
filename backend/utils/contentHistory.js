@@ -237,3 +237,12 @@ export async function assertNotOutdated(kind, id, baseVersion, actor = null) {
 
 /** The optional "What did you change?" note: one line, at most 140 characters. */
 export const cleanChangeNote = (note) => String(note ?? '').replace(/\s+/g, ' ').trim().slice(0, 140);
+
+/** An instructor may restore only a version they saved. An admin may restore any. */
+export function assertMayRestore(user, version) {
+  if (user?.role === 'admin') return;
+  if (version?.editedBy && String(version.editedBy) === String(user?._id)) return;
+  const error = new Error('You can restore only versions you saved yourself. Ask the administrator to restore this one.');
+  error.status = 403;
+  throw error;
+}

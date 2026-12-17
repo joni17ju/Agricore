@@ -34,8 +34,8 @@ describe('administrator role', () => {
       ['GET', '/admin/overview'], ['GET', '/admin/activity'], ['GET', '/admin/instructors'], ['GET', '/admin/sections'],
       ['GET', '/admin/settings'], ['GET', '/admin/reports'], ['GET', '/admin/reports/export?type=sections'],
       ['GET', '/admin/instructor-access-code/status'], ['POST', '/admin/instructor-access-code'],
-      ['GET', '/terms'], ['POST', '/modules'], ['POST', '/lessons'], ['POST', '/missions'], ['GET', '/game-settings/sections'],
-      ['GET', '/modules/archived'], ['GET', '/syllabus-versions'], ['POST', '/sections'],
+      ['GET', '/terms'], ['GET', '/game-settings/sections'],
+      ['GET', '/syllabus-versions'], ['POST', '/sections'],
     ];
     test('every admin route: admin passes, instructor and student get 403, no token gets 401', async () => {
       for (const [method, path] of adminRoutes) {
@@ -66,11 +66,11 @@ describe('administrator role', () => {
       assert.equal((await ctx.models.User.findById(fx.ben._id)).status, 'pending');
     });
 
-    test('shared content: an instructor can read it but not change it; the admin can', async () => {
+    test('shared content: an instructor now edits it too; only the admin deletes for good', async () => {
       assert.equal((await as('teachA', 'GET', '/modules')).status, 200);
-      assert.equal((await as('teachA', 'GET', '/lessons')).status, 200);
-      assert.equal((await as('teachA', 'PATCH', `/modules/${fx.module._id}`, { title: 'x' })).status, 403);
-      assert.equal((await as('teachA', 'DELETE', `/lessons/${fx.lesson._id}`)).status, 403);
+      assert.equal((await as('teachA', 'PATCH', `/modules/${fx.module._id}`, { title: 'Renamed by teacher' })).status, 200);
+      assert.equal((await as('ana', 'PATCH', `/modules/${fx.module._id}`, { title: 'x' })).status, 403);
+      assert.equal((await as('teachA', 'DELETE', `/lessons/${fx.lesson._id}/permanent`)).status, 403);
       assert.equal((await as('admin', 'PATCH', `/modules/${fx.module._id}`, { title: 'Renamed by admin' })).status, 200);
     });
 
@@ -78,7 +78,7 @@ describe('administrator role', () => {
       assert.equal((await as('admin', 'GET', '/users/instructors/course-access')).status, 404);
       assert.equal((await as('teachA', 'PATCH', `/users/${fx.teachA._id}/course-access`, { canEditCourseContent: true })).status, 404);
       await ctx.models.User.updateOne({ _id: fx.teachA._id }, { $set: { canEditCourseContent: true } });
-      assert.equal((await as('teachA', 'POST', '/modules', { title: 'x' })).status, 403, 'the old flag no longer grants editing');
+      assert.equal((await as('teachA', 'GET', '/game-settings/sections')).status, 403, 'the old flag grants nothing extra');
     });
   });
 

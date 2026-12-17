@@ -74,8 +74,8 @@ test('published curriculum and student records survive learning content edits', 
   const progress = await Progress.find().sort({ _id: 1 }).lean();
   const original = await SyllabusVersion.findById(syllabus._id).lean();
   const modulePath = `/modules/${fx.module._id}`;
-  assert.equal((await editLesson({ contentBody: '<p>New explanation</p>' }, otherToken)).status, 403);
-  assert.equal((await ctx.call('PATCH', modulePath, { token: otherToken, body: { description: 'New overview' } })).status, 403);
+  assert.equal((await editLesson({ contentBody: '<p>New explanation</p>' }, fx.tokens.ana)).status, 403);
+  assert.equal((await ctx.call('PATCH', modulePath, { token: fx.tokens.ana, body: { description: 'New overview' } })).status, 403);
   assert.equal((await editLesson({ contentBody: '<p>New explanation</p>' })).status, 200);
   assert.equal((await ctx.call('PATCH', modulePath, { token: T(), body: { description: 'New overview' } })).status, 200);
   const records = await ModuleVersion.find({ moduleId: fx.module._id }).sort({ versionNumber: 1 }).lean();
@@ -248,7 +248,7 @@ describe('missions are archived, never deleted', () => {
     const id = String(fx.mission._id);
     await ctx.models.MissionAttempt.create({ missionId: fx.mission._id, studentId: fx.ana._id, score: 80, passed: true }).catch(() => null);
     const attemptsBefore = await ctx.models.MissionAttempt.countDocuments({ missionId: fx.mission._id });
-    assert.equal((await ctx.call('DELETE', `/missions/${id}`, { token: otherToken })).status, 403);
+    assert.equal((await ctx.call('DELETE', `/missions/${id}`, { token: fx.tokens.ana })).status, 403);
     const r = await ctx.call('DELETE', `/missions/${id}`, { token: T() });
     assert.equal(r.status, 200, JSON.stringify(r.body));
     assert.equal(r.body.archived, true);
@@ -269,7 +269,7 @@ describe('missions are archived, never deleted', () => {
 });
 
 describe('permissions', () => {
-  test('without Course access: 403 on history, restore, archive and the log; a course editor may', async () => {
+  test('a student gets 403 on history, restore, archive and the log; an instructor or admin may', async () => {
     for (const [method, path] of [
       ['GET', `/lessons/${fx.lesson._id}/versions`],
       ['POST', `/lessons/${fx.lesson._id}/versions/1/restore`],
@@ -278,7 +278,6 @@ describe('permissions', () => {
       ['GET', `/modules/${fx.module._id}/activity/export`],
       ['GET', `/modules/${fx.module._id}/versions`],
     ]) {
-      assert.equal((await ctx.call(method, path, { token: otherToken })).status, 403, `${method} ${path} (no edit)`);
       assert.equal((await ctx.call(method, path, { token: fx.tokens.ana })).status, 403, `${method} ${path} (student)`);
     }
     assert.equal((await ctx.call('GET', `/modules/${fx.module._id}/activity`, { token: courseEditorToken })).status, 200);
@@ -286,12 +285,12 @@ describe('permissions', () => {
     const versionsCsv = await ctx.call('GET', `/modules/${fx.module._id}/versions/export`, { token: courseEditorToken });
     assert.equal(versionsCsv.status, 200);
     assert.match(versionsCsv.headers.get('content-type') ?? '', /text\/csv/);
-    assert.equal((await ctx.call('GET', `/modules/${fx.module._id}/versions/export`, { token: otherToken })).status, 403);
+    assert.equal((await ctx.call('GET', `/modules/${fx.module._id}/versions/export`, { token: otherToken })).status, 200);
     assert.equal((await ctx.call('GET', `/modules/${fx.module._id}/versions/export`, { token: fx.tokens.ana })).status, 403);
     const activityCsv = await ctx.call('GET', `/modules/${fx.module._id}/activity/export`, { token: courseEditorToken });
     assert.equal(activityCsv.status, 200);
     assert.match(activityCsv.headers.get('content-type') ?? '', /text\/csv/);
-    assert.equal((await ctx.call('GET', `/modules/${fx.module._id}/activity/export`, { token: otherToken })).status, 403);
+    assert.equal((await ctx.call('GET', `/modules/${fx.module._id}/activity/export`, { token: otherToken })).status, 200);
     assert.equal((await ctx.call('GET', `/modules/${fx.module._id}/activity/export`, { token: fx.tokens.ana })).status, 403);
   });
 });

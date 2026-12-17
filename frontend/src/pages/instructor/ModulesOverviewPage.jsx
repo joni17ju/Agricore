@@ -16,7 +16,7 @@ import ContentManagedNote from '../../components/instructor/ContentManagedNote.j
 import ArchivedList from '../../components/history/ArchivedList.jsx';
 import ModuleHistoryDrawer from '../../components/history/ModuleHistoryDrawer.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { canEditCourseContent } from '../../utils/contentPermission.js';
+import { canManageCourseContent, isAdminUser } from '../../utils/contentPermission.js';
 import { formatSyllabusVersion, getPublishedSyllabusOverview, mappingInSharedOrder } from '../../services/syllabusService.js';
 import '../../components/common/syllabus.css';
 
@@ -122,7 +122,8 @@ function CourseSyllabusOverview({ structure, canEdit, catalog, version, curricul
 export default function ModulesOverviewPage() {
   useDocumentTitle('Manage Modules');
   const { user } = useAuth();
-  const canEdit = canEditCourseContent(user);
+  const canEdit = isAdminUser(user); // syllabus tools: admin only
+  const canManage = canManageCourseContent(user);
   const { data: structure, error, isLoading, reload } = useAsync(getCourseStructure, []);
   const catalog = useAsync(getPublishedSyllabusOverview, [canEdit]);
   const [params, setParams] = useSearchParams();
@@ -168,7 +169,7 @@ export default function ModulesOverviewPage() {
       />
       <CourseSyllabusOverview structure={structure} canEdit={canEdit} catalog={catalog}
         version={version} curriculum={curriculum} onSelect={setSelectedId} onVersionChange={updateVersion} />
-      {!canEdit && <ContentManagedNote />}
+      {!canManage && <ContentManagedNote />}
       {version && curriculum.length === 0 && <p className="text-muted">No modules are mapped to this version yet.</p>}
       <div className="module-grid">
         {curriculum.map((entry, index) => (
@@ -179,17 +180,17 @@ export default function ModulesOverviewPage() {
             lessonCount={entry.lessons.length}
             missionCount={entry.lessons.reduce((sum, item) => sum + item.missions.length, 0)}
             mediaCount={entry.lessons.reduce((sum, item) => sum + item.lesson.mediaAssets.length, 0)}
-            onHistory={canEdit && version?.status !== 'draft' && byModule.has(entry.module._id) ? setHistoryOf : undefined}
+            onHistory={canManage && version?.status !== 'draft' && byModule.has(entry.module._id) ? setHistoryOf : undefined}
             editSearch={canEdit && version && version.status !== 'draft' && byModule.has(entry.module._id) ? syllabusSearch(version._id) : undefined}
             sharedSearch={syllabusSearch('')}
             syllabusLessons={version ? entry.lessons.map(({ lesson }) => lesson) : undefined}
           />
         ))}
         {/* Last grid slot, so it wraps to the next row with the cards. */}
-        {canEdit && !version && <AddModuleTile nextNumber={nextNumber} onCreated={reload} />}
+        {canManage && !version && <AddModuleTile nextNumber={nextNumber} onCreated={reload} />}
       </div>
-      {canEdit && !version && <div style={{ marginTop: 'var(--space-6)' }}><ArchivedList kind="module" onChanged={reload} /></div>}
-      {canEdit && historyOf && <ModuleHistoryDrawer canDownloadHistory={canEdit} isOpen={Boolean(historyOf)} onClose={() => setHistoryOf(null)} module={historyOf} onRestored={reload} />}
+      {canManage && !version && <div style={{ marginTop: 'var(--space-6)' }}><ArchivedList kind="module" onChanged={reload} /></div>}
+      {canManage && historyOf && <ModuleHistoryDrawer canDownloadHistory={canManage} isOpen={Boolean(historyOf)} onClose={() => setHistoryOf(null)} module={historyOf} onRestored={reload} />}
     </div>
   );
 }

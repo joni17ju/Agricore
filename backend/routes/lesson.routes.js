@@ -1,13 +1,13 @@
 import { Router } from 'express';
-import { answerFourAInteraction, readFourAAbstraction, createFourADraft, createLesson, deleteLesson, getLesson, getLessonVersion, listArchivedLessons, listLessonVersions, listLessons, publishFourADraft, reorderLessons, restoreLessonVersion, unarchiveLesson, updateFourADraft, updateLesson } from '../controllers/lesson.controller.js';
-import { requireAuth, requireContentEditor, requireRole } from '../middleware/auth.js';
+import { answerFourAInteraction, readFourAAbstraction, createFourADraft, createLesson, deleteLesson, deleteLessonPermanently, setLessonPublished, getLesson, getLessonVersion, listArchivedLessons, listLessonVersions, listLessons, publishFourADraft, reorderLessons, restoreLessonVersion, unarchiveLesson, updateFourADraft, updateLesson } from '../controllers/lesson.controller.js';
+import { requireAdmin, requireAuth, requireContentManager, requireRole } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 
 const router = Router();
 router.get('/lessons', requireAuth, listLessons);
 const fourAAnswerLimit = rateLimit({ name: 'four-a-answer', windowMs: 5 * 60 * 1000, max: 120 });
-// History and archive: instructors with Course access only.
-const editor = [requireAuth, requireContentEditor];
+// History, archive and editing: instructor or admin.
+const editor = [requireAuth, requireContentManager];
 router.get('/lessons/archived', ...editor, listArchivedLessons);
 router.get('/lessons/:id/versions', ...editor, listLessonVersions);
 router.get('/lessons/:id/versions/:number', ...editor, getLessonVersion);
@@ -19,8 +19,10 @@ router.post('/lessons/:id/four-a/abstraction/read', requireAuth, requireRole('st
 router.post('/lessons/:id/four-a/:stage/answer', requireAuth, requireRole('student'), fourAAnswerLimit, answerFourAInteraction);
 router.post('/lessons/:id/unarchive', ...editor, unarchiveLesson);
 router.get('/lessons/:id', requireAuth, getLesson);
-router.post('/lessons', requireAuth, requireContentEditor, createLesson);
-router.patch('/lessons/reorder', requireAuth, requireContentEditor, reorderLessons);
-router.patch('/lessons/:id', requireAuth, requireContentEditor, updateLesson);
-router.delete('/lessons/:id', requireAuth, requireContentEditor, deleteLesson);
+router.post('/lessons', requireAuth, requireContentManager, createLesson);
+router.patch('/lessons/reorder', requireAuth, requireContentManager, reorderLessons);
+router.patch('/lessons/:id', requireAuth, requireContentManager, updateLesson);
+router.patch('/lessons/:id/published', requireAuth, requireContentManager, setLessonPublished);
+router.delete('/lessons/:id/permanent', requireAuth, requireAdmin, deleteLessonPermanently);
+router.delete('/lessons/:id', requireAuth, requireContentManager, deleteLesson);
 export default router;

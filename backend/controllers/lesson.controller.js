@@ -1,12 +1,12 @@
 import mongoose from 'mongoose';
 import { normalizeLessonTheme } from '../constants/lessonThemes.js';
-import { Lesson, Mission, Progress, SyllabusVersion } from '../models/index.js';
+import { Lesson, LessonVersion, Mission, Progress, SyllabusVersion } from '../models/index.js';
 import { ARCHIVED_NUMBER_BASE, EDITOR_SELECT, withArchived } from '../models/archivable.js';
 import { withActorNames, withEditorNames } from '../utils/editorNames.js';
 
 /** Staff (instructors) see who created and last edited an item; students never do. */
 const isStaff = (user) => Boolean(user) && user.role !== 'student';
-import { actorOf, assertNotOutdated, cleanChangeNote, currentVersionNumber, getVersion, lessonSnapshot, listVersions, logActivity, recordLessonChange } from '../utils/contentHistory.js';
+import { assertMayRestore, actorOf, assertNotOutdated, cleanChangeNote, currentVersionNumber, getVersion, lessonSnapshot, listVersions, logActivity, recordLessonChange } from '../utils/contentHistory.js';
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { sanitizeLessonHtml } from '../utils/lessonHtml.js';
 import { cleanMediaAssets, forViewer } from '../utils/lessonMedia.js';
@@ -413,6 +413,35 @@ export async function deleteLesson(req, res) {
   res.json({ archived: true, keptMissions: missionCount, renumbered });
 }
 
+/**
+ * DELETE /api/lessons/:id/permanent (admin only). Removes an archived lesson
+ * and its saved versions for good. Refused while missions or student progress remain.
+ */
+export async function deleteLessonPermanently(req, res) {
+  const lesson = await findAnyLesson(req.params.id);
+  if (!lesson.isArchived) throw httpError(409, 'Archive the lesson first. Only an archived lesson can be deleted for good.');
+  const [missions, progress] = await Promise.all([Mission.countDocuments({ lessonId: lesson._id }).setOptions(withArchived), Progress.countDocuments({ lessonId: lesson._id })]);
+  if (missions > 0 || progress > 0) throw httpError(409, 'This lesson still has missions or student progress, so it is kept.');
+  await LessonVersion.deleteMany({ lessonId: lesson._id });
+  await Lesson.deleteOne({ _id: lesson._id });
+  await logActivity({ entityType: 'lesson', entityId: lesson._id, entityTitle: lesson.title, action: 'delete', actor: actorOf(req.user), summary: `Permanently deleted the lesson "${lesson.title}".` });
+  res.json({ deleted: true });
+}
+
+/** PATCH /api/lessons/:id/published  { published: boolean }: publish or unpublish. */
+export async function setLessonPublished(req, res) {
+  const lesson = await findOr404(Lesson, req.params.id, 'Lesson');
+  const published = req.body?.published;
+  if (typeof published !== 'boolean') throw httpError(400, 'published must be true or false.');
+  if (published && lesson.contentFormat === 'four-a') {
+    cleanFourAs(lesson.fourAs ?? {}); // throws a friendly 400 when the 4 A's rules are broken
+  }
+  lesson.isPublished = published;
+  await lesson.save();
+  await logActivity({ entityType: 'lesson', entityId: lesson._id, entityTitle: lesson.title, action: published ? 'publish' : 'unpublish', actor: actorOf(req.user), summary: `${published ? 'Published' : 'Unpublished'} the lesson "${lesson.title}".` });
+  res.json({ _id: lesson._id, isPublished: lesson.isPublished });
+}
+
 /** POST /api/lessons/:id/unarchive: back at the end of its module. */
 export async function unarchiveLesson(req, res) {
   const lesson = await findAnyLesson(req.params.id);
@@ -456,6 +485,7 @@ export async function restoreLessonVersion(req, res) {
   const number = Number(req.params.number);
   const version = await getVersion('lesson', lesson._id, number);
   if (!version) throw httpError(404, 'Version not found.');
+  assertMayRestore(req.user, version);
   const before = lessonSnapshot(lesson);
   lesson.title = version.title || lesson.title;
   lesson.contentBody = cleanContentBody(version.contentBody ?? '');

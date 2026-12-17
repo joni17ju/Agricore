@@ -7,7 +7,7 @@ import { withActorNames, withEditorNames } from '../utils/editorNames.js';
 
 /** Staff (instructors) see who created and last edited an item; students never do. */
 const isStaff = (user) => Boolean(user) && user.role !== 'student';
-import { actorOf, assertNotOutdated, cleanChangeNote, currentVersionNumber, stampEditor, getVersion, listVersions, logActivity, moduleSnapshot, recordModuleChange } from '../utils/contentHistory.js';
+import { assertMayRestore, actorOf, assertNotOutdated, cleanChangeNote, currentVersionNumber, stampEditor, getVersion, listVersions, logActivity, moduleSnapshot, recordModuleChange } from '../utils/contentHistory.js';
 import { studentSyllabusScope } from '../utils/studentSyllabus.js';
 
 /** GET /api/modules */
@@ -108,6 +108,21 @@ export async function deleteModule(req, res) {
   res.json({ archived: true, renumbered });
 }
 
+/**
+ * DELETE /api/modules/:id/permanent (admin only). Removes an archived module
+ * and its saved versions for good. Refused while it still has lessons.
+ */
+export async function deleteModulePermanently(req, res) {
+  const module = await findAnyModule(req.params.id);
+  if (!module.isArchived) throw httpError(409, 'Archive the module first. Only an archived module can be deleted for good.');
+  const lessons = await Lesson.countDocuments({ moduleId: module._id }).setOptions(withArchived);
+  if (lessons > 0) throw httpError(409, `This module still has ${lessons} lesson${lessons === 1 ? '' : 's'} (some may be archived). Delete those first.`);
+  await ModuleVersion.deleteMany({ moduleId: module._id });
+  await Module.deleteOne({ _id: module._id });
+  await logActivity({ entityType: 'module', entityId: module._id, entityTitle: module.title, action: 'delete', actor: actorOf(req.user), summary: `Permanently deleted the module "${module.title}".` });
+  res.json({ deleted: true });
+}
+
 /** POST /api/modules/:id/unarchive: back as the last module. */
 export async function unarchiveModule(req, res) {
   const module = await findAnyModule(req.params.id);
@@ -167,6 +182,7 @@ export async function restoreModuleVersion(req, res) {
   const number = Number(req.params.number);
   const version = await getVersion('module', module._id, number);
   if (!version) throw httpError(404, 'Version not found.');
+  assertMayRestore(req.user, version);
   const before = moduleSnapshot(module);
   module.title = version.title || module.title;
   module.coverImage = version.coverImage ?? null;

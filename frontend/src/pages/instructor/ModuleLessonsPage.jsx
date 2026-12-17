@@ -20,7 +20,7 @@ import HistoryDrawer from '../../components/history/HistoryDrawer.jsx';
 import ArchivedList from '../../components/history/ArchivedList.jsx';
 import ModuleHistoryDrawer from '../../components/history/ModuleHistoryDrawer.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { canEditCourseContent } from '../../utils/contentPermission.js';
+import { canManageCourseContent, isAdminUser } from '../../utils/contentPermission.js';
 import ModuleSharedInfo from '../../components/instructor/ModuleSharedInfo.jsx';
 import { ChangeNoteInput, conflictMessage } from '../../components/history/SaveHelpers.jsx';
 import SyllabusContentNotice, { useSyllabusContent } from '../../components/instructor/SyllabusContentNotice.jsx';
@@ -32,11 +32,12 @@ import { portalBase } from '../../utils/portalBase.js';
 export default function ModuleLessonsPage() {
   const { moduleId } = useParams();
   const { user } = useAuth();
-  const canEdit = canEditCourseContent(user);
+  const canEdit = canManageCourseContent(user);
+  const isAdmin = isAdminUser(user);
   const toast = useToast();
   const navigate = useNavigate();
   const { data: structure, error, isLoading, reload } = useAsync(getCourseStructure, []);
-  const syllabus = useSyllabusContent(canEdit, structure);
+  const syllabus = useSyllabusContent(isAdmin, structure);
   const modulesPath = `${portalBase()}/modules${syllabus.search}`;
   const [addOpen, setAddOpen] = useState(false);
   const [isReordering, setIsReordering] = useState(false);
@@ -91,7 +92,7 @@ export default function ModuleLessonsPage() {
       />
 
       <ModuleSharedInfo module={module} />
-      {canEdit && <SyllabusContentNotice versions={syllabus.data} moduleId={moduleId} version={syllabus.version} />}
+      {isAdmin && <SyllabusContentNotice versions={syllabus.data} moduleId={moduleId} version={syllabus.version} />}
       {!canEdit && <ContentManagedNote />}
 
       <Card title="Lessons" icon="file" actions={<StatusPill tone="green" icon={gameIcon(module.gameType)}>{gameLabel}</StatusPill>}>

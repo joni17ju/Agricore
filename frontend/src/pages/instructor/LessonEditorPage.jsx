@@ -5,7 +5,7 @@ import { useBreadcrumb } from '../../context/BreadcrumbContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
-import { createFourADraft, deleteLesson, getLessonForEditing, publishFourADraft, saveFourADraft, saveLessonMedia, updateLesson } from '../../services/lessonService.js';
+import { createFourADraft, deleteLesson, getLessonForEditing, publishFourADraft, saveFourADraft, saveLessonMedia, setLessonPublished, updateLesson } from '../../services/lessonService.js';
 import { invalidateCourse } from '../../services/serviceContext.js';
 import { ChangeNoteInput, conflictMessage } from '../../components/history/SaveHelpers.jsx';
 import SyllabusContentNotice, { useSyllabusContent } from '../../components/instructor/SyllabusContentNotice.jsx';
@@ -32,7 +32,7 @@ import { normalizeLessonTheme } from '../../constants/lessonThemes.js';
 import ContentManagedNote from '../../components/instructor/ContentManagedNote.jsx';
 import HistoryDrawer from '../../components/history/HistoryDrawer.jsx';
 import { EditorLineFull } from '../../components/instructor/EditorLine.jsx';
-import { canEditCourseContent } from '../../utils/contentPermission.js';
+import { canManageCourseContent, isAdminUser } from '../../utils/contentPermission.js';
 import { missionCode } from '../../utils/format.js';
 import { copyFourAs, FOUR_A_STAGES } from '../../constants/fourAs.js';
 import { FourAInteractionEditor, FourAQuestionsEditor } from '../../components/common/lesson/FourAInteraction.jsx';
@@ -45,12 +45,38 @@ import { portalBase } from '../../utils/portalBase.js';
 const RichTextEditor = lazy(() => import('../../components/instructor/RichTextEditor.jsx'));
 
 /** Step 3: the lesson content editor, opened as its own page. */
+/**
+ * Warns before the page is closed, and before an in-app link is followed,
+ * while there are unsaved changes.
+ */
+function useLeaveWarning(active) {
+  useEffect(() => {
+    if (!active) return undefined;
+    const beforeUnload = (event) => { event.preventDefault(); event.returnValue = ''; };
+    const onClick = (event) => {
+      const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (!link || link.target === '_blank' || link.getAttribute('href').startsWith('#')) return;
+      if (!window.confirm('You have unsaved changes. Leave this page and lose them?')) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    window.addEventListener('beforeunload', beforeUnload);
+    document.addEventListener('click', onClick, true);
+    return () => {
+      window.removeEventListener('beforeunload', beforeUnload);
+      document.removeEventListener('click', onClick, true);
+    };
+  }, [active]);
+}
+
 export default function LessonEditorPage() {
   const { moduleId, lessonId } = useParams();
   const { user } = useAuth();
-  const canEdit = canEditCourseContent(user);
+  const canEdit = canManageCourseContent(user);
+  const isAdmin = isAdminUser(user);
   const { data: structure, error, isLoading, reload } = useAsync(getCourseStructure, []);
-  const syllabus = useSyllabusContent(canEdit, structure);
+  const syllabus = useSyllabusContent(isAdmin, structure);
   const toast = useToast();
   const navigate = useNavigate();
   const modulesPath = `${portalBase()}/modules${syllabus.search}`;
@@ -85,7 +111,7 @@ export default function LessonEditorPage() {
 
   return (
     <div className="page">
-      {canEdit && <SyllabusContentNotice versions={syllabus.data} moduleId={moduleId} lessonId={lessonId} version={syllabus.version} />}
+      {isAdmin && <SyllabusContentNotice versions={syllabus.data} moduleId={moduleId} lessonId={lessonId} version={syllabus.version} />}
       <LessonWorkspace
         key={lessonEntry.lesson._id}
         structure={curriculum}
@@ -107,7 +133,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
   const { module } = moduleEntry;
   const { lesson, missions } = lessonEntry;
   // Without course content editing the lesson opens on Preview only.
-  const canEdit = canEditCourseContent(user);
+  const canEdit = canManageCourseContent(user);
   const showFigures = SHOW_FIGURE_TOOLS || scoped;
   const [tab, setTab] = useState(canEdit ? 'content' : 'preview');
   const [title, setTitle] = useState(lesson.fourAsDraft?.title ?? lesson.title);
@@ -130,6 +156,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
   const [previewTheme, setPreviewTheme] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmUnpublish, setConfirmUnpublish] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   // An open mission editor with unsaved edits; switching tabs would unmount it.
   const [missionDirty, setMissionDirty] = useState(false);
@@ -142,6 +169,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
   const isDirty = isFourA
     ? draftRevision !== null && JSON.stringify(draftValue) !== JSON.stringify(savedDraft)
     : html !== lesson.contentBody || title !== lesson.title || theme !== savedTheme;
+  useLeaveWarning(isDirty || missionDirty);
   const changeTab = (next) => {
     if (tab === 'missions' && next !== 'missions' && missionDirty) setPendingTab(next);
     else if (isFourA && draftRevision !== null && isDirty && next === 'media') setPendingTab(next);
@@ -352,6 +380,16 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
     }));
   };
 
+  const togglePublished = async (published) => {
+    try {
+      await setLessonPublished(lesson._id, published);
+      toast.success(published ? 'The lesson is published. Students can see it.' : 'The lesson is unpublished. Students no longer see it.');
+      onChanged();
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
   const remove = async () => {
     try {
       const result = await deleteLesson(lesson._id);
@@ -391,7 +429,9 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
             {!isFourA && lesson.isPublished !== false && <Button variant="secondary" size="sm" icon="layers" onClick={startFourADraft}>Start 4 A’s conversion</Button>}
             {isFourA && lesson.isPublished !== false && draftRevision === null && <Button variant="secondary" size="sm" icon="edit" onClick={startFourADraft}>Start a new 4 A’s draft</Button>}
             <Button variant="secondary" size="sm" icon="clock" onClick={() => setHistoryOpen(true)} disabled={isDirty} title={isDirty ? 'Save or discard your changes first' : undefined}>History</Button>
-            {!scoped && <Button variant="ghost" size="sm" icon="trash" onClick={() => setConfirmDelete(true)}>Archive</Button>}
+            {(!isFourA || draftRevision === null) && !scoped && lesson.isPublished !== false && <Button variant="secondary" size="sm" icon="eye-off" onClick={() => setConfirmUnpublish(true)} disabled={isDirty}>Unpublish</Button>}
+            {(!isFourA || draftRevision === null) && !scoped && lesson.isPublished === false && <Button variant="secondary" size="sm" icon="check-circle" onClick={() => togglePublished(true)} disabled={isDirty}>Publish</Button>}
+            {!scoped && <Button variant="ghost" size="sm" icon="trash" onClick={() => (isDirty ? toast.error('Save your changes before archiving.') : setConfirmDelete(true))}>Archive</Button>}
           </div>
         )}
       </div>
@@ -625,6 +665,15 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
           }}
         />
       )}
+
+      <ConfirmDialog
+        isOpen={confirmUnpublish}
+        onClose={() => setConfirmUnpublish(false)}
+        onConfirm={() => { setConfirmUnpublish(false); togglePublished(false); }}
+        title="Unpublish this lesson?"
+        message="Students will no longer see this lesson until you publish it again. Nothing is deleted."
+        confirmLabel="Unpublish lesson"
+      />
 
       <ConfirmDialog
         isOpen={confirmDelete}

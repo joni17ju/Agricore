@@ -144,6 +144,13 @@ export async function deleteLesson(lessonId) {
   return result;
 }
 
+/** Publish or unpublish a lesson. Students stop seeing an unpublished lesson. */
+export async function setLessonPublished(lessonId, published) {
+  const result = await api.patch(`/lessons/${lessonId}/published`, { published });
+  invalidateCourse();
+  return result;
+}
+
 function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

@@ -61,3 +61,10 @@ export async function downloadCsv(path, name) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/** Admin only: remove an archived module or lesson and its versions for good. */
+export async function deletePermanently(kind, id) {
+  const result = await api.del(`${base(kind)}/${id}/permanent`);
+  invalidateCourse();
+  return result;
+}

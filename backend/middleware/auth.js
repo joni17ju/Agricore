@@ -155,6 +155,18 @@ export function requireContentEditor(req, res, next) {
 }
 
 /**
+ * Course Content (modules, lessons, missions, history, archive): instructor
+ * or admin. Permanent delete, game rules and the syllabus stay admin only.
+ */
+export function requireContentManager(req, res, next) {
+  if (!req.user) return next(httpError(401, 'Authentication required.'));
+  if (req.user.role !== 'instructor' && req.user.role !== 'admin') {
+    return next(httpError(403, 'Only an instructor or the administrator can manage course content.'));
+  }
+  return next();
+}
+
+/**
  * Students may only read their own records; instructors may read
  * anyone's. Used on the student-scoped query routes.
  */
