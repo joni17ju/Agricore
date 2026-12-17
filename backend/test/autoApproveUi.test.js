@@ -156,7 +156,7 @@ const MINE = (_b, calls) => {
   const on = calls.filter((c) => c.path === '/sections/secA/auto-approve').map((c) => c.body.autoApproveStudents).pop() ?? false;
   return { status: 200, body: [
     { _id: 'secA', sectionName: 'BSA 1-A', isOpen: true, isTemporary: false, studentCount: 30, activeStudentCount: 30, pendingCount: 0, autoApproveStudents: on, schoolYear: { name: 'A.Y. 2026-2027', isCurrent: true } },
-    { _id: 'secB', sectionName: 'BSA 1-B', isOpen: true, isTemporary: false, studentCount: 2, activeStudentCount: 2, pendingCount: 1, autoApproveStudents: true, schoolYear: { name: 'A.Y. 2026-2027', isCurrent: true } },
+    { _id: 'secB', sectionName: 'BSA 1-B', isOpen: true, isTemporary: false, studentCount: 2, activeStudentCount: 2, pendingCount: 1, autoApproveStudents: true, requireSectionPassword: false, schoolYear: { name: 'A.Y. 2026-2027', isCurrent: true } },
   ] };
 };
 
@@ -189,14 +189,17 @@ describe('approve students automatically (browser)', { skip: !CHROME && 'Chrome 
       await styled(page);
       await waitText(page, 'Approve students automatically');
       const read = () => page.evaluate(() => [...document.querySelectorAll('[role="switch"]')].map((b) => ({ checked: b.getAttribute('aria-checked'), text: b.innerText.replace(/\s+/g, ' ').trim(), h: b.getBoundingClientRect().height })));
-      let state = await read();
+      let state = (await read()).filter((x) => x.text.startsWith('Approve'));
+      const all = await read();
+      assert.deepEqual(all.filter((x) => x.text.startsWith('Require')).map((x) => [x.checked, x.text]), [['true', 'Require a section password On'], ['false', 'Require a section password Off']]);
+      assert.ok(all.every((x) => x.h >= 48), 'every switch is a 48px target');
       assert.deepEqual(state.map((s) => [s.checked, s.text]), [['false', 'Approve students automatically Off'], ['true', 'Approve students automatically On']]);
       assert.ok(state.every((s) => s.h >= 48), 'a 48px target');
       const text = await textOf(page);
       assert.ok(text.includes('Students who enter the correct section password join right away. Turn this off to approve each student yourself.'));
       assert.ok(text.includes('You approve each student') && text.includes('Auto approve on'), 'the state chips');
       await page.click('[role="switch"][aria-checked="false"]');
-      await page.waitForFunction(() => document.querySelectorAll('[role="switch"][aria-checked="true"]').length === 2);
+      await page.waitForFunction(() => document.querySelectorAll('[role="switch"][aria-checked="true"]').length === 3);
       const calls = await page.evaluate(() => window.__calls.filter((c) => c.method === 'PUT'));
       assert.deepEqual(calls.map((c) => [c.path, c.body]), [['/sections/secA/auto-approve', { autoApproveStudents: true }]]);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, 'nothing scrolls sideways');
@@ -229,6 +232,30 @@ describe('approve students automatically (browser)', { skip: !CHROME && 'Chrome 
       await page.close();
     });
   }
+
+  test('a section with no password needed: no box, nothing sent', async () => {
+    const { page } = await open('register', [
+      ['GET', '/sections/options', () => ({ status: 200, body: [{ _id: 'secA', sectionName: 'BSA 1-A', instructorName: 'Prof. Ana Reyes', requiresPassword: false }] })],
+      ['POST', '/auth/register', () => ({ status: 201, body: { requiresApproval: true, token: null, user: { _id: 'u1', status: 'pending' } } })],
+    ], { width: 360 });
+    await waitText(page, 'Select account type');
+    await (await field(page, 'First name')).type('Rosa');
+    await (await field(page, 'Last name')).type('Lim');
+    await (await field(page, 'Email address')).type('rosa@dorsu.edu.ph');
+    await (await field(page, 'Account type')).select('student');
+    await waitText(page, 'School ID number');
+    await (await field(page, 'School ID number')).type('2026-1001');
+    await (await field(page, 'Section')).select('secA');
+    await (await field(page, 'Password')).type('my rice field 2026');
+    await (await field(page, 'Confirm password')).type('my rice field 2026');
+    await page.click('.terms-check input');
+    assert.ok(!(await textOf(page)).includes('Ask your instructor for this password.'), 'no section password box');
+    await clickButton(page, 'Create account');
+    await waitText(page, 'Request sent');
+    const sentBody = await page.evaluate(() => window.__calls.find((c) => c.path === '/auth/register').body);
+    assert.ok(!sentBody.sectionPassword, 'no section password sent');
+    await page.close();
+  });
 
   test('the waiting screen stays when the section is not auto approved', async () => {
     const { page } = await open('register', [

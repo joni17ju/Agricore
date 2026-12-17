@@ -9,6 +9,7 @@ import {
   listSections,
   listUnassignedSections,
   setAutoApprove,
+  setRequirePassword,
   setSectionPassword,
   updateSection,
 } from '../controllers/section.controller.js';
@@ -30,6 +31,7 @@ router.post('/sections/:id/claim', requireAuth, requireRole('instructor'), passw
 router.get('/sections/:id', requireAuth, getSection);
 router.post('/sections', requireAuth, requireRole('instructor'), createSection);
 router.put('/sections/:id/password', requireAuth, requireRole('instructor'), passwordChangeLimit, setSectionPassword);
+router.put('/sections/:id/require-password', requireAuth, requireRole('instructor'), setRequirePassword);
 router.put('/sections/:id/auto-approve', requireAuth, requireRole('instructor'), setAutoApprove);
 router.patch('/sections/:id', requireAuth, requireRole('instructor'), updateSection);
 router.delete('/sections/:id', requireAuth, requireRole('instructor'), deleteSection);

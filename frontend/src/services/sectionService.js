@@ -80,6 +80,11 @@ export function listMySections() {
   return api.get('/sections/mine');
 }
 
+/** Turns "Require a section password" on or off for one section (the password itself is kept). */
+export function setRequirePassword(sectionId, requireSectionPassword) {
+  return api.put(`/sections/${sectionId}/require-password`, { requireSectionPassword: Boolean(requireSectionPassword) });
+}
+
 /** Turns "Approve students automatically" on or off for one section. */
 export function setAutoApprove(sectionId, autoApproveStudents) {
   return api.put(`/sections/${sectionId}/auto-approve`, { autoApproveStudents: Boolean(autoApproveStudents) });

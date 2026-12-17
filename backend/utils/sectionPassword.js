@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import { SALT_ROUNDS } from '../constants/auth.js';
 import { Section, User } from '../models/index.js';
 import { httpError } from './http.js';
+import { sectionYearFilter } from './terms.js';
 
 /**
  * Section passwords (join passwords), like a class join code.
@@ -111,6 +112,29 @@ export async function instructorReady(section) {
   if (!section?.instructorId) return true;
   const teacher = await User.findById(section.instructorId).select('status emailVerified').lean();
   return Boolean(teacher && teacher.status === 'active' && teacher.emailVerified !== false);
+}
+
+/** True unless the section's instructor turned the section password off. */
+export const needsSectionPassword = (section) => section?.requireSectionPassword !== false;
+
+export const SECTION_NOT_OPEN = 'That section is not open for new students.';
+
+/**
+ * The section a student asked to join. A section that needs its password goes
+ * through verifySectionJoin exactly as before. A section with the password
+ * turned off needs no password (one sent is ignored) but must still be of the
+ * current batch and have an instructor who is ready.
+ */
+export async function resolveSectionJoin({ sectionId, password, address }) {
+  const settings = await Section.findById(sectionId).select('requireSectionPassword').lean();
+  if (!settings || needsSectionPassword(settings)) return verifySectionJoin({ sectionId, password, address });
+  const section = await Section.findOne({ _id: sectionId, ...(await sectionYearFilter()) });
+  if (!section || !(await instructorReady(section))) {
+    const error = httpError(400, SECTION_NOT_OPEN);
+    error.code = 'section_not_open';
+    throw error;
+  }
+  return section;
 }
 
 /**

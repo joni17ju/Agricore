@@ -30,6 +30,14 @@ const sectionSchema = new Schema(
      * an instructor with course access (PUT /api/sections/:id/auto-approve).
      */
     autoApproveStudents: { type: Boolean, default: false },
+    /*
+     * When false, students join without the section password (the hash and its
+     * settings are kept, so turning it on again needs no new password). A
+     * missing value counts as true. PUT /api/sections/:id/require-password.
+     */
+    requireSectionPassword: { type: Boolean, default: true },
+    requirePasswordUpdatedAt: { type: Date, default: null },
+    requirePasswordUpdatedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     autoApproveUpdatedAt: { type: Date, default: null },
     autoApproveUpdatedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     isSeedData: { type: Boolean, default: false },

@@ -13,6 +13,7 @@ import {
   listSectionsWithDetails,
   listUnassignedSections,
   setAutoApprove,
+  setRequirePassword,
   setSectionPassword,
   updateSection,
 } from '../../services/sectionService.js';
@@ -37,12 +38,11 @@ const registerUrl = () => `${window.location.origin}/register`;
  * instructions". The section password is never shown after it is saved.
  */
 /**
- * The "Approve students automatically" switch of one section: a 48px button
- * with a visible On or Off label (never color alone).
+ * One on or off setting of a section: a 48px button with a visible On or Off
+ * label (never color alone) and one helper line.
  */
-function AutoApproveSwitch({ section, busy, onToggle }) {
-  const on = section.autoApproveStudents === true;
-  const helpId = `auto-help-${section._id}`;
+function SettingSwitch({ id, label, help, on, busy, onToggle }) {
+  const helpId = `${id}-help`;
   return (
     <div className="my-sections__auto">
       <button
@@ -52,18 +52,18 @@ function AutoApproveSwitch({ section, busy, onToggle }) {
         aria-describedby={helpId}
         className={`auto-switch ${on ? 'is-on' : ''}`}
         disabled={busy}
-        onClick={() => onToggle(section, !on)}
+        onClick={() => onToggle(!on)}
       >
         <span className="auto-switch__track" aria-hidden="true"><span className="auto-switch__knob" /></span>
-        <span className="auto-switch__label">Approve students automatically</span>{' '}
+        <span className="auto-switch__label">{label}</span>{' '}
         <span className="auto-switch__state">{on ? 'On' : 'Off'}</span>
       </button>
-      <p className="auto-switch__help" id={helpId}>Students who enter the correct section password join right away. Turn this off to approve each student yourself.</p>
+      <p className="auto-switch__help" id={helpId}>{help}</p>
     </div>
   );
 }
 
-function MySections({ mine, unassigned, onCreate, onChangePassword, onClaim, onToggleAuto, autoBusy }) {
+function MySections({ mine, unassigned, onCreate, onChangePassword, onClaim, onToggleAuto, onTogglePassword, autoBusy }) {
   const toast = useToast();
   const copy = async (section) => {
     const text = joinInstructions(formatSectionLabel(section), registerUrl());
@@ -97,7 +97,10 @@ function MySections({ mine, unassigned, onCreate, onChangePassword, onClaim, onT
                   {s.studentCount} student{s.studentCount === 1 ? '' : 's'}
                   {s.pendingCount > 0 ? ` · ${s.pendingCount} waiting` : ''}
                 </small>
-                <span className={`auto-chip ${s.autoApproveStudents ? 'is-on' : ''}`}>{s.autoApproveStudents ? 'Auto approve on' : 'You approve each student'}</span>
+                <span className="my-sections__chips">
+                  <span className={`auto-chip ${s.requireSectionPassword !== false ? 'is-on' : ''}`}>{s.requireSectionPassword !== false ? 'Password required' : 'No password needed'}</span>
+                  <span className={`auto-chip ${s.autoApproveStudents ? 'is-on' : ''}`}>{s.autoApproveStudents ? 'Auto approve on' : 'You approve each student'}</span>
+                </span>
               </div>
               <span className={`section-status ${s.isOpen ? 'is-open' : 'is-closed'}`}>
                 <span className="section-status__dot" aria-hidden="true" />
@@ -112,7 +115,22 @@ function MySections({ mine, unassigned, onCreate, onChangePassword, onClaim, onT
                   Copy join instructions
                 </Button>
               </div>
-              <AutoApproveSwitch section={s} busy={autoBusy === s._id} onToggle={onToggleAuto} />
+              <SettingSwitch
+                id={`require-${s._id}`}
+                label="Require a section password"
+                help="When this is off, students join without typing the section password. Your password is kept, so you can turn it on again."
+                on={s.requireSectionPassword !== false}
+                busy={autoBusy === s._id}
+                onToggle={(value) => onTogglePassword(s, value)}
+              />
+              <SettingSwitch
+                id={`auto-${s._id}`}
+                label="Approve students automatically"
+                help="Students who enter the correct section password join right away. Turn this off to approve each student yourself."
+                on={s.autoApproveStudents === true}
+                busy={autoBusy === s._id}
+                onToggle={(value) => onToggleAuto(s, value)}
+              />
             </li>
           ))}
         </ul>
@@ -150,6 +168,18 @@ export default function SectionsPage() {
   const mine = useAsync(listMySections, []);
   const [autoBusy, setAutoBusy] = useState(null);
   const autoToast = useToast();
+  const togglePassword = async (section, value) => {
+    setAutoBusy(section._id);
+    try {
+      await setRequirePassword(section._id, value);
+      autoToast.success(value ? `Students need the section password again to join ${formatSectionLabel(section, { inline: true })}.` : `Students can join ${formatSectionLabel(section, { inline: true })} without the section password.`);
+      mine.reload();
+    } catch (error) {
+      autoToast.error(error.message || 'We could not change that. Try again.');
+    } finally {
+      setAutoBusy(null);
+    }
+  };
   const toggleAuto = async (section, value) => {
     setAutoBusy(section._id);
     try {
@@ -211,6 +241,7 @@ export default function SectionsPage() {
           onChangePassword={(section) => setModal({ type: 'password', section })}
           onClaim={(section) => setModal({ type: 'claim', section })}
           onToggleAuto={toggleAuto}
+          onTogglePassword={togglePassword}
           autoBusy={autoBusy}
         />
       )}

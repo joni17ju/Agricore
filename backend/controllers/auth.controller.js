@@ -12,7 +12,7 @@ import { accountKeyOf, demoSkipEnabled, loginGuard, tooManyAttemptsMessage } fro
 import { notifyAccountReady, notifyAccountRequest } from '../utils/notify.js';
 import { queueApprovalEmail } from '../utils/approvalEmail.js';
 import { sectionYearFilter } from '../utils/terms.js';
-import { verifySectionJoin } from '../utils/sectionPassword.js';
+import { resolveSectionJoin } from '../utils/sectionPassword.js';
 import { TOO_MANY_TEACHER_REQUESTS, teacherRequestFields, teacherRequestGuard } from '../utils/teacherRequest.js';
 import { awaitingEmailCode, canDeliverCodes, defaultContentEdit, emailDomainAllowed, maskEmail, sendVerificationCode } from '../utils/instructorVerification.js';
 import { unverifiedLoginError } from './emailVerification.controller.js';
@@ -185,7 +185,7 @@ export async function register(req, res) {
   if (isBlankValue(sectionId)) throw httpError(400, 'Select your section.');
   let section;
   try {
-    section = await verifySectionJoin({ sectionId: toObjectId(sectionId, 'section id'), password: sectionPassword, address: req.ip });
+    section = await resolveSectionJoin({ sectionId: toObjectId(sectionId, 'section id'), password: sectionPassword, address: req.ip });
   } catch (error) {
     if (error.retryAfter) res.set('Retry-After', String(error.retryAfter));
     throw error;

@@ -115,6 +115,8 @@ export default function RegisterForm({ onSuccess, onPendingApproval, onAccountRe
   const allSections = sections.data ?? [];
   const noneOpen = !sections.isLoading && !sections.error && allSections.length === 0;
   const chosen = isStudent ? allSections.find((s) => s._id === form.sectionId && isOpenSection(s)) ?? null : null;
+  // The instructor may turn the section password off for a while: then no box and nothing to type.
+  const needsPassword = chosen?.requiresPassword !== false;
   // Sections with no instructor: a new instructor may name one as their first section to claim it.
   const claimable = allSections.filter((s) => s.claimable);
   // The batch new sections and students join: the current school year (the list holds only its sections).
@@ -196,7 +198,7 @@ export default function RegisterForm({ onSuccess, onPendingApproval, onAccountRe
       const result = await register({
         ...form,
         role,
-        sectionPassword: isStudent ? sectionPassword : undefined,
+        sectionPassword: isStudent && needsPassword ? sectionPassword : undefined,
         acceptedTerms: true,
         termsVersion: TERMS_VERSION,
       });
@@ -241,7 +243,7 @@ export default function RegisterForm({ onSuccess, onPendingApproval, onAccountRe
       return;
     }
     setErrors({});
-    if (isStudent && form.sectionPassword === '') {
+    if (isStudent && needsPassword && form.sectionPassword === '') {
       setDialog({ open: true, password: '', error: '' });
       return;
     }
@@ -419,7 +421,7 @@ export default function RegisterForm({ onSuccess, onPendingApproval, onAccountRe
               </div>
 
               {/* Option 1: the box appears as soon as a section is chosen. */}
-              {chosen && (
+              {chosen && needsPassword && (
                 <Reveal key={`section-password-${chosen._id}`}>
                   <div className="login-field">
                     <TextInput

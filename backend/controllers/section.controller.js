@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import { Section, User } from '../models/index.js';
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { sectionIdsOf, unassignedSectionIds } from '../utils/instructorSections.js';
-import { assertGoodSectionPassword, sectionPasswordFields } from '../utils/sectionPassword.js';
+import { assertGoodSectionPassword, needsSectionPassword, sectionPasswordFields } from '../utils/sectionPassword.js';
 import { assertSectionNameFree, cleanSectionName, createSectionFor } from '../utils/sectionSetup.js';
 import { sectionYearFilter } from '../utils/terms.js';
 import { Term } from '../models/index.js';
@@ -38,7 +38,7 @@ export async function listSections(req, res) {
  */
 export async function listSectionOptions(req, res) {
   // The sections of the current school year: open ones can be joined; the others show as "not open yet".
-  const sections = await Section.find(await sectionYearFilter()).select('sectionName instructorId joinPasswordSetAt termId').sort({ sectionName: 1 }).lean();
+  const sections = await Section.find(await sectionYearFilter()).select('sectionName instructorId joinPasswordSetAt termId requireSectionPassword').sort({ sectionName: 1 }).lean();
   const unassigned = new Set((await unassignedSectionIds({ currentYearOnly: true })).map(String));
   const ids = sections.map((s) => s._id);
   const instructors = await User.find({
@@ -60,7 +60,9 @@ export async function listSectionOptions(req, res) {
     schoolYear: years[i],
     instructorName: nameFor(section),
     // Open only with a password and, when it names an instructor, one who is active with a confirmed email.
-    isOpen: Boolean(section.joinPasswordSetAt) && (!section.instructorId || instructors.some((u) => String(u._id) === String(section.instructorId))),
+    isOpen: (needsSectionPassword(section) ? Boolean(section.joinPasswordSetAt) : true) && (!section.instructorId || instructors.some((u) => String(u._id) === String(section.instructorId))),
+    // False when the instructor turned the section password off: the form hides the box.
+    requiresPassword: needsSectionPassword(section),
     // No instructor looks after it: a new instructor may claim it.
     claimable: unassigned.has(String(section._id)),
   })));
@@ -153,7 +155,43 @@ export async function listMySections(req, res) {
     activeStudentCount: count(s._id, 'active'),
     pendingCount: count(s._id, 'pending'),
     autoApproveStudents: s.autoApproveStudents === true,
+    requireSectionPassword: needsSectionPassword(s),
   }))));
+}
+
+/** The section a caller may change a setting of: their own, or any with course access. Else 404. */
+async function settingsSection(req) {
+  const id = toObjectId(req.params.id, 'section id');
+  const mine = await sectionIdsOf(req.user);
+  if (!mine.includes(String(id)) && !canEditCourseContent(req.user)) throw httpError(404, 'Section not found.');
+  const section = await Section.findById(id);
+  if (!section) throw httpError(404, 'Section not found.');
+  return section;
+}
+
+/**
+ * PUT /api/sections/:id/require-password { requireSectionPassword: boolean }
+ *
+ * Turns "Require a section password" on or off. The stored password is kept,
+ * so turning it on again needs no new one. Logged (who and when, never a password).
+ */
+export async function setRequirePassword(req, res) {
+  const value = req.body?.requireSectionPassword;
+  if (typeof value !== 'boolean') throw httpError(400, 'Send requireSectionPassword as true or false.');
+  const section = await settingsSection(req);
+  if (needsSectionPassword(section) !== value) {
+    await Section.updateOne({ _id: section._id }, { $set: { requireSectionPassword: value, requirePasswordUpdatedAt: new Date(), requirePasswordUpdatedBy: req.user._id } });
+    await logActivity({
+      entityType: 'section',
+      entityId: section._id,
+      entityTitle: section.sectionName,
+      action: value ? 'require-password-on' : 'require-password-off',
+      actor: actorOf(req.user),
+      summary: `${value ? 'Turned on' : 'Turned off'} "Require a section password" for ${await sectionLabelById(section._id, { inline: true })}.`,
+      changedFields: ['requireSectionPassword'],
+    });
+  }
+  res.json({ _id: section._id, requireSectionPassword: value });
 }
 
 /**
