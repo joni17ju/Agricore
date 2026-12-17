@@ -53,7 +53,7 @@ export default function DataTable({
             <tr>
               {selectable && (
                 <th className="data-table__check">
-                  <input type="checkbox" checked={allVisibleSelected} onChange={toggleAll} aria-label="Select all rows" />
+                  <label className="data-table__checkhit"><input type="checkbox" checked={allVisibleSelected} onChange={toggleAll} aria-label="Select all rows" /></label>
                 </th>
               )}
               {columns.map((column) => (
@@ -78,7 +78,7 @@ export default function DataTable({
                 >
                   {selectable && (
                     <td className="data-table__check" onClick={(event) => event.stopPropagation()}>
-                      <input type="checkbox" checked={selectedKeys?.has(key) ?? false} onChange={() => toggleRow(key)} aria-label="Select row" />
+                      <label className="data-table__checkhit"><input type="checkbox" checked={selectedKeys?.has(key) ?? false} onChange={() => toggleRow(key)} aria-label="Select row" /></label>
                     </td>
                   )}
                   {columns.map((column) => (

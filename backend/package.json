@@ -36,7 +36,8 @@
     "check:lesson-animations": "node scripts/check-lesson-animations.js",
     "migrate:lessons-4as": "node scripts/migrate-lessons-4as.js",
     "check:mission-gate": "node scripts/check-mission-gate.js",
-    "check:lesson-content": "node scripts/check-lesson-content.js"
+    "check:lesson-content": "node scripts/check-lesson-content.js",
+    "check:responsive": "node scripts/check-responsive.js"
   },
   "engines": {
     "node": "24.x"

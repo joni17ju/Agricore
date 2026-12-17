@@ -17,7 +17,7 @@
 .banner-tile:nth-child(2) { animation-delay: 90ms; }
 .banner-tile:nth-child(3) { animation-delay: 180ms; }
 .banner-tile strong { font-size: var(--text-2xl); line-height: 1.1; }
-.banner-tile span { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+.banner-tile span { font-size: 0.875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
 .banner-tile--risk { background: var(--red-100); color: var(--red-600); }
 @media (max-width: 640px) { .instructor-banner { padding: var(--space-5); } .instructor-banner__tiles { width: 100%; } .banner-tile { flex: 1; min-width: 0; } }
 
@@ -116,7 +116,7 @@
 .manage-list__text small { font-size: var(--text-xs); color: var(--text-muted); }
 .module-workspace__head { display: flex; align-items: center; gap: var(--space-4); }
 .module-workspace__head h2 { font-size: var(--text-xl); }
-.code-input { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 0.8rem; line-height: 1.5; white-space: pre; min-height: 260px; }
+.code-input { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 0.875rem; line-height: 1.5; white-space: pre; min-height: 260px; }
 
 /* "Figures and photos" (MediaManager.jsx): one compact card per figure. */
 .figures-manager__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
@@ -126,12 +126,12 @@
 .figure-card.is-empty { background: var(--surface-muted, var(--surface)); }
 .figure-card__media { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
 .figure-card__img { display: block; width: 160px; height: 120px; object-fit: cover; border-radius: var(--radius-sm, 6px); background: var(--border); }
-.figure-card__video { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; width: 160px; height: 120px; border-radius: var(--radius-sm, 6px); background: #0e1812; color: #fff; font-size: 0.8rem; }
+.figure-card__video { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; width: 160px; height: 120px; border-radius: var(--radius-sm, 6px); background: #0e1812; color: #fff; font-size: 0.875rem; }
 .figure-card__empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; width: 160px; min-height: 120px; padding: 0.5rem; border: 2px dashed var(--border-strong, var(--border)); border-radius: var(--radius-sm, 6px); text-align: center; }
-.figure-card__link-btn { min-height: 44px; padding: 0 0.25rem; border: 0; background: none; color: var(--forest); font: inherit; font-size: 0.8rem; text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; }
+.figure-card__link-btn { min-height: 44px; padding: 0 0.25rem; border: 0; background: none; color: var(--forest); font: inherit; font-size: 0.875rem; text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; }
 .figure-card__body { display: grid; gap: var(--space-2); min-width: 0; }
 .figure-card__body .field { margin: 0; }
-.figure-card__hidden-note { display: inline-flex; align-items: center; gap: 0.35rem; justify-self: start; margin: 0; padding: 0.2rem 0.55rem; border-radius: 999px; background: var(--warning-bg, #fdf3dc); color: var(--warning-strong, #7a4b00); font-size: 0.78rem; font-weight: 600; }
+.figure-card__hidden-note { display: inline-flex; align-items: center; gap: 0.35rem; justify-self: start; margin: 0; padding: 0.2rem 0.55rem; border-radius: 999px; background: var(--warning-bg, #fdf3dc); color: var(--warning-strong, #7a4b00); font-size: 0.875rem; font-weight: 600; }
 .figure-card__link-form { display: grid; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-sm, 6px); background: var(--surface-muted, transparent); }
 .figure-card__actions { display: flex; flex-direction: column; align-items: stretch; gap: 0.25rem; }
 .figure-card__actions .icon-btn,
@@ -244,7 +244,9 @@ a.module-card:hover .module-card__edit { transform: scale(1.12); background: var
 }
 .lesson-row:hover .lesson-row__edit { background: var(--green-100); color: var(--green-700); }
 @media (max-width: 560px) {
-  .lesson-row { padding: var(--space-3); }
+  .lesson-row { padding: var(--space-3); gap: var(--space-2); }
+  /* The whole row is the link: the pencil only takes room from the text on phones. */
+  .lesson-row__edit { display: none; }
   .lesson-row__text strong { font-size: var(--text-sm); }
 }
 
@@ -319,7 +321,7 @@ a.module-card:hover .module-card__edit { transform: scale(1.12); background: var
 .rte__tool:disabled { opacity: 0.35; cursor: not-allowed; }
 .rte__tool.is-active { background: var(--green-700); color: var(--white); }
 .rte__tool--wide { padding: 0 10px; }
-.rte__tool small { font-size: 0.6rem; font-weight: 800; }
+.rte__tool small { font-size: 0.875rem; font-weight: 800; }
 .rte__divider { width: 1px; height: 20px; margin: 0 4px; background: var(--border-strong); }
 /* ───────── Colour buttons (highlight, text colour) ───────── */
 /* One control drawn as two halves: apply the last colour | open the menu. */
@@ -353,7 +355,7 @@ a.module-card:hover .module-card__edit { transform: scale(1.12); background: var
 }
 .color-menu__body { display: flex; flex-direction: column; gap: 8px; }
 .color-menu__grid { display: grid; grid-template-columns: repeat(var(--cols, 6), 26px); gap: 6px; }
-.color-menu__heading { display: block; margin-bottom: 6px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); }
+.color-menu__heading { display: block; margin-bottom: 6px; font-size: 0.875rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); }
 .color-menu__section { padding-top: 8px; border-top: 1px solid var(--border); }
 .color-menu__empty { margin: 0; font-size: var(--text-xs); color: var(--text-subtle); }
 .color-menu__row {
@@ -847,7 +849,8 @@ a.module-card:hover .module-card__edit { transform: scale(1.12); background: var
 .game-picker { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: var(--space-2); }
 .game-picker__legend { padding: 0; margin-bottom: 2px; }
 .game-picker__help { margin: 0; }
-.game-picker__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-2); }
+/* Wide enough cards that the description never shrinks to a word per line. */
+.game-picker__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--space-2); }
 .game-card { position: relative; display: flex; align-items: flex-start; gap: var(--space-3); min-height: 44px; padding: var(--space-3); padding-right: 40px; border: 1.5px solid var(--border, #d9e2d5); border-radius: var(--radius-md, 10px); background: var(--surface, #fff); cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease; }
 .game-card:hover { border-color: var(--green-300, #9fd39a); }
 .game-card__input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
@@ -856,7 +859,7 @@ a.module-card:hover .module-card__edit { transform: scale(1.12); background: var
 .game-card__art { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--green-100, #e3f3df); color: var(--green-700, #237032); }
 .game-card__text { display: grid; gap: 2px; min-width: 0; }
 .game-card__name { font-weight: 700; color: var(--text); }
-.game-card__desc { font-size: 0.85rem; line-height: 1.35; color: var(--text-muted, #556); }
+.game-card__desc { font-size: 0.875rem; line-height: 1.35; color: var(--text-muted, #556); }
 .game-card__check { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--border, #d9e2d5); background: var(--surface, #fff); color: #fff; }
 .game-card.is-selected .game-card__check { background: var(--green-600, #2b8a3e); border-color: var(--green-600, #2b8a3e); }
 .game-picker:disabled .game-card { cursor: not-allowed; }

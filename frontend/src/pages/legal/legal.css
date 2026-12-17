@@ -79,7 +79,7 @@
 .legal__hero > * { max-width: 70ch; }
 .legal__kicker {
   margin: 0 0 var(--space-2);
-  font-size: 0.74rem;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -134,7 +134,7 @@
 .legal__toc-drop { display: none; }
 .legal__toc-label {
   margin: 0 0 var(--space-3);
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -223,7 +223,7 @@
   transition: border-color 150ms ease;
 }
 .legal__other:hover { border-color: var(--forest); text-decoration: none; }
-.legal__other-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--forest-muted); }
+.legal__other-label { font-size: 0.875rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--forest-muted); }
 .legal__other-title { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-serif); font-size: 1.15rem; font-weight: 600; color: var(--forest-deep); }
 .legal__top {
   display: inline-flex;

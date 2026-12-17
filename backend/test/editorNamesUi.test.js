@@ -138,7 +138,8 @@ describe('who created and last edited, on screen', { skip: !CHROME && 'Chrome is
       assert.equal(info.over, 0);
       assert.ok(info.sw <= width, 'no sideways scroll');
       assert.equal(info.links, 0, 'names are plain text');
-      assert.ok(info.font <= 13, 'small text');
+      // Quiet, at the 14px floor of the app (the responsive audit checks it).
+      assert.ok(info.font <= 14, 'small text');
       assert.ok(!(await page.evaluate(() => document.body.textContent)).includes('@'), 'no email');
       assert.deepEqual(errors, []);
       await page.close();

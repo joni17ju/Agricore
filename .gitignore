@@ -42,3 +42,6 @@ email-preview/
 .claude-progress.md
 .codex-progress.md
 docs/overnight-notes.md
+
+# Responsive audit output (npm run check:responsive)
+backend/reports/

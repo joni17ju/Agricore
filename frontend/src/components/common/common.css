@@ -592,6 +592,8 @@
    backdrop (100) and toasts (200) so none of those are ever covered by it. */
 .scroll-top {
   position: fixed;
+  min-width: 48px;
+  min-height: 48px;
   right: calc(var(--space-4) + var(--safe-right));
   bottom: calc(var(--space-4) + var(--safe-bottom));
   z-index: 50;
@@ -627,6 +629,7 @@
   background: linear-gradient(145deg, var(--green-500), var(--green-700));
 }
 .scroll-top:active { transform: translateY(-1px) scale(0.98); }
+@media (prefers-reduced-motion: reduce) { .scroll-top { transition: none; transform: none; } }
 .scroll-top:focus-visible { box-shadow: var(--shadow-lg), var(--focus-ring); }
 
 /* Lift transient toasts clear of the button rather than stacking on top. */
@@ -734,7 +737,7 @@ body:has(.scroll-top.is-visible) .toast-region { bottom: calc(var(--space-4) + 4
   margin: var(--space-5) 0 var(--space-3);
   padding-top: var(--space-4);
   border-top: 1px solid var(--border);
-  font-size: 0.7rem;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;

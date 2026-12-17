@@ -93,7 +93,7 @@
   display: block;
   margin-top: 0.3rem;
   font-family: var(--font-text);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--ochre-ink);
@@ -266,7 +266,7 @@
   display: block;
   margin-bottom: 0.35em;
   font-family: var(--font-text);
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   font-style: normal;
   font-weight: 700;
   line-height: 1.3;
@@ -357,7 +357,7 @@
   display: block;
   margin-bottom: 0.55em;
   font-family: var(--font-text);
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;

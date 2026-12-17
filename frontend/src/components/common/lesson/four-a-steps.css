@@ -563,7 +563,7 @@
   .four-a-card { padding: 1rem; }
   .four-a-card__actions .btn { width: 100%; }
   .four-a-pager__next { flex: 1; }
-  .four-a-stepbar__label { font-size: 0.75rem; }
+  .four-a-stepbar__label { font-size: 0.875rem; }
 }
 
 /* Icon beside the name only when the article is wide enough for all four. */
@@ -576,13 +576,13 @@
   .four-a-stepbar { gap: 0.25rem; padding: 0.25rem; border-radius: 0.75rem; transition: transform 200ms ease, opacity 200ms ease; }
   .four-a-stepbar.is-hidden { transform: translateY(calc(-100% - var(--topbar-total) - 1rem)); opacity: 0; pointer-events: none; }
   .four-a-stepbar ol { gap: 0.25rem; padding: 0; }
-  .four-a-stepbar__step { min-height: 44px; min-width: 44px; gap: 0.125rem; padding: 0.2rem 0.125rem; font-size: 0.75rem; }
+  .four-a-stepbar__step { min-height: 44px; min-width: 44px; gap: 0.125rem; padding: 0.2rem 0.125rem; font-size: 0.875rem; }
   .four-a-stepbar__icon { width: 20px; height: 20px; }
   .four-a-stepbar__icon svg { width: 14px; height: 14px; }
-  .four-a-stepbar__label { font-size: 0.75rem; line-height: 1.1; }
+  .four-a-stepbar__label { font-size: 0.875rem; line-height: 1.1; }
   .four-a-stepbar__foot { gap: 0.5rem; padding: 0 0.25rem; }
   .four-a-stepbar__progress { height: 3px; }
-  .four-a-stepbar__xp { font-size: 0.75rem; }
+  .four-a-stepbar__xp { font-size: 0.875rem; }
   .four-a-stepbar__xp svg { width: 12px; height: 12px; }
 }
 
@@ -591,4 +591,11 @@
   .four-a-stepbar__progress span { transition: none; }
   .four-a-cheer,
   .four-a-pager__slide.is-current { animation: none; }
+}
+
+/* Phones: the step bar labels stay 12px (a deliberate exception to the 14px floor). */
+@media (max-width: 639px) {
+  .four-a-stepbar__step,
+  .four-a-stepbar__label,
+  .four-a-stepbar__xp { font-size: 0.75rem; }
 }

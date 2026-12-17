@@ -167,7 +167,7 @@
 .theme-option__name {
   max-width: 104px;
   overflow: hidden;
-  font-size: 0.6875rem;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.25;
   white-space: nowrap;
@@ -222,8 +222,8 @@
 }
 .theme-thumb__page > * { display: block; }
 .tt-obj { padding: 7px 10px 8px; border-top: 3px solid var(--lesson-objectives-line); background: var(--lesson-objectives-bg); }
-.tt-label { display: block; margin-bottom: 3px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--forest); }
-.tt-obj-item { display: block; font-size: 12.5px; line-height: 1.45; color: var(--ink); white-space: nowrap; overflow: hidden; }
+.tt-label { display: block; margin-bottom: 3px; font-size: 0.875rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--forest); }
+.tt-obj-item { display: block; font-size: 0.875rem; line-height: 1.45; color: var(--ink); white-space: nowrap; overflow: hidden; }
 .tt-n { margin-right: 7px; font-family: var(--font-serif); font-weight: 600; color: var(--ochre-ink); }
 .tt-h {
   padding-top: 7px;
@@ -238,15 +238,15 @@
 [data-heading-style='underlined'] .tt-h { padding: 0 0 4px; border-top: 0; border-bottom: 2.5px solid var(--forest); }
 [data-heading-style='boxed'] .tt-h { padding: 5px 8px; border-top: 0; border-left: 5px solid var(--forest); border-radius: 3px; background: var(--lesson-heading-box); }
 [data-heading-style='centered'] .tt-h { padding-top: 0; border-top: 0; text-align: center; }
-[data-heading-style='centered'] .tt-hnum { display: block; margin: 0 0 1px; font-size: 11px; letter-spacing: 0.18em; color: var(--ochre-ink); }
+[data-heading-style='centered'] .tt-hnum { display: block; margin: 0 0 1px; font-size: 0.875rem; letter-spacing: 0.18em; color: var(--ochre-ink); }
 [data-heading-style='centered'] .tt-h::after { content: ''; display: block; width: 40px; height: 2px; margin: 4px auto 0; background: var(--ochre); }
 [data-heading-style='smallcaps'] .tt-h { font-variant-caps: all-small-caps; letter-spacing: 0.05em; font-size: 21px; }
-.tt-p { font-size: 13px; line-height: 1.4; color: var(--ink); }
+.tt-p { font-size: 0.875rem; line-height: 1.4; color: var(--ink); }
 .tt-term { font-weight: 600; background: linear-gradient(transparent 64%, var(--ochre-wash) 64%); }
-.tt-ul { margin-left: 3px; padding-left: 14px; border-left: 1.5px solid var(--forest-rule); font-size: 13px; color: var(--ink); }
+.tt-ul { margin-left: 3px; padding-left: 14px; border-left: 1.5px solid var(--forest-rule); font-size: 0.875rem; color: var(--ink); }
 .tt-li { position: relative; display: block; }
 .tt-li::before { content: '–'; position: absolute; left: -10px; color: var(--forest-muted); }
-.tt-table { border: 1px solid var(--lesson-table-border); font-size: 12px; color: var(--ink); }
+.tt-table { border: 1px solid var(--lesson-table-border); font-size: 0.875rem; color: var(--ink); }
 .tt-tr { display: grid; grid-template-columns: 1fr 1fr; }
 .tt-tr + .tt-tr { border-top: 1px solid var(--lesson-table-border); }
 .tt-tr > span { padding: 3px 7px; }

@@ -12,7 +12,7 @@
 }
 
 .watch-card p { margin: 0; overflow-wrap: anywhere; }
-.watch-card__label { display: flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.watch-card__label { display: flex; align-items: center; gap: 0.35rem; font-size: 0.875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
 .watch-card .watch-card__title { font-size: 1.15rem; font-weight: 700; }
 
 /* The height is reserved before anything loads. */
@@ -78,7 +78,7 @@
 .watch-card a:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 .watch-card__poster:focus-visible { outline-offset: -5px; }
 
-.watch-card__credit { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.85rem; }
+.watch-card__credit { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.875rem; }
 .watch-card__credit a { display: inline-flex; align-items: center; min-height: 48px; }
 
 @media (max-width: 480px) {
@@ -104,8 +104,8 @@
 .watch-card__volume input:focus-visible,
 .watch-card__scrub input:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 .watch-card__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.watch-card__keys { font-size: 0.8rem; opacity: 0.8; }
-.watch-card__turn { display: none; font-size: 0.85rem; text-align: center; }
+.watch-card__keys { font-size: 0.875rem; opacity: 0.8; }
+.watch-card__turn { display: none; font-size: 0.875rem; text-align: center; }
 
 /* Full screen (Fullscreen API) and expanded mode (where full screen is missing). */
 .watch-card__stage.is-full,

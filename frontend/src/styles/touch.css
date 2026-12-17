@@ -6,8 +6,8 @@
  * controls keep their look and gain an invisible hit area instead. Inputs use
  * 16px text, below which Chrome and Safari zoom the page on focus.
  */
-/* Phone and tablet widths, phones held sideways, and any coarse pointer. */
-@media (max-width: 768px), (max-height: 500px) and (orientation: landscape), (pointer: coarse) {
+/* Every width: tablets in landscape and small laptops are touch screens too. */
+@media all {
   /* Buttons, icon buttons and tab-like controls. */
   .btn,
   .btn--sm,
@@ -40,7 +40,15 @@
   a.text-sm { display: inline-flex; align-items: center; min-height: 44px; }
   .sidebar__link,
   .sidebar__logout,
+  .sidebar__user,
   .landing-nav__link { min-height: 44px; }
+  .sidebar__collapse { min-width: 44px; min-height: 44px; }
+  summary { min-height: 44px; display: flex; align-items: center; }
+  input[type='range'] { min-height: 44px; }
+  .brand-lockup__name { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+  .mi__kicker a { display: inline-flex; align-items: center; min-height: 44px; }
+  /* Row checkboxes sit in a 44px label, so the whole box around them is the target. */
+  .data-table__checkhit { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -12px; cursor: pointer; }
   .topbar__crumb { padding-inline: 4px; }
   .mission-topbar__logo,
   .sidebar__logo { min-width: 44px; }

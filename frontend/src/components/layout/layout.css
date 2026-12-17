@@ -65,7 +65,7 @@
 .sidebar__nav::-webkit-scrollbar-thumb { border: 1px solid var(--green-900); border-radius: 999px; background: var(--green-500); }
 .sidebar__nav::-webkit-scrollbar-thumb:hover { background: var(--green-300); }
 .sidebar__group { display: flex; flex-direction: column; gap: 2px; }
-.sidebar__group-label { padding: 0 var(--space-3) var(--space-2); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--on-dark-subtle); }
+.sidebar__group-label { padding: 0 var(--space-3) var(--space-2); font-size: 0.875rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--on-dark-subtle); }
 .sidebar__link {
   position: relative;
   display: flex;
@@ -239,7 +239,7 @@
 .login-form__label {
   display: block;
   margin-bottom: 6px;
-  font-size: 0.68rem;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -291,7 +291,7 @@
 
 /* Softer inputs with a focus glow. */
 .login-field .field { gap: 4px; }
-.login-field .field__label { font-size: 0.68rem; }
+.login-field .field__label { font-size: 0.875rem; }
 .login-field .input {
   min-height: 44px;
   padding: 8px 13px;
@@ -311,7 +311,7 @@
 
 /* Two fields side by side (first/last name, password/confirm). */
 .login-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
-.register-hint { display: flex; align-items: flex-start; gap: 6px; margin-top: -2px; font-size: 0.68rem; line-height: 1.45; color: var(--text-muted); }
+.register-hint { display: flex; align-items: flex-start; gap: 6px; margin-top: -2px; font-size: 0.875rem; line-height: 1.45; color: var(--text-muted); }
 .register-hint .icon { flex-shrink: 0; margin-top: 1px; color: var(--green-600); }
 .register-hint--warn { margin-top: 6px; padding: 8px 10px; border-radius: var(--radius-md); background: #fff7e6; color: #7a4b00; font-size: var(--text-sm); }
 .register-hint--warn .icon { color: #b26a00; }
@@ -412,7 +412,7 @@
   background: var(--indigo-600);
   border: 2px solid var(--surface);
   color: var(--white);
-  font-size: 0.64rem;
+  font-size: 0.875rem;
   font-weight: 700;
   line-height: 1;
 }
@@ -463,7 +463,7 @@
   margin: 0;
   padding: var(--space-3) var(--space-4) 6px;
   color: var(--text-subtle);
-  font-size: 0.68rem;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -604,7 +604,7 @@
   border-radius: var(--radius-full);
   background: var(--indigo-600);
   color: var(--white);
-  font-size: 0.64rem;
+  font-size: 0.875rem;
   font-weight: 700;
   line-height: 1;
 }
@@ -621,7 +621,7 @@
     min-width: 16px;
     height: 16px;
     padding: 0 4px;
-    font-size: 0.58rem;
+    font-size: 0.875rem;
   }
 }
 @media (max-width: 1100px) and (min-width: 769px) {
@@ -633,7 +633,7 @@
     min-width: 16px;
     height: 16px;
     padding: 0 4px;
-    font-size: 0.58rem;
+    font-size: 0.875rem;
   }
 }
 

@@ -61,7 +61,7 @@ html.is-mission-playing body { overscroll-behavior: none; }
   .mission-page--playing .hud-chip { padding: 4px 10px; font-size: var(--text-xs); box-shadow: none; }
   .mission-page--playing .countdown { padding: 2px 10px 2px 2px; box-shadow: none; }
   .mission-page--playing .countdown svg { width: 34px; height: 34px; }
-  .mission-page--playing .countdown__text span { font-size: 0.6rem; }
+  .mission-page--playing .countdown__text span { font-size: 0.875rem; }
   .mission-page--playing .countdown__text strong { font-size: var(--text-md); }
 
   /* The scenario: pinned at the top, at most 38% of the screen, scrolls by itself. */

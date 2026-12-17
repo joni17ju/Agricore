@@ -9,7 +9,7 @@
 .m3d__hud { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
 .m3d__hud-title { display: flex; flex-direction: column; min-width: 0; }
 .m3d__hud-title strong { font-family: var(--font-serif); font-size: 1.15rem; color: var(--forest-deep); line-height: 1.25; }
-.m3d__kicker { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--forest-muted); }
+.m3d__kicker { font-size: 0.875rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--forest-muted); }
 .m3d__hud-items { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
 .m3d__progress { position: relative; width: 140px; height: 26px; border-radius: 999px; background: var(--paper-deep); overflow: hidden; border: 1px solid var(--paper-rule); }
 .m3d__progress-fill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--green-500), var(--forest)); transition: width 400ms var(--ease-out); }
@@ -34,7 +34,7 @@
 .m3d-keyzone:focus-visible { outline: 3px solid var(--forest); outline-offset: -3px; }
 .m3d__panel { display: flex; flex-direction: column; gap: var(--space-3); max-height: min(64vh, 640px); overflow-y: auto; padding: var(--space-4); border-radius: var(--radius-xl); border: 1px solid var(--paper-rule); background: var(--paper-card); }
 
-.m3d-panel__eyebrow { margin: 0; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--forest-muted); }
+.m3d-panel__eyebrow { margin: 0; font-size: 0.875rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--forest-muted); }
 .m3d-panel__prompt { margin: 0; font-family: var(--font-serif); font-size: 1.08rem; line-height: 1.5; color: var(--forest-deep); }
 .m3d-panel__h { margin: var(--space-2) 0 0; font-size: var(--text-sm); font-weight: 700; color: var(--ink); }
 .m3d-panel__lock { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--text-sm); color: var(--ink-muted); }
@@ -99,7 +99,7 @@
 .m3d-sign.is-faded { opacity: 0.55; }
 .m3d-sign__num { display: grid; place-items: center; flex: 0 0 26px; height: 26px; border-radius: 7px; background: var(--forest); color: var(--white); font-family: var(--font-sans, sans-serif); font-weight: 700; }
 .m3d-sign__title { font-size: 0.95rem; font-weight: 600; line-height: 1.2; }
-.m3d-tag { max-width: 138px; padding: 3px 8px; border-radius: 999px; background: rgba(255, 252, 246, 0.94); border: 1px solid var(--paper-rule); color: var(--ink); font-size: 12px; font-weight: 700; text-align: center; line-height: 1.25; white-space: normal; user-select: none; box-shadow: 0 2px 6px rgba(var(--ink-rgb), 0.12); }
+.m3d-tag { max-width: 138px; padding: 3px 8px; border-radius: 999px; background: rgba(255, 252, 246, 0.94); border: 1px solid var(--paper-rule); color: var(--ink); font-size: 0.875rem; font-weight: 700; text-align: center; line-height: 1.25; white-space: normal; user-select: none; box-shadow: 0 2px 6px rgba(var(--ink-rgb), 0.12); }
 .m3d-tag.is-right { background: #e4f7e8; border-color: #43b05c; }
 .m3d-tag.is-wrong { background: #fde5e1; border-color: #d65a4a; }
 .m3d-tag.is-locked { opacity: 0.6; }
@@ -168,7 +168,7 @@
 .m3d__rotate { display: none; }
 @media (orientation: portrait) and (max-width: 600px) {
   .m3d__rotate { position: absolute; left: 50%; bottom: 10px; z-index: 6; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; max-width: calc(100% - 20px); padding: 4px 4px 4px 12px; border-radius: 999px; background: rgba(31, 81, 54, 0.92); color: var(--white); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; box-shadow: var(--shadow-md); animation: fade-in 300ms ease both; }
-  .m3d__rotate button { display: grid; place-items: center; width: 44px; height: 32px; margin: -2px 0; border: 0; border-radius: 999px; background: transparent; color: inherit; cursor: pointer; }
+  .m3d__rotate button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -8px -6px -8px 0; border: 0; border-radius: 999px; background: transparent; color: inherit; cursor: pointer; }
 }
 
 /* Labels pinned to points in the scene (see Anchor in GameStage.jsx). */

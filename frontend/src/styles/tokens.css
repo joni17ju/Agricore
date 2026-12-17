@@ -206,7 +206,8 @@
 
   /* ── Type ── */
   --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --text-xs: 0.75rem;
+  /* 14px: the smallest text size (the responsive audit checks it). */
+  --text-xs: 0.875rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
   --text-base: var(--text-md);

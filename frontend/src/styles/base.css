@@ -137,3 +137,6 @@ button {
   white-space: nowrap;
   border: 0;
 }
+
+/* The browser makes <small> about 13px: keep it at the 14px floor. */
+small { font-size: 0.875rem; }

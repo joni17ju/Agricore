@@ -10,7 +10,7 @@
  */
 .lab-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
 .lab-actions__row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
-.lab-actions__reason { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.85rem; font-weight: 700; text-align: center; }
+.lab-actions__reason { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.875rem; font-weight: 700; text-align: center; }
 
 .lab-act {
   position: relative;

@@ -1,0 +1,420 @@
+/**
+ * Responsive audit: every main page at phone, tablet and small laptop sizes.
+ *
+ *   npm run check:responsive                       all pages, all viewports
+ *   npm run check:responsive -- --pages lesson,roster --viewports 360x740
+ *   npm run check:responsive -- --reuse-build      skip the frontend build
+ *   npm run check:responsive -- --sheets-all       contact sheets of every page, not only failing ones
+ *
+ * Nothing touches the live site or a real account. The script starts an
+ * in-memory MongoDB, fills it with the course seed (scripts/seed.js) and the
+ * 4 A's lessons, starts the real API on a free port, builds the frontend
+ * against it and serves it, then opens each page in headless Chrome as a
+ * seeded student or instructor (a token in local storage, no password).
+ *
+ * Checks per page and viewport (see CHECKS): no sideways page scroll, nothing
+ * sticking out of the screen, no narrow text column (one word per line), tap
+ * targets of 44px, fixed headers within 25% of the height, fixed buttons not
+ * covering other buttons, images inside the screen with a reserved height,
+ * text of 14px or more, and wide tables inside their own scroll box.
+ *
+ * Writes reports/responsive.json and, for failing pages, one contact sheet per
+ * viewport in reports/sheets/ (the reports folder is git-ignored). Exits 1 when
+ * a check fails.
+ */
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import http from 'node:http';
+import { createRequire } from 'node:module';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const BACKEND = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const FRONTEND = fs.realpathSync.native(path.resolve(BACKEND, '..', 'frontend'));
+const REPORTS = path.join(BACKEND, 'reports');
+const BUILD = path.join(REPORTS, 'build');
+const CHROME = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => p && fs.existsSync(p));
+
+export const VIEWPORTS = ['360x740', '390x844', '412x915', '768x1024', '820x1180', '1024x768', '1180x820'];
+
+const arg = (name) => {
+  const at = process.argv.indexOf(`--${name}`);
+  return at > -1 ? process.argv[at + 1] : undefined;
+};
+const onlyPages = arg('pages')?.split(',').map((p) => p.trim()).filter(Boolean) ?? null;
+const viewports = arg('viewports')?.split(',').map((v) => v.trim()).filter(Boolean) ?? VIEWPORTS;
+const reuseBuild = process.argv.includes('--reuse-build');
+const sheetsAll = process.argv.includes('--sheets-all');
+
+/* ── The checks, run inside the page. Returns [{ check, detail }]. ── */
+const CHECKS = String(function runChecks() {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const out = [];
+  const add = (check, el, extra = '') => {
+    const name = el ? `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${el.classList?.length ? `.${[...el.classList].slice(0, 3).join('.')}` : ''}` : '';
+    const text = el ? (el.innerText || el.getAttribute?.('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 40) : '';
+    out.push({ check, detail: `${name}${text ? ` "${text}"` : ''}${extra ? ` ${extra}` : ''}` });
+  };
+  const visible = (el) => {
+    const s = getComputedStyle(el);
+    if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return false;
+    // A closed drawer moved fully off the screen is not shown.
+    if (r.right <= 0 || r.left >= W || r.bottom <= 0 && getComputedStyle(el).position === 'fixed') return false;
+    // Screen reader only text (clipped to 1px) is not on screen.
+    if (s.clip === 'rect(0px, 0px, 0px, 0px)' || s.clipPath === 'inset(50%)') return false;
+    return !el.closest('[aria-hidden="true"], .visually-hidden, .sr-only, [inert]');
+  };
+  const inScrollBox = (el) => {
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const s = getComputedStyle(p);
+      if (/(auto|scroll|hidden|clip)/.test(s.overflowX) && p.scrollWidth >= p.clientWidth) return true;
+    }
+    return false;
+  };
+  const all = [...document.body.querySelectorAll('*')].filter((el) => !['SCRIPT', 'STYLE', 'NOSCRIPT', 'svg', 'path', 'BR'].includes(el.tagName) && !el.closest('svg'));
+  const shown = all.filter(visible);
+
+  // 1. No sideways page scroll.
+  const over = document.documentElement.scrollWidth - W;
+  if (over > 1) add('horizontal-scroll', null, `page is ${over}px wider than the screen`);
+
+  // 2. Nothing sticks out past the left or right edge (unless inside a scroll box).
+  for (const el of shown) {
+    const r = el.getBoundingClientRect();
+    if ((r.right > W + 1 || r.left < -1) && getComputedStyle(el).position !== 'fixed' && !inScrollBox(el)) {
+      add('sticks-out', el, `(left ${Math.round(r.left)}, right ${Math.round(r.right)})`);
+    }
+  }
+
+  const ownText = (el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
+  for (const el of shown) {
+    const text = ownText(el);
+    if (!text) continue;
+    const s = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    // 3. A narrow column of many words: one word per line.
+    const words = text.split(' ').length;
+    const line = parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.3;
+    if (words > 4 && r.width < 140 && r.height > line * 3.5 && !inScrollBox(el)) add('narrow-text', el, `(${Math.round(r.width)}px wide, ${Math.round(r.height / line)} lines)`);
+    // 8. Text at least 14px (the lesson step bar labels are 12px by design on phones).
+    if (parseFloat(s.fontSize) < 13.5 && !el.closest('.four-a-stepbar, [data-small-ok]')) add('small-text', el, `(${s.fontSize})`);
+  }
+
+  // 4. Tap targets of at least 44 by 44 px (links inside running text are exempt).
+  const targets = shown.filter((el) => el.matches('button, a[href], select, input:not([type="hidden"]), textarea, summary, [role="button"], [role="switch"], [role="tab"], [role="radio"], [role="checkbox"]'));
+  for (const el of targets) {
+    if (el.matches('a') && el.closest('p, li, td, small, label, figcaption, .lesson-sheet__body, .legal, .text-sm') && !el.matches('.btn, [class*="card"], [class*="link"]')) continue;
+    if (el.matches('input[type="checkbox"], input[type="radio"]')) {
+      const label = el.closest('label');
+      if (label) {
+        const lr = label.getBoundingClientRect();
+        if (lr.height >= 43.5) continue;
+      }
+    }
+    if (el.disabled && el.closest('[aria-busy="true"]')) continue;
+    // The lesson question dots are 24x32px by design (check:lesson-4as keeps that size).
+    if (el.matches('.four-a-dot')) continue;
+    // A target smaller than 44px is fine when an invisible box around it gives the full size.
+    const r = el.getBoundingClientRect();
+    const hit = ['::after', '::before'].some((p) => { const s = getComputedStyle(el, p); return s.content !== 'none' && parseFloat(s.width) >= 43.5 && parseFloat(s.height) >= 43.5; });
+    if ((r.width < 43.5 || r.height < 43.5) && !hit) add('tap-target', el, `(${Math.round(r.width)}x${Math.round(r.height)})`);
+  }
+
+  // 5. Fixed or sticky headers use at most 25% of the height (measured while scrolled).
+  const tops = shown.filter((el) => {
+    const s = getComputedStyle(el);
+    if (s.position !== 'fixed' && s.position !== 'sticky') return false;
+    const r = el.getBoundingClientRect();
+    return r.top < H * 0.3 && r.bottom > 0 && r.height < H * 0.9 && r.width > W * 0.5 && !el.closest('[role="dialog"], [aria-modal="true"]');
+  });
+  const outer = tops.filter((el) => !tops.some((o) => o !== el && o.contains(el)));
+  const used = outer.reduce((sum, el) => { const r = el.getBoundingClientRect(); return sum + Math.max(0, Math.min(r.bottom, H) - Math.max(r.top, 0)); }, 0);
+  if (used > H * 0.25 + 1) add('sticky-stack', null, `fixed headers use ${Math.round((used / H) * 100)}% of the height (${outer.map((e) => e.className.split(' ')[0]).join(' + ')})`);
+
+  // 6. A fixed control (for example back to top) must not cover another button.
+  const fixed = shown.filter((el) => getComputedStyle(el).position === 'fixed' && el.matches('button, a, [role="button"]'));
+  for (const f of fixed) {
+    const a = f.getBoundingClientRect();
+    for (const t of targets) {
+      if (t === f || f.contains(t) || t.contains(f) || getComputedStyle(t).position === 'fixed' || t.closest('[role="dialog"]')) continue;
+      const b = t.getBoundingClientRect();
+      const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+      const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      if (x > 8 && y > 8) { add('fixed-covers', f, `covers ${t.tagName.toLowerCase()} "${(t.innerText || t.getAttribute('aria-label') || '').trim().slice(0, 30)}"`); break; }
+    }
+  }
+
+  // 7. Images stay inside the screen and keep their height.
+  for (const img of document.images) {
+    if (!visible(img)) continue;
+    const r = img.getBoundingClientRect();
+    if (r.right > W + 1 && !inScrollBox(img)) add('image-overflow', img, `(${Math.round(r.width)}px wide)`);
+    if (img.complete && img.naturalWidth > 0 && r.height < 4) add('image-height', img);
+  }
+
+  // 9. Wide tables live in their own sideways scroll box.
+  for (const table of document.querySelectorAll('table')) {
+    if (!visible(table)) continue;
+    const r = table.getBoundingClientRect();
+    const box = table.parentElement.getBoundingClientRect();
+    if ((r.width > box.width + 1 || r.right > W + 1) && !inScrollBox(table)) add('table-scroll', table, `(${Math.round(r.width)}px in ${Math.round(box.width)}px)`);
+  }
+
+  // One line per element and check.
+  const seen = new Set();
+  return out.filter((f) => { const k = `${f.check}|${f.detail}`; if (seen.has(k)) return false; seen.add(k); return true; });
+});
+
+/* ── The local app: in-memory database, seed, API and the built frontend. ── */
+async function startApp() {
+  const require = createRequire(path.join(BACKEND, 'package.json'));
+  const { MongoMemoryReplSet } = require('mongodb-memory-server');
+  const mongo = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
+  const uri = mongo.getUri('agricore-responsive');
+  if (!/^mongodb:\/\/(127\.0\.0\.1|localhost)/.test(uri)) throw new Error(`Refusing to use ${uri}`);
+  // The seed script runs on its own, pointed at the in-memory database only.
+  await new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, ['scripts/seed.js'], { cwd: BACKEND, env: { ...process.env, MONGODB_URI: uri, DOTENV_CONFIG_PATH: path.join(os.tmpdir(), 'agricore-no-env') }, stdio: ['ignore', 'ignore', 'pipe'] });
+    let err = '';
+    child.stderr.on('data', (d) => { err += d; });
+    child.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`seed failed: ${(err.match(/[A-Za-z]*Error[^\n]*/g) ?? [err.slice(0, 300)]).slice(0, 3).join(" | ")}`))));
+  });
+  process.env.MONGODB_URI = uri;
+  process.env.JWT_SECRET = process.env.JWT_SECRET || 'responsive-audit-secret';
+  const mongoose = (await import('mongoose')).default;
+  await mongoose.connect(uri);
+  const models = await import('../models/index.js');
+  await Promise.all(Object.values(models).filter((m) => m?.syncIndexes).map((m) => m.syncIndexes()));
+  // The 4 A's lessons and their visual cards, as on the live site.
+  const { planMigration, applyMigration } = await import('./migrate-lessons-4as.js');
+  const backup = await applyMigration(await planMigration({}), { log: () => {} });
+  if (backup) fs.rmSync(backup, { force: true });
+  const { planLessonVisuals, applyLessonVisuals } = await import('./migrate-lesson-visuals.js');
+  await applyLessonVisuals(await planLessonVisuals({}), { log: () => {}, backupDir: path.join(os.tmpdir(), 'agricore-responsive-backups') });
+
+  const web = await freePort();
+  const { createApp } = await import('../app.js');
+  const app = createApp({ corsOrigins: `http://127.0.0.1:${web}` });
+  const api = await new Promise((resolve) => { const s = app.listen(0, () => resolve(s)); });
+  const apiUrl = `http://127.0.0.1:${api.address().port}/api`;
+  return { mongo, mongoose, models, api, apiUrl, web };
+}
+
+const freePort = () => new Promise((resolve) => { const s = http.createServer().listen(0, () => { const { port } = s.address(); s.close(() => resolve(port)); }); });
+
+async function buildFrontend(apiUrl) {
+  if (reuseBuild && fs.existsSync(path.join(BUILD, 'index.html'))) {
+    // The API port changes each run: point the old build at the new one.
+    for (const file of fs.readdirSync(path.join(BUILD, 'assets')).filter((f) => f.endsWith('.js'))) {
+      const full = path.join(BUILD, 'assets', file);
+      fs.writeFileSync(full, fs.readFileSync(full, 'utf8').replace(/http:\/\/127\.0\.0\.1:\d+\/api/g, apiUrl));
+    }
+    return;
+  }
+  await new Promise((resolve, reject) => {
+    const vite = path.join(FRONTEND, 'node_modules', 'vite', 'bin', 'vite.js');
+    const child = spawn(process.execPath, [vite, 'build', '--outDir', BUILD, '--emptyOutDir', '--logLevel', 'error'], { cwd: FRONTEND, env: { ...process.env, VITE_API_URL: apiUrl }, stdio: ['ignore', 'ignore', 'pipe'] });
+    let err = '';
+    child.stderr.on('data', (d) => { err += d; });
+    child.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`frontend build failed: ${err.slice(-400)}`))));
+  });
+}
+
+function serveBuild(port) {
+  const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4' };
+  const server = http.createServer((req, res) => {
+    const url = decodeURIComponent(req.url.split('?')[0]);
+    let file = path.join(BUILD, url);
+    if (!file.startsWith(BUILD) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(BUILD, 'index.html');
+    res.writeHead(200, { 'Content-Type': types[path.extname(file)] ?? 'application/octet-stream' });
+    fs.createReadStream(file).pipe(res);
+  });
+  return new Promise((resolve) => server.listen(port, '127.0.0.1', () => resolve(server)));
+}
+
+/* ── The pages. ── */
+async function pageList(models) {
+  const { Lesson, Mission, Module, User } = models;
+  const modules = await Module.find().sort({ moduleNumber: 1 }).lean();
+  const lessons = await Lesson.find().sort({ lessonNumber: 1 }).lean();
+  const missions = await Mission.find().sort({ levelNumber: 1 }).lean();
+  const m1 = modules.find((m) => m.moduleNumber === 1) ?? modules[0];
+  const l1 = lessons.find((l) => String(l.moduleId) === String(m1._id) && l.contentFormat === 'four-a') ?? lessons.find((l) => String(l.moduleId) === String(m1._id));
+  const gameOf = (n) => {
+    const mod = modules.find((m) => m.moduleNumber === n);
+    const ids = new Set(lessons.filter((l) => String(l.moduleId) === String(mod?._id)).map((l) => String(l._id)));
+    return missions.find((m) => ids.has(String(m.lessonId)));
+  };
+  const student = await User.findOne({ email: 'juan.delacruz@dorsu.edu.ph' }) ?? await User.findOne({ role: 'student', status: 'active' });
+  const instructor = await User.findOne({ role: 'instructor', status: 'active' });
+  await User.updateOne({ _id: instructor._id }, { $set: { canEditCourseContent: true, emailVerified: true } });
+  const S = 'student';
+  const I = 'instructor';
+  const list = [
+    { name: 'landing', path: '/' },
+    { name: 'login', path: '/login' },
+    { name: 'register-student', path: '/register', action: 'student' },
+    { name: 'register-instructor', path: '/register', action: 'instructor' },
+    { name: 'student-dashboard', path: '/student', as: S },
+    { name: 'modules', path: '/student/modules', as: S },
+    { name: 'module', path: `/student/modules/${m1._id}`, as: S },
+    { name: 'lesson-top', path: `/student/lessons/${l1._id}`, as: S },
+    ...['activity', 'analysis', 'abstraction', 'application'].map((key) => ({ name: `lesson-${key}`, path: `/student/lessons/${l1._id}#${key}`, as: S, scrollTo: `#${key}` })),
+    { name: 'module-mission', path: `/student/modules/${m1._id}/mission`, as: S },
+    ...[1, 2, 3, 4, 5].map((n) => ({ name: `game-module-${n}`, path: gameOf(n) ? `/student/missions/${gameOf(n)._id}/play` : null, as: S, game: true })),
+    { name: 'leaderboard', path: '/student/leaderboard', as: S },
+    { name: 'profile', path: '/student/profile', as: S },
+    { name: 'notifications', path: '/student/notifications', as: S },
+    { name: 'instructor-dashboard', path: '/instructor', as: I },
+    { name: 'sections', path: '/instructor/sections', as: I },
+    { name: 'roster', path: '/instructor/roster', as: I },
+    { name: 'requests', path: '/instructor/requests', as: I },
+    { name: 'module-editor', path: `/instructor/modules/${m1._id}`, as: I },
+    { name: 'lesson-editor', path: `/instructor/modules/${m1._id}/lessons/${l1._id}`, as: I },
+    { name: 'history-panel', path: `/instructor/modules/${m1._id}`, as: I, action: 'history' },
+    { name: 'game-settings', path: '/instructor/game-settings', as: I },
+  ];
+  const { issueToken } = await import('../middleware/auth.js');
+  const tokens = { [S]: issueToken(student), [I]: issueToken(await User.findById(instructor._id)) };
+  return { list: list.filter((p) => !onlyPages || onlyPages.some((o) => p.name.startsWith(o))), tokens };
+}
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function act(tab, action) {
+  if (action === 'student' || action === 'instructor') {
+    await tab.waitForSelector('select', { timeout: 8000 });
+    await tab.evaluate((value) => {
+      const select = [...document.querySelectorAll('select')].find((s) => [...s.options].some((o) => o.value === value));
+      const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+      setter.call(select, value);
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }, action);
+    await wait(400);
+  }
+  if (action === 'history') {
+    await tab.evaluate(() => {
+      const button = [...document.querySelectorAll('button, a')].find((b) => /history/i.test(b.innerText || b.getAttribute('aria-label') || ''));
+      button?.click();
+    });
+    await wait(800);
+  }
+}
+
+async function main() {
+  if (!CHROME) {
+    console.log('check:responsive skipped: Chrome was not found.');
+    return;
+  }
+  fs.mkdirSync(REPORTS, { recursive: true });
+  const started = Date.now();
+  const app = await startApp();
+  await buildFrontend(app.apiUrl);
+  const web = await serveBuild(app.web);
+  const origin = `http://127.0.0.1:${app.web}`;
+  const { list, tokens } = await pageList(app.models);
+  const puppeteer = createRequire(path.join(FRONTEND, 'package.json'))('puppeteer-core');
+  const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--hide-scrollbars'] });
+  const shots = path.join(REPORTS, 'shots');
+  fs.rmSync(shots, { recursive: true, force: true });
+  fs.mkdirSync(shots, { recursive: true });
+  const results = [];
+  const skipped = [];
+  try {
+    for (const page of list) {
+      if (!page.path) { skipped.push({ page: page.name, reason: 'no seeded mission for this game' }); continue; }
+      for (const vp of viewports) {
+        const [width, height] = vp.split('x').map(Number);
+        const tab = await browser.newPage();
+        await tab.setViewport({ width, height, isMobile: width < 1024, hasTouch: width < 1024 });
+        await tab.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+        await tab.evaluateOnNewDocument((token) => {
+          try { localStorage.clear(); if (token) localStorage.setItem('agricore.token', token); } catch { /* storage off */ }
+        }, page.as ? tokens[page.as] : null);
+        const errors = [];
+        tab.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
+        let findings = [];
+        try {
+          await tab.goto(origin + page.path, { waitUntil: 'load', timeout: 30000 });
+          // Some pages keep a video or animation loading: wait for a quiet moment, at most 6 seconds.
+          await tab.waitForNetworkIdle({ idleTime: 500, timeout: 6000 }).catch(() => {});
+          await wait(400);
+          if (page.action) await act(tab, page.action);
+          if (page.scrollTo) {
+            await tab.evaluate((sel) => document.querySelector(sel)?.scrollIntoView({ block: 'start' }), page.scrollTo);
+            await wait(400);
+          }
+          findings = await tab.evaluate(`(${CHECKS})()`);
+          // Fixed headers and covering buttons are checked again half way down a long page.
+          if (!page.scrollTo && !page.game) {
+            const mid = await tab.evaluate(() => { const y = Math.max(0, (document.documentElement.scrollHeight - innerHeight) / 2); window.scrollTo(0, y); return y; });
+            if (mid > 200) {
+              await wait(300);
+              const again = await tab.evaluate(`(${CHECKS})()`);
+              findings.push(...again.filter((f) => ['sticky-stack', 'fixed-covers'].includes(f.check) && !findings.some((g) => g.check === f.check && g.detail === f.detail)));
+              await tab.evaluate(() => window.scrollTo(0, 0));
+            }
+          }
+          if (page.game) {
+            // The intro screen first: press its start button, then measure the playing area.
+            await tab.evaluate(() => [...document.querySelectorAll('button')].find((b) => /^(start|let's go!?|play)$/i.test(b.innerText.trim()))?.click());
+            await wait(1500);
+            const playing = await tab.evaluate(`(${CHECKS})()`);
+            findings.push(...playing.filter((f) => !findings.some((g) => g.check === f.check && g.detail === f.detail)));
+            const fits = await tab.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 2);
+            if (!fits && width <= 412 && height > width) findings.push({ check: 'game-fit', detail: `the game scrolls (${await tab.evaluate(() => document.documentElement.scrollHeight)}px in ${height}px)` });
+          }
+        } catch (error) {
+          findings.push({ check: 'load', detail: String(error.message).slice(0, 160) });
+        }
+        if (errors.length) findings.push(...errors.slice(0, 2).map((e) => ({ check: 'page-error', detail: e })));
+        const shot = findings.length || sheetsAll ? path.join(shots, `${vp}__${page.name}.png`) : null;
+        if (shot) await tab.screenshot({ path: shot, fullPage: false }).catch(() => {});
+        results.push({ page: page.name, path: page.path, viewport: vp, ok: findings.length === 0, findings, shot: shot ? path.relative(REPORTS, shot) : null });
+        await tab.close();
+      }
+    }
+    // One contact sheet per viewport with the failing pages.
+    const sheets = path.join(REPORTS, 'sheets');
+    fs.rmSync(sheets, { recursive: true, force: true });
+    fs.mkdirSync(sheets, { recursive: true });
+    for (const vp of viewports) {
+      const failing = results.filter((r) => r.viewport === vp && r.shot);
+      if (!failing.length) continue;
+      const [w] = vp.split('x').map(Number);
+      const thumb = w < 700 ? 240 : 360;
+      const html = `<!doctype html><body style="margin:0;font:12px sans-serif;background:#eee"><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px">${failing.map((r) => `<figure style="margin:0;width:${thumb}px;background:#fff;padding:4px"><img src="${pathToFileURL(path.join(REPORTS, r.shot)).href}" style="width:100%"><figcaption><b>${r.page}</b><br>${[...new Set(r.findings.map((f) => f.check))].join(', ')}</figcaption></figure>`).join('')}</div></body>`;
+      const sheetHtml = path.join(sheets, `${vp}.html`);
+      fs.writeFileSync(sheetHtml, html);
+      const tab = await browser.newPage();
+      await tab.setViewport({ width: 1600, height: 900 });
+      await tab.goto(pathToFileURL(sheetHtml).href, { waitUntil: 'load' });
+      await tab.screenshot({ path: path.join(sheets, `${vp}.png`), fullPage: true });
+      await tab.close();
+    }
+  } finally {
+    await browser.close();
+    web.close();
+    app.api.close();
+    await app.mongoose.disconnect();
+    await app.mongo.stop();
+  }
+  const failed = results.filter((r) => !r.ok);
+  const byCheck = {};
+  for (const r of failed) for (const f of r.findings) byCheck[f.check] = (byCheck[f.check] ?? 0) + 1;
+  const report = { at: new Date().toISOString(), seconds: Math.round((Date.now() - started) / 1000), pages: new Set(results.map((r) => r.page)).size, viewports, checked: results.length, failed: failed.length, byCheck, skipped, results };
+  fs.writeFileSync(path.join(REPORTS, 'responsive.json'), JSON.stringify(report, null, 2));
+  console.log(`check:responsive: ${results.length} page views (${report.pages} pages x ${viewports.length} viewports), ${failed.length} with problems. ${JSON.stringify(byCheck)}`);
+  if (skipped.length) console.log(`Not covered: ${skipped.map((s) => `${s.page} (${s.reason})`).join(', ')}`);
+  console.log('Report: backend/reports/responsive.json');
+  if (failed.length) process.exitCode = 1;
+}
+
+main().catch((error) => {
+  console.error(`check:responsive failed to run: ${error.message}`);
+  process.exitCode = 2;
+}).finally(() => setTimeout(() => process.exit(process.exitCode ?? 0), 500));

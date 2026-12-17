@@ -54,7 +54,7 @@
 .ipm-objectives li { display: flex; gap: 6px; align-items: flex-start; line-height: 1.4; }
 .ipm-objectives .icon { color: var(--forest); margin-top: 2px; flex: 0 0 auto; }
 
-.ipm-practice { display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px 12px; border-radius: 10px; background: #fff3d6; border: 2px dashed #e0b24a; font-size: 0.85rem; font-weight: 700; }
+.ipm-practice { display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px 12px; border-radius: 10px; background: #fff3d6; border: 2px dashed #e0b24a; font-size: 0.875rem; font-weight: 700; }
 
 /* ── HUD ── */
 .ipm-hud {
@@ -81,15 +81,15 @@
   font: inherit;
   text-align: left;
 }
-.ipm-box__label { display: flex; align-items: center; gap: 4px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #cfe2c6; line-height: 1.25; min-height: 1.25em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ipm-box__label { display: flex; align-items: center; gap: 4px; font-size: 0.875rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #cfe2c6; line-height: 1.25; min-height: 1.25em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ipm-box__value { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; }
 .ipm-box__value.is-bad { color: #ffb4a8; }
 .ipm-box__value.is-good { color: #b8f0b0; }
 .ipm-box__value.is-warn { color: #ffe08a; }
 .ipm-box__value.is-info { color: #cfe2ff; }
-.ipm-box small { font-size: 0.72rem; line-height: 1.3; color: #cfe2c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ipm-box small { font-size: 0.875rem; line-height: 1.3; color: #cfe2c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ipm-env { white-space: normal !important; }
-.ipm-box .ipm-box__more { color: #ffe08a; font-size: 0.75rem; align-self: flex-start; padding: 2px 0; }
+.ipm-box .ipm-box__more { color: #ffe08a; font-size: 0.875rem; align-self: flex-start; padding: 2px 0; }
 .ipm-box .ipm-box__more:disabled { opacity: 0.5; cursor: default; }
 .ipm-box--rating .ipm-box__value { color: var(--ipm-gold); }
 .ipm-box--skip { display: none; }
@@ -127,7 +127,7 @@
   background: var(--ipm-leaf-2);
   color: var(--ipm-cream);
   font-weight: 800;
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   cursor: pointer;
 }
 .ipm-speed button:hover:not(:disabled) { background: #3b6a46; }
@@ -204,7 +204,7 @@
   background: rgba(24, 42, 29, 0.93);
   color: var(--ipm-cream);
   border: 2px solid #11231a;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
 }
 .ipm-checklist__toggle { display: flex; align-items: center; gap: 6px; width: auto; min-width: 100%; min-height: 40px; padding: 6px 10px; background: none; border: 0; color: inherit; font: inherit; font-weight: 800; cursor: pointer; text-align: left; white-space: nowrap; }
 .ipm-checklist__toggle .icon:last-child { margin-left: auto; }
@@ -218,8 +218,8 @@
 .ipm-checklist li.is-failed { opacity: 0.6; }
 .ipm-checklist li.is-failed .icon { color: #ff9c8c; }
 .ipm-chip-stars { color: var(--ipm-gold); }
-.ipm-challenge-state { display: block; font-size: 0.72rem; color: #ffe08a; font-style: normal; }
-.ipm-challenge-note { font-size: 0.72rem; color: #cfe2c6; }
+.ipm-challenge-state { display: block; font-size: 0.875rem; color: #ffe08a; font-style: normal; }
+.ipm-challenge-note { font-size: 0.875rem; color: #cfe2c6; }
 
 /* Toolbar: big square buttons. */
 .ipm-toolbar {
@@ -242,7 +242,7 @@
   background: linear-gradient(180deg, #f6e7c1, #e2c98f);
   color: #3b2a1c;
   font: inherit;
-  font-size: 0.74rem;
+  font-size: 0.875rem;
   font-weight: 800;
   line-height: 1.15;
   text-align: center;
@@ -269,7 +269,7 @@
   margin: 0;
   padding: 7px 10px;
   border-radius: 9px;
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   line-height: 1.35;
   background: rgba(251, 246, 230, 0.97);
   color: var(--ink);
@@ -297,12 +297,12 @@
   border: 2px solid var(--border);
   background: var(--surface);
   font: inherit;
-  font-size: 0.76rem;
+  font-size: 0.875rem;
   text-align: left;
   color: var(--ink);
   cursor: pointer;
 }
-.ipm-plotchip strong { font-size: 0.84rem; white-space: nowrap; }
+.ipm-plotchip strong { font-size: 0.875rem; white-space: nowrap; }
 .ipm-plotchip span { color: var(--text-muted); white-space: nowrap; }
 .ipm-plotchip span.is-warn { color: var(--ipm-warn); font-weight: 700; }
 .ipm-plotchip.is-on { border-color: var(--forest); box-shadow: 0 0 0 2px var(--ipm-gold); }
@@ -343,7 +343,7 @@
 .ipm-panel__head h3 { margin: 0; font-size: 1.05rem; line-height: 1.3; outline: none; overflow-wrap: anywhere; }
 /* Headings get focus from code (so screen readers start there); no ring for that. */
 .ipm-panel__head h3:focus, .ipm-panel__head h3:focus-visible, .ipm-coach__card h3:focus, .ipm-coach__card h3:focus-visible { outline: none !important; box-shadow: none !important; }
-.ipm-panel__head p { margin: 2px 0 0; font-size: 0.76rem; line-height: 1.35; color: #e7d9b8; }
+.ipm-panel__head p { margin: 2px 0 0; font-size: 0.875rem; line-height: 1.35; color: #e7d9b8; }
 .ipm-icon-btn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; border: 2px solid #2a1d12; background: rgba(255, 255, 255, 0.1); color: inherit; cursor: pointer; }
 .ipm-tabs {
   flex: none;
@@ -370,7 +370,7 @@
   background: #6b4f35;
   color: #f3e7cb;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   font-weight: 800;
   line-height: 1.2;
   white-space: nowrap;
@@ -381,40 +381,40 @@
 .ipm-tab:focus-visible { outline: 3px solid var(--ipm-gold); outline-offset: -3px; }
 .ipm-panel__body { flex: 1 1 auto; min-height: 0; padding: 12px 12px 16px; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; }
 
-.ipm-note { display: flex; gap: 6px; align-items: flex-start; margin: 0; padding: 7px 9px; border-radius: 8px; background: #eef3e6; font-size: 0.82rem; line-height: 1.4; }
+.ipm-note { display: flex; gap: 6px; align-items: flex-start; margin: 0; padding: 7px 9px; border-radius: 8px; background: #eef3e6; font-size: 0.875rem; line-height: 1.4; }
 .ipm-note .icon { flex: 0 0 auto; margin-top: 2px; color: var(--forest); }
 .ipm-note--warn { background: #fff3d6; }
 .ipm-note--warn .icon { color: var(--ipm-warn); }
 .ipm-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-.ipm-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 12px; border-radius: 99px; border: 2px solid #d9cba6; background: #fff; font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; color: var(--ink); white-space: nowrap; }
+.ipm-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 12px; border-radius: 99px; border: 2px solid #d9cba6; background: #fff; font: inherit; font-size: 0.875rem; font-weight: 700; cursor: pointer; color: var(--ink); white-space: nowrap; }
 .ipm-chip.is-on { background: var(--forest); border-color: var(--forest); color: #fff; }
 
 .ipm-spray-settings { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 10px; background: #fbe7e0; }
 .ipm-spray-settings fieldset { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; border: 0; min-width: 0; }
-.ipm-spray-settings legend { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; width: 100%; }
-.ipm-seg { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 10px; border-radius: 8px; border: 2px solid #e0b6a6; background: #fff; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+.ipm-spray-settings legend { font-size: 0.875rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; width: 100%; }
+.ipm-seg { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 10px; border-radius: 8px; border: 2px solid #e0b6a6; background: #fff; font-size: 0.875rem; font-weight: 700; cursor: pointer; }
 .ipm-seg.is-on { border-color: var(--ipm-bad); background: #fff4f0; }
 .ipm-seg input { accent-color: var(--ipm-bad); }
-.ipm-check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 700; min-height: 40px; }
+.ipm-check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.875rem; font-weight: 700; min-height: 40px; }
 .ipm-check input { width: 20px; height: 20px; accent-color: var(--forest); }
 
 /* The options table: real columns when the panel is wide, stacked cards when narrow. */
 .ipm-table-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.ipm-table-title { display: flex; align-items: center; gap: 5px; margin: 4px 0 0; font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ipm-wood); }
-.ipm-table { width: 100%; border-collapse: separate; border-spacing: 0 4px; font-size: 0.8rem; }
-.ipm-table thead th { text-align: left; font-size: 0.66rem; line-height: 1.25; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); padding: 0 6px; vertical-align: bottom; }
+.ipm-table-title { display: flex; align-items: center; gap: 5px; margin: 4px 0 0; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ipm-wood); }
+.ipm-table { width: 100%; border-collapse: separate; border-spacing: 0 4px; font-size: 0.875rem; }
+.ipm-table thead th { text-align: left; font-size: 0.875rem; line-height: 1.25; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); padding: 0 6px; vertical-align: bottom; }
 .ipm-table tbody th, .ipm-table td { padding: 7px 6px; background: #fff; vertical-align: top; text-align: left; font-weight: 400; line-height: 1.35; overflow-wrap: anywhere; }
 .ipm-table tbody th { font-weight: 700; border-radius: 9px 0 0 9px; }
 .ipm-table tbody td:last-child { border-radius: 0 9px 9px 0; }
 .ipm-table tr.is-off th, .ipm-table tr.is-off td { background: #f4f0e4; color: #6d6a60; }
 .ipm-table tr.is-selected th, .ipm-table tr.is-selected td { background: #fff7d6; }
 .ipm-effect { min-width: 150px; }
-.ipm-cat { display: block; width: fit-content; margin-bottom: 2px; padding: 1px 6px; border-radius: 99px; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; background: #e5efe0; color: #24502e; }
+.ipm-cat { display: block; width: fit-content; margin-bottom: 2px; padding: 1px 6px; border-radius: 99px; font-size: 0.875rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; background: #e5efe0; color: #24502e; }
 .ipm-cat--mechanical { background: #e3ecf7; color: #234c7a; }
 .ipm-cat--biological { background: #e7f6dd; color: #2a6a1e; }
 .ipm-cat--chemical { background: #fbe1da; color: #8f2a1d; }
 .ipm-cat--regulatory, .ipm-cat--monitoring { background: #efe7f7; color: #55327a; }
-.ipm-tag { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 0.72rem; font-weight: 800; line-height: 1.4; }
+.ipm-tag { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 0.875rem; font-weight: 800; line-height: 1.4; }
 .ipm-tag--good { background: #def3dc; color: #1f6a2b; }
 .ipm-tag--warn { background: #fff0c6; color: #7a5300; }
 .ipm-tag--bad { background: #fde0da; color: #8f2216; }
@@ -430,14 +430,14 @@
   color: #fff;
   font: inherit;
   font-weight: 800;
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   white-space: nowrap;
   cursor: pointer;
   box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18);
 }
 .ipm-apply:hover:not(:disabled) { filter: brightness(1.07); }
 .ipm-apply:disabled { background: #c9c5b8; border-color: #aaa596; color: #f7f5ee; cursor: not-allowed; box-shadow: none; }
-.ipm-why { display: block; margin-top: 4px; font-size: 0.7rem; color: #6d6a60; line-height: 1.3; max-width: 180px; }
+.ipm-why { display: block; margin-top: 4px; font-size: 0.875rem; color: #6d6a60; line-height: 1.3; max-width: 180px; }
 .ipm-linkbtn { padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--forest); text-decoration: underline; cursor: pointer; min-height: 32px; }
 
 @container (max-width: 640px) {
@@ -447,7 +447,7 @@
   .ipm-table tr.is-off { background: #f4f0e4; }
   .ipm-table tbody th, .ipm-table td { display: block; padding: 0; background: none !important; border-radius: 0 !important; min-width: 0; }
   .ipm-table tbody th { grid-column: 1 / -1; font-size: 0.88rem; }
-  .ipm-table td::before { content: attr(data-label); display: block; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+  .ipm-table td::before { content: attr(data-label); display: block; font-size: 0.875rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
   .ipm-table td.ipm-effect { grid-column: 1 / -1; min-width: 0; }
   .ipm-table td.ipm-apply-cell { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
   .ipm-table td.ipm-apply-cell .ipm-apply { flex: 0 0 auto; }
@@ -457,10 +457,10 @@
 /* Scouting report */
 .ipm-report { display: flex; flex-direction: column; gap: 10px; }
 .ipm-report__focus { display: flex; flex-direction: column; gap: 8px; }
-.ipm-report__meta { margin: 0; font-size: 0.8rem; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.ipm-report__meta { margin: 0; font-size: 0.875rem; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .ipm-pest-row { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 8px; align-items: flex-start; padding: 8px; border-radius: 10px; background: #fff; }
 .ipm-sprite { image-rendering: pixelated; image-rendering: crisp-edges; display: inline-block; vertical-align: middle; }
-.ipm-count { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; font-size: 0.82rem; }
+.ipm-count { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; font-size: 0.875rem; }
 .ipm-count__line { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .ipm-count__bar { position: relative; height: 12px; border-radius: 99px; background: #ece6d4; margin: 2px 14px 16px 0; }
 .ipm-count__fill { position: absolute; inset: 0 auto 0 0; border-radius: inherit; }
@@ -470,24 +470,24 @@
 .ipm-count__fill--bad { background: #e46a58; }
 .ipm-count__mark { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #b97900; }
 .ipm-count__mark--eil { background: var(--ipm-bad); }
-.ipm-count__mark em { position: absolute; top: 17px; left: 50%; transform: translateX(-50%); font-size: 0.64rem; font-style: normal; font-weight: 800; white-space: nowrap; color: #6d5a2a; }
+.ipm-count__mark em { position: absolute; top: 17px; left: 50%; transform: translateX(-50%); font-size: 0.875rem; font-style: normal; font-weight: 800; white-space: nowrap; color: #6d5a2a; }
 .ipm-count__mark--eil em { color: var(--ipm-bad); }
-.ipm-label { font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ipm-wood); margin-right: 4px; }
+.ipm-label { font-size: 0.875rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ipm-wood); margin-right: 4px; }
 .ipm-scoutall { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; white-space: normal; }
 
 /* Season plan */
 .ipm-plan { display: flex; flex-direction: column; gap: 8px; }
-.ipm-plan__item { padding: 9px; border-radius: 10px; background: #fff; font-size: 0.82rem; }
+.ipm-plan__item { padding: 9px; border-radius: 10px; background: #fff; font-size: 0.875rem; }
 .ipm-plan__item header { display: flex; gap: 8px; align-items: flex-start; }
 .ipm-plan__item p { margin: 4px 0 6px; line-height: 1.4; }
 .ipm-plan__item .ipm-three { margin: 6px 0 8px; }
 .ipm-plan__targets { display: flex; flex-wrap: wrap; gap: 5px; }
-.ipm-plan__btn { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 10px; border-radius: 8px; border: 2px solid #1e5f2a; background: #effae9; color: #1e5f2a; font: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+.ipm-plan__btn { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 10px; border-radius: 8px; border: 2px solid #1e5f2a; background: #effae9; color: #1e5f2a; font: inherit; font-size: 0.875rem; font-weight: 800; cursor: pointer; }
 .ipm-plan__btn.is-done { background: #2e9a3e; color: #fff; }
 .ipm-plan__btn:disabled:not(.is-done) { border-color: #c9c5b8; color: #8a867a; background: #f4f0e4; cursor: not-allowed; }
 
 /* Guide */
-.ipm-guide { display: flex; flex-direction: column; gap: 10px; font-size: 0.82rem; }
+.ipm-guide { display: flex; flex-direction: column; gap: 10px; font-size: 0.875rem; }
 .ipm-guide h4 { margin: 0 0 6px; font-size: 0.92rem; }
 .ipm-rules { margin: 0; padding-left: 1.1rem; display: grid; gap: 4px; line-height: 1.4; }
 .ipm-guide__item { padding: 6px 9px; border-radius: 9px; background: #fff; margin-bottom: 5px; }
@@ -526,7 +526,7 @@
   line-height: 1.45;
   transition: left 260ms ease, top 260ms ease;
 }
-.ipm-coach__count { margin: 0 0 2px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #8a6a12; }
+.ipm-coach__count { margin: 0 0 2px; font-size: 0.875rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #8a6a12; }
 .ipm-coach__card h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font-size: 1.08rem; outline: none; }
 .ipm-coach__card p { margin: 0 0 8px; }
 .ipm-coach__check { color: var(--ipm-good, #2e8b3e); }
@@ -546,7 +546,7 @@
 .ipm-dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 .ipm-end__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; }
 .ipm-end__stats div { padding: 7px 9px; border-radius: 9px; background: #fff; min-width: 0; }
-.ipm-end__stats dt { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+.ipm-end__stats dt { font-size: 0.875rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
 .ipm-end__stats dd { margin: 2px 0 0; font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .ipm-end__challenges { margin-top: 10px; padding: 9px 11px; border-radius: 10px; background: #fff7d6; }
 .ipm-end__challenges p { margin: 0 0 4px; }
@@ -556,7 +556,7 @@
 .ipm-end__challenges li.is-done .icon { color: var(--ipm-gold); fill: var(--ipm-gold); }
 @keyframes ipm-star-pop { 0% { transform: scale(0.6); opacity: 0.2; } 60% { transform: scale(1.12); } 100% { transform: none; opacity: 1; } }
 .ipm-submitbar { position: sticky; bottom: calc(10px + var(--ipm-safe-bottom)); z-index: 50; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--ipm-wood); color: var(--ipm-cream); font-weight: 700; box-shadow: var(--shadow-md); }
-.ipm-footnote { font-size: 0.74rem; margin: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.ipm-footnote { font-size: 0.875rem; margin: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 
 /* ── Tablets and small laptops ── */
 @media (max-width: 1180px) {
@@ -568,7 +568,7 @@
 }
 @media (max-width: 900px) and (min-width: 701px) {
   .ipm-game.has-panel .ipm-stage { grid-template-columns: minmax(0, 1fr) minmax(280px, 46%); }
-  .ipm-checklist { font-size: 0.76rem; }
+  .ipm-checklist { font-size: 0.875rem; }
   .ipm-toasts { max-width: 60%; }
 }
 
@@ -579,7 +579,7 @@
   .ipm-short { display: inline; }
   .ipm-hud { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; }
   .ipm-box { padding: 4px 6px; border-width: 1px; gap: 1px; }
-  .ipm-box__label { font-size: 0.62rem; letter-spacing: 0.02em; }
+  .ipm-box__label { font-size: 0.875rem; letter-spacing: 0.02em; }
   .ipm-box__value { font-size: 0.95rem; }
   .ipm-box small, .ipm-box--rating .ipm-stars { display: none; }
   .ipm-box--clock {
@@ -608,7 +608,7 @@
   .ipm-field { padding: 4px; border-radius: 12px; }
   .ipm-map__viewport { max-height: calc(100vh - 290px); max-height: max(220px, calc(100dvh - 290px - var(--ipm-safe-bottom))); }
   .ipm-chipsbar { top: 10px; left: 10px; right: 62px; }
-  .ipm-checklist { font-size: 0.76rem; max-width: 100%; }
+  .ipm-checklist { font-size: 0.875rem; max-width: 100%; }
   .ipm-checklist__toggle { min-height: 44px; padding: 6px 9px; }
   .ipm-checklist ul { max-height: 46vh; max-height: max(150px, calc(100dvh - 590px - var(--ipm-safe-bottom))); }
   .ipm-map__zoom { top: 6px; right: 6px; }
@@ -630,7 +630,7 @@
     scrollbar-width: none;
   }
   .ipm-toolbar::-webkit-scrollbar { display: none; }
-  .ipm-tool { flex: 1 0 58px; width: auto; min-width: 58px; min-height: 52px; padding: 4px 2px; gap: 2px; font-size: 0.68rem; border-width: 2px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15); }
+  .ipm-tool { flex: 1 0 58px; width: auto; min-width: 58px; min-height: 52px; padding: 4px 2px; gap: 2px; font-size: 0.875rem; border-width: 2px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15); }
   .ipm-tool .icon { width: 20px; height: 20px; }
   .ipm-tool kbd { display: none; }
 
@@ -654,7 +654,7 @@
   .ipm-panel__grip { display: grid; place-items: center; width: 100%; height: 26px; border: 0; background: var(--ipm-wood-2); cursor: grab; touch-action: none; }
   .ipm-panel__grip span { width: 48px; height: 5px; border-radius: 99px; background: #e7d9b8; }
   .ipm-panel__head { padding-top: 2px; }
-  .ipm-tab { padding: 10px 12px; font-size: 0.8rem; }
+  .ipm-tab { padding: 10px 12px; font-size: 0.875rem; }
   .ipm-submitbar { position: fixed; left: 8px; right: 8px; bottom: calc(var(--ipm-bar-h) + var(--ipm-safe-bottom) + 8px); }
   .ipm-plotchip { min-width: 128px; }
   .ipm-dialog__actions .btn { flex: 1 1 auto; }
@@ -666,8 +666,8 @@
   .ipm-speed--compact { gap: 2px; }
   .ipm-speed--compact button { min-width: 44px; width: 44px; }
   .ipm-box--clock { column-gap: 4px; }
-  .ipm-box__label { font-size: 0.58rem; }
-  .ipm-box__value { font-size: 0.8rem; letter-spacing: -0.01em; }
+  .ipm-box__label { font-size: 0.875rem; }
+  .ipm-box__value { font-size: 0.875rem; letter-spacing: -0.01em; }
   .ipm-box { padding: 4px 4px; }
 }
 
@@ -678,7 +678,7 @@
   .ipm-short { display: inline; }
   .ipm-hud { grid-template-columns: minmax(310px, 3fr) repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; }
   .ipm-box { padding: 3px 6px; border-width: 1px; }
-  .ipm-box__label { font-size: 0.6rem; }
+  .ipm-box__label { font-size: 0.875rem; }
   .ipm-box__value { font-size: 0.9rem; }
   .ipm-box small, .ipm-meter, .ipm-box--rating .ipm-stars { display: none; }
   .ipm-box--clock { grid-column: auto; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'label speed' 'value speed'; column-gap: 6px; align-items: center; }
@@ -711,7 +711,7 @@
     overscroll-behavior-y: contain;
     scrollbar-width: none;
   }
-  .ipm-tool { flex: 0 0 auto; width: 100%; min-height: 48px; padding: 3px 2px; gap: 1px; font-size: 0.62rem; border-width: 2px; }
+  .ipm-tool { flex: 0 0 auto; width: 100%; min-height: 48px; padding: 3px 2px; gap: 1px; font-size: 0.875rem; border-width: 2px; }
   .ipm-tool .icon { width: 18px; height: 18px; }
   .ipm-tool kbd { display: none; }
   .ipm-toasts { position: fixed; top: 8px; right: 10px; left: auto; max-width: 46vw; z-index: 55; }
@@ -738,9 +738,9 @@
 .ipm-season { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .ipm-season__parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(130px, 45%), 1fr)); gap: 6px; margin: 0; }
 .ipm-season__parts div { padding: 8px 10px; border-radius: var(--radius-md); background: var(--paper); border: 1px solid var(--paper-rule, var(--border)); min-width: 0; }
-.ipm-season__parts dt { font-size: 0.7rem; line-height: 1.3; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+.ipm-season__parts dt { font-size: 0.875rem; line-height: 1.3; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
 .ipm-season__parts dd { margin: 2px 0 0; font-size: 1.1rem; font-weight: 800; color: var(--forest-deep, var(--forest)); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.ipm-season__parts dd small { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
+.ipm-season__parts dd small { font-size: 0.875rem; color: var(--text-muted); font-weight: 600; }
 .ipm-chart { margin: 0; min-width: 0; }
 .ipm-chart svg { display: block; width: 100%; height: auto; max-height: 280px; }
 .ipm-chart figcaption { font-size: var(--text-xs); color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; }
@@ -757,7 +757,7 @@
 .ipm-tips { margin: 0; padding-left: 1.2rem; display: grid; gap: 6px; line-height: 1.45; font-size: var(--text-sm); }
 .ipm-stars-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 12px; border-radius: var(--radius-md); background: #fff7d6; border: 1px solid #f0dc9a; }
 .ipm-stars-summary strong { font-size: 1.05rem; }
-.ipm-stars-summary .ipm-title { padding: 2px 10px; border-radius: 99px; background: #7a5300; color: #fff; font-weight: 800; font-size: 0.8rem; }
+.ipm-stars-summary .ipm-title { padding: 2px 10px; border-radius: 99px; background: #7a5300; color: #fff; font-weight: 800; font-size: 0.875rem; }
 .ipm-challenge-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 6px; }
 .ipm-challenge-list li { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: var(--radius-md); background: var(--paper); border: 1px solid var(--border); font-size: var(--text-sm); line-height: 1.4; opacity: 0.7; }
 .ipm-challenge-list li.is-done { opacity: 1; background: #fffbe9; border-color: #f0dc9a; }
@@ -770,13 +770,13 @@
 .ipm-chip .ipm-pixicon { margin-left: -4px; }
 
 /* The kind of control: a coloured badge with an icon and a word. */
-.ipm-kind { display: inline-flex; align-items: center; gap: 3px; width: fit-content; padding: 1px 7px 1px 4px; border-radius: 99px; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.5; border: 1px solid transparent; }
+.ipm-kind { display: inline-flex; align-items: center; gap: 3px; width: fit-content; padding: 1px 7px 1px 4px; border-radius: 99px; font-size: 0.875rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.5; border: 1px solid transparent; }
 .ipm-kind--prevent { background: #e1f1d9; color: #22531f; border-color: #b7d9a8; }
 .ipm-kind--trap { background: #fff1c2; color: #6b4b00; border-color: #e8cf7a; }
 .ipm-kind--helpers { background: #dceafa; color: #1f4b7a; border-color: #a9c6e8; }
 .ipm-kind--chemical { background: #fbe1da; color: #8f2a1d; border-color: #eab1a3; }
 /* Safety for helpers and nature: Good (leaf), Careful (warning), Risky (X). */
-.ipm-safety { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border-radius: 8px; font-size: 0.74rem; font-weight: 800; line-height: 1.35; }
+.ipm-safety { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border-radius: 8px; font-size: 0.875rem; font-weight: 800; line-height: 1.35; }
 .ipm-safety--good { background: #def3dc; color: #1f6a2b; }
 .ipm-safety--careful { background: #fff0c6; color: #7a5300; }
 .ipm-safety--risky { background: #fde0da; color: #8f2216; }
@@ -786,29 +786,29 @@
 .ipm-opt { display: flex; gap: 8px; align-items: flex-start; }
 .ipm-opt__icon { width: 32px; height: 32px; padding: 2px; border-radius: 8px; background: #f5edd6; box-sizing: content-box; }
 .ipm-opt__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.ipm-opt__text strong { font-size: 0.86rem; line-height: 1.25; }
-.ipm-opt__text small { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); line-height: 1.3; }
+.ipm-opt__text strong { font-size: 0.875rem; line-height: 1.25; }
+.ipm-opt__text small { font-size: 0.875rem; font-weight: 600; color: var(--text-muted); line-height: 1.3; }
 /* What it does / Good for / Watch out. */
-.ipm-three { display: grid; gap: 3px; margin: 0; font-size: 0.78rem; line-height: 1.35; }
+.ipm-three { display: grid; gap: 3px; margin: 0; font-size: 0.875rem; line-height: 1.35; }
 .ipm-three div { display: grid; grid-template-columns: minmax(78px, auto) minmax(0, 1fr); gap: 6px; }
-.ipm-three dt { font-size: 0.64rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ipm-wood); padding-top: 2px; }
+.ipm-three dt { font-size: 0.875rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ipm-wood); padding-top: 2px; }
 .ipm-three dd { margin: 0; }
 .ipm-three--pest { margin-top: 6px; }
 .ipm-table--options .ipm-effect { min-width: 200px; }
 .ipm-table--options td.ipm-effect::before { content: none !important; }
 .ipm-fieldcol { display: flex; flex-direction: column; gap: 0; min-width: 0; }
-.ipm-table--options thead th { text-transform: none; letter-spacing: 0; font-size: 0.7rem; }
+.ipm-table--options thead th { text-transform: none; letter-spacing: 0; font-size: 0.875rem; }
 @container (max-width: 640px) {
   .ipm-table--options tr { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .ipm-three div { grid-template-columns: minmax(72px, auto) minmax(0, 1fr); }
-  .ipm-table--options td::before { text-transform: none; letter-spacing: 0; font-size: 0.68rem; }
+  .ipm-table--options td::before { text-transform: none; letter-spacing: 0; font-size: 0.875rem; }
 }
 
 /* Guide lists with icons. */
 .ipm-easyrules { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; line-height: 1.4; }
 .ipm-easyrules li { display: flex; gap: 8px; align-items: flex-start; }
 .ipm-guide__badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
-.ipm-guide__item summary .ipm-kind, .ipm-guide__item summary .ipm-safety { font-size: 0.62rem; }
+.ipm-guide__item summary .ipm-kind, .ipm-guide__item summary .ipm-safety { font-size: 0.875rem; }
 
 /* Toolbar tooltips: on hover or keyboard focus, on screens with a mouse. */
 .ipm-tool > .ipm-tool__tip { display: none; max-width: 240px; }
@@ -816,7 +816,7 @@
   .ipm-tool__tip {
     position: absolute; bottom: calc(100% + 8px); left: 0; z-index: 20;
     display: block; width: max-content; max-width: 220px; padding: 6px 9px; border-radius: 8px;
-    background: #2b2118; color: #fbf6e6; font-size: 0.76rem; font-weight: 600; line-height: 1.35; text-align: left;
+    background: #2b2118; color: #fbf6e6; font-size: 0.875rem; font-weight: 600; line-height: 1.35; text-align: left;
     opacity: 0; transform: translateY(4px); pointer-events: none; transition: opacity 120ms ease, transform 120ms ease;
   }
   .ipm-tool > .ipm-tool__tip { display: block; }
@@ -826,10 +826,10 @@
 /* Objectives: title, hint, progress, state; a short celebration when one ticks. */
 .ipm-objlist li { position: relative; padding: 5px 6px; border-radius: 8px; }
 .ipm-objlist li > span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.ipm-objlist strong { font-size: 0.84rem; }
-.ipm-objlist__hint { color: #cfe2c6; font-size: 0.74rem; line-height: 1.35; }
-.ipm-objlist__progress { color: #ffe08a; font-size: 0.74rem; font-weight: 700; }
-.ipm-objlist__state { font-style: normal; font-size: 0.7rem; color: #cfe2c6; }
+.ipm-objlist strong { font-size: 0.875rem; }
+.ipm-objlist__hint { color: #cfe2c6; font-size: 0.875rem; line-height: 1.35; }
+.ipm-objlist__progress { color: #ffe08a; font-size: 0.875rem; font-weight: 700; }
+.ipm-objlist__state { font-style: normal; font-size: 0.875rem; color: #cfe2c6; }
 .ipm-checklist .ipm-objlist li.is-done > span { text-decoration: none; }
 .ipm-objlist li.is-done { background: rgba(111, 210, 122, 0.16); }
 .ipm-objlist li.is-done .ipm-objlist__state { color: #9ef0a6; font-weight: 800; }
@@ -843,12 +843,12 @@
 @keyframes ipm-confetti { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(calc((var(--i) - 3.5) * 14px), calc(-18px - (var(--i) * 3px))) rotate(200deg); opacity: 0; } }
 
 /* Scouting bar over the map while the Scout tool is on. */
-.ipm-scoutbar { position: absolute; left: 16px; right: 72px; bottom: 16px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 6px 8px 6px 10px; border-radius: 10px; background: rgba(24, 42, 29, 0.93); color: var(--ipm-cream); border: 2px solid #11231a; font-size: 0.8rem; font-weight: 700; }
+.ipm-scoutbar { position: absolute; left: 16px; right: 72px; bottom: 16px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 6px 8px 6px 10px; border-radius: 10px; background: rgba(24, 42, 29, 0.93); color: var(--ipm-cream); border: 2px solid #11231a; font-size: 0.875rem; font-weight: 700; }
 .ipm-scoutbar > span { display: inline-flex; align-items: center; gap: 6px; }
 .ipm-scoutbar .ipm-apply { white-space: normal; }
 
 /* The map key under the map. */
-.ipm-mapkey { margin-top: 6px; border-radius: 10px; background: rgba(24, 42, 29, 0.9); color: var(--ipm-cream); font-size: 0.8rem; }
+.ipm-mapkey { margin-top: 6px; border-radius: 10px; background: rgba(24, 42, 29, 0.9); color: var(--ipm-cream); font-size: 0.875rem; }
 .ipm-mapkey summary { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; font-weight: 800; cursor: pointer; }
 .ipm-mapkey ul { list-style: none; margin: 0; padding: 0 10px 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 6px 12px; }
 .ipm-mapkey li { display: flex; gap: 8px; align-items: center; line-height: 1.35; }
@@ -863,11 +863,11 @@
 .ipm-box.is-down { animation: ipm-box-down 1.1s ease both; }
 @keyframes ipm-box-up { 0%, 60% { box-shadow: inset 0 0 0 2px #6fd27a, 0 0 12px rgba(111, 210, 122, 0.7); } 100% { box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.07); } }
 @keyframes ipm-box-down { 0%, 60% { box-shadow: inset 0 0 0 2px #ff7a66, 0 0 12px rgba(255, 122, 102, 0.7); } 100% { box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.07); } }
-.ipm-quiet { font-size: 0.72rem; font-weight: 700; color: #cfe2c6; }
+.ipm-quiet { font-size: 0.875rem; font-weight: 700; color: #cfe2c6; }
 
 @media (max-width: 700px) {
-  .ipm-scoutbar { left: 8px; right: 58px; bottom: 8px; font-size: 0.74rem; }
-  .ipm-scoutbar .ipm-apply { min-height: 44px; padding: 4px 10px; font-size: 0.76rem; }
+  .ipm-scoutbar { left: 8px; right: 58px; bottom: 8px; font-size: 0.875rem; }
+  .ipm-scoutbar .ipm-apply { min-height: 44px; padding: 4px 10px; font-size: 0.875rem; }
   .ipm-tool .ipm-pixicon { width: 22px; height: 22px; }
   .ipm-quiet { display: none; }
 }
@@ -887,13 +887,13 @@
 
 /* The effect words of the last action, as chips over the bottom of the map (icon + words, never colour alone). */
 .ipm-effectbar { position: absolute; left: 16px; right: 72px; bottom: 16px; z-index: 3; display: flex; flex-wrap: wrap; gap: 5px; pointer-events: none; animation: ipm-pop 200ms ease both; }
-.ipm-effectchip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 5px; border-radius: 99px; font-size: 0.78rem; font-weight: 800; box-shadow: var(--shadow-sm); border: 2px solid transparent; }
+.ipm-effectchip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 5px; border-radius: 99px; font-size: 0.875rem; font-weight: 800; box-shadow: var(--shadow-sm); border: 2px solid transparent; }
 .ipm-effectchip.is-good { background: #e3f6dd; color: #1f5f27; border-color: #8fd28a; }
 .ipm-effectchip.is-bad { background: #fde3dc; color: #8f2216; border-color: #f09a88; }
 .ipm-effectchip.is-info { background: #fff6da; color: #6b4b00; border-color: #e8cf7a; }
 /* With the scouting bar showing, the chips sit just above it. */
 .ipm-scoutbar ~ .ipm-effectbar, .ipm-effectbar:has(~ .ipm-scoutbar) { bottom: 74px; }
-@media (max-width: 700px) { .ipm-effectbar { left: 8px; right: 58px; bottom: 8px; } .ipm-effectbar:has(~ .ipm-scoutbar) { bottom: 70px; } .ipm-effectchip { font-size: 0.72rem; } }
+@media (max-width: 700px) { .ipm-effectbar { left: 8px; right: 58px; bottom: 8px; } .ipm-effectbar:has(~ .ipm-scoutbar) { bottom: 70px; } .ipm-effectchip { font-size: 0.875rem; } }
 @media (prefers-reduced-motion: reduce) { .ipm-effectbar { animation: none; } }
 /* Phones: while one list is open over the map, the other chip steps aside. */
 @media (max-width: 700px), (max-height: 520px) and (orientation: landscape) and (max-width: 1000px) {

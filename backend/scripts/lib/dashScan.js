@@ -139,7 +139,7 @@ export function pieces(text) {
 
 // Folders and files whose strings people can read in the app (or that are written into the database).
 export const SCAN_ROOTS = ['frontend/src', 'frontend/index.html', 'frontend/public/site.webmanifest', 'frontend/public/images', 'backend'];
-const SKIP = /(^|\/)(node_modules|test|tests|backups|dist|coverage|\.vite)(\/|$)|package(-lock)?\.json$|\.(test|spec)\.[cm]?jsx?$/;
+const SKIP = /(^|\/)(node_modules|test|tests|backups|reports|dist|coverage|\.vite)(\/|$)|package(-lock)?\.json$|\.(test|spec)\.[cm]?jsx?$/;
 // Developer tools whose text only a developer reads in a terminal.
 // (longDashPhrases.js holds the old wording on purpose: it is what the fix looks for.)
 const DEV_ONLY = /^backend\/scripts\/(?!lib\/)[^/]+\.(c?m?js)$|^backend\/scripts\/lib\/(dashScan|longDashes|longDashPhrases|moduleCovers|lessonFigures)\.js$|^backend\/content\/.*\/build-[^/]+\.cjs$/;

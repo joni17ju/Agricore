@@ -194,7 +194,8 @@ console.log('\nReplacing collection contents:');
 for (const name of COLLECTIONS) {
   const before = await db.collection(name).countDocuments();
   await db.collection(name).deleteMany({});
-  await db.collection(name).insertMany(documents[name]);
+  // insertMany refuses an empty list (a mock file may have no rows).
+  if (documents[name].length) await db.collection(name).insertMany(documents[name]);
   const after = await db.collection(name).countDocuments();
   console.log(`  ${name.padEnd(16)} ${String(before).padStart(4)} → ${String(after).padStart(4)}`);
 }
