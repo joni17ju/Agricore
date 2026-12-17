@@ -24,6 +24,14 @@ const sectionSchema = new Schema(
      * any password they choose clears it.
      */
     joinPasswordIsTemporary: { type: Boolean, default: false },
+    /*
+     * When true, a student who types the right section password is active at
+     * once (no account request). Changed only by the section's instructor or
+     * an instructor with course access (PUT /api/sections/:id/auto-approve).
+     */
+    autoApproveStudents: { type: Boolean, default: false },
+    autoApproveUpdatedAt: { type: Date, default: null },
+    autoApproveUpdatedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     isSeedData: { type: Boolean, default: false },
     // The school year (a "term") this section belongs to. New sections get the current one.
     termId: { type: Schema.Types.ObjectId, ref: 'Term', default: null },

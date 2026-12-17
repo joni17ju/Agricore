@@ -93,7 +93,7 @@ export function AuthProvider({ children }) {
 
   const register = useCallback(async (details) => {
     const result = await authService.register(details);
-    if (!result.requiresApproval && !result.verificationRequired && result.user) setUser(result.user);
+    if (!result.requiresApproval && !result.verificationRequired && !result.accountReady && result.user) setUser(result.user);
     return result;
   }, []);
 

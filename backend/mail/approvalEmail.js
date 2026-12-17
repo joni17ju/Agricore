@@ -9,6 +9,8 @@ import { COLORS, FONT, button, escapeHtml, renderLayout, siteUrlFrom } from './l
 export const APPROVAL_SUBJECT = "You're in! Your AgriCore account is approved";
 export const APPROVAL_PREHEADER = 'Your instructor approved you. Log in and start Module 1.';
 export const COURSE = 'Principles of Crop Protection I';
+export const WELCOME_SUBJECT = 'Your AgriCore account is ready';
+export const WELCOME_PREHEADER = 'Your account is ready, you can log in now.';
 
 const STEPS = [
   'Log in with your school email and the password you created.',
@@ -27,20 +29,26 @@ const oneLine = (value, fallback) => String(value ?? '').replace(/\s+/g, ' ').tr
 /** The login page, from the frontend address setting (or the live site). */
 export const loginUrlFor = (siteUrl = siteUrlFrom()) => `${siteUrl}/login`;
 
-function words({ firstName, instructorName, sectionName }) {
+function words({ firstName, instructorName, sectionName, auto = false }) {
   return {
+    auto,
     first: oneLine(firstName, 'there'),
     instructor: oneLine(instructorName, 'Your instructor'),
     section: oneLine(sectionName, 'your section'),
   };
 }
 
-export function approvalEmailText({ firstName, instructorName, sectionName, siteUrl = siteUrlFrom() }) {
-  const w = words({ firstName, instructorName, sectionName });
+/** The first line under the greeting: approved by the instructor, or joined right away. */
+const joinedLine = (w) => (w.auto
+  ? `Your account is ready, you can log in now. You joined ${w.section} for ${COURSE}.`
+  : `${w.instructor} approved your request to join ${w.section} for ${COURSE}.`);
+
+export function approvalEmailText({ firstName, instructorName, sectionName, auto = false, siteUrl = siteUrlFrom() }) {
+  const w = words({ firstName, instructorName, sectionName, auto });
   return [
     `Welcome to AgriCore, ${w.first}!`,
     '',
-    `${w.instructor} approved your request to join ${w.section} for ${COURSE}.`,
+    joinedLine(w),
     '',
     'What to do next',
     ...STEPS.map((step, i) => `${i + 1}) ${step}`),
@@ -51,8 +59,8 @@ export function approvalEmailText({ firstName, instructorName, sectionName, site
   ].join('\n');
 }
 
-export function approvalEmailHtml({ firstName, instructorName, sectionName, siteUrl = siteUrlFrom() }) {
-  const w = words({ firstName, instructorName, sectionName });
+export function approvalEmailHtml({ firstName, instructorName, sectionName, auto = false, siteUrl = siteUrlFrom() }) {
+  const w = words({ firstName, instructorName, sectionName, auto });
   const loginUrl = loginUrlFor(siteUrl);
   const steps = STEPS.map((step, i) => `
             <tr>
@@ -71,7 +79,9 @@ export function approvalEmailHtml({ firstName, instructorName, sectionName, site
     <td style="padding:32px 32px 4px 32px; font-family:${FONT};">
       <h1 style="margin:0 0 14px 0; font-family:${FONT}; font-size:24px; line-height:1.3; font-weight:bold; color:${COLORS.green900};">Welcome to AgriCore, ${escapeHtml(w.first)}!</h1>
       <p style="margin:0; font-family:${FONT}; font-size:16px; line-height:1.6; color:${COLORS.ink};">
-        <strong>${escapeHtml(w.instructor)}</strong> approved your request to join <strong>${escapeHtml(w.section)}</strong> for ${escapeHtml(COURSE)}.
+        ${w.auto
+          ? `<strong>Your account is ready, you can log in now.</strong> You joined <strong>${escapeHtml(w.section)}</strong> for ${escapeHtml(COURSE)}.`
+          : `<strong>${escapeHtml(w.instructor)}</strong> approved your request to join <strong>${escapeHtml(w.section)}</strong> for ${escapeHtml(COURSE)}.`}
       </p>
     </td>
   </tr>
@@ -103,10 +113,10 @@ export function approvalEmailHtml({ firstName, instructorName, sectionName, site
     </td>
   </tr>`;
 
-  return renderLayout({ title: APPROVAL_SUBJECT, preheader: APPROVAL_PREHEADER, contentHtml, footerLines: FOOTER, siteUrl });
+  return renderLayout({ title: auto ? WELCOME_SUBJECT : APPROVAL_SUBJECT, preheader: auto ? WELCOME_PREHEADER : APPROVAL_PREHEADER, contentHtml, footerLines: FOOTER, siteUrl });
 }
 
 /** Subject, HTML and text together. */
 export function approvalEmail(details) {
-  return { subject: APPROVAL_SUBJECT, html: approvalEmailHtml(details), text: approvalEmailText(details) };
+  return { subject: details?.auto ? WELCOME_SUBJECT : APPROVAL_SUBJECT, html: approvalEmailHtml(details), text: approvalEmailText(details) };
 }

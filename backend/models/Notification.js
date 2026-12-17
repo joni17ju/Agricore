@@ -25,6 +25,7 @@ export const NOTIFICATION_TYPES = Object.freeze({
   STUDENT_AT_RISK: 'student-at-risk',
   ACCOUNT_REQUEST: 'account-request',
   ACCOUNT_APPROVED: 'account-approved',
+  ACCOUNT_READY: 'account-ready',
 });
 
 const notificationSchema = new Schema(

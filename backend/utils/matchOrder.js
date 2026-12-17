@@ -15,9 +15,10 @@ export function shuffleOrder(ids, random = Math.random) {
       const j = Math.floor(random() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
     }
-    if (order.length < 2 || order.some((id, index) => id !== ids[index])) break;
+    if (order.length < 2 || order.some((id, index) => id !== ids[index])) return order;
   }
-  return order;
+  // Still the same order after every try: move each answer down one place.
+  return [...ids.slice(1), ids[0]];
 }
 
 const sameSet = (a, b) => Array.isArray(a) && a.length === b.length && b.every((id) => a.includes(id));

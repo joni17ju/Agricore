@@ -145,6 +145,18 @@ export async function notifyAccountRequest(student, section) {
 }
 
 
+/** A student joined a section that approves students automatically. */
+export function notifyAccountReady(user) {
+  return create({
+    userId: user._id,
+    type: NOTIFICATION_TYPES.ACCOUNT_READY,
+    title: 'Your account is ready',
+    body: 'You can log in now and start working through the course.',
+    link: '/student',
+    meta: {},
+  });
+}
+
 /** An instructor approved a pending account. */
 export function notifyAccountApproved(user) {
   return create({

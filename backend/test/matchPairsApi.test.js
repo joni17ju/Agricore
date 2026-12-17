@@ -64,7 +64,7 @@ describe('match cards through the API', () => {
   });
 
   test('a shuffle of two or more is never the stored order', () => {
-    for (let i = 0; i < 20; i += 1) assert.notDeepEqual(shuffleOrder(['a', 'b']), ['a', 'b']);
+    for (let i = 0; i < 500; i += 1) assert.notDeepEqual(shuffleOrder(['a', 'b']), ['a', 'b']);
     assert.deepEqual(shuffleOrder(['x']), ['x']);
   });
 });

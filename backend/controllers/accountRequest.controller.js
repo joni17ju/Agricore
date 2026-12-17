@@ -47,7 +47,7 @@ export async function listAccountRequests(req, res) {
   const scope = await requestScope(req.user);
   const [pending, ownSections] = await Promise.all([
     User.find({ role: 'student', status: 'pending' }).select(REQUEST_FIELDS).sort({ createdAt: 1 }).lean(),
-    Section.find({ _id: { $in: [...scope.own] } }).select('sectionName termId').sort({ sectionName: 1 }).lean().then(withBatchName),
+    Section.find({ _id: { $in: [...scope.own] } }).select('sectionName termId autoApproveStudents').sort({ sectionName: 1 }).lean().then(withBatchName),
   ]);
   const visible = pending.filter((s) => scope.allows(s.sectionId));
   const found = await withBatchName(await Section.find({ _id: { $in: visible.map((s) => s.sectionId).filter(Boolean) } }).select('sectionName termId').lean());
@@ -70,7 +70,7 @@ export async function listAccountRequests(req, res) {
     };
   });
   res.json({
-    sections: ownSections.map((s) => ({ _id: s._id, sectionName: s.sectionName, schoolYear: s.schoolYear, pendingCount: requests.filter((r) => !r.unassigned && String(r.sectionId) === String(s._id)).length })),
+    sections: ownSections.map((s) => ({ _id: s._id, sectionName: s.sectionName, schoolYear: s.schoolYear, autoApproveStudents: s.autoApproveStudents === true, pendingCount: requests.filter((r) => !r.unassigned && String(r.sectionId) === String(s._id)).length })),
     unassigned: { pendingCount: requests.filter((r) => r.unassigned).length },
     requests,
   });

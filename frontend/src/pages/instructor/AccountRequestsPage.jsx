@@ -161,6 +161,9 @@ export default function AccountRequestsPage() {
           ) : null
         }
       >
+        {currentSection?.autoApproveStudents && (
+          <p className="text-sm text-muted request-note">This section approves students automatically.</p>
+        )}
         {view === UNASSIGNED && (
           <p className="text-sm text-muted request-note">
             These students chose a section that has no instructor yet. Any instructor can approve them. Their section stays the one they chose.

@@ -175,7 +175,7 @@ export default function RosterPage() {
           </div>
         ),
     },
-    { key: 'status', header: 'Status', render: (s) => <StatusPill tone={STATUS_TONES[s.status]}>{USER_STATUS_LABELS[s.status]}</StatusPill> },
+    { key: 'status', header: 'Status', render: (s) => <><StatusPill tone={STATUS_TONES[s.status]}>{USER_STATUS_LABELS[s.status]}</StatusPill>{s.autoApprovedAt && <span className="auto-approved-label">Auto approved</span>}</> },
     {
       key: 'actions',
       header: 'Actions',

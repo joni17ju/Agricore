@@ -27,12 +27,16 @@ import VerifyEmailScreen from './VerifyEmailScreen.jsx';
  * }} props
  */
 
-export const AUTH_VIEWS = { LOGIN: 'login', REGISTER: 'register', FORGOT: 'forgot', PENDING: 'pending', VERIFY: 'verify' };
+/** Where the "Log in" button of the ready screen leaves the new student's email. */
+export const READY_EMAIL_KEY = 'agricore.readyEmail';
+
+export const AUTH_VIEWS = { LOGIN: 'login', REGISTER: 'register', FORGOT: 'forgot', PENDING: 'pending', VERIFY: 'verify', READY: 'ready' };
 
 const HEADINGS = {
   [AUTH_VIEWS.LOGIN]: { title: 'Welcome back', subtitle: 'Sign in to your AgriCore account.' },
   [AUTH_VIEWS.REGISTER]: { title: 'Create your account', subtitle: 'Join AgriCore for Principles of Crop Protection I.' },
   [AUTH_VIEWS.PENDING]: { title: 'Request sent', subtitle: null },
+  [AUTH_VIEWS.READY]: { title: 'Your account is ready.', subtitle: null },
   [AUTH_VIEWS.VERIFY]: { title: 'Check your email', subtitle: null },
 };
 
@@ -42,6 +46,8 @@ export default function AuthPanel({ view, onChangeView, onClose }) {
   const [resetTitle, setResetTitle] = useState('Reset password');
   // The section the new student asked to join, for the "Request sent" screen.
   const [pendingSection, setPendingSection] = useState('');
+  // The email of a student whose section approved them right away, filled in on the login.
+  const [readyEmail, setReadyEmail] = useState('');
   // A teacher who has to type the code sent to their email (from registering or signing in).
   const [verifyInfo, setVerifyInfo] = useState(null);
   const askForCode = (info) => {
@@ -110,6 +116,7 @@ export default function AuthPanel({ view, onChangeView, onClose }) {
                 </p>
               )}
               <LoginForm
+                initialIdentifier={readyEmail}
                 onSuccess={goHome}
                 onForgotPassword={() => onChangeView(AUTH_VIEWS.FORGOT)}
                 onEmailUnverified={(info) => askForCode({ ...info, fromLogin: true, cooldownSeconds: 0 })}
@@ -130,6 +137,11 @@ export default function AuthPanel({ view, onChangeView, onClose }) {
                 onSuccess={() => {
                   onClose?.();
                   navigate(ROLE_HOME[ROLES.STUDENT], { replace: true });
+                }}
+                onAccountReady={(sectionName, email) => {
+                  setPendingSection(sectionName ?? '');
+                  setReadyEmail(email ?? '');
+                  onChangeView(AUTH_VIEWS.READY);
                 }}
                 onPendingApproval={(sectionName) => {
                   setPendingSection(sectionName ?? '');
@@ -179,6 +191,30 @@ export default function AuthPanel({ view, onChangeView, onClose }) {
               <p role="status">Sign in with your email and password to get a new code.</p>
               <div className="auth-view__actions">
                 <Button onClick={() => onChangeView(AUTH_VIEWS.LOGIN)}>Back to sign in</Button>
+              </div>
+            </div>
+          )}
+
+          {view === AUTH_VIEWS.READY && (
+            <div className="auth-view auth-pending auth-ready">
+              <span className="auth-pending__icon">
+                <Icon name="check-circle" size={28} />
+              </span>
+              <p role="status">
+                {pendingSection ? <>You joined <strong>{pendingSection}</strong>. </> : null}
+                You can log in now with your email and the password you created.
+              </p>
+              <div className="auth-view__actions">
+                <Button
+                  iconRight="arrow-right"
+                  onClick={() => {
+                    // Kept for the login form even if the page changes on the way.
+                    try { sessionStorage.setItem(READY_EMAIL_KEY, readyEmail); } catch { /* private mode */ }
+                    onChangeView(AUTH_VIEWS.LOGIN);
+                  }}
+                >
+                  Log in
+                </Button>
               </div>
             </div>
           )}

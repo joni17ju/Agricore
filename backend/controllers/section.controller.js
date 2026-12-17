@@ -6,7 +6,9 @@ import { assertGoodSectionPassword, sectionPasswordFields } from '../utils/secti
 import { assertSectionNameFree, cleanSectionName, createSectionFor } from '../utils/sectionSetup.js';
 import { sectionYearFilter } from '../utils/terms.js';
 import { Term } from '../models/index.js';
-import { batchNamesOf, withBatchName } from '../utils/sectionLabel.js';
+import { batchNamesOf, sectionLabelById, withBatchName } from '../utils/sectionLabel.js';
+import { canEditCourseContent } from '../middleware/auth.js';
+import { actorOf, logActivity } from '../utils/contentHistory.js';
 
 /** Each section with its school year's name and whether that year is the current one. */
 async function withSchoolYear(sections) {
@@ -150,7 +152,39 @@ export async function listMySections(req, res) {
     studentCount: count(s._id, 'active') + count(s._id, 'inactive'),
     activeStudentCount: count(s._id, 'active'),
     pendingCount: count(s._id, 'pending'),
+    autoApproveStudents: s.autoApproveStudents === true,
   }))));
+}
+
+/**
+ * PUT /api/sections/:id/auto-approve { autoApproveStudents: boolean }
+ *
+ * Turns "Approve students automatically" on or off. Only the section's own
+ * instructor or an instructor with course access may. Older pending requests
+ * are not touched. Logged in the activity log (who and when, never a password).
+ */
+export async function setAutoApprove(req, res) {
+  const id = toObjectId(req.params.id, 'section id');
+  const value = req.body?.autoApproveStudents;
+  if (typeof value !== 'boolean') throw httpError(400, 'Send autoApproveStudents as true or false.');
+  const mine = await sectionIdsOf(req.user);
+  // 404, not 403: another instructor's section is none of this caller's business.
+  if (!mine.includes(String(id)) && !canEditCourseContent(req.user)) throw httpError(404, 'Section not found.');
+  const section = await Section.findById(id);
+  if (!section) throw httpError(404, 'Section not found.');
+  if ((section.autoApproveStudents === true) !== value) {
+    await Section.updateOne({ _id: id }, { $set: { autoApproveStudents: value, autoApproveUpdatedAt: new Date(), autoApproveUpdatedBy: req.user._id } });
+    await logActivity({
+      entityType: 'section',
+      entityId: id,
+      entityTitle: section.sectionName,
+      action: value ? 'auto-approve-on' : 'auto-approve-off',
+      actor: actorOf(req.user),
+      summary: `${value ? 'Turned on' : 'Turned off'} "Approve students automatically" for ${await sectionLabelById(id, { inline: true })}.`,
+      changedFields: ['autoApproveStudents'],
+    });
+  }
+  res.json({ _id: id, autoApproveStudents: value });
 }
 
 /**

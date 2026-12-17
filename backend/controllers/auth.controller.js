@@ -9,7 +9,9 @@ import { PLACEHOLDER_HASH, SALT_ROUNDS } from '../constants/auth.js';
 import { assertGoodPassword, passwordContext } from '../utils/passwordCheck.js';
 import { validatePassword } from '../utils/passwordPolicy.js';
 import { accountKeyOf, demoSkipEnabled, loginGuard, tooManyAttemptsMessage } from '../utils/loginGuard.js';
-import { notifyAccountRequest } from '../utils/notify.js';
+import { notifyAccountReady, notifyAccountRequest } from '../utils/notify.js';
+import { queueApprovalEmail } from '../utils/approvalEmail.js';
+import { sectionYearFilter } from '../utils/terms.js';
 import { verifySectionJoin } from '../utils/sectionPassword.js';
 import { TOO_MANY_TEACHER_REQUESTS, teacherRequestFields, teacherRequestGuard } from '../utils/teacherRequest.js';
 import { awaitingEmailCode, canDeliverCodes, defaultContentEdit, emailDomainAllowed, maskEmail, sendVerificationCode } from '../utils/instructorVerification.js';
@@ -195,6 +197,10 @@ export async function register(req, res) {
     throw httpError(409, 'That school ID number is already registered.');
   }
 
+  // Auto approval only for a section of the current batch; any other section waits as before.
+  const autoApprove = section.autoApproveStudents === true
+    && Boolean(await Section.exists({ _id: section._id, ...(await sectionYearFilter()) }));
+
   const user = await User.create({
     role: 'student',
     firstName: firstName.trim(),
@@ -204,8 +210,10 @@ export async function register(req, res) {
     schoolId: normalisedSchoolId,
     sectionId: section._id,
     assignedSectionIds: [],
-    // Waits for an instructor. Seeded students are untouched and stay active.
-    status: 'pending',
+    // Waits for an instructor, unless the section approves students automatically.
+    ...(autoApprove
+      ? { status: 'active', enrolledAt: new Date(), autoApprovedAt: new Date() }
+      : { status: 'pending' }),
     earnedBadges: [],
     ...(acceptedTerms === true
       ? {
@@ -217,6 +225,18 @@ export async function register(req, res) {
         }
       : {}),
   });
+
+  if (user.status === 'active') {
+    /*
+     * Auto approved: the welcome notice and email instead of a request. Both
+     * are best effort (notify.js catches; the email runs in the background
+     * and only logs a failure), so they never fail the registration.
+     */
+    await notifyAccountReady(user);
+    queueApprovalEmail(user._id, { auto: true });
+    // No token: logging in stays a separate step.
+    return res.status(201).json({ requiresApproval: false, accountReady: true, token: null, user: publicUser(user) });
+  }
 
   // Best-effort inside notify.js, so a notification failure cannot fail the
   // registration itself.

@@ -41,7 +41,9 @@ import { schoolYearName } from '../../utils/schoolYear.js';
  * ever sent in the register request body: never stored, logged or put in the
  * address bar.
  *
- * @param {{ onSuccess: () => void, onPendingApproval: (sectionName: string, details: { role: string }) => void, onVerificationRequired: (info: object) => void }} props
+ * onAccountReady(sectionName, email) shows "Your account is ready" when the
+ * section approves students automatically.
+ * @param {{ onSuccess: () => void, onAccountReady?: (sectionName: string, email: string) => void, onPendingApproval: (sectionName: string, details: { role: string }) => void, onVerificationRequired: (info: object) => void }} props
  */
 
 const SECTION_PASSWORD_ASK = 'Ask your instructor for this password.';
@@ -81,7 +83,7 @@ function Reveal({ children }) {
   );
 }
 
-export default function RegisterForm({ onSuccess, onPendingApproval, onVerificationRequired }) {
+export default function RegisterForm({ onSuccess, onPendingApproval, onAccountReady, onVerificationRequired }) {
   const { register } = useAuth();
   // Public endpoint: whoever is filling this in has no account yet. Open sections only.
   const sections = useAsync(listSectionOptions, []);
@@ -203,7 +205,8 @@ export default function RegisterForm({ onSuccess, onPendingApproval, onVerificat
       setDialog({ open: false, password: '', error: '' });
       if (result.verificationRequired) {
         onVerificationRequired?.({ email: result.email, maskedEmail: result.maskedEmail, cooldownSeconds: result.cooldownSeconds });
-      } else if (result.requiresApproval) onPendingApproval?.(sectionName, { role });
+      } else if (result.accountReady) onAccountReady?.(sectionName, result.email || result.user?.email || '');
+      else if (result.requiresApproval) onPendingApproval?.(sectionName, { role });
       else onSuccess?.();
       return true;
     } catch (err) {

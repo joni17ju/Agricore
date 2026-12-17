@@ -23,10 +23,18 @@ const ROLE_OPTIONS = [
   { value: ROLES.INSTRUCTOR, label: 'Instructor', icon: 'user-check' },
 ];
 
-export default function LoginForm({ onSuccess, onForgotPassword, onEmailUnverified }) {
+export default function LoginForm({ onSuccess, onForgotPassword, onEmailUnverified, initialIdentifier = '' }) {
   const { login } = useAuth();
   const [role, setRole] = useState(ROLES.STUDENT);
-  const [form, setForm] = useState({ identifier: '', password: '' });
+  // A student who just registered gets their email filled in.
+  const [form, setForm] = useState(() => {
+    let saved = '';
+    try {
+      saved = sessionStorage.getItem('agricore.readyEmail') ?? '';
+      sessionStorage.removeItem('agricore.readyEmail');
+    } catch { /* private mode */ }
+    return { identifier: initialIdentifier || saved, password: '' };
+  });
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 

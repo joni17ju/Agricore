@@ -129,6 +129,8 @@ export async function register({ role, firstName, lastName, email, password, con
   return {
     user: result.user ?? null,
     requiresApproval: Boolean(result.requiresApproval),
+    // The section approves students automatically: the account can log in now (no token yet).
+    accountReady: Boolean(result.accountReady),
     verificationRequired: Boolean(result.verificationRequired),
     // The full address stays in the browser (the code screen sends it back); the screen shows the masked one.
     email: normalizeEmail(email),

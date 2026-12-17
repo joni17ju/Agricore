@@ -80,6 +80,11 @@ export function listMySections() {
   return api.get('/sections/mine');
 }
 
+/** Turns "Approve students automatically" on or off for one section. */
+export function setAutoApprove(sectionId, autoApproveStudents) {
+  return api.put(`/sections/${sectionId}/auto-approve`, { autoApproveStudents: Boolean(autoApproveStudents) });
+}
+
 /** Sections with no instructor, which an instructor can claim. */
 export function listUnassignedSections() {
   return api.get('/sections/unassigned');

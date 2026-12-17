@@ -60,7 +60,7 @@ async function instructorNameFor(approverId, sectionId) {
  * Sends the email if it is due. Resolves with "sent", "failed" or
  * "skipped"; never rejects.
  */
-export async function sendApprovalEmail(userId, { approverId = null } = {}) {
+export async function sendApprovalEmail(userId, { approverId = null, auto = false } = {}) {
   const settings = approvalEmailSettings;
   try {
     const user = await User.findById(userId)
@@ -88,6 +88,7 @@ export async function sendApprovalEmail(userId, { approverId = null } = {}) {
       firstName: user.firstName,
       instructorName: await instructorNameFor(approverId, user.sectionId),
       sectionName: sectionLabel || undefined,
+      auto,
       siteUrl: siteUrlFrom(),
     });
 
@@ -122,9 +123,9 @@ let queue = Promise.resolve();
  * at once; the email goes out in the background. The returned promise is for
  * tests and scripts only: callers in routes must not wait for it.
  */
-export function queueApprovalEmail(userId, { approverId = null } = {}) {
+export function queueApprovalEmail(userId, { approverId = null, auto = false } = {}) {
   const job = queue.then(async () => {
-    const result = await sendApprovalEmail(userId, { approverId });
+    const result = await sendApprovalEmail(userId, { approverId, auto });
     if (result !== 'skipped') await wait(approvalEmailSettings.gapMs);
     return result;
   });
