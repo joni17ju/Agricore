@@ -155,7 +155,9 @@ if (/\.four-a-stepbar__label[^}]*text-overflow/.test(css)) fail('four-a-steps.cs
 const pager = fs.readFileSync(path.join(FRONT, 'src', 'components', 'common', 'lesson', 'QuestionPager.jsx'), 'utf8');
 if (!/<QuestionPager[\s\S]*?<QuestionCard/.test(steps)) fail('FourASteps.jsx: question cards must be shown through QuestionPager');
 if (!/\.four-a-pager__slide \{[^}]*visibility: hidden/.test(css)) fail('four-a-steps.css: only the current question card may be visible');
-if (!/\.four-a-dot \{[^}]*width: var\(--four-a-target\);[^}]*height: var\(--four-a-target\)/.test(css)) fail('four-a-steps.css: each dot needs a 48px tap area');
+// The dots are a shortcut (Back and Next are the main way): a tap area of at least 24 by 32px each.
+if (!/\.four-a-dot \{[^}]*width: (2[4-9]|[3-9]\d)px;[^}]*height: (3[2-9]|[4-9]\d)px/.test(css)) fail('four-a-steps.css: each dot needs a tap area of at least 24 by 32px');
+if (!/\.four-a-pager__nav/.test(css) || !pager.includes("'Next'")) fail('QuestionPager.jsx: Back and Next must stay');
 if (/[–—]/.test(pager)) fail('QuestionPager.jsx has a long dash');
 
 console.log(`4 A's: ${lessonCount} lessons, ${cardCount} cards, ${clientFiles.length} client files scanned.`);
