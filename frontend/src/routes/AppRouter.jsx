@@ -155,6 +155,7 @@ export default function AppRouter() {
               <Route path="terms" element={<Navigate to="/admin/school-years" replace />} />
               <Route path="instructors" element={<ManageInstructorsPage />} />
               <Route path="sections" element={<SectionsPage />} />
+              <Route path="performance" element={<StudentPerformancePage />} />
               <Route path="reports" element={<AdminReportsPage />} />
               <Route path="activity" element={<AdminActivityPage />} />
               <Route path="settings" element={<AdminSettingsPage />} />

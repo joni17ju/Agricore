@@ -308,6 +308,45 @@ async function checkDashboard(tab, width) {
   return out;
 }
 
+/** Student Performance: six tiles, the charts, the heatmap; a cell puts its level in the address. */
+async function checkPerformance(tab) {
+  const out = [];
+  const ready = await tab.waitForFunction(() => document.querySelectorAll('.cd-kpi').length === 6 && document.querySelector('.sp-heat') && document.querySelectorAll('[data-chart] .recharts-surface').length >= 2, { timeout: 15000 }).then(() => true).catch(() => false);
+  if (!ready) return [{ check: 'performance', detail: 'the six tiles, the charts or the heatmap did not load' }];
+  const small = await tab.evaluate(() => [...document.querySelectorAll('.cd-kpi__tap, .cd-key, .cd-sort, .cd-studentcard, .cd-filter select, .cd-filters__open, .sp-heat__cell, .sp-person')]
+    .filter((el) => el.offsetParent).map((el) => el.getBoundingClientRect()).filter((r) => r.height < 43.5).length);
+  if (small) out.push({ check: 'performance', detail: `${small} control(s) under 44 px` });
+  if (/@|temporary password:/i.test(await tab.evaluate(() => document.querySelector('main')?.innerText ?? ''))) out.push({ check: 'performance', detail: 'an email or password text on the page' });
+  await tab.evaluate(() => document.querySelector('.sp-heat__cell')?.click());
+  const filtered = await tab.waitForFunction(() => location.search.includes('level='), { timeout: 4000 }).then(() => true).catch(() => false);
+  if (!filtered) out.push({ check: 'performance', detail: 'a heatmap cell did not put the level in the address' });
+  return out;
+}
+
+/** The student panel opened from the address: its width, 44 px controls, Esc closes it. */
+async function checkPanel(tab, width) {
+  const out = [];
+  const ready = await tab.waitForSelector('.sd-drawer .sd-actions', { timeout: 15000 }).then(() => true).catch(() => false);
+  if (!ready) return [{ check: 'panel', detail: 'the student panel did not open from ?student=' }];
+  const m = await tab.evaluate(() => {
+    const d = document.querySelector('.sd-drawer').getBoundingClientRect();
+    const small = [...document.querySelectorAll('.sd-drawer button, .sd-drawer a')].filter((el) => el.offsetParent && !el.closest('.info-tooltip, .info-tip')).map((el) => el.getBoundingClientRect()).filter((r) => r.height < 43.5 || r.width < 43.5).length;
+    const avatar = document.querySelector('.sd-head .avatar')?.getBoundingClientRect().width ?? 0;
+    return { w: Math.round(d.width), small, avatar: Math.round(avatar), sw: (() => { const b = document.querySelector('.sd-body')?.getBoundingClientRect(); if (!b) return []; return [...document.querySelectorAll('.sd-body *')].filter((el) => { const st = getComputedStyle(el); return st.visibility !== 'hidden' && st.display !== 'none' && Number(st.opacity) > 0 && el.getBoundingClientRect().right > b.right + 1; }).slice(0, 3).map((el) => String(el.className).split(' ')[0]); })() };
+  });
+  const want = width < 640 ? [width, width] : width < 1024 ? [480, 480] : [520, 560];
+  if (m.w < want[0] - 1 || m.w > want[1] + 1) out.push({ check: 'panel', detail: `the panel is ${m.w} px wide (want ${want.join(' to ')})` });
+  if (m.avatar !== (width < 640 ? 56 : 72)) out.push({ check: 'panel', detail: `the profile circle is ${m.avatar} px` });
+  if (m.small) out.push({ check: 'panel', detail: `${m.small} panel control(s) under 44 px` });
+  if (m.sw.length) out.push({ check: 'panel', detail: `the panel is wider than the screen: ${m.sw.join(', ')}` });
+  // A picture with the panel open (reports are not committed).
+  await tab.screenshot({ path: path.join(REPORTS, 'shots', `${width}x${tab.viewport()?.height ?? 0}__student-panel-open.png`) }).catch(() => {});
+  await tab.keyboard.press('Escape');
+  const closed = await tab.waitForFunction(() => !document.querySelector('.sd-drawer') && !location.search.includes('student='), { timeout: 4000 }).then(() => true).catch(() => false);
+  if (!closed) out.push({ check: 'panel', detail: 'Esc did not close the panel' });
+  return out;
+}
+
 async function checkClinicCard(tab, width, height) {
   const out = [];
   const clickText = (re) => tab.evaluate((src) => { const b = [...document.querySelectorAll('button')].find((x) => new RegExp(src, 'i').test(x.innerText.trim())); b?.click(); return Boolean(b); }, re.source);
@@ -371,6 +410,9 @@ async function pageList(models) {
   const student = await User.findOne({ email: 'juan.delacruz@dorsu.edu.ph' }) ?? await User.findOne({ role: 'student', status: 'active' });
   const instructor = await User.findOne({ role: 'instructor', status: 'active' });
   await User.updateOne({ _id: instructor._id }, { $set: { emailVerified: true } });
+  // A counted student in one of the instructor's sections, for the student panel.
+  const ownSections = [...(instructor.assignedSectionIds ?? []), ...(await models.Section.find({ instructorId: instructor._id }).select('_id').lean()).map((x) => x._id)];
+  const panelStudent = await User.findOne({ role: 'student', status: 'active', sectionId: { $in: ownSections } }).sort({ lastName: 1 });
   // The administrator (program head): made here only for the check, in the in-memory database.
   const admin = await User.create({ role: 'admin', firstName: 'Program', lastName: 'Head', email: 'program.head@example.test', passwordHash: 'x', status: 'active', emailVerified: true });
   const S = 'student';
@@ -394,6 +436,8 @@ async function pageList(models) {
     { name: 'profile', path: '/student/profile', as: S },
     { name: 'notifications', path: '/student/notifications', as: S },
     { name: 'instructor-dashboard', path: '/instructor', as: I, dashboard: true, extraViewports: ['1366x768'] },
+    { name: 'student-panel', path: `/instructor?student=${panelStudent?._id}`, as: I, panel: true, extraViewports: ['1366x768'] },
+    { name: 'student-performance', path: '/instructor/performance', as: I, performance: true, extraViewports: ['1366x768'] },
     { name: 'sections', path: '/instructor/sections', as: I },
     { name: 'roster', path: '/instructor/roster', as: I },
     { name: 'requests', path: '/instructor/requests', as: I },
@@ -411,6 +455,7 @@ async function pageList(models) {
     { name: 'admin-school-years', path: '/admin/school-years', as: A },
     { name: 'admin-instructors', path: '/admin/instructors', as: A },
     { name: 'admin-sections', path: '/admin/sections', as: A },
+    { name: 'admin-performance', path: '/admin/performance', as: A, performance: true },
     { name: 'admin-reports', path: '/admin/reports', as: A },
     { name: 'admin-activity', path: '/admin/activity', as: A },
     { name: 'admin-settings', path: '/admin/settings', as: A },
@@ -508,6 +553,8 @@ async function main() {
             if (page.clinic) findings.push(...(await checkClinicCard(tab, width, height)));
           }
           if (page.dashboard) findings.push(...(await checkDashboard(tab, width)));
+          if (page.performance) findings.push(...(await checkPerformance(tab)));
+          if (page.panel) findings.push(...(await checkPanel(tab, width)));
           if (page.studentDashboard) findings.push(...(await checkStudentDashboard(tab, width)));
         } catch (error) {
           findings.push({ check: 'load', detail: String(error.message).slice(0, 160) });

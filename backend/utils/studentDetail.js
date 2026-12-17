@@ -15,6 +15,7 @@ import { sectionIdsOf } from './instructorSections.js';
 import { isLessonRead } from './missionGate.js';
 import { formatSectionLabel, withBatchName } from './sectionLabel.js';
 import { PASS_MARK, STATUS, STATUS_LABELS } from './studentStatus.js';
+import { performanceRows } from './studentPerformance.js';
 import {
   analyzeClass,
   avatarColorOf,
@@ -82,6 +83,8 @@ export async function neighboursOf(viewer, studentId, context = {}) {
     else if (scope) filter.sectionId = { $in: scope };
     if (scope && context.section && !scope.includes(String(context.section))) return { previousId: null, nextId: null, position: null, total: 0 };
     ids = (await User.find(filter).select('_id').sort({ lastName: 1, firstName: 1 }).lean()).map((u) => String(u._id));
+  } else if (context.list === 'performance') {
+    ids = (await performanceRows(viewer, context)).tableAll.map((r) => String(r.student._id));
   } else {
     ids = (await orderedClassRows(viewer, context)).ordered.map((r) => String(r.student._id));
   }

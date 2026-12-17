@@ -3,7 +3,7 @@
  */
 import { api } from './apiClient.js';
 
-const CONTEXT_KEYS = ['list', 'section', 'module', 'range', 'status', 'bucket', 'q', 'sort', 'dir'];
+const CONTEXT_KEYS = ['list', 'section', 'module', 'range', 'status', 'bucket', 'q', 'sort', 'dir', 'level'];
 
 /** The list the panel was opened from, so the arrows follow its order. */
 export function detailContext(list, filters = {}) {

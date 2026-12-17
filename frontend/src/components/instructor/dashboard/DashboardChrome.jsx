@@ -28,7 +28,10 @@ export function StatusChip({ status, label }) {
 }
 
 /** "Class Dashboard" header: subtitle, refreshed time, refresh and a small menu. */
-export function DashboardHeader({ refreshedAt, isRefreshing, onRefresh, onExport, onHelp, canExport }) {
+export function DashboardHeader({
+  refreshedAt, isRefreshing, onRefresh, onExport, onHelp, canExport,
+  title = 'Class Dashboard', subtitle = 'How your students are doing in Principles of Crop Protection I', helpLabel = 'How to read this dashboard',
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
   const menuId = useId();
@@ -49,8 +52,8 @@ export function DashboardHeader({ refreshedAt, isRefreshing, onRefresh, onExport
   return (
     <header className="cd-header anim-fade-up">
       <div className="cd-header__text">
-        <h1 className="page-header__title">Class Dashboard</h1>
-        <p className="cd-header__subtitle">How your students are doing in Principles of Crop Protection I</p>
+        <h1 className="page-header__title">{title}</h1>
+        <p className="cd-header__subtitle">{subtitle}</p>
       </div>
       <div className="cd-header__tools">
         <span className="cd-header__time" aria-live="polite">{isRefreshing ? 'Refreshing…' : time && `Data refreshed at ${time}`}</span>
@@ -62,7 +65,7 @@ export function DashboardHeader({ refreshedAt, isRefreshing, onRefresh, onExport
           {menuOpen && (
             <div className="cd-menu__list" id={menuId} role="group" aria-label="More actions">
               <button type="button" onClick={pick(onExport)} disabled={!canExport}><Icon name="file" size={16} /> Export CSV</button>
-              <button type="button" onClick={pick(onHelp)}><Icon name="help" size={16} /> How to read this dashboard</button>
+              {onHelp && <button type="button" onClick={pick(onHelp)}><Icon name="help" size={16} /> {helpLabel}</button>}
             </div>
           )}
         </div>
@@ -168,7 +171,7 @@ function FilterFields({ options, filters, onChange, idPrefix }) {
 }
 
 /** The filter row; on phones one "Filters" button that opens a bottom sheet. */
-export function FilterBar({ options, filters, onChange, onReset }) {
+export function FilterBar({ options, filters, onChange, onReset, sheetDescription = 'Choose what the dashboard shows.' }) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const count = activeFilterCount(filters);
   return (
@@ -187,7 +190,7 @@ export function FilterBar({ options, filters, onChange, onReset }) {
         isOpen={sheetOpen}
         onClose={() => setSheetOpen(false)}
         title="Filters"
-        description="Choose what the dashboard shows."
+        description={sheetDescription}
         footer={<Button className="btn-touch" onClick={() => setSheetOpen(false)}>Show results</Button>}
       >
         <div className="cd-sheet">
@@ -199,13 +202,13 @@ export function FilterBar({ options, filters, onChange, onReset }) {
 }
 
 /** Six tiles; each has a help line and applies its filter when tapped. */
-export function KpiTiles({ kpis, filters, onApply }) {
+export function KpiTiles({ kpis, filters, onApply, tiles = null, label = 'Class summary' }) {
   return (
-    <section className="cd-kpis" aria-label="Class summary">
-      {kpiTiles(kpis).map((tile, index) => {
-        const active = (tile.apply.status && filters.status === tile.apply.status)
-          || (tile.apply.sort && filters.sort === tile.apply.sort)
-          || (tile.apply.range && filters.range === tile.apply.range);
+    <section className="cd-kpis" aria-label={label}>
+      {(tiles ?? kpiTiles(kpis)).map((tile, index) => {
+        const active = tile.apply && ((tile.apply.status && filters.status === tile.apply.status)
+          || (tile.apply.sort && filters.sort === tile.apply.sort && (!tile.apply.dir || filters.dir === tile.apply.dir))
+          || (tile.apply.range && filters.range === tile.apply.range));
         return (
           <div key={tile.key} className={`cd-kpi anim-fade-up ${tile.risk ? 'is-risk' : ''} ${active ? 'is-active' : ''}`} style={{ '--i': index }} data-kpi={tile.key}>
             <button type="button" className="cd-kpi__tap" onClick={() => onApply(tile.apply)} aria-pressed={Boolean(active)} aria-label={`${tile.label}: ${tile.display}. ${tile.help}. Tap to filter.`}>

@@ -190,7 +190,7 @@ describe('the Class Dashboard endpoint', () => {
     assert.equal(r.status, 200);
     const text = typeof r.body === 'string' ? r.body : JSON.stringify(r.body);
     const lines = text.replace(/^﻿/, '').trim().split(/\r?\n/);
-    assert.equal(lines[0], 'Student,Section,Progress %,Average score %,Missions passed,Last active,Status,Why this status');
+    assert.equal(lines[0], 'Student,Section,Progress %,Average score %,Mission levels passed,Last active,Status,Why this status');
     assert.equal(lines.length, 4);
     assert.ok(!/@|2024-\d{4}/.test(text), 'no emails or school ids');
   });

@@ -5,15 +5,41 @@ import Icon from '../../common/Icon.jsx';
 import { StatusChip } from './DashboardChrome.jsx';
 import { STATUS_ICONS, STATUS_OPTIONS, bucketLabel, lastActiveText, pageText, statusLabel } from './dashboardText.js';
 
-const COLUMNS = [
-  { key: 'name', label: 'Student' },
-  { key: 'section', label: 'Section' },
-  { key: 'progress', label: 'Progress %' },
-  { key: 'score', label: 'Average score' },
-  { key: 'passed', label: 'Missions passed' },
-  { key: 'lastActive', label: 'Last active' },
-  { key: 'status', label: 'Status' },
-];
+const pct = (value) => (value === null || value === undefined ? 'No tries' : `${value}%`);
+
+/** The columns of each table: the Class Dashboard's student details, and Student Performance. */
+const VARIANTS = {
+  dashboard: {
+    title: 'Student details',
+    subtitle: 'Every counted student. Needs help comes first. Tap a student for details.',
+    columns: [
+      { key: 'name', label: 'Student' },
+      { key: 'section', label: 'Section' },
+      { key: 'progress', label: 'Progress %', cell: (row) => <span className="cd-progress"><span className="cd-progress__bar"><span style={{ width: `${row.progressPercent}%` }} /></span>{row.progressPercent}%</span> },
+      { key: 'score', label: 'Average score', cell: (row) => scoreText(row) },
+      { key: 'passed', label: 'Mission levels passed', cell: (row) => `${row.missionsPassed} of ${row.missionsTotal}` },
+      { key: 'lastActive', label: 'Last active', cell: (row) => lastActiveText(row.daysInactive) },
+      { key: 'status', label: 'Status' },
+    ],
+    card: (row) => [['Progress', `${row.progressPercent}%`], ['Score', scoreText(row)], ['Passed', `${row.missionsPassed} of ${row.missionsTotal}`], ['Last active', lastActiveText(row.daysInactive)]],
+  },
+  performance: {
+    title: 'Students',
+    subtitle: 'Scores and missions of each student. Needs help comes first. Tap a student for details.',
+    columns: [
+      { key: 'name', label: 'Student' },
+      { key: 'section', label: 'Section' },
+      { key: 'score', label: 'Average score', cell: (row) => scoreText(row) },
+      { key: 'firstTry', label: 'First try pass rate', cell: (row) => pct(row.firstTryPassRate) },
+      { key: 'passed', label: 'Mission levels passed', cell: (row) => `${row.missionsPassed} of ${row.missionsTotal}` },
+      { key: 'attempts', label: 'Attempts', cell: (row) => row.attempts },
+      { key: 'xp', label: 'XP', cell: (row) => (row.xp ?? 0).toLocaleString() },
+      { key: 'lastActive', label: 'Last active', cell: (row) => lastActiveText(row.daysInactive) },
+      { key: 'status', label: 'Status' },
+    ],
+    card: (row) => [['Score', scoreText(row)], ['First try', pct(row.firstTryPassRate)], ['Levels passed', `${row.missionsPassed} of ${row.missionsTotal}`], ['Attempts', row.attempts], ['XP', (row.xp ?? 0).toLocaleString()], ['Last active', lastActiveText(row.daysInactive)]],
+  },
+};
 
 function SortHeader({ column, filters, onSort }) {
   const active = filters.sort === column.key;
@@ -32,7 +58,8 @@ function SortHeader({ column, filters, onSort }) {
 const scoreText = (row) => (row.averageScore === null ? 'No score' : `${row.averageScore}%`);
 
 /** Student details: sortable, searchable, filterable by status, 10 per page. Cards on phones. */
-export default function StudentTable({ table, filters, statusCounts, onChange, onOpen, onExport, isBusy }) {
+export default function StudentTable({ table, filters, statusCounts, onChange, onOpen, onExport, isBusy, variant = 'dashboard', note = null }) {
+  const { title, subtitle, columns, card } = VARIANTS[variant];
   const [search, setSearch] = useState(filters.q);
   useEffect(() => { setSearch(filters.q); }, [filters.q]);
   useEffect(() => {
@@ -52,8 +79,8 @@ export default function StudentTable({ table, filters, statusCounts, onChange, o
     <section className="card card--padded cd-card cd-card--table anim-fade-up" aria-labelledby="cd-table-title" id="cd-students" aria-busy={isBusy || undefined}>
       <header className="cd-card__head">
         <div>
-          <h2 className="cd-card__title" id="cd-table-title">Student details</h2>
-          <p className="cd-card__subtitle">Every counted student. Needs help comes first. Tap a student for details.</p>
+          <h2 className="cd-card__title" id="cd-table-title">{title}</h2>
+          <p className="cd-card__subtitle">{subtitle}</p>
         </div>
         <Button variant="secondary" size="sm" className="btn-touch" icon="file" onClick={onExport} disabled={!table.total}>Export CSV</Button>
       </header>
@@ -73,6 +100,13 @@ export default function StudentTable({ table, filters, statusCounts, onChange, o
         </div>
       </div>
 
+      {note && (
+        <p className="cd-active-filter">
+          {note.text}
+          <button type="button" className="cd-linkbtn" onClick={note.onClear}>{note.clearLabel}</button>
+        </p>
+      )}
+
       {filters.bucket && (
         <p className="cd-active-filter">
           Showing average scores {bucketLabel(filters.bucket)}.
@@ -86,19 +120,16 @@ export default function StudentTable({ table, filters, statusCounts, onChange, o
         <>
           <div className="cd-tablewrap cd-table--wide">
             <table className="cd-table">
-              <caption className="sr-only">Student details, {pageText(table)}</caption>
+              <caption className="sr-only">{title}, {pageText(table)}</caption>
               <thead>
-                <tr>{COLUMNS.map((c) => <SortHeader key={c.key} column={c} filters={filters} onSort={onSort} />)}</tr>
+                <tr>{columns.map((c) => <SortHeader key={c.key} column={c} filters={filters} onSort={onSort} />)}</tr>
               </thead>
               <tbody>
                 {table.rows.map((row) => (
                   <tr key={row.id} className={row.status === 'needs-help' ? 'is-risk' : ''} onClick={() => onOpen(row.id)}>
                     <th scope="row"><button type="button" className="cd-namebtn" onClick={(event) => { event.stopPropagation(); onOpen(row.id); }}><StudentAvatar student={row} size={32} />{row.name}</button></th>
                     <td>{row.section}</td>
-                    <td><span className="cd-progress"><span className="cd-progress__bar"><span style={{ width: `${row.progressPercent}%` }} /></span>{row.progressPercent}%</span></td>
-                    <td>{scoreText(row)}</td>
-                    <td>{row.missionsPassed} of {row.missionsTotal}</td>
-                    <td>{lastActiveText(row.daysInactive)}</td>
+                    {columns.filter((c) => c.cell).map((c) => <td key={c.key}>{c.cell(row)}</td>)}
                     <td><StatusChip status={row.status} label={row.statusLabel} /></td>
                   </tr>
                 ))}
@@ -114,10 +145,7 @@ export default function StudentTable({ table, filters, statusCounts, onChange, o
                   <span className="cd-studentcard__section">{row.section}</span>
                   <span className="cd-studentcard__why">{row.reason}</span>
                   <span className="cd-studentcard__stats">
-                    <span>Progress <strong>{row.progressPercent}%</strong></span>
-                    <span>Score <strong>{scoreText(row)}</strong></span>
-                    <span>Passed <strong>{row.missionsPassed} of {row.missionsTotal}</strong></span>
-                    <span>Last active <strong>{lastActiveText(row.daysInactive)}</strong></span>
+                    {card(row).map(([label, value]) => <span key={label}>{label} <strong>{value}</strong></span>)}
                   </span>
                 </button>
               </li>

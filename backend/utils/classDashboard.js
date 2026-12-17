@@ -39,12 +39,12 @@ const ACTIVITY_DAYS = 30;
 const PLACEHOLDER_TITLE = /^\s*(test|testing|sample|placeholder)\b/i;
 const TEST_EMAIL = /@(example\.(com|org|net)|[^@]*\.test)$/i;
 
-const average = (values) => {
+export const average = (values) => {
   const valid = values.filter((v) => typeof v === 'number' && !Number.isNaN(v));
   return valid.length ? valid.reduce((sum, v) => sum + v, 0) / valid.length : null;
 };
-const round = (value) => (value === null ? null : Math.round(value));
-const percent = (part, whole) => (whole ? Math.round((part / whole) * 100) : null);
+export const round = (value) => (value === null ? null : Math.round(value));
+export const percent = (part, whole) => (whole ? Math.round((part / whole) * 100) : null);
 const idOf = (value) => String(value?._id ?? value);
 
 /** A test account: an example or .test email address, or the name "Test". Never counted. */
@@ -169,6 +169,8 @@ export async function analyzeClass({ students, sections, course, moduleId = null
       lastActiveAt,
       attempts: own,
       scopedAttempts,
+      // The mission levels this student can see (some may be hidden for the section).
+      missionIds: new Set(missions.map((m) => String(m._id))),
     };
   });
   return { rows, firstModuleNumber, inRange, inModule };
@@ -231,7 +233,7 @@ export function lessonStats(rows, course, { moduleId = null } = {}) {
   });
 }
 
-function firstByMission(attempts) {
+export function firstByMission(attempts) {
   const first = new Map();
   for (const a of attempts) {
     const key = String(a.missionId);
@@ -479,16 +481,16 @@ export async function buildClassDashboard(instructor, rawQuery = {}, now = new D
   };
 }
 
-function inModuleOf(course, missionId, moduleId) {
+export function inModuleOf(course, missionId, moduleId) {
   const lesson = course.lessonsById.get(String(course.missionsById.get(String(missionId))?.lessonId));
   return String(lesson?.moduleId) === String(moduleId);
 }
 
-function dayKey(date) {
+export function dayKey(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
-const csvCell = (value) => {
+export const csvCell = (value) => {
   const text = value === null || value === undefined ? '' : String(value);
   const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
   return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
@@ -496,7 +498,7 @@ const csvCell = (value) => {
 
 /** CSV of the table for the current filters: names and numbers already on the page, nothing more. */
 export function toCsv(rows) {
-  const head = ['Student', 'Section', 'Progress %', 'Average score %', 'Missions passed', 'Last active', 'Status', 'Why this status'];
+  const head = ['Student', 'Section', 'Progress %', 'Average score %', 'Mission levels passed', 'Last active', 'Status', 'Why this status'];
   const lines = rows.map(tableRow).map((r) => [
     r.name, r.section, r.progressPercent, r.averageScore ?? '', `${r.missionsPassed} of ${r.missionsTotal}`,
     r.lastActiveAt ? dayKey(new Date(r.lastActiveAt)) : 'Never', r.statusLabel, r.reason,

@@ -41,23 +41,23 @@ import {
   students,
 } from './dashboardText.js';
 
-const TOKEN_NAMES = ['--green-300', '--green-600', '--green-700', '--green-800', '--green-900', '--gray-200', '--gray-600', '--gray-700', '--amber-600', '--amber-700', '--red-600', '--text', '--text-muted', '--surface'];
-const FALLBACK = { '--green-300': '#86d9a5', '--green-600': '#15924a', '--green-700': '#0f7a3a', '--green-800': '#0e4d2c', '--green-900': '#0b3a22', '--gray-200': '#e2e8df', '--gray-600': '#5a6b60', '--gray-700': '#3b4b41', '--amber-600': '#c46f05', '--amber-700': '#945209', '--red-600': '#b42a26', '--text': '#16261c', '--text-muted': '#5a6b60', '--surface': '#ffffff' };
+const TOKEN_NAMES = ['--green-300', '--green-600', '--green-700', '--green-800', '--green-900', '--gray-200', '--gray-600', '--gray-700', '--amber-600', '--amber-700', '--red-600', '--text', '--text-muted', '--surface', '--green-100', '--green-200', '--avatar-green', '--avatar-blue', '--avatar-olive', '--avatar-rose'];
+const FALLBACK = { '--green-300': '#86d9a5', '--green-600': '#15924a', '--green-700': '#0f7a3a', '--green-800': '#0e4d2c', '--green-900': '#0b3a22', '--gray-200': '#e2e8df', '--gray-600': '#5a6b60', '--gray-700': '#3b4b41', '--amber-600': '#c46f05', '--amber-700': '#945209', '--red-600': '#b42a26', '--text': '#16261c', '--text-muted': '#5a6b60', '--surface': '#ffffff', '--green-100': '#dcf5e4', '--green-200': '#b9ebcb', '--avatar-green': '#0f7a3a', '--avatar-blue': '#3566c4', '--avatar-olive': '#5f711d', '--avatar-rose': '#c2476b' };
 
-function useTokens() {
+export function useTokens() {
   return useMemo(() => {
     const style = typeof window === 'undefined' ? null : window.getComputedStyle(document.documentElement);
     return Object.fromEntries(TOKEN_NAMES.map((name) => [name, style?.getPropertyValue(name).trim() || FALLBACK[name]]));
   }, []);
 }
 
-const TICK = { fontSize: 14 };
+export const TICK = { fontSize: 14 };
 
 /** Touch screens: a tap shows the tooltip (the buttons under the chart do the filtering). */
 const isTouch = () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(hover: none), (pointer: coarse)').matches);
 
 /** On touch screens a tap on a bar shows this small tooltip above the bar. */
-function useTapTip() {
+export function useTapTip() {
   const [tip, setTip] = useState(null);
   const onBar = (entry, text, filter) => {
     if (!isTouch()) { filter(); return; }
@@ -71,7 +71,7 @@ function useTapTip() {
 }
 
 /** An x axis label on two lines ("Needs" / "help", "0 to" / "59"), so labels never run into each other on phones. */
-function WrapTick({ x, y, payload, fill }) {
+export function WrapTick({ x, y, payload, fill }) {
   const words = String(payload?.value ?? '').split(' ');
   const cut = Math.max(1, words.length - 1);
   const lines = words.length > 1 ? [words.slice(0, cut).join(' '), words.slice(cut).join(' ')] : words;
@@ -82,7 +82,7 @@ function WrapTick({ x, y, payload, fill }) {
   );
 }
 
-function ChartTip({ active, payload, label, format }) {
+export function ChartTip({ active, payload, label, format }) {
   if (!active || !payload?.length) return null;
   return (
     <div className="cd-tip" role="status">
@@ -92,7 +92,7 @@ function ChartTip({ active, payload, label, format }) {
   );
 }
 
-function Empty({ icon = 'leaf', children }) {
+export function Empty({ icon = 'leaf', children }) {
   return <p className="cd-empty"><Icon name={icon} size={20} /> {children}</p>;
 }
 
@@ -138,7 +138,7 @@ function StatusChart({ counts, selected, onStatus, t }) {
 }
 
 /** 2. Score distribution */
-function ScoreChart({ buckets, passMark, selected, onBucket, t }) {
+export function ScoreChart({ buckets, passMark, selected, onBucket, t }) {
   const data = buckets.map((b) => ({ ...b, name: b.label }));
   const total = data.reduce((sum, d) => sum + d.count, 0);
   const tap = useTapTip();

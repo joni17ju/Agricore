@@ -5,7 +5,7 @@
 import { toObjectId } from '../utils/http.js';
 import { avatarImage, sendReminder, studentDetail } from '../utils/studentDetail.js';
 
-const CONTEXT_KEYS = ['list', 'section', 'module', 'range', 'status', 'bucket', 'q', 'sort', 'dir'];
+const CONTEXT_KEYS = ['list', 'section', 'module', 'range', 'status', 'bucket', 'q', 'sort', 'dir', 'level'];
 
 export async function getStudentDetail(req, res) {
   const context = Object.fromEntries(CONTEXT_KEYS.filter((key) => typeof req.query[key] === 'string').map((key) => [key, req.query[key]]));

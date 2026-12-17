@@ -129,3 +129,8 @@
 .sd-error { align-items: center; justify-content: center; text-align: center; color: var(--text-body); }
 .sd-skel-tile { height: 92px; }
 .sd-skel-card { height: 120px; }
+
+/* A bare modal lets every child grow; only the body grows here. */
+.modal.sd-drawer > .sd-head, .modal.sd-drawer > .sd-actions { flex: none; }
+.modal.sd-drawer > .sd-body { flex: 1 1 auto; }
+.sd-actions .btn svg { flex: none; }

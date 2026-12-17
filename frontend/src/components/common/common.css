@@ -878,4 +878,4 @@ body:has(.scroll-top.is-visible) .toast-region { bottom: calc(var(--space-4) + 4
 
 /* A student's profile circle (StudentAvatar): keeps its size while the picture loads. */
 .student-avatar { display: inline-flex; flex: none; border-radius: 50%; }
-.student-avatar .avatar { width: 100%; height: 100%; }
+.student-avatar .avatar { width: 100% !important; height: 100% !important; }
