@@ -213,6 +213,35 @@ function StepBar({ done, xp }) {
     return () => observer.disconnect();
   }, []);
 
+  // Phones: the bar hides while scrolling down and comes back on any scroll up.
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return undefined;
+    const phone = window.matchMedia('(max-width: 639px)');
+    let last = window.scrollY;
+    // Only the student's own scrolling hides it: a tap on a step or Next scrolls by code and keeps it.
+    let touchedAt = 0;
+    const touched = () => { touchedAt = Date.now(); };
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (!phone.matches || Math.abs(y - last) < 8) return;
+      const byStudent = Date.now() - touchedAt < 600;
+      if (y < last) setHidden(false);
+      else if (byStudent && y > 200) setHidden(true);
+      last = y;
+    };
+    const inputs = ['wheel', 'touchmove', 'keydown'];
+    inputs.forEach((name) => window.addEventListener(name, touched, { passive: true }));
+    const onChange = () => { if (!phone.matches) setHidden(false); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    phone.addEventListener?.('change', onChange);
+    return () => {
+      inputs.forEach((name) => window.removeEventListener(name, touched));
+      window.removeEventListener('scroll', onScroll);
+      phone.removeEventListener?.('change', onChange);
+    };
+  }, []);
+
   // Scroll spy: the last section whose top has passed just under the bar.
   useEffect(() => {
     let frame = 0;
@@ -242,7 +271,7 @@ function StepBar({ done, xp }) {
   };
 
   return (
-    <nav className="four-a-stepbar" aria-label="Lesson steps" ref={ref}>
+    <nav className={`four-a-stepbar${hidden ? ' is-hidden' : ''}`} aria-label="Lesson steps" ref={ref} onFocus={() => setHidden(false)}>
       <ol>
         {FOUR_A_STAGES.map((item, index) => {
           const isDone = done.has(item.key);
@@ -407,10 +436,12 @@ export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, rend
             {key === 'application' && (play || finalMission) && (
               <div className="four-a-missions">
               {play && (
-                <div className="four-a-mission-card">
-                  <span className="four-a-mission-card__icon" aria-hidden="true"><Icon name="target" size={24} /></span>
-                  <div>
+                <div className={`four-a-mission-card${play.reading ? ' has-lock' : ''}`}>
+                  <div className="four-a-mission-card__head">
+                    <span className="four-a-mission-card__icon" aria-hidden="true"><Icon name="target" size={24} /></span>
                     <p className="four-a-mission-card__title">{play.label}</p>
+                  </div>
+                  <div className="four-a-mission-card__body">
                     {LEVEL_STATUS[play.status] && (
                       <p className={`four-a-status is-${play.status}`}>
                         <Icon name={LEVEL_STATUS[play.status].icon} size={16} />
@@ -419,17 +450,28 @@ export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, rend
                     )}
                     {play.hint && <p className="four-a-mission-card__hint">{play.hint}</p>}
                   </div>
-                  {play.reading ? <ReadingLock reading={play.reading} compact /> : <Button size="lg" icon={play.locked ? 'lock' : 'play'} to={play.locked ? undefined : play.to} disabled={play.locked}>Play the mission</Button>}
+                  <div className="four-a-mission-card__action">
+                    {play.reading ? <ReadingLock reading={play.reading} compact /> : <Button size="lg" icon={play.locked ? 'lock' : 'play'} to={play.locked ? undefined : play.to} disabled={play.locked}>Play the mission</Button>}
+                  </div>
                 </div>
               )}
               {finalMission && (
                 <div className="four-a-mission-card is-final">
-                  <span className="four-a-mission-card__icon" aria-hidden="true"><Icon name="trophy" size={24} /></span>
-                  <div>
+                  <div className="four-a-mission-card__head">
+                    <span className="four-a-mission-card__icon" aria-hidden="true"><Icon name="trophy" size={24} /></span>
                     <p className="four-a-mission-card__title">Final mission</p>
+                  </div>
+                  <div className="four-a-mission-card__body">
                     <p className="four-a-mission-card__hint">{finalMission.hint || 'Play every level of this module.'}</p>
                   </div>
-                  {finalMission.reading ? <ReadingLock reading={finalMission.reading} compact /> : <Button size="lg" variant="secondary" icon={finalMission.locked ? 'lock' : 'trophy'} to={finalMission.locked ? undefined : finalMission.to} disabled={finalMission.locked}>Open the final mission</Button>}
+                  <div className="four-a-mission-card__action">
+                    {/* The lock box shows once per page: here only when the card above does not show it. */}
+                    {finalMission.reading && !play?.reading
+                      ? <ReadingLock reading={finalMission.reading} compact />
+                      : finalMission.reading
+                        ? <Button size="lg" variant="secondary" icon="lock" disabled>Read the module to unlock</Button>
+                        : <Button size="lg" variant="secondary" icon={finalMission.locked ? 'lock' : 'trophy'} to={finalMission.locked ? undefined : finalMission.to} disabled={finalMission.locked}>Open the final mission</Button>}
+                  </div>
                 </div>
               )}
               </div>

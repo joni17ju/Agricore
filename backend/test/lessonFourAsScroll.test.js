@@ -103,7 +103,8 @@ describe('4 A\'s lesson on one page', { skip: !CHROME }, () => {
         ids: [...document.querySelectorAll('.four-a-step')].map((el) => el.id),
         cards: document.querySelectorAll('.four-a-card').length,
         cut: [...document.querySelectorAll('.four-a-stepbar__label')].filter((el) => el.scrollWidth > el.clientWidth + 1).length,
-        low: [...document.querySelectorAll('.four-a-stepbar__step')].filter((el) => el.getBoundingClientRect().height < 47.5).length,
+        // 44px on phones (the compact bar), 48px from 640px.
+        low: [...document.querySelectorAll('.four-a-stepbar__step')].filter((el) => el.getBoundingClientRect().height < (window.innerWidth < 640 ? 43.5 : 47.5)).length,
         sideways: document.documentElement.scrollWidth - window.innerWidth,
       }));
       assert.deepEqual(view.ids, ['activity', 'analysis', 'abstraction', 'application']);

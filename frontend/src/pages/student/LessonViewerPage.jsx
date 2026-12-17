@@ -111,7 +111,11 @@ export default function LessonViewerPage() {
   if (!isFinished) {
     action = <Button icon="check-circle" onClick={finish} isLoading={finishing} disabled={finishing}>I finished this topic</Button>;
   } else if (moduleMission?.totalLevels > 0 && gated) {
-    action = <ReadingLock reading={reading} compact />;
+    // The lock box shows once per page: the Application card already has it, so here only a small locked button.
+    const lockInCard = lesson.contentFormat === 'four-a' && Boolean(playMission?.reading || finalMission?.reading);
+    action = lockInCard
+      ? <Button icon="lock" variant="secondary" disabled>Read the module to unlock</Button>
+      : <ReadingLock reading={reading} compact />;
   } else if (moduleMission?.isUnlocked && moduleMission.totalLevels > 0) {
     action = (
       <>
