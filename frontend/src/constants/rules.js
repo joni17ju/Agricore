@@ -20,33 +20,38 @@ export const ENVIRONMENTAL_GRADES = Object.freeze([
   { min: 0, grade: 'D' },
 ]);
 
-/** Student performance status rules used by instructor analytics. */
+/**
+ * The one rule for "needs help" (see docs/instructor-dashboard.md).
+ * A student needs help when the average score is below the pass mark, or there was no
+ * activity for 7 days. A student who finished everything is never flagged.
+ */
 export const PERFORMANCE_RULES = Object.freeze({
-  /** No attempt in this many days → at risk. */
+  /** No activity for this many days, or an account this old that never started, needs help. */
   inactiveDays: 7,
-  /** Average best score below this → at risk. */
-  atRiskAverageScore: 60,
-  /** Completed-lesson ratio below this fraction of the section average → at risk. */
-  atRiskProgressRatio: 0.5,
-  /** Recent attempts compared against earlier attempts to detect a sudden drop. */
-  suddenDropWindow: 3,
-  /** Points the recent average must fall below the earlier average to flag a sudden drop. */
-  suddenDropPoints: 20,
+  /** Average best score below this needs help (the pass mark). */
+  passMark: PASSING_SCORE,
+  /** A lesson "to reteach" scores below the pass mark or this many points below the class average. */
+  reteachGap: 10,
+  /** Fewer students than this: the lesson row gets a "Few students" tag. */
+  fewStudents: 5,
 });
 
 export const PERFORMANCE_STATUS = Object.freeze({
+  NEEDS_HELP: 'needs-help',
+  NOT_STARTED: 'not-started',
   ON_TRACK: 'on-track',
-  IN_PROGRESS: 'in-progress',
-  SUDDEN_DROP: 'sudden-drop',
-  AT_RISK: 'at-risk',
+  FINISHED: 'finished',
 });
 
 export const PERFORMANCE_STATUS_LABELS = Object.freeze({
-  [PERFORMANCE_STATUS.ON_TRACK]: 'On Track',
-  [PERFORMANCE_STATUS.IN_PROGRESS]: 'In Progress',
-  [PERFORMANCE_STATUS.SUDDEN_DROP]: 'Sudden Drop',
-  [PERFORMANCE_STATUS.AT_RISK]: 'At Risk',
+  [PERFORMANCE_STATUS.NEEDS_HELP]: 'Needs help',
+  [PERFORMANCE_STATUS.NOT_STARTED]: 'Not started',
+  [PERFORMANCE_STATUS.ON_TRACK]: 'On track',
+  [PERFORMANCE_STATUS.FINISHED]: 'Finished',
 });
+
+/** The rule in easy words, for the info tooltip. */
+export const NEEDS_HELP_RULE_TEXT = 'A student needs help when the average score is below 70 (the pass mark), or there was no activity for 7 days. A student who finished everything is never flagged. A student who has not started yet is counted on their own, unless the account is 7 days old or more.';
 
 /** Lesson mastery bands for the instructor topic mastery heatmap. */
 export const MASTERY_BANDS = Object.freeze([

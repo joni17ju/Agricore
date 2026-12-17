@@ -103,7 +103,7 @@ export default function StudentPerformancePage() {
         <StatTile label="Average progress" value={data.summary.averageProgress} suffix="%" icon="trend-up" tone="blue" index={1} />
         <StatTile label="Avg. assessment score" value={data.summary.averageAssessmentScore} suffix="%" icon="chart" tone="gold" index={2} />
         <StatTile label="Sudden drops" value={data.summary.suddenDropCount} icon="trend-down" tone="amber" index={3} />
-        <StatTile label="At risk" value={data.summary.atRiskCount} icon="alert" tone="red" index={4} />
+        <StatTile label="Need help" value={data.summary.needsHelpCount} icon="alert" tone="red" index={4} />
       </div>
 
       <Card

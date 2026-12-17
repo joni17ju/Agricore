@@ -36,3 +36,19 @@ A module whose title starts with "test", "testing", "sample" or "placeholder" is
 
 The dashboard never shows a section password. It only says how many sections still use a temporary
 password, and which sections have the password requirement turned off.
+
+## The new dashboard (top to bottom)
+
+1. **Needs your attention**: up to four rows with a count and a button (pending student requests, students who need help, students with no activity for 7 days or more, and one neutral line about section passwords). Rows with zero items are hidden. When nothing is left it says "All caught up. Nothing needs your attention right now." It can be collapsed, and it remembers that for the session. It never shows a password.
+2. **Welcome card with three tiles**: Students, Average progress, Need help. Each has a help line and the Need help tile has the rule as a tooltip. Tapping a tile filters the list below. The section and the filter are kept in the address (`?section=` and `?show=`).
+3. **Quick actions**: Approve requests (with a count, only when there are some), View roster, Open Course Content.
+4. **How to read this dashboard**: open on the first visit (stored per user), closed after that, with a one time tip.
+5. **Students who need help first**: the top 5 with a status chip, a reason, the last active date and the progress bar. Red is only for Needs help.
+6. **Analytics**: average score with a thin line at the pass mark (70), module completion as "N of M students", and **Lessons to reteach** (below 70, or 10 points below the class average; otherwise "No blind spots" and a watch list of 3). Tap a lesson to see its levels with first try pass rates (numbers only, no questions and no answer keys).
+
+Mobile order: attention, tiles, students, analytics.
+
+## Choices made
+
+* The numbers are still built in the browser, from the same lists the Roster and Performance pages use, so there is one rule (`studentStatusOf` in `frontend/src/utils/analytics.js`) and all pages agree. A server copy would only repeat it.
+* Attempts do not store the answers to single questions, so "questions students missed most" is shown as the levels of the lesson with the lowest first try pass rate.

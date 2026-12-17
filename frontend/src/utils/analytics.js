@@ -27,19 +27,6 @@ export function getMasteryBand(score) {
 }
 
 /**
- * True when the average of the most recent attempts has fallen well below the
- * average of the student's earlier attempts.
- */
-export function detectSuddenDrop(attempts) {
-  const { suddenDropWindow, suddenDropPoints } = PERFORMANCE_RULES;
-  if (attempts.length < suddenDropWindow * 2) return false;
-  const ordered = [...attempts].sort((a, b) => a.attemptedAt.localeCompare(b.attemptedAt));
-  const recent = ordered.slice(-suddenDropWindow);
-  const earlier = ordered.slice(0, -suddenDropWindow);
-  return average(earlier.map((a) => a.score)) - average(recent.map((a) => a.score)) >= suddenDropPoints;
-}
-
-/**
  * Per-student metrics used by the dashboards, roster and performance pages.
  *
  * @param {object} input
@@ -90,24 +77,73 @@ export function computeStudentMetrics({ attempts, curriculum, missionsById, now 
     bestLesson,
     lastActiveAt,
     daysInactive: daysSince(lastActiveAt, now),
-    hasSuddenDrop: detectSuddenDrop(attempts),
   };
 }
 
 /**
- * Status shown to instructors. Priority: At Risk → Sudden Drop → In Progress → On Track.
+ * Only what students can really see: modules that are not archived and have at least one
+ * published lesson, and only those published lessons. A placeholder module ("testing") is left out too.
  */
-export function determinePerformanceStatus(metrics, sectionAverageProgress) {
-  const { inactiveDays, atRiskAverageScore, atRiskProgressRatio } = PERFORMANCE_RULES;
-  const neverActive = metrics.attemptsCount === 0;
-  const inactive = metrics.daysInactive !== null && metrics.daysInactive >= inactiveDays;
-  const lowScores = metrics.averageBestScore !== null && metrics.averageBestScore < atRiskAverageScore;
-  const farBehind = sectionAverageProgress > 0 && metrics.progressPercent < sectionAverageProgress * atRiskProgressRatio;
+const PLACEHOLDER_TITLE = /^\s*(test|testing|sample|placeholder)\b/i;
+export function publishedCourse(course) {
+  const lessons = course.lessons.filter((lesson) => lesson.isPublished !== false && lesson.isArchived !== true);
+  const withLessons = new Set(lessons.map((lesson) => String(lesson.moduleId)));
+  const modules = course.modules.filter((module) => module.isArchived !== true && withLessons.has(String(module._id)) && !PLACEHOLDER_TITLE.test(module.title ?? ''));
+  const keep = new Set(modules.map((module) => String(module._id)));
+  const keptLessons = lessons.filter((lesson) => keep.has(String(lesson.moduleId)));
+  const keptLessonIds = new Set(keptLessons.map((lesson) => String(lesson._id)));
+  const missions = course.missions.filter((mission) => keptLessonIds.has(String(mission.lessonId)));
+  return {
+    ...course,
+    modules,
+    lessons: keptLessons,
+    missions,
+    modulesById: new Map(modules.map((m) => [m._id, m])),
+    lessonsById: new Map(keptLessons.map((l) => [l._id, l])),
+    missionsById: new Map(missions.map((m) => [m._id, m])),
+  };
+}
 
-  if (neverActive || inactive || lowScores || farBehind) return PERFORMANCE_STATUS.AT_RISK;
-  if (metrics.hasSuddenDrop) return PERFORMANCE_STATUS.SUDDEN_DROP;
-  if (metrics.progressPercent < sectionAverageProgress) return PERFORMANCE_STATUS.IN_PROGRESS;
-  return PERFORMANCE_STATUS.ON_TRACK;
+const plural = (n, one, many) => (n === 1 ? one : many);
+
+/**
+ * The ONE rule for the status of a student. Every instructor page reads this result.
+ *
+ * @param {object} metrics  from computeStudentMetrics
+ * @param {{ accountCreatedAt?: string|Date|null, firstModuleNumber?: number, now?: Date }} [context]
+ * @returns {{ status: string, reason: string, reasonCode: string, inactive: boolean }}
+ */
+export function studentStatusOf(metrics, { accountCreatedAt = null, firstModuleNumber = 1, now = new Date() } = {}) {
+  const { inactiveDays, passMark } = PERFORMANCE_RULES;
+  if (metrics.totalLessons > 0 && metrics.progressPercent >= 100) {
+    return { status: PERFORMANCE_STATUS.FINISHED, reason: 'Finished every lesson', reasonCode: 'finished', inactive: false };
+  }
+  if (metrics.attemptsCount === 0) {
+    const age = accountCreatedAt ? daysSince(accountCreatedAt, now) : null;
+    const reason = `Has not started Module ${firstModuleNumber}`;
+    return age !== null && age >= inactiveDays
+      ? { status: PERFORMANCE_STATUS.NEEDS_HELP, reason, reasonCode: 'never-started', inactive: true }
+      : { status: PERFORMANCE_STATUS.NOT_STARTED, reason, reasonCode: 'not-started', inactive: false };
+  }
+  if (metrics.daysInactive !== null && metrics.daysInactive >= inactiveDays) {
+    return { status: PERFORMANCE_STATUS.NEEDS_HELP, reason: `No activity for ${metrics.daysInactive} ${plural(metrics.daysInactive, 'day', 'days')}`, reasonCode: 'inactive', inactive: true };
+  }
+  if (metrics.averageBestScore !== null && metrics.averageBestScore < passMark) {
+    return { status: PERFORMANCE_STATUS.NEEDS_HELP, reason: `Average score ${metrics.averageBestScore}%`, reasonCode: 'low-score', inactive: false };
+  }
+  return { status: PERFORMANCE_STATUS.ON_TRACK, reason: 'Doing well', reasonCode: 'on-track', inactive: false };
+}
+
+/** Status only (kept for older callers). */
+export const determinePerformanceStatus = (metrics, context) => studentStatusOf(metrics, context).status;
+
+/** Order for "who first": needs help (worst first), then not started, on track, finished. */
+const STATUS_ORDER = { [PERFORMANCE_STATUS.NEEDS_HELP]: 0, [PERFORMANCE_STATUS.NOT_STARTED]: 1, [PERFORMANCE_STATUS.ON_TRACK]: 2, [PERFORMANCE_STATUS.FINISHED]: 3 };
+export function comparePriority(a, b) {
+  return STATUS_ORDER[a.status] - STATUS_ORDER[b.status]
+    || (b.metrics.daysInactive ?? 0) - (a.metrics.daysInactive ?? 0)
+    || (a.metrics.averageBestScore ?? 101) - (b.metrics.averageBestScore ?? 101)
+    || a.student.lastName.localeCompare(b.student.lastName);
 }
 
 /**
@@ -150,16 +186,38 @@ export function computeLessonMastery({ lessons, missions, attempts }) {
         : null,
       studentsAttempted: new Set(best.map((a) => a.studentId)).size,
       band: getMasteryBand(averageScore),
+      // Per level, numbers only (no questions and no answers): where students struggled inside the lesson.
+      levels: missions
+        .filter((mission) => mission.lessonId === lesson._id)
+        .sort((x, y) => (x.levelNumber ?? 0) - (y.levelNumber ?? 0))
+        .map((mission) => {
+          const bests = best.filter((a) => a.missionId === mission._id);
+          const firstTries = firsts.filter((a) => a.missionId === mission._id);
+          return {
+            missionId: mission._id,
+            levelNumber: mission.levelNumber,
+            students: bests.length,
+            averageScore: roundOrNull(average(bests.map((a) => a.score))),
+            firstTryPassRate: firstTries.length ? Math.round((firstTries.filter((a) => a.isPassed).length / firstTries.length) * 100) : null,
+          };
+        }),
     };
   });
 }
 
-/** Lessons with the lowest average scores ("Top Diagnostic Blindspots"). */
-export function findBlindspots(lessonMastery, limit = 5) {
-  return lessonMastery
-    .filter((entry) => entry.averageScore !== null)
-    .sort((a, b) => a.averageScore - b.averageScore || (a.firstAttemptPassRate ?? 0) - (b.firstAttemptPassRate ?? 0))
-    .slice(0, limit);
+/**
+ * "Lessons to reteach": lessons below the pass mark, or 10 points below the class average.
+ * When there are none, `watchList` holds the 3 lowest lessons.
+ */
+export function findLessonsToReteach(lessonMastery) {
+  const scored = lessonMastery.filter((entry) => entry.averageScore !== null);
+  const classAverage = average(scored.map((entry) => entry.averageScore));
+  const lowFirst = (a, b) => a.averageScore - b.averageScore || (a.firstAttemptPassRate ?? 0) - (b.firstAttemptPassRate ?? 0);
+  const reteach = scored
+    .filter((entry) => entry.averageScore < PERFORMANCE_RULES.passMark || (classAverage !== null && entry.averageScore <= classAverage - PERFORMANCE_RULES.reteachGap))
+    .sort(lowFirst)
+    .slice(0, 5);
+  return { reteach, watchList: reteach.length ? [] : [...scored].sort(lowFirst).slice(0, 3) };
 }
 
 /** Share of students (0–100) who have cleared each module. */
@@ -170,5 +228,7 @@ export function computeModuleCompletionRates(curricula) {
     moduleNumber: moduleEntry.module.moduleNumber,
     title: moduleEntry.module.title,
     completionRate: Math.round((curricula.filter((c) => c[index].isCleared).length / curricula.length) * 100),
+    clearedCount: curricula.filter((c) => c[index].isCleared).length,
+    studentCount: curricula.length,
   }));
 }

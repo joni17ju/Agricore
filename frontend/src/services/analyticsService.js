@@ -4,14 +4,16 @@
  */
 import { BADGES_BY_CODE } from '../constants/badges.js';
 import { ROLES } from '../constants/roles.js';
-import { PERFORMANCE_STATUS } from '../constants/rules.js';
+import { PASSING_SCORE, PERFORMANCE_STATUS } from '../constants/rules.js';
 import {
   average,
   computeLessonMastery,
   computeModuleCompletionRates,
   computeStudentMetrics,
-  determinePerformanceStatus,
-  findBlindspots,
+  comparePriority,
+  publishedCourse,
+  findLessonsToReteach,
+  studentStatusOf,
 } from '../utils/analytics.js';
 import { buildStudentCurriculum } from '../utils/curriculum.js';
 import { isBlank } from '../utils/validation.js';
@@ -25,13 +27,6 @@ import {
   requireInstructorSection,
   requireUser,
 } from './serviceContext.js';
-
-const STATUS_SEVERITY = {
-  [PERFORMANCE_STATUS.AT_RISK]: 0,
-  [PERFORMANCE_STATUS.SUDDEN_DROP]: 1,
-  [PERFORMANCE_STATUS.IN_PROGRESS]: 2,
-  [PERFORMANCE_STATUS.ON_TRACK]: 3,
-};
 
 /**
  * Every student's attempts and progress in two requests, grouped by student.
@@ -68,7 +63,8 @@ async function termActivity(termId) {
 }
 
 /** Metrics, statuses and course-level analytics for a group of students. */
-async function analyzeStudents(students, course, { activityOf, sectionList: knownSections } = {}, now = new Date()) {
+async function analyzeStudents(students, fullCourse, { activityOf, sectionList: knownSections } = {}, now = new Date()) {
+  const course = publishedCourse(fullCourse);
   const [lookup, sectionList, hiddenBySection] = await Promise.all([
     activityOf ?? loadActivityByStudent(),
     knownSections ?? api.get('/sections'),
@@ -89,18 +85,15 @@ async function analyzeStudents(students, course, { activityOf, sectionList: know
   // Sections are fetched once and looked up locally rather than per student.
   const sectionsById = new Map(sectionList.map((section) => [String(section._id), section]));
 
-  // Status is relative to the student's own section average.
-  const sectionAverages = new Map();
-  for (const sectionId of new Set(students.map((s) => s.sectionId))) {
-    const inSection = studentData.filter((row) => row.student.sectionId === sectionId);
-    sectionAverages.set(sectionId, average(inSection.map((row) => row.metrics.progressPercent)) ?? 0);
-  }
-
+  const firstModuleNumber = course.modules[0]?.moduleNumber ?? 1;
   const rows = studentData.map(({ student, metrics }) => ({
     student,
     section: sectionsById.get(String(student.sectionId)) ?? null,
     metrics,
-    status: determinePerformanceStatus(metrics, sectionAverages.get(student.sectionId)),
+    ...(() => {
+      const verdict = studentStatusOf(metrics, { accountCreatedAt: student.createdAt ?? student.enrolledAt ?? null, firstModuleNumber, now });
+      return { status: verdict.status, reason: verdict.reason, reasonCode: verdict.reasonCode, inactive: verdict.inactive };
+    })(),
   }));
 
   const allAttempts = studentData.flatMap((row) => row.attempts);
@@ -115,12 +108,17 @@ async function analyzeStudents(students, course, { activityOf, sectionList: know
       averageProgress: Math.round(average(rows.map((r) => r.metrics.progressPercent)) ?? 0),
       averageAssessmentScore: Math.round(average(rows.map((r) => r.metrics.overallWeightedScore)) ?? 0),
       averageModuleCompletion: Math.round(average(moduleCompletionRates.map((m) => m.completionRate)) ?? 0),
-      atRiskCount: rows.filter((r) => r.status === PERFORMANCE_STATUS.AT_RISK).length,
-      suddenDropCount: rows.filter((r) => r.status === PERFORMANCE_STATUS.SUDDEN_DROP).length,
+      needsHelpCount: rows.filter((r) => r.status === PERFORMANCE_STATUS.NEEDS_HELP).length,
+      notStartedCount: rows.filter((r) => r.status === PERFORMANCE_STATUS.NOT_STARTED).length,
+      finishedCount: rows.filter((r) => r.status === PERFORMANCE_STATUS.FINISHED).length,
+      onTrackCount: rows.filter((r) => r.status === PERFORMANCE_STATUS.ON_TRACK).length,
+      // Not finished and quiet for 7 days or more (a subset of Need help).
+      inactiveCount: rows.filter((r) => r.inactive).length,
+      passMark: PASSING_SCORE,
     },
     moduleCompletionRates,
     lessonMastery: lessonMastery.map(withModule),
-    blindspots: findBlindspots(lessonMastery).map(withModule),
+    ...(({ reteach, watchList }) => ({ reteach: reteach.map(withModule), watchList: watchList.map(withModule) }))(findLessonsToReteach(lessonMastery)),
   };
 }
 
@@ -136,12 +134,7 @@ async function instructorStudents(instructorId, sectionId) {
   };
 }
 
-const sortBySeverity = (rows) =>
-  [...rows].sort(
-    (a, b) =>
-      STATUS_SEVERITY[a.status] - STATUS_SEVERITY[b.status] ||
-      a.student.lastName.localeCompare(b.student.lastName),
-  );
+const sortBySeverity = (rows) => [...rows].sort(comparePriority);
 
 /**
  * Instructor dashboard overview.
