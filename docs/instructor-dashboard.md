@@ -1,54 +1,61 @@
-# Instructor dashboard: how the numbers work
+# Instructor Class Dashboard
 
-Where it lives: `frontend/src/pages/instructor/InstructorDashboard.jsx`. The numbers are built in the
-browser by `frontend/src/services/analyticsService.js` (`getInstructorDashboard`) from the instructor's
-students, the course, and all attempts and progress. The rules are in `frontend/src/utils/analytics.js`
-and `frontend/src/constants/rules.js`. The Roster and Student Performance pages use the same functions.
+This page explains how the instructor dashboard works out its numbers. Part 1 is the audit of the
+dashboard as it was before the Class Dashboard rebuild (December 2026). Part 2 describes the new one.
 
-## Before this change (what was wrong)
+## Part 1: the dashboard before the rebuild
 
-| Item | How it was worked out | Problem |
-|---|---|---|
-| Students | Active accounts with role student in the instructor's sections (`GET /users`). | Correct. Pending, rejected (deleted), inactive and admin accounts are not counted. |
-| Avg. Progress | Lessons completed divided by lessons in the course, averaged over students. | Counted lessons of every module, also unpublished ones. |
-| At Risk | A student was flagged if ANY of: no attempt yet, no attempt for 7 days, average best score under 60, or progress under half of the section average. | A student at 100% could be flagged for being quiet for a week. Too broad: 8 of 9. A pass mark of 70 was not used. |
-| "N haven't attempted" | Students with 7 or more days since the last attempt. | Students who never attempted had no date, so they were not in this number but were in the list. The numbers did not match. |
-| Module completion | Every module from `GET /modules`. | A module with no published lesson (the "testing" module, M6) was listed and pulled the average down. |
-| Temporary password banners | `useClosedSections` and `SectionPasswordNotice`, from `GET /sections/mine`. | One yellow banner per section. They did not show the password, but they were loud. |
+### Where it lived
 
-## The rule now (one function, `studentStatusOf` in `analytics.js`)
+* Page: `frontend/src/pages/instructor/InstructorDashboard.jsx` ("Dashboard Overview").
+* Pieces: `components/instructor/DashboardPanels.jsx` (attention card, tiles, quick actions, help box) and
+  `components/instructor/InstructorWidgets.jsx` (students list, analytics, lessons to reteach).
+* Numbers: built in the browser by `services/analyticsService.js` (`getInstructorDashboard`). It downloads
+  every attempt (`GET /missionAttempts`), every progress row (`GET /progress`), the course, the sections
+  and the students of each section (`GET /users?sectionId=`), then works everything out with
+  `utils/analytics.js`, `utils/curriculum.js` and `constants/rules.js`.
+* Charts: there was no chart library. Bars were plain CSS.
 
-* **Finished**: 100% of the lessons are done. Never flagged.
-* **Not started**: no attempt yet and the account is less than 7 days old. Counted on its own.
-* **Needs help**: not finished, and one of: no attempt and the account is 7 days old or more, no activity for 7 days or more, or the average score is below the pass mark (70).
-* **On track**: everything else.
+### How each number was worked out
 
-The tile, the attention card, the list, the roster and the performance page all read this one result,
-so their counts are equal. Which students count: role student, status active, in the instructor's
-own sections. Admins, pending and inactive accounts are never counted.
+| Number | How |
+|---|---|
+| Students | Accounts with role student and status active in the instructor's sections. |
+| Average progress | Lessons done (in unlock order) divided by lessons in the course, averaged over students. |
+| Average score | Each student's best score per level, weighted by the level's XP, averaged over students. |
+| Need help (At Risk) | See the rule below. |
+| "N haven't attempted" | Students whose last attempt was 7 or more days ago. |
+| Module completion | Share of students who cleared each module's mission. |
+| Lessons to reteach | Average best score per lesson; below 70 or 10 points under the class average. |
 
-## Modules and lessons
+### The at risk rule (before the December fixes)
 
-Only modules that are not archived and have at least one published lesson are counted and listed.
-A module whose title starts with "test", "testing", "sample" or "placeholder" is also left out.
+A student was flagged if ANY of these was true: no attempt yet, no attempt for 7 days, average best score
+under 60, or progress under half of the section average. The first fixes (commit 4760fc9) changed it to the
+one rule used now (Part 2), but it still ran only in the browser.
 
-## Section passwords
+### Which students were counted
 
-The dashboard never shows a section password. It only says how many sections still use a temporary
-password, and which sections have the password requirement turned off.
+Role student, status active, in the instructor's own sections. Pending and inactive accounts and admins
+were not counted. There are no test accounts on the live site today.
 
-## The new dashboard (top to bottom)
+### Why "testing" (M6) appeared
 
-1. **Needs your attention**: up to four rows with a count and a button (pending student requests, students who need help, students with no activity for 7 days or more, and one neutral line about section passwords). Rows with zero items are hidden. When nothing is left it says "All caught up. Nothing needs your attention right now." It can be collapsed, and it remembers that for the session. It never shows a password.
-2. **Welcome card with three tiles**: Students, Average progress, Need help. Each has a help line and the Need help tile has the rule as a tooltip. Tapping a tile filters the list below. The section and the filter are kept in the address (`?section=` and `?show=`).
-3. **Quick actions**: Approve requests (with a count, only when there are some), View roster, Open Course Content.
-4. **How to read this dashboard**: open on the first visit (stored per user), closed after that, with a one time tip.
-5. **Students who need help first**: the top 5 with a status chip, a reason, the last active date and the progress bar. Red is only for Needs help.
-6. **Analytics**: average score with a thin line at the pass mark (70), module completion as "N of M students", and **Lessons to reteach** (below 70, or 10 points below the class average; otherwise "No blind spots" and a watch list of 3). Tap a lesson to see its levels with first try pass rates (numbers only, no questions and no answer keys).
+The live database has a sixth module named "testing" with no lessons at all. The old code listed every
+module from `GET /modules`, so M6 showed up in module completion with 0% and pulled the average down.
 
-Mobile order: attention, tiles, students, analytics.
+### Where the temporary password banners came from
 
-## Choices made
+`useClosedSections` reads `GET /sections/mine` and `SectionPasswordNotice.jsx` showed one yellow banner per
+section that still used the temporary password (3 of the 6 live sections). The banner text on My sections
+said "uses the temporary password 1234", so the password was shown in plain text.
 
-* The numbers are still built in the browser, from the same lists the Roster and Performance pages use, so there is one rule (`studentStatusOf` in `frontend/src/utils/analytics.js`) and all pages agree. A server copy would only repeat it.
-* Attempts do not store the answers to single questions, so "questions students missed most" is shown as the levels of the lesson with the lowest first try pass rate.
+### Known bugs and their causes
+
+| Bug | Cause |
+|---|---|
+| A student at 100% was flagged At Risk | Being quiet for 7 days flagged everyone, also students who had finished. |
+| 8 of 9 flagged | Four OR conditions, one of them "no attempt yet", so nearly everyone matched. |
+| "4 haven't attempted" did not match the list | The number counted only students with an old attempt date; students with no attempt at all had no date and were left out of the number but shown in the list. |
+| Unpublished or test module in module completion | Every module was listed, also M6 "testing" with no published lesson. |
+| Section password shown in plain text | The My sections banner text included the starting password. |
