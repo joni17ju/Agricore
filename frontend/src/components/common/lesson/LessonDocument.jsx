@@ -55,6 +55,8 @@ export default function LessonDocument({
   // (no anchor: at the end of the Abstraction). Old format lessons keep them at the end.
   const [gallery, setGallery] = useState(null);
   const figures = useMemo(() => (fourAs ? figureCards(mediaAssets) : []), [fourAs, mediaAssets]);
+  // The lesson's own pictures by id, for question cards that show one.
+  const assets = useMemo(() => Object.fromEntries(mediaAssets.filter((item) => item.url && item.type === 'image').map((item) => [item.assetId, item])), [mediaAssets]);
   const pictures = useMemo(() => figures.filter((f) => f.kind === 'image').map((f) => f.item), [figures]);
   const watch = useMemo(
     () => [
@@ -154,6 +156,8 @@ export default function LessonDocument({
                   renderHtml={renderStageHtml}
                   play={playMission}
                   finalMission={finalMission}
+                  assets={assets}
+                  onZoom={setZoomed}
                 />
               ) : fourAs ? (
                 <div className="four-a-stages lesson-prose">

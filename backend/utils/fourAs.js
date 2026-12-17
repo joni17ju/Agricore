@@ -1,5 +1,6 @@
 import { httpError } from './http.js';
 import { sanitizeLessonHtml } from './lessonHtml.js';
+import { cleanKindFields, evaluateKind, publicKindFields, usesOptions } from './questionKinds.js';
 
 export const FOUR_A_STAGES = Object.freeze([
   { key: 'activity', label: 'Activity', purpose: 'Observe, explore, or notice a real example.' },
@@ -51,7 +52,9 @@ export function cleanQuestions(list, key, { strict = true } = {}) {
     seen.add(id);
     const type = ['choice', 'multi-select', 'scenario'].includes(raw.type) ? raw.type : 'choice';
     if (raw.options !== undefined && !Array.isArray(raw.options)) throw httpError(400, `${key} choices must be a list.`);
-    const options = (raw.options ?? []).slice(0, 8).map((option) => ({ id: text(option?.id, 80), text: text(option?.text, 500) }));
+    const options = (raw.options ?? []).slice(0, 8).map((option) => ({ id: text(option?.id, 80), text: text(option?.text, 500), ...(option?.assetId ? { assetId: text(option.assetId, 80) } : {}) }));
+    const label = `${key} question ${index + 1}`;
+    const kindFields = cleanKindFields(raw, label, { strict });
     const question = {
       id,
       heading: text(raw.heading, 200),
@@ -64,10 +67,14 @@ export function cleanQuestions(list, key, { strict = true } = {}) {
       explanation: text(raw.explanation, 2000),
       sourceAnchor: text(raw.sourceAnchor, 300),
       answerEvidence: text(raw.answerEvidence, 1000),
+      ...kindFields,
     };
     if (!strict) return question;
-    const label = `${key} question ${index + 1}`;
     if (!question.prompt) throw httpError(400, `Add a prompt to ${label}.`);
+    if (!usesOptions(question.kind)) {
+      if (!question.explanation) throw httpError(400, `Add an explanation to ${label}.`);
+      return { ...question, options: [], correctOptionId: '', correctOptionIds: [] };
+    }
     if (options.length < 2 || options.some((option) => !option.id || !option.text)) throw httpError(400, `${label} needs at least 2 choices with text.`);
     const ids = new Set(options.map((option) => option.id));
     if (ids.size !== options.length) throw httpError(400, `${label} choice ids must be unique.`);
@@ -220,7 +227,10 @@ export function publicFourAs(value) {
       delete interaction.feedbackIncorrect;
     }
     const questions = Array.isArray(stage.questions)
-      ? stage.questions.map(({ id, heading, type, prompt, options }) => ({ id, heading, type, prompt, options: (options ?? []).map(({ id: optionId, text }) => ({ id: optionId, text })) }))
+      ? stage.questions.map((question) => {
+        const { id, heading, type, prompt, options } = question;
+        return { id, heading, type, prompt, options: (options ?? []).map(({ id: optionId, text, assetId }) => ({ id: optionId, text, ...(assetId ? { assetId } : {}) })), ...publicKindFields(question) };
+      })
       : undefined;
     return [key, {
       contentBody: stage.contentBody ?? '',
@@ -248,8 +258,10 @@ export function evaluateFourAInteraction(interaction, response) {
 
 /** Grades one question card. Wrong answers get the explanation, so the student can retry. */
 export function evaluateFourAQuestion(question, response) {
-  let correct;
-  if (question.type === 'multi-select') {
+  let correct = evaluateKind(question, response);
+  if (correct !== null) {
+    // A game kind (match, sort, order, spot): graded above.
+  } else if (question.type === 'multi-select') {
     const submitted = Array.isArray(response?.optionIds) ? [...new Set(response.optionIds.map(String))].sort() : [];
     const expected = [...(question.correctOptionIds ?? [])].map(String).sort();
     correct = submitted.length === expected.length && submitted.every((id, index) => id === expected[index]);

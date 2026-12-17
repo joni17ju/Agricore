@@ -1,0 +1,161 @@
+/* Visual and game question cards (QuestionKinds.jsx). Tap only, 48px targets, green theme. */
+.qk-help { margin: 0; color: var(--ink-muted, #5b6b60); font-size: 1rem; }
+
+/* A lesson picture above a question: its height is reserved by aspect-ratio. */
+.qk-picture { display: grid; gap: 0.4rem; margin: 0; min-width: 0; }
+.qk-picture__frame { position: relative; width: 100%; overflow: hidden; border-radius: 1rem; background: var(--green-50, #eef8f1); }
+.qk-picture__frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.qk-picture__zoom {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 48px;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(10, 40, 24, 0.82);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.qk-picture figcaption,
+.qk-spot figcaption { display: grid; gap: 0.15rem; font-size: 0.9rem; color: var(--ink-soft, #3d4f43); }
+.qk-picture__credit { font-size: 0.8rem; color: var(--ink-muted, #5b6b60); }
+
+/* Picture choice: big photo cards with a short label. */
+.qk-pictures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 0.75rem; }
+.qk-pic {
+  display: grid;
+  grid-template-rows: auto auto;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--border, #d9e3dc);
+  border-radius: 1rem;
+  background: var(--surface, #fff);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.qk-pic__img { display: block; aspect-ratio: 4 / 3; background: var(--green-50, #eef8f1); }
+.qk-pic__img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.qk-pic__label { display: flex; align-items: center; gap: 0.35rem; min-height: 48px; padding: 0.5rem 0.75rem; font-size: 1rem; font-weight: 600; }
+.qk-pic.is-selected { border-color: var(--green-700, #0f7a3a); box-shadow: 0 0 0 3px var(--green-200, #b9ebcb); }
+.qk-pic.is-correct { border-color: var(--green-700, #0f7a3a); }
+.qk-pic.is-wrong { border-color: #b42318; }
+
+/* Match, sort and order: tap cards. */
+.qk-match,
+.qk-sort,
+.qk-order { display: grid; gap: 0.75rem; min-width: 0; }
+.qk-match__cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.75rem; }
+.qk-list { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.qk-list--cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+.qk-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.6rem 0.8rem;
+  border: 2px solid var(--border, #d9e3dc);
+  border-radius: 0.9rem;
+  background: var(--surface, #fff);
+  color: var(--ink, #1c2b21);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.qk-item:disabled { cursor: default; }
+.qk-item.is-selected { border-color: var(--green-700, #0f7a3a); background: var(--green-50, #eef8f1); box-shadow: 0 0 0 3px var(--green-200, #b9ebcb); }
+.qk-item.is-target { border-style: dashed; border-color: var(--green-600, #15803d); }
+.qk-item.is-paired { border-color: var(--green-700, #0f7a3a); background: var(--green-50, #eef8f1); }
+.qk-item__img { flex: 0 0 auto; width: 64px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 0.5rem; background: var(--green-50, #eef8f1); }
+.qk-item__img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.qk-item__text { min-width: 0; }
+.qk-badge,
+.qk-number {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--green-700, #0f7a3a);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.qk-number:empty { background: transparent; border: 2px dashed var(--border, #c6d3ca); }
+
+.qk-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 0.75rem; }
+.qk-group { display: grid; align-content: start; gap: 0.5rem; padding: 0.6rem; border: 2px solid var(--border, #d9e3dc); border-radius: 1rem; background: var(--paper, #faf8f2); }
+.qk-group__head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 48px;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--green-700, #0f7a3a);
+  border-radius: 0.75rem;
+  background: var(--surface, #fff);
+  color: var(--green-800, #14532d);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.qk-group__head:disabled { cursor: default; opacity: 1; }
+.qk-group__head.is-target { background: var(--green-50, #eef8f1); border-style: dashed; }
+
+/* Spot it: tap on the photo. */
+.qk-spot { display: grid; gap: 0.4rem; margin: 0; min-width: 0; }
+.qk-spot__frame { position: relative; width: 100%; overflow: hidden; border-radius: 1rem; background: var(--green-50, #eef8f1); cursor: crosshair; touch-action: manipulation; }
+.qk-spot__frame img { display: block; width: 100%; height: 100%; object-fit: fill; user-select: none; -webkit-user-drag: none; }
+.qk-spot__mark {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: rgba(15, 122, 58, 0.85);
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--green-800, #14532d);
+  pointer-events: none;
+}
+.qk-spot__frame.is-wrong .qk-spot__mark { background: rgba(180, 35, 24, 0.9); box-shadow: 0 0 0 2px #7a1a12; }
+
+.qk-pic:focus-visible,
+.qk-item:focus-visible,
+.qk-group__head:focus-visible,
+.qk-picture__zoom:focus-visible,
+.qk-spot__frame:focus-visible { outline: 3px solid var(--green-500, #22b35e); outline-offset: 2px; }
+
+/* A small celebration on a right answer. */
+.qk-celebrate .four-a-feedback__title svg { animation: qk-pop 420ms ease-out; }
+@keyframes qk-pop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+@media (max-width: 420px) {
+  .qk-match__cols { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qk-celebrate .four-a-feedback__title svg { animation: none; }
+}

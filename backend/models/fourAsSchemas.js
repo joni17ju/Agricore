@@ -6,6 +6,18 @@ const optionSchema = new Schema(
   {
     id: { type: String, required: true },
     text: { type: String, required: true, trim: true },
+    // A picture choice: one of the lesson's own pictures (mediaAssets assetId).
+    assetId: { type: String },
+  },
+  { _id: false },
+);
+
+/** A card of a game question (match, sort, order): a short label and/or a lesson picture. */
+const gameItemSchema = new Schema(
+  {
+    id: { type: String, required: true },
+    text: { type: String, default: '' },
+    assetId: { type: String },
   },
   { _id: false },
 );
@@ -67,6 +79,26 @@ export const fourAQuestionSchema = new Schema(
     explanation: { type: String, default: '' },
     sourceAnchor: { type: String, default: '' },
     answerEvidence: { type: String, default: '' },
+    /*
+     * The look of the question. Empty: a plain choice question (as before).
+     * 'picture-choice' (tap a picture), 'match' (tap a term, then its partner),
+     * 'sort' (tap a card, then its group), 'spot' (tap the place on a photo),
+     * 'order' (tap the steps in order). Any kind may show a picture above it.
+     * The keys (matchKey, sortKey, orderKey, spotRegions, correctOptionId)
+     * stay on the server.
+     */
+    kind: { type: String, enum: ['', 'picture-choice', 'match', 'sort', 'spot', 'order'], default: undefined },
+    picture: { type: new Schema({ assetId: { type: String, required: true }, ratio: { type: Number } }, { _id: false }), default: undefined },
+    left: { type: [gameItemSchema], default: undefined },
+    right: { type: [gameItemSchema], default: undefined },
+    groups: { type: [new Schema({ id: { type: String, required: true }, label: { type: String, required: true } }, { _id: false })], default: undefined },
+    cards: { type: [gameItemSchema], default: undefined },
+    steps: { type: [gameItemSchema], default: undefined },
+    matchKey: { type: [new Schema({ left: String, right: String }, { _id: false })], default: undefined },
+    sortKey: { type: [new Schema({ card: String, group: String }, { _id: false })], default: undefined },
+    orderKey: { type: [String], default: undefined },
+    // Normalized ellipses (0 to 1 of the photo's width and height), forgiving on purpose.
+    spotRegions: { type: [new Schema({ cx: Number, cy: Number, rx: Number, ry: Number }, { _id: false })], default: undefined },
   },
   { _id: false },
 );

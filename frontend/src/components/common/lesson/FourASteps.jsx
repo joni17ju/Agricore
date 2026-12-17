@@ -6,6 +6,11 @@ import { FOUR_A_STAGES } from '../../../constants/fourAs.js';
 import { playLessonSound } from './lessonSound.js';
 import './four-a-steps.css';
 import ReadingLock from '../../student/ReadingLock.jsx';
+import { MatchPairs, PictureChoice, PutInOrder, QuestionPicture, SortGroups, SpotIt } from './QuestionKinds.jsx';
+import './question-kinds.css';
+
+const GAMES = Object.freeze({ match: MatchPairs, sort: SortGroups, order: PutInOrder, spot: SpotIt, 'picture-choice': PictureChoice });
+const KIND_HEADINGS = Object.freeze({ match: 'Match the pairs', sort: 'Sort into groups', order: 'Put in order', spot: 'Spot it on the photo', 'picture-choice': 'Tap the right picture' });
 
 /**
  * A lesson in the 4 A's card format: Activity, Analysis, Abstraction and
@@ -57,8 +62,11 @@ function scrollToTopicLinks() {
   links?.querySelector('a, button')?.focus({ preventScroll: true });
 }
 
-function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onAnswered }) {
-  const [selected, setSelected] = useState(null);
+function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onAnswered, assets, onZoom }) {
+  const [response, setResponse] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+  const selected = response?.optionId ?? null;
+  const Game = GAMES[question.kind] ?? null;
   const [result, setResult] = useState(alreadyCorrect ? { isCorrect: true, feedback: 'You already got this one right.' } : null);
   const [busy, setBusy] = useState(false);
   const feedbackRef = useRef(null);
@@ -66,10 +74,10 @@ function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onAnswered
   const solved = result?.isCorrect;
 
   const check = async () => {
-    if (!selected || busy) return;
+    if (!response || busy) return;
     setBusy(true);
     try {
-      const answer = await onAnswer(stageKey, question.id, { optionId: selected });
+      const answer = await onAnswer(stageKey, question.id, response);
       checked.current = true;
       setResult(answer);
       onAnswered();
@@ -85,15 +93,20 @@ function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onAnswered
   useEffect(() => { if (result && checked.current) feedbackRef.current?.focus(); }, [result]);
 
   const retry = () => {
-    setSelected(null);
+    setResponse(null);
     setResult(null);
+    setAttempt((value) => value + 1);
   };
   const groupId = `${stageKey}-${question.id}`;
 
   return (
     <article className="four-a-card" aria-labelledby={`${groupId}-heading`}>
-      <h3 className="four-a-card__heading" id={`${groupId}-heading`}>{question.heading || 'Choose the best answer'}</h3>
+      <h3 className="four-a-card__heading" id={`${groupId}-heading`}>{question.heading || KIND_HEADINGS[question.kind] || 'Choose the best answer'}</h3>
+      {question.picture && question.kind !== 'spot' && <QuestionPicture picture={question.picture} assets={assets} onZoom={onZoom} />}
       <p className="four-a-card__prompt" id={`${groupId}-prompt`}>{question.prompt}</p>
+      {Game ? (
+        <Game key={attempt} question={question} assets={assets} value={response} result={result} disabled={Boolean(result) || busy} onChange={setResponse} />
+      ) : (
       <div className="four-a-card__options" role="radiogroup" aria-labelledby={`${groupId}-prompt`}>
         {question.options.map((option) => {
           const isPicked = selected === option.id;
@@ -106,7 +119,7 @@ function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onAnswered
               aria-checked={isPicked}
               className={['four-a-option', isPicked ? 'is-selected' : '', state].filter(Boolean).join(' ')}
               disabled={Boolean(result) || busy}
-              onClick={() => setSelected(option.id)}
+              onClick={() => setResponse({ optionId: option.id })}
             >
               <span className="four-a-option__mark" aria-hidden="true">
                 {state === 'is-correct' ? <Icon name="check" size={18} /> : state === 'is-wrong' ? <Icon name="x" size={18} /> : null}
@@ -117,10 +130,11 @@ function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onAnswered
           );
         })}
       </div>
+      )}
 
       {result && (
         <div
-          className={`four-a-feedback ${solved ? 'is-correct' : 'is-wrong'}`}
+          className={`four-a-feedback ${solved ? 'is-correct qk-celebrate' : 'is-wrong'}`}
           role="status"
           tabIndex={-1}
           ref={feedbackRef}
@@ -135,7 +149,7 @@ function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onAnswered
       )}
 
       <div className="four-a-card__actions">
-        {!result && <Button size="lg" icon="check" onClick={check} disabled={!selected} isLoading={busy}>Check</Button>}
+        {!result && <Button size="lg" icon="check" onClick={check} disabled={!response} isLoading={busy}>Check</Button>}
         {result && !solved && <Button size="lg" variant="secondary" icon="refresh" onClick={retry}>Try again</Button>}
       </div>
     </article>
@@ -289,7 +303,7 @@ function Cheers({ queue, onShown }) {
   );
 }
 
-export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, renderHtml, play = null, finalMission = null }) {
+export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, renderHtml, play = null, finalMission = null, assets = {}, onZoom = null }) {
   const [done, setDone] = useState(() => new Set(progress?.stages ?? []));
   const [correct, setCorrect] = useState(() => new Set(progress?.correct ?? []));
   const [xp, setXp] = useState(progress?.xp ?? 0);
@@ -380,6 +394,8 @@ export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, rend
                     alreadyCorrect={correct.has(`${key}:${question.id}`)}
                     onAnswer={answer}
                     onAnswered={onAnswered}
+                    assets={assets}
+                    onZoom={onZoom}
                   />
                 )}
               />

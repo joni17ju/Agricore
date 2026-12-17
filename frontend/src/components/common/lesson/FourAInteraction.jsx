@@ -190,6 +190,8 @@ export default function FourAInteraction({ stageKey, value, onAnswer }) {
  * explanation; the source anchor is shown so each card can be checked
  * against the lesson. Saved with the draft, published as a new version.
  */
+const GAME_KINDS = Object.freeze({ match: 'match the pairs', sort: 'sort into groups', spot: 'spot it on the photo', order: 'put in order' });
+
 export function FourAQuestionsEditor({ stageKey, questions = [], missionLevelNumber = null, onChange }) {
   const update = (index, patch) => onChange(questions.map((question, at) => (at === index ? { ...question, ...patch } : question)));
   const updateOption = (index, optionIndex, text) => update(index, {
@@ -214,6 +216,10 @@ export function FourAQuestionsEditor({ stageKey, questions = [], missionLevelNum
           <legend>Card {index + 1}{question.sourceAnchor ? `: from "${question.sourceAnchor}"` : ''}</legend>
           <TextInput label="Heading (what to do)" maxLength={200} value={question.heading ?? ''} onChange={(event) => update(index, { heading: event.target.value })} />
           <TextArea label="Question" rows={2} maxLength={1000} value={question.prompt ?? ''} onChange={(event) => update(index, { prompt: event.target.value })} />
+          {GAME_KINDS[question.kind] && (
+            <p className="text-muted">This is a {GAME_KINDS[question.kind]} card. You can change its heading, question and explanation here; its cards and answer are kept as they are.</p>
+          )}
+          {question.picture?.assetId && <p className="text-muted">Shows the lesson picture "{question.picture.assetId}" above the question.</p>}
           <div className="four-a-choice-list">
             {(question.options ?? []).map((option, optionIndex) => (
               <div className="four-a-choice-list__row" key={option.id || optionIndex}>

@@ -21,7 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { anchorExists, buildFourAs, hasEvidence, lessonAnchors, plainText } from '../content/four-as/helpers.js';
-import { cleanFourAs, publicFourAs } from '../utils/fourAs.js';
+import { cleanFourAs, cleanQuestions, publicFourAs } from '../utils/fourAs.js';
 import { LESSON_STEP_XP, LESSON_XP_CAP } from '../utils/lessonXp.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
@@ -85,6 +85,42 @@ for (const file of files) {
   }
 }
 
+// 3b. Visual and game cards (content/four-as/visuals.js): each replaces a card,
+// names a real anchor, quotes the lesson, uses the lesson's own terms and only
+// the lesson's own pictures, and publishes cleanly.
+const visuals = await load(path.join(CONTENT, 'visuals.js'));
+const seen = new Set();
+for (const entry of visuals) {
+  const where = `visuals M${entry.module} L${entry.lesson} ${entry.stage} ${entry.card?.id}`;
+  const content = await load(path.join(CONTENT, `module-${entry.module}.js`));
+  const seed = content.lessons.find((item) => item.lessonNumber === entry.lesson);
+  const module = modules.find((item) => item.moduleNumber === entry.module);
+  const lesson = module && lessons.find((item) => item.moduleId === module._id && item.lessonNumber === entry.lesson);
+  if (!seed || !lesson) { fail(`${where}: no such lesson`); continue; }
+  if (!['activity', 'analysis'].includes(entry.stage)) fail(`${where}: only Activity and Analysis cards change`);
+  if (!(seed[entry.stage] ?? []).some((card) => card.id === entry.replaces)) fail(`${where}: replaces "${entry.replaces}", which is not a card of that step`);
+  const key = `${entry.module}:${entry.lesson}:${entry.stage}:${entry.replaces}`;
+  if (seen.has(key)) fail(`${where}: replaces the same card twice (the card count would change)`);
+  seen.add(key);
+  const card = entry.card ?? {};
+  const lessonPlain = plainText(lesson.contentBody);
+  const anchors = lessonAnchors(lesson.contentBody, lesson.mediaAssets ?? []);
+  if (!card.sourceAnchor || !anchorExists(card.sourceAnchor, anchors)) fail(`${where}: source anchor "${card.sourceAnchor}" is not a heading or figure of the lesson`);
+  if (!hasEvidence(lessonPlain, card.answerEvidence)) fail(`${where}: evidence is not in the lesson text`);
+  const terms = [...(card.left ?? []), ...(card.cards ?? []), ...(card.steps ?? [])].map((item) => item.text).filter(Boolean);
+  for (const term of terms) if (!lessonPlain.toLowerCase().includes(term.toLowerCase())) fail(`${where}: "${term}" is not a term of the lesson text`);
+  const pictures = [card.picture?.assetId, ...(card.options ?? []).map((o) => o.assetId), ...[...(card.left ?? []), ...(card.right ?? []), ...(card.cards ?? []), ...(card.steps ?? [])].map((i) => i.assetId)].filter(Boolean);
+  for (const id of pictures) if (!(lesson.mediaAssets ?? []).some((asset) => asset.assetId === id && asset.type === 'image')) fail(`${where}: picture "${id}" is not an image of the lesson`);
+  if (/[\u2013\u2014]/.test(JSON.stringify(card))) fail(`${where}: long dash`);
+  try {
+    const [clean] = cleanQuestions([card], entry.stage);
+    if (clean.kind !== 'spot' && clean.kind !== 'picture-choice' && clean.kind && !clean.explanation) fail(`${where}: no explanation`);
+  } catch (error) {
+    fail(`${where}: would not publish (${error.message})`);
+  }
+  if (!hasEvidence(lessonPlain, card.explanation)) secretTexts.push(card.explanation);
+}
+
 // 4. No answer key text in the client source or bundle.
 function walk(dir, out = []) {
   if (!fs.existsSync(dir)) return out;
@@ -125,6 +161,19 @@ const own = [
 ];
 for (const file of own) {
   if (fs.existsSync(file) && /[–—]/.test(fs.readFileSync(file, 'utf8'))) fail(`${path.relative(ROOT, file)} has a long dash`);
+}
+
+// 4b. The game keys are never named in the client, and no card needs dragging.
+for (const file of clientFiles) {
+  const body = fs.readFileSync(file, 'utf8');
+  for (const name of ['matchKey', 'sortKey', 'orderKey', 'spotRegions']) if (body.includes(name)) fail(`${path.relative(ROOT, file)}: names ${name} (an answer key)`);
+}
+const kindsJsx = fs.readFileSync(path.join(FRONT, 'src', 'components', 'common', 'lesson', 'QuestionKinds.jsx'), 'utf8');
+if (/onDrag|draggable=\{?["']?true|draggable(?!=)/.test(kindsJsx.replace(/draggable="false"/g, ''))) fail('QuestionKinds.jsx: no card may need dragging');
+const kindsCss = fs.readFileSync(path.join(FRONT, 'src', 'components', 'common', 'lesson', 'question-kinds.css'), 'utf8');
+for (const rule of ['.qk-item {', '.qk-pic__label {', '.qk-group__head {', '.qk-picture__zoom {']) {
+  const body = kindsCss.slice(kindsCss.indexOf(rule), kindsCss.indexOf('}', kindsCss.indexOf(rule)));
+  if (!/min-height: 48px/.test(body)) fail(`question-kinds.css: ${rule.replace(' {', '')} needs a 48px tap target`);
 }
 
 // 8. Tap targets.
