@@ -101,7 +101,7 @@
   }
   .mi__start { flex: 1 1 100%; }
 }
-@media (max-width: 379px) {
+@media (max-width: 419px) {
   .mi__steps, .mi__steps.is-5 { grid-template-columns: minmax(0, 1fr); }
   .mi__steps li { flex-direction: row; flex-wrap: wrap; align-items: center; }
 }

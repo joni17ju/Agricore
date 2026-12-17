@@ -137,7 +137,7 @@ It exits with code 1 if anything fails.
 
 | Tool | What it shows | Limit |
 |---|---|---|
-| Closer Inspection (Zoom) | The zoom scope (1×, 2×, 3×, 5×, 10×, 20×) over one leaf. Tap to put a red circle on a symptom; a symptom appears only from its `minZoom`. | None |
+| Closer Inspection (Zoom) | A real leaf photo in the zoom viewer (1× to 4×). Drag to move, pinch, wheel, the + and - buttons or a double tap to zoom. Tap to put a red circle on a symptom; a fine symptom counts only from its `minZoom` (2×). | None |
 | Stem & Roots | The cut stem and the roots (galls, brown strands, ooze, dry roots) | Per level (`toolLimits.stem`) |
 | Microscope | A micrograph view (from Level 3) | Per level (`toolLimits.microscope`) |
 | Field Notes | The field history: weather, spread, variety, what the farmer did | None |
@@ -150,6 +150,32 @@ How tools behave:
 - A tool with no clue for a plant says "Nothing unusual."
 - Using a tool turns the journal to that plant's page.
 - A **Hint** names a plant worth examining. Each hint costs `hintPenalty` points (at most `hintsPerLevel` hints).
+- The **Hint** button on the zoom viewer uses the same hints (same cost, same count): it pulses the area of a sick spot once and zooms there, or says the leaf may be healthy.
+
+## The zoom viewer
+
+The leaf photo shows in `ImageInspector` (`frontend/src/components/common/ImageInspector.jsx`), which `ZoomScope` wraps.
+
+- One finger or the mouse drags the photo; two fingers pinch; the wheel zooms toward the pointer. Zoom goes from 1× to 4×.
+- A double tap switches between 1× and 2.5×. The +, - and Reset buttons are at least 44 px.
+- At 1× the photo covers the view and gives a little (elastic) when dragged; zoomed in, it can not be dragged past its edges.
+- Keys: arrows move, + and - zoom, 0 resets, Enter or Space circles the centre.
+- Pointer events with `setPointerCapture`. Only the photo has `touch-action: none`, so the page still scrolls outside it.
+- A tap is a press that moves 6 px or less. A drag never circles.
+- The circles and the hint ring move and scale with the photo and are at least 44 px.
+- The first time, a hint says "Drag to move. Pinch or use + and - to zoom."
+- On phones the viewer is about 55 to 60 dvh tall.
+
+Why the old lens did not drag: it clamped its centre with `half = 50 / zoom`, which pinned the centre at 50, 50 at 1×, and the lens had no `touch-action` rule, so the browser took the touch as a page scroll.
+
+## Feedback
+
+- Each card has a one-line goal over the photo: "Find the sick spot on the leaf. Tap it to circle it."
+- A circle is checked by the server (`POST /missionAttempts/:id/clinic/mark`, which saves nothing and changes no score). The answer is "Great eye!" (the photo zooms in gently and a soft chime plays), "zoom in closer" or "Almost, look again". Sounds follow the mute switch.
+- A small burst of leaves celebrates a find. Reduced motion turns it off.
+- A row of leaf icons in the top bar shows how many requests are diagnosed.
+- The result panel shows "Leaves you got right": the leaf photos of the pages that were all right.
+- No timers or lives, unlimited tries. Scoring did not change.
 
 ## The tutorial
 
@@ -275,7 +301,7 @@ In a plant's data, `photos` holds up to three views and their credits:
 
 - **plant:** a transparent cut-out (WebP with alpha). `anchor` is where the stem base is, as a fraction of the picture (x, y). `scale` makes a plant smaller (0.74 for a stunted plant). `flip` mirrors it, so two plants from the same photo look different.
 - **leaf:** the square close-up the hand lens (Closer Inspection) shows. The hotspot regions (`x`, `y`, `rx`, `ry`) are percent of this photo.
-- **stem:** the close-up Stem & Roots shows (a cut stem or the roots). Every plant has one; healthy plants of a crop share one real healthy photo. Every plant has one; healthy plants of a crop share one real healthy photo. Every plant has one; healthy plants of a crop share one real healthy photo. Every plant has one; healthy plants of a crop share one real healthy photo.
+- **stem:** the close-up Stem & Roots shows (a cut stem or the roots). Every plant has one; healthy plants of a crop share one real healthy photo.
 - A view with no photo uses the drawing. So does a photo that cannot load.
 
 ### How a cut-out sits in the pot
@@ -302,16 +328,19 @@ In a plant's data, `photos` holds up to three views and their credits:
 - Licences: CC0, public domain, CC BY or CC BY-SA. Never NC, ND or "all rights reserved".
 - No faces, watermarks, text, labels or logos in the picture. Crop or erase them.
 - The symptom must be clearly visible and match the level's diagnosis.
-- Long side up to 1600 px. Every file is at most 150 KB (small versions, 600 px, at most 90 KB). Close-ups are square, like the scope.
-- Aim for at least 1200 px on the short side. Some close-ups are smaller because no better free photo was found; the checker lists them as notes.
-- Hotspots are made from the photo by image processing (a lesion colour mask grown from the symptom positions, then a padded ellipse) and checked on one overlay contact sheet. Each level keeps one symptom that only counts at 20×, on the smallest real feature.
+- Leaf photos: at least 1200 px on the long side, square or 4:3 (either way), WebP of about 150 to 300 KB (at most 400 KB), with a 600 px small copy. Other views: at most 150 KB.
+- Every card has its own leaf photo. No two cards share a photo, and no two photos are the same or nearly the same (checked by SHA-1 and a perceptual hash, plain and mirrored).
+- Hotspots are made from the photo by image processing (a lesion colour mask grown from the symptom positions, then a padded ellipse) and checked on one overlay contact sheet. The smallest real features count only from 2×.
 
 ### Checking
 
 ```bash
 cd backend
 npm run check:inspection-photos
+npm run check:plant-clinic
 ```
+
+`check:plant-clinic` checks the leaf photos of every card: a real file of at least 1200 px on the long side and under 400 KB with its small copy, no shared photo, no exact or near duplicate, the credits file up to date with allowed licences only, and no card on a retired photo.
 
 It checks that every file exists, its size (at most 150 KB) and pixel size, square close-ups, transparent cut-outs, the anchor, the manifest entry and licence, the credits, opaque names, no unused files, and that nothing a student gets before submitting names the answer. It also checks that every plant has a real plant, leaf and stem photo, that no Underside tool data is left, that each leaf has at most 2 hotspots of at least 8, that no original photo name appears in the public data or client code, and that no answer (pathogen, finding or explanation) is in the frontend source or built bundle.
 
@@ -371,69 +400,80 @@ The Level 2 Pepper A close-up is a pepper with tomato chlorotic spot virus (spre
 
 ### Photo credits
 
+The full list is `backend/content/plant-clinic/plantClinicCredits.json` (made by `node scripts/build-clinic-credits.js`; `--check` tells if it is out of date). It stays on the server because photo titles name the diseases.
+
+- In the game, "Photo credits" (in the top bar, or the More menu on small screens) says where the photos come from.
+- Each photo's author and licence show with the results, after the level.
+
 | File | View | Used for | Author | Licence | Source |
 |---|---|---|---|---|---|
+| `02593f1a` | leaf | L4 Tomato B | zebedeugalinha, some rights reserved (CC BY) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [source](https://www.inaturalist.org/photos/476534311) |
+| `1d17f7b7` | leaf | L5 Rice B | Вячеслав Юсупов, some rights reserved (CC BY) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [source](https://www.inaturalist.org/photos/334082074) |
+| `203dd16a` | leaf | L2 Pepper B | Dacnoh | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [source](https://commons.wikimedia.org/wiki/File:Capsicum_annuum_clorosis.jpg) |
 | `24810690` | leaf | L2 Tomato A | Clemson University, USDA Cooperative Extension Slide Series | [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Ralstonis_wilt_symptom.jpg) |
-| `f1587541` | plant | L1 Peanut A, L1 Peanut B | Ibn Dagara | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Groundnuts_farm.jpg) |
-| `4922a8ac` | leaf | L1 Peanut A | Crap Fou | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [source](https://www.inaturalist.org/observations/230990642) |
-| `9916888c` | stem | L1 Peanut A, L1 Peanut B | Deodandem | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Peanut_Nodules_2.jpg) |
-| `11a97ee4` | leaf | L1 Peanut B | Ira Gershenhorn | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://www.inaturalist.org/observations/14531248) |
-| `e052065b` | plant | L1 Bean A, L1 Bean B | Datadoggieein | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg) |
-| `b36fa727` | leaf | L1 Bean A | Datadoggieein | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg) |
-| `78498cbb` | stem | L1 Bean A, L1 Bean B | B. Domangue | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Navy_Bean_Seed_to_Seedling_Germination.jpg) |
+| `28403620` | leaf | L3 Cucumber B | Schlaghecken Josef | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Zucchini_Echter-Mehltau_Schlaghecken.jpg) |
+| `2d54e6e5` | leaf | L1 Pepper | Dacnoh | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [source](https://commons.wikimedia.org/wiki/File:Capsicum_annuum_clorosis.jpg) |
+| `2f7abd35` | leaf | L2 Tomato B | Henry Heatly from Chicago, United States of America | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) | [source](https://commons.wikimedia.org/wiki/File:Mr._Stripey_Heirloom_Tomato_leaf.jpg) |
+| `301fe3f3` | leaf | L5 Mango | Forest &amp; Kim Starr | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [source](https://commons.wikimedia.org/wiki/File:Starr_080117-2182_Mangifera_indica.jpg) |
+| `30509d88` | leaf | L3 Rice A | William M. Brown Jr., Bugwood.org | [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/deed.en) | [source](https://commons.wikimedia.org/wiki/File:Helminthosporium_oryzae_at_Oryza_sativa_(01).jpg) |
+| `3d249f9d` | leaf | L4 Pepper A | Schlaghecken Josef | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg) |
+| `4708d54b` | leaf | L5 Banana D (Cavendish) | Pkraemer | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Leaf_of_a_banana_tree.jpg) |
 | `4c44e443` | leaf | L1 Bean B | Jan Sheppard | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [source](https://www.inaturalist.org/observations/181404426) |
+| `564737fa` | leaf | L2 Pepper A | USDAgov | [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Pepper_infected_with_the_tomato_chlorotic_spot_virus_(TCSV)_used_by_U_S_Department_of_Agriculture_(USDA)_Agricultural_Research_Service_(ARS)_scientists_from_the_U_S_Horticultural_Research_Laboratory,_in_Fort_(20210225-ARS-LSC-1552).jpg) |
+| `57e951f2` | leaf | L2 Eggplant | Forest and Kim Starr | [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/deed.en) | [source](https://commons.wikimedia.org/wiki/File:Starr-090801-3514-Solanum_melongena-leaf-Olinda-Maui_(24877575671).jpg) |
+| `5bc90e0e` | leaf | L5 Rice C ("blast-resistant") | Donald Groth, Louisiana State University AgCenter, Bugwood.org | [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Rice_blast_symptoms.jpg) |
+| `6433ad5c` | leaf | L2 Tomato C | Clemson University, USDA Cooperative Extension Slide Series | [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Ralstonis_wilt_symptom.jpg) |
+| `6dbf9cf6` | leaf | L1 Tomato | Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you want to use this picture out of the Wik | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG) |
+| `72591076` | leaf | L3 Cucumber A | Rasbak | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [source](https://commons.wikimedia.org/wiki/File:Sphaerotheca_fusca_on_Cucumber_leaves.jpg) |
+| `773b4a71` | leaf | L4 Corn A | Senna Bryce Robeson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [source](https://www.inaturalist.org/observations/180535915) |
+| `81f7f738` | leaf | L2 Tomato D | Goldlocki | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) | [source](https://commons.wikimedia.org/wiki/File:Tomate_Blatt_Kalimangel.jpg) |
+| `941aba34` | leaf | L4 Tomato A | Scot Nelson from Honolulu, Hawaii, USA | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Tomato_late_blight_leaf_sporulating_lesions_1_(5816170621).jpg) |
+| `995fd2e7` | leaf | L3 Rice B | Joseph McPhail, some rights reserved (CC BY) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [source](https://www.inaturalist.org/photos/234094096) |
+| `9d0845d4` | leaf | L5 Calamansi | vinicius_s_domingues | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [source](https://www.inaturalist.org/observations/330055544) |
+| `a14ee6fc` | leaf | L4 Rice B | Aditya Rao, some rights reserved (CC BY) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [source](https://www.inaturalist.org/photos/492154473) |
+| `a813cffa` | leaf | L1 Peanut B | Ira Gershenhorn | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://www.inaturalist.org/observations/14531248) |
+| `ab2b01a2` | leaf | L5 Rice A ("resistant") | Donald Groth, Louisiana State University AgCenter, Bugwood.org | [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/deed.en) | [source](https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg) |
+| `b2dfe41d` | leaf | L5 Banana B (Cavendish) | Pkraemer | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Leaf_of_a_banana_tree.jpg) |
+| `b3ccb56a` | leaf | L3 Pepper | Forest and Kim Starr | [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/deed.en) | [source](https://commons.wikimedia.org/wiki/File:Starr-070906-8923-Capsicum_annuum-flowers_and_leaves-Kula_Ace_Hardware_and_Nursery-Maui_(24798902751).jpg) |
+| `bb34a99d` | leaf | L3 Cucumber C | Mjeltsch | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Cucumber_leave.jpg) |
+| `bdad5ba9` | leaf | L5 Banana A (Cavendish) | Plant pests and diseases | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Banana_(Variety-_Koa_e_Kea)-_Fusarium_wilt_(Panama_disease)_-_40318106271.jpg) |
+| `c2cc7e7b` | leaf | L1 Peanut A | Crap Fou | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [source](https://www.inaturalist.org/observations/230990642) |
+| `c69c58d9` | leaf | L4 Corn B | Forest and Kim Starr | [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/deed.en) | [source](https://commons.wikimedia.org/wiki/File:Starr-080914-9918-Zea_mays-leaf-Makawao-Maui_(24899276416).jpg) |
+| `cc44fd5b` | leaf | L5 Banana C (Lakatan) | Plant pests and diseases | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Banana-_Black_leaf_streak_(black_Sigatoka).jpg) |
+| `d177ac27` | leaf | L1 Bean A | Datadoggieein | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg) |
+| `d41e3146` | leaf | L4 Eggplant | Joydeep | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [source](https://commons.wikimedia.org/wiki/File:Solanum_melongena_leaf_03_09_2012.jpg) |
+| `edbd14e2` | leaf | L2 Rice B | 余世文 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://www.inaturalist.org/observations/275434427) |
+| `edffd5f2` | leaf | L3 Mango A | Swarochi Tathagath | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [source](https://www.inaturalist.org/observations/137280243) |
+| `f638e1e1` | leaf | L3 Mango B | Elayabharathi Saravanan | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Mango_leaf_2.jpg) |
+| `fc59a4d4` | leaf | L5 Corn | Forest and Kim Starr | [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/deed.en) | [source](https://commons.wikimedia.org/wiki/File:Starr-080914-9918-Zea_mays-leaf-Makawao-Maui_(24899276416).jpg) |
+| `fd3f819e` | leaf | L4 Rice A | Donald Groth, Louisiana State University AgCenter, Bugwood.org | [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/deed.en) | [source](https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg) |
+| `07cbe9b7` | plant | L3 Cucumber A, L3 Cucumber B, L3 Cucumber C | Philafrenzy | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Dar_cucumber_seedling.jpg) |
 | `0c7a39be` | plant | L1 Tomato, L2 Tomato A, L2 Tomato B, L2 Tomato C, L2 Tomato D, L4 Tomato A, L4 Tomato B | Ljiljana Sundać | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg) |
-| `134b9459` | leaf | L1 Tomato, L2 Tomato B | Kolforn (Kolforn) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG) |
-| `f612b2f4` | stem | L1 Tomato, L2 Tomato B, L2 Tomato C, L4 Tomato A, L4 Tomato B | AgroFidanishtjaHavolli | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling_roots.jpg) |
+| `0f996acf` | plant | L2 Rice B, L3 Rice A, L3 Rice B, L4 Rice A, L4 Rice B, L5 Rice A ("resistant"), L5 Rice B, L5 Rice C ("blast-resistant") | 余世文 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://www.inaturalist.org/observations/275434427) |
+| `12a1a347` | plant | L4 Pepper A | Schlaghecken Josef | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg) |
 | `1ab20bfa` | plant | L1 Pepper, L2 Pepper B, L3 Pepper | Jeff Kwapil | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Hungarian_wax_pepper_plant.jpg) |
-| `2d54e6e5` | leaf | L1 Pepper, L3 Pepper | Dacnoh | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [source](https://commons.wikimedia.org/wiki/File:Capsicum_annuum_clorosis.jpg) |
+| `1bc9bf33` | plant | L5 Banana A (Cavendish), L5 Banana B (Cavendish), L5 Banana C (Lakatan), L5 Banana D (Cavendish) | Banana patrol (Wikimedia Commons user) | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) | [source](https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG) |
+| `43e63659` | plant | L2 Eggplant, L4 Eggplant | Tiia Monto | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Solanum_melongena.png) |
+| `562f1fd9` | plant | L3 Mango A, L3 Mango B, L5 Mango | SYFTV1 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Mango_sprout.jpg) |
+| `5dca1c3f` | plant | L2 Pepper A | USDAgov | [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Pepper_infected_with_the_tomato_chlorotic_spot_virus_(TCSV)_used_by_U_S_Department_of_Agriculture_(USDA)_Agricultural_Research_Service_(ARS)_scientists_from_the_U_S_Horticultural_Research_Laboratory,_in_Fort_(20210225-ARS-LSC-1552).jpg) |
+| `653b4b1c` | plant | L5 Calamansi | H. Zell | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [source](https://commons.wikimedia.org/wiki/File:Citrofortunella_mitis_001.JPG) |
+| `d535727a` | plant | L4 Corn A, L4 Corn B, L5 Corn | swords | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://www.inaturalist.org/observations/334914399) |
+| `e052065b` | plant | L1 Bean A, L1 Bean B | Datadoggieein | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg) |
+| `f1587541` | plant | L1 Peanut A, L1 Peanut B | Ibn Dagara | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Groundnuts_farm.jpg) |
+| `060e3658` | stem | L3 Mango A, L3 Mango B, L5 Mango | Cold surfer | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [source](https://commons.wikimedia.org/wiki/File:Mangoseed4tree.jpg) |
+| `347ec86a` | stem | L3 Cucumber A, L3 Cucumber B, L3 Cucumber C | Original uploader was ExplicitImplicity at en.wikipedia | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [source](https://commons.wikimedia.org/wiki/File:Cucumber_leaf.jpg) |
+| `5e19be64` | stem | L2 Rice B, L3 Rice A, L3 Rice B, L4 Rice A, L4 Rice B, L5 Rice A ("resistant"), L5 Rice B, L5 Rice C ("blast-resistant") | Desmanthus4food | [CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/deed.en) | [source](https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG) |
+| `5e55bbec` | stem | L5 Banana A (Cavendish) | Scot Nelson | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Banana_(variety-_Koa_e%27_Kea)-_Fusarium_wilt_(Panama_disease).jpg) |
+| `648833d7` | stem | L2 Eggplant, L4 Eggplant | Michael Bemmerl | [CC BY 3.0 DE](https://creativecommons.org/licenses/by/3.0/de/deed.en) | [source](https://commons.wikimedia.org/wiki/File:Four_solanum_melongena_seedlings.jpg) |
+| `78498cbb` | stem | L1 Bean A, L1 Bean B | B. Domangue | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Navy_Bean_Seed_to_Seedling_Germination.jpg) |
+| `985d84fa` | stem | L4 Corn A, L4 Corn B, L5 Corn | Jamain | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [source](https://commons.wikimedia.org/wiki/File:Prop_roots_of_maize_J2.jpg) |
+| `9916888c` | stem | L1 Peanut A, L1 Peanut B | Deodandem | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Peanut_Nodules_2.jpg) |
 | `a99934ee` | stem | L1 Pepper, L2 Pepper B, L2 Pepper A, L3 Pepper, L4 Pepper A | Salicyna | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Capsicum_annuum_2020-05-21_8784.jpg) |
 | `b82f169e` | stem | L2 Tomato A | Clemson University, USDA Cooperative Extension Slide Series, Bugwood.org | [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Ralstonia_solanacearum_symptoms.jpg) |
-| `6433ad5c` | leaf | L2 Tomato C | Clemson University, USDA Cooperative Extension Slide Series | [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Ralstonis_wilt_symptom.jpg) |
-| `82fedb7b` | leaf | L2 Tomato D, L4 Tomato B | Kolforn (Kolforn) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG) |
-| `f6281ef4` | stem | L2 Tomato D | division, CSIRO | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [source](https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_6949_Roots_of_tomato_plant_affected_with_rootknot_nematodes.jpg) |
-| `43e63659` | plant | L2 Eggplant, L4 Eggplant | Tiia Monto | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Solanum_melongena.png) |
-| `d6517d02` | leaf | L2 Eggplant, L4 Eggplant | Wee Hong | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Leaf_of_Solanum_melongena.jpg) |
-| `648833d7` | stem | L2 Eggplant, L4 Eggplant | Michael Bemmerl | [CC BY 3.0 DE](https://creativecommons.org/licenses/by/3.0/de/deed.en) | [source](https://commons.wikimedia.org/wiki/File:Four_solanum_melongena_seedlings.jpg) |
-| `5326ffa7` | leaf | L2 Pepper B | Dacnoh | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [source](https://commons.wikimedia.org/wiki/File:Capsicum_annuum_clorosis.jpg) |
-| `5dca1c3f` | plant | L2 Pepper A | USDAgov | [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Pepper_infected_with_the_tomato_chlorotic_spot_virus_(TCSV)_used_by_U_S_Department_of_Agriculture_(USDA)_Agricultural_Research_Service_(ARS)_scientists_from_the_U_S_Horticultural_Research_Laboratory,_in_Fort_(20210225-ARS-LSC-1552).jpg) |
-| `f52b7f59` | leaf | L2 Pepper A | USDAgov | [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Pepper_infected_with_the_tomato_chlorotic_spot_virus_(TCSV)_used_by_U_S_Department_of_Agriculture_(USDA)_Agricultural_Research_Service_(ARS)_scientists_from_the_U_S_Horticultural_Research_Laboratory,_in_Fort_(20210225-ARS-LSC-1552).jpg) |
-| `0f996acf` | plant | L2 Rice B, L3 Rice A, L3 Rice B, L4 Rice A, L4 Rice B, L5 Rice A ("resistant"), L5 Rice B, L5 Rice C ("blast-resistant") | 余世文 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://www.inaturalist.org/observations/275434427) |
-| `5da3d72f` | leaf | L2 Rice B, L4 Rice B | 余世文 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://www.inaturalist.org/observations/275434427) |
-| `5e19be64` | stem | L2 Rice B, L3 Rice A, L3 Rice B, L4 Rice A, L4 Rice B, L5 Rice A ("resistant"), L5 Rice B, L5 Rice C ("blast-resistant") | Desmanthus4food | [CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/deed.en) | [source](https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG) |
-| `07cbe9b7` | plant | L3 Cucumber A, L3 Cucumber B, L3 Cucumber C | Philafrenzy | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Dar_cucumber_seedling.jpg) |
-| `d3ae14f3` | leaf | L3 Cucumber A | Rasbak | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [source](https://commons.wikimedia.org/wiki/File:Sphaerotheca_fusca_on_Cucumber_leaves.jpg) |
-| `347ec86a` | stem | L3 Cucumber A, L3 Cucumber B, L3 Cucumber C | Original uploader was ExplicitImplicity at en.wikipedia | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [source](https://commons.wikimedia.org/wiki/File:Cucumber_leaf.jpg) |
-| `ea1a2440` | leaf | L3 Cucumber B | Rasbak | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [source](https://commons.wikimedia.org/wiki/File:Sphaerotheca_fusca_on_Cucumber_leaves.jpg) |
-| `bb34a99d` | leaf | L3 Cucumber C | Mjeltsch | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Cucumber_leave.jpg) |
-| `30509d88` | leaf | L3 Rice A | William M. Brown Jr., Bugwood.org | [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/deed.en) | [source](https://commons.wikimedia.org/wiki/File:Helminthosporium_oryzae_at_Oryza_sativa_(01).jpg) |
-| `08f05ffe` | leaf | L3 Rice B, L5 Rice B | 余世文 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://www.inaturalist.org/observations/275434427) |
-| `562f1fd9` | plant | L3 Mango A, L3 Mango B, L5 Mango | SYFTV1 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Mango_sprout.jpg) |
-| `290ca041` | leaf | L3 Mango A | Swarochi Tathagath | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [source](https://www.inaturalist.org/observations/137280243) |
-| `060e3658` | stem | L3 Mango A, L3 Mango B, L5 Mango | Cold surfer | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [source](https://commons.wikimedia.org/wiki/File:Mangoseed4tree.jpg) |
-| `1e026517` | leaf | L3 Mango B | Elayabharathi Saravanan | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Mango_leaf_2.jpg) |
-| `941aba34` | leaf | L4 Tomato A | Scot Nelson from Honolulu, Hawaii, USA | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Tomato_late_blight_leaf_sporulating_lesions_1_(5816170621).jpg) |
-| `12a1a347` | plant | L4 Pepper A | Schlaghecken Josef | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg) |
-| `3d249f9d` | leaf | L4 Pepper A | Schlaghecken Josef | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg) |
-| `5c54e4b2` | leaf | L4 Rice A | Donald Groth, Louisiana State University AgCenter, Bugwood.org | [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/deed.en) | [source](https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg) |
-| `d535727a` | plant | L4 Corn A, L4 Corn B, L5 Corn | swords | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://www.inaturalist.org/observations/334914399) |
-| `773b4a71` | leaf | L4 Corn A | Senna Bryce Robeson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [source](https://www.inaturalist.org/observations/180535915) |
-| `985d84fa` | stem | L4 Corn A, L4 Corn B, L5 Corn | Jamain | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [source](https://commons.wikimedia.org/wiki/File:Prop_roots_of_maize_J2.jpg) |
-| `c69c58d9` | leaf | L4 Corn B | Forest and Kim Starr | [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/deed.en) | [source](https://commons.wikimedia.org/wiki/File:Starr-080914-9918-Zea_mays-leaf-Makawao-Maui_(24899276416).jpg) |
-| `1bc9bf33` | plant | L5 Banana A (Cavendish), L5 Banana B (Cavendish), L5 Banana C (Lakatan), L5 Banana D (Cavendish) | Banana patrol (Wikimedia Commons user) | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) | [source](https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG) |
-| `bdad5ba9` | leaf | L5 Banana A (Cavendish) | Plant pests and diseases | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Banana_(Variety-_Koa_e_Kea)-_Fusarium_wilt_(Panama_disease)_-_40318106271.jpg) |
-| `5e55bbec` | stem | L5 Banana A (Cavendish) | Scot Nelson | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Banana_(variety-_Koa_e%27_Kea)-_Fusarium_wilt_(Panama_disease).jpg) |
-| `b2dfe41d` | leaf | L5 Banana B (Cavendish) | Pkraemer | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Leaf_of_a_banana_tree.jpg) |
-| `f3b2a2d0` | stem | L5 Banana B (Cavendish), L5 Banana C (Lakatan), L5 Banana D (Cavendish) | Obsidian Soul | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Banana_corm.jpg) |
-| `be7c0a8e` | leaf | L5 Banana C (Lakatan) | Plant pests and diseases | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Banana-_Black_leaf_streak_(black_Sigatoka).jpg) |
-| `f0f2ee31` | leaf | L5 Rice A ("resistant") | Donald Groth, Louisiana State University AgCenter, Bugwood.org | [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/deed.en) | [source](https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg) |
-| `5bc90e0e` | leaf | L5 Rice C ("blast-resistant") | Donald Groth, Louisiana State University AgCenter, Bugwood.org | [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Rice_blast_symptoms.jpg) |
-| `653b4b1c` | plant | L5 Calamansi | H. Zell | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [source](https://commons.wikimedia.org/wiki/File:Citrofortunella_mitis_001.JPG) |
-| `9d0845d4` | leaf | L5 Calamansi | vinicius_s_domingues | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [source](https://www.inaturalist.org/observations/330055544) |
 | `c6aafd0d` | stem | L5 Calamansi | George Shuklin (talk) | [CC BY-SA 1.0](https://creativecommons.org/licenses/by-sa/1.0) | [source](https://commons.wikimedia.org/wiki/File:Citrus_reticulata_in_flowerpot.jpg) |
-| `3001aff2` | leaf | L5 Banana D (Cavendish) | Pkraemer | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Leaf_of_a_banana_tree.jpg) |
-| `fc59a4d4` | leaf | L5 Corn | Forest and Kim Starr | [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/deed.en) | [source](https://commons.wikimedia.org/wiki/File:Starr-080914-9918-Zea_mays-leaf-Makawao-Maui_(24899276416).jpg) |
-| `b2af7237` | leaf | L5 Mango | Elayabharathi Saravanan | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:Mango_leaf_2.jpg) |
+| `f3b2a2d0` | stem | L5 Banana B (Cavendish), L5 Banana C (Lakatan), L5 Banana D (Cavendish) | Obsidian Soul | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://commons.wikimedia.org/wiki/File:Banana_corm.jpg) |
+| `f612b2f4` | stem | L1 Tomato, L2 Tomato B, L2 Tomato C, L4 Tomato A, L4 Tomato B | AgroFidanishtjaHavolli | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [source](https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling_roots.jpg) |
+| `f6281ef4` | stem | L2 Tomato D | division, CSIRO | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [source](https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_6949_Roots_of_tomato_plant_affected_with_rootknot_nematodes.jpg) |
 
 ## Scoring and security
 
