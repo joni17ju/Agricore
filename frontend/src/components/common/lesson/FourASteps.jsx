@@ -97,6 +97,9 @@ function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onAnswered
     setResult(null);
     setAttempt((value) => value + 1);
   };
+  // Match cards keep their right pairs: they open the wrong ones themselves.
+  const reopen = () => setResult(null);
+  const isMatch = question.kind === 'match';
   const groupId = `${stageKey}-${question.id}`;
 
   return (
@@ -105,7 +108,7 @@ function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onAnswered
       {question.picture && question.kind !== 'spot' && <QuestionPicture picture={question.picture} assets={assets} onZoom={onZoom} />}
       <p className="four-a-card__prompt" id={`${groupId}-prompt`}>{question.prompt}</p>
       {Game ? (
-        <Game key={attempt} question={question} assets={assets} value={response} result={result} disabled={Boolean(result) || busy} onChange={setResponse} />
+        <Game key={attempt} question={question} assets={assets} value={response} result={result} disabled={Boolean(result) || busy} onChange={setResponse} onRetry={isMatch ? reopen : undefined} />
       ) : (
       <div className="four-a-card__options" role="radiogroup" aria-labelledby={`${groupId}-prompt`}>
         {question.options.map((option) => {
@@ -141,7 +144,7 @@ function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onAnswered
         >
           <p className="four-a-feedback__title">
             <Icon name={solved ? 'check-circle' : 'lightbulb'} size={20} />
-            <span>{solved ? 'Correct! Nice work.' : 'Not quite. Here is a hint.'}</span>
+            <span>{solved ? 'Correct! Nice work.' : isMatch && result.pairResults ? 'Some pairs are not right yet.' : 'Not quite. Here is a hint.'}</span>
           </p>
           {result.explanation && <p>{result.explanation}</p>}
           {!result.explanation && result.feedback && !solved && <p>{result.feedback}</p>}
@@ -150,7 +153,7 @@ function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onAnswered
 
       <div className="four-a-card__actions">
         {!result && <Button size="lg" icon="check" onClick={check} disabled={!response} isLoading={busy}>Check</Button>}
-        {result && !solved && <Button size="lg" variant="secondary" icon="refresh" onClick={retry}>Try again</Button>}
+        {result && !solved && !(isMatch && result.pairResults) && <Button size="lg" variant="secondary" icon="refresh" onClick={retry}>Try again</Button>}
       </div>
     </article>
   );

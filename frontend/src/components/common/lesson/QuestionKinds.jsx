@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Icon from '../Icon.jsx';
 import { playLessonSound } from './lessonSound.js';
 
@@ -79,60 +79,163 @@ function ItemFace({ item, assets }) {
   );
 }
 
-/** Tap a term, then tap its partner. Answer: { pairs: [{ left, right }] } once all are paired. */
-export function MatchPairs({ question, assets, disabled, onChange }) {
+/** Tab colors of the left cards, all dark enough for white text (contrast 4.5 or more). */
+const PAIR_COLORS = ['#2e7d32', '#00695c', '#b45309', '#ad1457', '#3949ab', '#6d4c41'];
+const letterOf = (index) => String.fromCharCode(65 + index);
+const RETRY_PAUSE_MS = 1400;
+
+/**
+ * Two columns: numbered items on the left (lesson order), lettered answers on
+ * the right (order shuffled by the server). Tap one card on each side to pair
+ * them, in either order. Answer: { pairs: [{ left, right }] } once every item
+ * has a pair. After Check the right pairs lock and the wrong ones open again.
+ */
+export function MatchPairs({ question, assets, disabled, result, onChange, onRetry }) {
   const [pairs, setPairs] = useState([]);
+  const [locked, setLocked] = useState([]);
   const [active, setActive] = useState(null);
-  const numberOf = (side, id) => pairs.findIndex((pair) => pair[side] === id) + 1;
+  const [said, setSaid] = useState('');
+  const [retried, setRetried] = useState(false);
+  const left = question.left ?? [];
+  const right = question.right ?? [];
+  const numberOf = (id) => left.findIndex((item) => item.id === id) + 1;
+  const letterIndex = (id) => right.findIndex((item) => item.id === id);
+  const pairOf = (side, id) => pairs.find((pair) => pair[side] === id) ?? null;
+  const verdicts = new Map((result?.pairResults ?? []).map((pair) => [pair.left, pair.correct]));
+  const isLocked = (leftId) => locked.includes(leftId);
+
+  // After a wrong Check: lock the right pairs, open the wrong ones after a short pause.
+  useEffect(() => {
+    if (!result?.pairResults || result.isCorrect) return undefined;
+    const timer = setTimeout(() => {
+      const good = result.pairResults.filter((pair) => pair.correct).map((pair) => pair.left);
+      const kept = pairs.filter((pair) => good.includes(pair.left));
+      setLocked(good);
+      setPairs(kept);
+      setRetried(true);
+      setSaid(`${good.length} of ${left.length} pairs are right. Try again with the open items.`);
+      onChange(null);
+      onRetry?.();
+    }, RETRY_PAUSE_MS);
+    return () => clearTimeout(timer);
+    // Runs once per checked result.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result]);
+
   const report = (next) => {
     setPairs(next);
-    onChange(next.length === question.left.length ? { pairs: next } : null);
+    onChange(next.length === left.length ? { pairs: next } : null);
   };
-  const tapLeft = (id) => {
-    if (numberOf('left', id)) report(pairs.filter((pair) => pair.left !== id));
-    else setActive(active === id ? null : id);
-  };
-  const tapRight = (id) => {
-    if (numberOf('right', id)) {
-      report(pairs.filter((pair) => pair.right !== id));
-      return;
-    }
-    if (!active) return;
-    report([...pairs, { left: active, right: id }]);
+  const join = (leftId, rightId) => {
+    const next = pairs.filter((pair) => pair.left !== leftId && pair.right !== rightId);
+    next.push({ left: leftId, right: rightId });
+    report(next);
     setActive(null);
+    setSaid(`${numberOf(leftId)} matched with ${letterOf(letterIndex(rightId))}`);
     playLessonSound('chime');
   };
+  const unpair = (pair) => {
+    report(pairs.filter((item) => item !== pair));
+    setActive(null);
+    setSaid(`Pair ${numberOf(pair.left)} and ${letterOf(letterIndex(pair.right))} cleared`);
+  };
+  const tap = (side, id) => {
+    if (disabled) return;
+    const pair = pairOf(side, id);
+    if (pair && isLocked(pair.left)) return;
+    if (active && active.side !== side) {
+      join(side === 'left' ? id : active.id, side === 'right' ? id : active.id);
+      return;
+    }
+    if (pair) {
+      unpair(pair);
+      return;
+    }
+    setActive(active?.id === id ? null : { side, id });
+  };
+
+  const help = active
+    ? (active.side === 'left' ? 'Now tap its match on the right.' : 'Now tap its match on the left.')
+    : retried && !result ? 'Try again: pair the open items, then Check.' : 'Tap an item on the left, then tap its match on the right.';
+
+  const markOf = (leftId) => {
+    if (!verdicts.has(leftId)) return null;
+    const good = verdicts.get(leftId);
+    return (
+      <span className={`qk-mp__mark ${good ? 'is-right' : 'is-wrong'}`}>
+        <Icon name={good ? 'check' : 'x'} size={16} />
+        {good ? 'Right' : 'Try again'}
+      </span>
+    );
+  };
+
   return (
-    <div className="qk-match">
-      <p className="qk-help">{active ? 'Now tap its partner on the right.' : 'Tap a term first.'}</p>
-      <div className="qk-match__cols">
-        <ul className="qk-list" aria-label="Terms">
-          {question.left.map((item) => {
-            const number = numberOf('left', item.id);
+    <div className="qk-mp">
+      <p className="qk-help qk-mp__help">{help}</p>
+      <div className="qk-mp__grid">
+        <ul className="qk-mp__col" role="list" aria-label="Items">
+          {left.map((item, index) => {
+            const number = index + 1;
+            const pair = pairOf('left', item.id);
+            const letter = pair ? letterOf(letterIndex(pair.right)) : '';
+            const lock = isLocked(item.id);
+            const verdict = verdicts.has(item.id) ? verdicts.get(item.id) : null;
+            const label = `Item ${number}, ${item.text || 'picture'}${pair ? `, matched with choice ${letter}` : ''}${verdict === true || lock ? ', right' : verdict === false ? ', not right' : ''}`;
             return (
-              <li key={item.id}>
-                <button type="button" disabled={disabled} className={['qk-item', active === item.id && 'is-selected', number && 'is-paired'].filter(Boolean).join(' ')} aria-pressed={active === item.id} onClick={() => tapLeft(item.id)} aria-label={`${item.text}${number ? `, paired as pair ${number}. Tap to undo.` : ''}`}>
-                  {number ? <span className="qk-badge" aria-hidden="true"><Icon name="link" size={14} />{number}</span> : null}
-                  <ItemFace item={item} assets={assets} />
+              <li key={item.id} style={{ gridRow: index + 1, '--pc': PAIR_COLORS[index % PAIR_COLORS.length] }}>
+                <button
+                  type="button"
+                  className={['qk-mp__card', 'qk-mp__card--left', active?.id === item.id && 'is-selected', pair && 'is-paired', lock && 'is-locked', verdict === false && 'is-wrong'].filter(Boolean).join(' ')}
+                  aria-label={label}
+                  aria-pressed={active?.id === item.id}
+                  aria-disabled={disabled || lock || undefined}
+                  onClick={() => tap('left', item.id)}
+                >
+                  <span className="qk-mp__body">
+                    <ItemFace item={item} assets={assets} />
+                    {markOf(item.id) ?? (lock && <span className="qk-mp__mark is-right"><Icon name="check" size={16} />Right</span>)}
+                  </span>
+                  <span className="qk-mp__tab" aria-hidden="true">
+                    {number}
+                    {pair && <span className="qk-mp__chip qk-mp__chip--letter">{letter}</span>}
+                  </span>
                 </button>
               </li>
             );
           })}
         </ul>
-        <ul className="qk-list" aria-label="Partners">
-          {question.right.map((item) => {
-            const number = numberOf('right', item.id);
+        <ul className="qk-mp__col" role="list" aria-label="Choices">
+          {right.map((item, index) => {
+            const letter = letterOf(index);
+            const pair = pairOf('right', item.id);
+            const number = pair ? numberOf(pair.left) : 0;
+            const lock = pair ? isLocked(pair.left) : false;
+            const color = pair ? PAIR_COLORS[(number - 1) % PAIR_COLORS.length] : undefined;
+            const label = `Choice ${letter}, ${item.text || 'picture'}${pair ? `, matched with item ${number}` : ''}`;
             return (
-              <li key={item.id}>
-                <button type="button" disabled={disabled || (!active && !number)} className={['qk-item', number && 'is-paired', active && !number && 'is-target'].filter(Boolean).join(' ')} onClick={() => tapRight(item.id)} aria-label={`${item.text || 'Picture'}${number ? `, paired as pair ${number}. Tap to undo.` : ''}`}>
-                  {number ? <span className="qk-badge" aria-hidden="true"><Icon name="link" size={14} />{number}</span> : null}
-                  <ItemFace item={item} assets={assets} />
+              <li key={item.id} style={{ gridRow: index + 1, ...(color ? { '--pc': color } : {}) }}>
+                <button
+                  type="button"
+                  className={['qk-mp__card', 'qk-mp__card--right', active?.id === item.id && 'is-selected', pair && 'is-paired', lock && 'is-locked'].filter(Boolean).join(' ')}
+                  aria-label={label}
+                  aria-pressed={active?.id === item.id}
+                  aria-disabled={disabled || lock || undefined}
+                  onClick={() => tap('right', item.id)}
+                >
+                  <span className="qk-mp__tab qk-mp__tab--letter" aria-hidden="true">
+                    {letter}
+                    {pair && <span className="qk-mp__chip">{number}</span>}
+                  </span>
+                  <span className="qk-mp__body">
+                    <ItemFace item={item} assets={assets} />
+                  </span>
                 </button>
               </li>
             );
           })}
         </ul>
       </div>
+      <p className="visually-hidden" aria-live="polite">{said}</p>
     </div>
   );
 }

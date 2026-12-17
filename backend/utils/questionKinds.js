@@ -94,6 +94,13 @@ export function publicKindFields(question) {
   return out;
 }
 
+/** Right or wrong for each pair a student sent: [{ left, right, correct }]. */
+export function matchPairResults(question, response) {
+  const key = new Map((question.matchKey ?? []).map((pair) => [pair.left, pair.right]));
+  const sent = Array.isArray(response?.pairs) ? response.pairs : [];
+  return sent.filter((pair) => key.has(String(pair?.left))).map((pair) => ({ left: String(pair.left), right: String(pair.right), correct: key.get(String(pair.left)) === String(pair.right) }));
+}
+
 /** Grades a game kind; null for the kinds graded by option (plain and picture choice). */
 export function evaluateKind(question, response) {
   switch (question.kind) {

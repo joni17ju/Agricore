@@ -1,6 +1,6 @@
 import { httpError } from './http.js';
 import { sanitizeLessonHtml } from './lessonHtml.js';
-import { cleanKindFields, evaluateKind, publicKindFields, usesOptions } from './questionKinds.js';
+import { cleanKindFields, evaluateKind, matchPairResults, publicKindFields, usesOptions } from './questionKinds.js';
 
 export const FOUR_A_STAGES = Object.freeze([
   { key: 'activity', label: 'Activity', purpose: 'Observe, explore, or notice a real example.' },
@@ -271,6 +271,9 @@ export function evaluateFourAQuestion(question, response) {
   return {
     isCorrect: correct,
     feedback: correct ? (question.feedbackCorrect || 'Nice work! That is right.') : 'Not quite. Read the hint and try again.',
-    explanation: question.explanation ?? '',
+    // A match card shows its explanation only once every pair is right.
+    explanation: question.kind === 'match' && !correct ? '' : question.explanation ?? '',
+    // Match cards: right or wrong for each pair sent (never the right partner of a wrong pair).
+    ...(question.kind === 'match' ? { pairResults: matchPairResults(question, response) } : {}),
   };
 }

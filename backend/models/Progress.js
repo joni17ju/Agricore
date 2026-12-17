@@ -27,6 +27,8 @@ const progressSchema = new Schema(
      */
     fourAStages: { type: [String], default: undefined },
     fourACorrect: { type: [String], default: undefined },
+    // The shuffled answer order of each match card this student has seen, by "stage:questionId" (utils/matchOrder.js).
+    fourAMatchOrders: { type: Map, of: [String], default: undefined },
     fourAXp: { type: Number, default: 0, min: 0 },
     fourABadgeAt: { type: Date, default: null },
     isSeedData: { type: Boolean, default: false },

@@ -14,6 +14,7 @@ import { cleanFourAs, cleanFourAsDraft, emptyFourAs, evaluateFourAInteraction, e
 import { completeStep, progressOf, recordCorrectAnswer } from '../utils/lessonXp.js';
 import { assertStudentLessonAccessible } from '../utils/studentCurriculum.js';
 import { studentSyllabusScope } from '../utils/studentSyllabus.js';
+import { withMatchOrders } from '../utils/matchOrder.js';
 
 /**
  * Lesson content as it may be stored: a string, run through the same
@@ -126,7 +127,9 @@ export async function getLesson(req, res) {
     const view = forViewer(lesson, req.user);
     // A student's own 4 A's steps and lesson XP (no answer keys).
     if (req.user?.role === 'student' && lesson.contentFormat === 'four-a') {
-      view.fourAProgress = progressOf(await Progress.findOne({ studentId: req.user._id, lessonId: lesson._id }).lean());
+      const row = await Progress.findOne({ studentId: req.user._id, lessonId: lesson._id }).lean();
+      view.fourAProgress = progressOf(row);
+      await withMatchOrders(view, req.user._id, lesson._id, row);
     }
     return res.json(view);
   }
