@@ -26,6 +26,73 @@
         "Level 2 p1 (Tomato A) leaf: bacterial-wilt"
       ]
     },
+    "28403620": {
+      "name": "leaf-cucB",
+      "kind": "leaf",
+      "width": 1600,
+      "height": 1600,
+      "source": {
+        "title": "File:Zucchini Echter-Mehltau Schlaghecken.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "Schlaghecken Josef",
+        "page": "https://commons.wikimedia.org/wiki/File:Zucchini_Echter-Mehltau_Schlaghecken.jpg",
+        "url": "",
+        "original": "l-cucB"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Schlaghecken Josef",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Zucchini_Echter-Mehltau_Schlaghecken.jpg"
+      },
+      "usedBy": [
+        "Level 3 p2 (Cucumber B) leaf: powdery-mildew"
+      ],
+      "crop": {
+        "box": {
+          "x": 864,
+          "y": 0,
+          "w": 2880,
+          "h": 2880
+        }
+      }
+    },
+    "72591076": {
+      "name": "leaf2-cuc-pm",
+      "kind": "leaf",
+      "width": 1240,
+      "height": 1240,
+      "source": {
+        "title": "File:Sphaerotheca fusca on Cucumber leaves.jpg",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "artist": "Rasbak",
+        "page": "https://commons.wikimedia.org/wiki/File:Sphaerotheca_fusca_on_Cucumber_leaves.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Sphaerotheca_fusca_on_Cucumber_leaves.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "l-cuc-pm"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Rasbak",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Sphaerotheca_fusca_on_Cucumber_leaves.jpg"
+      },
+      "usedBy": [
+        "Level 3 p1 (Cucumber A) leaf: powdery-mildew"
+      ],
+      "crop": {
+        "from": "d3ae14f3",
+        "box": {
+          "x": 783,
+          "y": 416,
+          "w": 1820,
+          "h": 1820
+        }
+      }
+    },
     "f1587541": {
       "name": "peanut",
       "kind": "plant",
@@ -78,7 +145,7 @@
         "source": "https://www.inaturalist.org/observations/230990642"
       },
       "usedBy": [
-        "Level 1 p1 (Peanut A) leaf: peanut-leaf-spot"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "9916888c": {
@@ -129,7 +196,7 @@
         "source": "https://www.inaturalist.org/observations/14531248"
       },
       "usedBy": [
-        "Level 1 p2 (Peanut B) leaf: healthy"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "e052065b": {
@@ -184,7 +251,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg"
       },
       "usedBy": [
-        "Level 1 p3 (Bean A) leaf: healthy"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "78498cbb": {
@@ -295,8 +362,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG"
       },
       "usedBy": [
-        "Level 1 p5 (Tomato) leaf: healthy",
-        "Level 2 p2 (Tomato B) leaf: healthy"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "f612b2f4": {
@@ -486,8 +552,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG"
       },
       "usedBy": [
-        "Level 2 p4 (Tomato D) leaf: root-knot",
-        "Level 4 p2 (Tomato B) leaf: healthy"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "f6281ef4": {
@@ -567,8 +632,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Leaf_of_Solanum_melongena.jpg"
       },
       "usedBy": [
-        "Level 2 p5 (Eggplant) leaf: healthy",
-        "Level 4 p8 (Eggplant) leaf: healthy"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "648833d7": {
@@ -619,7 +683,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_clorosis.jpg"
       },
       "usedBy": [
-        "Level 2 p6 (Pepper B) leaf: zinc-deficiency"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "5dca1c3f": {
@@ -673,7 +737,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Pepper_infected_with_the_tomato_chlorotic_spot_virus_(TCSV)_used_by_U_S_Department_of_Agriculture_(USDA)_Agricultural_Research_Service_(ARS)_scientists_from_the_U_S_Horticultural_Research_Laboratory,_in_Fort_(20210225-ARS-LSC-1552).jpg"
       },
       "usedBy": [
-        "Level 2 p7 (Pepper A) leaf: mosaic-virus"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "0f996acf": {
@@ -734,8 +798,7 @@
         "source": "https://www.inaturalist.org/observations/275434427"
       },
       "usedBy": [
-        "Level 2 p8 (Rice B) leaf: healthy",
-        "Level 4 p5 (Rice B) leaf: healthy"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "5e19be64": {
@@ -823,7 +886,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Sphaerotheca_fusca_on_Cucumber_leaves.jpg"
       },
       "usedBy": [
-        "Level 3 p1 (Cucumber A) leaf: powdery-mildew"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "347ec86a": {
@@ -875,7 +938,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Sphaerotheca_fusca_on_Cucumber_leaves.jpg"
       },
       "usedBy": [
-        "Level 3 p2 (Cucumber B) leaf: powdery-mildew"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "bb34a99d": {
@@ -950,8 +1013,7 @@
         "source": "https://www.inaturalist.org/observations/275434427"
       },
       "usedBy": [
-        "Level 3 p5 (Rice B) leaf: healthy",
-        "Level 5 p5 (Rice B) leaf: healthy"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "562f1fd9": {
@@ -1007,7 +1069,7 @@
         "source": "https://www.inaturalist.org/observations/137280243"
       },
       "usedBy": [
-        "Level 3 p6 (Mango A) leaf: anthracnose"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "060e3658": {
@@ -1059,7 +1121,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Mango_leaf_2.jpg"
       },
       "usedBy": [
-        "Level 3 p7 (Mango B) leaf: healthy"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "941aba34": {
@@ -1163,7 +1225,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg"
       },
       "usedBy": [
-        "Level 4 p4 (Rice A) leaf: bacterial-leaf-blight"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "d535727a": {
@@ -1430,7 +1492,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Banana-_Black_leaf_streak_(black_Sigatoka).jpg"
       },
       "usedBy": [
-        "Level 5 p3 (Banana C (Lakatan)) leaf: sigatoka"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "f0f2ee31": {
@@ -1455,7 +1517,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg"
       },
       "usedBy": [
-        "Level 5 p4 (Rice A (\"resistant\")) leaf: bacterial-leaf-blight"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "5bc90e0e": {
@@ -1584,7 +1646,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Leaf_of_a_banana_tree.jpg"
       },
       "usedBy": [
-        "Level 5 p8 (Banana D (Cavendish)) leaf: healthy"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "fc59a4d4": {
@@ -1634,8 +1696,800 @@
         "source": "https://commons.wikimedia.org/wiki/File:Mango_leaf_2.jpg"
       },
       "usedBy": [
-        "Level 5 p10 (Mango) leaf: healthy"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
+    },
+    "c2cc7e7b": {
+      "name": "leaf-peanut-spot",
+      "kind": "leaf",
+      "width": 1152,
+      "height": 1536,
+      "source": {
+        "title": "Passalora arachidicola obs 230990642 photo 410204351",
+        "licence": "cc-by",
+        "licenceUrl": null,
+        "artist": "Crap Fou",
+        "page": "https://www.inaturalist.org/observations/230990642",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/410204351/original.jpeg",
+        "original": "l-peanut-spot"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Crap Fou",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://www.inaturalist.org/observations/230990642"
+      },
+      "usedBy": [
+        "Level 1 p1 (Peanut A) leaf: peanut-leaf-spot"
+      ],
+      "crop": {
+        "from": "4922a8ac",
+        "box": {
+          "x": 0,
+          "y": 378,
+          "w": 1152,
+          "h": 1536
+        }
+      }
+    },
+    "a813cffa": {
+      "name": "leaf-peanut",
+      "kind": "leaf",
+      "width": 1455,
+      "height": 1455,
+      "source": {
+        "title": "Arachis hypogaea obs 14531248 photo 21640469",
+        "licence": "cc0",
+        "licenceUrl": null,
+        "artist": "Ira Gershenhorn",
+        "page": "https://www.inaturalist.org/observations/14531248",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/21640469/original.jpeg",
+        "original": "l-peanut"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Ira Gershenhorn",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "source": "https://www.inaturalist.org/observations/14531248"
+      },
+      "usedBy": [
+        "Level 1 p2 (Peanut B) leaf: healthy"
+      ],
+      "crop": {
+        "from": "11a97ee4",
+        "box": {
+          "x": 292,
+          "y": 33,
+          "w": 1455,
+          "h": 1455
+        }
+      }
+    },
+    "d177ac27": {
+      "name": "leaf-bean",
+      "kind": "leaf",
+      "width": 1600,
+      "height": 1600,
+      "source": {
+        "title": "File:Pinto Bean Plant.jpg",
+        "licence": "CC0",
+        "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "artist": "Datadoggieein",
+        "page": "https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Pinto_Bean_Plant.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "w-bean"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Datadoggieein",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg"
+      },
+      "usedBy": [
+        "Level 1 p3 (Bean A) leaf: healthy"
+      ],
+      "crop": {
+        "from": "b36fa727",
+        "box": {
+          "x": 574,
+          "y": 266,
+          "w": 1911,
+          "h": 1911
+        }
+      }
+    },
+    "6dbf9cf6": {
+      "name": "leaf-tomato",
+      "kind": "leaf",
+      "width": 1600,
+      "height": 1600,
+      "source": {
+        "title": "File:2017-12-21 Moneymaker tomato plant (Solanum lycopersicum), Albufeira.JPG",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you want to use this picture out of the Wik",
+        "page": "https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/9/96/2017-12-21_Moneymaker_tomato_plant_%28Solanum_lycopersicum%29%2C_Albufeira.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "l-tomato"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you want to use this picture out of the Wik",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG"
+      },
+      "usedBy": [
+        "Level 1 p5 (Tomato) leaf: healthy"
+      ],
+      "crop": {
+        "from": "134b9459",
+        "box": {
+          "x": 976,
+          "y": 845,
+          "w": 2188,
+          "h": 2188
+        }
+      }
+    },
+    "203dd16a": {
+      "name": "leaf-pepper-chlor",
+      "kind": "leaf",
+      "width": 900,
+      "height": 1200,
+      "source": {
+        "title": "File:Capsicum annuum clorosis.jpg",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "artist": "Dacnoh",
+        "page": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_clorosis.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Capsicum_annuum_clorosis.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "l-pepper"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Dacnoh",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_clorosis.jpg"
+      },
+      "usedBy": [
+        "Level 2 p6 (Pepper B) leaf: zinc-deficiency"
+      ],
+      "crop": {
+        "from": "5326ffa7",
+        "box": {
+          "x": 0,
+          "y": 88,
+          "w": 900,
+          "h": 1200
+        }
+      }
+    },
+    "564737fa": {
+      "name": "leaf-pepper-virus",
+      "kind": "leaf",
+      "width": 1260,
+      "height": 1260,
+      "source": {
+        "title": "File:Pepper infected with the tomato chlorotic spot virus (TCSV) used by U S Department of Agriculture (USDA) Agricultural Research Service (ARS) scientists from the U S Horticultural Research Laboratory, in Fort (20210225-ARS-LSC-1552).jpg",
+        "licence": "Public domain",
+        "licenceUrl": "",
+        "artist": "USDAgov",
+        "page": "https://commons.wikimedia.org/wiki/File:Pepper_infected_with_the_tomato_chlorotic_spot_virus_(TCSV)_used_by_U_S_Department_of_Agriculture_(USDA)_Agricultural_Research_Service_(ARS)_scientists_from_the_U_S_Horticultural_Research_Laboratory,_in_Fort_(20210225-ARS-LSC-1552).jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Pepper_infected_with_the_tomato_chlorotic_spot_virus_%28TCSV%29_used_by_U_S_Department_of_Agriculture_%28USDA%29_Agricultural_Research_Service_%28ARS%29_scientists_from_the_U_S_Horticultural_Research_Laboratory%2C_in_Fort_%2820210225-ARS-LSC-1552%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "l-pepper-virus"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "USDAgov",
+        "licence": "Public domain",
+        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Pepper_infected_with_the_tomato_chlorotic_spot_virus_(TCSV)_used_by_U_S_Department_of_Agriculture_(USDA)_Agricultural_Research_Service_(ARS)_scientists_from_the_U_S_Horticultural_Research_Laboratory,_in_Fort_(20210225-ARS-LSC-1552).jpg"
+      },
+      "usedBy": [
+        "Level 2 p7 (Pepper A) leaf: mosaic-virus"
+      ],
+      "crop": {
+        "from": "f52b7f59",
+        "box": {
+          "x": 751,
+          "y": 341,
+          "w": 1260,
+          "h": 1260
+        }
+      }
+    },
+    "edbd14e2": {
+      "name": "leaf-rice",
+      "kind": "leaf",
+      "width": 1260,
+      "height": 1260,
+      "source": {
+        "title": "Oryza sativa obs 275434427 photo 494944290",
+        "licence": "cc0",
+        "licenceUrl": null,
+        "artist": "余世文",
+        "page": "https://www.inaturalist.org/observations/275434427",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/494944290/original.jpeg",
+        "original": "w-rice1"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "余世文",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "source": "https://www.inaturalist.org/observations/275434427"
+      },
+      "usedBy": [
+        "Level 2 p8 (Rice B) leaf: healthy"
+      ],
+      "crop": {
+        "from": "5da3d72f",
+        "box": {
+          "x": 0,
+          "y": 189,
+          "w": 1260,
+          "h": 1260
+        }
+      }
+    },
+    "edffd5f2": {
+      "name": "leaf-mango-anth",
+      "kind": "leaf",
+      "width": 1260,
+      "height": 1260,
+      "source": {
+        "title": "Colletotrichum gloeosporioides obs 137280243 photo 234429374",
+        "licence": "cc-by",
+        "licenceUrl": null,
+        "artist": "Swarochi Tathagath",
+        "page": "https://www.inaturalist.org/observations/137280243",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/234429374/original.jpg",
+        "original": "l-mango-anth2"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Swarochi Tathagath",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://www.inaturalist.org/observations/137280243"
+      },
+      "usedBy": [
+        "Level 3 p6 (Mango A) leaf: anthracnose"
+      ],
+      "crop": {
+        "from": "290ca041",
+        "box": {
+          "x": 169,
+          "y": 292,
+          "w": 1260,
+          "h": 1260
+        }
+      }
+    },
+    "f638e1e1": {
+      "name": "leaf-mango",
+      "kind": "leaf",
+      "width": 1260,
+      "height": 1260,
+      "source": {
+        "title": "File:Mango leaf 2.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "Elayabharathi Saravanan",
+        "page": "https://commons.wikimedia.org/wiki/File:Mango_leaf_2.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Mango_leaf_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "l-mango2"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Elayabharathi Saravanan",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Mango_leaf_2.jpg"
+      },
+      "usedBy": [
+        "Level 3 p7 (Mango B) leaf: healthy"
+      ],
+      "crop": {
+        "from": "1e026517",
+        "box": {
+          "x": 234,
+          "y": 394,
+          "w": 1260,
+          "h": 1260
+        }
+      }
+    },
+    "fd3f819e": {
+      "name": "leaf-blb",
+      "kind": "leaf",
+      "width": 1260,
+      "height": 1260,
+      "source": {
+        "title": "File:Bacterial blight of rice.jpeg",
+        "licence": "CC BY 3.0 us",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+        "artist": "Donald Groth, Louisiana State University AgCenter, Bugwood.org",
+        "page": "https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Bacterial_blight_of_rice.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "l-blb"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Donald Groth, Louisiana State University AgCenter, Bugwood.org",
+        "licence": "CC BY 3.0 US",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+        "source": "https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg"
+      },
+      "usedBy": [
+        "Level 4 p4 (Rice A) leaf: bacterial-leaf-blight"
+      ],
+      "crop": {
+        "from": "5c54e4b2",
+        "box": {
+          "x": 1059,
+          "y": 181,
+          "w": 1260,
+          "h": 1260
+        }
+      }
+    },
+    "cc44fd5b": {
+      "name": "leaf-sigatoka",
+      "kind": "leaf",
+      "width": 1600,
+      "height": 1600,
+      "source": {
+        "title": "File:Banana- Black leaf streak (black Sigatoka).jpg",
+        "licence": "CC0",
+        "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "artist": "Plant pests and diseases",
+        "page": "https://commons.wikimedia.org/wiki/File:Banana-_Black_leaf_streak_(black_Sigatoka).jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/2/25/Banana-_Black_leaf_streak_%28black_Sigatoka%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "l-sigatoka"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Plant pests and diseases",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana-_Black_leaf_streak_(black_Sigatoka).jpg"
+      },
+      "usedBy": [
+        "Level 5 p3 (Banana C (Lakatan)) leaf: sigatoka"
+      ],
+      "crop": {
+        "from": "be7c0a8e",
+        "box": {
+          "x": 32,
+          "y": 338,
+          "w": 1856,
+          "h": 1856
+        }
+      }
+    },
+    "4708d54b": {
+      "name": "leaf-banana",
+      "kind": "leaf",
+      "width": 1600,
+      "height": 1600,
+      "source": {
+        "title": "File:Leaf of a banana tree.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "Pkraemer",
+        "page": "https://commons.wikimedia.org/wiki/File:Leaf_of_a_banana_tree.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Leaf_of_a_banana_tree.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "l-banana"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Pkraemer",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Leaf_of_a_banana_tree.jpg"
+      },
+      "usedBy": [
+        "Level 5 p8 (Banana D (Cavendish)) leaf: healthy"
+      ],
+      "crop": {
+        "from": "3001aff2",
+        "box": {
+          "x": 29,
+          "y": 260,
+          "w": 1856,
+          "h": 1856
+        }
+      }
+    },
+    "81f7f738": {
+      "name": "leaf-tomD",
+      "kind": "leaf",
+      "width": 1600,
+      "height": 1600,
+      "source": {
+        "title": "File:Tomate Blatt Kalimangel.jpg",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "artist": "Goldlocki",
+        "page": "https://commons.wikimedia.org/wiki/File:Tomate_Blatt_Kalimangel.jpg",
+        "url": "",
+        "original": "l-tomD"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Goldlocki",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Tomate_Blatt_Kalimangel.jpg"
+      },
+      "usedBy": [
+        "Level 2 p4 (Tomato D) leaf: root-knot"
+      ],
+      "crop": {
+        "box": {
+          "x": 245,
+          "y": 0,
+          "w": 2448,
+          "h": 2448
+        }
+      }
+    },
+    "2f7abd35": {
+      "name": "leaf-tomB2",
+      "kind": "leaf",
+      "width": 1600,
+      "height": 1600,
+      "source": {
+        "title": "File:Mr. Stripey Heirloom Tomato leaf.jpg",
+        "licence": "CC BY-SA 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "artist": "Henry Heatly from Chicago, United States of America",
+        "page": "https://commons.wikimedia.org/wiki/File:Mr._Stripey_Heirloom_Tomato_leaf.jpg",
+        "url": "",
+        "original": "l-tomB2"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Henry Heatly from Chicago, United States of America",
+        "licence": "CC BY-SA 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Mr._Stripey_Heirloom_Tomato_leaf.jpg"
+      },
+      "usedBy": [
+        "Level 2 p2 (Tomato B) leaf: healthy"
+      ],
+      "crop": {
+        "box": {
+          "x": 384,
+          "y": 0,
+          "w": 2304,
+          "h": 2304
+        }
+      }
+    },
+    "02593f1a": {
+      "name": "leaf-tomB4",
+      "kind": "leaf",
+      "width": 1536,
+      "height": 1536,
+      "source": {
+        "title": "iNaturalist observation 265311535",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "zebedeugalinha, some rights reserved (CC BY)",
+        "page": "https://www.inaturalist.org/photos/476534311",
+        "url": "",
+        "original": "l-tomB4"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "zebedeugalinha, some rights reserved (CC BY)",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://www.inaturalist.org/photos/476534311"
+      },
+      "usedBy": [
+        "Level 4 p2 (Tomato B) leaf: healthy"
+      ],
+      "crop": {
+        "box": {
+          "x": 358,
+          "y": 0,
+          "w": 1536,
+          "h": 1536
+        }
+      }
+    },
+    "57e951f2": {
+      "name": "leaf-egg2",
+      "kind": "leaf",
+      "width": 1600,
+      "height": 1600,
+      "source": {
+        "title": "File:Starr-090801-3514-Solanum melongena-leaf-Olinda-Maui (24877575671).jpg",
+        "licence": "CC BY 3.0 US",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+        "artist": "Forest and Kim Starr",
+        "page": "https://commons.wikimedia.org/wiki/File:Starr-090801-3514-Solanum_melongena-leaf-Olinda-Maui_(24877575671).jpg",
+        "url": "",
+        "original": "l-egg2"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Forest and Kim Starr",
+        "licence": "CC BY 3.0 US",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+        "source": "https://commons.wikimedia.org/wiki/File:Starr-090801-3514-Solanum_melongena-leaf-Olinda-Maui_(24877575671).jpg"
+      },
+      "usedBy": [
+        "Level 2 p5 (Eggplant) leaf: healthy"
+      ],
+      "crop": {
+        "box": {
+          "x": 274,
+          "y": 0,
+          "w": 2736,
+          "h": 2736
+        }
+      }
+    },
+    "d41e3146": {
+      "name": "leaf-egg4",
+      "kind": "leaf",
+      "width": 1312,
+      "height": 1312,
+      "source": {
+        "title": "File:Solanum melongena leaf 03 09 2012.jpg",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "artist": "Joydeep",
+        "page": "https://commons.wikimedia.org/wiki/File:Solanum_melongena_leaf_03_09_2012.jpg",
+        "url": "",
+        "original": "l-egg4"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Joydeep",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Solanum_melongena_leaf_03_09_2012.jpg"
+      },
+      "usedBy": [
+        "Level 4 p8 (Eggplant) leaf: healthy"
+      ],
+      "crop": {
+        "box": {
+          "x": 304,
+          "y": 0,
+          "w": 1312,
+          "h": 1312
+        }
+      }
+    },
+    "301fe3f3": {
+      "name": "leaf-mango5",
+      "kind": "leaf",
+      "width": 1600,
+      "height": 1600,
+      "source": {
+        "title": "File:Starr 080117-2182 Mangifera indica.jpg",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+        "artist": "Forest &amp; Kim Starr",
+        "page": "https://commons.wikimedia.org/wiki/File:Starr_080117-2182_Mangifera_indica.jpg",
+        "url": "",
+        "original": "l-mango5"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Forest &amp; Kim Starr",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Starr_080117-2182_Mangifera_indica.jpg"
+      },
+      "usedBy": [
+        "Level 5 p10 (Mango) leaf: healthy"
+      ],
+      "crop": {
+        "box": {
+          "x": 352,
+          "y": 0,
+          "w": 2112,
+          "h": 2112
+        }
+      }
+    },
+    "b3ccb56a": {
+      "name": "leaf-pep3",
+      "kind": "leaf",
+      "width": 1600,
+      "height": 1600,
+      "source": {
+        "title": "File:Starr-070906-8923-Capsicum annuum-flowers and leaves-Kula Ace Hardware and Nursery-Maui (24798902751).jpg",
+        "licence": "CC BY 3.0 US",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+        "artist": "Forest and Kim Starr",
+        "page": "https://commons.wikimedia.org/wiki/File:Starr-070906-8923-Capsicum_annuum-flowers_and_leaves-Kula_Ace_Hardware_and_Nursery-Maui_(24798902751).jpg",
+        "url": "",
+        "original": "l-pep3"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Forest and Kim Starr",
+        "licence": "CC BY 3.0 US",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+        "source": "https://commons.wikimedia.org/wiki/File:Starr-070906-8923-Capsicum_annuum-flowers_and_leaves-Kula_Ace_Hardware_and_Nursery-Maui_(24798902751).jpg"
+      },
+      "usedBy": [
+        "Level 3 p8 (Pepper) leaf: healthy"
+      ],
+      "crop": {
+        "box": {
+          "x": 127,
+          "y": 0,
+          "w": 2112,
+          "h": 2112
+        }
+      }
+    },
+    "995fd2e7": {
+      "name": "leaf-rice3",
+      "kind": "leaf",
+      "width": 1536,
+      "height": 1536,
+      "source": {
+        "title": "iNaturalist observation 137102780",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "Joseph McPhail, some rights reserved (CC BY)",
+        "page": "https://www.inaturalist.org/photos/234094096",
+        "url": "",
+        "original": "l-rice3"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Joseph McPhail, some rights reserved (CC BY)",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://www.inaturalist.org/photos/234094096"
+      },
+      "usedBy": [
+        "Level 3 p5 (Rice B) leaf: healthy"
+      ],
+      "crop": {
+        "box": {
+          "x": 0,
+          "y": 358,
+          "w": 1536,
+          "h": 1536
+        }
+      }
+    },
+    "a14ee6fc": {
+      "name": "leaf-rice4",
+      "kind": "leaf",
+      "width": 1365,
+      "height": 1365,
+      "source": {
+        "title": "iNaturalist observation 273671361",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "Aditya Rao, some rights reserved (CC BY)",
+        "page": "https://www.inaturalist.org/photos/492154473",
+        "url": "",
+        "original": "l-rice4"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Aditya Rao, some rights reserved (CC BY)",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://www.inaturalist.org/photos/492154473"
+      },
+      "usedBy": [
+        "Level 4 p5 (Rice B) leaf: healthy"
+      ],
+      "crop": {
+        "box": {
+          "x": 342,
+          "y": 0,
+          "w": 1365,
+          "h": 1365
+        }
+      }
+    },
+    "1d17f7b7": {
+      "name": "leaf-rice5",
+      "kind": "leaf",
+      "width": 1365,
+      "height": 1365,
+      "source": {
+        "title": "iNaturalist observation 190555485",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "Вячеслав Юсупов, some rights reserved (CC BY)",
+        "page": "https://www.inaturalist.org/photos/334082074",
+        "url": "",
+        "original": "l-rice5"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Вячеслав Юсупов, some rights reserved (CC BY)",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://www.inaturalist.org/photos/334082074"
+      },
+      "usedBy": [
+        "Level 5 p5 (Rice B) leaf: healthy"
+      ],
+      "crop": {
+        "box": {
+          "x": 0,
+          "y": 239,
+          "w": 1365,
+          "h": 1365
+        }
+      }
+    },
+    "ab2b01a2": {
+      "name": "leaf-blb5",
+      "kind": "leaf",
+      "width": 1219,
+      "height": 1219,
+      "source": {
+        "title": "File:Bacterial blight of rice.jpeg",
+        "licence": "CC BY 3.0 us",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+        "artist": "Donald Groth, Louisiana State University AgCenter, Bugwood.org",
+        "page": "https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Bacterial_blight_of_rice.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "l-blb-lower"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Donald Groth, Louisiana State University AgCenter, Bugwood.org",
+        "licence": "CC BY 3.0 US",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+        "source": "https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg"
+      },
+      "usedBy": [
+        "Level 5 p4 (Rice A (\"resistant\")) leaf: bacterial-leaf-blight"
+      ],
+      "crop": {
+        "box": {
+          "x": 1382,
+          "y": 800,
+          "w": 1219,
+          "h": 1219
+        }
+      }
     }
-  }
+  },
+  "retired": [
+    "08f05ffe",
+    "11a97ee4",
+    "134b9459",
+    "1e026517",
+    "290ca041",
+    "3001aff2",
+    "4922a8ac",
+    "5326ffa7",
+    "5c54e4b2",
+    "5da3d72f",
+    "82fedb7b",
+    "b2af7237",
+    "b36fa727",
+    "be7c0a8e",
+    "d3ae14f3",
+    "d6517d02",
+    "ea1a2440",
+    "f0f2ee31",
+    "f52b7f59"
+  ]
 }

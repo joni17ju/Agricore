@@ -5,7 +5,8 @@
  * transparent, opaque file names, a manifest entry with an allowed licence,
  * no unused files, and no answer in anything a student receives before
  * submitting (the public level data). Also: every plant has a real whole
- * plant, leaf and stem photo, every file is at most 150 KB, no Underside
+ * plant, leaf and stem photo, plant and stem files at most 150 KB and leaf
+ * photos at most 400 KB, close-ups square or 4:3 (either way up), no Underside
  * tool data is left, hotspots are big enough and at most 2 per view, no
  * original (raw) photo name appears anywhere a student can reach, and no
  * answer key is in the client code or bundle.
@@ -22,7 +23,7 @@ const PUBLIC = path.resolve(ROOT, '../frontend/public');
 const DIR = path.join(PUBLIC, 'images/inspection/module-2/c');
 const content = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/plant-clinic/module-2.json'), 'utf8'));
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/plant-clinic/photos-manifest.json'), 'utf8'));
-export const LIMITS = Object.freeze({ plant: 150_000, leaf: 150_000, stem: 150_000, small: 90_000, longSide: 1600, smallSide: 600, minShort: 1200 });
+export const LIMITS = Object.freeze({ plant: 150_000, leaf: 400_000, stem: 150_000, small: 90_000, longSide: 1600, smallSide: 600, minShort: 1200 });
 export const ALLOWED_LICENCE = /^(CC0( 1\.0)?|Public domain|CC BY( \d\.\d)?( [A-Z]{2})?|CC BY-SA( \d\.\d)?( [A-Z]{2})?)$/;
 
 /** Width, height and alpha of a WebP file, from its header. */
@@ -94,7 +95,7 @@ content.levels.forEach((level, li) => {
           if (Math.min(info.w, info.h) < LIMITS.minShort && view !== 'plant') warnings.push(`${at} ${view}: short side ${Math.min(info.w, info.h)} px (under ${LIMITS.minShort}; best photo found)`);
         } else if (long > LIMITS.smallSide) errors.push(`${at} ${view}.small: long side ${long} px is over ${LIMITS.smallSide}`);
         if (view === 'plant' && !info.alpha) errors.push(`${at} plant.${k}: a cut-out must be transparent`);
-        if (view !== 'plant' && Math.abs(info.w / info.h - 1) > 0.01) errors.push(`${at} ${view}.${k}: close-ups must be square like the scope`);
+        if (view !== 'plant' && ![1, 3 / 4, 4 / 3].some((r) => Math.abs(info.w / info.h - r) < 0.01)) errors.push(`${at} ${view}.${k}: close-ups must be square or 4:3`);
       }
       if (view === 'plant') {
         const [ax, ay] = ph.anchor ?? [];
@@ -116,7 +117,9 @@ content.levels.forEach((level, li) => {
   }
 });
 for (const f of fs.existsSync(DIR) ? fs.readdirSync(DIR) : []) {
-  if (!used.has(f)) errors.push(`Unused file in images/inspection/module-2/c: ${f}`);
+  const retired = (manifest.retired ?? []).includes(f.replace(/(-s)?\.webp$/, ''));
+  if (!used.has(f) && retired) warnings.push(`retired file kept until the live data moves: ${f}`);
+  else if (!used.has(f)) errors.push(`Unused file in images/inspection/module-2/c: ${f}`);
   if (!/^[a-f0-9]{8}(-s)?\.webp$/.test(f)) errors.push(`File name is not opaque: ${f}`);
 }
 

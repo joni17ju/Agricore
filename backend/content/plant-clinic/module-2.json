@@ -146,10 +146,10 @@
               {
                 "id": "h1",
                 "x": 57.2,
-                "y": 48.8,
+                "y": 49.1,
                 "r": 46,
                 "rx": 46,
-                "ry": 38.2,
+                "ry": 28.7,
                 "look": "brown-spot",
                 "minZoom": 1
               }
@@ -218,10 +218,10 @@
               "flip": false
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/4922a8ac.webp",
-              "small": "/images/inspection/module-2/c/4922a8ac-s.webp",
+              "src": "/images/inspection/module-2/c/c2cc7e7b.webp",
+              "small": "/images/inspection/module-2/c/c2cc7e7b-s.webp",
               "w": 1152,
-              "h": 1152
+              "h": 1536
             },
             "stem": {
               "src": "/images/inspection/module-2/c/9916888c.webp",
@@ -283,10 +283,10 @@
               "flip": true
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/11a97ee4.webp",
-              "small": "/images/inspection/module-2/c/11a97ee4-s.webp",
-              "w": 1110,
-              "h": 1110
+              "src": "/images/inspection/module-2/c/a813cffa.webp",
+              "small": "/images/inspection/module-2/c/a813cffa-s.webp",
+              "w": 1455,
+              "h": 1455
             },
             "stem": {
               "src": "/images/inspection/module-2/c/9916888c.webp",
@@ -348,10 +348,10 @@
               "flip": false
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/b36fa727.webp",
-              "small": "/images/inspection/module-2/c/b36fa727-s.webp",
-              "w": 1190,
-              "h": 1190
+              "src": "/images/inspection/module-2/c/d177ac27.webp",
+              "small": "/images/inspection/module-2/c/d177ac27-s.webp",
+              "w": 1600,
+              "h": 1600
             },
             "stem": {
               "src": "/images/inspection/module-2/c/78498cbb.webp",
@@ -523,10 +523,10 @@
               "flip": false
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/134b9459.webp",
-              "small": "/images/inspection/module-2/c/134b9459-s.webp",
-              "w": 1190,
-              "h": 1190
+              "src": "/images/inspection/module-2/c/6dbf9cf6.webp",
+              "small": "/images/inspection/module-2/c/6dbf9cf6-s.webp",
+              "w": 1600,
+              "h": 1600
             },
             "stem": {
               "src": "/images/inspection/module-2/c/f612b2f4.webp",
@@ -855,18 +855,18 @@
                 "source": "https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg"
               },
               {
-                "view": "leaf",
-                "author": "Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you want to use this picture out of the Wik",
-                "licence": "CC BY-SA 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-                "source": "https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG"
-              },
-              {
                 "view": "stem",
                 "author": "AgroFidanishtjaHavolli",
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
                 "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling_roots.jpg"
+              },
+              {
+                "view": "leaf",
+                "author": "Henry Heatly from Chicago, United States of America",
+                "licence": "CC BY-SA 2.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Mr._Stripey_Heirloom_Tomato_leaf.jpg"
               }
             ],
             "plant": {
@@ -882,10 +882,10 @@
               "flip": false
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/134b9459.webp",
-              "small": "/images/inspection/module-2/c/134b9459-s.webp",
-              "w": 1190,
-              "h": 1190
+              "src": "/images/inspection/module-2/c/2f7abd35.webp",
+              "small": "/images/inspection/module-2/c/2f7abd35-s.webp",
+              "w": 1600,
+              "h": 1600
             },
             "stem": {
               "src": "/images/inspection/module-2/c/f612b2f4.webp",
@@ -1015,18 +1015,18 @@
                 "source": "https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg"
               },
               {
-                "view": "leaf",
-                "author": "Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you want to use this picture out of the Wik",
-                "licence": "CC BY-SA 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-                "source": "https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG"
-              },
-              {
                 "view": "stem",
                 "author": "division, CSIRO",
                 "licence": "CC BY 3.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
                 "source": "https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_6949_Roots_of_tomato_plant_affected_with_rootknot_nematodes.jpg"
+              },
+              {
+                "view": "leaf",
+                "author": "Goldlocki",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Tomate_Blatt_Kalimangel.jpg"
               }
             ],
             "plant": {
@@ -1042,10 +1042,10 @@
               "flip": true
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/82fedb7b.webp",
-              "small": "/images/inspection/module-2/c/82fedb7b-s.webp",
-              "w": 1056,
-              "h": 1056
+              "src": "/images/inspection/module-2/c/81f7f738.webp",
+              "small": "/images/inspection/module-2/c/81f7f738-s.webp",
+              "w": 1600,
+              "h": 1600
             },
             "stem": {
               "src": "/images/inspection/module-2/c/f6281ef4.webp",
@@ -1080,18 +1080,18 @@
                 "source": "https://commons.wikimedia.org/wiki/File:Solanum_melongena.png"
               },
               {
-                "view": "leaf",
-                "author": "Wee Hong",
-                "licence": "CC BY-SA 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-                "source": "https://commons.wikimedia.org/wiki/File:Leaf_of_Solanum_melongena.jpg"
-              },
-              {
                 "view": "stem",
                 "author": "Michael Bemmerl",
                 "licence": "CC BY 3.0 DE",
                 "licenceUrl": "https://creativecommons.org/licenses/by/3.0/de/deed.en",
                 "source": "https://commons.wikimedia.org/wiki/File:Four_solanum_melongena_seedlings.jpg"
+              },
+              {
+                "view": "leaf",
+                "author": "Forest and Kim Starr",
+                "licence": "CC BY 3.0 US",
+                "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+                "source": "https://commons.wikimedia.org/wiki/File:Starr-090801-3514-Solanum_melongena-leaf-Olinda-Maui_(24877575671).jpg"
               }
             ],
             "plant": {
@@ -1107,10 +1107,10 @@
               "flip": false
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/d6517d02.webp",
-              "small": "/images/inspection/module-2/c/d6517d02-s.webp",
-              "w": 939,
-              "h": 939
+              "src": "/images/inspection/module-2/c/57e951f2.webp",
+              "small": "/images/inspection/module-2/c/57e951f2-s.webp",
+              "w": 1600,
+              "h": 1600
             },
             "stem": {
               "src": "/images/inspection/module-2/c/648833d7.webp",
@@ -1130,18 +1130,18 @@
             "spots": [
               {
                 "id": "h1",
-                "x": 45,
-                "y": 52,
-                "r": 46,
-                "rx": 34.5,
-                "ry": 46,
+                "x": 43,
+                "y": 51.4,
+                "r": 42,
+                "rx": 31.5,
+                "ry": 31.5,
                 "look": "yellow-streak",
                 "minZoom": 1
               },
               {
                 "id": "h2",
-                "x": 78,
-                "y": 25,
+                "x": 73.1,
+                "y": 32.9,
                 "r": 8,
                 "rx": 8,
                 "ry": 8,
@@ -1217,10 +1217,10 @@
               "flip": true
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/5326ffa7.webp",
-              "small": "/images/inspection/module-2/c/5326ffa7-s.webp",
-              "w": 1078,
-              "h": 1078
+              "src": "/images/inspection/module-2/c/203dd16a.webp",
+              "small": "/images/inspection/module-2/c/203dd16a-s.webp",
+              "w": 900,
+              "h": 1200
             },
             "stem": {
               "src": "/images/inspection/module-2/c/a99934ee.webp",
@@ -1240,11 +1240,11 @@
             "spots": [
               {
                 "id": "h1",
-                "x": 60,
-                "y": 43.6,
-                "r": 36.3,
-                "rx": 13.8,
-                "ry": 36.3,
+                "x": 57.7,
+                "y": 45,
+                "r": 28,
+                "rx": 10.6,
+                "ry": 28,
                 "look": "mosaic-patch",
                 "minZoom": 1
               }
@@ -1309,10 +1309,10 @@
               "flip": false
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/f52b7f59.webp",
-              "small": "/images/inspection/module-2/c/f52b7f59-s.webp",
-              "w": 971,
-              "h": 971
+              "src": "/images/inspection/module-2/c/564737fa.webp",
+              "small": "/images/inspection/module-2/c/564737fa-s.webp",
+              "w": 1260,
+              "h": 1260
             },
             "stem": {
               "src": "/images/inspection/module-2/c/a99934ee.webp",
@@ -1374,10 +1374,10 @@
               "flip": false
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/5da3d72f.webp",
-              "small": "/images/inspection/module-2/c/5da3d72f-s.webp",
-              "w": 1152,
-              "h": 1152
+              "src": "/images/inspection/module-2/c/edbd14e2.webp",
+              "small": "/images/inspection/module-2/c/edbd14e2-s.webp",
+              "w": 1260,
+              "h": 1260
             },
             "stem": {
               "src": "/images/inspection/module-2/c/5e19be64.webp",
@@ -1542,7 +1542,7 @@
             "spots": [
               {
                 "id": "h1",
-                "x": 55,
+                "x": 48,
                 "y": 55,
                 "r": 40,
                 "rx": 40,
@@ -1614,10 +1614,10 @@
               "flip": false
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/d3ae14f3.webp",
-              "small": "/images/inspection/module-2/c/d3ae14f3-s.webp",
-              "w": 711,
-              "h": 711
+              "src": "/images/inspection/module-2/c/72591076.webp",
+              "small": "/images/inspection/module-2/c/72591076-s.webp",
+              "w": 1240,
+              "h": 1240
             },
             "stem": {
               "src": "/images/inspection/module-2/c/347ec86a.webp",
@@ -1637,18 +1637,18 @@
             "spots": [
               {
                 "id": "h1",
-                "x": 32,
-                "y": 42,
-                "r": 34,
-                "rx": 28,
+                "x": 74,
+                "y": 50,
+                "r": 30,
+                "rx": 30,
                 "ry": 34,
                 "look": "white-powder",
                 "minZoom": 1
               },
               {
                 "id": "h2",
-                "x": 67,
-                "y": 33,
+                "x": 50,
+                "y": 12,
                 "r": 9,
                 "rx": 9,
                 "ry": 9,
@@ -1696,18 +1696,18 @@
                 "source": "https://commons.wikimedia.org/wiki/File:Dar_cucumber_seedling.jpg"
               },
               {
-                "view": "leaf",
-                "author": "Rasbak",
-                "licence": "CC BY-SA 3.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-                "source": "https://commons.wikimedia.org/wiki/File:Sphaerotheca_fusca_on_Cucumber_leaves.jpg"
-              },
-              {
                 "view": "stem",
                 "author": "Original uploader was ExplicitImplicity at en.wikipedia",
                 "licence": "CC BY 2.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
                 "source": "https://commons.wikimedia.org/wiki/File:Cucumber_leaf.jpg"
+              },
+              {
+                "view": "leaf",
+                "author": "Schlaghecken Josef",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Zucchini_Echter-Mehltau_Schlaghecken.jpg"
               }
             ],
             "plant": {
@@ -1723,10 +1723,10 @@
               "flip": true
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/ea1a2440.webp",
-              "small": "/images/inspection/module-2/c/ea1a2440-s.webp",
-              "w": 707,
-              "h": 707
+              "src": "/images/inspection/module-2/c/28403620.webp",
+              "small": "/images/inspection/module-2/c/28403620-s.webp",
+              "w": 1600,
+              "h": 1600
             },
             "stem": {
               "src": "/images/inspection/module-2/c/347ec86a.webp",
@@ -1939,18 +1939,18 @@
                 "source": "https://www.inaturalist.org/observations/275434427"
               },
               {
-                "view": "leaf",
-                "author": "余世文",
-                "licence": "CC0 1.0",
-                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-                "source": "https://www.inaturalist.org/observations/275434427"
-              },
-              {
                 "view": "stem",
                 "author": "Desmanthus4food",
                 "licence": "CC BY-SA 3.0 US",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/deed.en",
                 "source": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG"
+              },
+              {
+                "view": "leaf",
+                "author": "Joseph McPhail, some rights reserved (CC BY)",
+                "licence": "CC BY 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+                "source": "https://www.inaturalist.org/photos/234094096"
               }
             ],
             "plant": {
@@ -1966,10 +1966,10 @@
               "flip": true
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/08f05ffe.webp",
-              "small": "/images/inspection/module-2/c/08f05ffe-s.webp",
-              "w": 921,
-              "h": 921
+              "src": "/images/inspection/module-2/c/995fd2e7.webp",
+              "small": "/images/inspection/module-2/c/995fd2e7-s.webp",
+              "w": 1536,
+              "h": 1536
             },
             "stem": {
               "src": "/images/inspection/module-2/c/5e19be64.webp",
@@ -1989,11 +1989,11 @@
             "spots": [
               {
                 "id": "h1",
-                "x": 48,
-                "y": 63,
-                "r": 27.6,
-                "rx": 14.9,
-                "ry": 27.6,
+                "x": 48.5,
+                "y": 59.5,
+                "r": 20.2,
+                "rx": 10.9,
+                "ry": 20.2,
                 "look": "dark-lesion",
                 "minZoom": 1
               }
@@ -2062,10 +2062,10 @@
               "flip": false
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/290ca041.webp",
-              "small": "/images/inspection/module-2/c/290ca041-s.webp",
-              "w": 921,
-              "h": 921
+              "src": "/images/inspection/module-2/c/edffd5f2.webp",
+              "small": "/images/inspection/module-2/c/edffd5f2-s.webp",
+              "w": 1260,
+              "h": 1260
             },
             "stem": {
               "src": "/images/inspection/module-2/c/060e3658.webp",
@@ -2127,10 +2127,10 @@
               "flip": true
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/1e026517.webp",
-              "small": "/images/inspection/module-2/c/1e026517-s.webp",
-              "w": 1152,
-              "h": 1152
+              "src": "/images/inspection/module-2/c/f638e1e1.webp",
+              "small": "/images/inspection/module-2/c/f638e1e1-s.webp",
+              "w": 1260,
+              "h": 1260
             },
             "stem": {
               "src": "/images/inspection/module-2/c/060e3658.webp",
@@ -2165,18 +2165,18 @@
                 "source": "https://commons.wikimedia.org/wiki/File:Hungarian_wax_pepper_plant.jpg"
               },
               {
-                "view": "leaf",
-                "author": "Dacnoh",
-                "licence": "CC BY-SA 3.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-                "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_clorosis.jpg"
-              },
-              {
                 "view": "stem",
                 "author": "Salicyna",
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
                 "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_2020-05-21_8784.jpg"
+              },
+              {
+                "view": "leaf",
+                "author": "Forest and Kim Starr",
+                "licence": "CC BY 3.0 US",
+                "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+                "source": "https://commons.wikimedia.org/wiki/File:Starr-070906-8923-Capsicum_annuum-flowers_and_leaves-Kula_Ace_Hardware_and_Nursery-Maui_(24798902751).jpg"
               }
             ],
             "plant": {
@@ -2192,10 +2192,10 @@
               "flip": false
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/2d54e6e5.webp",
-              "small": "/images/inspection/module-2/c/2d54e6e5-s.webp",
-              "w": 1200,
-              "h": 1200
+              "src": "/images/inspection/module-2/c/b3ccb56a.webp",
+              "small": "/images/inspection/module-2/c/b3ccb56a-s.webp",
+              "w": 1600,
+              "h": 1600
             },
             "stem": {
               "src": "/images/inspection/module-2/c/a99934ee.webp",
@@ -2494,18 +2494,18 @@
                 "source": "https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg"
               },
               {
-                "view": "leaf",
-                "author": "Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you want to use this picture out of the Wik",
-                "licence": "CC BY-SA 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-                "source": "https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG"
-              },
-              {
                 "view": "stem",
                 "author": "AgroFidanishtjaHavolli",
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
                 "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling_roots.jpg"
+              },
+              {
+                "view": "leaf",
+                "author": "zebedeugalinha, some rights reserved (CC BY)",
+                "licence": "CC BY 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+                "source": "https://www.inaturalist.org/photos/476534311"
               }
             ],
             "plant": {
@@ -2521,10 +2521,10 @@
               "flip": true
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/82fedb7b.webp",
-              "small": "/images/inspection/module-2/c/82fedb7b-s.webp",
-              "w": 1056,
-              "h": 1056
+              "src": "/images/inspection/module-2/c/02593f1a.webp",
+              "small": "/images/inspection/module-2/c/02593f1a-s.webp",
+              "w": 1536,
+              "h": 1536
             },
             "stem": {
               "src": "/images/inspection/module-2/c/f612b2f4.webp",
@@ -2627,11 +2627,11 @@
             "spots": [
               {
                 "id": "h1",
-                "x": 48.5,
-                "y": 58,
-                "r": 46,
-                "rx": 39.7,
-                "ry": 46,
+                "x": 48.7,
+                "y": 56.7,
+                "r": 39,
+                "rx": 33.7,
+                "ry": 39,
                 "look": "necrotic-edge",
                 "minZoom": 1
               }
@@ -2701,10 +2701,10 @@
               "flip": false
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/5c54e4b2.webp",
-              "small": "/images/inspection/module-2/c/5c54e4b2-s.webp",
-              "w": 1069,
-              "h": 1069
+              "src": "/images/inspection/module-2/c/fd3f819e.webp",
+              "small": "/images/inspection/module-2/c/fd3f819e-s.webp",
+              "w": 1260,
+              "h": 1260
             },
             "stem": {
               "src": "/images/inspection/module-2/c/5e19be64.webp",
@@ -2739,18 +2739,18 @@
                 "source": "https://www.inaturalist.org/observations/275434427"
               },
               {
-                "view": "leaf",
-                "author": "余世文",
-                "licence": "CC0 1.0",
-                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-                "source": "https://www.inaturalist.org/observations/275434427"
-              },
-              {
                 "view": "stem",
                 "author": "Desmanthus4food",
                 "licence": "CC BY-SA 3.0 US",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/deed.en",
                 "source": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG"
+              },
+              {
+                "view": "leaf",
+                "author": "Aditya Rao, some rights reserved (CC BY)",
+                "licence": "CC BY 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+                "source": "https://www.inaturalist.org/photos/492154473"
               }
             ],
             "plant": {
@@ -2766,10 +2766,10 @@
               "flip": true
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/5da3d72f.webp",
-              "small": "/images/inspection/module-2/c/5da3d72f-s.webp",
-              "w": 1152,
-              "h": 1152
+              "src": "/images/inspection/module-2/c/a14ee6fc.webp",
+              "small": "/images/inspection/module-2/c/a14ee6fc-s.webp",
+              "w": 1365,
+              "h": 1365
             },
             "stem": {
               "src": "/images/inspection/module-2/c/5e19be64.webp",
@@ -2963,18 +2963,18 @@
                 "source": "https://commons.wikimedia.org/wiki/File:Solanum_melongena.png"
               },
               {
-                "view": "leaf",
-                "author": "Wee Hong",
-                "licence": "CC BY-SA 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-                "source": "https://commons.wikimedia.org/wiki/File:Leaf_of_Solanum_melongena.jpg"
-              },
-              {
                 "view": "stem",
                 "author": "Michael Bemmerl",
                 "licence": "CC BY 3.0 DE",
                 "licenceUrl": "https://creativecommons.org/licenses/by/3.0/de/deed.en",
                 "source": "https://commons.wikimedia.org/wiki/File:Four_solanum_melongena_seedlings.jpg"
+              },
+              {
+                "view": "leaf",
+                "author": "Joydeep",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Solanum_melongena_leaf_03_09_2012.jpg"
               }
             ],
             "plant": {
@@ -2990,10 +2990,10 @@
               "flip": false
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/d6517d02.webp",
-              "small": "/images/inspection/module-2/c/d6517d02-s.webp",
-              "w": 939,
-              "h": 939
+              "src": "/images/inspection/module-2/c/d41e3146.webp",
+              "small": "/images/inspection/module-2/c/d41e3146-s.webp",
+              "w": 1312,
+              "h": 1312
             },
             "stem": {
               "src": "/images/inspection/module-2/c/648833d7.webp",
@@ -3450,10 +3450,10 @@
               "flip": false
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/be7c0a8e.webp",
-              "small": "/images/inspection/module-2/c/be7c0a8e-s.webp",
-              "w": 1156,
-              "h": 1156
+              "src": "/images/inspection/module-2/c/cc44fd5b.webp",
+              "small": "/images/inspection/module-2/c/cc44fd5b-s.webp",
+              "w": 1600,
+              "h": 1600
             },
             "stem": {
               "src": "/images/inspection/module-2/c/f3b2a2d0.webp",
@@ -3473,11 +3473,11 @@
             "spots": [
               {
                 "id": "h1",
-                "x": 42,
-                "y": 54.3,
-                "r": 25,
-                "rx": 21.9,
-                "ry": 25,
+                "x": 43,
+                "y": 43,
+                "r": 14,
+                "rx": 12,
+                "ry": 30,
                 "look": "necrotic-edge",
                 "minZoom": 1
               }
@@ -3520,18 +3520,18 @@
                 "source": "https://www.inaturalist.org/observations/275434427"
               },
               {
-                "view": "leaf",
-                "author": "Donald Groth, Louisiana State University AgCenter, Bugwood.org",
-                "licence": "CC BY 3.0 US",
-                "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
-                "source": "https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg"
-              },
-              {
                 "view": "stem",
                 "author": "Desmanthus4food",
                 "licence": "CC BY-SA 3.0 US",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/deed.en",
                 "source": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG"
+              },
+              {
+                "view": "leaf",
+                "author": "Donald Groth, Louisiana State University AgCenter, Bugwood.org",
+                "licence": "CC BY 3.0 US",
+                "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+                "source": "https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg"
               }
             ],
             "plant": {
@@ -3547,10 +3547,10 @@
               "flip": false
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/f0f2ee31.webp",
-              "small": "/images/inspection/module-2/c/f0f2ee31-s.webp",
-              "w": 962,
-              "h": 962
+              "src": "/images/inspection/module-2/c/ab2b01a2.webp",
+              "small": "/images/inspection/module-2/c/ab2b01a2-s.webp",
+              "w": 1219,
+              "h": 1219
             },
             "stem": {
               "src": "/images/inspection/module-2/c/5e19be64.webp",
@@ -3585,18 +3585,18 @@
                 "source": "https://www.inaturalist.org/observations/275434427"
               },
               {
-                "view": "leaf",
-                "author": "余世文",
-                "licence": "CC0 1.0",
-                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-                "source": "https://www.inaturalist.org/observations/275434427"
-              },
-              {
                 "view": "stem",
                 "author": "Desmanthus4food",
                 "licence": "CC BY-SA 3.0 US",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/deed.en",
                 "source": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG"
+              },
+              {
+                "view": "leaf",
+                "author": "Вячеслав Юсупов, some rights reserved (CC BY)",
+                "licence": "CC BY 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+                "source": "https://www.inaturalist.org/photos/334082074"
               }
             ],
             "plant": {
@@ -3612,10 +3612,10 @@
               "flip": true
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/08f05ffe.webp",
-              "small": "/images/inspection/module-2/c/08f05ffe-s.webp",
-              "w": 921,
-              "h": 921
+              "src": "/images/inspection/module-2/c/1d17f7b7.webp",
+              "small": "/images/inspection/module-2/c/1d17f7b7-s.webp",
+              "w": 1365,
+              "h": 1365
             },
             "stem": {
               "src": "/images/inspection/module-2/c/5e19be64.webp",
@@ -3867,10 +3867,10 @@
               "flip": true
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/3001aff2.webp",
-              "small": "/images/inspection/module-2/c/3001aff2-s.webp",
-              "w": 1156,
-              "h": 1156
+              "src": "/images/inspection/module-2/c/4708d54b.webp",
+              "small": "/images/inspection/module-2/c/4708d54b-s.webp",
+              "w": 1600,
+              "h": 1600
             },
             "stem": {
               "src": "/images/inspection/module-2/c/f3b2a2d0.webp",
@@ -3970,18 +3970,18 @@
                 "source": "https://commons.wikimedia.org/wiki/File:Mango_sprout.jpg"
               },
               {
-                "view": "leaf",
-                "author": "Elayabharathi Saravanan",
-                "licence": "CC BY-SA 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-                "source": "https://commons.wikimedia.org/wiki/File:Mango_leaf_2.jpg"
-              },
-              {
                 "view": "stem",
                 "author": "Cold surfer",
                 "licence": "CC BY-SA 3.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
                 "source": "https://commons.wikimedia.org/wiki/File:Mangoseed4tree.jpg"
+              },
+              {
+                "view": "leaf",
+                "author": "Forest &amp; Kim Starr",
+                "licence": "CC BY 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Starr_080117-2182_Mangifera_indica.jpg"
               }
             ],
             "plant": {
@@ -3997,10 +3997,10 @@
               "flip": false
             },
             "leaf": {
-              "src": "/images/inspection/module-2/c/b2af7237.webp",
-              "small": "/images/inspection/module-2/c/b2af7237-s.webp",
-              "w": 960,
-              "h": 960
+              "src": "/images/inspection/module-2/c/301fe3f3.webp",
+              "small": "/images/inspection/module-2/c/301fe3f3-s.webp",
+              "w": 1600,
+              "h": 1600
             },
             "stem": {
               "src": "/images/inspection/module-2/c/060e3658.webp",

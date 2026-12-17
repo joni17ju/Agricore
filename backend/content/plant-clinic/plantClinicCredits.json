@@ -1,0 +1,1275 @@
+{
+  "note": "Module 2 Plant Clinic photo credits: every photo file, what it shows, its source, author and licence. Server side only (it names the answers).",
+  "photos": [
+    {
+      "file": "/images/inspection/module-2/c/02593f1a.webp",
+      "view": "leaf",
+      "source": "https://www.inaturalist.org/photos/476534311",
+      "author": "zebedeugalinha, some rights reserved (CC BY)",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "usedBy": [
+        {
+          "level": 4,
+          "plant": "Tomato B",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/1d17f7b7.webp",
+      "view": "leaf",
+      "source": "https://www.inaturalist.org/photos/334082074",
+      "author": "Вячеслав Юсупов, some rights reserved (CC BY)",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "usedBy": [
+        {
+          "level": 5,
+          "plant": "Rice B",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/203dd16a.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_clorosis.jpg",
+      "author": "Dacnoh",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "usedBy": [
+        {
+          "level": 2,
+          "plant": "Pepper B",
+          "symptom": "zinc-deficiency"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/24810690.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Ralstonis_wilt_symptom.jpg",
+      "author": "Clemson University, USDA Cooperative Extension Slide Series",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "usedBy": [
+        {
+          "level": 2,
+          "plant": "Tomato A",
+          "symptom": "bacterial-wilt"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/28403620.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Zucchini_Echter-Mehltau_Schlaghecken.jpg",
+      "author": "Schlaghecken Josef",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "usedBy": [
+        {
+          "level": 3,
+          "plant": "Cucumber B",
+          "symptom": "powdery-mildew"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/2d54e6e5.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_clorosis.jpg",
+      "author": "Dacnoh",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "usedBy": [
+        {
+          "level": 1,
+          "plant": "Pepper",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/2f7abd35.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Mr._Stripey_Heirloom_Tomato_leaf.jpg",
+      "author": "Henry Heatly from Chicago, United States of America",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "usedBy": [
+        {
+          "level": 2,
+          "plant": "Tomato B",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/301fe3f3.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Starr_080117-2182_Mangifera_indica.jpg",
+      "author": "Forest &amp; Kim Starr",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "usedBy": [
+        {
+          "level": 5,
+          "plant": "Mango",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/30509d88.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Helminthosporium_oryzae_at_Oryza_sativa_(01).jpg",
+      "author": "William M. Brown Jr., Bugwood.org",
+      "license": "CC BY 3.0 US",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+      "usedBy": [
+        {
+          "level": 3,
+          "plant": "Rice A",
+          "symptom": "rice-brown-spot"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/3d249f9d.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg",
+      "author": "Schlaghecken Josef",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "usedBy": [
+        {
+          "level": 4,
+          "plant": "Pepper A",
+          "symptom": "sunscald"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/4708d54b.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Leaf_of_a_banana_tree.jpg",
+      "author": "Pkraemer",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "usedBy": [
+        {
+          "level": 5,
+          "plant": "Banana D (Cavendish)",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/4c44e443.webp",
+      "view": "leaf",
+      "source": "https://www.inaturalist.org/observations/181404426",
+      "author": "Jan Sheppard",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "usedBy": [
+        {
+          "level": 1,
+          "plant": "Bean B",
+          "symptom": "bean-rust"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/564737fa.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Pepper_infected_with_the_tomato_chlorotic_spot_virus_(TCSV)_used_by_U_S_Department_of_Agriculture_(USDA)_Agricultural_Research_Service_(ARS)_scientists_from_the_U_S_Horticultural_Research_Laboratory,_in_Fort_(20210225-ARS-LSC-1552).jpg",
+      "author": "USDAgov",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "usedBy": [
+        {
+          "level": 2,
+          "plant": "Pepper A",
+          "symptom": "mosaic-virus"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/57e951f2.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Starr-090801-3514-Solanum_melongena-leaf-Olinda-Maui_(24877575671).jpg",
+      "author": "Forest and Kim Starr",
+      "license": "CC BY 3.0 US",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+      "usedBy": [
+        {
+          "level": 2,
+          "plant": "Eggplant",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/5bc90e0e.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Rice_blast_symptoms.jpg",
+      "author": "Donald Groth, Louisiana State University AgCenter, Bugwood.org",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "usedBy": [
+        {
+          "level": 5,
+          "plant": "Rice C (\"blast-resistant\")",
+          "symptom": "rice-blast"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/6433ad5c.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Ralstonis_wilt_symptom.jpg",
+      "author": "Clemson University, USDA Cooperative Extension Slide Series",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "usedBy": [
+        {
+          "level": 2,
+          "plant": "Tomato C",
+          "symptom": "water-stress"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/6dbf9cf6.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG",
+      "author": "Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you want to use this picture out of the Wik",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "usedBy": [
+        {
+          "level": 1,
+          "plant": "Tomato",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/72591076.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Sphaerotheca_fusca_on_Cucumber_leaves.jpg",
+      "author": "Rasbak",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "usedBy": [
+        {
+          "level": 3,
+          "plant": "Cucumber A",
+          "symptom": "powdery-mildew"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/773b4a71.webp",
+      "view": "leaf",
+      "source": "https://www.inaturalist.org/observations/180535915",
+      "author": "Senna Bryce Robeson",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "usedBy": [
+        {
+          "level": 4,
+          "plant": "Corn A",
+          "symptom": "corn-rust"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/81f7f738.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Tomate_Blatt_Kalimangel.jpg",
+      "author": "Goldlocki",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "usedBy": [
+        {
+          "level": 2,
+          "plant": "Tomato D",
+          "symptom": "root-knot"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/941aba34.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Tomato_late_blight_leaf_sporulating_lesions_1_(5816170621).jpg",
+      "author": "Scot Nelson from Honolulu, Hawaii, USA",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "usedBy": [
+        {
+          "level": 4,
+          "plant": "Tomato A",
+          "symptom": "late-blight"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/995fd2e7.webp",
+      "view": "leaf",
+      "source": "https://www.inaturalist.org/photos/234094096",
+      "author": "Joseph McPhail, some rights reserved (CC BY)",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "usedBy": [
+        {
+          "level": 3,
+          "plant": "Rice B",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/9d0845d4.webp",
+      "view": "leaf",
+      "source": "https://www.inaturalist.org/observations/330055544",
+      "author": "vinicius_s_domingues",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "usedBy": [
+        {
+          "level": 5,
+          "plant": "Calamansi",
+          "symptom": "citrus-canker"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/a14ee6fc.webp",
+      "view": "leaf",
+      "source": "https://www.inaturalist.org/photos/492154473",
+      "author": "Aditya Rao, some rights reserved (CC BY)",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "usedBy": [
+        {
+          "level": 4,
+          "plant": "Rice B",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/a813cffa.webp",
+      "view": "leaf",
+      "source": "https://www.inaturalist.org/observations/14531248",
+      "author": "Ira Gershenhorn",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "usedBy": [
+        {
+          "level": 1,
+          "plant": "Peanut B",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/ab2b01a2.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg",
+      "author": "Donald Groth, Louisiana State University AgCenter, Bugwood.org",
+      "license": "CC BY 3.0 US",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+      "usedBy": [
+        {
+          "level": 5,
+          "plant": "Rice A (\"resistant\")",
+          "symptom": "bacterial-leaf-blight"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/b2dfe41d.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Leaf_of_a_banana_tree.jpg",
+      "author": "Pkraemer",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "usedBy": [
+        {
+          "level": 5,
+          "plant": "Banana B (Cavendish)",
+          "symptom": "water-stress"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/b3ccb56a.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Starr-070906-8923-Capsicum_annuum-flowers_and_leaves-Kula_Ace_Hardware_and_Nursery-Maui_(24798902751).jpg",
+      "author": "Forest and Kim Starr",
+      "license": "CC BY 3.0 US",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+      "usedBy": [
+        {
+          "level": 3,
+          "plant": "Pepper",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/bb34a99d.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Cucumber_leave.jpg",
+      "author": "Mjeltsch",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "usedBy": [
+        {
+          "level": 3,
+          "plant": "Cucumber C",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/bdad5ba9.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Banana_(Variety-_Koa_e_Kea)-_Fusarium_wilt_(Panama_disease)_-_40318106271.jpg",
+      "author": "Plant pests and diseases",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "usedBy": [
+        {
+          "level": 5,
+          "plant": "Banana A (Cavendish)",
+          "symptom": "fusarium-wilt"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/c2cc7e7b.webp",
+      "view": "leaf",
+      "source": "https://www.inaturalist.org/observations/230990642",
+      "author": "Crap Fou",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "usedBy": [
+        {
+          "level": 1,
+          "plant": "Peanut A",
+          "symptom": "peanut-leaf-spot"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/c69c58d9.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Starr-080914-9918-Zea_mays-leaf-Makawao-Maui_(24899276416).jpg",
+      "author": "Forest and Kim Starr",
+      "license": "CC BY 3.0 US",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+      "usedBy": [
+        {
+          "level": 4,
+          "plant": "Corn B",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/cc44fd5b.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Banana-_Black_leaf_streak_(black_Sigatoka).jpg",
+      "author": "Plant pests and diseases",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "usedBy": [
+        {
+          "level": 5,
+          "plant": "Banana C (Lakatan)",
+          "symptom": "sigatoka"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/d177ac27.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg",
+      "author": "Datadoggieein",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "usedBy": [
+        {
+          "level": 1,
+          "plant": "Bean A",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/d41e3146.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Solanum_melongena_leaf_03_09_2012.jpg",
+      "author": "Joydeep",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "usedBy": [
+        {
+          "level": 4,
+          "plant": "Eggplant",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/edbd14e2.webp",
+      "view": "leaf",
+      "source": "https://www.inaturalist.org/observations/275434427",
+      "author": "余世文",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "usedBy": [
+        {
+          "level": 2,
+          "plant": "Rice B",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/edffd5f2.webp",
+      "view": "leaf",
+      "source": "https://www.inaturalist.org/observations/137280243",
+      "author": "Swarochi Tathagath",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "usedBy": [
+        {
+          "level": 3,
+          "plant": "Mango A",
+          "symptom": "anthracnose"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/f638e1e1.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Mango_leaf_2.jpg",
+      "author": "Elayabharathi Saravanan",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "usedBy": [
+        {
+          "level": 3,
+          "plant": "Mango B",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/fc59a4d4.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Starr-080914-9918-Zea_mays-leaf-Makawao-Maui_(24899276416).jpg",
+      "author": "Forest and Kim Starr",
+      "license": "CC BY 3.0 US",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+      "usedBy": [
+        {
+          "level": 5,
+          "plant": "Corn",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/fd3f819e.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg",
+      "author": "Donald Groth, Louisiana State University AgCenter, Bugwood.org",
+      "license": "CC BY 3.0 US",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+      "usedBy": [
+        {
+          "level": 4,
+          "plant": "Rice A",
+          "symptom": "bacterial-leaf-blight"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/07cbe9b7.webp",
+      "view": "plant",
+      "source": "https://commons.wikimedia.org/wiki/File:Dar_cucumber_seedling.jpg",
+      "author": "Philafrenzy",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "usedBy": [
+        {
+          "level": 3,
+          "plant": "Cucumber A",
+          "symptom": "powdery-mildew"
+        },
+        {
+          "level": 3,
+          "plant": "Cucumber B",
+          "symptom": "powdery-mildew"
+        },
+        {
+          "level": 3,
+          "plant": "Cucumber C",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/0c7a39be.webp",
+      "view": "plant",
+      "source": "https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg",
+      "author": "Ljiljana Sundać",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "usedBy": [
+        {
+          "level": 1,
+          "plant": "Tomato",
+          "symptom": "healthy"
+        },
+        {
+          "level": 2,
+          "plant": "Tomato A",
+          "symptom": "bacterial-wilt"
+        },
+        {
+          "level": 2,
+          "plant": "Tomato B",
+          "symptom": "healthy"
+        },
+        {
+          "level": 2,
+          "plant": "Tomato C",
+          "symptom": "water-stress"
+        },
+        {
+          "level": 2,
+          "plant": "Tomato D",
+          "symptom": "root-knot"
+        },
+        {
+          "level": 4,
+          "plant": "Tomato A",
+          "symptom": "late-blight"
+        },
+        {
+          "level": 4,
+          "plant": "Tomato B",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/0f996acf.webp",
+      "view": "plant",
+      "source": "https://www.inaturalist.org/observations/275434427",
+      "author": "余世文",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "usedBy": [
+        {
+          "level": 2,
+          "plant": "Rice B",
+          "symptom": "healthy"
+        },
+        {
+          "level": 3,
+          "plant": "Rice A",
+          "symptom": "rice-brown-spot"
+        },
+        {
+          "level": 3,
+          "plant": "Rice B",
+          "symptom": "healthy"
+        },
+        {
+          "level": 4,
+          "plant": "Rice A",
+          "symptom": "bacterial-leaf-blight"
+        },
+        {
+          "level": 4,
+          "plant": "Rice B",
+          "symptom": "healthy"
+        },
+        {
+          "level": 5,
+          "plant": "Rice A (\"resistant\")",
+          "symptom": "bacterial-leaf-blight"
+        },
+        {
+          "level": 5,
+          "plant": "Rice B",
+          "symptom": "healthy"
+        },
+        {
+          "level": 5,
+          "plant": "Rice C (\"blast-resistant\")",
+          "symptom": "rice-blast"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/12a1a347.webp",
+      "view": "plant",
+      "source": "https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg",
+      "author": "Schlaghecken Josef",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "usedBy": [
+        {
+          "level": 4,
+          "plant": "Pepper A",
+          "symptom": "sunscald"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/1ab20bfa.webp",
+      "view": "plant",
+      "source": "https://commons.wikimedia.org/wiki/File:Hungarian_wax_pepper_plant.jpg",
+      "author": "Jeff Kwapil",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "usedBy": [
+        {
+          "level": 1,
+          "plant": "Pepper",
+          "symptom": "healthy"
+        },
+        {
+          "level": 2,
+          "plant": "Pepper B",
+          "symptom": "zinc-deficiency"
+        },
+        {
+          "level": 3,
+          "plant": "Pepper",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/1bc9bf33.webp",
+      "view": "plant",
+      "source": "https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG",
+      "author": "Banana patrol (Wikimedia Commons user)",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "usedBy": [
+        {
+          "level": 5,
+          "plant": "Banana A (Cavendish)",
+          "symptom": "fusarium-wilt"
+        },
+        {
+          "level": 5,
+          "plant": "Banana B (Cavendish)",
+          "symptom": "water-stress"
+        },
+        {
+          "level": 5,
+          "plant": "Banana C (Lakatan)",
+          "symptom": "sigatoka"
+        },
+        {
+          "level": 5,
+          "plant": "Banana D (Cavendish)",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/43e63659.webp",
+      "view": "plant",
+      "source": "https://commons.wikimedia.org/wiki/File:Solanum_melongena.png",
+      "author": "Tiia Monto",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "usedBy": [
+        {
+          "level": 2,
+          "plant": "Eggplant",
+          "symptom": "healthy"
+        },
+        {
+          "level": 4,
+          "plant": "Eggplant",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/562f1fd9.webp",
+      "view": "plant",
+      "source": "https://commons.wikimedia.org/wiki/File:Mango_sprout.jpg",
+      "author": "SYFTV1",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "usedBy": [
+        {
+          "level": 3,
+          "plant": "Mango A",
+          "symptom": "anthracnose"
+        },
+        {
+          "level": 3,
+          "plant": "Mango B",
+          "symptom": "healthy"
+        },
+        {
+          "level": 5,
+          "plant": "Mango",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/5dca1c3f.webp",
+      "view": "plant",
+      "source": "https://commons.wikimedia.org/wiki/File:Pepper_infected_with_the_tomato_chlorotic_spot_virus_(TCSV)_used_by_U_S_Department_of_Agriculture_(USDA)_Agricultural_Research_Service_(ARS)_scientists_from_the_U_S_Horticultural_Research_Laboratory,_in_Fort_(20210225-ARS-LSC-1552).jpg",
+      "author": "USDAgov",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "usedBy": [
+        {
+          "level": 2,
+          "plant": "Pepper A",
+          "symptom": "mosaic-virus"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/653b4b1c.webp",
+      "view": "plant",
+      "source": "https://commons.wikimedia.org/wiki/File:Citrofortunella_mitis_001.JPG",
+      "author": "H. Zell",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "usedBy": [
+        {
+          "level": 5,
+          "plant": "Calamansi",
+          "symptom": "citrus-canker"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/d535727a.webp",
+      "view": "plant",
+      "source": "https://www.inaturalist.org/observations/334914399",
+      "author": "swords",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "usedBy": [
+        {
+          "level": 4,
+          "plant": "Corn A",
+          "symptom": "corn-rust"
+        },
+        {
+          "level": 4,
+          "plant": "Corn B",
+          "symptom": "healthy"
+        },
+        {
+          "level": 5,
+          "plant": "Corn",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/e052065b.webp",
+      "view": "plant",
+      "source": "https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg",
+      "author": "Datadoggieein",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "usedBy": [
+        {
+          "level": 1,
+          "plant": "Bean A",
+          "symptom": "healthy"
+        },
+        {
+          "level": 1,
+          "plant": "Bean B",
+          "symptom": "bean-rust"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/f1587541.webp",
+      "view": "plant",
+      "source": "https://commons.wikimedia.org/wiki/File:Groundnuts_farm.jpg",
+      "author": "Ibn Dagara",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "usedBy": [
+        {
+          "level": 1,
+          "plant": "Peanut A",
+          "symptom": "peanut-leaf-spot"
+        },
+        {
+          "level": 1,
+          "plant": "Peanut B",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/060e3658.webp",
+      "view": "stem",
+      "source": "https://commons.wikimedia.org/wiki/File:Mangoseed4tree.jpg",
+      "author": "Cold surfer",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "usedBy": [
+        {
+          "level": 3,
+          "plant": "Mango A",
+          "symptom": "anthracnose"
+        },
+        {
+          "level": 3,
+          "plant": "Mango B",
+          "symptom": "healthy"
+        },
+        {
+          "level": 5,
+          "plant": "Mango",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/347ec86a.webp",
+      "view": "stem",
+      "source": "https://commons.wikimedia.org/wiki/File:Cucumber_leaf.jpg",
+      "author": "Original uploader was ExplicitImplicity at en.wikipedia",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "usedBy": [
+        {
+          "level": 3,
+          "plant": "Cucumber A",
+          "symptom": "powdery-mildew"
+        },
+        {
+          "level": 3,
+          "plant": "Cucumber B",
+          "symptom": "powdery-mildew"
+        },
+        {
+          "level": 3,
+          "plant": "Cucumber C",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/5e19be64.webp",
+      "view": "stem",
+      "source": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG",
+      "author": "Desmanthus4food",
+      "license": "CC BY-SA 3.0 US",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/deed.en",
+      "usedBy": [
+        {
+          "level": 2,
+          "plant": "Rice B",
+          "symptom": "healthy"
+        },
+        {
+          "level": 3,
+          "plant": "Rice A",
+          "symptom": "rice-brown-spot"
+        },
+        {
+          "level": 3,
+          "plant": "Rice B",
+          "symptom": "healthy"
+        },
+        {
+          "level": 4,
+          "plant": "Rice A",
+          "symptom": "bacterial-leaf-blight"
+        },
+        {
+          "level": 4,
+          "plant": "Rice B",
+          "symptom": "healthy"
+        },
+        {
+          "level": 5,
+          "plant": "Rice A (\"resistant\")",
+          "symptom": "bacterial-leaf-blight"
+        },
+        {
+          "level": 5,
+          "plant": "Rice B",
+          "symptom": "healthy"
+        },
+        {
+          "level": 5,
+          "plant": "Rice C (\"blast-resistant\")",
+          "symptom": "rice-blast"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/5e55bbec.webp",
+      "view": "stem",
+      "source": "https://commons.wikimedia.org/wiki/File:Banana_(variety-_Koa_e%27_Kea)-_Fusarium_wilt_(Panama_disease).jpg",
+      "author": "Scot Nelson",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "usedBy": [
+        {
+          "level": 5,
+          "plant": "Banana A (Cavendish)",
+          "symptom": "fusarium-wilt"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/648833d7.webp",
+      "view": "stem",
+      "source": "https://commons.wikimedia.org/wiki/File:Four_solanum_melongena_seedlings.jpg",
+      "author": "Michael Bemmerl",
+      "license": "CC BY 3.0 DE",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/de/deed.en",
+      "usedBy": [
+        {
+          "level": 2,
+          "plant": "Eggplant",
+          "symptom": "healthy"
+        },
+        {
+          "level": 4,
+          "plant": "Eggplant",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/78498cbb.webp",
+      "view": "stem",
+      "source": "https://commons.wikimedia.org/wiki/File:Navy_Bean_Seed_to_Seedling_Germination.jpg",
+      "author": "B. Domangue",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "usedBy": [
+        {
+          "level": 1,
+          "plant": "Bean A",
+          "symptom": "healthy"
+        },
+        {
+          "level": 1,
+          "plant": "Bean B",
+          "symptom": "bean-rust"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/985d84fa.webp",
+      "view": "stem",
+      "source": "https://commons.wikimedia.org/wiki/File:Prop_roots_of_maize_J2.jpg",
+      "author": "Jamain",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "usedBy": [
+        {
+          "level": 4,
+          "plant": "Corn A",
+          "symptom": "corn-rust"
+        },
+        {
+          "level": 4,
+          "plant": "Corn B",
+          "symptom": "healthy"
+        },
+        {
+          "level": 5,
+          "plant": "Corn",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/9916888c.webp",
+      "view": "stem",
+      "source": "https://commons.wikimedia.org/wiki/File:Peanut_Nodules_2.jpg",
+      "author": "Deodandem",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "usedBy": [
+        {
+          "level": 1,
+          "plant": "Peanut A",
+          "symptom": "peanut-leaf-spot"
+        },
+        {
+          "level": 1,
+          "plant": "Peanut B",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/a99934ee.webp",
+      "view": "stem",
+      "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_2020-05-21_8784.jpg",
+      "author": "Salicyna",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "usedBy": [
+        {
+          "level": 1,
+          "plant": "Pepper",
+          "symptom": "healthy"
+        },
+        {
+          "level": 2,
+          "plant": "Pepper B",
+          "symptom": "zinc-deficiency"
+        },
+        {
+          "level": 2,
+          "plant": "Pepper A",
+          "symptom": "mosaic-virus"
+        },
+        {
+          "level": 3,
+          "plant": "Pepper",
+          "symptom": "healthy"
+        },
+        {
+          "level": 4,
+          "plant": "Pepper A",
+          "symptom": "sunscald"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/b82f169e.webp",
+      "view": "stem",
+      "source": "https://commons.wikimedia.org/wiki/File:Ralstonia_solanacearum_symptoms.jpg",
+      "author": "Clemson University, USDA Cooperative Extension Slide Series, Bugwood.org",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "usedBy": [
+        {
+          "level": 2,
+          "plant": "Tomato A",
+          "symptom": "bacterial-wilt"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/c6aafd0d.webp",
+      "view": "stem",
+      "source": "https://commons.wikimedia.org/wiki/File:Citrus_reticulata_in_flowerpot.jpg",
+      "author": "George Shuklin (talk)",
+      "license": "CC BY-SA 1.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/1.0",
+      "usedBy": [
+        {
+          "level": 5,
+          "plant": "Calamansi",
+          "symptom": "citrus-canker"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/f3b2a2d0.webp",
+      "view": "stem",
+      "source": "https://commons.wikimedia.org/wiki/File:Banana_corm.jpg",
+      "author": "Obsidian Soul",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "usedBy": [
+        {
+          "level": 5,
+          "plant": "Banana B (Cavendish)",
+          "symptom": "water-stress"
+        },
+        {
+          "level": 5,
+          "plant": "Banana C (Lakatan)",
+          "symptom": "sigatoka"
+        },
+        {
+          "level": 5,
+          "plant": "Banana D (Cavendish)",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/f612b2f4.webp",
+      "view": "stem",
+      "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling_roots.jpg",
+      "author": "AgroFidanishtjaHavolli",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "usedBy": [
+        {
+          "level": 1,
+          "plant": "Tomato",
+          "symptom": "healthy"
+        },
+        {
+          "level": 2,
+          "plant": "Tomato B",
+          "symptom": "healthy"
+        },
+        {
+          "level": 2,
+          "plant": "Tomato C",
+          "symptom": "water-stress"
+        },
+        {
+          "level": 4,
+          "plant": "Tomato A",
+          "symptom": "late-blight"
+        },
+        {
+          "level": 4,
+          "plant": "Tomato B",
+          "symptom": "healthy"
+        }
+      ]
+    },
+    {
+      "file": "/images/inspection/module-2/c/f6281ef4.webp",
+      "view": "stem",
+      "source": "https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_6949_Roots_of_tomato_plant_affected_with_rootknot_nematodes.jpg",
+      "author": "division, CSIRO",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "usedBy": [
+        {
+          "level": 2,
+          "plant": "Tomato D",
+          "symptom": "root-knot"
+        }
+      ]
+    }
+  ]
+}
