@@ -73,7 +73,9 @@ export default function InstructorDashboard() {
     }
   };
 
-  if (error && !data) return <ErrorState error={error} onRetry={reload} />;
+  // An answer without the dashboard's shape (an old server, a proxy page) shows the error state, never a blank page.
+  const isValid = !data || Boolean(data.kpis && data.options && data.table && data.attention);
+  if ((error && !data) || !isValid) return <ErrorState error={error ?? new Error('The dashboard could not be loaded. Please try again.')} onRetry={reload} />;
 
   const hasStudents = data && data.kpis.students > 0;
   const filtered = Boolean(filters.section || filters.module || filters.range !== 'all');
