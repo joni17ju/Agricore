@@ -33,11 +33,11 @@ export default function ModuleLessonsPage() {
   const { moduleId } = useParams();
   const { user } = useAuth();
   const canEdit = canManageCourseContent(user);
-  const isAdmin = isAdminUser(user);
+  const adminRole = isAdminUser(user);
   const toast = useToast();
   const navigate = useNavigate();
   const { data: structure, error, isLoading, reload } = useAsync(getCourseStructure, []);
-  const syllabus = useSyllabusContent(isAdmin, structure);
+  const syllabus = useSyllabusContent(adminRole, structure);
   const modulesPath = `${portalBase()}/course-content${syllabus.search}`;
   const [addOpen, setAddOpen] = useState(false);
   const [isReordering, setIsReordering] = useState(false);
@@ -92,7 +92,7 @@ export default function ModuleLessonsPage() {
       />
 
       <ModuleSharedInfo module={module} />
-      {isAdmin && <SyllabusContentNotice versions={syllabus.data} moduleId={moduleId} version={syllabus.version} />}
+      {adminRole && <SyllabusContentNotice versions={syllabus.data} moduleId={moduleId} version={syllabus.version} />}
       {!canEdit && <ContentManagedNote />}
 
       <Card title="Lessons" icon="file" actions={<StatusPill tone="green" icon={gameIcon(module.gameType)}>{gameLabel}</StatusPill>}>

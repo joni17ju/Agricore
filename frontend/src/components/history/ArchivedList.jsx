@@ -8,7 +8,7 @@ import { listArchivedMissions, unarchiveMission } from '../../services/missionSe
 import { formatWhen } from '../instructor/EditorLine.jsx';
 import HistoryDrawer from './HistoryDrawer.jsx';
 import { ConfirmDialog } from '../common/Modal.jsx';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { sessionClaims } from '../../utils/sessionClaims.js';
 
 /**
  * Archived lessons of a module (kind "lesson" with moduleId), archived
@@ -22,8 +22,8 @@ const titleOf = (item) => item.title ?? item.scenarioData?.title ?? 'Mission lev
 
 export default function ArchivedList({ kind, moduleId, lessonId, onChanged, bare = false, refreshKey = 0 }) {
   const toast = useToast();
-  const { user } = useAuth();
-  const isAdmin = user?.role === 'admin';
+  const user = sessionClaims();
+  const adminRole = user?.role === 'admin';
   const [purge, setPurge] = useState(null);
   const [items, setItems] = useState([]);
   const [shown, setShown] = useState(false);
@@ -91,7 +91,7 @@ export default function ArchivedList({ kind, moduleId, lessonId, onChanged, bare
             <span className="row">
               {kind !== 'mission' && <Button className="touch-44" variant="ghost" size="sm" icon="clock" onClick={() => setHistory(item)}>History</Button>}
               <Button className="touch-44" variant="secondary" size="sm" icon="undo" onClick={() => bringBack(item)} isLoading={busy === item._id}>Restore</Button>
-              {isAdmin && kind !== 'mission' && <Button className="touch-44" variant="ghost" size="sm" icon="trash" onClick={() => setPurge(item)}>Delete for good</Button>}
+              {adminRole && kind !== 'mission' && <Button className="touch-44" variant="ghost" size="sm" icon="trash" onClick={() => setPurge(item)}>Delete for good</Button>}
             </span>
           </li>
         ))}

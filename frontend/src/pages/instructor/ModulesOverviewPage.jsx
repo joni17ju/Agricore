@@ -171,7 +171,7 @@ export default function ModulesOverviewPage() {
         title="Course Content"
         subtitle="Modules, lessons and missions. Browse the shared course or the curriculum mapped to a syllabus version."
       />
-      <CourseContentTabBar value={tab} onChange={setTab} isAdmin={canEdit}
+      <CourseContentTabBar value={tab} onChange={setTab} adminRole={canEdit}
         counts={{ modules: structure.length, lessons: structure.reduce((n, e) => n + e.lessons.length, 0), missions: structure.reduce((n, e) => n + e.lessons.reduce((m, l) => m + l.missions.length, 0), 0) }} />
       {tab === 'lessons' && <LessonsTab structure={structure} />}
       {tab === 'missions' && <MissionsTab structure={structure} />}

@@ -7,7 +7,7 @@ import { listSyllabusVersions } from '../../services/syllabusService.js';
 import { LoadingState, StatusPill } from '../common/Display.jsx';
 import LessonDocument from '../common/lesson/LessonDocument.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { sessionClaims } from '../../utils/sessionClaims.js';
 import { getVersion, listVersions, restoreVersion } from '../../services/historyService.js';
 import { RoleBadge, formatWhen } from '../instructor/EditorLine.jsx';
 import { FOUR_A_STAGES } from '../../constants/fourAs.js';
@@ -58,8 +58,8 @@ export default function HistoryDrawer({ isOpen, onClose, kind, id, title, canRes
  */
 export function VersionsPanel({ active = true, kind, id, canRestore = true, onRestored }) {
   const toast = useToast();
-  const { user } = useAuth();
-  const isAdmin = user?.role === 'admin';
+  const user = sessionClaims();
+  const adminRole = user?.role === 'admin';
   const [versions, setVersions] = useState(null);
   const [error, setError] = useState('');
   const [selected, setSelected] = useState(null);
@@ -73,13 +73,13 @@ export function VersionsPanel({ active = true, kind, id, canRestore = true, onRe
     if (!confirm) return undefined;
     let live = true;
     // Syllabus versions are an admin area: an instructor restores without that list.
-    if (!isAdmin) { setImpact({ data: [] }); return undefined; }
+    if (!adminRole) { setImpact({ data: [] }); return undefined; }
     listSyllabusVersions().then(
       (data) => { if (live) setImpact({ data }); },
       (error) => { if (live) setImpact({ error }); },
     );
     return () => { live = false; };
-  }, [confirm, isAdmin]);
+  }, [confirm, adminRole]);
 
   const load = useCallback(async () => {
     setError('');
@@ -170,10 +170,10 @@ export function VersionsPanel({ active = true, kind, id, canRestore = true, onRe
             {!isCurrent && (
               <Button variant={mode === 'compare' ? 'primary' : 'secondary'} size="sm" icon="layers" onClick={() => setMode('compare')} aria-pressed={mode === 'compare'}>Compare</Button>
             )}
-            {canRestore && !isCurrent && !isAdmin && String(selected.editedBy) !== String(user?._id) && (
+            {canRestore && !isCurrent && !adminRole && String(selected.editedBy) !== String(user?.id) && (
               <span className="text-sm text-muted">You can restore only versions you saved. Ask the administrator for this one.</span>
             )}
-            {canRestore && !isCurrent && (isAdmin || String(selected.editedBy) === String(user?._id)) && (
+            {canRestore && !isCurrent && (adminRole || String(selected.editedBy) === String(user?.id)) && (
               <Button variant="secondary" size="sm" icon="refresh" onClick={() => setConfirm(true)}>Restore</Button>
             )}
           </div>
@@ -218,7 +218,7 @@ export function VersionsPanel({ active = true, kind, id, canRestore = true, onRe
         </>}
       >
         <p className="text-muted">Restore this content as a new revision.</p>
-        {impact?.data ? (isAdmin ? <SyllabusContentNotice versions={impact.data} moduleId={kind === 'module' ? id : undefined} lessonId={kind === 'lesson' ? id : undefined} /> : null)
+        {impact?.data ? (adminRole ? <SyllabusContentNotice versions={impact.data} moduleId={kind === 'module' ? id : undefined} lessonId={kind === 'lesson' ? id : undefined} /> : null)
           : <p role="status">{impact?.error ? 'Could not load affected versions and batches. Close the dialog and try again.' : 'Loading affected versions and batches…'}</p>}
       </Modal>
     </>

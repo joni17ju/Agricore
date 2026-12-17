@@ -8,7 +8,7 @@ import { portalBase } from '../../utils/portalBase.js';
 /** Tab names inside Course Content. "rules" is for the administrator only. */
 export const COURSE_CONTENT_TABS = ['modules', 'lessons', 'missions', 'rules'];
 
-export function CourseContentTabBar({ value, onChange, isAdmin, counts }) {
+export function CourseContentTabBar({ value, onChange, adminRole, counts }) {
   return (
     <Tabs
       label="Course Content sections"
@@ -18,7 +18,7 @@ export function CourseContentTabBar({ value, onChange, isAdmin, counts }) {
         { value: 'modules', label: 'Modules', icon: 'folder', count: counts.modules },
         { value: 'lessons', label: 'Lessons', icon: 'file', count: counts.lessons },
         { value: 'missions', label: 'Missions', icon: 'target', count: counts.missions },
-        isAdmin && { value: 'rules', label: 'Game rules', icon: 'settings' },
+        adminRole && { value: 'rules', label: 'Game rules', icon: 'settings' },
       ].filter(Boolean)}
     />
   );

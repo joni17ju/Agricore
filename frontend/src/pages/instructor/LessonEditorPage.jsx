@@ -74,9 +74,9 @@ export default function LessonEditorPage() {
   const { moduleId, lessonId } = useParams();
   const { user } = useAuth();
   const canEdit = canManageCourseContent(user);
-  const isAdmin = isAdminUser(user);
+  const adminRole = isAdminUser(user);
   const { data: structure, error, isLoading, reload } = useAsync(getCourseStructure, []);
-  const syllabus = useSyllabusContent(isAdmin, structure);
+  const syllabus = useSyllabusContent(adminRole, structure);
   const toast = useToast();
   const navigate = useNavigate();
   const modulesPath = `${portalBase()}/course-content${syllabus.search}`;
@@ -111,7 +111,7 @@ export default function LessonEditorPage() {
 
   return (
     <div className="page">
-      {isAdmin && <SyllabusContentNotice versions={syllabus.data} moduleId={moduleId} lessonId={lessonId} version={syllabus.version} />}
+      {adminRole && <SyllabusContentNotice versions={syllabus.data} moduleId={moduleId} lessonId={lessonId} version={syllabus.version} />}
       <LessonWorkspace
         key={lessonEntry.lesson._id}
         structure={curriculum}
