@@ -32,7 +32,7 @@ import {
 
 export const RANGES = Object.freeze({ '7d': 7, '30d': 30, all: null });
 export const PAGE_SIZE = 10;
-export const SORTS = ['status', 'name', 'section', 'progress', 'score', 'passed', 'lastActive'];
+export const SORTS = ['status', 'name', 'section', 'progress', 'score', 'passed', 'lastActive', 'firstTry', 'attempts', 'xp'];
 const RETEACH_GAP = 10;
 const FEW_STUDENTS = 5;
 const ACTIVITY_DAYS = 30;
@@ -58,7 +58,7 @@ export function isTestAccount(user) {
 export async function loadPublishedCourse() {
   const [modules, lessons, missions] = await Promise.all([
     Module.find().select('moduleNumber title gameType').sort({ moduleNumber: 1 }).lean(),
-    Lesson.find({ isPublished: { $ne: false } }).select('moduleId lessonNumber title').sort({ moduleId: 1, lessonNumber: 1 }).lean(),
+    Lesson.find({ isPublished: { $ne: false } }).select('moduleId lessonNumber title contentFormat').sort({ moduleId: 1, lessonNumber: 1 }).lean(),
     Mission.find(PLAYABLE).select('lessonId moduleId levelNumber title gameType maxXP').lean(),
   ]);
   const withLessons = new Set(lessons.map((l) => String(l.moduleId)));
@@ -78,8 +78,14 @@ export async function loadPublishedCourse() {
 }
 
 /** The instructor's sections (with the batch name), checked against an optional chosen one. */
+/** The sections a user looks after: an instructor's own sections; the administrator sees every section. */
+export async function scopeSectionIds(user) {
+  if (user.role === 'admin') return (await Section.find().select('_id').lean()).map((s) => String(s._id));
+  return sectionIdsOf(user);
+}
+
 export async function instructorSections(instructor, sectionId) {
-  const ids = await sectionIdsOf(instructor);
+  const ids = await scopeSectionIds(instructor);
   const sections = await withBatchName(
     await Section.find({ _id: { $in: ids } }).select('sectionName termId joinPasswordIsTemporary requireSectionPassword').sort({ sectionName: 1 }).lean(),
   );
@@ -104,7 +110,7 @@ export async function countedStudents(sectionIds) {
 export async function analyzeClass({ students, sections, course, moduleId = null, range = 'all', now = new Date() }) {
   const studentIds = students.map((s) => s._id);
   const [attempts, progress] = await Promise.all([
-    MissionAttempt.find({ studentId: { $in: studentIds } }).select('studentId missionId score isPassed attemptedAt').lean(),
+    MissionAttempt.find({ studentId: { $in: studentIds } }).select('studentId missionId score isPassed attemptedAt xpEarned').lean(),
     Progress.find({ studentId: { $in: studentIds } }).select('studentId lessonId status').lean(),
   ]);
   const hiddenBySection = new Map(
@@ -143,6 +149,7 @@ export async function analyzeClass({ students, sections, course, moduleId = null
     const scopedAttempts = own.filter((a) => inModule(a.missionId) && inRange(a.attemptedAt));
     const done = scopedLessons.filter((l) => chain.completedLessons.has(String(l._id))).length;
     const passedScoped = new Set(scopedAttempts.filter((a) => a.isPassed).map((a) => String(a.missionId)));
+    const firsts = [...firstByMission(scopedAttempts).values()];
     return {
       student,
       section: sectionById.get(String(student.sectionId)) ?? null,
@@ -156,6 +163,9 @@ export async function analyzeClass({ students, sections, course, moduleId = null
       averageScore: round(average([...bestByMission(scopedAttempts).values()].map((a) => a.score))),
       missionsPassed: passedScoped.size,
       missionsTotal: scopedMissions.length,
+      firstTryPassRate: percent(firsts.filter((a) => a.isPassed).length, firsts.length),
+      attemptsCount: scopedAttempts.length,
+      xp: own.reduce((sum, a) => sum + (a.xpEarned ?? 0), 0),
       lastActiveAt,
       attempts: own,
       scopedAttempts,
@@ -263,6 +273,9 @@ export function sortRows(rows, sort = 'status', dir = 'asc') {
     score: (r) => nullsLast(r.averageScore, dir),
     passed: (r) => r.missionsPassed,
     lastActive: (r) => nullsLast(r.lastActiveAt ? new Date(r.lastActiveAt).getTime() : null, dir),
+    firstTry: (r) => nullsLast(r.firstTryPassRate, dir),
+    attempts: (r) => r.attemptsCount,
+    xp: (r) => r.xp,
   }[sort];
   const list = [...rows];
   if (sort === 'status' || !SORTS.includes(sort)) return dir === 'desc' ? list.sort(comparePriority).reverse() : list.sort(comparePriority);
@@ -300,6 +313,12 @@ export function tableRow(row) {
     averageScore: row.averageScore,
     missionsPassed: row.missionsPassed,
     missionsTotal: row.missionsTotal,
+    firstTryPassRate: row.firstTryPassRate,
+    attempts: row.attemptsCount,
+    xp: row.xp,
+    initials: initialsOf(row.student),
+    avatarColor: avatarColorOf(row.student._id),
+    avatar: row.avatar ?? null,
     lastActiveAt: row.lastActiveAt,
     daysInactive: row.course.daysInactive,
     status: row.status,
@@ -329,19 +348,56 @@ export function normalizeQuery(query = {}) {
   };
 }
 
-/** Everything the dashboard shows for the chosen filters. */
-export async function buildClassDashboard(instructor, rawQuery = {}, now = new Date()) {
+/** Two letters for the initials circle. */
+export const initialsOf = (u) => `${(u?.firstName ?? '').trim()[0] ?? ''}${(u?.lastName ?? '').trim()[0] ?? ''}`.toUpperCase() || '?';
+
+/** A stable color (0 to 7) for a student's initials circle, from the id, so it never changes between pages. */
+export function avatarColorOf(id) {
+  const text = String(id ?? '');
+  let hash = 0;
+  for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+  return hash % 8;
+}
+
+/** The address of a student's picture (served by GET /api/students/:id/avatar), or null without one. */
+export const avatarPathOf = (id, updatedAt) => `/students/${id}/avatar?v=${new Date(updatedAt ?? 0).getTime()}`;
+
+/** Adds the picture address to the rows that have a picture (only those rows are looked up). */
+export async function withAvatars(rows) {
+  const ids = rows.map((r) => r.student._id);
+  if (!ids.length) return rows;
+  const has = await User.find({ _id: { $in: ids }, avatarUrl: { $nin: [null, ''] } }).select('_id updatedAt').lean();
+  const byId = new Map(has.map((u) => [String(u._id), avatarPathOf(u._id, u.updatedAt)]));
+  return rows.map((r) => ({ ...r, avatar: byId.get(String(r.student._id)) ?? null }));
+}
+
+/**
+ * The students in the user's scope for the filters, in the table's order (filters, search and
+ * sort applied). Shared by the Class Dashboard, Student Performance and the panel's arrows.
+ */
+export async function orderedClassRows(user, rawQuery = {}, now = new Date()) {
   const query = normalizeQuery(rawQuery);
-  const [{ sections, scoped }, course, scope] = await Promise.all([
-    instructorSections(instructor, query.sectionId),
-    loadPublishedCourse(),
-    requestScope(instructor),
-  ]);
+  const [{ sections, scoped }, course] = await Promise.all([instructorSections(user, query.sectionId), loadPublishedCourse()]);
   if (query.moduleId && !course.modulesById.has(query.moduleId)) query.moduleId = null;
   const students = await countedStudents(scoped.map((s) => s._id));
   const { rows } = await analyzeClass({ students, sections: scoped, course, moduleId: query.moduleId, range: query.range, now });
-  const pendingCount = (await User.find({ role: 'student', status: 'pending' }).select('sectionId').lean())
-    .filter((u) => scope.allows(u.sectionId)).length;
+  return { query, sections, scoped, course, rows, ordered: sortRows(searchRows(filterRows(rows, query), query.q), query.sort, query.dir) };
+}
+
+/** Pending requests the user may handle (the administrator sees all). */
+async function pendingRequestCount(user) {
+  const pending = await User.find({ role: 'student', status: 'pending' }).select('sectionId').lean();
+  if (user.role === 'admin') return pending.length;
+  const scope = await requestScope(user);
+  return pending.filter((u) => scope.allows(u.sectionId)).length;
+}
+
+/** Everything the dashboard shows for the chosen filters. */
+export async function buildClassDashboard(instructor, rawQuery = {}, now = new Date()) {
+  const [{ query, sections, scoped, course, rows, ordered }, pendingCount] = await Promise.all([
+    orderedClassRows(instructor, rawQuery, now),
+    pendingRequestCount(instructor),
+  ]);
 
   const count = (status) => rows.filter((r) => r.status === status).length;
   const statusCounts = Object.fromEntries(Object.values(STATUS).map((s) => [s, count(s)]));
@@ -387,7 +443,7 @@ export async function buildClassDashboard(instructor, rawQuery = {}, now = new D
     activity.push({ date: dayKey(day), active });
   }
 
-  const tableAll = sortRows(searchRows(filterRows(rows, query), query.q), query.sort, query.dir);
+  const tableAll = ordered;
   const pages = Math.max(1, Math.ceil(tableAll.length / PAGE_SIZE));
   const page = Math.min(query.page, pages);
 
@@ -412,7 +468,7 @@ export async function buildClassDashboard(instructor, rawQuery = {}, now = new D
     lessons: lessonsToReteach(stats),
     activity,
     table: {
-      rows: tableAll.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(tableRow),
+      rows: (await withAvatars(tableAll.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE))).map(tableRow),
       total: tableAll.length,
       page,
       pageSize: PAGE_SIZE,

@@ -129,6 +129,7 @@ export function curriculumChain({ modules, lessons, missions, lessonsById, passe
       totalLevels: orderedLevels.length,
       passedLevels: orderedLevels.filter((mission) => passed.has(String(mission._id))).length,
       isCleared: hasLessons && isCleared,
+      isUnlocked: moduleUnlocked,
     });
     previousModuleCleared = hasLessons ? isCleared : previousModuleCleared;
   }

@@ -26,6 +26,7 @@ export const NOTIFICATION_TYPES = Object.freeze({
   ACCOUNT_REQUEST: 'account-request',
   ACCOUNT_APPROVED: 'account-approved',
   ACCOUNT_READY: 'account-ready',
+  REMINDER: 'reminder',
 });
 
 const notificationSchema = new Schema(

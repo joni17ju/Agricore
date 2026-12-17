@@ -12,7 +12,8 @@ import { studentSyllabusScope } from './studentSyllabus.js';
 
 export const GATE_MESSAGE = 'Read the whole module to unlock this mission.';
 
-const isRead = (lesson, row) => {
+/** Whether one lesson counts as read (the rule above). Also used by the student detail panel. */
+export const isLessonRead = (lesson, row) => {
   if (!row) return false;
   // A lesson finished before (for example before it moved to the 4 A's) stays read.
   if (row.status === 'completed') return true;
@@ -28,7 +29,7 @@ export async function moduleReading(student, moduleId) {
   const lessons = syllabus ? all.filter((lesson) => syllabus.lessonIds.has(String(lesson._id))) : all;
   const rows = await Progress.find({ studentId: student._id, lessonId: { $in: lessons.map((l) => l._id) } }).select('lessonId status fourAStages').lean();
   const byLesson = new Map(rows.map((row) => [String(row.lessonId), row]));
-  const unread = lessons.filter((lesson) => !isRead(lesson, byLesson.get(String(lesson._id))));
+  const unread = lessons.filter((lesson) => !isLessonRead(lesson, byLesson.get(String(lesson._id))));
   return {
     read: lessons.length - unread.length,
     total: lessons.length,
