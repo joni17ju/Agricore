@@ -47,11 +47,11 @@ describe('Plant Clinic rules and content', () => {
     assert.equal(a, b);
   });
 
-  test('5 levels, one per lesson topic, all valid: 5 to 10 plants, 2 to 4 requests, the microscope from level 3, a symptom only seen at 20× in each', () => {
+  test('5 levels, one per lesson topic, all valid: 5 to 10 plants, 2 to 4 requests, the microscope from level 3, a symptom only seen zoomed in (2× or more) in each', () => {
     assert.equal(CONTENT.levels.length, 5);
     assert.deepEqual(CONTENT.lessonNumbers, [1, 3, 4, 5, 6]);
     for (const level of CONTENT.levels) {
-      assert.ok(level.plants.some((p) => p.findings.some((f) => p.art.spots.find((x) => x.id === f.spot)?.minZoom === 20)), `${level.title}: a 20× symptom`);
+      assert.ok(level.plants.some((p) => p.findings.some((f) => p.art.spots.find((x) => x.id === f.spot)?.minZoom >= 2)), `${level.title}: a symptom only seen zoomed in`);
       for (const p of level.plants) for (const t of Object.keys(p.tools ?? {})) assert.ok(['scope', 'stem', 'microscope', 'notes'].includes(t), `${p.tag}: only the four tools (${t})`);
       for (const q of level.requests) assert.ok(q.history, `${q.id}: a field history`);
     }

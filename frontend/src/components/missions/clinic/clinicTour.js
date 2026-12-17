@@ -140,7 +140,7 @@ export function buildClinicTour({ level, data, mode }) {
     { id: 'stage', target: 'stage', title: 'The examination table', text: 'The plant you pick goes on this round table, nice and big, so you can examine it.' },
     { id: 'tools', target: 'tools', before: () => document.querySelector('[data-tour="tools"]')?.scrollIntoView({ block: 'center' }), title: 'Your tools', text: 'Five tools, each showing a different kind of clue. The dots show how many uses are left in the level, so choose tools that fit the problem. (Practice uses are free.)' },
     {
-      id: 'scope', target: 'tool-scope', title: 'Closer Inspection', text: 'The zoom scope looks at a leaf from 1× up to 20×. Some symptoms are too small to see until you zoom in, so a leaf can look healthy at first. It has no limit.',
+      id: 'scope', target: 'tool-scope', title: 'Closer Inspection', text: 'The zoom scope shows a real leaf photo. Drag it, and zoom from 1× up to 4×. Some symptoms are too small to see until you zoom in, so a leaf can look healthy at first. It has no limit.',
       wait: { prompt: 'Press Zoom (Closer Inspection).', done: (c) => c.tool === 'scope' && c.selected === PRACTICE_ID, showMe: (c) => c.useTool('scope') },
     },
     {

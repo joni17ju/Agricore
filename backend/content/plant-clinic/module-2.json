@@ -172,7 +172,7 @@
             }
           ],
           "tools": {
-            "scope": "Brown, roughly round spots with a yellow ring (halo) around each. Zoom in: a young spot is starting near the top. At 20× tiny dark tufts show in the spots: spores of the fungus (a sign).",
+            "scope": "Brown, roughly round spots with a yellow ring (halo) around each. Zoom in: a young spot is starting near the top. Zoomed in, tiny dark tufts show in the spots: spores of the fungus (a sign).",
             "stem": {
               "text": "The stem is firm and clean inside; white, healthy roots with nitrogen nodules.",
               "visual": "healthy"
@@ -387,7 +387,7 @@
                 "rx": 12,
                 "ry": 12,
                 "look": "orange-pustule",
-                "minZoom": 20
+                "minZoom": 2
               }
             ]
           },
@@ -412,7 +412,7 @@
             }
           ],
           "tools": {
-            "scope": "Rust-brown, raised dots (pustules) all over the leaf. Zoom right in near the edge: the newest pustules need 20×. A rusty powder rubs off the pustules: spores of the rust fungus.",
+            "scope": "Rust-brown, raised dots (pustules) all over the leaf. Zoom right in near the edge: the newest pustules need a closer zoom. A rusty powder rubs off the pustules: spores of the rust fungus.",
             "stem": {
               "text": "Firm stem and white roots. Nothing unusual.",
               "visual": "healthy"
@@ -1146,7 +1146,7 @@
                 "rx": 8,
                 "ry": 8,
                 "look": "yellow-streak",
-                "minZoom": 20
+                "minZoom": 2
               }
             ]
           },
@@ -1653,7 +1653,7 @@
                 "rx": 9,
                 "ry": 9,
                 "look": "white-powder",
-                "minZoom": 20
+                "minZoom": 2
               }
             ]
           },
@@ -1827,7 +1827,7 @@
                 "rx": 8,
                 "ry": 8,
                 "look": "brown-spot",
-                "minZoom": 20
+                "minZoom": 2
               }
             ]
           },
@@ -2380,7 +2380,7 @@
                 "rx": 8,
                 "ry": 8,
                 "look": "white-powder",
-                "minZoom": 20
+                "minZoom": 2
               }
             ]
           },
@@ -2406,7 +2406,7 @@
             }
           ],
           "tools": {
-            "scope": "Large, brown, greasy-looking dead areas. Zoom in to 20× where the dead tissue meets the green leaf.",
+            "scope": "Large, brown, greasy-looking dead areas. Zoom in where the dead tissue meets the green leaf.",
             "stem": {
               "text": "The roots are white and fine, and the cut stem is not streaked inside: the damage is on the leaves.",
               "visual": "healthy"
@@ -3376,7 +3376,7 @@
                 "rx": 12,
                 "ry": 12,
                 "look": "yellow-streak",
-                "minZoom": 20
+                "minZoom": 2
               }
             ]
           },

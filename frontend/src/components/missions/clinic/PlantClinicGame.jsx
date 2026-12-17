@@ -780,7 +780,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
   const rootClass = ['pc', 'pc5', calm && 'is-calm', !compact && !bookOpen && 'is-book-closed'].filter(Boolean).join(' ');
 
   return (
-    <div className={rootClass} data-layout={layout} data-mission-complete={submitted ? '' : undefined}>
+    <div className={rootClass} data-layout={layout} data-inspecting={plant && tool === 'scope' ? '' : undefined} data-mission-complete={submitted ? '' : undefined}>
       {/* The five tools */}
       <nav className="pc-tools" aria-label="Tools" data-tour="tools">
         {toolsOn.map((t) => {

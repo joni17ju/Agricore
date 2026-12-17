@@ -44,7 +44,8 @@ export const CLINIC_TOOLS = Object.freeze(['scope', 'stem', 'microscope', 'notes
 /** Tools with no limit (they do not count against efficient tool use either). */
 export const UNLIMITED_TOOLS = Object.freeze(['scope', 'notes']);
 const limited = (t) => !UNLIMITED_TOOLS.includes(t);
-export const ZOOM_STEPS = Object.freeze([1, 2, 3, 5, 10, 20]);
+// The image inspector zooms smoothly from 1x to 4x; a symptom's magnification is one of these.
+export const ZOOM_STEPS = Object.freeze([1, 2, 3, 4]);
 
 export const CLINIC_CAUSES = Object.freeze([
   { id: 'fungus', name: 'Fungus' },
@@ -254,7 +255,7 @@ export function hintFor(data, record) {
 const cleanMarks = (marks) => arr(marks)
   .filter((m) => isObj(m) && Number.isFinite(Number(m.x)) && Number.isFinite(Number(m.y)))
   .slice(0, CLINIC_DEFAULTS.maxMarks)
-  .map((m) => ({ x: Number(m.x), y: Number(m.y), zoom: ZOOM_STEPS.includes(Number(m.zoom)) ? Number(m.zoom) : 1 }));
+  .map((m) => ({ x: Number(m.x), y: Number(m.y), zoom: Number.isFinite(Number(m.zoom)) ? clamp(Math.round(Number(m.zoom) * 10) / 10, 1, 20) : 1 }));
 
 /**
  * Refuses journals that are not finished or not well formed: every client

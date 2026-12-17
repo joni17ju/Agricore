@@ -195,6 +195,15 @@ async function startApp() {
   if (backup) fs.rmSync(backup, { force: true });
   const { planLessonVisuals, applyLessonVisuals } = await import('./migrate-lesson-visuals.js');
   await applyLessonVisuals(await planLessonVisuals({}), { log: () => {}, backupDir: path.join(os.tmpdir(), 'agricore-responsive-backups') });
+  // The Module 2 Plant Clinic with its leaf photos, as on the live site.
+  const { planClinicInstall, applyClinicInstall } = await import('./lib/plantClinicInstall.js');
+  const clinic = JSON.parse(fs.readFileSync(path.join(BACKEND, 'content/plant-clinic/module-2.json'), 'utf8'));
+  const mod2 = await models.Module.findOne({ moduleNumber: 2 }).lean();
+  if (mod2) {
+    const lessons2 = await models.Lesson.find({ moduleId: mod2._id }).lean();
+    const missions2 = await models.Mission.find({ lessonId: { $in: lessons2.map((l) => l._id) } }).lean();
+    await applyClinicInstall(models.Mission, planClinicInstall({ module: mod2, lessons: lessons2, missions: missions2, levels: clinic.levels, lessonNumbers: clinic.lessonNumbers }));
+  }
 
   const web = await freePort();
   const { createApp } = await import('../app.js');
@@ -236,12 +245,58 @@ function serveBuild(port) {
   return new Promise((resolve) => server.listen(port, '127.0.0.1', () => resolve(server)));
 }
 
+/**
+ * Opens the first client of a Plant Clinic level in Closer Inspection and
+ * checks the image inspector: the photo shows, the view is a good size (about
+ * half the screen height or more on a phone), the buttons are big enough, and
+ * a zoomed photo moves with a drag.
+ */
+async function checkClinicCard(tab, width, height) {
+  const out = [];
+  const clickText = (re) => tab.evaluate((src) => { const b = [...document.querySelectorAll('button')].find((x) => new RegExp(src, 'i').test(x.innerText.trim())); b?.click(); return Boolean(b); }, re.source);
+  await clickText(/^skip tutorial$/);
+  await wait(400);
+  const picked = await tab.evaluate(() => { const b = [...document.querySelectorAll('.pc-shelfplant')].find((x) => !x.dataset.tour); b?.click(); return Boolean(b); });
+  if (!picked) return [{ check: 'clinic-card', detail: 'no client plant on the shelf' }];
+  await wait(400);
+  await tab.evaluate(() => document.querySelector('[data-tour="tool-scope"]')?.click());
+  const ok = await tab.waitForSelector('.ii__view .ii__img', { timeout: 8000 }).then(() => true).catch(() => false);
+  if (!ok) return [{ check: 'clinic-card', detail: 'the leaf photo did not open in the inspector' }];
+  await wait(500);
+  const m = await tab.evaluate(() => {
+    const v = document.querySelector('.ii__view').getBoundingClientRect();
+    const btns = [...document.querySelectorAll('.ii__btn')].map((b) => { const r = b.getBoundingClientRect(); return Math.min(r.width, r.height); });
+    const img = document.querySelector('.ii__img');
+    return { h: v.height, w: v.width, top: v.top, left: v.left, btns, natural: Math.max(img.naturalWidth, img.naturalHeight), touch: getComputedStyle(document.querySelector('.ii__view')).touchAction };
+  });
+  if (m.natural < 1200) out.push({ check: 'clinic-card', detail: `the leaf photo is ${m.natural} px on its long side (under 1200)` });
+  if (m.touch !== 'none') out.push({ check: 'clinic-card', detail: 'the photo area is not touch-action: none' });
+  if (m.btns.some((b) => b < 44)) out.push({ check: 'clinic-card', detail: `a zoom button is under 44 px (${m.btns.map(Math.round).join(', ')})` });
+  if (width <= 412 && height > width && m.h < height * 0.45) out.push({ check: 'clinic-card', detail: `the photo view is ${Math.round(m.h)} px high (${Math.round((m.h / height) * 100)} dvh, want about 55)` });
+  // Zoom in, then a drag must move the photo.
+  await tab.click('.ii__btn[aria-label="Zoom in"]');
+  await tab.click('.ii__btn[aria-label="Zoom in"]');
+  await wait(400);
+  const t0 = await tab.$eval('.ii__layer', (el) => el.style.transform);
+  const cx = m.left + m.w / 2;
+  const cy = m.top + m.h / 2;
+  await tab.mouse.move(cx, cy);
+  await tab.mouse.down();
+  await tab.mouse.move(cx - 40, cy - 30, { steps: 6 });
+  await tab.mouse.up();
+  await wait(400);
+  const t1 = await tab.$eval('.ii__layer', (el) => el.style.transform);
+  if (t0 === t1) out.push({ check: 'clinic-card', detail: 'a drag did not move the zoomed photo' });
+  return out;
+}
+
 /* ── The pages. ── */
 async function pageList(models) {
   const { Lesson, Mission, Module, User } = models;
   const modules = await Module.find().sort({ moduleNumber: 1 }).lean();
   const lessons = await Lesson.find().sort({ lessonNumber: 1 }).lean();
   const missions = await Mission.find().sort({ levelNumber: 1 }).lean();
+  const clinicL1 = missions.find((m) => m.gameType === 'plant-clinic' && m.isPublished !== false);
   const m1 = modules.find((m) => m.moduleNumber === 1) ?? modules[0];
   const l1 = lessons.find((l) => String(l.moduleId) === String(m1._id) && l.contentFormat === 'four-a') ?? lessons.find((l) => String(l.moduleId) === String(m1._id));
   const gameOf = (n) => {
@@ -266,6 +321,8 @@ async function pageList(models) {
     ...['activity', 'analysis', 'abstraction', 'application'].map((key) => ({ name: `lesson-${key}`, path: `/student/lessons/${l1._id}#${key}`, as: S, scrollTo: `#${key}` })),
     { name: 'module-mission', path: `/student/modules/${m1._id}/mission`, as: S },
     ...[1, 2, 3, 4, 5].map((n) => ({ name: `game-module-${n}`, path: gameOf(n) ? `/student/missions/${gameOf(n)._id}/play` : null, as: S, game: true })),
+    // A Plant Clinic card open in Closer Inspection: the leaf photo in the image inspector.
+    { name: 'plant-clinic-card', path: clinicL1 ? `/student/missions/${clinicL1._id}/play` : null, as: S, game: true, clinic: true },
     { name: 'leaderboard', path: '/student/leaderboard', as: S },
     { name: 'profile', path: '/student/profile', as: S },
     { name: 'notifications', path: '/student/notifications', as: S },
@@ -361,12 +418,13 @@ async function main() {
           }
           if (page.game) {
             // The intro screen first: press its start button, then measure the playing area.
-            await tab.evaluate(() => [...document.querySelectorAll('button')].find((b) => /^(start|let's go!?|play)$/i.test(b.innerText.trim()))?.click());
+            await tab.evaluate(() => [...document.querySelectorAll('button')].find((b) => /^(start|let's go!?|play|open the clinic)$/i.test(b.innerText.trim()))?.click());
             await wait(1500);
             const playing = await tab.evaluate(`(${CHECKS})()`);
             findings.push(...playing.filter((f) => !findings.some((g) => g.check === f.check && g.detail === f.detail)));
             const fits = await tab.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 2);
             if (!fits && width <= 412 && height > width) findings.push({ check: 'game-fit', detail: `the game scrolls (${await tab.evaluate(() => document.documentElement.scrollHeight)}px in ${height}px)` });
+            if (page.clinic) findings.push(...(await checkClinicCard(tab, width, height)));
           }
         } catch (error) {
           findings.push({ check: 'load', detail: String(error.message).slice(0, 160) });
