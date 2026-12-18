@@ -132,9 +132,16 @@
   min-width: 0;
 }
 
+.four-a-steps {
+  /* One spacing scale: end of a section to its divider, divider to the next title. */
+  --lesson-gap-end: 1.5rem;
+  --lesson-gap-start: 1.875rem;
+}
+
 .four-a-step + .four-a-step {
-  margin-top: 2rem;
-  padding-top: 2.5rem;
+  /* The parent grid already adds its 1.25rem row gap. */
+  margin-top: calc(var(--lesson-gap-end) - 1.25rem);
+  padding-top: var(--lesson-gap-start);
   border-top: 1px solid var(--border, #e3dccb);
 }
 
@@ -143,6 +150,7 @@
 
 /* Nothing scrolled into view hides under the top bar or the step bar. */
 .four-a-steps .four-a-step,
+.four-a-steps .four-a-step__head,
 .four-a-steps .four-a-pager,
 .four-a-steps .four-a-card,
 .four-a-steps .four-a-option,
@@ -223,7 +231,7 @@
   border-radius: 1.25rem;
 }
 
-/* All cards share one cell: the area is as tall as the tallest, so nothing jumps. */
+/* Only the current card takes room; QuestionPager animates the height between cards. */
 .four-a-pager__stack {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -236,10 +244,11 @@
   display: grid;
   grid-area: 1 / 1;
   min-width: 0;
-  visibility: hidden;
+  /* Hidden cards stay mounted (they keep their answers) but take no room. */
+  display: none;
 }
 
-.four-a-pager__slide.is-current { visibility: visible; animation: four-a-slide 180ms ease-out; }
+.four-a-pager__slide.is-current { display: grid; animation: four-a-slide 180ms ease-out; }
 .four-a-pager__slide .four-a-card { align-content: start; align-self: start; }
 
 @keyframes four-a-slide {
@@ -307,12 +316,11 @@
   box-shadow: 0 0 0 2px var(--surface, #fff), 0 0 0 3.5px var(--green-700, #0f7a3a);
 }
 
-/* Holds its height before "Next" appears, so the page below stays put. */
+/* Only drawn when it has a button, so no empty row sits under the dots. */
 .four-a-pager__nav {
   display: flex;
   justify-content: space-between;
   gap: 0.75rem;
-  min-height: var(--four-a-target);
 }
 
 .four-a-pager__next { margin-left: auto; }
@@ -323,7 +331,7 @@
   display: grid;
   gap: 1rem;
   min-width: 0;
-  padding: 1.25rem;
+  padding: 1.25rem 1.25rem 1.25rem;
   border: 1px solid var(--border, #e3dccb);
   border-radius: 1.25rem;
   background: var(--surface, #fff);
@@ -559,6 +567,10 @@
   .four-a-mission-card.has-lock .four-a-mission-card__action { max-width: none; }
 }
 
+@media (max-width: 639px) {
+  .four-a-steps { --lesson-gap-end: 0.875rem; --lesson-gap-start: 1.5rem; }
+}
+
 @media (max-width: 420px) {
   .four-a-card { padding: 1rem; }
   .four-a-card__actions .btn { width: 100%; }
@@ -584,6 +596,27 @@
   .four-a-stepbar__progress { height: 3px; }
   .four-a-stepbar__xp { font-size: 0.875rem; }
   .four-a-stepbar__xp svg { width: 12px; height: 12px; }
+}
+
+/* Laptops: one slim row (about 52px): the four tabs, then a thin bar with the XP inline. */
+@media (min-width: 1024px) {
+  .four-a-steps { --four-a-bar-height: 3.5rem; }
+  .four-a-stepbar {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.75rem;
+    background: var(--surface, #fff);
+    box-shadow: 0 6px 12px -6px rgba(var(--ink-rgb, 11, 38, 23), 0.14);
+  }
+  .four-a-stepbar ol { padding: 0; }
+  .four-a-stepbar li { flex: 0 0 auto; }
+  .four-a-stepbar__step { flex-direction: row; width: auto; min-height: 44px; gap: 0.4rem; padding: 0.2rem 0.75rem; font-size: 0.9rem; }
+  .four-a-stepbar__icon { width: 24px; height: 24px; }
+  .four-a-stepbar__foot { gap: 0.6rem; min-width: 0; }
+  .four-a-stepbar__progress { height: 4px; min-width: 40px; }
+  .four-a-stepbar__xp { font-size: 0.875rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import Button from '../Button.jsx';
 
 const SWIPE = 60;
@@ -8,9 +8,9 @@ const NO_SWIPE = '[draggable="true"], [data-no-swipe], input, textarea, select';
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /**
- * One question card at a time, with dots under it. Every card stays mounted and
- * stacked in the same place (the hidden ones keep their answers), so the area is
- * always as tall as the tallest card and nothing below jumps.
+ * One question card at a time, with dots under it. Every card stays mounted (the
+ * hidden ones keep their answers) but only the current one takes room; the area
+ * grows or shrinks to it over about 200 ms (at once with reduced motion).
  *
  * @param {Array<{id: string}>} questions
  * @param {(question) => boolean} isCorrect     answered correctly
@@ -23,6 +23,8 @@ export default function QuestionPager({ questions, isCorrect, renderCard, contin
   const [answered, setAnswered] = useState(() => new Set());
   const ref = useRef(null);
   const start = useRef(null);
+  const stack = useRef(null);
+  const lastHeight = useRef(null);
   const total = questions.length;
   const current = Math.min(index, total - 1);
   const many = total > 1;
@@ -31,12 +33,31 @@ export default function QuestionPager({ questions, isCorrect, renderCard, contin
   if (!question) return null;
   const canGoOn = answered.has(question.id) || isCorrect(question);
 
+  // Animate the area from the old card's height to the new one's.
+  useLayoutEffect(() => {
+    const node = stack.current;
+    const from = lastHeight.current;
+    lastHeight.current = null;
+    if (!node || from === null || reducedMotion()) return undefined;
+    node.style.height = 'auto';
+    const to = node.offsetHeight;
+    if (Math.abs(to - from) < 2) { node.style.height = ''; return undefined; }
+    node.style.height = `${from}px`;
+    node.getBoundingClientRect();
+    node.style.transition = 'height 200ms ease';
+    node.style.height = `${to}px`;
+    const done = () => { node.style.transition = ''; node.style.height = ''; };
+    const timer = window.setTimeout(done, 260);
+    return () => { window.clearTimeout(timer); done(); };
+  }, [current]);
+
   const go = (target) => {
     const next = Math.max(0, Math.min(total - 1, target));
     if (next === current) return;
     const node = ref.current;
     // Focus inside the card that is about to hide would be lost.
     if (node?.querySelector('.four-a-pager__slide.is-current')?.contains(document.activeElement)) node.focus({ preventScroll: true });
+    lastHeight.current = stack.current ? stack.current.offsetHeight : null;
     setIndex(next);
     const bar = document.querySelector('.four-a-stepbar')?.getBoundingClientRect().bottom ?? 0;
     if (node && node.getBoundingClientRect().top < bar) node.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
@@ -70,6 +91,7 @@ export default function QuestionPager({ questions, isCorrect, renderCard, contin
     >
       <div
         className="four-a-pager__stack"
+        ref={stack}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         onPointerCancel={() => { start.current = null; }}
@@ -105,6 +127,7 @@ export default function QuestionPager({ questions, isCorrect, renderCard, contin
         </div>
       )}
 
+      {(current > 0 || canGoOn) && (
       <div className="four-a-pager__nav">
         {current > 0 && <Button size="lg" variant="secondary" icon="arrow-left" onClick={() => go(current - 1)}>Back</Button>}
         {canGoOn && (
@@ -113,6 +136,7 @@ export default function QuestionPager({ questions, isCorrect, renderCard, contin
           </Button>
         )}
       </div>
+      )}
     </div>
   );
 }

@@ -103,8 +103,8 @@ describe('4 A\'s lesson on one page', { skip: !CHROME }, () => {
         ids: [...document.querySelectorAll('.four-a-step')].map((el) => el.id),
         cards: document.querySelectorAll('.four-a-card').length,
         cut: [...document.querySelectorAll('.four-a-stepbar__label')].filter((el) => el.scrollWidth > el.clientWidth + 1).length,
-        // 44px on phones (the compact bar), 48px from 640px.
-        low: [...document.querySelectorAll('.four-a-stepbar__step')].filter((el) => el.getBoundingClientRect().height < (window.innerWidth < 640 ? 43.5 : 47.5)).length,
+        // 44px on phones and laptops (the compact bars), 48px between.
+        low: [...document.querySelectorAll('.four-a-stepbar__step')].filter((el) => el.getBoundingClientRect().height < (window.innerWidth < 640 || window.innerWidth >= 1024 ? 43.5 : 47.5)).length,
         sideways: document.documentElement.scrollWidth - window.innerWidth,
       }));
       assert.deepEqual(view.ids, ['activity', 'analysis', 'abstraction', 'application']);
@@ -155,7 +155,7 @@ describe('4 A\'s lesson on one page', { skip: !CHROME }, () => {
     const tab = await open(360);
     const view = await tab.evaluate(() => [...document.querySelectorAll('.four-a-step')].map((section) => ({
       id: section.id,
-      seen: [...section.querySelectorAll('.four-a-card')].filter((el) => getComputedStyle(el).visibility === 'visible').length,
+      seen: [...section.querySelectorAll('.four-a-card')].filter((el) => getComputedStyle(el.closest('.four-a-pager__slide') ?? el).display !== 'none').length,
       dots: section.querySelectorAll('.four-a-dot').length,
       small: [...section.querySelectorAll('.four-a-dot')].filter((el) => el.offsetWidth < 24 || el.offsetHeight < 32).length,
     })));
@@ -176,12 +176,12 @@ describe('4 A\'s lesson on one page', { skip: !CHROME }, () => {
   test('dots, Next, Back and arrow keys move; answers are kept and nothing jumps', async () => {
     const tab = await open(360);
     const shown = () => tab.$eval('#analysis .four-a-pager__slide.is-current h3', (el) => el.textContent);
-    const top = () => tab.$eval('#abstraction', (el) => el.getBoundingClientRect().top + window.scrollY);
+    const top = () => tab.$eval('#analysis .four-a-step__head', (el) => el.getBoundingClientRect().top + window.scrollY);
     const before = await top();
     assert.equal(await tab.$('#analysis .four-a-pager__next'), null, 'no Next before an answer');
     await tab.click('#analysis .four-a-dot[aria-label^="Question 2"]');
     assert.equal(await shown(), 'Card n2');
-    assert.equal(await top(), before, 'the page below does not move');
+    assert.equal(await top(), before, 'the page above does not move');
     await tab.click('#analysis .four-a-dot[aria-label^="Question 1"]');
     await tab.click('#analysis .is-current .four-a-option:nth-child(2)');
     await tab.click('#analysis .is-current .four-a-card__actions button');
@@ -192,6 +192,61 @@ describe('4 A\'s lesson on one page', { skip: !CHROME }, () => {
     await tab.keyboard.press('ArrowLeft');
     assert.equal(await shown(), 'Card n1');
     assert.ok(await tab.$('#analysis .is-current .four-a-feedback.is-wrong'), 'the answer is kept');
+    await tab.close();
+  });
+
+  test('the question area is as tall as the current card, with the dots right under it', async () => {
+    const tab = await open(1366);
+    const m = await tab.evaluate(() => {
+      const r = (el) => el.getBoundingClientRect();
+      const pager = document.querySelector('#analysis .four-a-pager');
+      const card = pager.querySelector('.is-current .four-a-card');
+      const stack = pager.querySelector('.four-a-pager__stack');
+      return {
+        stack: r(stack).height, card: r(card).height,
+        hidden: [...pager.querySelectorAll('.four-a-pager__slide:not(.is-current)')].map((el) => getComputedStyle(el).display),
+        toDots: r(pager.querySelector('.four-a-pager__dots-area')).top - r(card).bottom,
+        pad: parseFloat(getComputedStyle(card).paddingBottom),
+        nav: Boolean(pager.querySelector('.four-a-pager__nav')),
+      };
+    });
+    assert.ok(m.stack <= m.card + 6, `stack ${m.stack}px for a ${m.card}px card`);
+    assert.deepEqual(m.hidden, ['none']);
+    assert.ok(m.toDots <= 20, `card to dots ${m.toDots}px`);
+    assert.ok(m.pad <= 24);
+    assert.equal(m.nav, false, 'no empty button row before an answer');
+    await tab.close();
+  });
+
+  test('the step bar is one slim row on a laptop; headings and cards keep room under it', async () => {
+    const tab = await open(1366);
+    await tab.evaluate(() => document.documentElement.style.setProperty('--topbar-total', '0px'));
+    const m = await tab.evaluate(() => {
+      const bar = document.querySelector('.four-a-stepbar');
+      const style = getComputedStyle(bar);
+      const margin = (sel) => parseFloat(getComputedStyle(document.querySelector(sel)).scrollMarginTop);
+      return {
+        height: bar.getBoundingClientRect().height,
+        rows: new Set([...bar.querySelectorAll('.four-a-stepbar__step, .four-a-stepbar__progress')].map((el) => Math.round(el.getBoundingClientRect().top / 20))).size,
+        xpInline: bar.querySelector('.four-a-stepbar__xp').getBoundingClientRect().top < bar.querySelector('.four-a-stepbar__step').getBoundingClientRect().bottom,
+        solid: style.backgroundColor !== 'rgba(0, 0, 0, 0)', shadow: style.boxShadow !== 'none',
+        margins: [margin('#analysis'), margin('#analysis .four-a-step__head'), margin('#analysis .four-a-card')],
+      };
+    });
+    assert.ok(m.height <= 56, `bar ${m.height}px`);
+    assert.ok(m.xpInline && m.rows <= 2, 'tabs and XP share one row');
+    assert.ok(m.solid && m.shadow);
+    for (const value of m.margins) assert.ok(value >= m.height + 16, `scroll margin ${value}px`);
+    await tab.close();
+  });
+
+  test('moving to the next question keeps the page above in place; reduced motion sets no height animation', async () => {
+    const tab = await open(1366);
+    await tab.evaluate(() => document.querySelector('#analysis .four-a-pager').scrollIntoView({ block: 'center' }));
+    const y = await tab.evaluate(() => window.scrollY);
+    await tab.click('#analysis .four-a-dot[aria-label^="Question 2"]');
+    assert.equal(await tab.evaluate(() => window.scrollY), y, 'scroll position kept');
+    assert.equal(await tab.$eval('#analysis .four-a-pager__stack', (el) => el.style.transition || el.style.height), '', 'no inline height animation with reduced motion');
     await tab.close();
   });
 

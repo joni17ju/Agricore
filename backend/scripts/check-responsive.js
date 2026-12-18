@@ -431,6 +431,55 @@ async function checkMatchCard(tab) {
   return out;
 }
 
+/**
+ * Lesson spacing: the question card, its dots and the gaps to the next section.
+ * Returns findings and (for docs/lesson-spacing.md) the raw numbers.
+ */
+async function checkLessonSpacing(tab, width, height, metricsOut) {
+  const found = await tab.waitForSelector('.four-a-pager__dots-area', { timeout: 15000 }).then(() => true).catch(() => false);
+  if (!found) return [{ check: 'lesson-spacing', detail: 'no question pager with dots on this lesson' }];
+  await tab.evaluate(() => document.querySelector('.four-a-pager')?.scrollIntoView({ block: 'center' }));
+  await wait(300);
+  const m = await tab.evaluate(() => {
+    const r = (el) => el.getBoundingClientRect();
+    const pager = document.querySelector('.four-a-pager');
+    const slide = pager.querySelector('.four-a-pager__slide.is-current');
+    const card = slide.querySelector('.four-a-card');
+    const dots = pager.querySelector('.four-a-pager__dots-area');
+    const step = pager.closest('.four-a-step');
+    const next = step.nextElementSibling;
+    const nextHead = next?.querySelector('h2');
+    const bar = document.querySelector('.four-a-stepbar');
+    const stack = pager.querySelector('.four-a-pager__stack');
+    // After a jump to the card (as Check or Continue do), the card must sit below the bar.
+    card.scrollIntoView({ block: 'start' });
+    const barBottom = r(bar).bottom;
+    const cardTop = r(card).top;
+    return {
+      cardToDots: Math.round(r(dots).top - r(card).bottom),
+      dotsToDivider: next ? Math.round(r(next).top - r(dots).bottom) : null,
+      dividerToHeading: next ? Math.round(r(nextHead).top - r(next).top) : null,
+      pagerToHeading: next ? Math.round(r(nextHead).top - r(pager).bottom) : null,
+      barHeight: Math.round(r(bar).height),
+      stackHeight: Math.round(r(stack).height),
+      slideHeight: Math.round(r(card).height),
+      cardBottomPad: parseFloat(getComputedStyle(card).paddingBottom),
+      overlap: Math.round(barBottom - cardTop),
+    };
+  });
+  if (metricsOut) metricsOut.push({ width, height, ...m });
+  const out = [];
+  const phone = width < 640;
+  if (m.cardToDots > 24) out.push({ check: 'lesson-spacing', detail: `${m.cardToDots}px between the question card and the dots (max 24)` });
+  if (m.dotsToDivider !== null && m.dotsToDivider > 32) out.push({ check: 'lesson-spacing', detail: `${m.dotsToDivider}px between the dots and the divider (max 32)` });
+  if (m.pagerToHeading !== null && m.pagerToHeading > (phone ? 40 : 56)) out.push({ check: 'lesson-spacing', detail: `${m.pagerToHeading}px between the questions and the next title` });
+  if (m.barHeight > height * 0.25) out.push({ check: 'lesson-spacing', detail: `sticky bar ${m.barHeight}px is over 25% of the screen` });
+  if (width >= 1024 && m.barHeight > 56) out.push({ check: 'lesson-spacing', detail: `sticky bar ${m.barHeight}px on desktop (max 56)` });
+  if (m.stackHeight > m.slideHeight + 8) out.push({ check: 'lesson-spacing', detail: `question area ${m.stackHeight}px but the card is ${m.slideHeight}px` });
+  if (m.overlap > 1) out.push({ check: 'lesson-spacing', detail: `the sticky bar covers the question card by ${m.overlap}px after a jump` });
+  return out;
+}
+
 /** Student Performance: six tiles, the charts, the heatmap; a cell puts its level in the address. */
 async function checkPerformance(tab) {
   const out = [];
@@ -556,7 +605,7 @@ async function pageList(models) {
     { name: 'lesson-top', path: `/student/lessons/${l1._id}`, as: S },
     ...['activity', 'analysis', 'abstraction', 'application'].map((key) => ({ name: `lesson-${key}`, path: `/student/lessons/${l1._id}#${key}`, as: S, scrollTo: `#${key}` })),
     { name: 'lesson-watch', path: watchLesson ? `/student/lessons/${watchLesson._id}` : null, as: S, watch: true, extraViewports: ['1366x768'] },
-    { name: 'lesson-match', path: matchLesson ? `/student/lessons/${matchLesson._id}#activity` : null, as: S, scrollTo: '#activity', match: true, extraViewports: ['1366x768'] },
+    { name: 'lesson-match', path: matchLesson ? `/student/lessons/${matchLesson._id}#activity` : null, as: S, scrollTo: '#activity', match: true, spacing: true, extraViewports: ['1366x768'] },
     { name: 'module-mission', path: `/student/modules/${m1._id}/mission`, as: S },
     ...[1, 2, 3, 4, 5].map((n) => ({ name: `game-module-${n}`, path: gameOf(n) ? `/student/missions/${gameOf(n)._id}/play` : null, as: S, game: true })),
     // A Plant Clinic card open in Closer Inspection: the leaf photo in the image inspector.
@@ -635,6 +684,7 @@ async function main() {
   fs.mkdirSync(shots, { recursive: true });
   const results = [];
   const skipped = [];
+  const spacingMetrics = [];
   try {
     for (const page of list) {
       if (!page.path) { skipped.push({ page: page.name, reason: 'no seeded mission for this game' }); continue; }
@@ -684,6 +734,7 @@ async function main() {
           if (page.dashboard) findings.push(...(await checkDashboard(tab, width)));
           if (page.performance) findings.push(...(await checkPerformance(tab)));
           if (page.watch) findings.push(...(await checkWatchCard(tab, width)));
+          if (page.spacing) findings.push(...(await checkLessonSpacing(tab, width, height, spacingMetrics)));
           if (page.match) findings.push(...(await checkMatchCard(tab)));
           if (page.panel) findings.push(...(await checkPanel(tab, width)));
           if (page.studentDashboard) findings.push(...(await checkStudentDashboard(tab, width, height)));
@@ -726,6 +777,7 @@ async function main() {
   const byCheck = {};
   for (const r of failed) for (const f of r.findings) byCheck[f.check] = (byCheck[f.check] ?? 0) + 1;
   const report = { at: new Date().toISOString(), seconds: Math.round((Date.now() - started) / 1000), pages: new Set(results.map((r) => r.page)).size, viewports, checked: results.length, failed: failed.length, byCheck, skipped, results };
+  fs.writeFileSync(path.join(REPORTS, 'lesson-spacing.json'), JSON.stringify(spacingMetrics, null, 2));
   fs.writeFileSync(path.join(REPORTS, 'responsive.json'), JSON.stringify(report, null, 2));
   console.log(`check:responsive: ${results.length} page views (${report.pages} pages x ${viewports.length} viewports), ${failed.length} with problems. ${JSON.stringify(byCheck)}`);
   if (skipped.length) console.log(`Not covered: ${skipped.map((s) => `${s.page} (${s.reason})`).join(', ')}`);
