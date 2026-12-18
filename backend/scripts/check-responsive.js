@@ -580,6 +580,29 @@ async function checkClinicCard(tab, width, height) {
   if (!card.text) out.push({ check: 'clinic-card', detail: 'no observation card under the leaf' });
   if (!/Leaf/.test(card.head)) out.push({ check: 'clinic-card', detail: `the card heading does not say Leaf (${card.head})` });
   if (!/Add to journal|Added/.test(card.pin) || card.h < 43.5) out.push({ check: 'clinic-card', detail: 'no Add to journal button of 44 px' });
+  // The journal: after Add to journal a journal button or book is on screen (the clue flies there), 44 px, no sideways scroll; opened, it fits the screen.
+  await tab.evaluate(() => [...document.querySelectorAll('button')].find((b) => /^Add to journal/i.test(b.innerText.trim()))?.click());
+  await wait(1400);
+  const j = await tab.evaluate(() => {
+    const vis = [...document.querySelectorAll('[data-journal-target]')].map((el) => el.getBoundingClientRect())
+      .filter((r) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth);
+    return { vis: vis.map((r) => Math.min(r.width, r.height)), wide: document.documentElement.scrollWidth > innerWidth + 1 };
+  });
+  if (!j.vis.length) out.push({ check: 'clinic-journal', detail: 'no journal button or book on screen after Add to journal' });
+  else if (Math.max(...j.vis) < 43.5) out.push({ check: 'clinic-journal', detail: `the journal button is under 44 px (${j.vis.map(Math.round).join(', ')})` });
+  if (j.wide) out.push({ check: 'clinic-journal', detail: 'the page scrolls sideways after Add to journal' });
+  const opened = await tab.evaluate(() => { const b = document.querySelector('.pc-dockbtn[data-journal-target], .pc-book-closed'); if (b && b.getBoundingClientRect().width > 0) { b.click(); return true; } return Boolean(document.querySelector('.pc-book')); });
+  if (opened) {
+    await wait(700);
+    const book = await tab.evaluate(() => {
+      const el = [...document.querySelectorAll('.pc-book, [role="dialog"]')].find((x) => x.getBoundingClientRect().width > 0);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, wide: document.documentElement.scrollWidth > innerWidth + 1 };
+    });
+    if (!book) out.push({ check: 'clinic-journal', detail: 'the journal did not open' });
+    else if (book.left < -1 || book.right > width + 1 || book.wide) out.push({ check: 'clinic-journal', detail: `the open journal does not fit the screen width (${Math.round(book.left)} to ${Math.round(book.right)})` });
+  }
   return out;
 }
 
