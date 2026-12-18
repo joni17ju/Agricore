@@ -20,8 +20,8 @@ const silent = { click() {}, pickup() {} };
  *
  * Loads the Module 3 levels (instructors receive the full level data), then
  * for one specimen: click the photo to add a hotspot, drag one to move it,
- * pick it to set its feature, radius and zoom, or delete it. "Try the lens"
- * shows the real hand lens with these hotspots. Copy or download the JSON,
+ * pick it to set its feature, radius and zoom, or delete it. "Try it in the game"
+ * shows the real game view with these hotspots. Copy or download the JSON,
  * or copy generator lines to paste into
  * backend/content/pest-id/build-module-3.cjs, then run
  * npm run check:pest-lab (backend).
@@ -139,7 +139,7 @@ export default function PestLabCalibratePage() {
             {current?.data.specimens.map((s) => <option key={s.id} value={s.id}>{s.id}</option>)}
           </select></label>
           <label>Photo file <input value={photo} onChange={(e) => setPhoto(e.target.value.trim())} placeholder="grasshopper.webp" /></label>
-          <button type="button" className="pid-btn" onClick={() => setLens((v) => !v)} aria-pressed={lens}>{lens ? 'Back to editing' : 'Try the lens'}</button>
+          <button type="button" className="pid-btn" onClick={() => setLens((v) => !v)} aria-pressed={lens}>{lens ? 'Back to editing' : 'Try it in the game'}</button>
         </div>
       </header>
       <div className="plc__body">

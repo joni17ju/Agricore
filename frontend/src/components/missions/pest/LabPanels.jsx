@@ -133,7 +133,7 @@ export function KeyPanel({ data, specimen, state, foundCats, onAnswer, onBack, o
               <div className="pid-lock__text">
                 <p className="pid-lock__title">Find the {needLabel}</p>
                 <p className="pid-lock__count">0 of 1 found</p>
-                <p className="pid-lock__how">Zoom in on the photo with the hand lens and tap the {needLabel}.</p>
+                <p className="pid-lock__how">Find the {needLabel} on the photo and tap its glowing ring. Stuck? Press Show me.</p>
               </div>
             </div>
           ) : state?.wrong ? (

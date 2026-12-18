@@ -101,24 +101,8 @@
 .pid-stagecol { grid-area: stage; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; min-width: 0; min-height: 0; }
 .pid-stagebox { position: relative; display: grid; min-width: 0; min-height: 0; overflow: hidden; border: 3px solid var(--pid-ink); border-radius: 20px; background: var(--pid-paper); box-shadow: var(--pid-shadow); }
 .pid-lab-stage { display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto; min-width: 0; min-height: 0; }
-.pid-lens-area { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: #1d2a22; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; }
-.pid-lens-area:focus-visible { outline: 4px solid var(--pid-gold); outline-offset: -4px; }
-.pid-lens-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .pid-lens-illus { position: absolute; inset: 0; display: grid; place-items: center; background: #eef6ea; }
-.pid-lens { position: absolute; left: 0; top: 0; z-index: 2; overflow: hidden; border-radius: 50%; border: 4px solid #fff; background: #1d2a22; box-shadow: 0 0 0 4px var(--pid-ink), 0 12px 26px rgba(0, 0, 0, 0.45); cursor: grab; will-change: transform; }
-.pid-lens:active { cursor: grabbing; }
-.pid-lens-zoom { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; will-change: transform; }
-.pid-lens-rim { position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55), inset 0 0 34px rgba(0, 0, 0, 0.3); pointer-events: none; }
-.pid-hot { position: absolute; z-index: 3; min-width: 44px; min-height: 44px; padding: 0; border: 3px solid var(--pid-gold); border-radius: 50%; background: rgba(255, 210, 63, 0.16); transform: translate(-50%, -50%); cursor: pointer; }
-.pid-hot:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.pid-hot span { position: absolute; inset: -6px; border: 3px solid rgba(255, 210, 63, 0.85); border-radius: 50%; animation: pid-pulse 1.4s ease-out infinite; }
 @keyframes pid-pulse { from { transform: scale(0.85); opacity: 0.9; } to { transform: scale(1.35); opacity: 0; } }
-.pid-hot-near { position: absolute; z-index: 3; border: 2px dashed rgba(255, 255, 255, 0.75); border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
-.pid-foundmark { position: absolute; z-index: 1; display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid #fff; border-radius: 50%; background: #45c06f; color: #fff; transform: translate(-50%, -50%); pointer-events: none; }
-.pid-lens-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; padding: 6px 10px; border-top: 2px solid rgba(47, 58, 42, 0.15); }
-.pid-zoom { flex: 1 1 110px; min-width: 90px; display: flex; align-items: center; min-height: 44px; }
-.pid-zoom input { width: 100%; accent-color: var(--pid-green); }
-.pid-zoom__value { min-width: 2.6em; font-variant-numeric: tabular-nums; }
 .pid-lens-status { margin: 0; padding: 2px 10px 4px; color: #4b5a4f; font-size: 0.875rem; line-height: 1.35; }
 .pid-lens-status.is-found { color: #1f6a2b; font-weight: 800; }
 .pid-lab-stage > .pid-credit { padding-top: 0; }
@@ -310,14 +294,13 @@
 .pid[data-layout="landscape"] .pid-dock { flex-direction: column; padding: 4px; }
 .pid[data-layout="landscape"] .pid-dock button { min-height: 44px; }
 .pid[data-layout="landscape"] .pid-dock button span { font-size: 0.875rem; }
-.pid[data-layout="landscape"] .pid-lens-status, .pid[data-layout="landscape"] .pid-top__title span, .pid[data-layout="landscape"] .pid-stepper__label, .pid[data-layout="landscape"] .pid-top__tools .pid-progress { display: none; }
+.pid[data-layout="landscape"] .pid-top__title span, .pid[data-layout="landscape"] .pid-stepper__label, .pid[data-layout="landscape"] .pid-top__tools .pid-progress { display: none; }
 .pid[data-layout="landscape"] .pid-top { flex-wrap: nowrap; padding: 2px 8px; gap: 6px; }
 .pid[data-layout="landscape"] .pid-top__title { flex: 1 1 auto; }
 .pid[data-layout="landscape"] .pid-stepper li { padding: 2px; }
 .pid[data-layout="landscape"] .pid-stepper li + li::before { display: none; }
 /* Phone landscape: the zoom bar and the credit lie over the bottom of the photo, so the photo keeps its height. */
 .pid[data-layout="landscape"] .pid-lab-stage { position: relative; grid-template-rows: minmax(0, 1fr); }
-.pid[data-layout="landscape"] .pid-lens-bar { position: absolute; left: 6px; right: 6px; bottom: 22px; z-index: 4; padding: 0 6px; border: 2px solid var(--pid-ink); border-radius: 12px; background: var(--pid-glass); }
 .pid[data-layout="landscape"] .pid-lab-stage > .pid-credit { position: absolute; left: 6px; bottom: 2px; z-index: 4; max-width: calc(100% - 12px); padding: 0 6px; border-radius: 6px; background: var(--pid-glass); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.875rem; }
 .pid[data-layout="landscape"] .pid-thumb { width: 54px; height: 44px; }
 .pid[data-layout="landscape"] .pid-finish { min-height: 44px; padding: 4px 10px; }
@@ -515,10 +498,8 @@
 .pid[data-layout="phone"] .pid-top__title span { display: none; }
 /* Phones: the zoom bar and the status line lie over the photo, so the photo keeps its height. */
 .pid[data-layout="phone"] .pid-lab-stage { position: relative; grid-template-rows: minmax(0, 1fr) auto; }
-.pid[data-layout="phone"] .pid-lens-bar { position: absolute; left: 6px; right: 6px; bottom: 28px; z-index: 4; padding: 0 6px; border: 2px solid var(--pid-ink); border-radius: 12px; background: var(--pid-glass); }
-.pid[data-layout="phone"] .pid-lens-status { position: absolute; left: 6px; right: 6px; top: 6px; z-index: 4; padding: 2px 8px; border-radius: 8px; background: var(--pid-glass); font-size: 0.875rem; }
+.pid[data-layout="phone"] .pid-lens-status, .pid[data-layout="landscape"] .pid-lens-status { position: absolute; left: 6px; right: 6px; top: 6px; z-index: 4; padding: 2px 8px; border-radius: 8px; background: var(--pid-glass); font-size: 0.875rem; }
 .pid[data-layout="phone"] .pid-btn.is-small small, .pid[data-layout="landscape"] .pid-btn.is-small small { display: none; }
-.pid[data-layout="phone"] .pid-zoom__value, .pid[data-layout="landscape"] .pid-zoom__value { min-width: 2em; font-size: 0.875rem; }
 .pid[data-layout="phone"] .pid-dock button { min-height: 48px; }
 /* The defence tray on phones and sideways: small round cards, one-line names. */
 .pid[data-layout="phone"] .pid-traycard, .pid[data-layout="landscape"] .pid-traycard { width: 64px; font-size: 0.875rem; gap: 2px; }
@@ -536,8 +517,6 @@
 .pid[data-layout="landscape"] .pid-specimens { flex-direction: column; flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; padding: 2px; }
 .pid[data-layout="landscape"] .pid-finish { justify-content: center; }
 .pid[data-layout="phone"] .pid-btn__text { display: none; }
-.pid[data-layout="phone"] .pid-lens-bar { flex-wrap: nowrap; gap: 4px; }
-.pid[data-layout="phone"] .pid-zoom { min-width: 60px; }
 .pid[data-layout="landscape"] .pid-plant { max-height: 17dvh; }
 .pid[data-layout="landscape"] .pid-medal { width: 44px; border-width: 3px; }
 .pid[data-layout="landscape"] .pid-plot__label { font-size: 0.875rem; }
@@ -549,3 +528,29 @@
 .pid-sheet.is-ask button { min-height: 48px; }
 .pid-sheet.is-ask .pid-sheet__handle { display: none; }
 .pid-askbtn { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 5; min-height: 48px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25); }
+
+/* The specimen in the smooth inspector: the view keeps the photo's shape and fits the stage. */
+.pid-lab-stage { --pid-bar: 58px; }
+.pid-ii { position: relative; height: 100%; min-height: 0; container-type: size; gap: 6px; padding: 6px 6px 0; }
+.pid-ii .ii__view { flex: none; align-self: center; width: min(100%, calc((100cqh - var(--pid-bar)) * var(--ii-aspect))); max-height: none; border: 3px solid var(--pid-ink); background: #1d2a22; }
+.pid-ii .ii__bar { flex-wrap: wrap; }
+.pid-showme { gap: 6px; border-color: var(--pid-ink); background: var(--pid-gold); color: var(--pid-ink); }
+.pid-ring::after { border-color: rgba(255, 255, 255, 0.95) !important; box-shadow: 0 0 0 calc(3px / var(--ii-z, 1)) rgba(255, 210, 63, 0.75), 0 0 calc(10px / var(--ii-z, 1)) rgba(0, 0, 0, 0.45) !important; }
+.pid-ring:not(.is-pulse):not(.is-found) { border: calc(3px / var(--ii-z, 1)) solid rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 calc(3px / var(--ii-z, 1)) rgba(255, 210, 63, 0.75); }
+.pid-ring.is-found { display: grid; place-items: center; }
+.pid-ring.is-found::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: calc(2px / var(--ii-z, 1)) solid rgba(69, 192, 111, 0.9); }
+.pid-ring.is-found svg { width: calc(22px / var(--ii-z, 1)); height: calc(22px / var(--ii-z, 1)); padding: calc(3px / var(--ii-z, 1)); border-radius: 50%; background: #2f9a55; color: #fff; }
+.pid-ring.is-nudge::after { animation-duration: 0.8s; border-width: calc(5px / var(--ii-z, 1)) !important; }
+.pid-ring.is-nudge { z-index: 2; }
+@media (prefers-reduced-motion: reduce) {
+  .pid-ring.is-nudge::after { animation: none; }
+  .pid-ring.is-nudge { outline: calc(4px / var(--ii-z, 1)) solid var(--pid-gold); outline-offset: calc(2px / var(--ii-z, 1)); border-radius: 50%; }
+}
+/* Phones and sideways: the zoom bar lies over the bottom of the photo, so the photo keeps its height. */
+.pid[data-layout="phone"] .pid-lab-stage, .pid[data-layout="landscape"] .pid-lab-stage { --pid-bar: 0px; }
+.pid[data-layout="phone"] .pid-ii .ii__bar, .pid[data-layout="landscape"] .pid-ii .ii__bar { position: absolute; left: 10px; right: 10px; bottom: 8px; z-index: 4; flex-wrap: nowrap; gap: 4px; padding: 0; pointer-events: none; }
+.pid[data-layout="phone"] .pid-ii .ii__bar > *, .pid[data-layout="landscape"] .pid-ii .ii__bar > * { pointer-events: auto; }
+.pid[data-layout="phone"] .pid-ii .ii__btn--text, .pid[data-layout="landscape"] .pid-ii .ii__btn--text { min-width: 0; padding: 0 10px; }
+/* Laptop: the question is a card over the specimen (placed in JS over the stage), so nothing scrolls. */
+.pid-sheet.is-over { display: flex; padding: 6px 12px 10px; border: 3px solid #2f3a2a; border-radius: 18px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35); animation: pid-sheet-up 240ms ease; }
+.pid-sheet.is-over:not([style*="left"]) { left: 50%; bottom: 16px; width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); transform: translateX(-50%); }

@@ -7,9 +7,9 @@
  * No DOM, no imports: it runs unchanged in Node.
  *
  * Each specimen goes through up to three steps:
- *   1. EXAMINE  zoom on the real photo with a hand lens; body parts are
- *               hotspots revealed only when zoomed in over them; tapping one
- *               asks the server for that feature (it goes on the Field Card);
+ *   1. EXAMINE  zoom and drag the real photo; every body part has a visible
+ *               ring (hotspot); tapping one asks the server for that
+ *               feature (it goes on the Field Card);
  *   2. IDENTIFY answer the level's identification key, one question at a
  *               time; a question stays locked until the feature it needs has
  *               been found (it says which part to find; there are no hints); the key
@@ -125,6 +125,32 @@ export function pestRules(data) {
 
 const specimenById = (data, id) => arr(data?.specimens).find((s) => s?.id === id) ?? null;
 const featuresOf = (s) => arr(s?.features).filter((f) => isObj(f) && str(f.id));
+/** The body part categories a specimen's key path asks for, in order (from the start question to its result). */
+export function keyPathCats(key, target) {
+  const nodes = isObj(key?.nodes) ? key.nodes : {};
+  const seen = new Set();
+  const walk = (id) => {
+    const n = nodes[id];
+    if (!isObj(n) || seen.has(id)) return null;
+    seen.add(id);
+    for (const o of arr(n.options)) {
+      if (o?.result && o.result === target) return [n.needs];
+      if (o?.next) {
+        const rest = walk(o.next);
+        if (rest) return [n.needs, ...rest];
+      }
+    }
+    return null;
+  };
+  return (walk(key?.start) ?? []).filter(Boolean);
+}
+
+/** Features sorted so the categories on the key path come first, in path order (others keep their order). */
+const orderByPath = (features, cats) => {
+  const rank = (f) => { const i = cats.indexOf(f.cat); return i === -1 ? cats.length : i; };
+  return features.map((f, i) => ({ f, i })).sort((a, b) => rank(a.f) - rank(b.f) || a.i - b.i).map((x) => x.f);
+};
+
 /** The public id of a feature: hotspots h1, h2…, caption chips c1, c2… (their meaning stays secret until revealed). */
 export function publicIds(specimen) {
   const out = {};
@@ -267,7 +293,8 @@ export function publicPest(data) {
         card: group === 'mixed' ? 'mixed' : (s.card === 'vertebrate' ? 'vertebrate' : 'arthropod'),
         photo: publicPhoto(s.photo),
         illustration: s.illustration ? { kind: str(s.illustration.kind) || 'insect', note: 'illustration' } : null,
-        hotspots: featuresOf(s).filter((f) => isObj(f.hotspot)).map((f) => ({ id: ids[f.id], x: num(f.hotspot.x, 50), y: num(f.hotspot.y, 50), r: num(f.hotspot.r, 6), zoom: num(f.hotspot.zoom, 2) })),
+        // The parts the key asks about come first, in question order ("Show me" goes to the next one); what each part is stays secret.
+        hotspots: orderByPath(featuresOf(s).filter((f) => isObj(f.hotspot)), keyPathCats(data?.key, s.answer?.kind)).map((f) => ({ id: ids[f.id], x: num(f.hotspot.x, 50), y: num(f.hotspot.y, 50), r: num(f.hotspot.r, 6), zoom: num(f.hotspot.zoom, 2) })),
         chips: featuresOf(s).filter((f) => !isObj(f.hotspot)).map((f) => ({ id: ids[f.id], cat: f.cat })),
         speciesChoices: rules.species ? arr(s.speciesChoices) : [],
       };

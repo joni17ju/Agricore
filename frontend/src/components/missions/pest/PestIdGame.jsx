@@ -71,17 +71,29 @@ function Overlay({ label, onClose, children, className = '' }) {
 }
 
 /** A side section as a sheet on tablets and phones (bottom, or right on a phone held sideways). */
-function Sheet({ side, label, onClose, children, className = '' }) {
+function Sheet({ side, label, onClose, children, className = '', anchor = null }) {
   const ref = useRef(null);
   const drag = useRef(null);
   const [offset, setOffset] = useState(0);
   // A side sheet (phone held sideways) starts below the mission top bar, so its title and close button stay visible.
   const [top] = useState(() => (side === 'right' ? Math.max(0, Math.round(document.querySelector('.mission-topbar')?.getBoundingClientRect().bottom ?? 0)) : 0));
+  // A card over the specimen (laptop): placed over the stage it belongs to.
+  const [over] = useState(() => {
+    if (side !== 'over') return null;
+    const r = anchor?.current?.getBoundingClientRect();
+    if (!r) return null;
+    // Only the part of the stage that is on screen counts (the card never leaves the screen).
+    const top = Math.max(r.top, 0);
+    const bottom = Math.min(r.bottom, window.innerHeight);
+    if (bottom - top < 260) return null;
+    const width = Math.min(480, r.width - 24);
+    return { left: Math.round(r.left + (r.width - width) / 2), width: Math.round(width), bottom: Math.round(window.innerHeight - bottom + 12), maxHeight: Math.round(bottom - top - 24) };
+  });
   useDialog(ref, true, onClose);
   return (
     <>
       <div className="pid-backdrop" onClick={onClose} aria-hidden="true" />
-      <div ref={ref} className={`pid-sheet is-${side} ${className}`} role="dialog" aria-modal="true" aria-label={label} style={{ ...(top ? { top } : {}), ...(offset ? { transform: side === 'right' ? `translateX(${offset}px)` : `translateY(${offset}px)`, transition: 'none' } : {}) }}>
+      <div ref={ref} className={`pid-sheet is-${side} ${className}`} role="dialog" aria-modal="true" aria-label={label} style={{ ...(top ? { top } : {}), ...(over ?? {}), ...(offset ? { transform: side === 'right' ? `translateX(${offset}px)` : `translateY(${offset}px)`, transition: 'none' } : {}) }}>
         <div
           className="pid-sheet__handle"
           onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture?.(e.pointerId); }}
@@ -269,7 +281,8 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
     const had = Object.values((lab[id] ?? emptyLab()).found ?? {}).some((x) => x.cat === f.cat);
     update(id, (s) => ({ ...s, found: { ...s.found, [pid]: { cat: f.cat, title: f.title, text: f.text } } }));
     const unlocks = f.cat === needCat && id === specimen.id;
-    if (unlocks) {
+    // The question opens by itself as soon as a find makes it answerable (no scrolling to it).
+    if (id === specimen.id && keyAt && (unlocks || (!tour && !lockedNow))) {
       setSheet(null);
       setAsk(true);
     }
@@ -299,7 +312,9 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
       }));
       if (r.result) sound.stamp(); else sound.flip();
       if (r.dex) discover(r.dex);
-      closeAsk();
+      // The next question stays open when its part is found already; otherwise back to the specimen.
+      const nextNeed = r.next ? viewData.key.nodes[r.next]?.needs || null : null;
+      if (!r.next || (nextNeed && !foundCats.includes(nextNeed))) closeAsk();
     } else {
       update(id, (s) => ({
         ...s,
@@ -549,7 +564,7 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
           {level === 1 && !tour && !isDemo && !milaDone && !submitted && view === 'lab' && lockedNow && !pop && (
             <div className="pid-mila" role="note" data-mila>
               <CharacterBadge id="mila" expression="happy" />
-              <p><strong>Ma&apos;am Mila:</strong> Zoom in on the {catLabel(needCat, group).toLowerCase()}, tap it, and the question unlocks!</p>
+              <p><strong>Ma&apos;am Mila:</strong> Find the {catLabel(needCat, group).toLowerCase()} and tap its glowing ring. Stuck? Press Show me.</p>
               <button type="button" className="pid-iconbtn" onClick={() => { setMilaDone(true); rememberMila(userId); }} aria-label="Close Ma'am Mila's tip"><Icon name="x" size={16} /></button>
               <span className="pid-mila__arrow" aria-hidden="true" />
             </div>
@@ -602,7 +617,8 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
       )}
       {ask && view === 'lab' && specimen && !(compact && sheet === 'key') && (
         <Sheet
-          side={compact && layout !== 'landscape' ? 'bottom' : 'right'}
+          side={compact ? (layout !== 'landscape' ? 'bottom' : 'right') : 'over'}
+          anchor={stageRef}
           className="is-ask"
           label="Answer the question"
           onClose={() => { if (!busy) closeAsk(); }}

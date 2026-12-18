@@ -3,8 +3,8 @@ import GreenField from '../../pest/GreenField.jsx';
 import { useDemo } from './liveHooks.js';
 
 /*
- * Module 3 (the Bug Lab), in miniature: the hand lens glides over the
- * level's first real photo and zooms in, a hotspot pulses and its feature
+ * Module 3 (the Bug Lab), in miniature: the level's first real photo zooms
+ * in toward a body part, its glowing ring is tapped and its feature
  * goes on the Field Card, a key question unlocks and is answered, then a lady
  * beetle flies onto a pest in the still green field. Under reduced motion it
  * stays on one still frame (the question unlocked). No answer of the level is
@@ -18,31 +18,20 @@ const BASE = '/images/entomology/module-3/';
 export default function PestLive({ picture, paused, still, run }) {
   const [step] = useDemo(STEPS, { paused, still, run, stillAt: STILL });
   const spot = picture.spot ?? { x: 50, y: 50 };
-  const lensAt = step >= 1 ? spot : { x: 30, y: 40 };
-  const zoom = step >= 2 ? 2.6 : 1.3;
+  const zoom = step >= 2 ? 2.2 : 1;
   const pest = picture.pest?.file ?? picture.specimens?.[1]?.thumb?.replace('thumbs/', '');
   return (
     <div className="mi-lab">
       <div className="mi-lab__photo">
-        {picture.photo ? <img src={`${BASE}thumbs/${picture.photo}`} alt="" loading="lazy" decoding="async" /> : <span className="mi-lab__illus"><Icon name="bug" size={48} /></span>}
-        <span
-          className="mi-lab__lens"
-          style={{ left: `${lensAt.x}%`, top: `${lensAt.y}%` }}
-        >
-          {picture.photo && (
-            <img
-              src={`${BASE}thumbs/${picture.photo}`}
-              alt=""
-              style={{ transform: `translate(${-lensAt.x}%, ${-lensAt.y}%) scale(${zoom})`, transformOrigin: `${lensAt.x}% ${lensAt.y}%` }}
-            />
-          )}
-          {step >= 3 && <span className="mi-lab__ring" />}
+        <span className="mi-lab__zoomer" style={{ transform: `scale(${zoom})`, transformOrigin: `${spot.x}% ${spot.y}%` }}>
+          {picture.photo ? <img src={`${BASE}thumbs/${picture.photo}`} alt="" loading="lazy" decoding="async" /> : <span className="mi-lab__illus"><Icon name="bug" size={48} /></span>}
+          <span className={`mi-lab__ring ${step >= 3 ? 'is-hit' : ''}`} style={{ left: `${spot.x}%`, top: `${spot.y}%` }} />
         </span>
-        <span className={`mi-lab__zoom ${step >= 2 ? 'is-on' : ''}`}>{zoom}×</span>
+        <span className={`mi-lab__zoom ${step >= 2 ? 'is-on' : ''}`}>{zoom}x</span>
         {picture.clock && <span className="mi-lab__clock"><Icon name="clock" size={12} /> {picture.clock}</span>}
       </div>
       <div className="mi-lab__side">
-        <span className={`mi-lab__card ${step >= 4 ? 'is-in' : ''}`}><Icon name="check-circle" size={14} /> <b>Legs:</b> count them with the lens</span>
+        <span className={`mi-lab__card ${step >= 4 ? 'is-in' : ''}`}><Icon name="check-circle" size={14} /> <b>Legs:</b> count them on the photo</span>
         <span className={`mi-lab__q ${step >= 5 ? 'is-open' : ''}`}>
           <Icon name={step >= 5 ? 'unlock' : 'lock'} size={14} /> How many legs does it have?
         </span>

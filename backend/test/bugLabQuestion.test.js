@@ -1,7 +1,7 @@
 /**
  * Bug Lab: after a found body part unlocks the key question, the question
  * opens in a layer that fits on screen with no page scroll: a bottom sheet on
- * phones, a side panel on a laptop. Its answer buttons are 48 px or more, the
+ * phones, a card over the specimen on a laptop. Its answer buttons are 48 px or more, the
  * page does not move, the level clock keeps running, and answering closes it.
  * Real game component, fake server answers, headless Chrome at 360 x 640,
  * 390 x 844 and 1366 x 768.
@@ -28,7 +28,8 @@ window.__answers = 0;
 const api = {
   // Any part the student reads is the one the first question needs.
   reveal: async () => ({ cat: need, title: 'A part', text: 'Found.', free: true }),
-  key: async () => { window.__answers += 1; return { correct: true, next: 'front' }; },
+  // The answer ends the key (a next question whose part is found already would stay open).
+  key: async () => { window.__answers += 1; return { correct: true, next: null, result: 'r', resultLabel: 'R' }; },
   species: async () => ({ correct: true }),
   defend: async () => ({ correct: true }),
 };
@@ -45,7 +46,7 @@ createRoot(document.getElementById('root')).render(
 describe('Bug Lab question layer', { skip: !CHROME && 'no Chrome' }, () => {
   let page;
   before(async () => {
-    page = await openPage('bug-lab-question', SOURCE, ['styles/tokens.css', 'styles/base.css', 'components/missions/pest/pest.css']);
+    page = await openPage('bug-lab-question', SOURCE, ['styles/tokens.css', 'styles/base.css', 'components/common/image-inspector.css', 'components/missions/pest/pest.css']);
   });
   after(async () => { await page?.browser.close(); });
 

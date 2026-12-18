@@ -57,7 +57,27 @@ const ImageInspector = forwardRef(function ImageInspector(
   const lastTap = useRef(null);
   const tapTimer = useRef(null);
   const viewNow = useRef(view);
-  viewNow.current = view;
+  // Pointer moves are drawn once per animation frame (no work between frames).
+  const frame = useRef(0);
+  const pending = useRef(null);
+  if (!pending.current) viewNow.current = view;
+  const schedule = (v) => {
+    pending.current = v;
+    viewNow.current = v;
+    if (frame.current) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      if (pending.current) setView(pending.current);
+      pending.current = null;
+    });
+  };
+  const flush = () => {
+    if (frame.current) cancelAnimationFrame(frame.current);
+    frame.current = 0;
+    if (pending.current) setView(pending.current);
+    pending.current = null;
+  };
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
   const aspect = width > 0 && height > 0 ? width / height : 1;
   // Base size: the photo covers the view at 1x.
@@ -177,6 +197,9 @@ const ImageInspector = forwardRef(function ImageInspector(
       x: Math.round(clamp(((px - v.tx) / (base.w * v.z)) * 100, 0, 100) * 10) / 10,
       y: Math.round(clamp(((py - v.ty) / (base.h * v.z)) * 100, 0, 100) * 10) / 10,
       zoom: Math.round(v.z * 10) / 10,
+      // The photo's size on screen now (px), so a caller can keep a 44 px tap area.
+      pxW: base.w * v.z,
+      pxH: base.h * v.z,
     };
   };
   const local = (e) => {
@@ -202,6 +225,7 @@ const ImageInspector = forwardRef(function ImageInspector(
     } catch {
       /* a pointer that cannot be captured still works while it stays on the photo */
     }
+    flush();
     pointers.current.set(e.pointerId, local(e));
     setAnim(false);
     setGrabbing(true);
@@ -225,7 +249,7 @@ const ImageInspector = forwardRef(function ImageInspector(
       const ux = (g.mx - g.v.tx) / g.v.z;
       const uy = (g.my - g.v.ty) / g.v.z;
       hideHint();
-      setView(limit({ z: nz, tx: mx - ux * nz, ty: my - uy * nz }, true));
+      schedule(limit({ z: nz, tx: mx - ux * nz, ty: my - uy * nz }, true));
       return;
     }
     if (g.kind === 'drag') {
@@ -235,7 +259,7 @@ const ImageInspector = forwardRef(function ImageInspector(
         g.moved = true;
         hideHint();
       }
-      if (g.moved) setView(limit({ z: g.v.z, tx: g.v.tx + dx, ty: g.v.ty + dy }, true));
+      if (g.moved) schedule(limit({ z: g.v.z, tx: g.v.tx + dx, ty: g.v.ty + dy }, true));
     }
   };
 
@@ -262,6 +286,7 @@ const ImageInspector = forwardRef(function ImageInspector(
 
   const endPointer = (e, cancelled = false) => {
     if (!pointers.current.has(e.pointerId)) return;
+    flush();
     pointers.current.delete(e.pointerId);
     const g = gesture.current;
     if (pointers.current.size > 0) {

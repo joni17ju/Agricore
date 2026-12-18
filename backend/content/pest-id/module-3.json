@@ -2868,7 +2868,13 @@
               "id": "legs",
               "cat": "legs",
               "title": "Six short legs",
-              "text": "Six short legs hidden under the dome."
+              "text": "Six short legs hidden under the dome.",
+              "hotspot": {
+                "x": 53,
+                "y": 63,
+                "r": 3.5,
+                "zoom": 3
+              }
             },
             {
               "id": "habitat",
@@ -3078,9 +3084,9 @@
               "title": "Eyes, no antennae",
               "text": "A group of eyes and no antennae.",
               "hotspot": {
-                "x": 47,
-                "y": 43,
-                "r": 4,
+                "x": 43,
+                "y": 41,
+                "r": 3,
                 "zoom": 2.5
               }
             },
@@ -3091,9 +3097,9 @@
               "text": "Small fangs for catching prey.",
               "hotspot": {
                 "x": 47,
-                "y": 40,
+                "y": 40.5,
                 "r": 3,
-                "zoom": 4
+                "zoom": 3
               }
             },
             {

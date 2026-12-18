@@ -119,16 +119,16 @@ export function rememberPestTour(userId, { full, level }) {
 export function buildPestTour({ level, data, mode = 'full' }) {
   const hasDefend = (data.steps ?? []).includes('defend');
   const steps = [
-    { id: 'goal', since: 1, target: null, title: 'Welcome to the Bug Lab', text: 'Investigate each specimen like an entomologist: look closely with a hand lens, collect its features, use the key to name it' + (hasDefend ? ', then defend the field' : '') + '. This practice locust is not scored.' },
+    { id: 'goal', since: 1, target: null, title: 'Welcome to the Bug Lab', text: 'Investigate each specimen like an entomologist: look closely at the photo, collect its features, use the key to name it' + (hasDefend ? ', then defend the field' : '') + '. This practice locust is not scored.' },
     { id: 'tray', since: 1, target: 'tray', title: 'Your specimens', text: 'Tap a specimen to load it on the stage. Its badge shows how far you are.', before: (c) => c.selectDemo() },
     {
-      id: 'lens', since: 1, target: 'lens', title: 'The hand lens',
-      text: 'Drag the round lens over the photo, or tap the photo to move it there. Zoom with the slider, + and −, a pinch or the mouse wheel. With a keyboard: arrows move it, + and − zoom.',
+      id: 'lens', since: 1, target: 'lens', title: 'Look closely',
+      text: 'Drag the photo to move it. Zoom with + and −, a pinch, the mouse wheel or a double tap. Reset brings it back. With a keyboard: arrows move it, + and − zoom.',
       before: (c) => { c.selectDemo(); c.closeSheets(); },
     },
     {
       id: 'find', since: 1, target: 'lens', title: 'Find a body part',
-      text: 'Body parts glow only when you zoom in with the lens over them. Move the lens over the body, then tap the glowing ring.',
+      text: 'Each body part has a glowing ring. Tap a ring to look at that part. Stuck? Press Show me and the next part rings.',
       before: (c) => c.selectDemo(),
       wait: { done: (c) => c.demoFound() >= 1, showMe: (c) => c.revealDemo('h1'), prompt: 'Find a glowing ring and tap it.' },
     },
@@ -139,7 +139,7 @@ export function buildPestTour({ level, data, mode = 'full' }) {
       before: (c) => c.openSection('key'),
       wait: { done: (c) => c.demoKeySteps() >= 1, showMe: (c) => c.answerDemo('p-group', 'shell'), prompt: 'Answer the first question.' },
     },
-    { id: 'lock', since: 1, target: 'lock', title: 'Locked questions', text: 'This question needs the legs. Zoom in on the legs with the lens and tap them. The question opens by itself.', before: (c) => c.openSection('key') },
+    { id: 'lock', since: 1, target: 'lock', title: 'Locked questions', text: 'This question needs the legs. Tap the ring on the legs. The question opens by itself.', before: (c) => c.openSection('key') },
     ...(data.species ? [{ id: 'species', since: 3, target: 'key', title: 'Name the pest', text: 'From level 3, after the key you pick the pest from 3 or 4 cards. Read the damage and the habitat on the Field Card to choose.', before: (c) => c.openSection('key') }] : []),
     ...(hasDefend ? [{ id: 'defend', since: 4, target: 'steps', title: 'Defend the field', text: 'When every specimen is identified, the field opens. Drag the right natural enemy or tactic onto each pest (or tap a card, then a pest). One or two cards fit nothing.', before: (c) => c.closeSheets() }] : []),
     { id: 'dex', since: 1, target: 'dex', title: 'Your Pest Dex', text: 'Each specimen you identify goes into your Pest Dex with its photo, features, order, damage, enemies and tactics.' },

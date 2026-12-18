@@ -329,7 +329,7 @@ function pestId(d) {
   const limit = timeLimitOf(d);
   return {
     title: String(d.title ?? '').replace(/^Pest Identification:s*/i, ''),
-    goal: `Investigate ${plural(specimens.length || 1, 'specimen')} with a hand lens and an identification key${d.species ? ', then name each pest' : ''}${defend ? ', and defend the field' : ''}.`,
+    goal: `Investigate ${plural(specimens.length || 1, 'specimen')} by zooming in on real photos and using an identification key${d.species ? ', then name each pest' : ''}${defend ? ', and defend the field' : ''}.`,
     facts: [
       { icon: 'zoom-in', text: plural(specimens.length, 'specimen') },
       { icon: 'list-ordered', text: defend ? '3 steps: examine, identify, defend' : '2 steps: examine, identify' },
@@ -337,7 +337,7 @@ function pestId(d) {
       { icon: 'clock', text: `${formatClock(limit)} clock` },
     ],
     steps: [
-      { icon: 'zoom-in', title: 'Zoom and look', text: 'Drag the hand lens over the photo and zoom in.' },
+      { icon: 'zoom-in', title: 'Zoom and look', text: 'Drag and zoom the photo. Every body part has a glowing ring.' },
       { icon: 'clipboard', title: 'Collect features', text: 'Tap the glowing body parts: they fill your Field Card.' },
       { icon: 'list-ordered', title: 'Use the key', text: d.group === 'mixed' ? 'First: fur or feathers, or a hard shell? Then one question at a time.' : d.species ? 'Answer one question at a time, then pick the pest.' : 'Answer one question at a time to find the order.' },
       ...(defend ? [{ icon: 'shield', title: 'Defend the field', text: 'Drag the right natural enemy or tactic onto each pest.' }] : [{ icon: 'book', title: 'Fill your Pest Dex', text: 'Every specimen you identify is added.' }]),
@@ -345,7 +345,7 @@ function pestId(d) {
     ],
     goals: [
       { id: 'clock', chip: 'Beat the clock', text: `Press Start when you are ready. Finish within ${formatClock(Math.round(limit * 0.4))} for the full speed bonus. At 00:00 you can keep playing.` },
-      { id: 'look', chip: 'Find the features', text: 'Zoom in with the hand lens to find the part each question needs.' },
+      { id: 'look', chip: 'Find the features', text: 'Tap the ring on the part each question needs. Stuck? Press Show me.' },
       { id: 'key', chip: 'Key out every specimen', text: `Wrong branches cost ${d.tryPenalty ?? 4} points; the answer shows after the last try.` },
       ...(Number(d.revealPenalty) > 0 ? [{ id: 'reveals', chip: 'Look carefully', text: `Reveals after the first ${d.freeReveals ?? 4} on a specimen cost ${d.revealPenalty} point${Number(d.revealPenalty) === 1 ? '' : 's'} each.` }] : []),
       ...(defend ? [{ id: 'defend', chip: 'Defend the field', text: 'Match each pest with the enemy or tactic that controls it. Some cards fit nothing.' }] : []),

@@ -3,9 +3,16 @@
 The Module 3 mission is the **Bug Lab**: an interactive identification game on
 real photographs. Each specimen is worked in up to three steps:
 
-1. **Examine**: a hand lens (1–8×) moves over the photo. A body part becomes
-   visible as a hotspot only when the lens is over it and zoomed in enough.
-   Tapping it asks the server for the feature, which goes on the **Field Card**.
+1. **Examine**: the photo sits in the smooth inspector used by the Plant
+   Clinic (drag, pinch, wheel, + and -, Reset, double tap; 1x to 4x). Every
+   body part has a soft pulsing ring at every zoom (at least 44 px to tap),
+   ordered by the key. A progress line shows "2 of 5 parts found"; **Show me**
+   (free) rings the next part and zooms to it, and after 15 seconds with no
+   find the next ring pulses by itself. Tapping a ring asks the server for
+   the feature, which goes on the **Field Card**, and the key question opens
+   by itself as soon as it can be answered (a bottom sheet on phones, a card
+   over the specimen on a laptop; the page does not scroll). After a right
+   answer it stays open when the next question's part is found already.
 2. **Identify**: a data-driven **identification key**, one question at a
    time. It starts with the core Module 3 idea, arthropod pest or vertebrate
    pest, wherever a level mixes both. Each question is locked until the
@@ -23,7 +30,7 @@ Every specimen identified correctly goes into the student's **Pest Dex**.
   that group game types treat it like the old matching levels).
 - Code: `frontend/src/components/missions/pest/`:
   - `PestIdGame.jsx`: the game shell, grid, dock and sheets;
-  - `LensStage.jsx`: the hand lens;
+  - `LensStage.jsx`: the specimen in the inspector, its rings, Show me and the nudge;
   - `LabPanels.jsx`: the Field Card (slots and silhouette) and the key panel;
   - `pestPics.jsx`: the slot icons, the answer pictures and the silhouettes;
   - `labText.js`: the level group, its slots and the key panel title;

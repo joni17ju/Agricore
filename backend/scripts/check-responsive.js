@@ -208,6 +208,18 @@ async function startApp() {
     const missions2 = await models.Mission.find({ lessonId: { $in: lessons2.map((l) => l._id) } }).lean();
     await applyClinicInstall(models.Mission, planClinicInstall({ module: mod2, lessons: lessons2, missions: missions2, levels: clinic.levels, lessonNumbers: clinic.lessonNumbers }));
   }
+  // The Module 3 Bug Lab with its photos, as on the live site.
+  const { planPestInstall, applyPestInstall, prepareLevels } = await import('./lib/pestIdInstall.js');
+  const { PHOTO_DIR: PEST_PHOTOS } = await import('./lib/entomologyPhotos.js');
+  const pest = JSON.parse(fs.readFileSync(path.join(BACKEND, 'content/pest-id/module-3.json'), 'utf8'));
+  const pestCredits = path.join(PEST_PHOTOS, 'credits.json');
+  const mod3 = await models.Module.findOne({ moduleNumber: 3 }).lean();
+  if (mod3) {
+    const { levels: pestLevels } = prepareLevels(pest.levels, { photoDir: PEST_PHOTOS, credits: fs.existsSync(pestCredits) ? JSON.parse(fs.readFileSync(pestCredits, 'utf8')).photos ?? [] : [] });
+    const lessons3 = await models.Lesson.find({ moduleId: mod3._id }).lean();
+    const missions3 = await models.Mission.find({ lessonId: { $in: lessons3.map((l) => l._id) } }).lean();
+    await applyPestInstall(models.Mission, planPestInstall({ module: mod3, lessons: lessons3, missions: missions3, levels: pestLevels, lessonNumbers: pest.lessonNumbers }));
+  }
 
   // The Watch and learn cards (the lesson videos), as on the live site: added to each lesson's media.
   const watchCards = (await import('../content/animations.js')).default;
@@ -571,6 +583,45 @@ async function checkClinicCard(tab, width, height) {
   return out;
 }
 
+/** Bug Lab (Module 3): the rings show at 1x and are 44 px to tap; Show me rings the next part; a find opens the question by itself, inside the screen, with no page scroll. */
+async function checkBugLab(tab, width, height) {
+  const out = [];
+  const clickText = (re) => tab.evaluate((src) => { const b = [...document.querySelectorAll('button')].find((x) => new RegExp(src, 'i').test(x.innerText.trim())); b?.click(); return Boolean(b); }, re.source);
+  await clickText(/^skip tutorial$/);
+  await wait(400);
+  await tab.evaluate(() => document.querySelector('.pid-start__actions .pid-btn')?.click());
+  const ok = await tab.waitForSelector('.pid-ii .ii__view', { timeout: 8000 }).then(() => true).catch(() => false);
+  if (!ok) return [{ check: 'bug-lab', detail: 'the specimen did not open in the inspector' }];
+  await wait(600);
+  const m = await tab.evaluate(() => {
+    const v = document.querySelector('.pid-ii .ii__view').getBoundingClientRect();
+    const rings = [...document.querySelectorAll('.pid-ring')].map((el) => { const r = el.getBoundingClientRect(); return Math.min(r.width, r.height); });
+    return { h: v.height, rings, progress: document.querySelector('[data-progress]')?.textContent ?? '', scroll: window.scrollY };
+  });
+  if (!m.rings.length) out.push({ check: 'bug-lab', detail: 'no body part rings on the specimen' });
+  if (m.rings.some((r) => r < 43.5)) out.push({ check: 'bug-lab', detail: `a body part ring is under 44 px (${m.rings.map(Math.round).join(', ')})` });
+  if (!/\d+ of \d+ parts found/.test(m.progress)) out.push({ check: 'bug-lab', detail: 'no parts found progress line' });
+  if (width <= 412 && height > width && m.h < height * 0.3) out.push({ check: 'bug-lab', detail: `the specimen view is only ${Math.round(m.h)} px high` });
+  if (!(await clickText(/show me/))) return [...out, { check: 'bug-lab', detail: 'no Show me button' }];
+  await wait(700);
+  const at = await tab.evaluate(() => { const el = document.querySelector('.pid-ring.is-nudge'); const r = el?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; });
+  if (!at) return [...out, { check: 'bug-lab', detail: 'Show me did not ring the next part' }];
+  await tab.mouse.click(at.x, at.y);
+  const asked = await tab.waitForSelector('.pid-sheet.is-ask', { timeout: 8000 }).then(() => true).catch(() => false);
+  if (!asked) return [...out, { check: 'bug-lab', detail: 'finding a part did not open the question' }];
+  await wait(500);
+  const q = await tab.evaluate(() => {
+    const r = document.querySelector('.pid-sheet.is-ask').getBoundingClientRect();
+    const btns = [...document.querySelectorAll('.pid-sheet.is-ask .pid-sheet__body button')].map((b) => b.getBoundingClientRect().height);
+    return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, btns, scroll: window.scrollY, wide: document.documentElement.scrollWidth > innerWidth + 1 };
+  });
+  if (q.top < -1 || q.bottom > height + 1 || q.left < -1 || q.right > width + 1) out.push({ check: 'bug-lab', detail: 'the question layer goes off the screen' });
+  if (q.btns.some((h) => h < 43.5)) out.push({ check: 'bug-lab', detail: 'an answer button is under 44 px' });
+  if (q.scroll !== m.scroll) out.push({ check: 'bug-lab', detail: 'the page scrolled when the question opened' });
+  if (q.wide) out.push({ check: 'bug-lab', detail: 'sideways scroll with the question open' });
+  return out;
+}
+
 /* ── The pages. ── */
 async function pageList(models) {
   const { Lesson, Mission, Module, User } = models;
@@ -578,6 +629,7 @@ async function pageList(models) {
   const lessons = await Lesson.find().sort({ lessonNumber: 1 }).lean();
   const missions = await Mission.find().sort({ levelNumber: 1 }).lean();
   const clinicL1 = missions.find((m) => m.gameType === 'plant-clinic' && m.isPublished !== false);
+  const pestL1 = missions.find((m) => m.gameType === 'pest-identification' && m.isPublished !== false);
   const m1 = modules.find((m) => m.moduleNumber === 1) ?? modules[0];
   // The Module 2 lesson with a Watch and learn card (Disease Cycle).
   const watchLesson = lessons.find((l) => String(l.moduleId) === String(modules.find((m) => m.moduleNumber === 2)?._id) && l.lessonNumber === 4);
@@ -616,6 +668,8 @@ async function pageList(models) {
     ...[1, 2, 3, 4, 5].map((n) => ({ name: `game-module-${n}`, path: gameOf(n) ? `/student/missions/${gameOf(n)._id}/play` : null, as: S, game: true })),
     // A Plant Clinic card open in Closer Inspection: the leaf photo in the image inspector.
     { name: 'plant-clinic-card', path: clinicL1 ? `/student/missions/${clinicL1._id}/play` : null, as: S, game: true, clinic: true },
+    // A Bug Lab specimen: Show me, a found part, and the question that opens by itself.
+    { name: 'bug-lab-question', path: pestL1 ? `/student/missions/${pestL1._id}/play` : null, as: S, game: true, bugLab: true },
     { name: 'leaderboard', path: '/student/leaderboard', as: S },
     { name: 'profile', path: '/student/profile', as: S },
     { name: 'notifications', path: '/student/notifications', as: S },
@@ -729,13 +783,14 @@ async function main() {
           }
           if (page.game) {
             // The intro screen first: press its start button, then measure the playing area.
-            await tab.evaluate(() => [...document.querySelectorAll('button')].find((b) => /^(start|let's go!?|play|open the clinic)$/i.test(b.innerText.trim()))?.click());
+            await tab.evaluate(() => [...document.querySelectorAll('button')].find((b) => /^(start|let's go!?|play|open the clinic|open the bug lab)$/i.test(b.innerText.trim()))?.click());
             await wait(1500);
             const playing = await tab.evaluate(`(${CHECKS})()`);
             findings.push(...playing.filter((f) => !findings.some((g) => g.check === f.check && g.detail === f.detail)));
             const fits = await tab.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 2);
             if (!fits && width <= 412 && height > width) findings.push({ check: 'game-fit', detail: `the game scrolls (${await tab.evaluate(() => document.documentElement.scrollHeight)}px in ${height}px)` });
             if (page.clinic) findings.push(...(await checkClinicCard(tab, width, height)));
+            if (page.bugLab) findings.push(...(await checkBugLab(tab, width, height)));
           }
           if (page.dashboard) findings.push(...(await checkDashboard(tab, width)));
           if (page.performance) findings.push(...(await checkPerformance(tab)));
