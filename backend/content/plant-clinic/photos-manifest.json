@@ -1,6 +1,41 @@
 {
   "note": "Module 2 Plant Clinic photos: which file shows what, and the source and licence of each. Not served to students.",
   "files": {
+    "15120441": {
+      "name": "stem-sR3B",
+      "kind": "stem",
+      "width": 663,
+      "height": 1600,
+      "source": {
+        "title": "File:Oryza sativa (Asian rice)- Root.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "artist": "Debdas Gain",
+        "page": "https://commons.wikimedia.org/wiki/File:Oryza_sativa_(Asian_rice)-_Root.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Oryza_sativa_%28Asian_rice%29-_Root.jpg/1920px-Oryza_sativa_%28Asian_rice%29-_Root.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-rice-15"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Debdas Gain",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Oryza_sativa_(Asian_rice)-_Root.jpg"
+      },
+      "usedBy": [
+        "Level 3 p5 (Rice B) stem"
+      ],
+      "crop": {
+        "box": [
+          20,
+          0,
+          90,
+          95
+        ]
+      },
+      "singlePlant": true,
+      "rootsVisible": true
+    },
     "24810690": {
       "name": "leaf-tomato-wilt",
       "kind": "leaf",
@@ -23,7 +58,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Ralstonis_wilt_symptom.jpg"
       },
       "usedBy": [
-        "Level 2 p1 (Tomato A) leaf: bacterial-wilt"
+        "Level 2 p1 (Tomato A) leaf"
       ]
     },
     "28403620": {
@@ -48,7 +83,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Zucchini_Echter-Mehltau_Schlaghecken.jpg"
       },
       "usedBy": [
-        "Level 3 p2 (Cucumber B) leaf: powdery-mildew"
+        "Level 3 p2 (Cucumber B) leaf"
       ],
       "crop": {
         "box": {
@@ -58,6 +93,68 @@
           "h": 2880
         }
       }
+    },
+    "37552511": {
+      "name": "plant-pnA",
+      "kind": "plant",
+      "width": 1350,
+      "height": 1340,
+      "anchor": [
+        0.509,
+        0.999
+      ],
+      "source": {
+        "title": "File:Groundnuts farm.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "artist": "Ibn Dagara",
+        "page": "https://commons.wikimedia.org/wiki/File:Groundnuts_farm.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Groundnuts_farm.jpg/1920px-Groundnuts_farm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-peanut-31"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Ibn Dagara",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Groundnuts_farm.jpg"
+      },
+      "usedBy": [
+        "Level 1 p1 (Peanut A) plant"
+      ],
+      "cutout": true,
+      "singlePlant": true
+    },
+    "63622638": {
+      "name": "plant-bnB",
+      "kind": "plant",
+      "width": 845,
+      "height": 1093,
+      "anchor": [
+        0.37,
+        0.999
+      ],
+      "source": {
+        "title": "File:Pés de Feijão Vermelho, Phaseolus Vulgaris, Sítio Caramonã.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "artist": "Rodrigo Padula",
+        "page": "https://commons.wikimedia.org/wiki/File:P%C3%A9s_de_Feij%C3%A3o_Vermelho_-_Phaseolus_Vulgaris_-_S%C3%ADtio_Caramon%C3%A3.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/P%C3%A9s_de_Feij%C3%A3o_Vermelho_-_Phaseolus_Vulgaris_-_S%C3%ADtio_Caramon%C3%A3.jpg/1920px-P%C3%A9s_de_Feij%C3%A3o_Vermelho_-_Phaseolus_Vulgaris_-_S%C3%ADtio_Caramon%C3%A3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-bean-22"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Rodrigo Padula",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:P%C3%A9s_de_Feij%C3%A3o_Vermelho_-_Phaseolus_Vulgaris_-_S%C3%ADtio_Caramon%C3%A3.jpg"
+      },
+      "usedBy": [
+        "Level 1 p4 (Bean B) plant"
+      ],
+      "cutout": true,
+      "singlePlant": true
     },
     "72591076": {
       "name": "leaf2-cuc-pm",
@@ -81,7 +178,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Sphaerotheca_fusca_on_Cucumber_leaves.jpg"
       },
       "usedBy": [
-        "Level 3 p1 (Cucumber A) leaf: powdery-mildew"
+        "Level 3 p1 (Cucumber A) leaf"
       ],
       "crop": {
         "from": "d3ae14f3",
@@ -92,6 +189,37 @@
           "h": 1820
         }
       }
+    },
+    "78674961": {
+      "name": "plant-t2C",
+      "kind": "plant",
+      "width": 962,
+      "height": 1600,
+      "anchor": [
+        0.199,
+        0.999
+      ],
+      "source": {
+        "title": "File:Moscow, last tomato in October 02.jpg",
+        "licence": "CC0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "artist": "Retired electrician",
+        "page": "https://commons.wikimedia.org/wiki/File:Moscow,_last_tomato_in_October_02.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Moscow%2C_last_tomato_in_October_02.jpg/1920px-Moscow%2C_last_tomato_in_October_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-tomato-23"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Retired electrician",
+        "licence": "CC0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Moscow,_last_tomato_in_October_02.jpg"
+      },
+      "usedBy": [
+        "Level 2 p3 (Tomato C) plant"
+      ],
+      "cutout": true,
+      "singlePlant": true
     },
     "f1587541": {
       "name": "peanut",
@@ -119,8 +247,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Groundnuts_farm.jpg"
       },
       "usedBy": [
-        "Level 1 p1 (Peanut A) plant: peanut-leaf-spot",
-        "Level 1 p2 (Peanut B) plant: healthy"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "4922a8ac": {
@@ -170,9 +297,10 @@
         "source": "https://commons.wikimedia.org/wiki/File:Peanut_Nodules_2.jpg"
       },
       "usedBy": [
-        "Level 1 p1 (Peanut A) stem: peanut-leaf-spot",
-        "Level 1 p2 (Peanut B) stem: healthy"
-      ]
+        "Level 1 p1 (Peanut A) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true
     },
     "11a97ee4": {
       "name": "leaf-peanut",
@@ -225,8 +353,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg"
       },
       "usedBy": [
-        "Level 1 p3 (Bean A) plant: healthy",
-        "Level 1 p4 (Bean B) plant: bean-rust"
+        "Level 1 p3 (Bean A) plant"
       ]
     },
     "b36fa727": {
@@ -276,8 +403,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Navy_Bean_Seed_to_Seedling_Germination.jpg"
       },
       "usedBy": [
-        "Level 1 p3 (Bean A) stem: healthy",
-        "Level 1 p4 (Bean B) stem: bean-rust"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "4c44e443": {
@@ -302,7 +428,7 @@
         "source": "https://www.inaturalist.org/observations/181404426"
       },
       "usedBy": [
-        "Level 1 p4 (Bean B) leaf: bean-rust"
+        "Level 1 p4 (Bean B) leaf"
       ]
     },
     "0c7a39be": {
@@ -331,13 +457,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg"
       },
       "usedBy": [
-        "Level 1 p5 (Tomato) plant: healthy",
-        "Level 2 p1 (Tomato A) plant: bacterial-wilt",
-        "Level 2 p2 (Tomato B) plant: healthy",
-        "Level 2 p3 (Tomato C) plant: water-stress",
-        "Level 2 p4 (Tomato D) plant: root-knot",
-        "Level 4 p1 (Tomato A) plant: late-blight",
-        "Level 4 p2 (Tomato B) plant: healthy"
+        "Level 1 p5 (Tomato) plant"
       ]
     },
     "134b9459": {
@@ -387,12 +507,10 @@
         "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling_roots.jpg"
       },
       "usedBy": [
-        "Level 1 p5 (Tomato) stem: healthy",
-        "Level 2 p2 (Tomato B) stem: healthy",
-        "Level 2 p3 (Tomato C) stem: water-stress",
-        "Level 4 p1 (Tomato A) stem: late-blight",
-        "Level 4 p2 (Tomato B) stem: healthy"
-      ]
+        "Level 1 p5 (Tomato) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true
     },
     "1ab20bfa": {
       "name": "pepper",
@@ -420,9 +538,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Hungarian_wax_pepper_plant.jpg"
       },
       "usedBy": [
-        "Level 1 p6 (Pepper) plant: healthy",
-        "Level 2 p6 (Pepper B) plant: zinc-deficiency",
-        "Level 3 p8 (Pepper) plant: healthy"
+        "Level 1 p6 (Pepper) plant"
       ]
     },
     "2d54e6e5": {
@@ -447,8 +563,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_clorosis.jpg"
       },
       "usedBy": [
-        "Level 1 p6 (Pepper) leaf: healthy",
-        "Level 3 p8 (Pepper) leaf: healthy"
+        "Level 1 p6 (Pepper) leaf"
       ]
     },
     "a99934ee": {
@@ -473,12 +588,10 @@
         "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_2020-05-21_8784.jpg"
       },
       "usedBy": [
-        "Level 1 p6 (Pepper) stem: healthy",
-        "Level 2 p6 (Pepper B) stem: zinc-deficiency",
-        "Level 2 p7 (Pepper A) stem: mosaic-virus",
-        "Level 3 p8 (Pepper) stem: healthy",
-        "Level 4 p3 (Pepper A) stem: sunscald"
-      ]
+        "Level 1 p6 (Pepper) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": false
     },
     "b82f169e": {
       "name": "stem-tomato-bw",
@@ -502,8 +615,10 @@
         "source": "https://commons.wikimedia.org/wiki/File:Ralstonia_solanacearum_symptoms.jpg"
       },
       "usedBy": [
-        "Level 2 p1 (Tomato A) stem: bacterial-wilt"
-      ]
+        "Level 2 p1 (Tomato A) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": false
     },
     "6433ad5c": {
       "name": "leaf-tomato-dry",
@@ -527,7 +642,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Ralstonis_wilt_symptom.jpg"
       },
       "usedBy": [
-        "Level 2 p3 (Tomato C) leaf: water-stress"
+        "Level 2 p3 (Tomato C) leaf"
       ]
     },
     "82fedb7b": {
@@ -577,8 +692,10 @@
         "source": "https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_6949_Roots_of_tomato_plant_affected_with_rootknot_nematodes.jpg"
       },
       "usedBy": [
-        "Level 2 p4 (Tomato D) stem: root-knot"
-      ]
+        "Level 2 p4 (Tomato D) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true
     },
     "43e63659": {
       "name": "eggplant",
@@ -606,8 +723,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Solanum_melongena.png"
       },
       "usedBy": [
-        "Level 2 p5 (Eggplant) plant: healthy",
-        "Level 4 p8 (Eggplant) plant: healthy"
+        "Level 2 p5 (Eggplant) plant"
       ]
     },
     "d6517d02": {
@@ -657,8 +773,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Four_solanum_melongena_seedlings.jpg"
       },
       "usedBy": [
-        "Level 2 p5 (Eggplant) stem: healthy",
-        "Level 4 p8 (Eggplant) stem: healthy"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "5326ffa7": {
@@ -712,7 +827,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Pepper_infected_with_the_tomato_chlorotic_spot_virus_(TCSV)_used_by_U_S_Department_of_Agriculture_(USDA)_Agricultural_Research_Service_(ARS)_scientists_from_the_U_S_Horticultural_Research_Laboratory,_in_Fort_(20210225-ARS-LSC-1552).jpg"
       },
       "usedBy": [
-        "Level 2 p7 (Pepper A) plant: mosaic-virus"
+        "Level 2 p7 (Pepper A) plant"
       ]
     },
     "f52b7f59": {
@@ -766,14 +881,7 @@
         "source": "https://www.inaturalist.org/observations/275434427"
       },
       "usedBy": [
-        "Level 2 p8 (Rice B) plant: healthy",
-        "Level 3 p4 (Rice A) plant: rice-brown-spot",
-        "Level 3 p5 (Rice B) plant: healthy",
-        "Level 4 p4 (Rice A) plant: bacterial-leaf-blight",
-        "Level 4 p5 (Rice B) plant: healthy",
-        "Level 5 p4 (Rice A (\"resistant\")) plant: bacterial-leaf-blight",
-        "Level 5 p5 (Rice B) plant: healthy",
-        "Level 5 p6 (Rice C (\"blast-resistant\")) plant: rice-blast"
+        "Level 2 p8 (Rice B) plant"
       ]
     },
     "5da3d72f": {
@@ -808,7 +916,7 @@
       "height": 1600,
       "source": {
         "title": "File:Rice rhizome.JPG",
-        "licence": "CC BY-SA 3.0 us",
+        "licence": "CC BY-SA 3.0 US",
         "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/deed.en",
         "artist": "Desmanthus4food",
         "page": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG",
@@ -823,14 +931,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG"
       },
       "usedBy": [
-        "Level 2 p8 (Rice B) stem: healthy",
-        "Level 3 p4 (Rice A) stem: rice-brown-spot",
-        "Level 3 p5 (Rice B) stem: healthy",
-        "Level 4 p4 (Rice A) stem: bacterial-leaf-blight",
-        "Level 4 p5 (Rice B) stem: healthy",
-        "Level 5 p4 (Rice A (\"resistant\")) stem: bacterial-leaf-blight",
-        "Level 5 p5 (Rice B) stem: healthy",
-        "Level 5 p6 (Rice C (\"blast-resistant\")) stem: rice-blast"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "07cbe9b7": {
@@ -859,9 +960,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Dar_cucumber_seedling.jpg"
       },
       "usedBy": [
-        "Level 3 p1 (Cucumber A) plant: powdery-mildew",
-        "Level 3 p2 (Cucumber B) plant: powdery-mildew",
-        "Level 3 p3 (Cucumber C) plant: healthy"
+        "Level 3 p1 (Cucumber A) plant"
       ]
     },
     "d3ae14f3": {
@@ -911,9 +1010,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Cucumber_leaf.jpg"
       },
       "usedBy": [
-        "Level 3 p1 (Cucumber A) stem: powdery-mildew",
-        "Level 3 p2 (Cucumber B) stem: powdery-mildew",
-        "Level 3 p3 (Cucumber C) stem: healthy"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "ea1a2440": {
@@ -963,7 +1060,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Cucumber_leave.jpg"
       },
       "usedBy": [
-        "Level 3 p3 (Cucumber C) leaf: healthy"
+        "Level 3 p3 (Cucumber C) leaf"
       ]
     },
     "30509d88": {
@@ -973,7 +1070,7 @@
       "height": 1600,
       "source": {
         "title": "File:Helminthosporium oryzae at Oryza sativa (01).jpg",
-        "licence": "CC BY 3.0 us",
+        "licence": "CC BY 3.0 US",
         "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
         "artist": "William M. Brown Jr., Bugwood.org",
         "page": "https://commons.wikimedia.org/wiki/File:Helminthosporium_oryzae_at_Oryza_sativa_(01).jpg",
@@ -988,7 +1085,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Helminthosporium_oryzae_at_Oryza_sativa_(01).jpg"
       },
       "usedBy": [
-        "Level 3 p4 (Rice A) leaf: rice-brown-spot"
+        "Level 3 p4 (Rice A) leaf"
       ]
     },
     "08f05ffe": {
@@ -1042,9 +1139,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Mango_sprout.jpg"
       },
       "usedBy": [
-        "Level 3 p6 (Mango A) plant: anthracnose",
-        "Level 3 p7 (Mango B) plant: healthy",
-        "Level 5 p10 (Mango) plant: healthy"
+        "Level 3 p6 (Mango A) plant"
       ]
     },
     "290ca041": {
@@ -1094,10 +1189,10 @@
         "source": "https://commons.wikimedia.org/wiki/File:Mangoseed4tree.jpg"
       },
       "usedBy": [
-        "Level 3 p6 (Mango A) stem: anthracnose",
-        "Level 3 p7 (Mango B) stem: healthy",
-        "Level 5 p10 (Mango) stem: healthy"
-      ]
+        "Level 3 p6 (Mango A) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true
     },
     "1e026517": {
       "name": "leaf-mango",
@@ -1146,7 +1241,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Tomato_late_blight_leaf_sporulating_lesions_1_(5816170621).jpg"
       },
       "usedBy": [
-        "Level 4 p1 (Tomato A) leaf: late-blight"
+        "Level 4 p1 (Tomato A) leaf"
       ]
     },
     "12a1a347": {
@@ -1175,7 +1270,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg"
       },
       "usedBy": [
-        "Level 4 p3 (Pepper A) plant: sunscald"
+        "Level 4 p3 (Pepper A) plant"
       ]
     },
     "3d249f9d": {
@@ -1200,7 +1295,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg"
       },
       "usedBy": [
-        "Level 4 p3 (Pepper A) leaf: sunscald"
+        "Level 4 p3 (Pepper A) leaf"
       ]
     },
     "5c54e4b2": {
@@ -1210,7 +1305,7 @@
       "height": 1069,
       "source": {
         "title": "File:Bacterial blight of rice.jpeg",
-        "licence": "CC BY 3.0 us",
+        "licence": "CC BY 3.0 US",
         "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
         "artist": "Donald Groth, Louisiana State University AgCenter, Bugwood.org",
         "page": "https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg",
@@ -1254,9 +1349,7 @@
         "source": "https://www.inaturalist.org/observations/334914399"
       },
       "usedBy": [
-        "Level 4 p6 (Corn A) plant: corn-rust",
-        "Level 4 p7 (Corn B) plant: healthy",
-        "Level 5 p9 (Corn) plant: healthy"
+        "Level 4 p6 (Corn A) plant"
       ]
     },
     "773b4a71": {
@@ -1281,7 +1374,7 @@
         "source": "https://www.inaturalist.org/observations/180535915"
       },
       "usedBy": [
-        "Level 4 p6 (Corn A) leaf: corn-rust"
+        "Level 4 p6 (Corn A) leaf"
       ]
     },
     "985d84fa": {
@@ -1306,10 +1399,10 @@
         "source": "https://commons.wikimedia.org/wiki/File:Prop_roots_of_maize_J2.jpg"
       },
       "usedBy": [
-        "Level 4 p6 (Corn A) stem: corn-rust",
-        "Level 4 p7 (Corn B) stem: healthy",
-        "Level 5 p9 (Corn) stem: healthy"
-      ]
+        "Level 4 p6 (Corn A) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true
     },
     "c69c58d9": {
       "name": "leaf-corn",
@@ -1318,7 +1411,7 @@
       "height": 1600,
       "source": {
         "title": "File:Starr-080914-9918-Zea mays-leaf-Makawao-Maui (24899276416).jpg",
-        "licence": "CC BY 3.0 us",
+        "licence": "CC BY 3.0 US",
         "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
         "artist": "Forest and Kim Starr",
         "page": "https://commons.wikimedia.org/wiki/File:Starr-080914-9918-Zea_mays-leaf-Makawao-Maui_(24899276416).jpg",
@@ -1333,7 +1426,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Starr-080914-9918-Zea_mays-leaf-Makawao-Maui_(24899276416).jpg"
       },
       "usedBy": [
-        "Level 4 p7 (Corn B) leaf: healthy"
+        "Level 4 p7 (Corn B) leaf"
       ]
     },
     "1bc9bf33": {
@@ -1362,10 +1455,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG"
       },
       "usedBy": [
-        "Level 5 p1 (Banana A (Cavendish)) plant: fusarium-wilt",
-        "Level 5 p2 (Banana B (Cavendish)) plant: water-stress",
-        "Level 5 p3 (Banana C (Lakatan)) plant: sigatoka",
-        "Level 5 p8 (Banana D (Cavendish)) plant: healthy"
+        "Level 5 p1 (Banana A (Cavendish)) plant"
       ]
     },
     "bdad5ba9": {
@@ -1390,7 +1480,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Banana_(Variety-_Koa_e_Kea)-_Fusarium_wilt_(Panama_disease)_-_40318106271.jpg"
       },
       "usedBy": [
-        "Level 5 p1 (Banana A (Cavendish)) leaf: fusarium-wilt"
+        "Level 5 p1 (Banana A (Cavendish)) leaf"
       ]
     },
     "5e55bbec": {
@@ -1415,8 +1505,10 @@
         "source": "https://commons.wikimedia.org/wiki/File:Banana_(variety-_Koa_e%27_Kea)-_Fusarium_wilt_(Panama_disease).jpg"
       },
       "usedBy": [
-        "Level 5 p1 (Banana A (Cavendish)) stem: fusarium-wilt"
-      ]
+        "Level 5 p1 (Banana A (Cavendish)) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": false
     },
     "b2dfe41d": {
       "name": "leaf-banana-b",
@@ -1440,7 +1532,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Leaf_of_a_banana_tree.jpg"
       },
       "usedBy": [
-        "Level 5 p2 (Banana B (Cavendish)) leaf: water-stress"
+        "Level 5 p2 (Banana B (Cavendish)) leaf"
       ]
     },
     "f3b2a2d0": {
@@ -1465,10 +1557,10 @@
         "source": "https://commons.wikimedia.org/wiki/File:Banana_corm.jpg"
       },
       "usedBy": [
-        "Level 5 p2 (Banana B (Cavendish)) stem: water-stress",
-        "Level 5 p3 (Banana C (Lakatan)) stem: sigatoka",
-        "Level 5 p8 (Banana D (Cavendish)) stem: healthy"
-      ]
+        "Level 5 p8 (Banana D (Cavendish)) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true
     },
     "be7c0a8e": {
       "name": "leaf-sigatoka",
@@ -1502,7 +1594,7 @@
       "height": 962,
       "source": {
         "title": "File:Bacterial blight of rice.jpeg",
-        "licence": "CC BY 3.0 us",
+        "licence": "CC BY 3.0 US",
         "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
         "artist": "Donald Groth, Louisiana State University AgCenter, Bugwood.org",
         "page": "https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg",
@@ -1542,7 +1634,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Rice_blast_symptoms.jpg"
       },
       "usedBy": [
-        "Level 5 p6 (Rice C (\"blast-resistant\")) leaf: rice-blast"
+        "Level 5 p6 (Rice C (\"blast-resistant\")) leaf"
       ]
     },
     "653b4b1c": {
@@ -1571,7 +1663,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Citrofortunella_mitis_001.JPG"
       },
       "usedBy": [
-        "Level 5 p7 (Calamansi) plant: citrus-canker"
+        "Level 5 p7 (Calamansi) plant"
       ]
     },
     "9d0845d4": {
@@ -1596,7 +1688,7 @@
         "source": "https://www.inaturalist.org/observations/330055544"
       },
       "usedBy": [
-        "Level 5 p7 (Calamansi) leaf: citrus-canker"
+        "Level 5 p7 (Calamansi) leaf"
       ]
     },
     "c6aafd0d": {
@@ -1621,7 +1713,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Citrus_reticulata_in_flowerpot.jpg"
       },
       "usedBy": [
-        "Level 5 p7 (Calamansi) stem: citrus-canker"
+        "retired: used by the live data until install-clinic-photos runs"
       ]
     },
     "3001aff2": {
@@ -1656,7 +1748,7 @@
       "height": 1600,
       "source": {
         "title": "File:Starr-080914-9918-Zea mays-leaf-Makawao-Maui (24899276416).jpg",
-        "licence": "CC BY 3.0 us",
+        "licence": "CC BY 3.0 US",
         "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
         "artist": "Forest and Kim Starr",
         "page": "https://commons.wikimedia.org/wiki/File:Starr-080914-9918-Zea_mays-leaf-Makawao-Maui_(24899276416).jpg",
@@ -1671,7 +1763,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Starr-080914-9918-Zea_mays-leaf-Makawao-Maui_(24899276416).jpg"
       },
       "usedBy": [
-        "Level 5 p9 (Corn) leaf: healthy"
+        "Level 5 p9 (Corn) leaf"
       ]
     },
     "b2af7237": {
@@ -1721,7 +1813,7 @@
         "source": "https://www.inaturalist.org/observations/230990642"
       },
       "usedBy": [
-        "Level 1 p1 (Peanut A) leaf: peanut-leaf-spot"
+        "Level 1 p1 (Peanut A) leaf"
       ],
       "crop": {
         "from": "4922a8ac",
@@ -1755,7 +1847,7 @@
         "source": "https://www.inaturalist.org/observations/14531248"
       },
       "usedBy": [
-        "Level 1 p2 (Peanut B) leaf: healthy"
+        "Level 1 p2 (Peanut B) leaf"
       ],
       "crop": {
         "from": "11a97ee4",
@@ -1789,7 +1881,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg"
       },
       "usedBy": [
-        "Level 1 p3 (Bean A) leaf: healthy"
+        "Level 1 p3 (Bean A) leaf"
       ],
       "crop": {
         "from": "b36fa727",
@@ -1823,7 +1915,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG"
       },
       "usedBy": [
-        "Level 1 p5 (Tomato) leaf: healthy"
+        "Level 1 p5 (Tomato) leaf"
       ],
       "crop": {
         "from": "134b9459",
@@ -1857,7 +1949,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_clorosis.jpg"
       },
       "usedBy": [
-        "Level 2 p6 (Pepper B) leaf: zinc-deficiency"
+        "Level 2 p6 (Pepper B) leaf"
       ],
       "crop": {
         "from": "5326ffa7",
@@ -1891,7 +1983,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Pepper_infected_with_the_tomato_chlorotic_spot_virus_(TCSV)_used_by_U_S_Department_of_Agriculture_(USDA)_Agricultural_Research_Service_(ARS)_scientists_from_the_U_S_Horticultural_Research_Laboratory,_in_Fort_(20210225-ARS-LSC-1552).jpg"
       },
       "usedBy": [
-        "Level 2 p7 (Pepper A) leaf: mosaic-virus"
+        "Level 2 p7 (Pepper A) leaf"
       ],
       "crop": {
         "from": "f52b7f59",
@@ -1925,7 +2017,7 @@
         "source": "https://www.inaturalist.org/observations/275434427"
       },
       "usedBy": [
-        "Level 2 p8 (Rice B) leaf: healthy"
+        "Level 2 p8 (Rice B) leaf"
       ],
       "crop": {
         "from": "5da3d72f",
@@ -1959,7 +2051,7 @@
         "source": "https://www.inaturalist.org/observations/137280243"
       },
       "usedBy": [
-        "Level 3 p6 (Mango A) leaf: anthracnose"
+        "Level 3 p6 (Mango A) leaf"
       ],
       "crop": {
         "from": "290ca041",
@@ -1993,7 +2085,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Mango_leaf_2.jpg"
       },
       "usedBy": [
-        "Level 3 p7 (Mango B) leaf: healthy"
+        "Level 3 p7 (Mango B) leaf"
       ],
       "crop": {
         "from": "1e026517",
@@ -2012,7 +2104,7 @@
       "height": 1260,
       "source": {
         "title": "File:Bacterial blight of rice.jpeg",
-        "licence": "CC BY 3.0 us",
+        "licence": "CC BY 3.0 US",
         "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
         "artist": "Donald Groth, Louisiana State University AgCenter, Bugwood.org",
         "page": "https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg",
@@ -2027,7 +2119,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg"
       },
       "usedBy": [
-        "Level 4 p4 (Rice A) leaf: bacterial-leaf-blight"
+        "Level 4 p4 (Rice A) leaf"
       ],
       "crop": {
         "from": "5c54e4b2",
@@ -2061,7 +2153,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Banana-_Black_leaf_streak_(black_Sigatoka).jpg"
       },
       "usedBy": [
-        "Level 5 p3 (Banana C (Lakatan)) leaf: sigatoka"
+        "Level 5 p3 (Banana C (Lakatan)) leaf"
       ],
       "crop": {
         "from": "be7c0a8e",
@@ -2095,7 +2187,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Leaf_of_a_banana_tree.jpg"
       },
       "usedBy": [
-        "Level 5 p8 (Banana D (Cavendish)) leaf: healthy"
+        "Level 5 p8 (Banana D (Cavendish)) leaf"
       ],
       "crop": {
         "from": "3001aff2",
@@ -2129,7 +2221,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Tomate_Blatt_Kalimangel.jpg"
       },
       "usedBy": [
-        "Level 2 p4 (Tomato D) leaf: root-knot"
+        "Level 2 p4 (Tomato D) leaf"
       ],
       "crop": {
         "box": {
@@ -2162,7 +2254,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Mr._Stripey_Heirloom_Tomato_leaf.jpg"
       },
       "usedBy": [
-        "Level 2 p2 (Tomato B) leaf: healthy"
+        "Level 2 p2 (Tomato B) leaf"
       ],
       "crop": {
         "box": {
@@ -2195,7 +2287,7 @@
         "source": "https://www.inaturalist.org/photos/476534311"
       },
       "usedBy": [
-        "Level 4 p2 (Tomato B) leaf: healthy"
+        "Level 4 p2 (Tomato B) leaf"
       ],
       "crop": {
         "box": {
@@ -2228,7 +2320,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Starr-090801-3514-Solanum_melongena-leaf-Olinda-Maui_(24877575671).jpg"
       },
       "usedBy": [
-        "Level 2 p5 (Eggplant) leaf: healthy"
+        "Level 2 p5 (Eggplant) leaf"
       ],
       "crop": {
         "box": {
@@ -2261,7 +2353,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Solanum_melongena_leaf_03_09_2012.jpg"
       },
       "usedBy": [
-        "Level 4 p8 (Eggplant) leaf: healthy"
+        "Level 4 p8 (Eggplant) leaf"
       ],
       "crop": {
         "box": {
@@ -2294,7 +2386,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Starr_080117-2182_Mangifera_indica.jpg"
       },
       "usedBy": [
-        "Level 5 p10 (Mango) leaf: healthy"
+        "Level 5 p10 (Mango) leaf"
       ],
       "crop": {
         "box": {
@@ -2327,7 +2419,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Starr-070906-8923-Capsicum_annuum-flowers_and_leaves-Kula_Ace_Hardware_and_Nursery-Maui_(24798902751).jpg"
       },
       "usedBy": [
-        "Level 3 p8 (Pepper) leaf: healthy"
+        "Level 3 p8 (Pepper) leaf"
       ],
       "crop": {
         "box": {
@@ -2360,7 +2452,7 @@
         "source": "https://www.inaturalist.org/photos/234094096"
       },
       "usedBy": [
-        "Level 3 p5 (Rice B) leaf: healthy"
+        "Level 3 p5 (Rice B) leaf"
       ],
       "crop": {
         "box": {
@@ -2393,7 +2485,7 @@
         "source": "https://www.inaturalist.org/photos/492154473"
       },
       "usedBy": [
-        "Level 4 p5 (Rice B) leaf: healthy"
+        "Level 4 p5 (Rice B) leaf"
       ],
       "crop": {
         "box": {
@@ -2426,7 +2518,7 @@
         "source": "https://www.inaturalist.org/photos/334082074"
       },
       "usedBy": [
-        "Level 5 p5 (Rice B) leaf: healthy"
+        "Level 5 p5 (Rice B) leaf"
       ],
       "crop": {
         "box": {
@@ -2444,7 +2536,7 @@
       "height": 1219,
       "source": {
         "title": "File:Bacterial blight of rice.jpeg",
-        "licence": "CC BY 3.0 us",
+        "licence": "CC BY 3.0 US",
         "licenceUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
         "artist": "Donald Groth, Louisiana State University AgCenter, Bugwood.org",
         "page": "https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg",
@@ -2459,7 +2551,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg"
       },
       "usedBy": [
-        "Level 5 p4 (Rice A (\"resistant\")) leaf: bacterial-leaf-blight"
+        "Level 5 p4 (Rice A (\"resistant\")) leaf"
       ],
       "crop": {
         "box": {
@@ -2469,6 +2561,1807 @@
           "h": 1219
         }
       }
+    },
+    "3d2138f4": {
+      "name": "plant-pnB",
+      "kind": "plant",
+      "width": 1215,
+      "height": 1146,
+      "anchor": [
+        0.647,
+        0.999
+      ],
+      "source": {
+        "title": "File:Peanut Plant 20020400 8.jpg",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "artist": "Biswarup Ganguly",
+        "page": "https://commons.wikimedia.org/wiki/File:Peanut_Plant_20020400_8.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Peanut_Plant_20020400_8.jpg/1920px-Peanut_Plant_20020400_8.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-peanut-3"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Biswarup Ganguly",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Peanut_Plant_20020400_8.jpg"
+      },
+      "usedBy": [
+        "Level 1 p2 (Peanut B) plant"
+      ],
+      "crop": {
+        "box": [
+          0,
+          0,
+          100,
+          55
+        ]
+      },
+      "cutout": true,
+      "singlePlant": true
+    },
+    "a008435c": {
+      "name": "plant-t2A",
+      "kind": "plant",
+      "width": 502,
+      "height": 1350,
+      "anchor": [
+        0.528,
+        0.999
+      ],
+      "source": {
+        "title": "iNaturalist observation 338947286",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "zebedeugalinha",
+        "page": "https://www.inaturalist.org/observations/338947286",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/616485464/original.jpg",
+        "original": "inat:tomato-0"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "zebedeugalinha",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://www.inaturalist.org/observations/338947286"
+      },
+      "usedBy": [
+        "Level 2 p1 (Tomato A) plant"
+      ],
+      "cutout": true,
+      "singlePlant": true
+    },
+    "41c0bb9e": {
+      "name": "plant-t2B",
+      "kind": "plant",
+      "width": 987,
+      "height": 801,
+      "anchor": [
+        0.539,
+        0.999
+      ],
+      "source": {
+        "title": "File:Tomato plant 2026 G2.jpg",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "George Chernilevsky",
+        "page": "https://commons.wikimedia.org/wiki/File:Tomato_plant_2026_G2.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Tomato_plant_2026_G2.jpg/1920px-Tomato_plant_2026_G2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-tomato-20"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "George Chernilevsky",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Tomato_plant_2026_G2.jpg"
+      },
+      "usedBy": [
+        "Level 2 p2 (Tomato B) plant"
+      ],
+      "cutout": true,
+      "singlePlant": true
+    },
+    "708f92db": {
+      "name": "plant-t2D",
+      "kind": "plant",
+      "width": 474,
+      "height": 526,
+      "anchor": [
+        0.507,
+        0.999
+      ],
+      "source": {
+        "title": "File:Tomato Plant (107140909).jpeg",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "artist": "Dennis Lamczak",
+        "page": "https://commons.wikimedia.org/wiki/File:Tomato_Plant_(107140909).jpeg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Tomato_Plant_%28107140909%29.jpeg/1280px-Tomato_Plant_%28107140909%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-tomato-6"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Dennis Lamczak",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Tomato_Plant_(107140909).jpeg"
+      },
+      "usedBy": [
+        "Level 2 p4 (Tomato D) plant"
+      ],
+      "crop": {
+        "box": [
+          20,
+          15,
+          75,
+          78
+        ]
+      },
+      "cutout": true,
+      "singlePlant": true
+    },
+    "e68ca135": {
+      "name": "plant-t4A",
+      "kind": "plant",
+      "width": 615,
+      "height": 913,
+      "anchor": [
+        0.396,
+        0.999
+      ],
+      "source": {
+        "title": "File:Tomato Plants (5223648183).jpg",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "artist": "Jennifer C.",
+        "page": "https://commons.wikimedia.org/wiki/File:Tomato_Plants_(5223648183).jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Tomato_Plants_%285223648183%29.jpg/1920px-Tomato_Plants_%285223648183%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-tomato-18"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Jennifer C.",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Tomato_Plants_(5223648183).jpg"
+      },
+      "usedBy": [
+        "Level 4 p1 (Tomato A) plant"
+      ],
+      "crop": {
+        "box": [
+          52,
+          15,
+          90,
+          88
+        ]
+      },
+      "cutout": true,
+      "singlePlant": true
+    },
+    "f500ceb1": {
+      "name": "plant-t4B",
+      "kind": "plant",
+      "width": 1600,
+      "height": 959,
+      "anchor": [
+        0.604,
+        0.999
+      ],
+      "source": {
+        "title": "File:Tomato plant (7244008864).jpg",
+        "licence": "CC BY-SA 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "artist": "Lee Haywood from Wollaton, Nottingham, England",
+        "page": "https://commons.wikimedia.org/wiki/File:Tomato_plant_(7244008864).jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Tomato_plant_%287244008864%29.jpg/1920px-Tomato_plant_%287244008864%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-tomato-10"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Lee Haywood from Wollaton, Nottingham, England",
+        "licence": "CC BY-SA 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Tomato_plant_(7244008864).jpg"
+      },
+      "usedBy": [
+        "Level 4 p2 (Tomato B) plant"
+      ],
+      "crop": {
+        "box": [
+          8,
+          18,
+          95,
+          57
+        ]
+      },
+      "cutout": true,
+      "singlePlant": true
+    },
+    "2b2f8635": {
+      "name": "plant-p2B",
+      "kind": "plant",
+      "width": 846,
+      "height": 1145,
+      "anchor": [
+        0.577,
+        0.999
+      ],
+      "source": {
+        "title": "File:Solanales, Capsicum annuum, 12.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "artist": "DenesFeri",
+        "page": "https://commons.wikimedia.org/wiki/File:Solanales_-_Capsicum_annuum_-_12.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Solanales_-_Capsicum_annuum_-_12.jpg/1280px-Solanales_-_Capsicum_annuum_-_12.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-pepper-22"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "DenesFeri",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Solanales_-_Capsicum_annuum_-_12.jpg"
+      },
+      "usedBy": [
+        "Level 2 p6 (Pepper B) plant"
+      ],
+      "cutout": true,
+      "singlePlant": true
+    },
+    "b712a962": {
+      "name": "plant-p3",
+      "kind": "plant",
+      "width": 1002,
+      "height": 1600,
+      "anchor": [
+        0.617,
+        0.999
+      ],
+      "source": {
+        "title": "File:Starr-081031-0373-Capsicum annuum-bell pepper small plants-Makawao-Maui (24631172550).jpg",
+        "licence": "CC BY 3.0 US",
+        "licenceUrl": "",
+        "artist": "Forest and Kim Starr",
+        "page": "https://commons.wikimedia.org/wiki/File:Starr-081031-0373-Capsicum_annuum-bell_pepper_small_plants-Makawao-Maui_(24631172550).jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Starr-081031-0373-Capsicum_annuum-bell_pepper_small_plants-Makawao-Maui_%2824631172550%29.jpg/1920px-Starr-081031-0373-Capsicum_annuum-bell_pepper_small_plants-Makawao-Maui_%2824631172550%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-pepper-24"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Forest and Kim Starr",
+        "licence": "CC BY 3.0 US",
+        "licenceUrl": "",
+        "source": "https://commons.wikimedia.org/wiki/File:Starr-081031-0373-Capsicum_annuum-bell_pepper_small_plants-Makawao-Maui_(24631172550).jpg"
+      },
+      "usedBy": [
+        "Level 3 p8 (Pepper) plant"
+      ],
+      "cutout": true,
+      "singlePlant": true
+    },
+    "117fac9c": {
+      "name": "plant-e4",
+      "kind": "plant",
+      "width": 890,
+      "height": 564,
+      "anchor": [
+        0.721,
+        0.999
+      ],
+      "source": {
+        "title": "File:Street aubergines in a Dulux pot, 17 Grafton Crescent 2026-08-21.jpg",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "Matt Brown",
+        "page": "https://commons.wikimedia.org/wiki/File:Street_aubergines_in_a_Dulux_pot,_17_Grafton_Crescent_2026-08-21.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Street_aubergines_in_a_Dulux_pot%2C_17_Grafton_Crescent_2026-08-21.jpg/1920px-Street_aubergines_in_a_Dulux_pot%2C_17_Grafton_Crescent_2026-08-21.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-eggplant-1"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Matt Brown",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Street_aubergines_in_a_Dulux_pot,_17_Grafton_Crescent_2026-08-21.jpg"
+      },
+      "usedBy": [
+        "Level 4 p8 (Eggplant) plant"
+      ],
+      "crop": {
+        "box": [
+          28,
+          3,
+          75,
+          54
+        ]
+      },
+      "cutout": true,
+      "singlePlant": true
+    },
+    "f2a2bf02": {
+      "name": "plant-r3A",
+      "kind": "plant",
+      "width": 518,
+      "height": 1263,
+      "anchor": [
+        0.623,
+        0.999
+      ],
+      "source": {
+        "title": "File:Nahaufnahme von frisch gepflanzten Reissetzlingen im Nassreisanbau.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "artist": "Myrmux",
+        "page": "https://commons.wikimedia.org/wiki/File:Nahaufnahme_von_frisch_gepflanzten_Reissetzlingen_im_Nassreisanbau.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Nahaufnahme_von_frisch_gepflanzten_Reissetzlingen_im_Nassreisanbau.jpg/1920px-Nahaufnahme_von_frisch_gepflanzten_Reissetzlingen_im_Nassreisanbau.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:st-rice-13"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Myrmux",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Nahaufnahme_von_frisch_gepflanzten_Reissetzlingen_im_Nassreisanbau.jpg"
+      },
+      "usedBy": [
+        "Level 3 p4 (Rice A) plant"
+      ],
+      "crop": {
+        "box": [
+          15,
+          30,
+          42,
+          88
+        ]
+      },
+      "cutout": true,
+      "singlePlant": true
+    },
+    "eb586b0c": {
+      "name": "plant-r3B",
+      "kind": "plant",
+      "width": 520,
+      "height": 1276,
+      "anchor": [
+        0.59,
+        0.999
+      ],
+      "source": {
+        "title": "File:Nahaufnahme von frisch gepflanzten Reissetzlingen im Nassreisanbau.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "artist": "Myrmux",
+        "page": "https://commons.wikimedia.org/wiki/File:Nahaufnahme_von_frisch_gepflanzten_Reissetzlingen_im_Nassreisanbau.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Nahaufnahme_von_frisch_gepflanzten_Reissetzlingen_im_Nassreisanbau.jpg/1920px-Nahaufnahme_von_frisch_gepflanzten_Reissetzlingen_im_Nassreisanbau.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:st-rice-13"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Myrmux",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Nahaufnahme_von_frisch_gepflanzten_Reissetzlingen_im_Nassreisanbau.jpg"
+      },
+      "usedBy": [
+        "Level 3 p5 (Rice B) plant"
+      ],
+      "crop": {
+        "box": [
+          72,
+          25,
+          100,
+          85
+        ]
+      },
+      "cutout": true,
+      "singlePlant": true
+    },
+    "e05eeffb": {
+      "name": "plant-r4A",
+      "kind": "plant",
+      "width": 656,
+      "height": 1199,
+      "anchor": [
+        0.476,
+        0.999
+      ],
+      "source": {
+        "title": "iNaturalist observation 241861087",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "artist": "no rights reserved",
+        "page": "https://www.inaturalist.org/observations/241861087",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/431111691/original.jpeg",
+        "original": "inat:rice-25"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "no rights reserved",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "source": "https://www.inaturalist.org/observations/241861087"
+      },
+      "usedBy": [
+        "Level 4 p4 (Rice A) plant"
+      ],
+      "cutout": true,
+      "singlePlant": true
+    },
+    "ee455e20": {
+      "name": "plant-r4B",
+      "kind": "plant",
+      "width": 350,
+      "height": 1526,
+      "anchor": [
+        0.119,
+        0.999
+      ],
+      "source": {
+        "title": "File:Nahaufnahme von frisch gepflanzten Reissetzlingen im Nassreisanbau.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "artist": "Myrmux",
+        "page": "https://commons.wikimedia.org/wiki/File:Nahaufnahme_von_frisch_gepflanzten_Reissetzlingen_im_Nassreisanbau.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Nahaufnahme_von_frisch_gepflanzten_Reissetzlingen_im_Nassreisanbau.jpg/1920px-Nahaufnahme_von_frisch_gepflanzten_Reissetzlingen_im_Nassreisanbau.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:st-rice-13"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Myrmux",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Nahaufnahme_von_frisch_gepflanzten_Reissetzlingen_im_Nassreisanbau.jpg"
+      },
+      "usedBy": [
+        "Level 4 p5 (Rice B) plant"
+      ],
+      "crop": {
+        "box": [
+          44,
+          28,
+          70,
+          88
+        ]
+      },
+      "cutout": true,
+      "singlePlant": true
+    },
+    "95bc6d8b": {
+      "name": "plant-r5A",
+      "kind": "plant",
+      "width": 1013,
+      "height": 1533,
+      "anchor": [
+        0.795,
+        0.999
+      ],
+      "source": {
+        "title": "iNaturalist observation 391099616",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "Christoph Moning",
+        "page": "https://www.inaturalist.org/observations/391099616",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/716593799/original.jpg",
+        "original": "inat:rice-40"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Christoph Moning",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://www.inaturalist.org/observations/391099616"
+      },
+      "usedBy": [
+        "Level 5 p4 (Rice A (\"resistant\")) plant"
+      ],
+      "cutout": true,
+      "singlePlant": true
+    },
+    "3eeb3629": {
+      "name": "plant-r5C",
+      "kind": "plant",
+      "width": 1067,
+      "height": 1600,
+      "anchor": [
+        0.706,
+        0.999
+      ],
+      "source": {
+        "title": "File:Umur padi 25 hari.jpg",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "artist": "Namanegara",
+        "page": "https://commons.wikimedia.org/wiki/File:Umur_padi_25_hari.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Umur_padi_25_hari.jpg/1920px-Umur_padi_25_hari.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:st-rice-3"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Namanegara",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Umur_padi_25_hari.jpg"
+      },
+      "usedBy": [
+        "Level 5 p6 (Rice C (\"blast-resistant\")) plant"
+      ],
+      "cutout": true,
+      "singlePlant": true
+    },
+    "b6cfe0ec": {
+      "name": "plant-cB",
+      "kind": "plant",
+      "width": 1056,
+      "height": 695,
+      "anchor": [
+        0.476,
+        0.999
+      ],
+      "source": {
+        "title": "File:Dar cucumber plant.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "artist": "Philafrenzy",
+        "page": "https://commons.wikimedia.org/wiki/File:Dar_cucumber_plant.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Dar_cucumber_plant.jpg/1920px-Dar_cucumber_plant.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-cucumber-9"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Philafrenzy",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Dar_cucumber_plant.jpg"
+      },
+      "usedBy": [
+        "Level 3 p2 (Cucumber B) plant"
+      ],
+      "crop": {
+        "box": [
+          5,
+          0,
+          100,
+          50
+        ]
+      },
+      "cutout": true,
+      "singlePlant": true
+    },
+    "2e99f65d": {
+      "name": "plant-cC",
+      "kind": "plant",
+      "width": 853,
+      "height": 1371,
+      "anchor": [
+        0.559,
+        0.999
+      ],
+      "source": {
+        "title": "iNaturalist observation 43462093",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "Jaime González",
+        "page": "https://www.inaturalist.org/observations/43462093",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/68959917/original.jpg",
+        "original": "inat:cucumber-18"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Jaime González",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://www.inaturalist.org/observations/43462093"
+      },
+      "usedBy": [
+        "Level 3 p3 (Cucumber C) plant"
+      ],
+      "cutout": true,
+      "singlePlant": true
+    },
+    "015b7f9f": {
+      "name": "plant-m3B",
+      "kind": "plant",
+      "width": 918,
+      "height": 720,
+      "anchor": [
+        0.31,
+        0.999
+      ],
+      "source": {
+        "title": "File:A depiction of Mango sapling.JPG",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "artist": "Thamizhpparithi Maari",
+        "page": "https://commons.wikimedia.org/wiki/File:A_depiction_of_Mango_sapling.JPG",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/A_depiction_of_Mango_sapling.JPG/1280px-A_depiction_of_Mango_sapling.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-mango-2"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Thamizhpparithi Maari",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:A_depiction_of_Mango_sapling.JPG"
+      },
+      "usedBy": [
+        "Level 3 p7 (Mango B) plant"
+      ],
+      "cutout": true,
+      "singlePlant": true
+    },
+    "b7375829": {
+      "name": "plant-m5",
+      "kind": "plant",
+      "width": 1168,
+      "height": 498,
+      "anchor": [
+        0.768,
+        0.999
+      ],
+      "source": {
+        "title": "File:Mango indica seedling D150722.jpg",
+        "licence": "Public domain",
+        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "artist": "Tangopaso",
+        "page": "https://commons.wikimedia.org/wiki/File:Mango_indica_seedling_D150722.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Mango_indica_seedling_D150722.jpg/1920px-Mango_indica_seedling_D150722.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-mango-6"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Tangopaso",
+        "licence": "Public domain",
+        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Mango_indica_seedling_D150722.jpg"
+      },
+      "usedBy": [
+        "Level 5 p10 (Mango) plant"
+      ],
+      "crop": {
+        "box": [
+          5,
+          15,
+          90,
+          52
+        ]
+      },
+      "cutout": true,
+      "singlePlant": true
+    },
+    "999d28a5": {
+      "name": "plant-k4B",
+      "kind": "plant",
+      "width": 670,
+      "height": 1064,
+      "anchor": [
+        0.297,
+        0.999
+      ],
+      "source": {
+        "title": "File:Plant Maize.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "artist": "Weyham",
+        "page": "https://commons.wikimedia.org/wiki/File:Plant_Maize.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Plant_Maize.jpg/1920px-Plant_Maize.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-corn-32"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Weyham",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Plant_Maize.jpg"
+      },
+      "usedBy": [
+        "Level 4 p7 (Corn B) plant"
+      ],
+      "crop": {
+        "box": [
+          15,
+          0,
+          60,
+          47
+        ]
+      },
+      "cutout": true,
+      "singlePlant": true
+    },
+    "41b36d52": {
+      "name": "plant-k5",
+      "kind": "plant",
+      "width": 1196,
+      "height": 1600,
+      "anchor": [
+        0.518,
+        0.999
+      ],
+      "source": {
+        "title": "File:Maize plant with fruit.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "artist": "Ay treasure",
+        "page": "https://commons.wikimedia.org/wiki/File:Maize_plant_with_fruit.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Maize_plant_with_fruit.jpg/1920px-Maize_plant_with_fruit.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-corn-9"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Ay treasure",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Maize_plant_with_fruit.jpg"
+      },
+      "usedBy": [
+        "Level 5 p9 (Corn) plant"
+      ],
+      "cutout": true,
+      "singlePlant": true
+    },
+    "a086a31f": {
+      "name": "plant-bB",
+      "kind": "plant",
+      "width": 1093,
+      "height": 1220,
+      "anchor": [
+        0.339,
+        0.999
+      ],
+      "source": {
+        "title": "File:Young Banana plant of Kallidaikurichi.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "artist": "Thamizhpparithi Maari",
+        "page": "https://commons.wikimedia.org/wiki/File:Young_Banana_plant_of_Kallidaikurichi.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Young_Banana_plant_of_Kallidaikurichi.jpg/1920px-Young_Banana_plant_of_Kallidaikurichi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-banana-9"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Thamizhpparithi Maari",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Young_Banana_plant_of_Kallidaikurichi.jpg"
+      },
+      "usedBy": [
+        "Level 5 p2 (Banana B (Cavendish)) plant"
+      ],
+      "cutout": true,
+      "singlePlant": true
+    },
+    "1378cafe": {
+      "name": "plant-bC",
+      "kind": "plant",
+      "width": 615,
+      "height": 1364,
+      "anchor": [
+        0.885,
+        0.999
+      ],
+      "source": {
+        "title": "File:Young banana plant 1.jpg",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "Denis kasozi",
+        "page": "https://commons.wikimedia.org/wiki/File:Young_banana_plant_1.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Young_banana_plant_1.jpg/1920px-Young_banana_plant_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-banana-25"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Denis kasozi",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Young_banana_plant_1.jpg"
+      },
+      "usedBy": [
+        "Level 5 p3 (Banana C (Lakatan)) plant"
+      ],
+      "cutout": true,
+      "singlePlant": true
+    },
+    "dbacce2c": {
+      "name": "plant-bD",
+      "kind": "plant",
+      "width": 847,
+      "height": 1532,
+      "anchor": [
+        0.727,
+        0.999
+      ],
+      "source": {
+        "title": "File:Starr-130507-4409-Musa acuminata-Cv Rose young plant starting to flower-Hawea Pl Olinda-Maui (25117413551).jpg",
+        "licence": "CC BY 3.0 US",
+        "licenceUrl": "",
+        "artist": "Forest and Kim Starr",
+        "page": "https://commons.wikimedia.org/wiki/File:Starr-130507-4409-Musa_acuminata-Cv_Rose_young_plant_starting_to_flower-Hawea_Pl_Olinda-Maui_(25117413551).jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Starr-130507-4409-Musa_acuminata-Cv_Rose_young_plant_starting_to_flower-Hawea_Pl_Olinda-Maui_%2825117413551%29.jpg/1920px-Starr-130507-4409-Musa_acuminata-Cv_Rose_young_plant_starting_to_flower-Hawea_Pl_Olinda-Maui_%2825117413551%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-banana-5"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Forest and Kim Starr",
+        "licence": "CC BY 3.0 US",
+        "licenceUrl": "",
+        "source": "https://commons.wikimedia.org/wiki/File:Starr-130507-4409-Musa_acuminata-Cv_Rose_young_plant_starting_to_flower-Hawea_Pl_Olinda-Maui_(25117413551).jpg"
+      },
+      "usedBy": [
+        "Level 5 p8 (Banana D (Cavendish)) plant"
+      ],
+      "cutout": true,
+      "singlePlant": true
+    },
+    "9540f891": {
+      "name": "stem-sPnB",
+      "kind": "stem",
+      "width": 1063,
+      "height": 1600,
+      "source": {
+        "title": "File:Peanut Plant 20020400 9.jpg",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "artist": "Biswarup Ganguly",
+        "page": "https://commons.wikimedia.org/wiki/File:Peanut_Plant_20020400_9.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Peanut_Plant_20020400_9.jpg/1920px-Peanut_Plant_20020400_9.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-peanut-4"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Biswarup Ganguly",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Peanut_Plant_20020400_9.jpg"
+      },
+      "usedBy": [
+        "Level 1 p2 (Peanut B) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": false
+    },
+    "12ef09c8": {
+      "name": "stem-sBnA",
+      "kind": "stem",
+      "width": 641,
+      "height": 1553,
+      "source": {
+        "title": "File:Navy Bean Seed to Seedling Germination.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "B. Domangue",
+        "page": "https://commons.wikimedia.org/wiki/File:Navy_Bean_Seed_to_Seedling_Germination.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Navy_Bean_Seed_to_Seedling_Germination.jpg",
+        "original": "manifest:78498cbb"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "B. Domangue",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Navy_Bean_Seed_to_Seedling_Germination.jpg"
+      },
+      "usedBy": [
+        "Level 1 p3 (Bean A) stem"
+      ],
+      "crop": {
+        "box": [
+          72,
+          5,
+          100,
+          100
+        ]
+      },
+      "singlePlant": true,
+      "rootsVisible": true
+    },
+    "9459a25d": {
+      "name": "stem-sBnB",
+      "kind": "stem",
+      "width": 992,
+      "height": 1600,
+      "source": {
+        "title": "File:Никулец на жолт грав.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "artist": "Bjankuloski06",
+        "page": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B8%D0%BA%D1%83%D0%BB%D0%B5%D1%86_%D0%BD%D0%B0_%D0%B6%D0%BE%D0%BB%D1%82_%D0%B3%D1%80%D0%B0%D0%B2.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/%D0%9D%D0%B8%D0%BA%D1%83%D0%BB%D0%B5%D1%86_%D0%BD%D0%B0_%D0%B6%D0%BE%D0%BB%D1%82_%D0%B3%D1%80%D0%B0%D0%B2.jpg/1920px-%D0%9D%D0%B8%D0%BA%D1%83%D0%BB%D0%B5%D1%86_%D0%BD%D0%B0_%D0%B6%D0%BE%D0%BB%D1%82_%D0%B3%D1%80%D0%B0%D0%B2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:st-bean-8"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Bjankuloski06",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B8%D0%BA%D1%83%D0%BB%D0%B5%D1%86_%D0%BD%D0%B0_%D0%B6%D0%BE%D0%BB%D1%82_%D0%B3%D1%80%D0%B0%D0%B2.jpg"
+      },
+      "usedBy": [
+        "Level 1 p4 (Bean B) stem"
+      ],
+      "crop": {
+        "box": [
+          15,
+          10,
+          85,
+          95
+        ]
+      },
+      "singlePlant": true,
+      "rootsVisible": false
+    },
+    "fc356dbc": {
+      "name": "stem-sT2B",
+      "kind": "stem",
+      "width": 1431,
+      "height": 1600,
+      "source": {
+        "title": "File:People's Garden Celebrates 150th Annivarsary of USDA (20120515-OC-LSC-0533).jpg",
+        "licence": "Public domain",
+        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "artist": "USDAgov",
+        "page": "https://commons.wikimedia.org/wiki/File:People's_Garden_Celebrates_150th_Annivarsary_of_USDA_(20120515-OC-LSC-0533).jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/People%27s_Garden_Celebrates_150th_Annivarsary_of_USDA_%2820120515-OC-LSC-0533%29.jpg/1920px-People%27s_Garden_Celebrates_150th_Annivarsary_of_USDA_%2820120515-OC-LSC-0533%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:st-tomato-2"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "USDAgov",
+        "licence": "Public domain",
+        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:People's_Garden_Celebrates_150th_Annivarsary_of_USDA_(20120515-OC-LSC-0533).jpg"
+      },
+      "usedBy": [
+        "Level 2 p2 (Tomato B) stem"
+      ],
+      "crop": {
+        "box": [
+          10,
+          35,
+          95,
+          100
+        ]
+      },
+      "singlePlant": true,
+      "rootsVisible": false
+    },
+    "4c0e7463": {
+      "name": "stem-sT2C",
+      "kind": "stem",
+      "width": 1281,
+      "height": 1600,
+      "source": {
+        "title": "iNaturalist observation 397012291",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "The Great Walter",
+        "page": "https://www.inaturalist.org/observations/397012291",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/728114234/original.jpg",
+        "original": "inat:tomato-36"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "The Great Walter",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://www.inaturalist.org/observations/397012291"
+      },
+      "usedBy": [
+        "Level 2 p3 (Tomato C) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": false
+    },
+    "261f2c0b": {
+      "name": "stem-sT4A",
+      "kind": "stem",
+      "width": 1069,
+      "height": 1600,
+      "source": {
+        "title": "iNaturalist observation 57905386",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "artist": "no rights reserved",
+        "page": "https://www.inaturalist.org/observations/57905386",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/92405444/original.jpg",
+        "original": "inat:tomato-53"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "no rights reserved",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "source": "https://www.inaturalist.org/observations/57905386"
+      },
+      "usedBy": [
+        "Level 4 p1 (Tomato A) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": false
+    },
+    "df452c22": {
+      "name": "stem-sT4B",
+      "kind": "stem",
+      "width": 1205,
+      "height": 1600,
+      "source": {
+        "title": "iNaturalist observation 397012291",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "The Great Walter",
+        "page": "https://www.inaturalist.org/observations/397012291",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/728114429/original.jpg",
+        "original": "inat:tomato-38"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "The Great Walter",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://www.inaturalist.org/observations/397012291"
+      },
+      "usedBy": [
+        "Level 4 p2 (Tomato B) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": false
+    },
+    "90fc55e7": {
+      "name": "stem-sP2B",
+      "kind": "stem",
+      "width": 768,
+      "height": 938,
+      "source": {
+        "title": "File:Capsicum annuum 001.JPG",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "artist": "H. Zell",
+        "page": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_001.JPG",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Capsicum_annuum_001.JPG/1280px-Capsicum_annuum_001.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-pepper-6"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "H. Zell",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_001.JPG"
+      },
+      "usedBy": [
+        "Level 2 p6 (Pepper B) stem"
+      ],
+      "crop": {
+        "box": [
+          25,
+          45,
+          85,
+          100
+        ]
+      },
+      "singlePlant": true,
+      "rootsVisible": false
+    },
+    "7d6eba9a": {
+      "name": "stem-sP2A",
+      "kind": "stem",
+      "width": 1029,
+      "height": 1600,
+      "source": {
+        "title": "File:Starr 080103-1262 Capsicum annuum.jpg",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "artist": "Forest &amp; Kim Starr",
+        "page": "https://commons.wikimedia.org/wiki/File:Starr_080103-1262_Capsicum_annuum.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Starr_080103-1262_Capsicum_annuum.jpg/1920px-Starr_080103-1262_Capsicum_annuum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-pepper-1"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Forest &amp; Kim Starr",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Starr_080103-1262_Capsicum_annuum.jpg"
+      },
+      "usedBy": [
+        "Level 2 p7 (Pepper A) stem"
+      ],
+      "crop": {
+        "box": [
+          20,
+          30,
+          80,
+          100
+        ]
+      },
+      "singlePlant": true,
+      "rootsVisible": false
+    },
+    "1af1e9ec": {
+      "name": "stem-sP3",
+      "kind": "stem",
+      "width": 960,
+      "height": 1536,
+      "source": {
+        "title": "File:Starr 080103-1270 Capsicum annuum.jpg",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "artist": "Forest &amp; Kim Starr",
+        "page": "https://commons.wikimedia.org/wiki/File:Starr_080103-1270_Capsicum_annuum.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Starr_080103-1270_Capsicum_annuum.jpg/1920px-Starr_080103-1270_Capsicum_annuum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-pepper-3"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Forest &amp; Kim Starr",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Starr_080103-1270_Capsicum_annuum.jpg"
+      },
+      "usedBy": [
+        "Level 3 p8 (Pepper) stem"
+      ],
+      "crop": {
+        "box": [
+          25,
+          40,
+          75,
+          100
+        ]
+      },
+      "singlePlant": true,
+      "rootsVisible": false
+    },
+    "682d28b2": {
+      "name": "stem-sP4A",
+      "kind": "stem",
+      "width": 1053,
+      "height": 1600,
+      "source": {
+        "title": "File:Pebrera (Capsicum annuum 'Nyora grossa'), jardí botànic de València.JPG",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "artist": "Joanbanjo",
+        "page": "https://commons.wikimedia.org/wiki/File:Pebrera_(Capsicum_annuum_'Nyora_grossa'),_jard%C3%AD_bot%C3%A0nic_de_Val%C3%A8ncia.JPG",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Pebrera_%28Capsicum_annuum_%27Nyora_grossa%27%29%2C_jard%C3%AD_bot%C3%A0nic_de_Val%C3%A8ncia.JPG/1920px-Pebrera_%28Capsicum_annuum_%27Nyora_grossa%27%29%2C_jard%C3%AD_bot%C3%A0nic_de_Val%C3%A8ncia.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-pepper-14"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Joanbanjo",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Pebrera_(Capsicum_annuum_'Nyora_grossa'),_jard%C3%AD_bot%C3%A0nic_de_Val%C3%A8ncia.JPG"
+      },
+      "usedBy": [
+        "Level 4 p3 (Pepper A) stem"
+      ],
+      "crop": {
+        "box": [
+          25,
+          30,
+          85,
+          100
+        ]
+      },
+      "singlePlant": true,
+      "rootsVisible": false
+    },
+    "5bdaaaa8": {
+      "name": "stem-sE2",
+      "kind": "stem",
+      "width": 1600,
+      "height": 1200,
+      "source": {
+        "title": "iNaturalist observation 54941092",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "artist": "no rights reserved",
+        "page": "https://www.inaturalist.org/observations/54941092",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/87451145/original.jpg",
+        "original": "inat:eggplant-4"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "no rights reserved",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "source": "https://www.inaturalist.org/observations/54941092"
+      },
+      "usedBy": [
+        "Level 2 p5 (Eggplant) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": false
+    },
+    "e59a0031": {
+      "name": "stem-sE4",
+      "kind": "stem",
+      "width": 1200,
+      "height": 1600,
+      "source": {
+        "title": "iNaturalist observation 229415124",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "Jagdish Singh Negi",
+        "page": "https://www.inaturalist.org/observations/229415124",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/407224458/original.jpeg",
+        "original": "inat:eggplant-10"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Jagdish Singh Negi",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://www.inaturalist.org/observations/229415124"
+      },
+      "usedBy": [
+        "Level 4 p8 (Eggplant) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": false
+    },
+    "b54db6cc": {
+      "name": "stem-sR2B",
+      "kind": "stem",
+      "width": 1150,
+      "height": 1600,
+      "source": {
+        "title": "File:Rice rhizome.JPG",
+        "licence": "CC BY-SA 3.0 US",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/deed.en",
+        "artist": "Desmanthus4food",
+        "page": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Rice_rhizome.JPG",
+        "original": "manifest:5e19be64"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Desmanthus4food",
+        "licence": "CC BY-SA 3.0 US",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/deed.en",
+        "source": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG"
+      },
+      "usedBy": [
+        "Level 2 p8 (Rice B) stem"
+      ],
+      "crop": {
+        "box": [
+          10,
+          20,
+          95,
+          100
+        ]
+      },
+      "singlePlant": true,
+      "rootsVisible": true
+    },
+    "1081b15e": {
+      "name": "stem-sR3A",
+      "kind": "stem",
+      "width": 450,
+      "height": 1600,
+      "source": {
+        "title": "File:Oryza sativa (Asian rice)- Plants.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "artist": "Debdas Gain",
+        "page": "https://commons.wikimedia.org/wiki/File:Oryza_sativa_(Asian_rice)-_Plants.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Oryza_sativa_%28Asian_rice%29-_Plants.jpg/1920px-Oryza_sativa_%28Asian_rice%29-_Plants.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-rice-14"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Debdas Gain",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Oryza_sativa_(Asian_rice)-_Plants.jpg"
+      },
+      "usedBy": [
+        "Level 3 p4 (Rice A) stem"
+      ],
+      "crop": {
+        "box": [
+          30,
+          0,
+          80,
+          100
+        ]
+      },
+      "singlePlant": true,
+      "rootsVisible": true
+    },
+    "5d1add8b": {
+      "name": "stem-sR4A",
+      "kind": "stem",
+      "width": 1200,
+      "height": 1600,
+      "source": {
+        "title": "iNaturalist observation 99185905",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "chiuluan",
+        "page": "https://www.inaturalist.org/observations/99185905",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/165298288/original.jpeg",
+        "original": "inat:rice-13"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "chiuluan",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://www.inaturalist.org/observations/99185905"
+      },
+      "usedBy": [
+        "Level 4 p4 (Rice A) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": false
+    },
+    "698d167a": {
+      "name": "stem-sR4B",
+      "kind": "stem",
+      "width": 1200,
+      "height": 1600,
+      "source": {
+        "title": "iNaturalist observation 111305342",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "artist": "no rights reserved",
+        "page": "https://www.inaturalist.org/observations/111305342",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/187884979/original.jpeg",
+        "original": "inat:rice-30"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "no rights reserved",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "source": "https://www.inaturalist.org/observations/111305342"
+      },
+      "usedBy": [
+        "Level 4 p5 (Rice B) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": false
+    },
+    "20897bdb": {
+      "name": "stem-sR5B",
+      "kind": "stem",
+      "width": 358,
+      "height": 938,
+      "source": {
+        "title": "File:Rice plant July.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "artist": "Seimawu Sugri Seidu",
+        "page": "https://commons.wikimedia.org/wiki/File:Rice_plant_July.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Rice_plant_July.jpg/1280px-Rice_plant_July.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-rice-28"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Seimawu Sugri Seidu",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Rice_plant_July.jpg"
+      },
+      "usedBy": [
+        "Level 5 p5 (Rice B) stem"
+      ],
+      "crop": {
+        "box": [
+          22,
+          40,
+          50,
+          95
+        ]
+      },
+      "singlePlant": true,
+      "rootsVisible": false
+    },
+    "29e28de0": {
+      "name": "stem-sR5C",
+      "kind": "stem",
+      "width": 675,
+      "height": 1152,
+      "source": {
+        "title": "iNaturalist observation 128729720",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "Nihal Mahesh",
+        "page": "https://www.inaturalist.org/observations/128729720",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/218682882/original.jpeg",
+        "original": "inat:rice-22"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Nihal Mahesh",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://www.inaturalist.org/observations/128729720"
+      },
+      "usedBy": [
+        "Level 5 p6 (Rice C (\"blast-resistant\")) stem"
+      ],
+      "crop": {
+        "box": [
+          45,
+          25,
+          78,
+          100
+        ]
+      },
+      "singlePlant": true,
+      "rootsVisible": false
+    },
+    "21af803f": {
+      "name": "stem-sCA",
+      "kind": "stem",
+      "width": 1600,
+      "height": 1200,
+      "source": {
+        "title": "iNaturalist observation 337122919",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "Paulo Nogueira",
+        "page": "https://www.inaturalist.org/observations/337122919",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/612770733/original.jpg",
+        "original": "inat:cucumber-15"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Paulo Nogueira",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://www.inaturalist.org/observations/337122919"
+      },
+      "usedBy": [
+        "Level 3 p1 (Cucumber A) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": false
+    },
+    "feffce5b": {
+      "name": "stem-sCB",
+      "kind": "stem",
+      "width": 1200,
+      "height": 1600,
+      "source": {
+        "title": "iNaturalist observation 125446236",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "Sean Rigney",
+        "page": "https://www.inaturalist.org/observations/125446236",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/212738452/original.jpeg",
+        "original": "inat:cucumber-12"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Sean Rigney",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://www.inaturalist.org/observations/125446236"
+      },
+      "usedBy": [
+        "Level 3 p2 (Cucumber B) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": false
+    },
+    "04122ad2": {
+      "name": "stem-sCC",
+      "kind": "stem",
+      "width": 900,
+      "height": 1600,
+      "source": {
+        "title": "iNaturalist observation 56814199",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "Swarochi Tathagath",
+        "page": "https://www.inaturalist.org/observations/56814199",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/90567042/original.jpeg",
+        "original": "inat:cucumber-55"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Swarochi Tathagath",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://www.inaturalist.org/observations/56814199"
+      },
+      "usedBy": [
+        "Level 3 p3 (Cucumber C) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": false
+    },
+    "19bcbff5": {
+      "name": "stem-sM3B",
+      "kind": "stem",
+      "width": 1200,
+      "height": 1600,
+      "source": {
+        "title": "File:Mango indica seedling D150724.jpg",
+        "licence": "Public domain",
+        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "artist": "Tangopaso",
+        "page": "https://commons.wikimedia.org/wiki/File:Mango_indica_seedling_D150724.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Mango_indica_seedling_D150724.jpg/1920px-Mango_indica_seedling_D150724.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-mango-7"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Tangopaso",
+        "licence": "Public domain",
+        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Mango_indica_seedling_D150724.jpg"
+      },
+      "usedBy": [
+        "Level 3 p7 (Mango B) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": false
+    },
+    "bfa98106": {
+      "name": "stem-sM5",
+      "kind": "stem",
+      "width": 864,
+      "height": 1600,
+      "source": {
+        "title": "File:Mango Plant 6509.JPG",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "artist": "Biswarup Ganguly",
+        "page": "https://commons.wikimedia.org/wiki/File:Mango_Plant_6509.JPG",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Mango_Plant_6509.JPG/1920px-Mango_Plant_6509.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-mango-0"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Biswarup Ganguly",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Mango_Plant_6509.JPG"
+      },
+      "usedBy": [
+        "Level 5 p10 (Mango) stem"
+      ],
+      "crop": {
+        "box": [
+          20,
+          10,
+          85,
+          90
+        ]
+      },
+      "singlePlant": true,
+      "rootsVisible": false
+    },
+    "a13e08b8": {
+      "name": "stem-sK4B",
+      "kind": "stem",
+      "width": 644,
+      "height": 1600,
+      "source": {
+        "title": "File:Zuckemais Keimling mit 27 cm Wurzel, Josef Schlaghecken.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "artist": "Schlaghecken Josef",
+        "page": "https://commons.wikimedia.org/wiki/File:Zuckemais_Keimling_mit_27_cm_Wurzel--Josef_Schlaghecken.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Zuckemais_Keimling_mit_27_cm_Wurzel--Josef_Schlaghecken.jpg/1280px-Zuckemais_Keimling_mit_27_cm_Wurzel--Josef_Schlaghecken.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:st-corn-26"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Schlaghecken Josef",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Zuckemais_Keimling_mit_27_cm_Wurzel--Josef_Schlaghecken.jpg"
+      },
+      "usedBy": [
+        "Level 4 p7 (Corn B) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true
+    },
+    "66bc87fa": {
+      "name": "stem-sK5",
+      "kind": "stem",
+      "width": 894,
+      "height": 1600,
+      "source": {
+        "title": "File:Aluminium toxocity maize roots 2017 01 05 6274.jpg",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "Alandmanson",
+        "page": "https://commons.wikimedia.org/wiki/File:Aluminium_toxocity_maize_roots_2017_01_05_6274.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Aluminium_toxocity_maize_roots_2017_01_05_6274.jpg/1920px-Aluminium_toxocity_maize_roots_2017_01_05_6274.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:st-corn-10"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Alandmanson",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Aluminium_toxocity_maize_roots_2017_01_05_6274.jpg"
+      },
+      "usedBy": [
+        "Level 5 p9 (Corn) stem"
+      ],
+      "crop": {
+        "box": [
+          25,
+          15,
+          95,
+          100
+        ]
+      },
+      "singlePlant": true,
+      "rootsVisible": true
+    },
+    "627a3375": {
+      "name": "stem-sBB",
+      "kind": "stem",
+      "width": 720,
+      "height": 1600,
+      "source": {
+        "title": "File:Banana sucker.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "artist": "Ph scale 56",
+        "page": "https://commons.wikimedia.org/wiki/File:Banana_sucker.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Banana_sucker.jpg/1280px-Banana_sucker.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:st-banana-4"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Ph scale 56",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana_sucker.jpg"
+      },
+      "usedBy": [
+        "Level 5 p2 (Banana B (Cavendish)) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true
+    },
+    "e323bcdd": {
+      "name": "stem-sBC",
+      "kind": "stem",
+      "width": 960,
+      "height": 1280,
+      "source": {
+        "title": "File:Banana corm 2.jpg",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "artist": "abhiriksh",
+        "page": "https://commons.wikimedia.org/wiki/File:Banana_corm_2.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Banana_corm_2.jpg",
+        "original": "commons:st-banana-9"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "abhiriksh",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana_corm_2.jpg"
+      },
+      "usedBy": [
+        "Level 5 p3 (Banana C (Lakatan)) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true
+    },
+    "b850d92e": {
+      "name": "stem-sCal",
+      "kind": "stem",
+      "width": 832,
+      "height": 1109,
+      "source": {
+        "title": "File:Spiralling roots of a Citrus limon seedling.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "artist": "Eiku",
+        "page": "https://commons.wikimedia.org/wiki/File:Spiralling_roots_of_a_Citrus_limon_seedling.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Spiralling_roots_of_a_Citrus_limon_seedling.jpg/1280px-Spiralling_roots_of_a_Citrus_limon_seedling.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:st-citrus-20"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Eiku",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Spiralling_roots_of_a_Citrus_limon_seedling.jpg"
+      },
+      "usedBy": [
+        "Level 5 p7 (Calamansi) stem"
+      ],
+      "crop": {
+        "box": [
+          20,
+          15,
+          85,
+          80
+        ]
+      },
+      "singlePlant": true,
+      "rootsVisible": true
+    },
+    "924b4487": {
+      "name": "stem-sR5A",
+      "kind": "stem",
+      "width": 757,
+      "height": 1075,
+      "source": {
+        "title": "iNaturalist observation 111305342",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "artist": "no rights reserved",
+        "page": "https://www.inaturalist.org/observations/111305342",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/187885098/original.jpeg",
+        "original": "inat:rice-32"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "no rights reserved",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "source": "https://www.inaturalist.org/observations/111305342"
+      },
+      "usedBy": [
+        "Level 5 p4 (Rice A (\"resistant\")) stem"
+      ],
+      "crop": {
+        "box": [
+          25,
+          30,
+          62,
+          100
+        ]
+      },
+      "singlePlant": true,
+      "rootsVisible": false
+    },
+    "391ac0c5": {
+      "name": "plant-r5B",
+      "kind": "plant",
+      "width": 1013,
+      "height": 1508,
+      "anchor": [
+        0.515,
+        0.999
+      ],
+      "source": {
+        "title": "iNaturalist observation 409379832",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "Meng-Chi Hung",
+        "page": "https://www.inaturalist.org/observations/409379832",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/752704310/original.jpg",
+        "original": "inat:rice-34"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Meng-Chi Hung",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://www.inaturalist.org/observations/409379832"
+      },
+      "usedBy": [
+        "Level 5 p5 (Rice B) plant"
+      ],
+      "cutout": true,
+      "singlePlant": true
     }
-  }
+  },
+  "retired": [
+    "347ec86a",
+    "5e19be64",
+    "648833d7",
+    "78498cbb",
+    "c6aafd0d",
+    "f1587541"
+  ]
 }
