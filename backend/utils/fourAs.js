@@ -1,6 +1,7 @@
 import { httpError } from './http.js';
 import { sanitizeLessonHtml } from './lessonHtml.js';
 import { cleanKindFields, evaluateKind, matchPairResults, publicKindFields, usesOptions } from './questionKinds.js';
+import { checkGameQuestions, cleanGame, publicGame } from './fourAGames.js';
 
 export const FOUR_A_STAGES = Object.freeze([
   { key: 'activity', label: 'Activity', purpose: 'Observe, explore, or notice a real example.' },
@@ -52,7 +53,7 @@ export function cleanQuestions(list, key, { strict = true } = {}) {
     seen.add(id);
     const type = ['choice', 'multi-select', 'scenario'].includes(raw.type) ? raw.type : 'choice';
     if (raw.options !== undefined && !Array.isArray(raw.options)) throw httpError(400, `${key} choices must be a list.`);
-    const options = (raw.options ?? []).slice(0, 8).map((option) => ({ id: text(option?.id, 80), text: text(option?.text, 500), ...(option?.assetId ? { assetId: text(option.assetId, 80) } : {}) }));
+    const options = (raw.options ?? []).slice(0, 8).map((option) => ({ id: text(option?.id, 80), text: text(option?.text, 500), ...(option?.assetId ? { assetId: text(option.assetId, 80) } : {}), ...(option?.feedback ? { feedback: text(option.feedback, 300) } : {}) }));
     const label = `${key} question ${index + 1}`;
     const kindFields = cleanKindFields(raw, label, { strict });
     const question = {
@@ -101,11 +102,14 @@ function cleanStage(stage, key) {
   const questions = cleanQuestions(stage.questions, key);
   if (questions !== undefined) {
     if (QUESTION_STAGES.includes(key) && !questions.length) throw httpError(400, `Add at least one question to the ${key} stage.`);
+    const game = cleanGame(stage.game, key);
+    checkGameQuestions(game, questions, key);
     return {
       contentBody,
       interaction: emptyFourAs()[key].interaction,
       questions,
       missionLevelNumber: key === 'application' ? cleanMissionLevel(stage.missionLevelNumber) : null,
+      ...(game ? { game } : {}),
     };
   }
   const source = stage.interaction;
@@ -196,8 +200,10 @@ export function cleanFourAsDraft(value) {
       };
     });
     const questions = cleanQuestions(stage.questions, key, { strict: false });
+    const game = questions === undefined ? undefined : cleanGame(stage.game, key, { strict: false });
     return [key, {
       contentBody: sanitizeLessonHtml(typeof stage.contentBody === 'string' ? stage.contentBody : ''),
+      ...(game ? { game } : {}),
       ...(questions === undefined ? {} : { questions, missionLevelNumber: key === 'application' ? cleanMissionLevel(stage.missionLevelNumber) : null }),
       interaction: {
         type,
@@ -232,10 +238,12 @@ export function publicFourAs(value) {
         return { id, heading, type, prompt, options: (options ?? []).map(({ id: optionId, text, assetId }) => ({ id: optionId, text, ...(assetId ? { assetId } : {}) })), ...publicKindFields(question) };
       })
       : undefined;
+    const game = publicGame(stage.game);
     return [key, {
       contentBody: stage.contentBody ?? '',
       interaction,
       ...(questions ? { questions, missionLevelNumber: stage.missionLevelNumber ?? null } : {}),
+      ...(game ? { game } : {}),
     }];
   }));
 }
@@ -268,8 +276,11 @@ export function evaluateFourAQuestion(question, response) {
   } else {
     correct = String(response?.optionId ?? '') === question.correctOptionId;
   }
+  // Farm decision: the picked action's own feedback, only after the answer.
+  const picked = usesOptions(question.kind) ? (question.options ?? []).find((option) => option.id === String(response?.optionId ?? '')) : null;
   return {
     isCorrect: correct,
+    ...(picked?.feedback ? { choiceFeedback: picked.feedback } : {}),
     feedback: correct ? (question.feedbackCorrect || 'Nice work! That is right.') : 'Not quite. Read the hint and try again.',
     // A match card shows its explanation only once every pair is right.
     explanation: question.kind === 'match' && !correct ? '' : question.explanation ?? '',

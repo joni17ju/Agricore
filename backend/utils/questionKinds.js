@@ -22,17 +22,19 @@ export function cleanKindFields(raw, label, { strict = true } = {}) {
     out.picture = { assetId: text(raw.picture.assetId, 80) };
     if (Number(raw.picture.ratio) > 0) out.picture.ratio = Math.round(Number(raw.picture.ratio) * 1000) / 1000;
   }
+  // The game editor sends the answer as `answer` (the browser never names the key fields).
+  const sentAnswer = Array.isArray(raw.answer) ? raw.answer : null;
   if (kind === 'match') {
     out.left = list(raw.left, 4) ?? [];
     out.right = list(raw.right, 4) ?? [];
-    out.matchKey = (raw.matchKey ?? []).slice(0, 4).map((pair) => ({ left: text(pair?.left, 80), right: text(pair?.right, 80) }));
+    out.matchKey = (sentAnswer ?? raw.matchKey ?? []).slice(0, 4).map((pair) => ({ left: text(pair?.left, 80), right: text(pair?.right, 80) }));
   } else if (kind === 'sort') {
     out.groups = (raw.groups ?? []).slice(0, 3).map((group) => ({ id: text(group?.id, 80), label: text(group?.label, 120) }));
     out.cards = list(raw.cards, 6) ?? [];
-    out.sortKey = (raw.sortKey ?? []).slice(0, 6).map((entry) => ({ card: text(entry?.card, 80), group: text(entry?.group, 80) }));
+    out.sortKey = (sentAnswer ?? raw.sortKey ?? []).slice(0, 6).map((entry) => ({ card: text(entry?.card, 80), group: text(entry?.group, 80) }));
   } else if (kind === 'order') {
     out.steps = list(raw.steps, 6) ?? [];
-    out.orderKey = (raw.orderKey ?? []).slice(0, 6).map((id) => text(id, 80));
+    out.orderKey = (sentAnswer ?? raw.orderKey ?? []).slice(0, 6).map((id) => text(id, 80));
   } else if (kind === 'spot') {
     out.spotRegions = (raw.spotRegions ?? []).slice(0, 3).map((r) => ({ cx: num(r?.cx), cy: num(r?.cy), rx: num(r?.rx), ry: num(r?.ry) }));
   }
@@ -128,4 +130,29 @@ export function evaluateKind(question, response) {
     default:
       return null;
   }
+}
+
+/** The answer of a match, sort or order card as the game editor reads it (staff only). */
+export function editorAnswer(question) {
+  if (question?.kind === 'match') return (question.matchKey ?? []).map(({ left, right }) => ({ left, right }));
+  if (question?.kind === 'sort') return (question.sortKey ?? []).map(({ card, group }) => ({ card, group }));
+  if (question?.kind === 'order') return [...(question.orderKey ?? [])];
+  return undefined;
+}
+
+/**
+ * A lesson for the editor (admin and instructors): each game card also gets
+ * `answer`, so the editor can show and change it without naming the key fields.
+ */
+export function withEditorAnswers(lesson) {
+  if (!lesson || typeof lesson !== 'object') return lesson;
+  const plain = typeof lesson.toObject === 'function' ? lesson.toObject() : lesson;
+  const stages = (fourAs) => (fourAs ? Object.fromEntries(Object.entries(fourAs).map(([key, stage]) => [key, stage && Array.isArray(stage.questions)
+    ? { ...stage, questions: stage.questions.map((question) => { const answer = editorAnswer(question); return answer ? { ...question, answer } : question; }) }
+    : stage])) : fourAs);
+  return {
+    ...plain,
+    ...(plain.fourAs ? { fourAs: stages(plain.fourAs) } : {}),
+    ...(plain.fourAsDraft?.fourAs ? { fourAsDraft: { ...plain.fourAsDraft, fourAs: stages(plain.fourAsDraft.fourAs) } } : {}),
+  };
 }

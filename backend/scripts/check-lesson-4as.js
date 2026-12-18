@@ -215,6 +215,38 @@ if (!/\.four-a-dot \{[^}]*width: (2[4-9]|[3-9]\d)px;[^}]*height: (3[2-9]|[4-9]\d
 if (!/\.four-a-pager__nav/.test(css) || !pager.includes("'Next'")) fail('QuestionPager.jsx: Back and Next must stay');
 if (/[–—]/.test(pager)) fail('QuestionPager.jsx has a long dash');
 
+// 10. Game editor types (utils/fourAGames.js): a sample of every type publishes and
+// reaches students without a key; a broken game cannot be published.
+{
+  const { STAGE_GAMES } = await import('../utils/fourAGames.js');
+  const { sampleGameFourAs } = await import('../utils/fourAGameSamples.js');
+  const combos = [
+    ...STAGE_GAMES.activity.map((activity) => ({ activity })),
+    ...STAGE_GAMES.analysis.map((analysis) => ({ analysis })),
+    ...STAGE_GAMES.application.map((application) => ({ application })),
+  ];
+  for (const combo of combos) {
+    let published;
+    try {
+      published = cleanFourAs(sampleGameFourAs(combo));
+    } catch (error) {
+      fail(`game ${JSON.stringify(combo)}: would not publish (${error.message})`);
+      continue;
+    }
+    const view = JSON.stringify(publicFourAs(published));
+    for (const key of ['correctOptionId', 'matchKey', 'sortKey', 'orderKey', 'explanation', '"feedback"']) {
+      if (view.includes(key.startsWith('"') ? key : `"${key}"`)) fail(`game ${JSON.stringify(combo)}: the student view contains ${key}`);
+    }
+    if (!/"gameType"/.test(view)) fail(`game ${JSON.stringify(combo)}: the student view lost the game type`);
+  }
+  const broken = sampleGameFourAs({ activity: 'match' });
+  broken.activity.questions[0].left = broken.activity.questions[0].left.slice(0, 1);
+  try {
+    cleanFourAs(broken);
+    fail('game: a match game with 1 pair was accepted');
+  } catch { /* refused, as it should be */ }
+}
+
 console.log(`4 A's: ${lessonCount} lessons, ${cardCount} cards, ${clientFiles.length} client files scanned.`);
 for (const message of problems) console.log(`  FAIL ${message}`);
 console.log(problems.length ? `${problems.length} problem(s).` : 'All 4 A\'s checks passed.');

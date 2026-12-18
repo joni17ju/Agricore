@@ -17,6 +17,9 @@ import { ConfirmDialog } from '../../components/common/Modal.jsx';
 import { sanitizeHtml } from '../../components/common/SafeHtml.jsx';
 import Tabs from '../../components/common/Tabs.jsx';
 import MoreMenu from '../../components/common/MoreMenu.jsx';
+import GameEditor from '../../components/instructor/gameEditor/GameEditor.jsx';
+import { UploadModal } from '../../components/instructor/MediaManager.jsx';
+import { gameProblems } from '../../constants/fourAGames.js';
 import LessonThemeGallery from '../../components/instructor/LessonThemeGallery.jsx';
 import MediaManager from '../../components/instructor/MediaManager.jsx';
 import WatchCardEditor from '../../components/instructor/WatchCardEditor.jsx';
@@ -32,7 +35,7 @@ import { EditorLineFull } from '../../components/instructor/EditorLine.jsx';
 import { canManageCourseContent, isAdminUser } from '../../utils/contentPermission.js';
 import { missionCode } from '../../utils/format.js';
 import { copyFourAs, FOUR_A_STAGES } from '../../constants/fourAs.js';
-import { FourAInteractionEditor, FourAQuestionsEditor } from '../../components/common/lesson/FourAInteraction.jsx';
+import { FourAInteractionEditor } from '../../components/common/lesson/FourAInteraction.jsx';
 import { portalBase } from '../../utils/portalBase.js';
 import '../../components/instructor/docEditor.css';
 
@@ -203,7 +206,9 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
     getLessonForEditing(lesson._id).then((fresh) => {
       if (!live) return;
       setBaseVersion(fresh.currentVersion ?? 0);
-      if (fresh.updatedAt && lesson.updatedAt && fresh.updatedAt !== lesson.updatedAt) {
+      // Always start from the server's editor copy (it carries each game card's answer).
+      const changedSince = fresh.updatedAt && lesson.updatedAt && fresh.updatedAt !== lesson.updatedAt;
+      {
         const freshDraft = fresh.fourAsDraft;
         const freshFourAs = copyFourAs(freshDraft?.fourAs ?? fresh.fourAs);
         const freshTitle = freshDraft?.title ?? fresh.title;
@@ -218,8 +223,10 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
         setDraftRevision(freshDraft?.revision ?? null);
         setSavedDraft({ title: freshTitle, theme: freshTheme, fourAs: freshFourAs, mediaAssets: freshMedia });
         setRevision((r) => r + 1);
-        invalidateCourse();
-        onChanged();
+        if (changedSince) {
+          invalidateCourse();
+          onChanged();
+        }
       }
     }).catch(() => {});
     return () => { live = false; };
@@ -315,6 +322,14 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
   };
 
   const publish = async () => {
+    // A game with problems cannot be published: show the first one on its section.
+    const broken = ['activity', 'analysis', 'application'].map((key) => [key, gameProblems(key, fourAs[key])]).find(([, list]) => list.length);
+    if (broken) {
+      setTab('content');
+      setActiveStage(broken[0]);
+      toast.error(`${FOUR_A_STAGES.find((stage) => stage.key === broken[0])?.label}: ${broken[1][0]} Fix it, then publish.`);
+      return;
+    }
     setIsSaving(true);
     try {
       if (isDirty) {
@@ -416,6 +431,8 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
   };
 
   const draftOpen = !isFourA || draftRevision !== null;
+  // Lessons in the card format get the game editor for Activity, Analysis and Application.
+  const isCardFormat = isFourA && ['activity', 'analysis', 'application'].some((key) => Array.isArray(fourAs[key]?.questions));
   const stageInfo = FOUR_A_STAGES.find((stage) => stage.key === activeStage);
   const statusText = isSaving ? 'Saving…' : isDirty ? (isFourA ? 'Unsaved changes, saving soon' : 'Unsaved changes') : 'All changes saved';
   const discard = () => {
@@ -513,7 +530,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
                 </nav>
               )}
               <article className="doc-page">
-                {isFourA && <p className="doc-page__purpose">{stageInfo?.purpose}</p>}
+                {isFourA && <p className="doc-page__purpose">{stageInfo?.purpose}{isCardFormat && activeStage !== 'abstraction' ? ' Write the opening text here; build the game below.' : ''}</p>}
                 <Suspense fallback={<div className="rte rte--loading">Loading editor…</div>}>
                   {isFourA ? (
                     <RichTextEditor
@@ -536,23 +553,26 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
                     />
                   )}
                 </Suspense>
-                {isFourA && activeStage !== 'abstraction' && (
-                  ['activity', 'analysis', 'application'].some((key) => Array.isArray(fourAs[key]?.questions)) ? (
-                    <FourAQuestionsEditor
-                      stageKey={activeStage}
-                      questions={fourAs[activeStage]?.questions ?? []}
-                      missionLevelNumber={fourAs.application?.missionLevelNumber ?? null}
-                      onChange={(questions) => updateStage(activeStage, { questions })}
-                    />
-                  ) : (
+                {isFourA && activeStage !== 'abstraction' && !isCardFormat && (
                     <FourAInteractionEditor
                       stageKey={activeStage}
                       value={fourAs[activeStage]?.interaction}
                       onChange={(interaction) => updateStage(activeStage, { interaction })}
                     />
-                  )
                 )}
               </article>
+              {isFourA && isCardFormat && activeStage !== 'abstraction' && (
+                <GameEditor
+                  key={activeStage}
+                  stageKey={activeStage}
+                  stage={fourAs[activeStage]}
+                  onChange={(patch) => updateStage(activeStage, patch)}
+                  mediaAssets={editorLesson.mediaAssets}
+                  missionLevels={missions.map((mission) => ({ levelNumber: mission.levelNumber, label: `Level ${mission.levelNumber}${mission.title ? `: ${mission.title}` : ''}` }))}
+                  onUpload={() => setUploadOpen(true)}
+                />
+              )}
+              <UploadModal lessonId={lesson._id} isOpen={uploadOpen && tab === 'content'} onClose={() => setUploadOpen(false)} onUploaded={refreshDraft} draft={isFourA} />
               <details className="doc-settings">
                 <summary><Icon name="settings" size={16} /> Lesson look and video cards</summary>
                 <div className="doc-settings__body">

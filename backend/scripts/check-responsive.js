@@ -807,6 +807,7 @@ async function pageList(models) {
     { name: 'module-editor', path: `/admin/course-content/${m1._id}`, as: A },
     { name: 'lesson-editor', path: `/admin/course-content/${m1._id}/lessons/${l1._id}`, as: A, docEditor: true, extraViewports: ['1366x768'] },
     { name: 'lesson-editor-draft', path: draftLesson ? `/admin/course-content/${m1._id}/lessons/${draftLesson._id}` : null, as: A, docEditor: true, extraViewports: ['1366x768'] },
+    ...['content', 'settings', 'preview'].map((view) => ({ name: `game-editor-${view}`, path: draftLesson ? `/admin/course-content/${m1._id}/lessons/${draftLesson._id}` : null, as: A, action: `game-${view}`, docEditor: true, extraViewports: ['1366x768'] })),
     // The student preview inside the editor: the step bar must stay inside its panel.
     { name: 'lesson-editor-preview', path: `/admin/course-content/${m1._id}/lessons/${l1._id}`, as: A, stepBar: true, extraViewports: ['1366x768'] },
     { name: 'history-panel', path: `/admin/course-content/${m1._id}`, as: A, action: 'history' },
@@ -836,6 +837,24 @@ async function act(tab, action) {
       select.dispatchEvent(new Event('change', { bubbles: true }));
     }, action);
     await wait(400);
+  }
+  if (action.startsWith('game-')) {
+    // The game editor: pick Match pairs, then (for settings or preview) open that tab.
+    await tab.waitForSelector('.ge-gallery__card', { timeout: 15000 }).catch(() => {});
+    await tab.evaluate(() => [...document.querySelectorAll('.ge-gallery__card')].find((b) => /Match pairs/.test(b.innerText))?.click());
+    await wait(400);
+    // The cards do not fit a match game: confirm the change.
+    await tab.evaluate(() => [...document.querySelectorAll('[role="dialog"] button, .modal button')].find((b) => /Change the game/.test(b.innerText))?.click());
+    await wait(500);
+    if (action === 'game-settings') await tab.evaluate(() => [...document.querySelectorAll('.ge-panel__tabs button')].find((b) => /Settings/.test(b.innerText))?.click());
+    if (action === 'game-preview') {
+      await tab.evaluate(() => {
+        const phone = [...document.querySelectorAll('.ge-phone-tabs button')].find((b) => /Preview/.test(b.innerText));
+        if (phone && phone.offsetParent) phone.click();
+        else document.querySelector('.ge-preview')?.scrollIntoView({ block: 'start' });
+      });
+    }
+    await wait(500);
   }
   if (action === 'history') {
     await tab.evaluate(() => {

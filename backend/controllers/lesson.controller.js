@@ -10,6 +10,7 @@ import { assertMayRestore, actorOf, assertNotOutdated, cleanChangeNote, currentV
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { sanitizeLessonHtml } from '../utils/lessonHtml.js';
 import { cleanMediaAssets, forViewer } from '../utils/lessonMedia.js';
+import { withEditorAnswers } from '../utils/questionKinds.js';
 import { cleanFourAs, cleanFourAsDraft, emptyFourAs, evaluateFourAInteraction, evaluateFourAQuestion, FOUR_A_STAGES, QUESTION_STAGES } from '../utils/fourAs.js';
 import { completeStep, progressOf, recordCorrectAnswer } from '../utils/lessonXp.js';
 import { assertStudentLessonAccessible } from '../utils/studentCurriculum.js';
@@ -172,7 +173,7 @@ export async function createLesson(req, res) {
     mediaAssets: cleanMediaAssets(mediaAssets),
     theme: normalizeLessonTheme(theme),
   });
-  res.status(201).json(lesson);
+  res.status(201).json(withEditorAnswers(lesson));
 }
 
 async function saveDraftChange(lesson, draftFilter) {
@@ -190,7 +191,7 @@ async function saveDraftChange(lesson, draftFilter) {
 /** POST /api/lessons/:id/four-a-draft — creates a private draft without changing what students see. */
 export async function createFourADraft(req, res) {
   const lesson = await findOr404(Lesson, req.params.id, 'Lesson');
-  if (lesson.fourAsDraft) return res.json(lesson);
+  if (lesson.fourAsDraft) return res.json(withEditorAnswers(lesson));
   lesson.fourAsDraft = {
     title: lesson.title,
     theme: normalizeLessonTheme(lesson.theme),
@@ -202,7 +203,7 @@ export async function createFourADraft(req, res) {
     updatedBy: req.user?._id ?? null,
   };
   await saveDraftChange(lesson, { fourAsDraft: null });
-  res.status(201).json(lesson);
+  res.status(201).json(withEditorAnswers(lesson));
 }
 
 /** PATCH /api/lessons/:id/four-a-draft — saves one unpublished revision. */
@@ -224,7 +225,7 @@ export async function updateFourADraft(req, res) {
   lesson.fourAsDraft.updatedAt = new Date();
   lesson.fourAsDraft.updatedBy = req.user?._id ?? null;
   await saveDraftChange(lesson, { 'fourAsDraft.revision': baseDraftRevision, 'fourAsDraft.baseVersion': lesson.fourAsDraft.baseVersion });
-  res.json(lesson);
+  res.json(withEditorAnswers(lesson));
 }
 
 /** POST /api/lessons/:id/four-a-publish — validates all stages and makes one new live version. */
@@ -255,7 +256,7 @@ export async function publishFourADraft(req, res) {
     changeType,
     stampCreator: !lesson.createdByName,
   });
-  res.json({ ...lesson.toObject(), currentVersion: await currentVersionNumber('lesson', lesson._id) });
+  res.json(withEditorAnswers({ ...lesson.toObject(), currentVersion: await currentVersionNumber('lesson', lesson._id) }));
 }
 
 /** POST /api/lessons/:id/four-a/:stage/answer — grades a formative response without storing it. */
@@ -522,5 +523,5 @@ export async function restoreLessonVersion(req, res) {
   lesson.theme = normalizeLessonTheme(version.theme);
   await lesson.save();
   const result = await recordLessonChange({ id: lesson._id, title: lesson.title, before, after: lessonSnapshot(lesson), actor: actorOf(req.user), changeType: 'restored', changeNote: cleanChangeNote(req.body?.changeNote) || `Restored version ${number}` });
-  res.json({ lesson: { ...lesson.toObject(), currentVersion: await currentVersionNumber('lesson', lesson._id) }, version: result?.version ?? null });
+  res.json({ lesson: withEditorAnswers({ ...lesson.toObject(), currentVersion: await currentVersionNumber('lesson', lesson._id) }), version: result?.version ?? null });
 }

@@ -12,6 +12,7 @@ import { prepareLessonContent, renderLessonContent } from './lessonContent.jsx';
 import FourAInteraction from './FourAInteraction.jsx';
 import FourASteps from './FourASteps.jsx';
 import { FOUR_A_STAGES } from '../../../constants/fourAs.js';
+import { previewGrade } from '../../../constants/fourAGames.js';
 
 /**
  * The lesson reading layout, shared by the student lesson page and the
@@ -104,8 +105,7 @@ export default function LessonDocument({
     if (onQuestionAnswer) return onQuestionAnswer(stageKey, questionId, response);
     const question = fourAs?.[stageKey]?.questions?.find((item) => item.id === questionId);
     if (!question) return Promise.reject(new Error('This question is unavailable.'));
-    const isCorrect = response.optionId === question.correctOptionId;
-    return Promise.resolve({ isCorrect, explanation: question.explanation ?? '', xpAwarded: 0 });
+    return Promise.resolve(previewGrade(question, response));
   };
 
   const answerInteraction = (stageKey, response) => {

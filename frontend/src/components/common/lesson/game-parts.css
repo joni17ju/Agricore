@@ -1,0 +1,41 @@
+/* Game style sections (only lessons made in the game editor use these). */
+.game-intro { display: grid; gap: 0.5rem; min-width: 0; }
+.game-intro__title { margin: 0; font-size: 1.125rem; color: var(--green-800, #0e4d2c); }
+.game-intro__text { margin: 0; color: var(--text-body, #24382c); }
+.game-case { display: grid; gap: 0.5rem; padding: 1rem; border-left: 4px solid var(--green-600, #16a34a); border-radius: 0.75rem; background: var(--green-50, #effaf2); }
+.game-case__label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 700; color: var(--green-800, #0e4d2c); font-size: 0.875rem; }
+.game-case__text { margin: 0; line-height: 1.6; white-space: pre-line; }
+
+.flip-deck { display: grid; gap: 0.75rem; min-width: 0; }
+.flip-deck__help { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--text-muted, #5a6b60); font-size: 0.9375rem; }
+.flip-deck__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.flip-card {
+  display: grid;
+  align-content: center;
+  gap: 0.35rem;
+  width: 100%;
+  min-height: 7.5rem;
+  padding: 1rem;
+  border: 2px solid var(--green-200, #bbf7d0);
+  border-radius: 1rem;
+  background: var(--surface, #fff);
+  color: var(--text-body, #24382c);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: background 200ms ease, border-color 200ms ease;
+}
+.flip-card.is-back { border-color: var(--green-700, #0f7a3a); background: var(--green-50, #effaf2); }
+.flip-card:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.flip-card__side { font-size: 0.875rem; font-weight: 700; color: var(--green-700, #0f7a3a); text-transform: uppercase; letter-spacing: 0.04em; }
+.flip-card__text { font-size: 1.0625rem; font-weight: 600; overflow-wrap: anywhere; }
+
+.game-think { display: grid; gap: 0.5rem; padding: 1rem; border: 1px dashed var(--border-strong, #cfc6b0); border-radius: 0.75rem; }
+.game-think__title { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 700; color: var(--amber-700, #a35a04); }
+.game-think__text { margin: 0; }
+.game-think__box { width: 100%; min-height: 4.5rem; padding: 0.6rem 0.75rem; border: 1px solid var(--border, #e3dccb); border-radius: 0.5rem; font: inherit; font-size: 1rem; resize: vertical; box-sizing: border-box; }
+
+.game-blank { display: inline-block; min-width: 4.5rem; margin: 0 0.25rem; border-bottom: 3px solid var(--green-700, #0f7a3a); }
+.four-a-card__tries { margin: 0; color: var(--text-muted, #5a6b60); font-size: 0.875rem; }
+.four-a-feedback__choice { font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .flip-card { transition: none; } }

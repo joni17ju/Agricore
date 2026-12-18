@@ -8,6 +8,8 @@ const optionSchema = new Schema(
     text: { type: String, required: true, trim: true },
     // A picture choice: one of the lesson's own pictures (mediaAssets assetId).
     assetId: { type: String },
+    // Farm decision: what a student reads after picking this action (never sent before an answer).
+    feedback: { type: String },
   },
   { _id: false },
 );
@@ -103,9 +105,34 @@ export const fourAQuestionSchema = new Schema(
   { _id: false },
 );
 
+/** The game editor's look and settings of a section (utils/fourAGames.js). Absent on older lessons. */
+export const fourAGameSchema = new Schema(
+  {
+    gameType: { type: String, required: true },
+    title: { type: String, default: '' },
+    instructions: { type: String, default: '' },
+    caseText: { type: String },
+    casePicture: { type: new Schema({ assetId: { type: String, required: true } }, { _id: false }), default: undefined },
+    thinkPrompt: { type: String },
+    flipCards: { type: [new Schema({ front: { type: String, default: '' }, back: { type: String, default: '' } }, { _id: false })], default: undefined },
+    settings: {
+      type: new Schema({
+        attempts: { type: Number, default: 0 },
+        shuffle: { type: Boolean, default: false },
+        hints: { type: Boolean, default: true },
+        feedbackCorrect: { type: String, default: '' },
+        feedbackRetry: { type: String, default: '' },
+      }, { _id: false }),
+      default: () => ({}),
+    },
+  },
+  { _id: false },
+);
+
 export const fourAStageSchema = new Schema(
   {
     contentBody: { type: String, default: '' },
+    game: { type: fourAGameSchema, default: undefined },
     interaction: { type: fourAInteractionSchema, default: () => ({}) },
     // Present (even empty) only on lessons in the question-card format; older
     // 4 A's lessons keep their one interaction per stage.

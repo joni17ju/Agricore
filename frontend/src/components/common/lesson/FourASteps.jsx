@@ -1,3 +1,5 @@
+import { BlankSentence, FlipDeck, GameIntro, ThinkPrompt, shuffled } from './GameParts.jsx';
+import './game-parts.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Button from '../Button.jsx';
 import Icon from '../Icon.jsx';
@@ -62,9 +64,21 @@ function scrollToTopicLinks() {
   links?.querySelector('a, button')?.focus({ preventScroll: true });
 }
 
-function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onAnswered, assets, onZoom }) {
+/**
+ * One question card. `game` (only on sections made in the game editor) adds
+ * the teacher's settings: shuffled choices, hints on or off, own feedback
+ * words, counted tries, a blank in the sentence and each choice's feedback.
+ * Without it the card is exactly as before.
+ */
+export function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onAnswered, assets, onZoom, game = null }) {
   const [response, setResponse] = useState(null);
   const [attempt, setAttempt] = useState(0);
+  const settings = game?.settings ?? null;
+  const isTrueFalse = game?.gameType === 'true-false' || game?.gameType === 'case-true-false';
+  const isBlank = game?.gameType === 'blank' || game?.gameType === 'case-blank';
+  const [options] = useState(() => (settings?.shuffle && !isTrueFalse ? shuffled(question.options ?? []) : null));
+  const shownOptions = options && options.length === (question.options ?? []).length ? options.map((o) => question.options.find((q) => q.id === o.id) ?? o) : question.options;
+  const [wrongTries, setWrongTries] = useState(0);
   const selected = response?.optionId ?? null;
   const Game = GAMES[question.kind] ?? null;
   const [result, setResult] = useState(alreadyCorrect ? { isCorrect: true, feedback: 'You already got this one right.' } : null);
@@ -83,6 +97,7 @@ function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onAnswered
       setResult(answer);
       onAnswered();
       if (answer.isCorrect) playLessonSound('correct');
+      else setWrongTries((n) => n + 1);
     } catch (error) {
       checked.current = true;
       setResult({ isCorrect: false, feedback: error.message || 'We could not check that. Try again.' });
@@ -112,12 +127,15 @@ function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onAnswered
     <article className="four-a-card" aria-labelledby={`${groupId}-heading`}>
       <h3 className="four-a-card__heading" id={`${groupId}-heading`}>{question.heading || KIND_HEADINGS[question.kind] || 'Choose the best answer'}</h3>
       {question.picture && question.kind !== 'spot' && <QuestionPicture picture={question.picture} assets={assets} onZoom={onZoom} />}
-      <p className={promptIsHelp ? 'visually-hidden' : 'four-a-card__prompt'} id={`${groupId}-prompt`}>{question.prompt}</p>
+      <p className={promptIsHelp ? 'visually-hidden' : 'four-a-card__prompt'} id={`${groupId}-prompt`}>{isBlank ? <BlankSentence text={question.prompt} /> : question.prompt}</p>
+      {settings?.attempts > 0 && !solved && (
+        <p className="four-a-card__tries">{wrongTries < settings.attempts ? `Try ${wrongTries + 1} of ${settings.attempts}` : 'You used the counted tries. Keep going to finish this section.'}</p>
+      )}
       {Game ? (
         <Game key={attempt} question={question} assets={assets} value={response} result={result} disabled={Boolean(result) || busy} onChange={setResponse} onRetry={isMatch ? reopen : undefined} onStatus={isMatch ? setMatchStatus : undefined} />
       ) : (
       <div className="four-a-card__options" role="radiogroup" aria-labelledby={`${groupId}-prompt`}>
-        {question.options.map((option) => {
+        {shownOptions.map((option) => {
           const isPicked = selected === option.id;
           const state = result && isPicked ? (result.isCorrect ? 'is-correct' : 'is-wrong') : '';
           return (
@@ -150,9 +168,10 @@ function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onAnswered
         >
           <p className="four-a-feedback__title">
             <Icon name={solved ? 'check-circle' : 'lightbulb'} size={20} />
-            <span>{solved ? 'Correct! Nice work.' : isMatch && result.pairResults ? 'Some pairs are not right yet.' : 'Not quite. Here is a hint.'}</span>
+            <span>{solved ? (settings?.feedbackCorrect || 'Correct! Nice work.') : isMatch && result.pairResults ? 'Some pairs are not right yet.' : (settings?.feedbackRetry || (settings?.hints === false ? 'Not quite. Try again.' : 'Not quite. Here is a hint.'))}</span>
           </p>
-          {result.explanation && <p>{result.explanation}</p>}
+          {result.choiceFeedback && <p className="four-a-feedback__choice">{result.choiceFeedback}</p>}
+          {result.explanation && (solved || settings?.hints !== false) && <p>{result.explanation}</p>}
           {!result.explanation && result.feedback && !solved && <p>{result.feedback}</p>}
         </div>
       )}
@@ -412,6 +431,8 @@ export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, rend
 
       {STAGE_KEYS.map((key) => {
         const questions = fourAs?.[key]?.questions ?? [];
+        // Sections made in the game editor (older lessons have none).
+        const game = key === 'abstraction' ? null : fourAs?.[key]?.game ?? null;
         return (
           <section key={key} id={key} tabIndex={-1} className={`four-a-step four-a-step--${key}`} aria-labelledby={`four-a-${key}-title`}>
             <header className="four-a-step__head">
@@ -429,6 +450,9 @@ export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, rend
 
             {key === 'abstraction' && !done.has(key) && <ReadEndMarker onEnd={readEnd} />}
 
+            {game && <GameIntro game={game} assets={assets} onZoom={onZoom} />}
+            {game?.gameType === 'flip' && <FlipDeck cards={game.flipCards} />}
+
             {questions.length > 0 && (
               <QuestionPager
                 questions={questions}
@@ -444,10 +468,12 @@ export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, rend
                     onAnswered={onAnswered}
                     assets={assets}
                     onZoom={onZoom}
+                    game={game}
                   />
                 )}
               />
             )}
+            {game?.thinkPrompt && <ThinkPrompt prompt={game.thinkPrompt} />}
 
             {key === 'application' && (play || finalMission) && (
               <div className="four-a-missions">

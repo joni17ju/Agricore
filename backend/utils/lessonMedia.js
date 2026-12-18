@@ -7,6 +7,7 @@
  * or, for a video, a YouTube or Vimeo link. Anything else is refused, so a
  * lesson can never point students at an arbitrary site or script.
  */
+import { withEditorAnswers } from './questionKinds.js';
 import { httpError } from './http.js';
 import { publicFourAs } from './fourAs.js';
 
@@ -91,7 +92,7 @@ export const visibleMediaAssets = (list) => (list ?? []).filter((item) => typeof
 
 /** A lesson as a student receives it: no empty slots. */
 export function forViewer(lesson, user) {
-  if (user?.role === 'instructor' || user?.role === 'admin') return lesson;
+  if (user?.role === 'instructor' || user?.role === 'admin') return withEditorAnswers(lesson);
   const plain = typeof lesson?.toObject === 'function' ? lesson.toObject() : lesson;
   return {
     ...plain,
