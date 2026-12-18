@@ -66,3 +66,7 @@ Where the batch label is only displayed (kept):
 
 - `SectionsPage.jsx` in admin view: a card per section with `BatchBadge`, counts, the instructor name or "No instructor assigned", an instructor `<select>` that saves on change (`PUT /api/admin/sections/:id/instructor`), and an "Assigned" or "Unassigned" pill. Add section through `SectionFormModal`.
 - Section has no Open or Closed field. "Open" in the API means a section password is set (`joinPasswordSetAt`).
+
+## Results
+
+- Part 1 (batch assignment): nothing assigned or moved sections or students to a batch, so no control was removed. The syllabus "Batch Assignments" button stays because students read their syllabus from their school year. `backend/test/noBatchAssignment.test.js` keeps it that way: no school year picker, no move to batch action, a `termId` sent by hand is ignored, and the School years page keeps create, rename and make current.
