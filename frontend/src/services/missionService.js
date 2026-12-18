@@ -148,6 +148,11 @@ export async function clinicToolUse(attemptId, plantId, tool) {
   return api.post(`/missionAttempts/${attemptId}/clinic/tool`, { plantId, tool });
 }
 
+/** A quiet keep alive from a visible mission tab: marks the attempt as active (no score change). */
+export async function pingAttempt(attemptId) {
+  return api.post(`/missionAttempts/${attemptId}/ping`, {});
+}
+
 /** A Plant Clinic hint: a plant worth examining. */
 export async function clinicHint(attemptId) {
   return api.post(`/missionAttempts/${attemptId}/clinic/hint`, {});

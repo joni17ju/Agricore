@@ -36,6 +36,8 @@ const missionSessionSchema = new Schema(
     status: { type: String, enum: Object.values(SESSION_STATUS), required: true, default: SESSION_STATUS.IN_PROGRESS },
     isActive: { type: Boolean, default: true },
     startedAt: { type: Date, required: true, default: Date.now },
+    // Last activity (an answer, a tool, a journal page or a keep alive ping): the idle timeout counts from here.
+    lastActiveAt: { type: Date, default: null },
     submittingAt: { type: Date, default: null },
     endedAt: { type: Date, default: null },
     // The recorded attempt, once submitted.

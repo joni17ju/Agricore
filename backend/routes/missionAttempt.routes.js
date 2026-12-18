@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { checkLabellingRound, clinicHintRoute, clinicPageRoute, clinicResultRoute, clinicStateRoute, createMissionAttempt, hintLabellingRound, listMissionAttempts, startMissionAttempt, clinicToolRoute, pestActRoute, pestTimerRoute } from '../controllers/missionAttempt.controller.js';
+import { checkLabellingRound, clinicHintRoute, clinicPageRoute, clinicResultRoute, clinicStateRoute, createMissionAttempt, hintLabellingRound, listMissionAttempts, startMissionAttempt, clinicToolRoute, pestActRoute, pestTimerRoute, pingMissionAttempt } from '../controllers/missionAttempt.controller.js';
 import { requireAuth, requireSelfOrStaff } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 
@@ -16,6 +16,7 @@ router.get('/missionAttempts', requireAuth, requireSelfOrStaff((req) => req.quer
 router.post('/missionAttempts/start', requireAuth, startLimit, startMissionAttempt);
 // Photo labelling: the server checks each round (the answer key never reaches the browser).
 const checkLimit = rateLimit({ name: 'labelling-check', windowMs: 5 * 60 * 1000, max: 200 });
+router.post('/missionAttempts/:attemptId/ping', requireAuth, checkLimit, pingMissionAttempt);
 router.post('/missionAttempts/:attemptId/check', requireAuth, checkLimit, checkLabellingRound);
 router.post('/missionAttempts/:attemptId/hint', requireAuth, checkLimit, hintLabellingRound);
 // Plant Clinic: each tool use and hint is answered and counted by the server.

@@ -5,7 +5,7 @@ import { useToast } from '../../context/ToastContext.jsx';
 import { GAME_TYPES, missionGameType } from '../../constants/gameTypes.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
-import { ATTEMPT_ENDED_CODES, getMissionForStudent, startMissionAttempt, submitAttempt } from '../../services/missionService.js';
+import { ATTEMPT_ENDED_CODES, getMissionForStudent, pingAttempt, startMissionAttempt, submitAttempt } from '../../services/missionService.js';
 import Button from '../../components/common/Button.jsx';
 import { Avatar, ErrorState, LoadingState, Logo, XPPill } from '../../components/common/Display.jsx';
 import Icon from '../../components/common/Icon.jsx';
@@ -138,8 +138,8 @@ const ENDED_MESSAGES = {
     message: 'These answers were already submitted, so they were not counted twice. Restart to play again.',
   },
   attempt_expired: {
-    title: 'This try has expired',
-    message: 'This mission was started too long ago. Restart it to play again.',
+    title: 'Your session timed out',
+    message: 'Your session timed out. Tap Restart level to continue.',
   },
   attempt_failed: {
     title: 'Not recorded',
@@ -164,7 +164,30 @@ const ENDED_MESSAGES = {
  */
 const LABELLING_GAMES = [GAME_TYPES.PHOTO_LABELLING, GAME_TYPES.DRAG_AND_DROP];
 const AUTOSAVE_GAMES = [GAME_TYPES.IPM_FARM, ...LABELLING_GAMES, GAME_TYPES.PLANT_CLINIC, GAME_TYPES.PEST_ID];
-const RESUME_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+/*
+ * A save is offered for this long (the server's hard cap on a session). The
+ * server decides if the session is still open: an idle one (3 hours without
+ * activity) is answered with the "session timed out" banner.
+ */
+const RESUME_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+/** Keep alive: a quiet ping this often while the mission tab is visible. */
+const KEEP_ALIVE_MS = 5 * 60 * 1000;
+/** The student's own journal from a saved Plant Clinic run, to carry into a restarted level. */
+function journalOf(key) {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(key) ?? 'null');
+    const c = saved?.clinic;
+    if (!c?.pages || c.completed) return null;
+    // Pages come back as drafts (the new attempt has none submitted); tool uses and hints start fresh.
+    const pages = Object.fromEntries(Object.entries(c.pages).map(([id, pg]) => {
+      const { locked: _l, amendable: _a, ...rest } = pg ?? {};
+      return [id, rest];
+    }));
+    return { pages, order: c.order ?? [], clues: c.clues ?? {}, selected: c.selected ?? null };
+  } catch {
+    return null;
+  }
+}
 const autosaveKey = (userId, missionId) => `agricore.ipmRun.${userId}.${missionId}`;
 function readRun(key) {
   try {
@@ -203,6 +226,8 @@ function MissionPlayScreen() {
   const [result, setResult] = useState(null);
   const [answers, setAnswers] = useState(null);
   const [ended, setEnded] = useState(null);
+  // The session timed out while playing: one calm banner with Restart level (the stage stays).
+  const [timedOut, setTimedOut] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   // Checked once: a device without WebGL gets the simple view automatically.
   const [webgl] = useState(hasWebGL);
@@ -269,6 +294,32 @@ function MissionPlayScreen() {
     };
   }, [missionId]);
 
+  /*
+   * Keep alive: while a level is open and the tab is visible, a quiet ping
+   * every few minutes (and on coming back to the tab) keeps the session
+   * active. A session that already timed out shows the banner at once.
+   */
+  useEffect(() => {
+    if (phase !== 'playing' || timedOut) return undefined;
+    let stopped = false;
+    const ping = () => {
+      const id = attemptIdRef.current;
+      if (!id || document.visibilityState !== 'visible') return;
+      pingAttempt(id).catch((err) => {
+        if (stopped || attemptIdRef.current !== id) return;
+        if (err.code === 'attempt_expired') setTimedOut(true);
+      });
+    };
+    ping();
+    const timer = window.setInterval(ping, KEEP_ALIVE_MS);
+    document.addEventListener('visibilitychange', ping);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', ping);
+    };
+  }, [phase, timedOut, attemptKey]);
+
   // "Leave this mission?" for every way out of a run in progress (every game type).
   const exit = useExitGuard({
     phase,
@@ -312,10 +363,29 @@ function MissionPlayScreen() {
     startedAt.current = Date.now();
     sound.start();
     setEnded(null);
+    setTimedOut(false);
     setResult(null);
     setAttemptKey((key) => key + 1);
     setPhase('playing');
     window.scrollTo({ top: 0 });
+  };
+
+  /** Restart level (after a time out): a new attempt, keeping the Plant Clinic journal. */
+  const restartLevel = () => start({ carry: gameType === GAME_TYPES.PLANT_CLINIC ? journalOf(runKey) : null });
+
+  /*
+   * A game's request was refused because the attempt ended. A time out keeps
+   * the stage and shows the banner; any other end shows the ended screen.
+   */
+  const handleAttemptEnded = (code) => {
+    if (code === 'attempt_expired') {
+      setTimedOut(true);
+      return;
+    }
+    attemptIdRef.current = null;
+    clearRun(runKey);
+    setEnded(ENDED_MESSAGES[code] ?? ENDED_MESSAGES.attempt_invalid);
+    setPhase('ended');
   };
 
   /*
@@ -323,7 +393,7 @@ function MissionPlayScreen() {
    * game appear, so what the student plays is always the attempt the server
    * will accept. `isStarting` keeps the current screen up meanwhile.
    */
-  const start = async ({ tutorial = false } = {}) => {
+  const start = async ({ tutorial = false, carry = null } = {}) => {
     if (isStartingRef.current) return;
     setOpenTutorial(tutorial);
     isStartingRef.current = true;
@@ -336,7 +406,9 @@ function MissionPlayScreen() {
       setSeed(started.seed ?? null);
       // A new attempt replaces any saved run on the server, so the save goes too.
       clearRun(runKey);
-      setResume(null);
+      // Restart level after a time out: the student's journal comes along as drafts.
+      setResume(carry ? { log: [], clinic: carry } : null);
+      setTimedOut(false);
       channelRef.current?.postMessage({ type: 'mission-started', missionId, tabId: TAB_ID });
       startedAt.current = Date.now();
       sound.start();
@@ -384,6 +456,13 @@ function MissionPlayScreen() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return attemptResult;
     } catch (err) {
+      if (err.code === 'attempt_expired') {
+        // The answers stay on screen; the banner offers Restart level.
+        setTimedOut(true);
+        if (stay) throw err;
+        setPhase('playing');
+        return undefined;
+      }
       if (ATTEMPT_ENDED_CODES.includes(err.code)) {
         attemptIdRef.current = null;
         clearRun(runKey);
@@ -462,6 +541,14 @@ function MissionPlayScreen() {
           </section>
         )}
 
+        {phase === 'playing' && timedOut && (
+          <div className="mission-timeout" role="status">
+            <Icon name="info" size={20} />
+            <p>Your session timed out. Tap Restart level to continue.</p>
+            <Button icon="refresh" onClick={restartLevel} isLoading={isStarting} disabled={isStarting}>Restart level</Button>
+          </div>
+        )}
+
         {(phase === 'playing' || phase === 'submitting') && (
           <div ref={stageRef} className={`mission-stage ${phase === 'submitting' ? 'is-submitting' : ''}`}>
             <MissionPauseContext.Provider value={Boolean(exit.ask)}>
@@ -488,7 +575,7 @@ function MissionPlayScreen() {
                     seed={seed}
                     {...(autosaves ? { resume, autosave: { key: runKey, attemptId: runAttemptId } } : {})}
                     {...(gameType === GAME_TYPES.IPM_FARM ? { openTutorial } : {})}
-                    {...(gameType === GAME_TYPES.PLANT_CLINIC || gameType === GAME_TYPES.PEST_ID ? { attempt: { id: runAttemptId }, openTutorial } : {})}
+                    {...(gameType === GAME_TYPES.PLANT_CLINIC || gameType === GAME_TYPES.PEST_ID ? { attempt: { id: runAttemptId }, openTutorial, onAttemptEnded: handleAttemptEnded } : {})}
                     {...(gameType === GAME_TYPES.PLANT_CLINIC ? {
                       // The level completes by itself and shows its own result panel (no second result screen):
                       // its end buttons include Retry level, which starts a fresh attempt.

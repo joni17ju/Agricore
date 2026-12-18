@@ -424,3 +424,23 @@
   .mission-result .lab-act__long { display: none; }
   .mission-result .lab-act__short { display: inline; }
 }
+
+/* The session timed out: one calm banner above the stage, with Restart level. */
+.mission-timeout {
+  position: sticky;
+  top: var(--space-2);
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 4px 16px rgba(20, 40, 20, 0.12);
+  font-size: 15px;
+}
+.mission-timeout p { flex: 1 1 200px; margin: 0; }
+.mission-timeout .btn { min-height: 44px; }

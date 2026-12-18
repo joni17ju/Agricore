@@ -43,8 +43,32 @@ const MAX_TIME_SECONDS = 60 * 60;
 /** Fewer seconds than this between starting and submitting is not a real play. */
 export const MIN_PLAY_SECONDS = 3;
 
-/** A started mission can be submitted for this long; after that, start again. */
-const SESSION_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+/*
+ * A session times out after this much idle time (no answer, tool, journal
+ * page or keep alive ping). Active play keeps it open.
+ */
+export const SESSION_IDLE_MS = 3 * 60 * 60 * 1000;
+
+/** However active, a session can be used for at most this long from its start. */
+export const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+const EXPIRED_MESSAGE = 'Your session timed out. Tap Restart level to continue.';
+
+/** When the session was last used: its last activity, or its start. */
+const lastActive = (session) => new Date(session.lastActiveAt ?? session.startedAt).getTime();
+
+/** True when the session has been idle too long, or is past the hard cap. */
+export function sessionExpired(session, now = Date.now()) {
+  return now - lastActive(session) > SESSION_IDLE_MS || now - new Date(session.startedAt).getTime() > SESSION_MAX_AGE_MS;
+}
+
+/** Records activity on an open session, so active play never times out. */
+async function touchSession(session) {
+  await MissionSession.updateOne(
+    { _id: session._id, status: SESSION_STATUS.IN_PROGRESS },
+    { $set: { lastActiveAt: new Date() } },
+  );
+}
 
 /** A submission stuck in "submitting" this long (a crash mid-request) no longer blocks a new start. */
 const STUCK_SUBMIT_MS = 2 * 60 * 1000;
@@ -186,6 +210,10 @@ async function claimSession({ attemptId, studentId, missionId }) {
       missionId,
       status: SESSION_STATUS.IN_PROGRESS,
       startedAt: { $lte: new Date(now - MIN_PLAY_SECONDS * 1000), $gte: new Date(now - SESSION_MAX_AGE_MS) },
+      $or: [
+        { lastActiveAt: { $gte: new Date(now - SESSION_IDLE_MS) } },
+        { lastActiveAt: null, startedAt: { $gte: new Date(now - SESSION_IDLE_MS) } },
+      ],
     },
     { $set: { status: SESSION_STATUS.SUBMITTING, submittingAt: new Date(now) } },
     { returnDocument: 'after' },
@@ -209,9 +237,7 @@ async function claimSession({ attemptId, studentId, missionId }) {
   if (session.status === SESSION_STATUS.FAILED) {
     throw sessionError(409, 'attempt_failed', 'This attempt could not be recorded. Please restart the mission.');
   }
-  if (now - session.startedAt.getTime() > SESSION_MAX_AGE_MS) {
-    throw sessionError(409, 'attempt_expired', 'This mission was started too long ago. Please restart it.');
-  }
+  if (sessionExpired(session, now)) throw sessionError(409, 'attempt_expired', EXPIRED_MESSAGE);
   throw sessionError(422, 'attempt_too_fast', 'That was too quick to be a real attempt. Take your time and submit again.');
 }
 
@@ -579,7 +605,8 @@ async function labellingSession(req) {
   if (String(session.studentId) !== String(req.user._id)) throw sessionError(403, 'attempt_forbidden', 'This mission attempt belongs to another account.');
   if (session.status === SESSION_STATUS.REPLACED) throw sessionError(409, 'attempt_replaced', 'This mission was opened in another tab. Please continue there or restart.');
   if (session.status !== SESSION_STATUS.IN_PROGRESS) throw sessionError(409, 'attempt_already_submitted', 'This attempt has already been submitted.');
-  if (Date.now() - new Date(session.startedAt).getTime() > SESSION_MAX_AGE_MS) throw sessionError(409, 'attempt_expired', 'This mission was started too long ago. Please restart it.');
+  if (sessionExpired(session)) throw sessionError(409, 'attempt_expired', EXPIRED_MESSAGE);
+  await touchSession(session);
   if (!session.labelling?.key) throw httpError(400, 'This attempt is not a labelling activity.');
   const mission = await Mission.findById(session.missionId).lean();
   if (!mission) throw httpError(404, 'Mission not found.');
@@ -674,7 +701,8 @@ async function clinicSession(req) {
   if (String(session.studentId) !== String(req.user._id)) throw sessionError(403, 'attempt_forbidden', 'This mission attempt belongs to another account.');
   if (session.status === SESSION_STATUS.REPLACED) throw sessionError(409, 'attempt_replaced', 'This mission was opened in another tab. Please continue there or restart.');
   if (session.status !== SESSION_STATUS.IN_PROGRESS) throw sessionError(409, 'attempt_already_submitted', 'This attempt has already been submitted.');
-  if (Date.now() - new Date(session.startedAt).getTime() > SESSION_MAX_AGE_MS) throw sessionError(409, 'attempt_expired', 'This mission was started too long ago. Please restart it.');
+  if (sessionExpired(session)) throw sessionError(409, 'attempt_expired', EXPIRED_MESSAGE);
+  await touchSession(session);
   if (!session.clinic) throw httpError(400, 'This attempt is not a Plant Clinic level.');
   const mission = await Mission.findById(session.missionId).lean();
   if (!mission) throw httpError(404, 'Mission not found.');
@@ -838,7 +866,8 @@ async function pestSession(req) {
   if (String(session.studentId) !== String(req.user._id)) throw sessionError(403, 'attempt_forbidden', 'This mission attempt belongs to another account.');
   if (session.status === SESSION_STATUS.REPLACED) throw sessionError(409, 'attempt_replaced', 'This mission was opened in another tab. Please continue there or restart.');
   if (session.status !== SESSION_STATUS.IN_PROGRESS) throw sessionError(409, 'attempt_already_submitted', 'This attempt has already been submitted.');
-  if (Date.now() - new Date(session.startedAt).getTime() > SESSION_MAX_AGE_MS) throw sessionError(409, 'attempt_expired', 'This mission was started too long ago. Please restart it.');
+  if (sessionExpired(session)) throw sessionError(409, 'attempt_expired', EXPIRED_MESSAGE);
+  await touchSession(session);
   if (!session.pest) throw httpError(400, 'This attempt is not a Pest Identification level.');
   const mission = await Mission.findById(session.missionId).lean();
   if (!mission) throw httpError(404, 'Mission not found.');
@@ -932,4 +961,23 @@ export async function pestActRoute(req, res) {
   if (JSON.stringify(record) !== JSON.stringify(rec) || session.pest?.lab !== rec.lab) await savePest(session, record);
   const payload = shown.feature ?? shown;
   res.json({ type, ...(sid ? { specimenId: sid } : {}), ...payload });
+}
+
+/**
+ * POST /api/missionAttempts/:attemptId/ping
+ *
+ * A quiet keep alive from an open, visible mission tab: it only marks the
+ * session as active. It changes no score and records nothing else.
+ */
+export async function pingMissionAttempt(req, res) {
+  const attemptId = req.params.attemptId;
+  if (!mongoose.isValidObjectId(attemptId)) throw sessionError(400, 'attempt_invalid', 'Invalid attempt id.');
+  const session = await MissionSession.findById(attemptId).lean();
+  if (!session) throw sessionError(404, 'attempt_invalid', 'This mission attempt was not found. Please start the mission again.');
+  if (String(session.studentId) !== String(req.user._id)) throw sessionError(403, 'attempt_forbidden', 'This mission attempt belongs to another account.');
+  if (session.status === SESSION_STATUS.REPLACED) throw sessionError(409, 'attempt_replaced', 'This mission was opened in another tab. Please continue there or restart.');
+  if (session.status !== SESSION_STATUS.IN_PROGRESS) throw sessionError(409, 'attempt_already_submitted', 'This attempt has already been submitted.');
+  if (sessionExpired(session)) throw sessionError(409, 'attempt_expired', EXPIRED_MESSAGE);
+  await touchSession(session);
+  res.json({ ok: true });
 }
