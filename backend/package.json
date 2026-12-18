@@ -30,6 +30,7 @@
     "install:editor-names": "node scripts/install-editor-names.js",
     "install:school-year": "node scripts/install-school-year.js",
     "install:instructor-verification": "node scripts/install-instructor-verification.js",
+    "set-instructor-permissions": "node scripts/set-instructor-permissions.js",
     "email:preview": "node scripts/email-preview.js",
     "email:test-approval": "node scripts/email-test-approval.js",
     "check:batch-labels": "node scripts/check-batch-labels.js",

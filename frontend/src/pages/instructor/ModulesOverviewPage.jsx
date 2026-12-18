@@ -17,7 +17,7 @@ import ContentManagedNote from '../../components/instructor/ContentManagedNote.j
 import ArchivedList from '../../components/history/ArchivedList.jsx';
 import ModuleHistoryDrawer from '../../components/history/ModuleHistoryDrawer.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { canManageCourseContent, isAdminUser } from '../../utils/contentPermission.js';
+import { can, canManageCourseContent, isAdminUser } from '../../utils/contentPermission.js';
 import { formatSyllabusVersion, getPublishedSyllabusOverview, mappingInSharedOrder } from '../../services/syllabusService.js';
 import '../../components/common/syllabus.css';
 
@@ -197,9 +197,9 @@ export default function ModulesOverviewPage() {
           />
         ))}
         {/* Last grid slot, so it wraps to the next row with the cards. */}
-        {canManage && !version && <AddModuleTile nextNumber={nextNumber} onCreated={reload} />}
+        {canManage && can(user, 'content.create') && !version && <AddModuleTile nextNumber={nextNumber} onCreated={reload} />}
       </div>
-      {canManage && !version && <div style={{ marginTop: 'var(--space-6)' }}><ArchivedList kind="module" onChanged={reload} /></div>}
+      {canManage && can(user, 'content.organize') && !version && <div style={{ marginTop: 'var(--space-6)' }}><ArchivedList kind="module" onChanged={reload} /></div>}
       {canManage && historyOf && <ModuleHistoryDrawer canDownloadHistory={canManage} isOpen={Boolean(historyOf)} onClose={() => setHistoryOf(null)} module={historyOf} onRestored={reload} />}
       </>}
     </div>

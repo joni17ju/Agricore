@@ -1,29 +1,36 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Button from '../../components/common/Button.jsx';
-import Card from '../../components/common/Card.jsx';
+import MoreMenu from '../../components/common/MoreMenu.jsx';
 import { ConfirmDialog } from '../../components/common/Modal.jsx';
-import { EmptyState, ErrorState, LoadingState, PageHeader, StatusPill } from '../../components/common/Display.jsx';
+import { Avatar, EmptyState, ErrorState, LoadingState, PageHeader, StatusPill } from '../../components/common/Display.jsx';
+import { SearchInput, SelectInput } from '../../components/common/Form.jsx';
+import ManageAccessDrawer from '../../components/admin/ManageAccessDrawer.jsx';
+import Pager from '../../components/admin/Pager.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import {
   approveInstructor,
   changeAccountRole,
+  getPermissionCatalog,
   listInstructorAccounts,
   rejectInstructor,
   resetInstructorAccess,
   setInstructorStatus,
 } from '../../services/adminService.js';
+import '../../components/admin/manage.css';
 
-const when = (value) => (value ? new Date(value).toLocaleString() : 'Not available');
+const PAGE_SIZE = 10;
+const PRESET_NAMES = { standard: 'Standard instructor', editor: 'Course editor', readonly: 'Read only', custom: 'Custom access', admin: 'Everything' };
+const STATUS = { active: ['green', 'Active'], pending: ['amber', 'Waiting'], inactive: ['neutral', 'Inactive'] };
 
 /** What the confirm box says for each risky action. */
 const CONFIRMS = {
-  promote: (p) => ({ title: `Make ${p.firstName} ${p.lastName} an administrator?`, message: 'An administrator can change all course content and every account. Only do this for the program head or a person they trust.', label: 'Make administrator', variant: 'danger' }),
-  demote: (p) => ({ title: `Make ${p.firstName} ${p.lastName} an instructor again?`, message: 'They will lose all administrator pages. The last administrator cannot be changed.', label: 'Make instructor', variant: 'danger' }),
-  deactivate: (p) => ({ title: `Deactivate ${p.firstName} ${p.lastName}?`, message: 'They cannot sign in until you activate the account again. Nothing is deleted.', label: 'Deactivate', variant: 'danger' }),
-  reject: (p) => ({ title: `Reject ${p.firstName} ${p.lastName}?`, message: 'This removes the request. They can ask again with a new sign up.', label: 'Reject', variant: 'danger' }),
-  reset: (p) => ({ title: `Reset access for ${p.firstName} ${p.lastName}?`, message: 'A temporary password is made and shown once. They must change it the first time they sign in.', label: 'Reset access', variant: 'danger' }),
+  promote: (p) => ({ title: `Make ${p.firstName} ${p.lastName} an administrator?`, message: 'An administrator can change all course content and every account. Only do this for the program head or a person they trust.', label: 'Make administrator' }),
+  demote: (p) => ({ title: `Make ${p.firstName} ${p.lastName} an instructor again?`, message: 'They will lose all administrator pages. The last administrator cannot be changed.', label: 'Make instructor' }),
+  deactivate: (p) => ({ title: `Deactivate ${p.firstName} ${p.lastName}?`, message: 'They cannot sign in until you activate the account again. Nothing is deleted.', label: 'Deactivate' }),
+  reject: (p) => ({ title: `Reject ${p.firstName} ${p.lastName}?`, message: 'This removes the request. They can ask again with a new sign up.', label: 'Reject' }),
+  reset: (p) => ({ title: `Send a reset email to ${p.firstName} ${p.lastName}?`, message: `We email ${p.email} a code to choose a new password. No password is shown to anyone.`, label: 'Send reset email', variant: 'primary' }),
 };
 
 export default function ManageInstructorsPage() {
@@ -31,147 +38,152 @@ export default function ManageInstructorsPage() {
   const { user } = useAuth();
   const toast = useToast();
   const [people, setPeople] = useState(null);
+  const [catalog, setCatalog] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [confirm, setConfirm] = useState(null);
-  const [tempPassword, setTempPassword] = useState(null);
-  const [copied, setCopied] = useState(false);
+  const [accessFor, setAccessFor] = useState(null);
+  const [search, setSearch] = useState('');
+  const [role, setRole] = useState('');
+  const [status, setStatus] = useState('');
+  const [page, setPage] = useState(1);
   const sending = useRef(false);
 
   const load = useCallback(async () => {
     setLoadError(null);
     try {
-      setPeople(await listInstructorAccounts());
+      const [rows, perms] = await Promise.all([listInstructorAccounts(), getPermissionCatalog()]);
+      setPeople(rows);
+      setCatalog(perms);
     } catch (error) {
       setLoadError(error);
     }
   }, []);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => { setPage(1); }, [search, role, status]);
+
+  const filtered = useMemo(() => {
+    const text = search.trim().toLowerCase();
+    return (people ?? [])
+      .filter((p) => !role || p.role === role)
+      .filter((p) => !status || p.status === status)
+      .filter((p) => !text || `${p.firstName} ${p.lastName} ${p.email}`.toLowerCase().includes(text))
+      // Waiting requests first, then by name.
+      .sort((a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1));
+  }, [people, search, role, status]);
 
   if (loadError && !people) return <ErrorState error={loadError} onRetry={load} />;
   if (!people) return <LoadingState label="Loading instructors..." />;
 
-  const pending = people.filter((p) => p.role === 'instructor' && p.status === 'pending');
-  const others = people.filter((p) => !(p.role === 'instructor' && p.status === 'pending'));
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const shown = filtered.slice((Math.min(page, pages) - 1) * PAGE_SIZE, Math.min(page, pages) * PAGE_SIZE);
+  const waiting = people.filter((p) => p.status === 'pending').length;
 
   const act = async (person, work, message) => {
-    if (sending.current) return;
+    if (sending.current) return undefined;
     sending.current = true;
     setBusyId(String(person._id));
     try {
       const result = await work();
-      toast.success(message);
+      toast.success(typeof message === 'function' ? message(result) : message);
       setConfirm(null);
       await load();
       return result;
     } catch (error) {
       toast.error(error.message);
       setConfirm(null);
+      return undefined;
     } finally {
       sending.current = false;
       setBusyId(null);
     }
-    return undefined;
   };
 
-  const runConfirmed = async () => {
+  const runConfirmed = () => {
     const { kind, person } = confirm;
     if (kind === 'promote') return act(person, () => changeAccountRole(person._id, 'admin'), 'Now an administrator.');
     if (kind === 'demote') return act(person, () => changeAccountRole(person._id, 'instructor'), 'Now an instructor.');
     if (kind === 'deactivate') return act(person, () => setInstructorStatus(person._id, 'inactive'), 'Account deactivated.');
     if (kind === 'reject') return act(person, () => rejectInstructor(person._id), 'Request rejected.');
-    if (kind === 'reset') {
-      const result = await act(person, () => resetInstructorAccess(person._id), 'Temporary password made.');
-      if (result?.temporaryPassword) setTempPassword({ name: `${person.firstName} ${person.lastName}`, password: result.temporaryPassword });
-      return undefined;
-    }
+    if (kind === 'reset') return act(person, () => resetInstructorAccess(person._id), (r) => `Reset email sent to ${r?.email ?? person.email}.`);
     return undefined;
-  };
-
-  const copy = async (text, message) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      toast.success(message);
-    } catch {
-      toast.error('Copy failed. Select the text and copy it by hand.');
-    }
   };
 
   const dialog = confirm ? CONFIRMS[confirm.kind](confirm.person) : null;
 
   return (
-    <div className="page course-access-page">
-      <PageHeader title="Manage instructors" subtitle="Approve new instructors, and choose who is an administrator." />
+    <div className="page manage-page">
+      <PageHeader title="Manage instructors" subtitle="Approve new instructors, choose what each one can do, and keep accounts safe." />
       {loadError && <p className="form-error" role="alert">{loadError.message}</p>}
 
-      {pending.length > 0 && (
-        <Card title="Waiting for approval" icon="user-check">
-          <ul className="course-access-list">
-            {pending.map((p) => (
-              <li className="course-access-row" key={p._id}>
-                <div className="course-access-row__identity">
-                  <strong>{p.firstName} {p.lastName}</strong>
-                  <span className="text-muted">{p.email}</span>
+      <div className="manage-toolbar">
+        <SearchInput value={search} onChange={setSearch} placeholder="Search by name or email" label="Search instructors" />
+        <SelectInput label="Role" value={role} onChange={(e) => setRole(e.target.value)} options={[{ value: '', label: 'All roles' }, { value: 'instructor', label: 'Instructors' }, { value: 'admin', label: 'Administrators' }]} />
+        <SelectInput label="Status" value={status} onChange={(e) => setStatus(e.target.value)} options={[{ value: '', label: 'All' }, { value: 'pending', label: `Waiting (${waiting})` }, { value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }]} />
+      </div>
+      <p className="manage-count text-muted" aria-live="polite">{filtered.length} account{filtered.length === 1 ? '' : 's'}</p>
+
+      {shown.length === 0 ? (
+        <EmptyState title="No one matches" message="Try another search or filter." />
+      ) : (
+        <ul className="people-list" aria-label="Instructors and administrators">
+          {shown.map((p) => {
+            const self = String(p._id) === String(user?._id);
+            const isAdmin = p.role === 'admin';
+            const busy = Boolean(busyId);
+            const [tone, statusText] = STATUS[p.status] ?? STATUS.inactive;
+            return (
+              <li className="manage-row" key={p._id}>
+                <div className="manage-row__who">
+                  <Avatar firstName={p.firstName} lastName={p.lastName} src={p.avatarUrl} size={40} />
+                  <div className="manage-row__text">
+                    <strong>{p.firstName} {p.lastName}{self ? ' (you)' : ''}</strong>
+                    <span className="text-muted manage-row__email">{p.email}</span>
+                    <span className="manage-row__chips">
+                      <StatusPill tone={isAdmin ? 'green' : 'neutral'}>{isAdmin ? 'Administrator' : 'Instructor'}</StatusPill>
+                      <StatusPill tone={tone}>{statusText}</StatusPill>
+                      {!isAdmin && p.status !== 'pending' && <StatusPill tone="blue" icon="shield">{PRESET_NAMES[p.preset] ?? 'Custom access'}</StatusPill>}
+                      <span className="text-muted">{p.sectionCount} section{p.sectionCount === 1 ? '' : 's'}</span>
+                    </span>
+                  </div>
                 </div>
-                <div className="course-access-row__actions">
-                  <Button size="sm" isLoading={busyId === String(p._id)} disabled={Boolean(busyId)} onClick={() => act(p, () => approveInstructor(p._id), 'Instructor approved.')}>Approve</Button>
-                  <Button size="sm" variant="danger" disabled={Boolean(busyId)} onClick={() => setConfirm({ kind: 'reject', person: p })}>Reject</Button>
+                <div className="manage-row__actions">
+                  {p.status === 'pending' ? (
+                    <>
+                      <Button size="sm" isLoading={busyId === String(p._id)} disabled={busy} onClick={() => act(p, () => approveInstructor(p._id), 'Instructor approved.')}>Approve</Button>
+                      <Button size="sm" variant="danger" disabled={busy} onClick={() => setConfirm({ kind: 'reject', person: p })}>Reject</Button>
+                    </>
+                  ) : (
+                    <>
+                      {!isAdmin && <Button size="sm" icon="shield" disabled={busy} onClick={() => setAccessFor(p)}>Manage access</Button>}
+                      {!self && (p.status === 'active'
+                        ? <Button size="sm" variant="secondary" disabled={busy} onClick={() => setConfirm({ kind: 'deactivate', person: p })}>Deactivate</Button>
+                        : <Button size="sm" variant="secondary" disabled={busy} onClick={() => act(p, () => setInstructorStatus(p._id, 'active'), 'Account activated.')}>Activate</Button>)}
+                      <MoreMenu
+                        label={`More for ${p.firstName} ${p.lastName}`}
+                        items={[
+                          { label: 'Reset access (email)', icon: 'mail', hidden: isAdmin, disabled: busy, onClick: () => setConfirm({ kind: 'reset', person: p }) },
+                          { label: 'Make administrator', icon: 'shield', hidden: isAdmin, disabled: busy || p.status !== 'active', onClick: () => setConfirm({ kind: 'promote', person: p }) },
+                          { label: 'Make instructor', icon: 'user', hidden: !isAdmin, disabled: busy, danger: true, onClick: () => setConfirm({ kind: 'demote', person: p }) },
+                        ]}
+                      />
+                    </>
+                  )}
                 </div>
               </li>
-            ))}
-          </ul>
-        </Card>
+            );
+          })}
+        </ul>
       )}
+      <Pager page={Math.min(page, pages)} pages={pages} onPage={setPage} />
 
-      <Card title="Instructors and administrators" icon="users">
-        {others.length === 0 ? (
-          <EmptyState title="No instructors found" message="Instructor accounts will appear here when they sign up." />
-        ) : (
-          <ul className="course-access-list">
-            {others.map((p) => {
-              const self = String(p._id) === String(user?._id);
-              const isAdminAccount = p.role === 'admin';
-              return (
-                <li className="course-access-row" key={p._id}>
-                  <div className="course-access-row__identity">
-                    <strong>{p.firstName} {p.lastName}{self ? ' (you)' : ''}</strong>
-                    <span className="text-muted">{p.email}</span>
-                    <span className="text-muted">{p.sectionCount} section{p.sectionCount === 1 ? '' : 's'} | Account {p.status}</span>
-                  </div>
-                  <div className="course-access-row__actions">
-                    <StatusPill tone={isAdminAccount ? 'green' : 'neutral'}>{isAdminAccount ? 'Administrator' : 'Instructor'}</StatusPill>
-                    {isAdminAccount ? (
-                      <Button size="sm" variant="secondary" disabled={Boolean(busyId)} onClick={() => setConfirm({ kind: 'demote', person: p })}>Make instructor</Button>
-                    ) : (
-                      <>
-                        <Button size="sm" variant="secondary" disabled={Boolean(busyId) || p.status !== 'active'} onClick={() => setConfirm({ kind: 'promote', person: p })}>Make administrator</Button>
-                        {p.status === 'active'
-                          ? <Button size="sm" variant="secondary" disabled={Boolean(busyId)} onClick={() => setConfirm({ kind: 'deactivate', person: p })}>Deactivate</Button>
-                          : <Button size="sm" variant="secondary" disabled={Boolean(busyId)} onClick={() => act(p, () => setInstructorStatus(p._id, 'active'), 'Account activated.')}>Activate</Button>}
-                        <Button size="sm" variant="ghost" disabled={Boolean(busyId)} onClick={() => setConfirm({ kind: 'reset', person: p })}>Reset access</Button>
-                      </>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </Card>
-
-      {tempPassword && (
-        <Card title={`Temporary password for ${tempPassword.name}`} icon="lock">
-          <div className="course-access-new-code" role="status">
-            <strong>Copy this now</strong>
-            <p>It is shown only once. Give it to the person in private. They must change it when they sign in.</p>
-            <code className="course-access-new-code__value">{tempPassword.password}</code>
-            <div className="course-access-new-code__actions">
-              <Button size="sm" variant="secondary" icon="copy" onClick={() => copy(tempPassword.password, 'Copied.')}>{copied ? 'Copied' : 'Copy'}</Button>
-              <Button size="sm" variant="ghost" onClick={() => { setTempPassword(null); setCopied(false); }}>I saved it</Button>
-            </div>
-          </div>
-        </Card>
+      {accessFor && (
+        <ManageAccessDrawer
+          person={accessFor}
+          catalog={catalog}
+          onClose={() => setAccessFor(null)}
+          onSaved={async () => { setAccessFor(null); await load(); }}
+        />
       )}
 
       <ConfirmDialog
@@ -179,6 +191,7 @@ export default function ManageInstructorsPage() {
         onClose={() => setConfirm(null)}
         onConfirm={runConfirmed}
         isLoading={Boolean(busyId)}
+        variant={dialog?.variant ?? 'danger'}
         title={dialog?.title ?? ''}
         message={dialog?.message ?? ''}
         confirmLabel={dialog?.label ?? 'Confirm'}

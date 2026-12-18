@@ -255,11 +255,13 @@ describe('the administrator on screen', { skip: !CHROME && 'Chrome not found' },
     for (const width of [360, 1280]) {
       const { page, errors } = await open({ width, at: '/admin/instructors' });
       await waitText(page, 'Bina Teacher');
-      assert.ok((await textOf(page)).includes('Waiting for approval'));
+      assert.ok((await textOf(page)).includes('Waiting'));
       assert.ok((await textOf(page)).includes('Cora Pending'));
       const tooSmall = width > 480 ? [] : await page.$$eval('main button, main a', (els) => els.filter((el) => el.offsetParent && el.getBoundingClientRect().height < 44).map((el) => el.textContent.trim()));
       assert.deepEqual(tooSmall, [], `tap targets are at least 44 px at ${width}`);
-      await clickText(page, 'Make administrator');
+      // Make administrator sits in the row's three dots menu.
+      await page.evaluate(() => document.querySelector('[aria-label="More for Bina Teacher"]').click());
+      await clickText(page, 'Make administrator', '.more-menu__list');
       await waitText(page, 'An administrator can change all course content');
       await clickText(page, 'Make administrator', '.modal__footer');
       await page.waitForFunction(() => window.__calls.some((c) => c.method === 'PATCH' && c.body.role === 'admin'));

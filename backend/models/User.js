@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { permissionsOf } from '../utils/permissions.js';
 
 const { Schema } = mongoose;
 
@@ -9,6 +10,8 @@ const { Schema } = mongoose;
 function stripTeacherSecret(ret) {
   if (ret?.teacherRequest) delete ret.teacherRequest.joinPasswordHash;
   if (ret) delete ret.emailVerification;
+  // Staff answers carry what the account may do (all keys for an admin), so the app can hide the rest.
+  if (ret && (ret.role === 'instructor' || ret.role === 'admin')) ret.permissions = permissionsOf(ret);
   return ret;
 }
 
@@ -98,6 +101,14 @@ const userSchema = new Schema(
     emailVerified: { type: Boolean, default: undefined },
     /* Course access is explicit. Missing and false both mean no access. */
     canEditCourseContent: { type: Boolean, default: undefined },
+    /*
+     * What an instructor may do (utils/permissions.js), set on Manage access.
+     * Missing means the standard set, so accounts made before this keep every
+     * right they had. Ignored for admins (they have everything) and students.
+     */
+    permissions: { type: [String], default: undefined },
+    /* A student removed by the administrator: hidden everywhere, records kept. */
+    removedAt: { type: Date, default: undefined },
     /*
      * The outstanding email code: only its SHA-256 hash, never the code. Not
      * read unless asked for by name, and removed from every JSON answer.

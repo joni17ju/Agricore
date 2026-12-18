@@ -4,6 +4,10 @@ import {
   activity, approveInstructor, assignInstructor, changeRole, exportReport, getSettings, listAllSections, listInstructors,
   overview, rejectInstructor, reports, resetAccess, saveSettings, setInstructorStatus,
 } from '../controllers/admin.controller.js';
+import {
+  approveStudent, bulkStudents, listStudents, moveStudent, permissionCatalog, rejectStudent, removeStudent, resetStudentAccess,
+  setInstructorPermissions, setStudentStatus,
+} from '../controllers/adminPeople.controller.js';
 
 const router = Router();
 /** Everything here is for the administrator (program head) only. */
@@ -15,7 +19,17 @@ router.post('/admin/instructors/:id/approve', ...admin, approveInstructor);
 router.delete('/admin/instructors/:id', ...admin, rejectInstructor);
 router.patch('/admin/instructors/:id/status', ...admin, setInstructorStatus);
 router.post('/admin/instructors/:id/reset-access', ...admin, resetAccess);
+router.put('/admin/instructors/:id/permissions', ...admin, setInstructorPermissions);
+router.get('/admin/permissions', ...admin, permissionCatalog);
 router.patch('/admin/users/:id/role', ...admin, changeRole);
+router.get('/admin/students', ...admin, listStudents);
+router.post('/admin/students/bulk', ...admin, bulkStudents);
+router.post('/admin/students/:id/approve', ...admin, approveStudent);
+router.post('/admin/students/:id/reject', ...admin, rejectStudent);
+router.patch('/admin/students/:id/status', ...admin, setStudentStatus);
+router.post('/admin/students/:id/move', ...admin, moveStudent);
+router.post('/admin/students/:id/reset-access', ...admin, resetStudentAccess);
+router.post('/admin/students/:id/remove', ...admin, removeStudent);
 router.get('/admin/sections', ...admin, listAllSections);
 router.put('/admin/sections/:id/instructor', ...admin, assignInstructor);
 router.get('/admin/settings', ...admin, getSettings);

@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { User } from '../models/index.js';
 import { httpError } from '../utils/http.js';
+import { hasPermission } from '../utils/permissions.js';
 
 /**
  * JWT payload â€” deliberately small.
@@ -185,4 +186,27 @@ export function requireSelfOrStaff(getTargetId) {
     }
     return next();
   };
+}
+
+/**
+ * Per instructor permission gate (utils/permissions.js), used after requireAuth
+ * on every route an instructor can reach. It only limits instructors: students
+ * and the administrator pass to the route's own role checks. The user is read
+ * fresh on each request, so a change takes effect on the next request.
+ */
+export function requirePermission(key) {
+  return (req, res, next) => {
+    if (!req.user) return next(httpError(401, 'Authentication required.'));
+    if (req.user.role !== 'instructor' || hasPermission(req.user, key)) return next();
+    const error = httpError(403, 'You do not have access to this. Ask the administrator.');
+    error.code = 'permission_denied';
+    error.permission = key;
+    return next(error);
+  };
+}
+
+/** Like requirePermission, but your own account is always yours to read and change. */
+export function requirePermissionUnlessSelf(key, getTargetId) {
+  const gate = requirePermission(key);
+  return (req, res, next) => (req.user && String(getTargetId(req) ?? '') === String(req.user._id) ? next() : gate(req, res, next));
 }

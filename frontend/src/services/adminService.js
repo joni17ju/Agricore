@@ -9,7 +9,23 @@ export const approveInstructor = (id) => api.post(`/admin/instructors/${id}/appr
 export const rejectInstructor = (id) => api.del(`/admin/instructors/${id}`);
 export const setInstructorStatus = (id, status) => api.patch(`/admin/instructors/${id}/status`, { status });
 export const resetInstructorAccess = (id) => api.post(`/admin/instructors/${id}/reset-access`, {});
+export const getPermissionCatalog = () => api.get('/admin/permissions');
+export const saveInstructorPermissions = (id, permissions) => api.put(`/admin/instructors/${id}/permissions`, { permissions });
 export const changeAccountRole = (id, role) => api.patch(`/admin/users/${id}/role`, { role });
+
+/* Manage students */
+export const listStudents = (params = {}) => {
+  const query = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== '' && v != null)).toString();
+  return api.get(`/admin/students${query ? `?${query}` : ''}`);
+};
+export const approveStudent = (id) => api.post(`/admin/students/${id}/approve`, {});
+export const rejectStudent = (id) => api.post(`/admin/students/${id}/reject`, {});
+export const setStudentStatus = (id, status) => api.patch(`/admin/students/${id}/status`, { status });
+export const moveStudent = (id, sectionId) => api.post(`/admin/students/${id}/move`, { sectionId });
+export const resetStudentAccess = (id) => api.post(`/admin/students/${id}/reset-access`, {});
+export const removeStudent = (id, confirm) => api.post(`/admin/students/${id}/remove`, { confirm });
+export const bulkStudents = (action, ids, sectionId) => api.post('/admin/students/bulk', { action, ids, ...(sectionId ? { sectionId } : {}) });
+
 export const listAllSections = () => api.get('/admin/sections');
 export const assignSectionInstructor = (sectionId, instructorId) => api.put(`/admin/sections/${sectionId}/instructor`, { instructorId });
 export const getSettings = () => api.get('/admin/settings');

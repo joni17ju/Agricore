@@ -1,11 +1,10 @@
-import { randomInt } from 'node:crypto';
-import bcrypt from 'bcryptjs';
 import { ActivityLog, Lesson, MissionAttempt, Module, Progress, Section, SystemSetting, User } from '../models/index.js';
-import { SALT_ROUNDS } from '../constants/auth.js';
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { actorOf, logActivity } from '../utils/contentHistory.js';
 import { getSystemSettings } from '../utils/systemSettings.js';
 import { approveTeacherRequest } from '../utils/teacherRequest.js';
+import { permissionsOf, presetOf } from '../utils/permissions.js';
+import { emailResetCode } from './adminPeople.controller.js';
 import { batchNamesOf, sectionLabelById } from '../utils/sectionLabel.js';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -57,6 +56,9 @@ const accountRow = (u, sectionCount = 0) => ({
   emailVerified: u.emailVerified !== false,
   sectionCount,
   createdAt: u.createdAt ?? null,
+  avatarUrl: u.avatarUrl ?? null,
+  permissions: permissionsOf(u),
+  preset: u.role === 'admin' ? 'admin' : presetOf(permissionsOf(u)),
 });
 
 /** GET /api/admin/instructors: every instructor and admin account. */
@@ -148,20 +150,14 @@ export async function rejectInstructor(req, res) {
   res.json({ deleted: true });
 }
 
-const TEMP_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
-const temporaryPassword = () => `${Array.from({ length: 10 }, () => TEMP_ALPHABET[randomInt(TEMP_ALPHABET.length)]).join('')}-${randomInt(10, 99)}a`;
-
-/** POST /api/admin/instructors/:id/reset-access: a one time temporary password, shown once to the admin. */
+/**
+ * POST /api/admin/instructors/:id/reset-access: emails the instructor a reset
+ * code (the same email as "Forgot password"). No password is made or shown.
+ */
 export async function resetAccess(req, res) {
   const target = await findOr404(User, req.params.id, 'Account');
   if (target.role !== 'instructor') throw httpError(404, 'Account not found.');
-  const password = temporaryPassword();
-  target.passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
-  target.mustChangePassword = true;
-  target.passwordReset = null;
-  await target.save();
-  await logActivity({ entityType: 'user', entityId: target._id, entityTitle: fullName(target), action: 'reset-access', actor: actorOf(req.user), summary: `Reset the access of ${fullName(target)} with a temporary password.` });
-  res.json({ temporaryPassword: password });
+  res.json(await emailResetCode(req, target));
 }
 
 /* ---------- Sections ---------- */

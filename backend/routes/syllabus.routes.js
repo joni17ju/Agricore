@@ -12,7 +12,7 @@ import {
   updateSyllabusVersion,
   uploadSyllabusPdf,
 } from '../controllers/syllabus.controller.js';
-import { requireAuth, requireContentEditor, requireRole } from '../middleware/auth.js';
+import { requireAuth, requireContentEditor, requireRole, requirePermission } from '../middleware/auth.js';
 import { httpError } from '../utils/http.js';
 
 const router = Router();
@@ -25,7 +25,7 @@ function allowStudentOrCourseEditor(req, res, next) {
 }
 
 router.get('/syllabus/assigned', requireAuth, requireRole('student'), getAssignedSyllabus);
-router.get('/syllabus/overview', requireAuth, requireRole('instructor', 'admin'), getPublishedSyllabusOverview);
+router.get('/syllabus/overview', requireAuth, requireRole('instructor', 'admin'), requirePermission('content.view'), getPublishedSyllabusOverview);
 router.get('/syllabus-versions', ...editor, listSyllabusVersions);
 router.post('/syllabus-versions', ...editor, createSyllabusVersion);
 router.get('/syllabus-versions/:id', ...editor, getSyllabusVersion);

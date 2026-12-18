@@ -20,7 +20,7 @@ import HistoryDrawer from '../../components/history/HistoryDrawer.jsx';
 import ArchivedList from '../../components/history/ArchivedList.jsx';
 import ModuleHistoryDrawer from '../../components/history/ModuleHistoryDrawer.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { canManageCourseContent, isAdminUser } from '../../utils/contentPermission.js';
+import { can, canManageCourseContent, isAdminUser } from '../../utils/contentPermission.js';
 import ModuleSharedInfo from '../../components/instructor/ModuleSharedInfo.jsx';
 import { ChangeNoteInput, conflictMessage } from '../../components/history/SaveHelpers.jsx';
 import SyllabusContentNotice, { useSyllabusContent } from '../../components/instructor/SyllabusContentNotice.jsx';
@@ -32,7 +32,7 @@ import { portalBase } from '../../utils/portalBase.js';
 export default function ModuleLessonsPage() {
   const { moduleId } = useParams();
   const { user } = useAuth();
-  const canEdit = canManageCourseContent(user);
+  const canEdit = canManageCourseContent(user) && can(user, 'content.edit');
   const adminRole = isAdminUser(user);
   const toast = useToast();
   const navigate = useNavigate();
@@ -86,7 +86,7 @@ export default function ModuleLessonsPage() {
         actions={canEdit ? (
           <>
             <Button variant="secondary" icon="clock" onClick={() => setModuleHistoryOpen(true)}>History</Button>
-            {canChangeStructure && <Button icon="plus" onClick={() => setAddOpen(true)}>Add Lesson</Button>}
+            {canChangeStructure && can(user, 'content.create') && <Button icon="plus" onClick={() => setAddOpen(true)}>Add Lesson</Button>}
           </>
         ) : null}
       />

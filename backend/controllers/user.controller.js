@@ -17,7 +17,8 @@ const PUBLIC_FIELDS = '-passwordHash';
  */
 export async function listUsers(req, res) {
   const { role, sectionId, status, search } = req.query;
-  const filter = {};
+  // A student removed by the administrator is hidden from every roster.
+  const filter = { removedAt: null };
   if (role) filter.role = role;
   // Administrator accounts are not listed for instructors.
   if (req.user.role !== 'admin') filter.role = role ? (role === 'admin' ? { $in: [] } : role) : { $ne: 'admin' };

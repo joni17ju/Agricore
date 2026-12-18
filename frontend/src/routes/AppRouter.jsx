@@ -54,6 +54,7 @@ const SchoolYearsPage = lazy(() => import('../pages/instructor/SchoolYearsPage.j
 const AdminLayout = lazy(() => import('../layouts/AdminLayout.jsx'));
 const AdminOverviewPage = lazy(() => import('../pages/admin/AdminOverviewPage.jsx'));
 const ManageInstructorsPage = lazy(() => import('../pages/admin/ManageInstructorsPage.jsx'));
+const ManageStudentsPage = lazy(() => import('../pages/admin/ManageStudentsPage.jsx'));
 const AdminReportsPage = lazy(() => import('../pages/admin/AdminReportsPage.jsx'));
 const AdminActivityPage = lazy(() => import('../pages/admin/AdminActivityPage.jsx'));
 const AdminSettingsPage = lazy(() => import('../pages/admin/AdminSettingsPage.jsx'));
@@ -154,6 +155,7 @@ export default function AppRouter() {
               <Route path="syllabus" element={<Navigate to="/admin/course-content" replace />} />
               <Route path="terms" element={<Navigate to="/admin/school-years" replace />} />
               <Route path="instructors" element={<ManageInstructorsPage />} />
+              <Route path="students" element={<ManageStudentsPage />} />
               <Route path="sections" element={<SectionsPage />} />
               <Route path="performance" element={<StudentPerformancePage />} />
               <Route path="reports" element={<AdminReportsPage />} />

@@ -64,27 +64,13 @@ const nextRequestCount = (reset) => nextSendCount(reset, 'requestCount');
  */
 const forPortal = (user, portal) => (user && (portal === 'admin') === (user.role === 'admin') ? user : null);
 
-export async function requestPasswordReset(req, res) {
-  const { identifier, portal } = req.body ?? {};
-  if (!String(identifier ?? '').trim()) throw httpError(400, 'Enter your email address or school ID.');
-
-  /*
-   * A misconfigured server must not answer with the reassuring generic
-   * message: that would tell every user their code is coming while nothing is
-   * being sent. This is the one case worth failing loudly on.
-   */
-  if (!isEmailConfigured()) throw httpError(503, 'Password reset email is not configured on this server.');
-
-  const query = buildIdentifierQuery(identifier);
-  const user = forPortal(query ? await User.findOne(query) : null, portal);
-
-  // Unknown account: answer exactly as if one had been found, and send nothing.
-  if (!user) return res.json({ message: GENERIC_REQUEST_MESSAGE });
-
-  if (isRateLimited(user.passwordReset)) {
-    console.warn('[password-reset] rate limit reached for user', String(user._id));
-    return res.json({ message: GENERIC_REQUEST_MESSAGE });
-  }
+/**
+ * Saves a new reset code on the account and emails it. Also used by the
+ * administrator's "Reset access" (no password is ever shown to anyone).
+ * Returns false, sending nothing, when the account reached its code limit.
+ */
+export async function sendResetCode(user) {
+  if (isRateLimited(user.passwordReset)) return false;
 
   const code = generateCode();
   const { requestCount, windowStartedAt } = nextRequestCount(user.passwordReset);
@@ -112,6 +98,30 @@ export async function requestPasswordReset(req, res) {
     html: resetCodeHtml({ firstName: user.firstName, code, expiryMinutes: EXPIRY_MINUTES }),
     text: resetCodeText({ firstName: user.firstName, code, expiryMinutes: EXPIRY_MINUTES }),
   });
+  return true;
+}
+
+export async function requestPasswordReset(req, res) {
+  const { identifier, portal } = req.body ?? {};
+  if (!String(identifier ?? '').trim()) throw httpError(400, 'Enter your email address or school ID.');
+
+  /*
+   * A misconfigured server must not answer with the reassuring generic
+   * message: that would tell every user their code is coming while nothing is
+   * being sent. This is the one case worth failing loudly on.
+   */
+  if (!isEmailConfigured()) throw httpError(503, 'Password reset email is not configured on this server.');
+
+  const query = buildIdentifierQuery(identifier);
+  const user = forPortal(query ? await User.findOne(query) : null, portal);
+
+  // Unknown account: answer exactly as if one had been found, and send nothing.
+  if (!user) return res.json({ message: GENERIC_REQUEST_MESSAGE });
+
+  if (!(await sendResetCode(user))) {
+    console.warn('[password-reset] rate limit reached for user', String(user._id));
+    return res.json({ message: GENERIC_REQUEST_MESSAGE });
+  }
 
   res.json({ message: GENERIC_REQUEST_MESSAGE });
 }

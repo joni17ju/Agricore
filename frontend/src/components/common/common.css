@@ -879,3 +879,53 @@ body:has(.scroll-top.is-visible) .toast-region { bottom: calc(var(--space-4) + 4
 /* A student's profile circle (StudentAvatar): keeps its size while the picture loads. */
 .student-avatar { display: inline-flex; flex: none; border-radius: 50%; }
 .student-avatar .avatar { width: 100% !important; height: 100% !important; }
+
+/* Three dots menu (MoreMenu.jsx). */
+.more-menu { position: relative; flex: none; }
+.more-menu__button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text-body);
+  cursor: pointer;
+}
+.more-menu__button:hover, .more-menu__button[aria-expanded='true'] { background: var(--surface-muted); }
+.more-menu__button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.more-menu__list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  min-width: 14rem;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: 0 12px 28px -12px rgba(var(--ink-rgb), 0.35);
+}
+.more-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-body);
+  font: inherit;
+  font-size: 0.9375rem;
+  text-align: left;
+  cursor: pointer;
+}
+.more-menu__item:hover:not(:disabled), .more-menu__item:focus-visible { background: var(--green-50, #effaf2); outline: none; }
+.more-menu__item:disabled { opacity: 0.45; cursor: not-allowed; }
+.more-menu__item.is-danger { color: var(--danger-fg, #b42318); }
+

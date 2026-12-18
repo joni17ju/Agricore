@@ -32,7 +32,7 @@ import { normalizeLessonTheme } from '../../constants/lessonThemes.js';
 import ContentManagedNote from '../../components/instructor/ContentManagedNote.jsx';
 import HistoryDrawer from '../../components/history/HistoryDrawer.jsx';
 import { EditorLineFull } from '../../components/instructor/EditorLine.jsx';
-import { canManageCourseContent, isAdminUser } from '../../utils/contentPermission.js';
+import { can, canManageCourseContent, isAdminUser } from '../../utils/contentPermission.js';
 import { missionCode } from '../../utils/format.js';
 import { copyFourAs, FOUR_A_STAGES } from '../../constants/fourAs.js';
 import { FourAInteractionEditor } from '../../components/common/lesson/FourAInteraction.jsx';
@@ -77,7 +77,7 @@ function useLeaveWarning(active) {
 export default function LessonEditorPage() {
   const { moduleId, lessonId } = useParams();
   const { user } = useAuth();
-  const canEdit = canManageCourseContent(user);
+  const canEdit = canManageCourseContent(user) && can(user, 'content.edit');
   const adminRole = isAdminUser(user);
   const { data: structure, error, isLoading, reload } = useAsync(getCourseStructure, []);
   const syllabus = useSyllabusContent(adminRole, structure);
@@ -137,7 +137,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
   const { module } = moduleEntry;
   const { lesson, missions } = lessonEntry;
   // Without course content editing the lesson opens on Preview only.
-  const canEdit = canManageCourseContent(user);
+  const canEdit = canManageCourseContent(user) && can(user, 'content.edit');
   const showFigures = SHOW_FIGURE_TOOLS || scoped;
   const [tab, setTab] = useState(canEdit ? (new URLSearchParams(window.location.search).get('tab') === 'missions' ? 'missions' : 'content') : 'preview');
   const [title, setTitle] = useState(lesson.fourAsDraft?.title ?? lesson.title);
@@ -454,9 +454,9 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
     { label: 'Version history', icon: 'clock', onClick: () => setHistoryOpen(true), disabled: isDirty, title: isDirty ? 'Save or discard your changes first' : undefined },
     { label: 'Figures and photos', icon: 'image', onClick: () => changeTab('media'), hidden: !(showFigures && draftOpen) },
     { label: 'Start 4 A’s conversion', icon: 'layers', onClick: startFourADraft, hidden: !(!isFourA && lesson.isPublished !== false) },
-    { label: 'Unpublish lesson', icon: 'eye-off', onClick: () => setConfirmUnpublish(true), hidden: !(draftRevision === null && !scoped && lesson.isPublished !== false), disabled: isDirty },
+    { label: 'Unpublish lesson', icon: 'eye-off', onClick: () => setConfirmUnpublish(true), hidden: !can(user, 'content.publish') || !(draftRevision === null && !scoped && lesson.isPublished !== false), disabled: isDirty },
     { label: 'Discard changes', icon: 'refresh', onClick: () => setConfirmDiscard(true), hidden: !draftOpen, disabled: !isDirty },
-    { label: 'Archive lesson', icon: 'trash', danger: true, onClick: () => (isDirty ? toast.error('Save your changes before archiving.') : setConfirmDelete(true)), hidden: scoped },
+    { label: 'Archive lesson', icon: 'trash', danger: true, onClick: () => (isDirty ? toast.error('Save your changes before archiving.') : setConfirmDelete(true)), hidden: scoped || !can(user, 'content.organize') },
   ] : [];
 
   return (
@@ -492,9 +492,9 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
               {draftOpen && (
                 <Button size="sm" variant="secondary" icon="save" onClick={save} disabled={!isDirty} isLoading={isSaving && !isFourA}>{isFourA ? 'Save draft' : 'Save'}</Button>
               )}
-              {isFourA && draftRevision !== null && <Button size="sm" icon="check-circle" onClick={publish} disabled={isSaving}>Publish</Button>}
+              {isFourA && draftRevision !== null && can(user, 'content.publish') && <Button size="sm" icon="check-circle" onClick={publish} disabled={isSaving}>Publish</Button>}
               {isFourA && draftRevision === null && <Button size="sm" icon="edit" onClick={startFourADraft}>Edit lesson</Button>}
-              {!isFourA && !scoped && lesson.isPublished === false && <Button size="sm" icon="check-circle" onClick={() => togglePublished(true)} disabled={isDirty}>Publish</Button>}
+              {!isFourA && !scoped && lesson.isPublished === false && can(user, 'content.publish') && <Button size="sm" icon="check-circle" onClick={() => togglePublished(true)} disabled={isDirty}>Publish</Button>}
             </div>
             <MoreMenu items={menuItems} />
           </div>

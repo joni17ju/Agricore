@@ -225,14 +225,22 @@ describe('administrator role', () => {
   });
 
   describe('instructor accounts and reports', () => {
-    test('reset access makes a one time temporary password that must be changed', async () => {
-      const r = await as('admin', 'POST', `/admin/instructors/${fx.teachA._id}/reset-access`, {});
-      assert.equal(r.status, 200);
-      const signed = await login(fx.teachA.email, r.body.temporaryPassword, 'instructor');
-      assert.equal(signed.status, 200);
-      assert.equal(signed.body.user.mustChangePassword, true);
-      const row = await ctx.models.ActivityLog.findOne({ action: 'reset-access' }).lean();
-      assert.doesNotMatch(JSON.stringify(row), new RegExp(r.body.temporaryPassword));
+    test('reset access emails a reset code and never shows a password', async () => {
+      const mail = mockMail();
+      try {
+        const r = await as('admin', 'POST', `/admin/instructors/${fx.teachA._id}/reset-access`, {});
+        assert.equal(r.status, 200, JSON.stringify(r.body));
+        assert.deepEqual(Object.keys(r.body).sort(), ['email', 'sent']);
+        assert.equal(r.body.temporaryPassword, undefined);
+        assert.equal(mail.countFor(fx.teachA.email), 1);
+        assert.match(mail.codeFor(fx.teachA.email), /^\d{6}$/);
+        const row = await ctx.models.ActivityLog.findOne({ action: 'reset-access' }).lean();
+        assert.match(row.summary, /reset email/);
+        // The old password still works until they choose a new one.
+        assert.equal((await ctx.models.User.findById(fx.teachA._id)).mustChangePassword, undefined);
+      } finally {
+        mail.restore();
+      }
     });
     test('pending instructors can be approved or rejected', async () => {
       const [a, b] = await ctx.models.User.create([

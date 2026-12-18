@@ -813,7 +813,10 @@ async function pageList(models) {
     { name: 'history-panel', path: `/admin/course-content/${m1._id}`, as: A, action: 'history' },
     { name: 'game-settings', path: '/admin/game-settings', as: A },
     { name: 'admin-school-years', path: '/admin/school-years', as: A },
-    { name: 'admin-instructors', path: '/admin/instructors', as: A },
+    { name: 'admin-instructors', path: '/admin/instructors', as: A, extraViewports: ['1366x768'] },
+    { name: 'admin-instructors-access', path: '/admin/instructors', as: A, action: 'manage-access', extraViewports: ['1366x768'] },
+    { name: 'admin-students', path: '/admin/students', as: A, extraViewports: ['1366x768'] },
+    { name: 'admin-students-move', path: '/admin/students', as: A, action: 'student-move', extraViewports: ['1366x768'] },
     { name: 'admin-sections', path: '/admin/sections', as: A },
     { name: 'admin-performance', path: '/admin/performance', as: A, performance: true },
     { name: 'admin-reports', path: '/admin/reports', as: A },
@@ -855,6 +858,21 @@ async function act(tab, action) {
       });
     }
     await wait(500);
+  }
+  if (action === 'manage-access') {
+    // Manage instructors > Manage access: the drawer with presets and permission groups.
+    await tab.waitForSelector('.manage-row', { timeout: 15000 }).catch(() => {});
+    await tab.evaluate(() => [...document.querySelectorAll('.manage-row button')].find((b) => /Manage access/.test(b.innerText))?.click());
+    await tab.waitForSelector('.access-drawer', { timeout: 8000 }).catch(() => {});
+    await wait(500);
+  }
+  if (action === 'student-move') {
+    // Manage students: a row's three dots menu, then "Move to section".
+    await tab.waitForSelector('.manage-row', { timeout: 15000 }).catch(() => {});
+    await tab.evaluate(() => document.querySelector('.manage-row .more-menu button')?.click());
+    await wait(300);
+    await tab.evaluate(() => [...document.querySelectorAll('.more-menu__list button')].find((b) => /Move to section/.test(b.innerText))?.click());
+    await wait(600);
   }
   if (action === 'history') {
     await tab.evaluate(() => {

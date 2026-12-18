@@ -4,6 +4,8 @@ import AppShell from '../components/layout/AppShell.jsx';
 import { StatusPill } from '../components/common/Display.jsx';
 import { ClosedSectionsPrompt } from '../components/instructor/SectionPasswordNotice.jsx';
 import { listPendingStudents } from '../services/userService.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import { can } from '../utils/contentPermission.js';
 
 /**
  * Instructor navigation.
@@ -11,22 +13,22 @@ import { listPendingStudents } from '../services/userService.js';
  * Classroom features and Course Content (modules, lessons, missions).
  * School years, game rules, instructor accounts and reports belong to the administrator (AdminLayout).
  */
-const navGroups = (pendingCount) => [
+const navGroups = (pendingCount, user) => [
   { label: 'Overview', items: [{ to: '/instructor', label: 'Dashboard', icon: 'dashboard', end: true }] },
   {
     label: 'Management',
     items: [
-      { to: '/instructor/course-content', label: 'Course Content', icon: 'folder' },
-      { to: '/instructor/roster', label: 'Roster and Enrollment', icon: 'users' },
-      { to: '/instructor/requests', label: 'Account Requests', icon: 'user-check', badge: pendingCount },
-      { to: '/instructor/sections', label: 'My sections', icon: 'layers' },
+      { to: '/instructor/course-content', label: 'Course Content', icon: 'folder', hidden: !can(user, 'content.view') },
+      { to: '/instructor/roster', label: 'Roster and Enrollment', icon: 'users', hidden: !can(user, 'students.view') },
+      { to: '/instructor/requests', label: 'Account Requests', icon: 'user-check', badge: pendingCount, hidden: !can(user, 'students.approve') },
+      { to: '/instructor/sections', label: 'My sections', icon: 'layers', hidden: !can(user, 'students.view') },
     ],
   },
   {
     label: 'Analytics',
     items: [
-      { to: '/instructor/performance', label: 'Student Performance', icon: 'chart' },
-      { to: '/instructor/leaderboard', label: 'Leaderboard', icon: 'trophy' },
+      { to: '/instructor/performance', label: 'Student Performance', icon: 'chart', hidden: !can(user, 'students.view') },
+      { to: '/instructor/leaderboard', label: 'Leaderboard', icon: 'trophy', hidden: !can(user, 'reports.leaderboard') },
     ],
   },
   {
@@ -39,6 +41,7 @@ const navGroups = (pendingCount) => [
 const PENDING_POLL_MS = 45000;
 
 export default function InstructorLayout() {
+  const { user } = useAuth();
   const [pendingCount, setPendingCount] = useState(0);
   const location = useLocation();
 
@@ -68,7 +71,7 @@ export default function InstructorLayout() {
   return (
     <>
       <AppShell
-        navGroups={navGroups(pendingCount)}
+        navGroups={navGroups(pendingCount, user).map((g) => ({ ...g, items: g.items.filter((i) => !i.hidden) })).filter((g) => g.items.length)}
         homePath="/instructor"
         topbarRight={<StatusPill tone="green" icon="user-check">Instructor</StatusPill>}
       />

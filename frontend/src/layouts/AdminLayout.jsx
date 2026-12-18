@@ -21,9 +21,10 @@ export const buildAdminNav = (pendingCount = 0) => [
     ],
   },
   {
-    label: 'People',
+    label: 'Manage',
     items: [
       { to: '/admin/instructors', label: 'Manage instructors', icon: 'user-check', badge: pendingCount },
+      { to: '/admin/students', label: 'Manage students', icon: 'id' },
       { to: '/admin/sections', label: 'All sections', icon: 'users' },
     ],
   },
