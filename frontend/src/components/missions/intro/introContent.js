@@ -301,21 +301,21 @@ function clinic(d, ctx) {
     ],
     goals: [
       { id: 'match', chip: 'Match every client', text: 'Find the plant each client describes.' },
-      { id: 'marks', chip: 'Circle the symptoms', text: 'Zoom in and put a red circle on each symptom: some only show at high magnification.' },
+      { id: 'marks', chip: 'Look closely', text: 'Zoom in on the leaf photo and read what you see: some signs only show up close.' },
       { id: 'cause', chip: 'Name the cause', text: 'Choose the right cause and disease.' },
       { id: 'tools', chip: 'Use tools wisely', text: 'Tools have limited uses: think before you use one.' },
     ],
-    keys: 'Tab moves between plants and tools · Enter picks · in the scope: arrows move, + and − zoom, Enter marks',
+    keys: 'Tab moves between plants and tools · Enter picks · in the scope: arrows move, + and − zoom',
     ...(livePreview(ctx) ? {
       caption: 'Examine the plants, submit each diagnosis, then see the result of every page',
       picture: {
         live: true,
         kind: 'clinic-live',
-        plants: plants.slice(0, 6).map((p) => ({ crop: p.crop, look: p.art?.look ?? 'healthy', tag: p.tag ?? '' })),
+        plants: plants.slice(0, 6).map((p) => ({ crop: p.crop, tag: p.tag ?? '', photo: p.plantPhoto ?? null })),
         tools: ['scope', 'stem', 'microscope', 'notes'].filter((t) => tools.includes(t)),
         request: requests[0] ? { from: requests[0].from, avatar: requests[0].avatar ?? null, text: requests[0].text } : null,
       },
-    } : { picture: { kind: 'clinic', plants: plants.slice(0, 5).map((p) => ({ crop: p.crop, look: p.art?.look })) } }),
+    } : { picture: { kind: 'clinic', plants: plants.slice(0, 5).map((p) => ({ crop: p.crop, photo: p.plantPhoto ?? null })) } }),
     primaryLabel: 'Open the clinic',
     tutorial: true,
   };

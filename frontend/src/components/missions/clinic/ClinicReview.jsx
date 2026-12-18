@@ -1,5 +1,5 @@
 import Icon from '../../common/Icon.jsx';
-import { LeafSpecimen, PhotoCredits, PottedPlant, leafShot } from './clinicArt.jsx';
+import { LeafPhoto, PhotoCredits, PottedPlant, leafShot } from './clinicArt.jsx';
 import { ResultBadge } from './Book.jsx';
 import './clinic.css';
 
@@ -75,12 +75,9 @@ export default function ClinicReview({ breakdown, mission }) {
               {plant && r.symptoms.length > 0 && (
                 <figure className="pcr-leaf">
                   <div className="pcr-leaf__box">
-                    <LeafSpecimen
-                      crop={plant.crop}
-                      look={plant.art.look}
-                      spots={plant.art.spots}
-                      zoom={20}
-                      photo={leafShot(r.photos?.leaf) ?? plant.photo ?? null}
+                    <LeafPhoto
+                      alt={`Leaf of ${plant.tag}`}
+                      photo={leafShot(r.photos?.leaf) ?? (plant.photo?.base ? { src: plant.photo.base } : null)}
                       review={r.symptoms.map((s) => (
                         <g key={s.spot}>
                           <ellipse cx={s.x} cy={s.y} rx={(s.rx ?? s.r) + 3} ry={(s.ry ?? s.r) + 3} fill="none" stroke={s.found ? '#1f8a45' : '#e0402f'} strokeWidth="1.2" strokeDasharray={s.found ? undefined : '2 1.5'} />

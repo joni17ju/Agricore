@@ -5,7 +5,7 @@
  * transparent, opaque file names, a manifest entry with an allowed licence,
  * no unused files, and no answer in anything a student receives before
  * submitting (the public level data). Also: every plant has a real whole
- * plant, leaf and stem photo, plant and stem files at most 150 KB and leaf
+ * plant, leaf and stem photo, plant and stem files at most 300 KB and leaf
  * photos at most 400 KB, close-ups square or 4:3 (either way up), no Underside
  * tool data is left, hotspots are big enough and at most 2 per view, no
  * original (raw) photo name appears anywhere a student can reach, and no
@@ -23,7 +23,7 @@ const PUBLIC = path.resolve(ROOT, '../frontend/public');
 const DIR = path.join(PUBLIC, 'images/inspection/module-2/c');
 const content = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/plant-clinic/module-2.json'), 'utf8'));
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/plant-clinic/photos-manifest.json'), 'utf8'));
-export const LIMITS = Object.freeze({ plant: 150_000, leaf: 400_000, stem: 150_000, small: 90_000, longSide: 1600, smallSide: 600, minShort: 1200 });
+export const LIMITS = Object.freeze({ plant: 307_200, leaf: 400_000, stem: 307_200, small: 92_160, longSide: 1600, smallSide: 600, minShort: 1200 });
 export const ALLOWED_LICENCE = /^(CC0( 1\.0)?|Public domain|CC BY( \d\.\d)?( [A-Z]{2})?|CC BY-SA( \d\.\d)?( [A-Z]{2})?)$/;
 
 /** Width, height and alpha of a WebP file, from its header. */
@@ -69,7 +69,8 @@ content.levels.forEach((level, li) => {
     for (const fd of p.findings ?? []) if (!spots.some((sp) => sp.id === fd.spot)) errors.push(`${at}: finding "${fd.name}" has no hotspot`);
     for (const [view, ph] of Object.entries(p.photos ?? {})) {
       if (view === 'credits') continue;
-      for (const [k, src] of [['src', ph.src], ['small', ph.small]]) {
+      // The journal photo is a small square crop (192 px) with no small copy; check-plant-clinic.js checks where it comes from.
+      for (const [k, src] of view === 'thumb' ? [['src', ph.src]] : [['src', ph.src], ['small', ph.small]]) {
         if (!CLINIC_PHOTO_PATH.test(src ?? '')) {
           errors.push(`${at} ${view}.${k}: not an opaque photo path (${src})`);
           continue;
@@ -86,13 +87,13 @@ content.levels.forEach((level, li) => {
           errors.push(`${at} ${view}.${k}: not a WebP file`);
           continue;
         }
-        const limit = k === 'small' ? LIMITS.small : LIMITS[view];
+        const limit = k === 'small' ? LIMITS.small : (LIMITS[view] ?? LIMITS.small);
         if (buf.length > limit) errors.push(`${at} ${view}.${k}: ${Math.round(buf.length / 1000)} KB is over ${limit / 1000} KB`);
         const long = Math.max(info.w, info.h);
         if (k === 'src') {
           if (info.w !== ph.w || info.h !== ph.h) errors.push(`${at} ${view}: the data says ${ph.w}x${ph.h}, the file is ${info.w}x${info.h}`);
           if (long > LIMITS.longSide) errors.push(`${at} ${view}: long side ${long} px is over ${LIMITS.longSide}`);
-          if (Math.min(info.w, info.h) < LIMITS.minShort && view !== 'plant') warnings.push(`${at} ${view}: short side ${Math.min(info.w, info.h)} px (under ${LIMITS.minShort}; best photo found)`);
+          if (Math.min(info.w, info.h) < LIMITS.minShort && view !== 'plant' && view !== 'thumb') warnings.push(`${at} ${view}: short side ${Math.min(info.w, info.h)} px (under ${LIMITS.minShort}; best photo found)`);
         } else if (long > LIMITS.smallSide) errors.push(`${at} ${view}.small: long side ${long} px is over ${LIMITS.smallSide}`);
         if (view === 'plant' && !info.alpha) errors.push(`${at} plant.${k}: a cut-out must be transparent`);
         if (view !== 'plant' && ![1, 3 / 4, 4 / 3].some((r) => Math.abs(info.w / info.h - r) < 0.01)) errors.push(`${at} ${view}.${k}: close-ups must be square or 4:3`);

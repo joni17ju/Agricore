@@ -63,6 +63,21 @@ describe('Plant Clinic photo coverage (all plants, all levels)', () => {
     }
   });
 
+  test('every plant has a journal photo: a small square crop of its own shelf photo, credited', () => {
+    for (const [li, level] of content.levels.entries()) {
+      for (const plant of level.plants) {
+        const name = `Level ${li + 1} ${plant.tag}`;
+        const thumb = plant.photos?.thumb;
+        assert.ok(thumb?.src && fs.existsSync(path.join(PUBLIC, thumb.src)), `${name}: no journal photo file`);
+        assert.ok(thumb.w >= 96 && thumb.w === thumb.h, `${name}: the journal photo is not a square of 96 px or more`);
+        const entry = manifest.files[idOf(thumb.src)];
+        assert.equal(entry?.kind, 'thumb', `${name}: the journal photo is not a thumb in the manifest`);
+        assert.equal(entry.from, idOf(plant.photos.plant.src), `${name}: the journal photo is not cut from this plant's shelf photo`);
+        assert.ok(plant.photos.credits.some((c) => c.view === 'thumb' && c.author && c.source), `${name}: no credit for the journal photo`);
+      }
+    }
+  });
+
   test('every Stem and roots photo is flagged one plant', () => {
     for (const r of rows.filter((x) => x.view === 'stem')) {
       assert.equal(manifest.files[idOf(r.photo.src)].singlePlant, true, `Level ${r.level} ${r.plant}: Stem and roots photo not flagged one plant`);

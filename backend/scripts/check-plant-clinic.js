@@ -1,11 +1,13 @@
 /**
  * Checks every photo of the Module 2 Plant Clinic, in all 5 levels: the
- * shelf picture (a cutout), the leaf photo and the Stem and roots photo of
- * every card:
+ * shelf picture (a cutout), the leaf photo, the Stem and roots photo and the
+ * journal photo (a small square crop of the shelf picture) of every card:
  * - every view has a real photo file that exists (a WebP under
- *   images/inspection/module-2/c) with a small copy; a leaf photo is at
- *   least 1200 px on the long side and under 400 KB; a shelf picture keeps
- *   its transparent background;
+ *   images/inspection/module-2/c) with a small copy (not the journal photo);
+ *   a leaf or Stem and roots photo is at least 1200 px on the long side and
+ *   under 400 KB; a shelf cutout is at least 600 px on the long side (it is
+ *   shown at most about 260 px tall) and keeps its transparent background;
+ *   a journal photo is cut from that card's own shelf picture;
  * - no photo is used twice in the whole game (two cards, two views or two
  *   levels), no two files are the same bytes (SHA-1) and no two look nearly
  *   the same (a 64-bit difference hash, decoded in headless Chrome; also
@@ -15,7 +17,10 @@
  * - every photo has a manifest entry and a credit;
  * - plantClinicCredits.json is up to date and every photo has a source,
  *   an author and an allowed licence;
- * - no card uses a retired photo or a drawn leaf (an old non-photo path).
+ * - no card uses a retired photo or a drawn leaf (an old non-photo path);
+ * - no code of the Plant Clinic still draws a plant: no drawn leaf or roots
+ *   component, no leaf or plant SVG shapes, no canvas drawing and no plant
+ *   emoji used as a picture (the pots, glass and tool icons are UI).
  *
  *   npm run check:plant-clinic
  */
@@ -32,6 +37,10 @@ const PUBLIC = path.join(FRONTEND, 'public');
 const content = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/plant-clinic/module-2.json'), 'utf8'));
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/plant-clinic/photos-manifest.json'), 'utf8'));
 export const LEAF_LIMITS = Object.freeze({ minLong: 1200, maxBytes: 400_000, nearHash: 10 });
+/** Shelf cutouts are shown small (at most about 260 px tall): 600 px is twice that, for sharp screens. */
+export const SHELF_MIN_LONG = 600;
+/** Journal photos: a square crop, shown at 96 px or less. */
+export const THUMB_MIN = 96;
 // Same rules as check-inspection-photos.js (that script runs its checks when imported).
 const ALLOWED_LICENCE = /^(CC0( 1\.0)?|Public domain|CC BY( \d\.\d)?( [A-Z]{2})?|CC BY-SA( \d\.\d)?( [A-Z]{2})?)$/;
 
@@ -59,7 +68,7 @@ content.levels.forEach((level, li) => {
   for (const p of level.plants) cards.push({ at: `Level ${li + 1} ${p.tag ?? p.id}`, p });
 });
 
-export const VIEWS = Object.freeze({ plant: 'shelf picture', leaf: 'leaf', stem: 'Stem and roots' });
+export const VIEWS = Object.freeze({ plant: 'shelf picture', leaf: 'leaf', stem: 'Stem and roots', thumb: 'journal photo' });
 const files = new Map(); // src -> { at, sha, buf }
 for (const { at: card, p } of cards) {
   for (const [view, name] of Object.entries(VIEWS)) {
@@ -72,20 +81,25 @@ for (const { at: card, p } of cards) {
     if (files.has(photo.src)) { errors.push(`${at}: the same photo as ${files.get(photo.src).at} (every view needs its own photo)`); continue; }
     const file = path.join(PUBLIC, photo.src);
     if (!fs.existsSync(file)) { errors.push(`${at}: file missing (${photo.src})`); continue; }
-    if (!photo.small || !fs.existsSync(path.join(PUBLIC, photo.small))) errors.push(`${at}: no small copy`);
+    if (view !== 'thumb' && (!photo.small || !fs.existsSync(path.join(PUBLIC, photo.small)))) errors.push(`${at}: no small copy`);
     const buf = fs.readFileSync(file);
     const info = webpInfo(buf);
     if (!info) { errors.push(`${at}: not a WebP file`); continue; }
-    if (view === 'leaf') {
+    const long = Math.max(info.w, info.h);
+    if (view === 'plant' && long < SHELF_MIN_LONG) errors.push(`${at}: long side ${long} px is under ${SHELF_MIN_LONG}`);
+    if (view === 'thumb' && Math.min(info.w, info.h) < THUMB_MIN) errors.push(`${at}: ${info.w}x${info.h} px is under ${THUMB_MIN}`);
+    if (view === 'leaf' || view === 'stem') {
       if (Math.max(info.w, info.h) < LEAF_LIMITS.minLong) errors.push(`${at}: long side ${Math.max(info.w, info.h)} px is under ${LEAF_LIMITS.minLong}`);
       if (buf.length >= LEAF_LIMITS.maxBytes) errors.push(`${at}: ${Math.round(buf.length / 1000)} KB (must be under ${LEAF_LIMITS.maxBytes / 1000})`);
     }
     if (view === 'plant' && !info.alpha) errors.push(`${at}: the cutout has no transparent background`);
     const entry = manifest.files?.[id];
     if (!entry) errors.push(`${at}: ${id} has no entry in photos-manifest.json`);
+    const shelfId = p.photos?.plant?.src ? path.basename(p.photos.plant.src, '.webp') : null;
+    if (view === 'thumb' && entry && (entry.kind !== 'thumb' || entry.from !== shelfId)) errors.push(`${at}: ${id} is not a crop of this card's shelf picture (manifest kind "thumb", from ${shelfId})`);
     if (view === 'stem' && entry && entry.singlePlant !== true) errors.push(`${at}: ${id} is not flagged singlePlant (look at the stem contact sheet, then set it)`);
     if (!(p.photos.credits ?? []).some((c) => c.view === view && c.source && c.author)) errors.push(`${at}: no photo credit on the card`);
-    files.set(photo.src, { at, sha: crypto.createHash('sha1').update(buf).digest('hex'), buf });
+    files.set(photo.src, { at, sha: crypto.createHash('sha1').update(buf).digest('hex'), buf, from: view === 'thumb' ? `/images/inspection/module-2/c/${shelfId}.webp` : null });
   }
 }
 
@@ -150,6 +164,9 @@ else {
   let closest = 64;
   for (let i = 0; i < list.length; i++) {
     for (let j = i + 1; j < list.length; j++) {
+      // A journal photo is cut from its own card's shelf picture: only that pair may look alike.
+      const [a, b] = [files.get(list[i][0]), files.get(list[j][0])];
+      if (a.from === list[j][0] || b.from === list[i][0]) continue;
       const d = Math.min(dist(list[i][1][0], list[j][1][0]), dist(list[i][1][0], list[j][1][1]));
       closest = Math.min(closest, d);
       if (d <= LEAF_LIMITS.nearHash) errors.push(`${files.get(list[i][0]).at} and ${files.get(list[j][0]).at}: the photos look nearly the same (hash distance ${d})`);
@@ -158,10 +175,36 @@ else {
   notes.push(`closest pair of photos: hash distance ${closest} (near duplicate at ${LEAF_LIMITS.nearHash} or less)`);
 }
 
+/*
+ * No drawn plants in the code: the Plant Clinic folder, its intro (the clinic
+ * part) and its live preview. Pots, glass, tool icons and the microscope's
+ * microbes are UI and stay.
+ */
+const CLINIC_DIR = path.join(FRONTEND, 'src/components/missions/clinic');
+const DRAWN = [
+  [/\b(LeafSpecimen|LeafShape|RootsView|SpotArt|MottleDots|PlantSpots|LEAF_PATHS|leafColors|Sprout)\b/, 'a drawn leaf, plant or roots component'],
+  [/pc-plant__body|pc-hang|pc-drip|className="pc-leaf\b|'pc-leaf\b/, 'a drawn plant or leaf style'],
+  [/getContext\(\s*['"]2d/, 'canvas drawing'],
+  [/[\u{1F331}-\u{1F33F}\u{1F340}-\u{1F343}\u{1F345}\u{1F346}\u{1F34B}\u{1F34C}\u{1F952}\u{1F96D}\u{1FAB4}\u{1FAB5}\u{2618}]/u, 'a plant emoji'],
+];
+const codeFiles = [
+  ...fs.readdirSync(CLINIC_DIR).filter((x) => /\.(jsx?|css)$/.test(x)).map((x) => path.join(CLINIC_DIR, x)),
+  path.join(FRONTEND, 'src/components/missions/intro/live/ClinicLive.jsx'),
+];
+for (const file of codeFiles) {
+  const src = fs.readFileSync(file, 'utf8');
+  for (const [re, what] of DRAWN) if (re.test(src)) errors.push(`${path.relative(FRONTEND, file)}: still draws a plant (${what})`);
+}
+// The intro's clinic picture (ClinicArt) only: the rest of IntroArt belongs to other games.
+const introArt = fs.readFileSync(path.join(FRONTEND, 'src/components/missions/intro/IntroArt.jsx'), 'utf8');
+const clinicArt = introArt.match(/function ClinicArt[\s\S]*?\n}\n/)?.[0];
+if (!clinicArt) errors.push('IntroArt.jsx: ClinicArt not found (the code check could not run)');
+else for (const [re, what] of DRAWN) if (re.test(clinicArt)) errors.push(`IntroArt.jsx ClinicArt: still draws a plant (${what})`);
+
 for (const n of notes) console.log(`note: ${n}`);
 if (errors.length) {
   for (const e of errors) console.log(`error: ${e}`);
   console.log(`${errors.length} problem(s) with the Plant Clinic photos.`);
   process.exit(1);
 }
-console.log(`Plant Clinic photos OK: ${cards.length} cards in ${content.levels.length} levels, ${files.size} different real photos (shelf, leaf, Stem and roots), all credited, every Stem and roots photo one plant.`);
+console.log(`Plant Clinic photos OK: ${cards.length} cards in ${content.levels.length} levels, ${files.size} different real photos (shelf, leaf, Stem and roots, journal), all credited, every Stem and roots photo one plant, no drawn plant in the code.`);

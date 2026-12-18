@@ -21,12 +21,13 @@ export function buildClinicCredits() {
   const byFile = new Map();
   content.levels.forEach((level, li) => {
     for (const p of level.plants) {
-      for (const view of ['leaf', 'plant', 'stem']) {
+      for (const view of ['leaf', 'plant', 'stem', 'thumb']) {
         const src = p.photos?.[view]?.src;
         if (!src) continue;
         const id = path.basename(src, '.webp');
         const m = manifest.files?.[id] ?? {};
-        const credit = (p.photos.credits ?? []).find((c) => c.view === view) ?? m.credit ?? {};
+        // The journal thumbnail is a crop of the shelf photo, so it carries the shelf photo's credit.
+        const credit = (p.photos.credits ?? []).find((c) => c.view === (view === 'thumb' ? 'plant' : view)) ?? m.credit ?? {};
         if (!byFile.has(src)) {
           byFile.set(src, {
             file: src,
@@ -35,6 +36,7 @@ export function buildClinicCredits() {
             author: credit.author ?? m.source?.artist ?? '',
             license: credit.licence ?? m.source?.licence ?? '',
             licenseUrl: credit.licenceUrl ?? m.source?.licenceUrl ?? '',
+            ...(m.needsInstructorCheck ? { needsInstructorCheck: m.needsInstructorCheck } : {}),
             usedBy: [],
           });
         }

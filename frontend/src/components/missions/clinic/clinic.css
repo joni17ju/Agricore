@@ -172,18 +172,11 @@
 .pc-badge.is-examined { background: #bfe8ff; }
 
 /* The plant sways a little; a wilted one droops. */
-.pc-plant__body { transition: transform 300ms ease; }
-.pc-shelfplant .pc-plant__body { animation: pc-sway 5s ease-in-out infinite; }
-.pc-shelfplant:nth-child(2n) .pc-plant__body { animation-delay: -1.6s; }
-.pc-shelfplant:nth-child(3n) .pc-plant__body { animation-delay: -3.1s; }
 @keyframes pc-sway { 50% { rotate: 2deg; } }
-.pc-hang { animation: pc-sway 6s ease-in-out infinite; animation-delay: var(--d); transform-box: view-box; }
 .pc-beam { animation: pc-beam 7s ease-in-out infinite; animation-delay: var(--d); }
 @keyframes pc-beam { 50% { opacity: 0.12; } }
 .pc-mote { animation: pc-mote 9s linear infinite; animation-delay: var(--d); }
 @keyframes pc-mote { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: 0.8; } 100% { transform: translate(var(--x), -60px); opacity: 0; } }
-.pc-drip { animation: pc-drip 2.6s ease-in infinite; }
-@keyframes pc-drip { 0%, 40% { transform: translateY(0); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(160px); opacity: 0; } }
 @keyframes pc-blink { 50% { opacity: 0.35; } }
 
 /* ── Tools ── */
@@ -274,7 +267,6 @@
 .pc-scope__ii { flex: 1 1 auto; min-height: 0; }
 .pc-scope__ii .ii__view { flex: 1 1 auto; height: auto; min-height: 160px; max-height: none; aspect-ratio: auto; border: 3px solid #fff; background: #e9fbf2; animation: pc-in 300ms ease; }
 .pc-scope__ii .ii__view:focus-visible { outline: 4px solid var(--pc-gold); outline-offset: 3px; }
-.pc-scope__ii .ii__layer .pc-leaf { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pc-scope__ii .ii__btn { border-color: var(--pc-ink); }
 /* A mark: a red ring that keeps its size on screen at any zoom. */
 .pc-spot { opacity: 0; transition: opacity 300ms ease; }
@@ -431,7 +423,7 @@
 .pc-ribbon { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 2px solid var(--pc-ink); border-bottom: 0; border-radius: 8px 8px 0 0; background: #f7e7a8; cursor: pointer; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%); }
 .pc-ribbon.is-on { background: #ffd23f; }
 .pc-ribbon.is-done { background: #bfe8c6; }
-.pc-ribbon__pic { width: 24px; height: 30px; }
+.pc-ribbon__pic { width: 30px; height: 30px; border-radius: 6px; object-fit: cover; background: #e4ebdd; font-size: 0; }
 .pc-ribbon__check { position: absolute; top: 2px; right: 2px; color: #1f6a2b; }
 .pc-book__spread {
   position: relative;
@@ -462,7 +454,7 @@
 .pc-book .pc-page--left { border-bottom: 2px dashed #e3d6b3; }
 .pc-book .pc-page h4 { margin: 8px 0 4px; font-size: 0.9rem; }
 .pc-page__tag { display: inline-block; max-width: 100%; padding: 2px 10px; border: 2px solid #2f3a2a; border-radius: 8px; background: #fff; }
-.pc-page__sketch { display: block; width: 56px; height: 70px; margin: 6px 0; }
+.pc-page__sketch { display: block; width: 96px; height: 96px; margin: 6px 0; border-radius: 10px; border: 2px solid #2f3a2a; object-fit: cover; background: #e4ebdd; }
 .pc-stamp { position: absolute; right: 10px; top: 6px; padding: 2px 10px; border: 4px solid #c0392b; border-radius: 8px; color: #c0392b; font-weight: 900; letter-spacing: 0.1em; transform: rotate(-12deg); animation: pc-stamp 360ms cubic-bezier(.2, 1.6, .4, 1); pointer-events: none; }
 @keyframes pc-stamp { from { transform: rotate(-12deg) scale(2.4); opacity: 0; } }
 .pc-stamp.is-sent { border-color: #1f6a2b; color: #1f6a2b; }
@@ -489,8 +481,6 @@
 .pc-linkbtn { min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: #1f5a2c; font-weight: 800; text-decoration: underline; cursor: pointer; text-align: left; overflow-wrap: anywhere; }
 .pc-thumb { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; }
 .pc-thumb__leaf { width: 72px; height: 72px; overflow: hidden; border: 2px solid #2f3a2a; border-radius: 50%; background: #e9fbf2; flex: none; }
-.pc-thumb__leaf .pc-leaf { width: 100%; height: 100%; }
-.pc-thumb__leaf .pc-spot { opacity: 1; }
 .pc-thumb figcaption { min-width: 0; font-size: 0.875rem; font-weight: 700; }
 /* Hand-marked answers: a circled word or a check, in a handwriting-like system font. */
 .pc-hand { font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", "Chalkboard SE", cursive; }
@@ -828,8 +818,6 @@ button.pc-book__todo { min-height: 44px; }
 .pcp-allright { display: flex; align-items: center; gap: 6px; color: #1f6a2b; font-weight: 800; }
 .pcp-leaf { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 12px; margin: 0; }
 .pcp-leaf__box { position: relative; width: 150px; aspect-ratio: 1; overflow: hidden; border: 3px solid var(--pc-ink); border-radius: 50%; background: #e9fbf2; }
-.pcp-leaf__box .pc-leaf { width: 100%; height: 100%; }
-.pcp-leaf__box .pc-spot { opacity: 1; }
 .pcp-leaf figcaption { font-weight: 700; line-height: 1.35; }
 .pcp-share { margin: 0; }
 .pcp-moretips ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -968,8 +956,6 @@ button.pc-book__todo { min-height: 44px; }
 .pcr-miss { color: #c0392b; }
 .pcr-leaf { display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center; margin: 0; }
 .pcr-leaf__box { position: relative; width: 120px; aspect-ratio: 1; border: 3px solid #2f3a2a; border-radius: 50%; overflow: hidden; background: #e9fbf2; }
-.pcr-leaf__box .pc-leaf { width: 100%; height: 100%; }
-.pcr-leaf__box .pc-spot { opacity: 1; }
 .pcr-leaf figcaption { display: grid; gap: 2px; font-size: 0.875rem; font-weight: 700; }
 .pcr-why { padding: 8px 10px; border-radius: 10px; background: #eef7ff; }
 .pcr-tip { padding: 8px 10px; border-radius: 10px; background: #fff7d6; }
@@ -977,15 +963,13 @@ button.pc-book__todo { min-height: 44px; }
 
 /* Real plant photos */
 .pc-plant.is-photo image { transition: opacity .25s ease; }
-.pc-leaf--wait { background: #e4ebdd; border-radius: 6px; animation: pc-wait 1.2s ease-in-out infinite alternate; }
-.pc-plant__wait { animation: pc-wait 1.2s ease-in-out infinite alternate; }
 @keyframes pc-wait { from { opacity: .45; } to { opacity: .8; } }
 .pc-viewphoto { width: 100%; height: 100%; display: grid; place-items: center; background: #e4ebdd; border-radius: 50%; overflow: hidden; }
 .pc-viewphoto img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s ease; }
 .pc-viewphoto.is-ready img { opacity: 1; }
 .pc-credits { font-size: 0.875rem; color: #5b6656; margin: .4rem 0 0; }
 .pc-credits a { color: inherit; }
-@media (prefers-reduced-motion: reduce) { .pc-leaf--wait, .pc-plant__wait { animation: none; } }
+
 
 /* ═════════ Phones, while the leaf is open in Closer Inspection ═════════ */
 /* The photo gets most of the screen: a smaller shelf strip, a short note, the zoom buttons over the photo. */
@@ -1028,3 +1012,16 @@ button.pc-book__todo { min-height: 44px; }
   [data-journal-target].is-bounce, .pc-topbtn__n.is-pop, .pc-book-closed__count.is-pop { animation: none; }
   .pc-clues li.is-new { animation: none; }
 }
+
+
+/* Real photos only: the gray box for a missing photo, the leaf photo with review marks, the journal thumbnail. */
+.pc-photo-missing { display: grid; place-items: center; width: 100%; height: 100%; min-height: 44px; padding: 6px; background: #d9dcd6; border: 1.5px solid #b9beb4; color: #3f453d; font-size: 14px; font-weight: 700; line-height: 1.2; text-align: center; box-sizing: border-box; }
+.pc-photo-missing.pc-ribbon__pic { padding: 0; min-height: 0; font-size: 0; }
+.pc-leafphoto { position: relative; width: 100%; height: 100%; background: #e4ebdd; }
+.pc-leafphoto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s ease; }
+.pc-leafphoto.is-ready img { opacity: 1; }
+.pc-leafphoto__marks { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pc-plantthumb { opacity: 0; transition: opacity .25s ease; }
+.pc-plantthumb.is-ready, .pc-plantthumb.pc-photo-missing { opacity: 1; }
+.pc-scope__missing { position: absolute; inset: 0; }
+@media (prefers-reduced-motion: reduce) { .pc-leafphoto img, .pc-plantthumb { transition: none; } }

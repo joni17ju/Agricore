@@ -5,10 +5,10 @@ import Icon from '../../common/Icon.jsx';
 import CoachTour from '../ipmfarm/CoachTour.jsx';
 import { useMissionSound } from '../sound/MissionSound.jsx';
 import { CharacterBadge } from '../scenario/Characters.jsx';
-import { clinicHint, clinicPageSubmit, clinicState, clinicToolUse, getClinicResult } from '../../../services/missionService.js';
+import { ATTEMPT_ENDED_CODES, clinicHint, clinicPageSubmit, clinicState, clinicToolUse, getClinicResult } from '../../../services/missionService.js';
 import ClinicResultPanel from './ClinicResultPanel.jsx';
 import { NO_REQUEST, clinicProgress, legacyUnmatched, pageMissing } from '../../../utils/plantClinic.js';
-import { Greenhouse, MicroscopeView, PottedPlant, RootsView, ViewPhoto } from './clinicArt.jsx';
+import { Greenhouse, MicroscopeView, PottedPlant, ViewPhoto } from './clinicArt.jsx';
 import Book, { ClosedBook } from './Book.jsx';
 import RequestsBar, { Bell, RequestList, byStatus } from './Notifications.jsx';
 import ZoomScope from './ZoomScope.jsx';
@@ -229,7 +229,7 @@ function TopMenu({ onCredits, open, setOpen, hint, hintDisabled, hintsLeft, pena
  *
  * The screen is one fixed grid (see clinicLayout.js for the layouts).
  */
-export default function PlantClinicGame({ mission, onComplete, attempt, resume, autosave, seed, api: givenApi, openTutorial = false, onRetry = null, isRetrying = false, bestScore = 0 }) {
+export default function PlantClinicGame({ mission, onComplete, attempt, resume, autosave, seed, api: givenApi, openTutorial = false, onRetry = null, isRetrying = false, bestScore = 0, onAttemptEnded = null }) {
   const data = mission.scenarioData;
   const level = mission.levelNumber ?? 1;
   const { user } = useAuth();
@@ -239,6 +239,12 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
   const calm = useMemo(reducedMotion, []);
   const { layout, compact, menu } = useClinicLayout();
   const saved = resume?.clinic ?? null;
+  /** The attempt ended on the server (a time out, another tab): the page shows one banner, not a message here. */
+  const attemptEnded = (err) => {
+    if (!onAttemptEnded || !ATTEMPT_ENDED_CODES.includes(err?.code)) return false;
+    onAttemptEnded(err.code);
+    return true;
+  };
 
   const [selected, setSelected] = useState(saved?.selected ?? null);
   const [tool, setTool] = useState(null);
@@ -396,6 +402,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
       // The book turns to the page of the plant being examined.
       setBookPage(plant.id);
     } catch (err) {
+      if (attemptEnded(err)) return;
       setError(err.message || 'That did not work. Try again.');
       if (err.code === 'tool_limit') setLeft((l) => ({ ...l, [t.id]: 0 }));
     } finally {
@@ -456,6 +463,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
       setHintsLeft(r.hintsLeft);
       sound.alert();
     } catch (err) {
+      if (attemptEnded(err)) return;
       setError(err.message);
     } finally {
       setBusy(false);
@@ -529,6 +537,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
       await api.page(id, pagePayload(pg));
       lockPage(id);
     } catch (err) {
+      if (attemptEnded(err)) return;
       say(err.message || 'The diagnosis could not be sent. Try again.', 'error');
       // Locked elsewhere (another tab): take the server's version.
       if (err.code === 'page_locked' || err.code === 'request_taken') syncFromServer();
@@ -550,6 +559,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
       say(`Diagnosis submitted for ${q?.from ?? 'the client'}: ${q?.from ?? 'their'}'s request is answered.`);
       setPulse((n) => n + 1);
     } catch (err) {
+      if (attemptEnded(err)) return;
       say(err.message || 'The client match could not be saved. Try again.', 'error');
     } finally {
       setSending(false);
@@ -875,7 +885,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
               {plant && tool !== 'scope' && (
                 <div className={`pc-table ${tool ? `is-${tool}` : ''}`} key={`${plant.id}-${tool}-${anim}`}>
                   <div className="pc-table__round" data-tour="stage">
-                    {tool === 'stem' && clue && <ViewPhoto photo={clue.photo} alt="Stem and roots of the client's plant" fallback={<RootsView visual={clue.visual} />} />}
+                    {tool === 'stem' && clue && <ViewPhoto photo={clue.photo} alt="Stem and roots of the client's plant" />}
                     {tool === 'microscope' && clue && <MicroscopeView visual={clue.visual} image={clue.image} />}
                     {(!tool || tool === 'notes' || !clue) && (
                       <div className="pc-table__plant">

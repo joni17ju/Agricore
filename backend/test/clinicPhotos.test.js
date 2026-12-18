@@ -131,25 +131,26 @@ describe('Plant Clinic photos: placement and fallback', () => {
     assert.ok(PHOTO_BOX.base > 98 && PHOTO_BOX.base < 110);
   });
 
-  test('a plant with a photo renders the photo (hidden until loaded, with a placeholder); without one, the drawing', () => {
+  test('a plant with a photo renders the photo (hidden until loaded); without one, a gray "Photo not available" box, never a drawing', () => {
     const { PottedPlant } = mods.art;
     const h = mods.react.createElement;
     const photo = { src: '/images/inspection/module-2/c/0c7a39be.webp', small: '/images/inspection/module-2/c/0c7a39be-s.webp', w: 1542, h: 1600, anchor: [0.33, 1], scale: 1 };
     const shelf = html(h(PottedPlant, { crop: 'tomato', photo }));
     assert.match(shelf, /is-photo/);
     assert.match(shelf, /0c7a39be-s\.webp/);
-    assert.match(shelf, /pc-plant__wait/);
     assert.match(shelf, /opacity="0"/);
     assert.match(html(h(PottedPlant, { crop: 'tomato', photo, big: true })), /0c7a39be\.webp/);
-    const drawn = html(h(PottedPlant, { crop: 'tomato' }));
-    assert.doesNotMatch(drawn, /<image/);
-    assert.match(drawn, /pc-plant__body/);
+    const missing = html(h(PottedPlant, { crop: 'tomato' }));
+    assert.doesNotMatch(missing, /<image/);
+    assert.match(missing, /is-missing/);
+    assert.match(missing, /Photo not available/);
+    assert.doesNotMatch(missing, /pc-plant__body|pc-leaf/);
   });
 
-  test('a close-up view without a photo shows the drawn view; with one, an image with its size and neutral alt text', () => {
+  test('a close-up view without a photo shows "Photo not available"; with one, an image with its size and neutral alt text', () => {
     const { ViewPhoto } = mods.art;
     const h = mods.react.createElement;
-    assert.equal(html(h(ViewPhoto, { photo: null, alt: 'x', fallback: h('i', null, 'drawn') })), '<i>drawn</i>');
+    assert.match(html(h(ViewPhoto, { photo: null, alt: 'x' })), /class="pc-photo-missing[^"]*" role="img" aria-label="Photo not available"/);
     const out = html(h(ViewPhoto, { photo: { src: '/images/inspection/module-2/c/f6281ef4.webp', w: 1600, h: 1600 }, alt: "Stem and roots of the client's plant" }));
     assert.match(out, /width="1600"/);
     assert.match(out, /height="1600"/);

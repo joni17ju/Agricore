@@ -5,7 +5,7 @@ import LeafSpecimen from '../../illustrations/LeafSpecimen.jsx';
 import PestIllustration from '../../illustrations/PestIllustration.jsx';
 import WeedSpecimen from '../../illustrations/WeedSpecimen.jsx';
 import FarmPreview from '../ipmfarm/FarmPreview.jsx';
-import { Greenhouse, LeafSpecimen as ClinicLeaf, PottedPlant } from '../clinic/clinicArt.jsx';
+import { Greenhouse, PottedPlant } from '../clinic/clinicArt.jsx';
 import Icon from '../../common/Icon.jsx';
 import LiveFrame from './live/LiveFrame.jsx';
 
@@ -112,23 +112,20 @@ function LabellingArt({ art, image, boxes = [] }) {
   );
 }
 
-/** Module 2: the Plant Clinic greenhouse, with the zoom scope over a leaf and a few red marks. */
+/** Module 2: the Plant Clinic greenhouse, its shelf of real plant photos and the zoom scope over the first one. */
 function ClinicArt({ plants = [] }) {
-  const spots = [
-    { id: 'a', x: 38, y: 40, r: 5, look: 'brown-spot', minZoom: 1 },
-    { id: 'b', x: 60, y: 58, r: 4.5, look: 'brown-spot', minZoom: 1 },
-    { id: 'c', x: 52, y: 30, r: 2.5, look: 'brown-spot', minZoom: 1 },
-  ];
+  const first = plants.find((p) => p.photo?.src);
   return (
     <div className="mi-art mi-art--clinic">
       <Greenhouse />
       <div className="mi-clinic__shelf" aria-hidden="true">
-        {plants.slice(0, 5).map((p, i) => <PottedPlant key={i} crop={p.crop} look={p.look} />)}
+        {plants.slice(0, 5).map((p, i) => <PottedPlant key={i} photo={p.photo ?? null} />)}
       </div>
-      <div className="mi-clinic__scope" aria-hidden="true">
-        <ClinicLeaf crop="peanut" spots={spots} zoom={3} />
-        <svg viewBox="0 0 100 100" className="mi-clinic__marks">{spots.map((s) => <circle key={s.id} cx={s.x} cy={s.y} r={s.r + 3} />)}</svg>
-      </div>
+      {first && (
+        <div className="mi-clinic__scope" aria-hidden="true">
+          <img className="mi-clinic__photo" src={first.photo.small || first.photo.src} alt="" />
+        </div>
+      )}
     </div>
   );
 }

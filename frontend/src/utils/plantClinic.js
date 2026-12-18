@@ -138,7 +138,7 @@ export function onSpot(spot, mark) {
  * or roots) is sent only with the clue of the tool that reveals it.
  */
 export const CLINIC_PHOTO_PATH = /^\/images\/inspection\/module-2\/c\/[a-f0-9]{8}(-s)?\.webp$/;
-export const CLINIC_PHOTO_VIEWS = Object.freeze(['plant', 'leaf', 'stem']);
+export const CLINIC_PHOTO_VIEWS = Object.freeze(['plant', 'leaf', 'stem', 'thumb']);
 const TOOL_VIEW = { scope: 'leaf', stem: 'stem' };
 export function clinicPhoto(v) {
   if (!isObj(v) || !CLINIC_PHOTO_PATH.test(str(v.src))) return null;
@@ -191,6 +191,8 @@ export function publicClinic(data) {
         spots: clinicPhoto(p.photos?.leaf) ? [] : spotsOf(p).map((s) => ({ id: s.id, x: num(s.x, 50), y: num(s.y, 50), r: num(s.r, 3), ...(typeof s.rx === 'number' ? { rx: s.rx, ry: num(s.ry, s.rx) } : {}), look: str(s.look) || 'brown-spot', minZoom: spotMinZoom(s) })),
       },
       ...(clinicPlantPhoto(p) ? { plantPhoto: clinicPlantPhoto(p) } : {}),
+      // The square journal photo (a crop of the plant's own real photo).
+      ...(clinicPhoto(p.photos?.thumb) ? { thumb: clinicPhoto(p.photos.thumb) } : {}),
       // Only that a leaf photo exists (every plant of a level has one); the file comes with the hand lens clue.
       ...(clinicPhoto(p.photos?.leaf) ? { leafPhoto: true } : {}),
       ...(isObj(p.photo) && p.photo.base ? { photo: { base: str(p.photo.base), reveal: str(p.photo.reveal) || str(p.photo.base) } } : {}),

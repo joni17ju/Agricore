@@ -2,7 +2,10 @@ import { useState } from 'react';
 import Icon from '../../common/Icon.jsx';
 import { CharacterBadge } from '../scenario/Characters.jsx';
 import { NO_REQUEST, pageMissing } from '../../../utils/plantClinic.js';
-import { LeafSpecimen, PottedPlant, leafShot } from './clinicArt.jsx';
+import { LeafPhoto, PlantThumb, leafShot } from './clinicArt.jsx';
+
+/** A plant's journal photo: its square thumbnail, or (older levels) its own cut-out photo. */
+export const thumbOf = (p) => p?.thumb ?? (p?.plantPhoto ? { src: p.plantPhoto.small || p.plantPhoto.src } : null);
 
 const TOOL_LABEL = { scope: 'Closer Inspection', stem: 'Stem & Roots', microscope: 'Microscope', notes: 'Field Notes' };
 
@@ -16,14 +19,9 @@ export function bookPages(order) {
   return ['summary', ...order];
 }
 
-export function Sprout() {
-  return (
-    <svg className="pc-book__logo" viewBox="0 0 40 40" aria-hidden="true">
-      <path d="M20 4 L34 10 V20 C34 29 27 35 20 37 C13 35 6 29 6 20 V10 Z" fill="#e9f7e6" stroke="#1f5a2c" strokeWidth="2.5" strokeLinejoin="round" />
-      <path d="M20 30 V18" stroke="#2f8f4e" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M20 22 C14 22 12 17 13 14 C17 14 20 17 20 22 Z M20 19 C26 19 28 14 27 11 C23 11 20 14 20 19 Z" fill="#5fbf4a" stroke="#1f5a2c" strokeWidth="1.5" />
-    </svg>
-  );
+/** The journal cover mark: the book icon (UI, not a plant picture). */
+export function JournalMark() {
+  return <Icon name="book" size={22} className="pc-book__logo" />;
 }
 
 /** A page's result: "4 of 5 correct", green (all), amber (half or more) or red. */
@@ -97,7 +95,7 @@ function NotesPage({ plant, page, result, pts = null, fresh = null }) {
         <div className="pc-page__tag"><strong>{plant.tag}</strong></div>
         {result && <ResultBadge r={result} className="pc-page__result" />}
       </div>
-      <PottedPlant crop={plant.crop} look={plant.art.look} spots={plant.art.spots} className="pc-page__sketch" photo={plant.plantPhoto} />
+      <PlantThumb thumb={thumbOf(plant)} alt={`Photo of ${plant.tag}`} className="pc-page__sketch" />
       <h4>Clues</h4>
       {(page.clues ?? []).length ? (
         <ul className="pc-clues">{page.clues.map((c, i) => <li key={fresh?.tool === c.tool ? `${i}-${fresh.key}` : i} className={fresh?.tool === c.tool ? 'is-new' : undefined}><span className="pc-clues__tool">{TOOL_LABEL[c.tool] ?? c.tool}</span> {c.text}</li>)}</ul>
@@ -105,11 +103,8 @@ function NotesPage({ plant, page, result, pts = null, fresh = null }) {
       {showLeaf && (
         <figure className="pc-thumb">
           <div className="pc-thumb__leaf">
-            <LeafSpecimen
-              crop={plant.crop}
-              look={plant.art.look}
-              spots={plant.art.spots}
-              zoom={20}
+            <LeafPhoto
+              alt={`Leaf of ${plant.tag}`}
               photo={leafShot(plant.leafShot)}
               review={[
                 ...(result ? symptoms.filter((s) => !s.found).map((s) => <ellipse key={s.spot} className="pc-missed" cx={s.x} cy={s.y} rx={(s.rx ?? s.r) + 3} ry={(s.ry ?? s.r) + 3} fill="none" stroke="#7a5a00" strokeWidth="1.2" strokeDasharray="2 1.5" />) : []),
@@ -289,7 +284,7 @@ function SummaryPage({ data, plants, pages, order, statusOf, onPage, canFinish, 
 export function ClosedBook({ count, onOpen, pop = 0 }) {
   return (
     <button type="button" className="pc-book-closed" onClick={onOpen} data-tour="book" data-journal-target="" aria-label={`Open the journal book (${count} plant page${count === 1 ? '' : 's'})`}>
-      <span className="pc-book-closed__cover"><Sprout /></span>
+      <span className="pc-book-closed__cover"><JournalMark /></span>
       <span key={pop} className={`pc-book-closed__count${pop ? ' is-pop' : ''}`}>{count}</span>
       <span className="pc-book-closed__label">Journal</span>
       <Icon name="chevron-up" size={18} className="pc-book-closed__chev" />
@@ -350,7 +345,7 @@ export default function Book({
   return (
     <section className="pc-book" aria-label="Journal book" data-tour="book" data-journal-target="">
       <div className="pc-book__bar">
-        <Sprout />
+        <JournalMark />
         <strong>Journal</strong>
         <span className="pc-book__count">Page {at + 1} of {list.length}</span>
         {onClose && <button type="button" className="pc-iconbtn pc-book__close" onClick={onClose} aria-label="Close the book"><Icon name="chevron-down" size={18} /></button>}
@@ -366,7 +361,7 @@ export default function Book({
           const tone = results ? resultTone(r) : null;
           return (
             <button key={id} type="button" className={`pc-ribbon ${key === id ? 'is-on' : ''} ${sent ? 'is-done' : ''} ${tone ? `is-${tone}` : ''}`} onClick={() => onPage(id)} aria-current={key === id ? 'page' : undefined} aria-label={`${p?.tag}${sent ? ', submitted' : ''}${r?.submitted ? `, ${r.rightCount} of ${r.fields.length} correct` : ''}`} title={p?.tag}>
-              <PottedPlant crop={p?.crop} look={p?.art.look} className="pc-ribbon__pic" photo={p?.plantPhoto} />
+              <PlantThumb thumb={thumbOf(p)} className="pc-ribbon__pic" />
               {sent && <Icon name="check" size={12} className="pc-ribbon__check" />}
             </button>
           );

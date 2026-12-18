@@ -1,21 +1,19 @@
 import Icon from '../../../common/Icon.jsx';
 import { CharacterBadge } from '../../scenario/Characters.jsx';
-import { Sprout } from '../../clinic/Book.jsx';
-import { Greenhouse, LeafSpecimen, PottedPlant } from '../../clinic/clinicArt.jsx';
+import { JournalMark } from '../../clinic/Book.jsx';
+import { Greenhouse, PottedPlant } from '../../clinic/clinicArt.jsx';
 import { useDemo } from './liveHooks.js';
 import '../../clinic/clinic.css';
 
 /*
- * Module 2 (the Plant Clinic), in miniature, drawn with the game's own art:
- * the greenhouse and its shelf of this level's plants (swaying), the tool
+ * Module 2 (the Plant Clinic), in miniature, with the level's own real plant
+ * photos: the greenhouse and its shelf of this level's plants, the tool
  * column (the microscope only where the level has it), the examining stage,
  * a client request sliding in as a notification and the journal book.
  *
- * The demo: a plant moves to the stage, Zoom lights up, the scope slides
- * over a leaf and zooms in until a hidden spot appears, and a red circle is
- * drawn on it; the request arrives; the book turns a page. The leaf's spot
- * is a made-up practice spot (like the tutorial's), never one of the
- * level's real symptoms.
+ * The demo: a plant moves to the stage, Zoom lights up, the scope slides over
+ * the plant's photo and zooms in; the request arrives; the book turns a page.
+ * Nothing is drawn: every plant is a real photo.
  */
 const TOOLS = {
   scope: { label: 'Zoom', icon: 'zoom-in' },
@@ -23,9 +21,8 @@ const TOOLS = {
   microscope: { label: 'Micro­scope', icon: 'microscope' },
   notes: { label: 'Field Notes', icon: 'clipboard' },
 };
-const PRACTICE_SPOT = { id: 'demo', x: 62, y: 42, r: 3.2, look: 'brown-spot', minZoom: 3 };
 const STEPS = [1400, 900, 700, 900, 1200, 1100, 1600, 1300];
-const STILL = 5; // the scope zoomed in, the red circle on the spot
+const STILL = 5; // the scope zoomed in on the photo
 
 export default function ClinicLive({ picture, paused, still, run }) {
   const [step] = useDemo(STEPS, { paused, still, run, stillAt: STILL });
@@ -36,7 +33,6 @@ export default function ClinicLive({ picture, paused, still, run }) {
   const onStage = step >= 1;
   const scope = step >= 3;
   const zoomed = step >= 4;
-  const marked = step >= 5;
   const notify = step >= 6 || still;
   const flip = step === 7;
   return (
@@ -54,7 +50,7 @@ export default function ClinicLive({ picture, paused, still, run }) {
         <div className="mi-pc__shelf">
           {plants.map((p, i) => (
             <span key={i} className={`pc-shelfplant ${i === 0 && onStage ? 'is-picked' : ''}`}>
-              <PottedPlant crop={p.crop} look={p.look} />
+              <PottedPlant photo={p.photo ?? null} />
               <span className="pc-tag">{p.tag}</span>
             </span>
           ))}
@@ -63,15 +59,14 @@ export default function ClinicLive({ picture, paused, still, run }) {
       <section className="pc-stage mi-pc__stage">
         {chosen && (
           <div className={`mi-pc__table ${onStage ? 'is-on' : ''} ${scope ? 'is-scope' : ''}`}>
-            <PottedPlant crop={chosen.crop} look={chosen.look} />
+            <PottedPlant photo={chosen.photo ?? null} />
           </div>
         )}
         <div className={`mi-pc__lens ${scope ? 'is-on' : ''} ${zoomed ? 'is-zoomed' : ''}`}>
           <div className="mi-pc__leaf">
-            <LeafSpecimen crop={chosen?.crop ?? 'tomato'} look="healthy" spots={[PRACTICE_SPOT]} zoom={zoomed ? 5 : 1} />
+            {chosen?.photo?.src && <img src={chosen.photo.small || chosen.photo.src} alt="" />}
           </div>
-          <svg className={`mi-pc__mark ${marked ? 'is-on' : ''}`} viewBox="0 0 100 100"><circle cx="50" cy="50" r="13" /></svg>
-          <span className="mi-pc__zoom">{zoomed ? '5×' : '1×'}</span>
+          <span className="mi-pc__zoom">{zoomed ? '3×' : '1×'}</span>
         </div>
       </section>
       <aside className="mi-pc__side">
@@ -87,7 +82,7 @@ export default function ClinicLive({ picture, paused, still, run }) {
           </div>
         )}
         <div className={`mi-pc__book ${flip ? 'is-flip' : ''}`}>
-          <span className="pc-book-closed__cover"><Sprout /></span>
+          <span className="pc-book-closed__cover"><JournalMark /></span>
           <span className="mi-pc__page" />
           <strong>Journal</strong>
         </div>

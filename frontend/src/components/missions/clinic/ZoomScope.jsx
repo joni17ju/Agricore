@@ -1,6 +1,6 @@
-import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import { forwardRef, useImperativeHandle, useRef } from 'react';
 import ImageInspector from '../../common/ImageInspector.jsx';
-import { LeafSpecimen, leafShot } from './clinicArt.jsx';
+import { PhotoMissing, leafShot, warnPhoto } from './clinicArt.jsx';
 
 export const SCOPE_MAX_ZOOM = 4;
 
@@ -13,10 +13,9 @@ export const SCOPE_MAX_ZOOM = 4;
  */
 const ZoomScope = forwardRef(function ZoomScope({ plant, photo = null, waiting = false, children }, ref) {
   const inspector = useRef(null);
-  const [zoom, setZoom] = useState(1);
-  // The leaf photo (from the hand lens clue), or an older level's photo pair.
-  const leaf = leafShot(photo) ?? (plant.photo?.base ? plant.photo : null);
-  const src = photo?.src ?? leaf?.base ?? null;
+  // The leaf photo (from the hand lens clue), or an older level's photo pair. Never a drawn leaf.
+  const src = leafShot(photo)?.src ?? plant.photo?.base ?? null;
+  if (!src && !waiting) warnPhoto(null, `is missing for the leaf of ${plant.tag || 'a plant'}`);
 
   useImperativeHandle(ref, () => ({
     zoomTo: (x, y, z) => inspector.current?.zoomTo(x, y, z),
@@ -36,8 +35,7 @@ const ZoomScope = forwardRef(function ZoomScope({ plant, photo = null, waiting =
         label={`Leaf of ${plant.tag || "the client's plant"}, to look at closely`}
         maxZoom={SCOPE_MAX_ZOOM}
         busy={waiting}
-        onZoom={setZoom}
-        fallback={<LeafSpecimen crop={plant.crop} look={plant.art.look} spots={plant.art.spots} zoom={zoom} photo={null} />}
+        fallback={<PhotoMissing className="pc-scope__missing" />}
       >
         {children}
       </ImageInspector>
