@@ -30,7 +30,7 @@ describe('Edit section (server)', () => {
     assert.ok(row.closedAt);
     assert.equal(row.isOpen, false);
     const log = await ctx.models.ActivityLog.findOne({ action: 'edit-section' }).lean();
-    assert.match(log.summary, /renamed .* to BSA 1-Z, closed it to new students/);
+    assert.match(log.summary, /renamed .* to BSA 1-Z.*, closed it to new students/);
     assert.equal((await as('admin', 'PATCH', `/sections/${fx.sectionA._id}`, { status: 'maybe' })).status, 400);
     await as('admin', 'PATCH', `/sections/${fx.sectionA._id}`, { status: 'open' });
     assert.equal((await ctx.models.Section.findById(fx.sectionA._id).lean()).closedAt, undefined);
@@ -73,7 +73,7 @@ describe('All sections cards (page)', () => {
     assert.doesNotMatch(page, /<SelectInput|section-card__footer|>Assigned<|>Unassigned</);
     assert.match(page, /No instructor yet/);
     assert.match(page, /instructor\.email/);
-    assert.match(page, /section\.schoolYear\?\.name/);
+    assert.match(page, /<h2><BatchBadge section=\{section\} \/><\/h2>/);
   });
   test('the pencil opens Edit section; delete shows only for an empty section', () => {
     assert.match(page, /icon="edit" label=\{`Edit section/);

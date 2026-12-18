@@ -78,6 +78,19 @@ describe('instructor permissions', () => {
     assert.equal(await ctx.models.ActivityLog.countDocuments({ action: 'set-permissions' }), count, 'no change, no log');
   });
 
+  test('admin only items cannot be granted: even every key leaves admin routes closed; the last admin stays', async () => {
+    const saved = await setAccess([...PERMISSION_KEYS, 'admin.delete', 'game.rules', 'school.years', 'roles.change']);
+    assert.deepEqual(saved.body.permissions, [...PERMISSION_KEYS]);
+    assert.ok(PERMISSION_KEYS.every((key) => /^(content|students|reports)\./.test(key)));
+    assert.equal((await as('teachA', 'GET', '/admin/students')).status, 403);
+    assert.equal((await as('teachA', 'GET', '/admin/instructors')).status, 403);
+    assert.equal((await as('teachA', 'DELETE', `/lessons/${fx.lesson._id}/permanent`)).status, 403);
+    assert.equal((await as('teachA', 'PUT', '/admin/settings', { registrationOpen: true })).status, 403);
+    assert.equal((await as('teachA', 'PATCH', `/admin/users/${fx.teachA._id}/role`, { role: 'admin' })).status, 403);
+    const lastAdmin = await as('admin', 'PATCH', `/admin/users/${fx.admin._id}/role`, { role: 'instructor' });
+    assert.equal(lastAdmin.status, 409);
+  });
+
   test('the roster rows carry the permissions and the preset name', async () => {
     await setAccess(PRESETS.editor.keys);
     const rows = (await as('admin', 'GET', '/admin/instructors')).body;
@@ -132,6 +145,11 @@ describe('Manage students (admin only)', () => {
 
   test('roster: search, filters, paging, progress and average score; instructors get 403', async () => {
     assert.equal((await as('teachA', 'GET', '/admin/students')).status, 403);
+    for (const [method, tail, body] of [['POST', 'approve'], ['POST', 'reject'], ['PATCH', 'status', { status: 'inactive' }], ['POST', 'move', { sectionId: String(fx.sectionB._id) }], ['POST', 'reset-access'], ['POST', 'remove', { confirm: fx.ana.email }]]) {
+      assert.equal((await as('teachA', method, `/admin/students/${fx.ana._id}/${tail}`, body)).status, 403, tail);
+      assert.equal((await as('ana', method, `/admin/students/${fx.ana._id}/${tail}`, body)).status, 403, tail);
+    }
+    assert.equal((await as('teachA', 'POST', '/admin/students/bulk', { action: 'approve', ids: [String(fx.ana._id)] })).status, 403);
     const all = await as('admin', 'GET', '/admin/students?pageSize=10');
     assert.equal(all.status, 200);
     assert.ok(all.body.total >= 3);

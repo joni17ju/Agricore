@@ -260,16 +260,15 @@ export default function SectionsPage() {
                 <header className="section-card__header">
                   <span className="section-card__icon"><Icon name="layers" size={22} /></span>
                   <div>
-                    <h2>{section.sectionName}</h2>
+                    <h2><BatchBadge section={section} /></h2>
                     <div className="section-card__chips">
-                      {section.schoolYear?.name && <StatusPill tone="blue">{section.schoolYear.name}</StatusPill>}
                       <StatusPill tone={status[0]} icon={status[1]}>{status[2]}</StatusPill>
                     </div>
                     <p className="text-sm text-muted">{studentCount} student{studentCount === 1 ? '' : 's'} · {activeStudentCount} active</p>
                   </div>
                   <div className="cell-actions">
-                    <IconButton icon="edit" label={`Edit section ${section.sectionName}`} size="sm" onClick={() => setModal({ type: 'edit', section })} />
-                    {studentCount === 0 && <IconButton icon="trash" label={`Delete section ${section.sectionName}`} size="sm" variant="danger" onClick={() => setModal({ type: 'delete', section })} />}
+                    <IconButton icon="edit" label={`Edit section ${formatSectionLabel(section, { inline: true })}`} size="sm" onClick={() => setModal({ type: 'edit', section })} />
+                    {studentCount === 0 && <IconButton icon="trash" label={`Delete section ${formatSectionLabel(section, { inline: true })}`} size="sm" variant="danger" onClick={() => setModal({ type: 'delete', section })} />}
                   </div>
                 </header>
                 <div className={`section-card__instructor ${instructor ? '' : 'is-empty'}`}>

@@ -33,11 +33,12 @@ try {
   const versions = () => models.LessonVersion.find({ lessonId: fx.lesson._id }).sort({ versionNumber: 1 }).lean();
 
   // 2. An edit adds a new version.
-  await ctx.call('PATCH', `/lessons/${lessonId}`, { token: teach, body: { contentBody: '<p>First edit</p>', changeNote: 'First edit' } });
+  await ctx.call('PATCH', `/lessons/${lessonId}`, { token: teach, body: { contentBody: '<p>First edit</p>' } });
   await ctx.call('PATCH', `/lessons/${lessonId}`, { token: teach, body: { contentBody: '<p>Second edit</p>' } });
   let list = await versions();
   check('an edit creates a new version', list.length === 3 && list[1].contentBody === '<p>First edit</p>' && list[2].contentBody === '<p>Second edit</p>', `${list.length} versions`);
-  check('the edit note is stored on the version', list[1].changeNote === 'First edit');
+  // No typed note any more: each version gets an automatic summary of what changed.
+  check('the version gets an automatic summary', /^Edited the lesson text/.test(list[1].changeNote ?? ''), list[1].changeNote);
 
   // 1. Version 1 is immutable.
   const original = list[0];

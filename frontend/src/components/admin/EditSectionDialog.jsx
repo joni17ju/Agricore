@@ -4,6 +4,7 @@ import Button from '../common/Button.jsx';
 import { SelectInput, TextInput } from '../common/Form.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { assignSectionInstructor, saveSectionDetails } from '../../services/adminService.js';
+import { formatSectionLabel } from '../../utils/sectionLabel.js';
 import './manage.css';
 
 const profName = (u) => (u ? `Prof. ${u.firstName} ${u.lastName}` : '');
@@ -33,7 +34,7 @@ export default function EditSectionDialog({ section, instructors, onClose, onSav
   }, [section]);
 
   if (!section) return null;
-  const label = section.sectionName;
+  const label = formatSectionLabel(section, { inline: true });
   const chosen = instructors.find((u) => String(u._id) === instructorId) ?? null;
   const changes = [];
   if (name.trim() !== section.sectionName) changes.push(`Rename it to ${name.trim()}.`);

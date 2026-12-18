@@ -12,6 +12,7 @@ import {
   approveStudent, bulkStudents, listAllSections, listStudents, moveStudent, rejectStudent, removeStudent, resetStudentAccess, setStudentStatus,
 } from '../../services/adminService.js';
 import { listTerms } from '../../services/termService.js';
+import { formatSectionLabel } from '../../utils/sectionLabel.js';
 import '../../components/admin/manage.css';
 
 const STATUS = { active: ['green', 'Active'], pending: ['amber', 'Waiting'], inactive: ['neutral', 'Inactive'] };
@@ -66,7 +67,7 @@ export default function ManageStudentsPage() {
   if (loadError && !data) return <ErrorState error={loadError} onRetry={load} />;
   if (!data) return <LoadingState label="Loading students..." />;
 
-  const sectionOptions = sections.map((s) => ({ value: String(s._id), label: s.schoolYear ? `${s.sectionName} (${s.schoolYear})` : s.sectionName }));
+  const sectionOptions = sections.map((s) => ({ value: String(s._id), label: formatSectionLabel(s) }));
   const allOnPage = data.rows.length > 0 && data.rows.every((r) => selected.includes(String(r._id)));
   const toggle = (id) => setSelected((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
   const toggleAll = () => setSelected(allOnPage ? [] : data.rows.map((r) => String(r._id)));
@@ -157,8 +158,7 @@ export default function ManageStudentsPage() {
                     <span className="text-muted manage-row__email">{s.email}{s.schoolId ? ` | ${s.schoolId}` : ''}</span>
                     <span className="manage-row__chips">
                       <StatusPill tone={tone}>{statusText}</StatusPill>
-                      <StatusPill tone="neutral" icon="users">{s.section?.sectionName ?? 'No section'}</StatusPill>
-                      {s.section?.schoolYear && <StatusPill tone="blue">{s.section.schoolYear}</StatusPill>}
+                      <StatusPill tone="neutral" icon="users">{formatSectionLabel(s.section)}</StatusPill>
                     </span>
                   </div>
                 </div>

@@ -100,7 +100,7 @@ export const SECTION_INSTRUCTOR_LOCKED = "A section's instructor cannot be chang
 export async function updateSection(req, res) {
   const section = await findOr404(Section, req.params.id, 'Section');
   const { sectionName, instructorId, status } = req.body ?? {};
-  const before = { name: section.sectionName, closed: Boolean(section.closedAt) };
+  const before = { label: await sectionLabelById(section._id, { inline: true }), name: section.get('sectionName'), closed: Boolean(section.closedAt) };
   if (sectionName !== undefined) {
     const name = cleanSectionName(sectionName);
     await assertSectionNameFree(name, section._id, section.termId ?? undefined);
@@ -124,10 +124,12 @@ export async function updateSection(req, res) {
   }
   await section.save();
   const parts = [];
-  if (before.name !== section.sectionName) parts.push(`renamed ${before.name} to ${section.sectionName}`);
+  const renamed = before.name !== section.get('sectionName');
+  const label = await sectionLabelById(section._id, { inline: true });
+  if (renamed) parts.push(`renamed ${before.label} to ${label}`);
   if (before.closed !== Boolean(section.closedAt)) parts.push(section.closedAt ? 'closed it to new students' : 'opened it again');
   if (parts.length) {
-    await logActivity({ entityType: 'section', entityId: section._id, entityTitle: section.sectionName, action: 'edit-section', actor: actorOf(req.user), summary: `Section ${section.sectionName}: ${parts.join(', ')}.`, changedFields: [...(before.name !== section.sectionName ? ['sectionName'] : []), ...(before.closed !== Boolean(section.closedAt) ? ['closedAt'] : [])] });
+    await logActivity({ entityType: 'section', entityId: section._id, entityTitle: label, action: 'edit-section', actor: actorOf(req.user), summary: `Section ${label}: ${parts.join(', ')}.`, changedFields: [...(renamed ? ['sectionName'] : []), ...(before.closed !== Boolean(section.closedAt) ? ['closedAt'] : [])] });
   }
   res.json(section);
 }
@@ -142,8 +144,9 @@ export async function deleteSection(req, res) {
   }
   // Clear the reciprocal link before removing the section.
   await User.updateMany({ assignedSectionIds: section._id }, { $pull: { assignedSectionIds: section._id } });
+  const label = await sectionLabelById(section._id, { inline: true });
   await section.deleteOne();
-  await logActivity({ entityType: 'section', entityId: section._id, entityTitle: section.sectionName, action: 'delete-section', actor: actorOf(req.user), summary: `Deleted the empty section ${section.sectionName}.` });
+  await logActivity({ entityType: 'section', entityId: section._id, entityTitle: label, action: 'delete-section', actor: actorOf(req.user), summary: `Deleted the empty section ${label}.` });
   res.json({ deleted: true });
 }
 
