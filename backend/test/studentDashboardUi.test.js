@@ -316,4 +316,63 @@ describe('student dashboard: Continue reading', { skip: !CHROME && 'Chrome is no
     assert.match(text, /100 XP/);
     await page.close();
   });
+
+  test('phones: the header does not wrap, the chips scroll in one row, and the first card lines up with the title', async () => {
+    const { page } = await open({ reading: BUSY, width: 412 });
+    const m = await page.evaluate(() => {
+      const r = (sel) => document.querySelector(sel).getBoundingClientRect();
+      const filters = document.querySelector('.cr-filters');
+      const tops = new Set([...document.querySelectorAll('.cr-filter')].map((b) => Math.round(b.getBoundingClientRect().top)));
+      return {
+        titleH: r('.continue-reading__title').height, lineH: parseFloat(getComputedStyle(document.querySelector('.continue-reading__title')).lineHeight),
+        count: r('.continue-reading__count').right, panel: r('.continue-reading').right,
+        rows: tops.size, scrollable: filters.scrollWidth > filters.clientWidth, overflowX: getComputedStyle(filters).overflowX,
+        chipH: Math.min(...[...document.querySelectorAll('.cr-filter')].map((b) => b.getBoundingClientRect().height)),
+        titleX: r('.continue-reading__title').left, cardX: r('.cr-track .cr-card').left, trackLeft: r('.cr-track').left, panelLeft: r('.continue-reading').left,
+        arrows: getComputedStyle(document.querySelector('.continue-reading__arrows')).display, pageW: document.documentElement.scrollWidth,
+        btn: r('.cr-card__action').height,
+      };
+    });
+    assert.ok(m.titleH <= m.lineH * 1.5, 'the title stays on one line');
+    assert.ok(m.count <= m.panel, 'the count chip stays inside the panel');
+    assert.equal(m.rows, 1, 'chips in one row');
+    assert.equal(m.overflowX, 'auto');
+    assert.ok(m.chipH >= 44, `chips are 44 px high (${m.chipH})`);
+    assert.ok(Math.abs(m.cardX - m.titleX) <= 6, `first card lines up with the title (${m.cardX} vs ${m.titleX})`);
+    assert.ok(m.trackLeft <= m.panelLeft + 1, 'the carousel reaches the panel edge');
+    assert.equal(m.arrows, 'none');
+    assert.ok(m.pageW <= 412, 'no sideways page scroll');
+    assert.ok(m.btn >= 44 && m.btn <= 50, `the card button is compact (${m.btn})`);
+    await page.close();
+  });
+
+  test('dots match the cards and follow the scroll; arrows show from 768 px only', async () => {
+    let { page } = await open({ reading: BUSY, width: 412 });
+    await page.evaluate(() => [...document.querySelectorAll('.cr-filter')].find((b) => b.textContent === 'All').click());
+    assert.equal(await page.$$eval('.cr-dot', (e) => e.length), 5);
+    assert.equal(await page.$eval('.cr-dot:first-child', (b) => b.getAttribute('aria-label')), 'Card 1 of 5');
+    assert.ok(await page.$$eval('.cr-dot', (e) => e.every((b) => b.getBoundingClientRect().height >= 44 && b.getBoundingClientRect().width >= 44)), 'dots have a 44 px touch area');
+    const heights = await page.$$eval('.cr-track .cr-card', (els) => els.map((c) => Math.round(c.getBoundingClientRect().height)));
+    assert.equal(new Set(heights).size, 1, `equal heights (${heights})`);
+    assert.ok(Math.max(...heights) <= 400, `cards are compact (${heights})`);
+    await page.evaluate(() => { const t = document.querySelector('.cr-track'); t.scrollLeft = t.querySelector('.cr-track__item:nth-child(2)').offsetLeft - t.offsetLeft - 16; });
+    await page.waitForFunction(() => document.querySelectorAll('.cr-dot')[1].classList.contains('is-current'), { timeout: 3000 });
+    await page.evaluate(() => document.querySelectorAll('.cr-dot')[4].click());
+    await page.waitForFunction(() => document.querySelectorAll('.cr-dot')[4].classList.contains('is-current'), { timeout: 4000 });
+    await page.close();
+    for (const [width, shown] of [[640, 'none'], [767, 'none'], [768, 'flex']]) {
+      ({ page } = await open({ reading: BUSY, width }));
+      assert.equal(await page.$eval('.continue-reading__arrows', (el) => getComputedStyle(el).display), shown, `arrows at ${width}`);
+      await page.close();
+    }
+  });
+
+  test('the back to top button hides while the carousel is on screen on a phone', async () => {
+    const { page } = await open({ reading: BUSY, width: 412 });
+    await page.evaluate(() => { const b = document.createElement('button'); b.className = 'scroll-top is-visible'; b.textContent = 'Top'; document.body.appendChild(b); });
+    await page.waitForFunction(() => document.body.classList.contains('cr-in-view'), { timeout: 3000 });
+    assert.equal(await page.$eval('.scroll-top', (el) => getComputedStyle(el).visibility), 'hidden');
+    assert.equal(await page.$eval('.scroll-top', (el) => Math.round(el.getBoundingClientRect().height)), 44);
+    await page.close();
+  });
 });

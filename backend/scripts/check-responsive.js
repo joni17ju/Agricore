@@ -261,8 +261,34 @@ function serveBuild(port) {
  * filters the table and writes the filter into the address.
  */
 /** Student dashboard: hero button, Continue reading cards, Next Mission and the page order on phones. */
-async function checkStudentDashboard(tab, width) {
+async function checkStudentDashboard(tab, width, height = 800) {
   const out = [];
+  const panel = await tab.evaluate(() => {
+    const rect = (el) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
+    const q = (sel) => document.querySelector(sel);
+    if (!q('.continue-reading__head')) return null;
+    const cards = [...document.querySelectorAll('.cr-track .cr-card')].map((c) => Math.round(c.getBoundingClientRect().height));
+    return {
+      head: rect(q('.continue-reading__head')), title: rect(q('.continue-reading__title')), chips: q('.cr-filters') ? rect(q('.cr-filters')) : null,
+      chipRows: new Set([...document.querySelectorAll('.cr-filter')].map((b) => Math.round(b.getBoundingClientRect().top))).size,
+      arrows: q('.continue-reading__arrows') ? getComputedStyle(q('.continue-reading__arrows')).display : 'none',
+      dots: document.querySelectorAll('.cr-dot').length, cards, first: q('.cr-track .cr-card') ? rect(q('.cr-track .cr-card')) : null,
+      btn: q('.cr-card__action') ? rect(q('.cr-card__action')).h : null, titleLines: Math.round(rect(q('.continue-reading__title')).h / parseFloat(getComputedStyle(q('.continue-reading__title')).lineHeight || 24)),
+    };
+  });
+  if (panel) {
+    if (panel.head.h > height * 0.25) out.push({ check: 'student-dashboard', detail: `the Continue reading header is ${Math.round(panel.head.h)} px high (over 25% of ${height})` });
+    if (width <= 767) {
+      if (panel.titleLines > 1) out.push({ check: 'student-dashboard', detail: 'the Continue reading title wraps' });
+      if (panel.chipRows > 1) out.push({ check: 'student-dashboard', detail: 'the filter chips wrap into more than one row' });
+      if (panel.arrows !== 'none') out.push({ check: 'student-dashboard', detail: 'the arrows show on a phone' });
+      if (panel.first && Math.abs(panel.first.x - panel.title.x) > 6) out.push({ check: 'student-dashboard', detail: `the first card is not lined up with the title (${Math.round(panel.first.x)} vs ${Math.round(panel.title.x)})` });
+      if (panel.cards.length && Math.max(...panel.cards) > 400) out.push({ check: 'student-dashboard', detail: `a card is ${Math.max(...panel.cards)} px high (over 400)` });
+    } else if (panel.arrows === 'none') out.push({ check: 'student-dashboard', detail: 'the arrows are hidden from 768 px' });
+    if (width <= 1023 && panel.cards.length > 1 && panel.dots !== panel.cards.length) out.push({ check: 'student-dashboard', detail: `${panel.dots} dots for ${panel.cards.length} cards` });
+    if (panel.cards.length && new Set(panel.cards).size > 1) out.push({ check: 'student-dashboard', detail: `cards have different heights (${panel.cards.join(', ')})` });
+    if (panel.btn !== null && panel.btn < 44) out.push({ check: 'student-dashboard', detail: `the card button is ${Math.round(panel.btn)} px high` });
+  }
   const m = await tab.evaluate(() => {
     const rect = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
     const order = ['.welcome-banner', '.continue-reading', '.next-mission', '.dash-leaderboard'].map((sel) => rect(sel)?.y ?? null);
@@ -555,7 +581,7 @@ async function main() {
           if (page.dashboard) findings.push(...(await checkDashboard(tab, width)));
           if (page.performance) findings.push(...(await checkPerformance(tab)));
           if (page.panel) findings.push(...(await checkPanel(tab, width)));
-          if (page.studentDashboard) findings.push(...(await checkStudentDashboard(tab, width)));
+          if (page.studentDashboard) findings.push(...(await checkStudentDashboard(tab, width, height)));
         } catch (error) {
           findings.push({ check: 'load', detail: String(error.message).slice(0, 160) });
         }

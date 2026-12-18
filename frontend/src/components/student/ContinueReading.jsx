@@ -146,6 +146,8 @@ export function ContinueReadingSection({ reading }) {
   const track = useRef(null);
   const [filter, setFilter] = useState(null);
   const [edge, setEdge] = useState({ start: true, end: false });
+  const [current, setCurrent] = useState(0);
+  const panel = useRef(null);
   const list = reading?.modules ?? [];
   const count = (state) => list.filter((m) => m.state === state).length;
   const chosen = filter ?? (count('in-progress') > 0 ? 'in-progress' : 'all');
@@ -154,8 +156,25 @@ export function ContinueReadingSection({ reading }) {
   const measure = () => {
     const node = track.current;
     if (!node) return;
-    setEdge({ start: node.scrollLeft <= 2, end: node.scrollLeft + node.clientWidth >= node.scrollWidth - 2 });
+    const atEnd = node.scrollLeft + node.clientWidth >= node.scrollWidth - 2;
+    setEdge({ start: node.scrollLeft <= 2, end: atEnd });
+    // The dots follow the card nearest the left edge (the last dot at the end).
+    const items = [...node.querySelectorAll('.cr-track__item')];
+    if (items.length === 0) return;
+    if (atEnd) { setCurrent(items.length - 1); return; }
+    const left = node.getBoundingClientRect().left;
+    let best = 0;
+    items.forEach((item, i) => { if (Math.abs(item.getBoundingClientRect().left - left) < Math.abs(items[best].getBoundingClientRect().left - left)) best = i; });
+    setCurrent(best);
   };
+  // While the carousel is on screen on a phone the back to top button hides, so it never covers a card.
+  useEffect(() => {
+    const node = panel.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(([entry]) => document.body.classList.toggle('cr-in-view', entry.isIntersecting), { threshold: 0.05 });
+    observer.observe(node);
+    return () => { observer.disconnect(); document.body.classList.remove('cr-in-view'); };
+  }, []);
   useEffect(() => {
     measure();
     const node = track.current;
@@ -174,13 +193,18 @@ export function ContinueReadingSection({ reading }) {
     const step = item ? item.getBoundingClientRect().width + 16 : node.clientWidth * 0.8;
     node.scrollBy({ left: direction * step, behavior: reducedMotion() ? 'auto' : 'smooth' });
   };
+  const goTo = (index) => {
+    const item = track.current?.querySelectorAll('.cr-track__item')[index];
+    if (!item) return;
+    track.current.scrollTo({ left: item.offsetLeft - track.current.offsetLeft - (parseFloat(getComputedStyle(track.current).scrollPaddingLeft) || 0), behavior: reducedMotion() ? 'auto' : 'smooth' });
+  };
   const onKey = (event) => {
     if (event.key === 'ArrowRight') { event.preventDefault(); scroll(1); }
     if (event.key === 'ArrowLeft') { event.preventDefault(); scroll(-1); }
   };
 
   return (
-    <section className="continue-reading anim-fade-up" aria-labelledby="continue-reading-title">
+    <section className="continue-reading anim-fade-up" aria-labelledby="continue-reading-title" ref={panel}>
       <header className="continue-reading__head">
         <div className="continue-reading__heading">
           <h2 id="continue-reading-title" className="continue-reading__title"><Icon name="book" size={20} /> Continue reading</h2>
@@ -209,6 +233,13 @@ export function ContinueReadingSection({ reading }) {
           <ul id="continue-reading-track" className="cr-track" ref={track} tabIndex={0} onKeyDown={onKey} onScroll={measure}>
             {shown.map((module) => <ModuleCard key={module.moduleId} module={module} />)}
           </ul>
+          {shown.length > 1 && (
+            <div className="cr-dots" role="group" aria-label="Choose a card">
+              {shown.map((module, i) => (
+                <button key={module.moduleId} type="button" className={`cr-dot${i === current ? ' is-current' : ''}`} aria-label={`Card ${i + 1} of ${shown.length}`} aria-current={i === current ? 'true' : undefined} onClick={() => goTo(i)}><span /></button>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </section>
