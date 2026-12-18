@@ -20,14 +20,17 @@ const CHROME = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Applica
 const ENTRY = `import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { ContinueReadingSection, HeroContinueButton, NextMissionCard, continueHref, continueLabel } from '../../../src/components/student/ContinueReading.jsx';
-import { WeeklyActivityChart } from '../../../src/components/student/DashboardWidgets.jsx';
+import { ActiveObjectives, WeeklyActivityChart } from '../../../src/components/student/DashboardWidgets.jsx';
 window.__lib = { continueHref, continueLabel };
-window.__mount = ({ reading, days }) => createRoot(document.getElementById('root')).render(
+window.__mount = ({ reading, days, objectives = [] }) => createRoot(document.getElementById('root')).render(
   <MemoryRouter>
     <div id="hero"><HeroContinueButton reading={reading} /></div>
     <ContinueReadingSection reading={reading} />
     <div id="next"><NextMissionCard next={reading.nextMission} /></div>
-    <WeeklyActivityChart days={days} />
+    <div className="dashboard-grid dashboard-grid--student">
+      <div className="span-5"><ActiveObjectives objectives={objectives} /></div>
+      <div className="span-7"><WeeklyActivityChart days={days} /></div>
+    </div>
   </MemoryRouter>,
 );
 `;
@@ -87,7 +90,7 @@ before(async () => {
 });
 after(async () => { await browser?.close(); });
 
-async function open({ reading, days = week(), width = 1366, reduce = false }) {
+async function open({ reading, days = week(), width = 1366, reduce = false, objectives = [] }) {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -106,7 +109,7 @@ async function open({ reading, days = week(), width = 1366, reduce = false }) {
   });
   await page.addStyleTag({ content: styles });
   await page.addScriptTag({ content: bundle });
-  await page.evaluate((props) => window.__mount(props), { reading, days });
+  await page.evaluate((props) => window.__mount(props), { reading, days, objectives });
   await page.waitForSelector('.weekly-chart');
   return { page, errors };
 }
@@ -261,6 +264,56 @@ describe('student dashboard: Continue reading', { skip: !CHROME && 'Chrome is no
     assert.equal(cols[0], 'Fri: 0 XP');
     await page.focus('.weekly-chart__col');
     assert.equal(await page.$eval('.weekly-chart__col .weekly-chart__value', (el) => getComputedStyle(el).opacity), '1', 'the zero value shows on focus');
+    await page.close();
+  });
+
+  test('Active Objectives: one, two and three compact rows; finished; empty', async () => {
+    const weekly = { id: 'weekly-passes', label: 'Pass 3 missions this week', xpReward: null, progress: { current: 0, total: 3 }, isDone: false };
+    const mission = { id: 'next-mission', label: 'Complete Mission 1.2: Spot the pest', xpReward: 20, missionId: 'x1', isDone: false };
+    const streak = { id: 'streak', label: '5-day streak secured for today', xpReward: null, isDone: true };
+    for (const [list, rows] of [[[weekly], 1], [[mission, weekly], 2], [[mission, weekly, streak, { ...streak, id: 'extra' }], 3]]) {
+      const { page } = await open({ reading: BUSY, objectives: list });
+      const m = await page.evaluate(() => ({ rows: [...document.querySelectorAll('.objectives__row')].map((r) => Math.round(r.getBoundingClientRect().height)), chip: document.querySelector('.objectives-card .chip').textContent, card: document.querySelector('.objectives-card').getBoundingClientRect().height, text: document.querySelector('.objectives-card').textContent }));
+      assert.equal(m.rows.length, rows, 'at most three rows');
+      assert.ok(m.rows.every((h) => h <= 64), `compact rows: ${m.rows}`);
+      assert.ok(m.card < 80 + rows * 70, `the card follows its content (${m.card}px)`);
+      if (rows === 1) { assert.match(m.text, /Pass 3 missions this week/); assert.match(m.text, /0\/3/); assert.doesNotMatch(m.text, /XP/); }
+      if (rows === 2) assert.match(m.text, /\+20 XP/);
+      if (rows === 3) { assert.equal(m.chip, '2 active'); assert.equal(await page.$$eval('.objectives__dot.is-done', (e) => e.length), 1); }
+      await page.close();
+    }
+    let { page } = await open({ reading: BUSY, objectives: [{ ...weekly, progress: { current: 3, total: 3 }, isDone: true }] });
+    assert.equal(await page.$eval('.objectives__fill', (el) => el.style.width), '100%');
+    assert.equal(await page.$$eval('.objectives__fill.is-done', (e) => e.length), 1);
+    assert.equal(await page.$$eval('.objectives__dot.is-done', (e) => e.length), 1);
+    await page.close();
+    ({ page } = await open({ reading: BUSY, objectives: [] }));
+    assert.equal(await page.$eval('.objectives__empty', (el) => el.textContent), 'No objectives right now. Check back soon.');
+    await page.close();
+  });
+
+  test('bottom cards keep their own height and Weekly Activity is compact when empty', async () => {
+    let { page } = await open({ reading: BUSY, days: week(0), objectives: [{ id: 'weekly-passes', label: 'Pass 3 missions this week', progress: { current: 0, total: 3 }, isDone: false }] });
+    let m = await page.evaluate(() => ({ chart: document.querySelector('.weekly-chart').getBoundingClientRect().height, weekly: [...document.querySelectorAll('.card')].find((c) => c.textContent.includes('Weekly Activity')).getBoundingClientRect().height, obj: document.querySelector('.objectives-card').getBoundingClientRect().height }));
+    assert.ok(m.chart <= 70, `empty chart is about 64 px (${m.chart})`);
+    assert.ok(m.weekly < 230, `no large blank area (${m.weekly})`);
+    assert.notEqual(Math.round(m.weekly), Math.round(m.obj), 'cards are not stretched to equal height');
+    assert.match(await page.$eval('.weekly-empty', (el) => el.textContent), /No activity yet this week/);
+    await page.close();
+    ({ page } = await open({ reading: BUSY, days: week(40) }));
+    m = await page.evaluate(() => document.querySelector('.weekly-chart').getBoundingClientRect().height);
+    assert.ok(m >= 150 && m <= 170, `with activity the chart is about 160 px (${m})`);
+    await page.close();
+  });
+
+  test('Next Mission: the tip line when all missions are cleared, the details when one is next', async () => {
+    let { page } = await open({ reading: { ...BUSY, nextMission: { state: 'cleared', suggestion: null } } });
+    assert.match(await page.$eval('#next', (el) => el.textContent), /Review any module to earn more badges\./);
+    await page.close();
+    ({ page } = await open({ reading: { ...BUSY, nextMission: { state: 'open', moduleId: 'm1', moduleNumber: 1, moduleTitle: 'M1', missionId: 'x9', level: 2, title: 'Spot the pest', practices: 'Insect pests', xp: 100 } } }));
+    const text = await page.$eval('#next', (el) => el.textContent);
+    assert.match(text, /Module 1, Level 2/);
+    assert.match(text, /100 XP/);
     await page.close();
   });
 });

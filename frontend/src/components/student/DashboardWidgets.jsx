@@ -136,26 +136,40 @@ export function LeaderboardPreview({ board, studentId, index = 0 }) {
   );
 }
 
+/** Up to three objectives as compact rows. Only what the system already gives; nothing is made up. */
 export function ActiveObjectives({ objectives, index = 0 }) {
+  const shown = objectives.slice(0, 3);
+  const active = shown.filter((objective) => !objective.isDone).length;
   return (
-    <Card title="Active Objectives" icon="target" className="anim-fade-up" style={{ '--i': index }}>
-      {objectives.length === 0 ? (
-        <EmptyState icon="check-circle" title="All caught up" />
+    <Card
+      title="Active Objectives"
+      icon="target"
+      className="anim-fade-up objectives-card"
+      style={{ '--i': index }}
+      actions={shown.length > 0 ? <span className="chip">{active} active</span> : null}
+    >
+      {shown.length === 0 ? (
+        <p className="objectives__empty" role="status">No objectives right now. Check back soon.</p>
       ) : (
         <ul className="objectives">
-          {objectives.map((objective, i) => {
+          {shown.map((objective, i) => {
+            const { progress } = objective;
+            const percent = progress?.total ? Math.round((progress.current / progress.total) * 100) : objective.isDone ? 100 : 0;
             const content = (
               <>
                 <span className={`objectives__dot ${objective.isDone ? 'is-done' : ''} ${objective.isLocked ? 'is-locked' : ''}`}>
                   <Icon name={objective.isDone ? 'check' : objective.isLocked ? 'lock' : 'target'} size={13} strokeWidth={2.6} />
                 </span>
-                <span className="objectives__label">
-                  {objective.label}
-                  {objective.progress && (
-                    <small> ({objective.progress.current}/{objective.progress.total})</small>
+                <span className="objectives__main">
+                  <span className="objectives__label">{objective.label}</span>
+                  {progress && (
+                    <span className="objectives__bar" role="progressbar" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.current} aria-label={`${objective.label}: ${progress.current} of ${progress.total}`}>
+                      <span className={`objectives__fill ${objective.isDone ? 'is-done' : ''}`} style={{ width: `${percent}%` }} />
+                    </span>
                   )}
                 </span>
-                {objective.xpReward && <span className="objectives__xp">+{objective.xpReward} XP</span>}
+                {progress && <span className="objectives__count">{progress.current}/{progress.total}</span>}
+                {objective.xpReward ? <span className="objectives__xp">+{objective.xpReward} XP</span> : null}
               </>
             );
             const link = objective.missionId && !objective.isLocked && !objective.isDone
@@ -190,7 +204,7 @@ export function WeeklyActivityChart({ days, index = 0 }) {
       {total === 0 && (
         <p className="weekly-empty" role="status"><Icon name="sprout" size={16} /> No activity yet this week. Read a lesson or play a mission to start your streak.</p>
       )}
-      <div className="weekly-chart" role="list" aria-label={`XP earned over the last 7 days, ${total} total`}>
+      <div className={`weekly-chart${total === 0 ? ' weekly-chart--compact' : ''}`} role="list" aria-label={`XP earned over the last 7 days, ${total} total`}>
         {days.map((day, i) => (
           <div
             key={day.dayKey}

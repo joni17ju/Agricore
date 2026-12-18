@@ -241,6 +241,7 @@ export function NextMissionCard({ next, index = 0 }) {
   return (
     <Card title="Next Mission" icon="target" className="anim-fade-up next-mission" style={{ '--i': index }}>
       <p className="next-mission__lock next-mission__lock--done"><Icon name="trophy" size={22} /> <span>Great job! All missions cleared.</span></p>
+      <p className="text-muted next-mission__line next-mission__tip"><Icon name="lightbulb" size={16} /> Review any module to earn more badges.</p>
       {next.suggestion && <p className="text-muted next-mission__line">Next up: Module {next.suggestion.moduleNumber}, {next.suggestion.title}.</p>}
       <Link className="next-mission__link touch-44" to="/student/leaderboard">See the leaderboard <Icon name="arrow-right" size={16} /></Link>
     </Card>
