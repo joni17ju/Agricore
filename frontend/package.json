@@ -14,7 +14,8 @@
     "check:plant-clinic-layout": "node scripts/check-plant-clinic-layout.mjs",
     "check:pest-id-layout": "node scripts/check-pest-id-layout.mjs",
     "check:entomology-photos": "node scripts/check-entomology-photos.mjs",
-    "fetch:entomology-photos": "node ../backend/scripts/fetch-entomology-photos.js"
+    "fetch:entomology-photos": "node ../backend/scripts/fetch-entomology-photos.js",
+    "check:plant-clinic-rendered": "node scripts/check-plant-clinic-rendered.mjs"
   },
   "dependencies": {
     "@react-spring/three": "^10.1.2",
