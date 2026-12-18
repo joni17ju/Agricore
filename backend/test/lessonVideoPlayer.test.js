@@ -58,7 +58,7 @@ describe('clean YouTube card', { skip: !CHROME }, () => {
 
   test('controls drive the player and the poster returns at the end', async () => {
     const tab = await page.tab();
-    const click = (text) => tab.$$eval('.watch-card__button', (buttons, label) => buttons.find((b) => b.innerText.trim().startsWith(label)).click(), text);
+    const click = (label) => tab.$eval(`.watch-card__controls [aria-label="${label}"]`, (b) => b.click());
     await tab.waitForSelector('.watch-card__poster');
     assert.equal(await tab.evaluate(() => window.made), 0);
     assert.equal(await tab.$$eval('iframe', (f) => f.length), 0);
@@ -72,15 +72,15 @@ describe('clean YouTube card', { skip: !CHROME }, () => {
     await tab.waitForFunction(() => document.body.innerText.includes('0:03 / 1:05'));
 
     await click('Pause');
-    await click('Replay');
+    await click('Replay from the start');
     await click('Mute');
-    await click('Sound off');
+    await click('Unmute');
     const calls = await tab.evaluate(() => window.calls);
     for (const call of ['pause', 'seek 0', 'mute', 'unmute']) assert.ok(calls.includes(call), call);
-    const small = await tab.$$eval('.watch-card__button', (b) => b.filter((x) => x.getBoundingClientRect().height < 48).length);
+    const small = await tab.$$eval('.watch-card__controls button', (b) => b.filter((x) => x.getBoundingClientRect().height < 43.5 || x.getBoundingClientRect().width < 43.5).length);
     assert.equal(small, 0);
     assert.equal(await tab.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0);
-    assert.equal(await tab.$$eval('.watch-card__button', (b) => b.some((x) => x.innerText.includes('Captions'))), false);
+    assert.equal(await tab.$$eval('.watch-card__button', (b) => b.some((x) => x.getAttribute('aria-label') === 'Captions')), false);
 
     await tab.evaluate(() => window.player.state(0));
     await tab.waitForSelector('.watch-card__poster');
@@ -109,7 +109,7 @@ createRoot(document.getElementById('root')).render(<WatchCard item={{ assetId: '
 
   test('our controls play, pause, seek and replay, and the poster returns', async () => {
     const tab = await page.tab();
-    const click = (label) => tab.$$eval('.watch-card__button', (buttons, text) => buttons.find((b) => b.innerText.trim().startsWith(text)).click(), label);
+    const click = (label) => tab.$eval(`.watch-card__controls [aria-label="${label}"]`, (b) => b.click());
     const video = () => tab.$eval('video', (v) => ({ paused: v.paused, time: v.currentTime, controls: v.controls, preload: v.preload }));
     await tab.waitForSelector('.watch-card__poster');
     assert.deepEqual(await video(), { paused: true, time: 0, controls: false, preload: 'none' });
@@ -123,7 +123,7 @@ createRoot(document.getElementById('root')).render(<WatchCard item={{ assetId: '
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
     await tab.waitForFunction(() => Math.round(document.querySelector('video').currentTime) === 2);
-    await click('Replay');
+    await click('Replay from the start');
     await tab.waitForFunction(() => !document.querySelector('video').paused);
     await tab.waitForSelector('.watch-card__poster', { timeout: 8000 });
     assert.equal((await video()).time, 0);

@@ -108,7 +108,7 @@ const frameText = fs.readFileSync(path.join(import.meta.dirname, '../../frontend
 if (!frameText.includes('<PlayerControls')) fail('PlayerFrame: must use the shared controls');
 if (!player.includes('Tap to load the video')) fail('YouTubePlayer: the click to load card is missing');
 for (const needed of ['What you will see:', 'Open the source', '{item.credit}']) if (!card.includes(needed)) fail(`WatchCard: "${needed}" is missing`);
-if (!style.includes('min-height: 48px')) fail('WatchCard: buttons must be 48 px');
+if (!style.includes('min-height: 48px') || !/width: 44px;\s*height: 44px;/.test(style)) fail('WatchCard: the bar must be 48 px high with 44 px buttons');
 for (const rule of style.match(/[^{}]*iframe[^{}]*\{[^}]*\}/g) ?? []) {
   if (/transform|scale|clip|margin|opacity|visibility|pointer-events|(?:top|left)\s*:\s*-|(?:width|height)\s*:\s*(?!100%)[0-9]/.test(rule.slice(rule.indexOf('{')))) fail(`watch-card.css: a rule changes or hides the video frame: ${rule.trim()}`);
 }

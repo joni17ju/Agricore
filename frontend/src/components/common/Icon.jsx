@@ -121,6 +121,11 @@ const PATHS = {
   wind: <path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8" />,
   mountain: <path d="m3 20 7-12 4 6 3-4 4 10H3Z" />,
   seedling: <><path d="M12 21v-8" /><path d="M12 13C12 9 9 6 4 6c0 4 3 7 8 7ZM12 11c0-3.5 3-6.5 8-6.5 0 4-3 6.5-8 6.5Z" /></>,
+  'volume-off': <><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4v-5Z" /><path d="m16 9.5 5 5M21 9.5l-5 5" /></>,
+  'volume-low': <><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4v-5Z" /><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5" /></>,
+  'volume-high': <><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4v-5Z" /><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18.5 6.5a7.5 7.5 0 0 1 0 11" /></>,
+  captions: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M10.5 10.5a2 2 0 1 0 0 3M16.5 10.5a2 2 0 1 0 0 3" /></>,
+  pip: <><rect x="3" y="5" width="18" height="14" rx="2" /><rect x="12" y="12" width="6" height="4" rx="1" /></>,
   medal: <><circle cx="12" cy="15" r="6" /><path d="M8 3h8l-2 6h-4L8 3ZM12 12v6M10 15h4" /></>,
 };
 

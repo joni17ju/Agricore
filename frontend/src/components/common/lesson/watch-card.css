@@ -49,32 +49,130 @@
 .watch-card__disc { display: grid; place-content: center; width: 4rem; height: 4rem; border-radius: 50%; background: #fff; color: #14532d; }
 .watch-card__failed { display: grid; place-content: center; padding: 1rem; text-align: center; }
 
-.watch-card__controls { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+/* The compact bar: one row of icon buttons (44 px touch area, 36 px circle), the position line below. */
+.watch-card__controls { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.watch-card__row { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; min-height: 48px; min-width: 0; }
+.watch-card__spacer { flex: 1 1 0; min-width: 0; }
 
-.watch-card__button {
+.watch-card__button,
+.watch-card__pill {
+  position: relative;
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  min-width: 7rem;
-  min-height: 48px;
-  padding: 0.5rem 1.25rem;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #166534;
+  font: inherit;
+  cursor: pointer;
+}
+.watch-card__disc-icon {
+  display: grid;
+  place-content: center;
+  width: 36px;
+  height: 36px;
   border: 2px solid #166534;
-  border-radius: 999px;
+  border-radius: 50%;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.watch-card__button:hover:not(:disabled) .watch-card__disc-icon { background: rgba(22, 101, 52, 0.12); }
+.watch-card__button[aria-pressed='true']:not(.is-primary) .watch-card__disc-icon { background: rgba(22, 101, 52, 0.16); }
+.watch-card__button.is-primary .watch-card__disc-icon { width: 44px; height: 44px; background: #166534; color: #fff; }
+.watch-card__button.is-primary:hover:not(:disabled) .watch-card__disc-icon { background: #14532d; }
+.watch-card__button:disabled,
+.watch-card__pill:disabled { opacity: 0.5; cursor: default; }
+
+/* The speed pill shows only the speed ('1x'). */
+.watch-card__speed { position: relative; flex: none; }
+.watch-card__pill {
+  width: auto;
+  min-width: 52px;
+  height: 44px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* The visible pill is 36 px; the button around it is the 44 px touch area. */
+.watch-card__pill-face { display: grid; place-content: center; min-width: 52px; height: 36px; padding: 0 0.75rem; border: 2px solid #166534; border-radius: 999px; box-sizing: border-box; }
+.watch-card__pill:hover:not(:disabled) .watch-card__pill-face,
+.watch-card__pill[aria-expanded='true'] .watch-card__pill-face { background: rgba(22, 101, 52, 0.12); }
+.watch-card__menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 5;
+  display: grid;
+  min-width: 96px;
+  padding: 4px;
+  border: 1px solid rgba(22, 101, 52, 0.35);
+  border-radius: 12px;
+  background: #fff;
+  color: #14301f;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+.watch-card__menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 8px;
   background: transparent;
   color: inherit;
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
+.watch-card__menu button:hover,
+.watch-card__menu button[aria-checked='true'] { background: #dcfce7; }
 
-.watch-card__button.is-primary { background: #166534; color: #fff; }
-.watch-card__button:disabled { opacity: 0.5; cursor: default; }
+/* Tooltips: hover and keyboard focus on devices that can hover; never on touch. */
+.watch-card__tip { display: none; }
+@media (hover: hover) {
+  .watch-card__button:hover .watch-card__tip,
+  .watch-card__button:focus-visible .watch-card__tip,
+  .watch-card__pill:hover .watch-card__tip,
+  .watch-card__pill:focus-visible .watch-card__tip {
+    position: absolute;
+    bottom: calc(100% + 4px);
+    left: 50%;
+    z-index: 6;
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    background: #10261a;
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .watch-card__tip.is-start { left: 0; transform: none; }
+  .watch-card__tip.is-end { left: auto; right: 0; transform: none; }
+  .watch-card__tip kbd { padding: 0 0.35rem; border-radius: 4px; background: rgba(255, 255, 255, 0.2); font: inherit; font-size: 0.8125rem; }
+  .watch-card__menu ~ * .watch-card__tip,
+  .watch-card__pill[aria-expanded='true'] .watch-card__tip { display: none; }
+}
+/* Shortcut hints are for desktop screens only. */
+@media (max-width: 899px) { .watch-card__tip kbd { display: none; } }
+
 .watch-card__scrub { display: flex; flex: 1 1 100%; align-items: center; gap: 0.75rem; min-width: 0; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
 .watch-card__scrub input { flex: 1; min-width: 0; height: 48px; accent-color: #166534; cursor: pointer; }
 
-.watch-card__button:focus-visible,
 .watch-card__poster:focus-visible,
+.watch-card__menu button:focus-visible,
+.watch-card__pill:focus-visible .watch-card__pill-face,
+.watch-card__button:focus-visible { outline: none; }
+.watch-card__button:focus-visible .watch-card__disc-icon { outline: 3px solid #f59e0b; outline-offset: 2px; }
 .watch-card a:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 .watch-card__poster:focus-visible { outline-offset: -5px; }
 
@@ -83,8 +181,6 @@
 
 @media (max-width: 480px) {
   .watch-card { padding: 0.75rem; }
-  .watch-card__controls { gap: 0.5rem; }
-  .watch-card__button { flex: 1 1 40%; min-width: 0; padding-inline: 0.75rem; }
 }
 
 /* The wrapper of screen and bar: what goes full screen or expanded. */
@@ -96,11 +192,8 @@
 .watch-card__stage.is-idle .watch-card__controls { opacity: 0; }
 .watch-card__stage.is-idle .watch-card__controls:has(:focus-visible) { opacity: 1; }
 
-.watch-card__speed,
-.watch-card__volume { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 48px; font-weight: 700; }
-.watch-card__speed select { min-height: 48px; padding: 0 0.75rem; border: 2px solid #166534; border-radius: 999px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-.watch-card__volume input { width: 7rem; height: 48px; accent-color: #166534; cursor: pointer; }
-.watch-card__speed select:focus-visible,
+.watch-card__volume { display: inline-flex; flex: 0 1 90px; align-items: center; min-width: 0; }
+.watch-card__volume input { width: 100%; min-width: 0; height: 44px; margin: 0; accent-color: #166534; cursor: pointer; }
 .watch-card__volume input:focus-visible,
 .watch-card__scrub input:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 .watch-card__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -122,10 +215,16 @@
 .watch-card__stage.is-expanded .watch-card__screen { flex: 1 1 auto; min-height: 0; aspect-ratio: auto; border-radius: 0; }
 .watch-card__stage.is-full .watch-card__button,
 .watch-card__stage.is-expanded .watch-card__button,
-.watch-card__stage.is-full .watch-card__speed select,
-.watch-card__stage.is-expanded .watch-card__speed select { border-color: #86efac; }
-.watch-card__stage.is-full .watch-card__button.is-primary,
-.watch-card__stage.is-expanded .watch-card__button.is-primary { background: #86efac; color: #0b1a12; }
+.watch-card__stage.is-full .watch-card__pill,
+.watch-card__stage.is-expanded .watch-card__pill { color: #86efac; }
+.watch-card__stage.is-full .watch-card__disc-icon,
+.watch-card__stage.is-expanded .watch-card__disc-icon,
+.watch-card__stage.is-full .watch-card__pill-face,
+.watch-card__stage.is-expanded .watch-card__pill-face { border-color: #86efac; }
+.watch-card__stage.is-full .watch-card__button.is-primary .watch-card__disc-icon,
+.watch-card__stage.is-expanded .watch-card__button.is-primary .watch-card__disc-icon { background: #86efac; color: #0b1a12; }
+.watch-card__stage.is-full .watch-card__scrub,
+.watch-card__stage.is-expanded .watch-card__scrub { color: #fff; }
 .watch-card__close {
   align-self: flex-end;
   display: inline-flex;
@@ -143,8 +242,12 @@
 }
 .watch-card__close:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 
-@media (max-width: 720px) {
+/* Phones use the device volume; the Mute button stays. Picture in picture is optional and hides on small phones. */
+@media (max-width: 639px) {
   .watch-card__volume { display: none; }
+}
+@media (max-width: 479px) {
+  .watch-card__pip { display: none; }
 }
 @media (max-width: 900px), (hover: none) {
   .watch-card__keys { display: none; }
@@ -152,10 +255,6 @@
 @media (max-width: 900px) and (orientation: portrait) {
   .watch-card__stage.is-full .watch-card__turn,
   .watch-card__stage.is-expanded .watch-card__turn { display: block; }
-}
-@media (max-width: 480px) {
-  .watch-card__speed { flex: 1 1 40%; justify-content: center; }
-  .watch-card__full { flex: 1 1 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .watch-card__controls { transition: none; }

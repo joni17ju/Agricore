@@ -87,7 +87,8 @@ describe('video frame with full screen', { skip: !CHROME }, () => {
     const tab = await page.tab({ width: 1366 });
     await started(tab);
     await tab.waitForFunction(() => document.body.innerText.includes('0:10 /'));
-    await tab.select('.watch-card__speed select', '1.5');
+    await tab.click('.watch-card__pill');
+    await tab.$$eval('[role="menuitemradio"]', (items) => items.find((i) => i.innerText.trim() === '1.5x').click());
     await tab.focus('.watch-card__button.is-primary');
     await press(tab, 'm');
     await press(tab, 'ArrowRight');
@@ -129,7 +130,7 @@ describe('video frame without full screen (expanded mode)', { skip: !CHROME }, (
     await tab.waitForFunction(() => !document.querySelector('.watch-card__stage.is-expanded'));
     assert.deepEqual(await box(tab, '.watch-card'), before, 'the card is back at its size');
     assert.equal(await tab.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0);
-    const small = await tab.$$eval('.watch-card__controls button, .watch-card__controls select', (b) => b.filter((x) => x.offsetParent && x.getBoundingClientRect().height < 48).length);
+    const small = await tab.$$eval('.watch-card__controls button', (b) => b.filter((x) => x.offsetParent && x.getBoundingClientRect().height < 43.5).length);
     assert.equal(small, 0);
     await tab.close();
   });

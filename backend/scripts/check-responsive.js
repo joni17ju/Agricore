@@ -209,6 +209,13 @@ async function startApp() {
     await applyClinicInstall(models.Mission, planClinicInstall({ module: mod2, lessons: lessons2, missions: missions2, levels: clinic.levels, lessonNumbers: clinic.lessonNumbers }));
   }
 
+  // The Watch and learn cards (the lesson videos), as on the live site: added to each lesson's media.
+  const watchCards = (await import('../content/animations.js')).default;
+  for (const card of watchCards) {
+    const mod = await models.Module.findOne({ moduleNumber: card.moduleNumber }).lean();
+    if (mod) await models.Lesson.updateOne({ moduleId: mod._id, lessonNumber: card.lessonNumber }, { $push: { mediaAssets: card.asset } });
+  }
+
   const web = await freePort();
   const { createApp } = await import('../app.js');
   const app = createApp({ corsOrigins: `http://127.0.0.1:${web}` });
@@ -334,6 +341,40 @@ async function checkDashboard(tab, width) {
   return out;
 }
 
+/** The compact video bar of the Watch and learn card: one row of icon buttons, 44 px targets, no sideways scroll. */
+async function checkWatchCard(tab, width) {
+  const out = [];
+  const found = await tab.waitForSelector('.watch-card__row', { timeout: 15000 }).then(() => true).catch(() => false);
+  if (!found) return [{ check: 'watch-card', detail: 'no Watch and learn card with the control bar on this lesson' }];
+  await tab.evaluate(() => document.querySelector('.watch-card')?.scrollIntoView({ block: 'center' }));
+  const m = await tab.evaluate(() => {
+    const row = document.querySelector('.watch-card__row');
+    const buttons = [...row.querySelectorAll('button')];
+    const boxes = buttons.map((b) => b.getBoundingClientRect());
+    const card = document.querySelector('.watch-card').getBoundingClientRect();
+    return {
+      count: buttons.length,
+      lines: new Set(boxes.map((b) => Math.round(b.top))).size,
+      small: boxes.filter((b) => b.height < 43.5 || b.width < 43.5).length,
+      unnamed: buttons.filter((b) => !b.getAttribute('aria-label')).length,
+      texts: buttons.map((b) => b.innerText.trim()).filter(Boolean),
+      over: row.scrollWidth - row.clientWidth,
+      outside: Math.max(...boxes.map((b) => b.right)) > card.right + 0.5,
+      height: Math.round(row.getBoundingClientRect().height),
+      volume: getComputedStyle(row.querySelector('.watch-card__volume') ?? document.body).display !== 'none' && Boolean(row.querySelector('.watch-card__volume')),
+    };
+  });
+  if (m.lines > 1) out.push({ check: 'watch-card', detail: `the video buttons wrap onto ${m.lines} lines` });
+  if (m.small) out.push({ check: 'watch-card', detail: `${m.small} video button(s) under 44 px` });
+  if (m.unnamed) out.push({ check: 'watch-card', detail: `${m.unnamed} video button(s) without an aria-label` });
+  if (m.texts.some((t) => t !== '1x')) out.push({ check: 'watch-card', detail: `a video button shows text: ${m.texts.join(', ')}` });
+  if (m.over > 0 || m.outside) out.push({ check: 'watch-card', detail: 'the video bar is wider than its card' });
+  if (m.height > 50) out.push({ check: 'watch-card', detail: `the video bar is ${m.height} px high (about 48)` });
+  if (width < 640 && m.volume) out.push({ check: 'watch-card', detail: 'the volume slider shows under 640 px' });
+  if (width >= 640 && !m.volume) out.push({ check: 'watch-card', detail: 'the volume slider is missing from 640 px' });
+  return out;
+}
+
 /** Student Performance: six tiles, the charts, the heatmap; a cell puts its level in the address. */
 async function checkPerformance(tab) {
   const out = [];
@@ -427,6 +468,8 @@ async function pageList(models) {
   const missions = await Mission.find().sort({ levelNumber: 1 }).lean();
   const clinicL1 = missions.find((m) => m.gameType === 'plant-clinic' && m.isPublished !== false);
   const m1 = modules.find((m) => m.moduleNumber === 1) ?? modules[0];
+  // The Module 2 lesson with a Watch and learn card (Disease Cycle).
+  const watchLesson = lessons.find((l) => String(l.moduleId) === String(modules.find((m) => m.moduleNumber === 2)?._id) && l.lessonNumber === 4);
   const l1 = lessons.find((l) => String(l.moduleId) === String(m1._id) && l.contentFormat === 'four-a') ?? lessons.find((l) => String(l.moduleId) === String(m1._id));
   const gameOf = (n) => {
     const mod = modules.find((m) => m.moduleNumber === n);
@@ -454,6 +497,7 @@ async function pageList(models) {
     { name: 'module', path: `/student/modules/${m1._id}`, as: S },
     { name: 'lesson-top', path: `/student/lessons/${l1._id}`, as: S },
     ...['activity', 'analysis', 'abstraction', 'application'].map((key) => ({ name: `lesson-${key}`, path: `/student/lessons/${l1._id}#${key}`, as: S, scrollTo: `#${key}` })),
+    { name: 'lesson-watch', path: watchLesson ? `/student/lessons/${watchLesson._id}` : null, as: S, watch: true, extraViewports: ['1366x768'] },
     { name: 'module-mission', path: `/student/modules/${m1._id}/mission`, as: S },
     ...[1, 2, 3, 4, 5].map((n) => ({ name: `game-module-${n}`, path: gameOf(n) ? `/student/missions/${gameOf(n)._id}/play` : null, as: S, game: true })),
     // A Plant Clinic card open in Closer Inspection: the leaf photo in the image inspector.
@@ -580,6 +624,7 @@ async function main() {
           }
           if (page.dashboard) findings.push(...(await checkDashboard(tab, width)));
           if (page.performance) findings.push(...(await checkPerformance(tab)));
+          if (page.watch) findings.push(...(await checkWatchCard(tab, width)));
           if (page.panel) findings.push(...(await checkPanel(tab, width)));
           if (page.studentDashboard) findings.push(...(await checkStudentDashboard(tab, width, height)));
         } catch (error) {

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Icon from '../Icon.jsx';
 import PlayerControls, { SPEEDS } from './PlayerControls.jsx';
 
-const IDLE_MS = 2500;
+const IDLE_MS = 3000;
 const fullscreenElement = () => document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
 /** Element full screen is missing on iPhone Safari: there we use the expanded mode. */
 export const canFullscreen = () => typeof document !== 'undefined'
@@ -115,6 +115,7 @@ export default function PlayerFrame({ title, children, controls }) {
     else if (key === 'm' && controls.onMute && controls.ready) controls.onMute();
     else if (event.key === 'ArrowLeft' && controls.ready) controls.onSeek(Math.max(0, controls.time - 5));
     else if (event.key === 'ArrowRight' && controls.ready) controls.onSeek(Math.min(controls.length || Infinity, controls.time + 5));
+    else if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && controls.onVolume && controls.ready) controls.onVolume(Math.min(1, Math.max(0, Math.round(((controls.muted ? 0 : controls.volume ?? 1) + (event.key === 'ArrowUp' ? 0.1 : -0.1)) * 10) / 10)));
     else if (key === ',' || key === '<') changeSpeed(-1);
     else if (key === '.' || key === '>') changeSpeed(1);
     else return;
@@ -143,7 +144,7 @@ export default function PlayerFrame({ title, children, controls }) {
       {children}
       {big && <p className="watch-card__turn" role="note">Turn your phone sideways for a bigger picture.</p>}
       <PlayerControls {...controls} full={big} onFullscreen={toggleFullscreen} />
-      <p className="watch-card__keys">Keyboard shortcuts: Space or K play, F full screen, M mute, arrows skip 5 seconds, comma and period change speed, Esc exits.</p>
+      <p className="watch-card__keys">Keyboard shortcuts: Space or K play, F full screen, M mute, left and right arrows skip 5 seconds, up and down arrows change the volume, comma and period change speed, Esc exits.</p>
     </div>
   );
 }
