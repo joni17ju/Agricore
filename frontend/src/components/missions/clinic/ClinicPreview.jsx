@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react';
-import { applyToolUse, checkClinicMark, clinicRules, hintFor, publicClinic, spotHintFor, submitClinicPage, submittedPages } from '../../../utils/plantClinic.js';
+import { applyToolUse, clinicRules, hintFor, publicClinic, submitClinicPage, submittedPages } from '../../../utils/plantClinic.js';
 import PlantClinicGame from './PlantClinicGame.jsx';
 
 /**
@@ -25,19 +25,6 @@ export default function ClinicPreview({ mission, onComplete, ...rest }) {
       if (!h) throw new Error('There is nothing left to hint at.');
       record.current = { ...record.current, hints: record.current.hints + 1, hinted: [...record.current.hinted, h.plantId] };
       return { ...h, hintsLeft: rules.hintsPerLevel - record.current.hints };
-    },
-    spotHint: async (plantId) => {
-      const rules = clinicRules(draft);
-      if (record.current.hints >= rules.hintsPerLevel) throw new Error('No hints left in this level.');
-      const h = spotHintFor(draft, record.current, plantId);
-      if (!h.ok) throw new Error(h.error);
-      record.current = { ...record.current, hints: record.current.hints + 1, spotHints: [...(record.current.spotHints ?? []), h.key] };
-      return { plantId, spot: h.spot, text: h.text, hintsLeft: rules.hintsPerLevel - record.current.hints };
-    },
-    mark: async (plantId, mark) => {
-      const r = checkClinicMark(draft, record.current, plantId, mark);
-      if (!r.ok) throw new Error(r.error);
-      return { plantId, result: r.result };
     },
     page: async (plantId, page) => {
       const r = submitClinicPage(draft, record.current, plantId, page);

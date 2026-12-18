@@ -5,19 +5,23 @@ import Icon from '../../common/Icon.jsx';
 import CoachTour from '../ipmfarm/CoachTour.jsx';
 import { useMissionSound } from '../sound/MissionSound.jsx';
 import { CharacterBadge } from '../scenario/Characters.jsx';
-import { clinicHint, clinicMarkCheck, clinicPageSubmit, clinicState, clinicToolUse, getClinicResult } from '../../../services/missionService.js';
+import { clinicHint, clinicPageSubmit, clinicState, clinicToolUse, getClinicResult } from '../../../services/missionService.js';
 import ClinicResultPanel from './ClinicResultPanel.jsx';
 import { NO_REQUEST, clinicProgress, legacyUnmatched, pageMissing } from '../../../utils/plantClinic.js';
 import { Greenhouse, MicroscopeView, PottedPlant, RootsView, ViewPhoto } from './clinicArt.jsx';
 import Book, { ClosedBook } from './Book.jsx';
 import RequestsBar, { Bell, RequestList, byStatus } from './Notifications.jsx';
 import ZoomScope from './ZoomScope.jsx';
+import { flyToJournal } from './journalFly.js';
 import { useClinicLayout, useDialog, useShelfFit } from './clinicLayout.js';
 import { PRACTICE_ID, PRACTICE_PLANT, PRACTICE_REQUEST, buildClinicTour, practiceAnswers, practiceTool, readClinicTour, rememberClinicTour, stripPractice } from './clinicTour.js';
 import './clinic.css';
 import './coachTour.css';
 
 /** The five plant-pathology tools. */
+/** The observation card's heading for a tool ("Bean A · Leaf"). */
+const NOTE_HEAD = { scope: 'Leaf', stem: 'Stem and roots' };
+
 const TOOLS = [
   { id: 'scope', label: 'Closer Inspection', short: 'Zoom', icon: 'zoom-in', sound: 'whir' },
   { id: 'stem', label: 'Stem & Roots', short: 'Stem & Roots', icon: 'sprout', sound: 'cut' },
@@ -32,8 +36,6 @@ const serverApi = (attemptId, missionId, studentId) => ({
   result: () => getClinicResult({ studentId, missionId, attemptId }),
   tool: (plantId, tool) => clinicToolUse(attemptId, plantId, tool),
   hint: () => clinicHint(attemptId),
-  spotHint: (plantId) => clinicHint(attemptId, plantId),
-  mark: (plantId, mark) => clinicMarkCheck(attemptId, plantId, mark),
   page: (plantId, page) => clinicPageSubmit(attemptId, plantId, page),
   state: () => clinicState(attemptId),
 });
@@ -250,14 +252,14 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
   const [hintsLeft, setHintsLeft] = useState(saved?.hintsLeft ?? data.hintsPerLevel ?? 3);
   const [hinted, setHinted] = useState(saved?.hinted ?? null);
   const [busy, setBusy] = useState(false);
-  // The inspector's friendly line ("Great eye!") and the hint's pulse ring on the leaf.
-  const [feedback, setFeedback] = useState(null);
-  const [spotPulse, setSpotPulse] = useState(null);
   const scopeRef = useRef(null);
-  const markSeq = useRef(0);
   const [error, setError] = useState(null);
   const [anim, setAnim] = useState(0);
   const [flipKey, setFlipKey] = useState(0);
+  // The clue that just landed in the journal (its entry glows) and a counter for the badge pop.
+  const [fresh, setFresh] = useState(null);
+  const [landed, setLanded] = useState(0);
+  const [flying, setFlying] = useState(0); // clues still in the air: the badge counts them when they land
   const [sheet, setSheet] = useState(null); // tablets and phones: 'requests' | 'journal' | null (one at a time)
   const [popover, setPopover] = useState(null); // desktop: { focus } while the requests popover is open
   const [menuOpen, setMenuOpen] = useState(false);
@@ -404,8 +406,9 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
   runToolRef.current = runTool;
   const lockPageRef = useRef(null);
 
-  const pinClue = () => {
+  const pinClue = (event) => {
     if (!clue || !plant) return;
+    if ((pages[plant.id]?.clues ?? []).some((c) => c.tool === clue.tool)) return;
     ensurePage(plant.id);
     setPages((p) => {
       const pg = p[plant.id] ?? { clues: [], marks: [] };
@@ -415,71 +418,15 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
     setBookPage(plant.id);
     setFlipKey((k) => k + 1);
     sound.scribble();
-  };
-
-  const sayLeaf = (text, tone, at = null) => setFeedback({ text, tone, key: Date.now(), x: at?.x, y: at?.y });
-  const setMarks = (marks, how, mark) => {
-    ensurePage(plant.id);
-    setPages((p) => ({ ...p, [plant.id]: { ...(p[plant.id] ?? { clues: [] }), marks } }));
-    if (how !== 'add') {
-      sound.click();
-      return;
-    }
-    sound.drop();
-    // Friendly feedback on the new circle (it does not change the score). Not for the practice plant.
-    if (!mark || !api.mark || plant.id === PRACTICE_ID) return;
-    const seq = ++markSeq.current;
-    const id = plant.id;
-    api.mark(id, mark).then((r) => {
-      if (seq !== markSeq.current) return;
-      if (r.result === 'found') {
-        sayLeaf('Great eye! That is a sick spot.', 'good', mark);
-        sound.chime();
-        scopeRef.current?.zoomTo(mark.x, mark.y, Math.max(mark.zoom, 1.5));
-      } else if (r.result === 'closer') {
-        sayLeaf('Something is there. Zoom in closer and circle it again.', 'near');
-        sound.tick();
-        scopeRef.current?.zoomTo(mark.x, mark.y, Math.max(mark.zoom, 2.5));
-      } else {
-        sayLeaf('Almost, look again. Tap the circle to take it away.', 'miss');
-        sound.tick();
-      }
-    }).catch(() => {});
-  };
-
-  /** The hint in Closer Inspection: one of the level's hints, it shows where to look on this leaf. */
-  const askSpotHint = async () => {
-    if (!plant || busy || hintsLeft <= 0 || submitted || tour || !api.spotHint || plant.id === PRACTICE_ID) return;
-    setBusy(true);
-    try {
-      const r = await api.spotHint(plant.id);
-      setHintsLeft(r.hintsLeft);
-      sound.alert();
-      sayLeaf(r.text, 'hint');
-      if (r.spot) {
-        setSpotPulse({ ...r.spot, key: Date.now() });
-        scopeRef.current?.zoomTo(r.spot.x, r.spot.y, r.spot.zoom > 1 ? 2.5 : 1.5);
-      }
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
+    const pinned = { plantId: plant.id, tool: clue.tool, key: Date.now() };
+    setFlying((n) => n + 1);
+    flyToJournal({ from: event?.currentTarget ?? null, text: clue.text, calm, onLand: () => { setFlying((n) => Math.max(0, n - 1)); setFresh(pinned); setLanded((n) => n + 1); } });
   };
   useEffect(() => {
-    if (!spotPulse) return undefined;
-    const t = window.setTimeout(() => setSpotPulse(null), 3000);
+    if (!fresh) return undefined;
+    const t = window.setTimeout(() => setFresh(null), 1800);
     return () => window.clearTimeout(t);
-  }, [spotPulse]);
-  useEffect(() => {
-    if (!feedback) return undefined;
-    const t = window.setTimeout(() => setFeedback(null), 3200);
-    return () => window.clearTimeout(t);
-  }, [feedback]);
-  useEffect(() => {
-    setFeedback(null);
-    setSpotPulse(null);
-  }, [selected, tool]);
+  }, [fresh]);
 
   const changePage = (id, next) => {
     if (submitted) return;
@@ -822,12 +769,6 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
       if (selected !== PRACTICE_ID) pick(PRACTICE_ID);
       window.setTimeout(() => runToolRef.current?.(TOOLS.find((t) => t.id === id)), 30);
     },
-    marks: (id) => pages[id]?.marks ?? [],
-    addMark: (id, mark) => {
-      if (tool !== 'scope') setTool('scope');
-      ensurePage(id);
-      setPages((p) => ({ ...p, [id]: { ...(p[id] ?? { clues: [] }), marks: [...(p[id]?.marks ?? []), mark] } }));
-    },
     clueCount: (id) => (pages[id]?.clues ?? []).length,
     pin: () => pinClue(),
     bookOpen: journalShown,
@@ -859,11 +800,11 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
 
   // Shelf badges: "Diagnosed" once the page is submitted, "Examined" before.
   const stateOf = (id) => (pages[id]?.locked ? 'diagnosed' : order.includes(id) ? 'examined' : null);
-  const marks = plant ? pages[plant.id]?.marks ?? [] : [];
+  const clueTotal = Math.max(0, Object.values(pages).reduce((n, pg) => n + (pg?.clues ?? []).length, 0) - flying);
   const inBook = clue && (pages[clue.plantId]?.clues ?? []).some((c) => c.tool === clue.tool);
   const toggleSheet = (name) => setSheet((s) => (s === name ? null : name));
   const bookProps = {
-    data: tour ? { ...data, requests } : data, plants, pages, order, page: bookPage, onPage: goPage, onChange: changePage, statusOf, flipKey,
+    data: tour ? { ...data, requests } : data, plants, pages, order, page: bookPage, onPage: goPage, onChange: changePage, statusOf, flipKey, fresh,
     onSubmitPage: askSubmit, canFinish: requestsDone && !tour, onFinish: askFinish, finishing, results, done: submitted,
     onShowResult: results ? () => setPanelOpen(true) : null, lockedRequest, onAmend: amendPage, sending,
   };
@@ -928,7 +869,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
               )}
               {plant && tool === 'scope' && (
                 <div className="pc-table is-scope" key={`${plant.id}-scope-${anim}`} data-tour="stage">
-                  <ZoomScope ref={scopeRef} plant={plant} photo={plant.leafShot ?? null} waiting={Boolean(plant.leafPhoto && !plant.leafShot && busy)} marks={marks} onMarks={setMarks} disabled={submitted || Boolean(pages[plant.id]?.locked)} feedback={feedback} pulse={spotPulse} onHint={plant.id === PRACTICE_ID || !api.spotHint ? null : askSpotHint} hintsLeft={hintsLeft} hintPenalty={data.hintPenalty} hintBusy={busy || Boolean(tour)} />
+                  <ZoomScope ref={scopeRef} plant={plant} photo={plant.leafShot ?? null} waiting={Boolean(plant.leafPhoto && !plant.leafShot && busy)} />
                 </div>
               )}
               {plant && tool !== 'scope' && (
@@ -948,16 +889,15 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
             </div>
             {/* The observation note: beside or under the stage, never over the plant */}
             <div className="pc-note" aria-label="Observation note" data-tour="note">
-              {plant && <p className="pc-note__head"><strong>{plant.tag}</strong>{clue && !error ? <span> · {TOOLS.find((t) => t.id === clue.tool)?.label}</span> : null}</p>}
+              {plant && <p className="pc-note__head"><strong>{plant.tag}</strong>{clue && !error ? <span> · {NOTE_HEAD[clue.tool] ?? TOOLS.find((t) => t.id === clue.tool)?.label}</span> : null}</p>}
               <div className="pc-note__body">
                 {error && <p className="pc-note__error" role="alert"><Icon name="alert" size={14} /> {error}</p>}
                 {!error && !clue && <p className="pc-muted">{plant ? 'Choose a tool to examine this plant.' : 'Pick a plant first.'}</p>}
                 {!error && clue && <p className={`pc-note__text ${clue.neutral ? 'is-neutral' : ''}`}>{clue.text}</p>}
-                {!error && clue?.tool === 'scope' && <p className="pc-muted pc-note__tip">Tap the leaf to put a red circle on each symptom. Zoom in: some only show up close.</p>}
               </div>
               {!error && clue && (
                 <button type="button" className="pc-pin" onClick={pinClue} disabled={submitted || inBook || Boolean(pages[clue.plantId]?.locked)} data-own-sound>
-                  <Icon name={inBook ? 'check' : 'plus'} size={16} /> {inBook ? 'In the journal' : 'Add to journal'}
+                  <Icon name={inBook ? 'check' : 'plus'} size={16} /> {inBook ? 'Added' : 'Add to journal'}
                 </button>
               )}
             </div>
@@ -971,7 +911,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
           <RequestsBar requests={requests} statusOf={statusOf} featured={featured} onSeeAll={(focus) => setPopover({ focus })} pulse={pulse} />
           {bookOpen
             ? <Book {...bookProps} onClose={() => { setBookOpen(false); sound.flip(); }} />
-            : <ClosedBook count={order.length} onOpen={() => { setBookOpen(true); sound.flip(); }} />}
+            : <ClosedBook count={order.length} pop={landed} onOpen={() => { setBookOpen(true); sound.flip(); }} />}
         </aside>
       )}
 
@@ -982,8 +922,8 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
             <span className="pc-dockbtn__icon"><Bell count={openRequests} pulse={pulse} /></span>
             <span className="pc-dockbtn__label">Requests</span>
           </button>
-          <button type="button" className={`pc-dockbtn ${sheet === 'journal' ? 'is-on' : ''}`} onClick={() => { toggleSheet('journal'); sound.flip(); }} aria-haspopup="dialog" aria-expanded={sheet === 'journal'} data-tour="book" aria-label={`Journal: ${order.length} plant page${order.length === 1 ? '' : 's'}`}>
-            <span className="pc-dockbtn__icon"><Icon name="book" size={20} />{order.length > 0 && <span className="pc-topbtn__n" aria-hidden="true">{order.length}</span>}</span>
+          <button type="button" className={`pc-dockbtn ${sheet === 'journal' ? 'is-on' : ''}`} onClick={() => { toggleSheet('journal'); sound.flip(); }} aria-haspopup="dialog" aria-expanded={sheet === 'journal'} data-tour="book" data-journal-target="" aria-label={`Journal: ${clueTotal} clue${clueTotal === 1 ? '' : 's'} on ${order.length} plant page${order.length === 1 ? '' : 's'}`}>
+            <span className="pc-dockbtn__icon"><Icon name="book" size={20} />{clueTotal > 0 && <span key={landed} className={`pc-topbtn__n${landed ? ' is-pop' : ''}`} aria-hidden="true">{clueTotal}</span>}</span>
             <span className="pc-dockbtn__label">Journal</span>
           </button>
         </nav>

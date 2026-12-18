@@ -258,40 +258,6 @@ const cleanMarks = (marks) => arr(marks)
   .map((m) => ({ x: Number(m.x), y: Number(m.y), zoom: Number.isFinite(Number(m.zoom)) ? clamp(Math.round(Number(m.zoom) * 10) / 10, 1, 20) : 1 }));
 
 /**
- * One circle on a leaf, checked for the inspector's friendly feedback:
- * 'found' (on a symptom, at its zoom or closer), 'closer' (on a symptom, zoom
- * in more) or 'miss'. Only after Closer Inspection was used on that plant.
- * It changes nothing: the page is still scored from its marks as before.
- */
-export function checkClinicMark(data, record, plantId, mark) {
-  const plant = plantById(data, String(plantId ?? ''));
-  if (!plant) return { ok: false, error: 'This plant is not in the level.' };
-  if (!record?.seen?.[`${plant.id}:scope`]) return { ok: false, error: 'Use Closer Inspection on this plant first.' };
-  const m = cleanMarks([mark])[0];
-  if (!m) return { ok: false, error: 'That mark is not on the leaf.' };
-  const on = spotsOf(plant).filter((s) => onSpot(s, m));
-  if (on.some((s) => m.zoom >= spotMinZoom(s) - 0.01)) return { ok: true, result: 'found' };
-  return { ok: true, result: on.length ? 'closer' : 'miss' };
-}
-
-/**
- * A spot hint for one plant's leaf: where to look (the next symptom not
- * hinted yet), or no spot when the leaf shows none. It is one of the level's
- * hints, with the same cost as the plant hint. Only after Closer Inspection.
- */
-export function spotHintFor(data, record, plantId) {
-  const plant = plantById(data, String(plantId ?? ''));
-  if (!plant) return { ok: false, error: 'This plant is not in the level.' };
-  if (!record?.seen?.[`${plant.id}:scope`]) return { ok: false, error: 'Use Closer Inspection on this plant first.' };
-  const spots = spotsOf(plant);
-  if (!spots.length) return { ok: true, key: `${plant.id}:none`, spot: null, text: 'Look all over the leaf. Not every leaf has a sick spot.' };
-  const done = new Set(record?.spotHints ?? []);
-  const s = spots.find((x) => !done.has(`${plant.id}:${x.id}`)) ?? spots[0];
-  const r = Math.max(num(s.rx, num(s.r, 8)), num(s.ry, num(s.r, 8)));
-  return { ok: true, key: `${plant.id}:${s.id}`, spot: { x: num(s.x, 50), y: num(s.y, 50), r, zoom: spotMinZoom(s) }, text: spotMinZoom(s) > 1 ? 'Look here, and zoom in close.' : 'Look here.' };
-}
-
-/**
  * Refuses journals that are not finished or not well formed: every client
  * request answered by exactly one page, each with a status, a cause and a
  * disease; only this level's plants and answer ids.
@@ -452,6 +418,16 @@ export function clinicReady(data, record) {
   return clinicProgress(data, submittedPages(record)).done;
 }
 
+/**
+ * A leaf that was looked at closely (Closer Inspection used on the plant):
+ * the student observes the symptoms, so every real symptom counts as found.
+ * Pages saved before observing replaced tapping still score from their marks.
+ */
+function observedFindings(plant) {
+  const real = findingsOf(plant);
+  return { found: real.map((f) => f.spot), wrong: 0, required: real.filter((f) => f.required !== false).map((f) => f.spot) };
+}
+
 /** Which real symptoms of a plant the marks found (inside the spot, at or above its magnification). */
 function markedFindings(plant, marks) {
   const real = findingsOf(plant);
@@ -517,7 +493,7 @@ export function scoreClinic(data, answers, record) {
     const plant = plantById(data, id);
     if (!plant) continue;
     const marks = scoped(id) ? cleanMarks(pg?.marks) : [];
-    const m = markedFindings(plant, marks);
+    const m = marks.length ? markedFindings(plant, marks) : scoped(id) ? observedFindings(plant) : markedFindings(plant, []);
     marksByPlant[id] = m;
     wrong += m.wrong;
   }

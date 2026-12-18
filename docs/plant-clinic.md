@@ -4,7 +4,7 @@ The Module 2 mission is a plant-clinic investigation game set in a sunny greenho
 
 1. Picks plants off the greenhouse shelves.
 2. Examines them with five tools.
-3. Circles symptoms with the zoom scope.
+3. Looks closely at each leaf with the zoom scope (observe only: nothing is tapped on the leaf).
 4. Fills in a page of the **clinic journal** (a book) per plant, matching each client to their plant, and **submits each page on its own**.
 
 A submitted page is locked and its client's request is crossed out. When the last client is crossed out, the level **completes by itself**: a short "All clients helped!" celebration, then the **result panel**.
@@ -137,7 +137,7 @@ It exits with code 1 if anything fails.
 
 | Tool | What it shows | Limit |
 |---|---|---|
-| Closer Inspection (Zoom) | A real leaf photo in the zoom viewer (1× to 4×). Drag to move, pinch, wheel, the + and - buttons or a double tap to zoom. Tap to put a red circle on a symptom; a fine symptom counts only from its `minZoom` (2×). | None |
+| Closer Inspection (Zoom) | A real leaf photo in the zoom viewer (1× to 4×), to observe only. Drag to move, pinch, wheel, the + and - buttons, Reset or a double tap to zoom. The observation card under the photo ("Bean A · Leaf: ...") gives the clue to pin with Add to journal. | None |
 | Stem & Roots | The cut stem and the roots (galls, brown strands, ooze, dry roots) | Per level (`toolLimits.stem`) |
 | Microscope | A micrograph view (from Level 3) | Per level (`toolLimits.microscope`) |
 | Field Notes | The field history: weather, spread, variety, what the farmer did | None |
@@ -159,10 +159,10 @@ The leaf photo shows in `ImageInspector` (`frontend/src/components/common/ImageI
 - One finger or the mouse drags the photo; two fingers pinch; the wheel zooms toward the pointer. Zoom goes from 1× to 4×.
 - A double tap switches between 1× and 2.5×. The +, - and Reset buttons are at least 44 px.
 - At 1× the photo covers the view and gives a little (elastic) when dragged; zoomed in, it can not be dragged past its edges.
-- Keys: arrows move, + and - zoom, 0 resets, Enter or Space circles the centre.
+- Keys: arrows move, + and - zoom, 0 resets.
 - Pointer events with `setPointerCapture`. Only the photo has `touch-action: none`, so the page still scrolls outside it.
-- A tap is a press that moves 6 px or less. A drag never circles.
-- The circles and the hint ring move and scale with the photo and are at least 44 px.
+- A drag always moves the photo; a tap does nothing on the leaf.
+- Nothing is drawn on the photo: no hotspots, no rings.
 - The first time, a hint says "Drag to move. Pinch or use + and - to zoom."
 - On phones the viewer is about 55 to 60 dvh tall.
 
@@ -170,9 +170,8 @@ Why the old lens did not drag: it clamped its centre with `half = 50 / zoom`, wh
 
 ## Feedback
 
-- Each card has a one-line goal over the photo: "Find the sick spot on the leaf. Tap it to circle it."
-- A circle is checked by the server (`POST /missionAttempts/:id/clinic/mark`, which saves nothing and changes no score). The answer is "Great eye!" (the photo zooms in gently and a soft chime plays), "zoom in closer" or "Almost, look again". Sounds follow the mute switch.
-- A small burst of leaves celebrates a find. Reduced motion turns it off.
+- There is no goal line over the photo and no "find the spots" hint.
+- "Add to journal": the clue chip flies into the journal (on phones into the Journal button), the journal bounces, its clue counter pops and the new entry glows; the button turns to "Added". With reduced motion only the entry glows. Sounds follow the mute switch.
 - A row of leaf icons in the top bar shows how many requests are diagnosed.
 - The result panel shows "Leaves you got right": the leaf photos of the pages that were all right.
 - No timers or lives, unlimited tries. Scoring did not change.
@@ -495,7 +494,7 @@ A level's score (0 to 100, pass mark 70) is made of:
 | Right disease | 20 |
 | Healthy or sick calls on every page | 10 |
 | Symptoms ticked on the clients' plants | 10 |
-| Symptoms circled on the clients' plants | 25 |
+| Symptoms observed on the clients' plants (Closer Inspection used on the plant; pages saved before 2026-12-18 score from their circles) | 25 |
 | Using the tools efficiently (`toolPar`) | 10 |
 
 The first three parts are averaged over the clients. The cause and disease count for the plant the student matched to the client.

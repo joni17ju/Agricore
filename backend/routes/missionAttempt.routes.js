@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { checkLabellingRound, clinicHintRoute, clinicMarkRoute, clinicPageRoute, clinicResultRoute, clinicStateRoute, createMissionAttempt, hintLabellingRound, listMissionAttempts, startMissionAttempt, clinicToolRoute, pestActRoute, pestTimerRoute } from '../controllers/missionAttempt.controller.js';
+import { checkLabellingRound, clinicHintRoute, clinicPageRoute, clinicResultRoute, clinicStateRoute, createMissionAttempt, hintLabellingRound, listMissionAttempts, startMissionAttempt, clinicToolRoute, pestActRoute, pestTimerRoute } from '../controllers/missionAttempt.controller.js';
 import { requireAuth, requireSelfOrStaff } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 
@@ -21,7 +21,6 @@ router.post('/missionAttempts/:attemptId/hint', requireAuth, checkLimit, hintLab
 // Plant Clinic: each tool use and hint is answered and counted by the server.
 router.post('/missionAttempts/:attemptId/clinic/tool', requireAuth, checkLimit, clinicToolRoute);
 router.post('/missionAttempts/:attemptId/clinic/hint', requireAuth, checkLimit, clinicHintRoute);
-router.post('/missionAttempts/:attemptId/clinic/mark', requireAuth, checkLimit, clinicMarkRoute);
 router.post('/missionAttempts/:attemptId/clinic/page', requireAuth, checkLimit, clinicPageRoute);
 router.get('/missionAttempts/:attemptId/clinic', requireAuth, checkLimit, clinicStateRoute);
 router.get('/missionAttempts/:attemptId/clinic/result', requireAuth, checkLimit, clinicResultRoute);

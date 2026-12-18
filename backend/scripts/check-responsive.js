@@ -555,13 +555,19 @@ async function checkClinicCard(tab, width, height) {
   await wait(400);
   const t1 = await tab.$eval('.ii__layer', (el) => el.style.transform);
   if (t0 === t1) out.push({ check: 'clinic-card', detail: 'a drag did not move the zoomed photo' });
-  // The goal line shows; a tap on the leaf puts a circle and gets a friendly answer.
-  const goal = await tab.$eval('.pc-say', (el) => el.textContent).catch(() => '');
-  if (!/sick spot/i.test(goal)) out.push({ check: 'clinic-card', detail: 'no goal line over the photo' });
+  // Observe only: a tap on the leaf adds nothing; the observation card has the clue and Add to journal.
   await tab.mouse.click(cx, cy);
-  const said = await tab.waitForFunction(() => /great eye|almost|closer/i.test(document.querySelector('.pc-say')?.textContent ?? ''), { timeout: 5000 }).then(() => true).catch(() => false);
-  if (!said) out.push({ check: 'clinic-card', detail: 'a tap on the leaf got no friendly answer' });
-  if (!(await tab.$('.pc-mark'))) out.push({ check: 'clinic-card', detail: 'a tap on the leaf put no circle' });
+  await wait(400);
+  if (await tab.$('.pc-mark, .ii-spot, .pc-say')) out.push({ check: 'clinic-card', detail: 'the leaf still has spots to tap or a find the spots line' });
+  const card = await tab.evaluate(() => {
+    const note = document.querySelector('.pc-note');
+    const pin = note?.querySelector('.pc-pin');
+    const r = pin?.getBoundingClientRect();
+    return { text: note?.querySelector('.pc-note__text')?.textContent ?? '', head: note?.querySelector('.pc-note__head')?.textContent ?? '', pin: pin?.textContent.trim() ?? '', h: r ? r.height : 0, inView: r ? r.bottom <= innerHeight + 1 && r.top >= 0 : false };
+  });
+  if (!card.text) out.push({ check: 'clinic-card', detail: 'no observation card under the leaf' });
+  if (!/Leaf/.test(card.head)) out.push({ check: 'clinic-card', detail: `the card heading does not say Leaf (${card.head})` });
+  if (!/Add to journal|Added/.test(card.pin) || card.h < 43.5) out.push({ check: 'clinic-card', detail: 'no Add to journal button of 44 px' });
   return out;
 }
 

@@ -87,11 +87,10 @@ export function SymptomLines({ pts, className = '' }) {
   );
 }
 
-/** The left page: the plant, its pinned clues and the red circles found with Closer Inspection (after the level: the symptoms missed, dashed). */
-function NotesPage({ plant, page, result, pts = null }) {
-  const marks = page.marks ?? [];
+/** The left page: the plant and its pinned clues (after the level: the leaf with any symptom missed, dashed). */
+function NotesPage({ plant, page, result, pts = null, fresh = null }) {
   const symptoms = result?.symptoms ?? [];
-  const showLeaf = marks.length > 0 || symptoms.length > 0;
+  const showLeaf = Boolean(result) && symptoms.length > 0;
   return (
     <div className="pc-page pc-page--left">
       <div className="pc-page__head">
@@ -101,7 +100,7 @@ function NotesPage({ plant, page, result, pts = null }) {
       <PottedPlant crop={plant.crop} look={plant.art.look} spots={plant.art.spots} className="pc-page__sketch" photo={plant.plantPhoto} />
       <h4>Clues</h4>
       {(page.clues ?? []).length ? (
-        <ul className="pc-clues">{page.clues.map((c, i) => <li key={i}><span className="pc-clues__tool">{TOOL_LABEL[c.tool] ?? c.tool}</span> {c.text}</li>)}</ul>
+        <ul className="pc-clues">{page.clues.map((c, i) => <li key={fresh?.tool === c.tool ? `${i}-${fresh.key}` : i} className={fresh?.tool === c.tool ? 'is-new' : undefined}><span className="pc-clues__tool">{TOOL_LABEL[c.tool] ?? c.tool}</span> {c.text}</li>)}</ul>
       ) : <p className="pc-muted">Use a tool, then “Add to journal” to pin its clue here.</p>}
       {showLeaf && (
         <figure className="pc-thumb">
@@ -113,14 +112,12 @@ function NotesPage({ plant, page, result, pts = null }) {
               zoom={20}
               photo={leafShot(plant.leafShot)}
               review={[
-                ...marks.map((m, i) => <circle key={`m${i}`} cx={m.x} cy={m.y} r="4" fill="none" stroke="#e0402f" strokeWidth="1.4" />),
                 ...(result ? symptoms.filter((s) => !s.found).map((s) => <ellipse key={s.spot} className="pc-missed" cx={s.x} cy={s.y} rx={(s.rx ?? s.r) + 3} ry={(s.ry ?? s.r) + 3} fill="none" stroke="#7a5a00" strokeWidth="1.2" strokeDasharray="2 1.5" />) : []),
               ]}
             />
           </div>
           <figcaption>
-            {marks.length} red circle{marks.length === 1 ? '' : 's'} from Closer Inspection
-            {result && symptoms.length > 0 && <> · found {symptoms.filter((s) => s.found).length} of {symptoms.length} symptoms{symptoms.some((s) => !s.found) ? ' (missed ones dashed)' : ''}</>}
+            {result && symptoms.length > 0 && <>Found {symptoms.filter((s) => s.found).length} of {symptoms.length} symptoms{symptoms.some((s) => !s.found) ? ' (missed ones dashed)' : ''}</>}
           </figcaption>
         </figure>
       )}
@@ -289,11 +286,11 @@ function SummaryPage({ data, plants, pages, order, statusOf, onPage, canFinish, 
 
 
 /** The closed book: a cover with the AgriCore sprout and shield and the page count. */
-export function ClosedBook({ count, onOpen }) {
+export function ClosedBook({ count, onOpen, pop = 0 }) {
   return (
-    <button type="button" className="pc-book-closed" onClick={onOpen} data-tour="book" aria-label={`Open the journal book (${count} plant page${count === 1 ? '' : 's'})`}>
+    <button type="button" className="pc-book-closed" onClick={onOpen} data-tour="book" data-journal-target="" aria-label={`Open the journal book (${count} plant page${count === 1 ? '' : 's'})`}>
       <span className="pc-book-closed__cover"><Sprout /></span>
-      <span className="pc-book-closed__count">{count}</span>
+      <span key={pop} className={`pc-book-closed__count${pop ? ' is-pop' : ''}`}>{count}</span>
       <span className="pc-book-closed__label">Journal</span>
       <Icon name="chevron-up" size={18} className="pc-book-closed__chev" />
     </button>
@@ -309,7 +306,7 @@ export function ClosedBook({ count, onOpen }) {
  * scrolls sideways.
  */
 export default function Book({
-  data, plants, pages, order, page, onPage, onChange, onClose, statusOf, flipKey,
+  data, plants, pages, order, page, onPage, onChange, onClose, statusOf, flipKey, fresh = null,
   onSubmitPage, canFinish, onFinish, finishing = false, results = null, onShowResult = null, lockedRequest, done = false, onAmend = null, sending = false,
 }) {
   const [todoOpen, setTodoOpen] = useState(false);
@@ -351,7 +348,7 @@ export default function Book({
   }
 
   return (
-    <section className="pc-book" aria-label="Journal book" data-tour="book">
+    <section className="pc-book" aria-label="Journal book" data-tour="book" data-journal-target="">
       <div className="pc-book__bar">
         <Sprout />
         <strong>Journal</strong>
@@ -379,7 +376,7 @@ export default function Book({
         <span className="pc-book__spine" aria-hidden="true" />
         <span className="pc-book__ribbon" aria-hidden="true" />
         {!plant && <SummaryPage data={data} plants={plants} pages={pages} order={order} statusOf={statusOf} onPage={onPage} canFinish={canFinish} onFinish={onFinish} finishing={finishing} results={results} onShowResult={onShowResult} />}
-        {plant && <NotesPage plant={plant} page={pg} result={result} pts={pts} />}
+        {plant && <NotesPage plant={plant} page={pg} result={result} pts={pts} fresh={fresh?.plantId === plant.id ? fresh : null} />}
         {plant && <FormPage data={data} plant={plant} page={pg} pages={pages} set={set} locked={locked} result={result} lockedRequest={lockedRequest} pts={pts} />}
       </div>
       <div className="pc-book__foot" data-tour="journal-foot">

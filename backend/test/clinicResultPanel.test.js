@@ -32,7 +32,8 @@ function journal({ wrong }) {
   }
   return pages;
 }
-const record = (pages) => ({ uses: { scope: 2 }, seen: Object.fromEntries(Object.keys(pages).map((id) => [`${id}:scope`, true])), hints: 0, pages });
+// With wrong answers the second client's leaf was never looked at closely either.
+const record = (pages, wrong = false) => ({ uses: { scope: 2 }, seen: Object.fromEntries(Object.keys(pages).filter((id) => !wrong || id !== L1.requests[1].answer.plantId).map((id) => [`${id}:scope`, true])), hints: 0, pages });
 const levelEnd = (passed) => ({
   primary: passed ? 'next' : 'retry',
   next: { label: 'Next level: Who Is the Culprit?', enabled: passed, to: '/student/missions/next/play', reason: passed ? null : 'Score 70 or more to unlock level 2.' },
@@ -58,7 +59,7 @@ after(async () => {
 
 async function render({ wrong, xp = 12, previousBest = null, levelXP = 12, detail = null }) {
   const pages = journal({ wrong });
-  const scored = scoreClinic(L1, { pages }, record(pages));
+  const scored = scoreClinic(L1, { pages }, record(pages, wrong));
   const passed = scored.score >= 70;
   const result = { score: scored.score, isPassed: passed, xpEarned: passed ? xp : 0, previousBest, levelXP, breakdown: scored.breakdown, levelEnd: levelEnd(passed) };
   const h = mods.react.createElement;

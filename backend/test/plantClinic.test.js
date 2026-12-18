@@ -296,8 +296,6 @@ describe('Plant Clinic tutorial', async () => {
     assert.match(c.text, /Practice clue/);
     assert.equal(tour.practiceTool('stem').visual, 'healthy');
     assert.equal(tour.practiceTool('microscope').visual, 'conidia-chain');
-    assert.ok(tour.practiceMarked([tour.practiceMark()]));
-    assert.ok(!tour.practiceMarked([{ ...tour.practiceMark(), zoom: 1 }]), 'the practice spot needs 2× like a real one');
   });
 
   test('nothing from the tutorial stays in the journal, the order or the clues', () => {
@@ -312,13 +310,13 @@ describe('Plant Clinic tutorial', async () => {
   test('every feature, in order; the microscope only where it exists; the "new in this level" tour', () => {
     const ids = (steps) => steps.map((s) => s.id);
     const full1 = tour.buildClinicTour({ level: 1, data: publicClinic(CONTENT.levels[0]), mode: 'full' });
-    assert.deepEqual(ids(full1), ['goal', 'requests', 'shelf', 'stage', 'tools', 'scope', 'mark', 'stem', 'notes', 'note', 'book', 'journal', 'fill', 'submit', 'crossed', 'finish', 'hint', 'score']);
+    assert.deepEqual(ids(full1), ['goal', 'requests', 'shelf', 'stage', 'tools', 'scope', 'look', 'stem', 'notes', 'note', 'book', 'journal', 'fill', 'submit', 'crossed', 'finish', 'hint', 'score']);
     const full3 = tour.buildClinicTour({ level: 3, data: publicClinic(CONTENT.levels[2]), mode: 'full' });
     assert.ok(ids(full3).includes('microscope'));
     assert.deepEqual(ids(tour.buildClinicTour({ level: 3, data: publicClinic(CONTENT.levels[2]), mode: 'new' })), ['new-intro', 'microscope']);
     assert.deepEqual(tour.buildClinicTour({ level: 2, data: publicClinic(CONTENT.levels[1]), mode: 'new' }), []);
     const handsOn = full1.filter((s) => s.wait).map((s) => s.id);
-    assert.deepEqual(handsOn, ['shelf', 'scope', 'mark', 'stem', 'note', 'book', 'journal', 'fill', 'submit']);
+    assert.deepEqual(handsOn, ['shelf', 'scope', 'stem', 'note', 'book', 'journal', 'fill', 'submit']);
     // The practice page answers the practice client, with the level's own lists; it never reaches the server.
     const practice = tour.practiceAnswers(publicClinic(CONTENT.levels[0]));
     assert.equal(practice.request, tour.PRACTICE_REQUEST.id);

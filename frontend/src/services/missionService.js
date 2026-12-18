@@ -148,14 +148,9 @@ export async function clinicToolUse(attemptId, plantId, tool) {
   return api.post(`/missionAttempts/${attemptId}/clinic/tool`, { plantId, tool });
 }
 
-/** A Plant Clinic hint: a plant worth examining, or with a plantId, where to look on its leaf. */
-export async function clinicHint(attemptId, plantId) {
-  return api.post(`/missionAttempts/${attemptId}/clinic/hint`, plantId ? { plantId } : {});
-}
-
-/** Friendly feedback for one circle on a leaf: { result: 'found' | 'closer' | 'miss' }. Changes nothing. */
-export async function clinicMarkCheck(attemptId, plantId, mark) {
-  return api.post(`/missionAttempts/${attemptId}/clinic/mark`, { plantId, x: mark.x, y: mark.y, zoom: mark.zoom });
+/** A Plant Clinic hint: a plant worth examining. */
+export async function clinicHint(attemptId) {
+  return api.post(`/missionAttempts/${attemptId}/clinic/hint`, {});
 }
 
 /** Error codes from the server that mean "this attempt can no longer be submitted". */

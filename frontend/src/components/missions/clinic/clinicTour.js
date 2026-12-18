@@ -38,7 +38,7 @@ export const DEMO_DATA = {
     diagnosis: { status: 'sick', cause: 'fungus', disease: 'practice', symptoms: [] },
     findings: [{ spot: 's1', name: 'Practice spot' }],
     tools: {
-      scope: 'A round brown spot with a yellow ring. At 1× the leaf looks almost healthy: zoom in to 2× to see the spot clearly, then tap it to put a red circle on it.',
+      scope: 'A round brown spot with a yellow ring. At 1× the leaf looks almost healthy: zoom in to 2× to see the spot clearly.',
       stem: { text: 'The cut stem is clean and green inside; white, healthy roots. (Practice clue.)', visual: 'healthy' },
       microscope: { text: 'Fungal threads and a few spores. (Practice clue.)', visual: 'conidia-chain' },
       notes: 'Rainy week; the spot appeared on an older leaf first. (Practice clue.)',
@@ -73,16 +73,6 @@ export function practiceTool(tool) {
   const r = applyToolUse(DEMO_DATA, { uses: {}, seen: {} }, PRACTICE_ID, tool);
   return r.ok ? { ...r.clue } : { text: 'Nothing unusual.', visual: null, neutral: true };
 }
-
-/** Whether a red circle sits on the practice spot at its magnification. */
-export function practiceMarked(marks = []) {
-  const s = DEMO_DATA.plants[0].art.spots[0];
-  return marks.some((m) => Math.hypot(m.x - s.x, m.y - s.y) <= s.r + 2 && m.zoom >= s.minZoom);
-}
-export const practiceMark = () => {
-  const s = DEMO_DATA.plants[0].art.spots[0];
-  return { x: s.x, y: s.y, zoom: s.minZoom };
-};
 
 /** The journal and records without anything from the tutorial. */
 export function stripPractice({ pages = {}, order = [], clues = {} } = {}) {
@@ -143,10 +133,7 @@ export function buildClinicTour({ level, data, mode }) {
       id: 'scope', target: 'tool-scope', title: 'Closer Inspection', text: 'The zoom scope shows a real leaf photo. Drag it, and zoom from 1× up to 4×. Some symptoms are too small to see until you zoom in, so a leaf can look healthy at first. It has no limit.',
       wait: { prompt: 'Press Zoom (Closer Inspection).', done: (c) => c.tool === 'scope' && c.selected === PRACTICE_ID, showMe: (c) => c.useTool('scope') },
     },
-    {
-      id: 'mark', target: 'scope', title: 'Circle the symptom', text: 'Choose 2× and tap the brown spot to put a red circle on it. A circle counts only at the magnification where the symptom shows. Circles on healthy tissue cost a few points.',
-      wait: { prompt: 'Zoom to 2× and tap the brown spot.', done: (c) => practiceMarked(c.marks(PRACTICE_ID)), showMe: (c) => c.addMark(PRACTICE_ID, practiceMark()) },
-    },
+    { id: 'look', target: 'scope', title: 'Look closely', text: 'Drag the leaf and zoom in to look at it closely. You do not tap anything on the leaf: what to notice is written on the observation card. Pin it with "Add to journal".' },
     {
       id: 'stem', target: 'tool-stem', title: 'Stem & Roots', text: 'Cut the stem and lift the plant: brown streaks inside or milky ooze point to a wilt, galls on the roots point to nematodes, dry soil points to water stress.',
       wait: { prompt: 'Open Stem & Roots.', done: (c) => c.tool === 'stem', showMe: (c) => c.useTool('stem') },
