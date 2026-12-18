@@ -3,7 +3,7 @@
  * and the mission-count checker can use it without a database.
  *
  * Rule: in a module whose own game is not decision-making, a published
- * decision-making level (a leftover "review scenario") is set unpublished.
+ * decision-making level (a leftover level of another game) is set unpublished.
  */
 const DECISION = 'decision-making';
 const published = (m) => m.isPublished !== false;

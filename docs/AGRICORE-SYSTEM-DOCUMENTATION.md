@@ -104,7 +104,7 @@ links. Modules and lessons are scoped to the syllabus assigned to the student's 
 | `/student/modules/:moduleId` – Module | Module cover/description, topic completion progress, lesson/topic cards, and the module mission summary. Empty modules explain that content is still being prepared. | `ModuleDetailPage`, `TopicCard`, `ModuleMissionCard`. | Student only; locked modules are refused in the UI and by student-scoped curriculum logic. |
 | `/student/lessons/:lessonId` – Lesson | Shared lesson document renderer for sanitized rich HTML, media assets, and theme; mission/progress side panel; previous/next topic navigation. | `LessonViewerPage`, `LessonDocument`, `LessonMissionPanel`. | Student only; lessons follow curriculum unlock state. |
 | `/student/missions` – Missions | One mission summary per module with level dots, score/progress, lock reason, and links to topics or the level map. | `MissionsPage`. | Student only. |
-| `/student/modules/:moduleId/mission` – Mission map | Shows main-game levels and any review-scenario levels in sequence, with locked/passed/attempted states and best scores. The mission unlocks after all module topics are finished; each next level depends on the preceding pass. | `ModuleMissionPage`, level map. | Student only. |
+| `/student/modules/:moduleId/mission` – Mission map | Shows every mission level on one path in play order, with locked/passed/attempted states and best scores. The mission unlocks after all module topics are finished; each next level depends on the preceding pass. | `ModuleMissionPage`, level map. | Student only. |
 | `/student/missions/:missionId/play` – Mission play | Full-screen intro, game scene, sound controls, pause/exit guard, result view, and restart/continue actions. It deliberately omits the normal sidebar while playing. | `MissionPlayPage`, game-specific components, `MissionResult`. | Student only; attempt/session ownership is enforced by the API. |
 | `/student/pest-dex` – Pest Dex | Pest discoveries and photo credits associated with the Module 3 identification experience. | `PestDexPage`, `PestDex`. | Student only. |
 | `/student/leaderboard` | Section-only rankings with Overall, This Week, and By Module tabs; module selector for module rankings; podium, table, rank, and XP explanation. | `LeaderboardPage`, `LeaderboardTable`, `Podium`. | Student only; backend scope is the student's own section. |
@@ -175,7 +175,7 @@ structured 4 A's content.
 ### Missions and learning games
 
 Missions are scored levels attached to lessons. The module mission map groups
-levels into the module's main game and optional review scenarios. Passing a
+levels into one path: the module's main game first, then any level of another game type. Passing a
 level unlocks the next level. Mission attempts can be replayed; XP is awarded
 incrementally according to the best score rather than repeatedly granting the
 entire reward for the same result.

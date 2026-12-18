@@ -5,7 +5,7 @@
  *
  * Each content level belongs to a lesson (lessonNumbers[n] for level n + 1).
  * It is installed on that lesson's next unused main-game level (missions of
- * the module's main game family; not the "Review scenarios" levels of another
+ * the module's main game family; not the levels of another
  * game type). The mission keeps its _id, lesson, level number and max XP, so
  * attempts, progress and XP stay linked; only gameType, scenarioData and
  * isPublished change. A lesson without a free main-game level gets a new one.

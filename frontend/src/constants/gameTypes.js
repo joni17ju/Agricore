@@ -97,7 +97,7 @@ export const GAME_FAMILIES = Object.freeze({
 /** A module's main game type: the manuscript's for Modules 1–5, the module's own for any added later. */
 export const moduleMainGameType = (module) => MANUSCRIPT_GAME_TYPES[module?.moduleNumber] ?? module?.gameType;
 
-/** Whether a mission level plays its module's main game (otherwise it is a "Review scenarios" level). */
+/** Whether a mission level plays its module's main game (otherwise it plays another game type; it is still a level on the same path). */
 export function isMainGameLevel(module, mission) {
   const main = moduleMainGameType(module);
   return (GAME_FAMILIES[main] ?? [main]).includes(missionGameType(module, mission));

@@ -23,7 +23,7 @@ function LevelStop({ level, module, index }) {
         {level.isPassed ? <Icon name="check" size={18} strokeWidth={3} /> : locked ? <Icon name="lock" size={15} /> : level.position}
       </span>
       <span className="level-stop__text">
-        <span className="level-stop__kicker">Level {level.position}{level.kind === 'review' ? ' · Review scenario' : ''}</span>
+        <span className="level-stop__kicker">Level {level.position}</span>
         <strong>{level.mission.scenarioData?.title ?? `Level ${level.position}`}</strong>
         <small>
           {GAME_TYPE_INFO[type]?.label ?? type} · {level.lesson.title}
@@ -34,7 +34,7 @@ function LevelStop({ level, module, index }) {
       </span>
     </>
   );
-  const className = `level-stop is-${level.state} ${level.kind === 'review' ? 'is-review' : ''} anim-fade-up`;
+  const className = `level-stop is-${level.state} anim-fade-up`;
   return (
     <li style={{ '--i': index }}>
       {locked ? (
@@ -75,12 +75,12 @@ export default function ModuleMissionPage() {
   if (entry.state === LESSON_STATE.LOCKED) {
     return <ErrorState error={{ status: 403, message: `Clear Module ${module.moduleNumber - 1} to unlock this module and its mission.` }} backTo="/student/missions" />;
   }
-  const main = mission.levels.filter((level) => level.kind === 'main');
+  // Every level is on one path, in play order.
+  const main = mission.levels;
   // Module 3's main levels are the photo Pest Identification game: name it (and offer the Pest Dex).
   const pestGame = main.some((level) => missionGameType(module, level.mission) === GAME_TYPES.PEST_ID);
   const shownType = pestGame ? GAME_TYPES.PEST_ID : mission.mainGameType;
   const info = GAME_TYPE_INFO[shownType];
-  const review = mission.levels.filter((level) => level.kind === 'review');
   const next = gated ? null : mission.levels.find((level) => !level.isPassed && level.state !== LESSON_STATE.LOCKED);
   const unfinished = entry.lessons.filter((lesson) => lesson.state !== LESSON_STATE.COMPLETED);
 
@@ -159,15 +159,6 @@ export default function ModuleMissionPage() {
               {main.map((level, i) => <LevelStop key={level.mission._id} level={gated ? { ...level, state: LESSON_STATE.LOCKED } : level} module={module} index={i} />)}
             </ol>
           </section>
-          {review.length > 0 && (
-            <section className="level-map level-map--review" aria-label="Review scenarios">
-              <h2 className="level-map__title"><Icon name="refresh" size={18} /> Review scenarios</h2>
-              <p className="text-sm text-muted">Extra levels that review the topics with another kind of game. They count toward the mission like every other level.</p>
-              <ol className="level-map__path">
-                {review.map((level, i) => <LevelStop key={level.mission._id} level={gated ? { ...level, state: LESSON_STATE.LOCKED } : level} module={module} index={main.length + i} />)}
-              </ol>
-            </section>
-          )}
         </>
       )}
     </div>

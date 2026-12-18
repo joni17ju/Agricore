@@ -412,7 +412,7 @@ export function buildIntro({ gameType, mission, lesson, totalLevels, moduleMissi
   if (!part) part = generic(d, ctx, gameType);
   const level = mission?.levelNumber ?? 1;
   return {
-    kicker: `Level ${level}${totalLevels ? ` of ${totalLevels}` : ''}${moduleMission?.kind === 'review' ? ' · Review' : ''} · ${ctx.lesson}`,
+    kicker: `Level ${level}${totalLevels ? ` of ${totalLevels}` : ''} · ${ctx.lesson}`,
     title: part.title || d.title || 'Mission',
     goal: short(part.goal),
     facts: part.facts ?? [],

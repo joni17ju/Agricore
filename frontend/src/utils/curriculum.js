@@ -68,8 +68,8 @@ export function missionSourceLesson(mission, lessonsById) {
 }
 
 /**
- * The module's one mission: its levels in play order (main game first, then
- * "Review scenarios"), each with the topic it belongs to.
+ * The module's one mission: its levels in play order (main game levels first,
+ * then any level that plays another game type), each with the topic it belongs to.
  */
 export function orderModuleMissionLevels(module, moduleLessons, missions) {
   const lessonById = new Map(moduleLessons.map((lesson) => [String(lesson._id), lesson]));
@@ -83,7 +83,7 @@ export function orderModuleMissionLevels(module, moduleLessons, missions) {
     .sort((a, b) => a.lesson.lessonNumber - b.lesson.lessonNumber || a.mission.levelNumber - b.mission.levelNumber);
   const main = all.filter((x) => isMainGameLevel(module, x.mission));
   const review = all.filter((x) => !isMainGameLevel(module, x.mission));
-  return [...main.map((x) => ({ ...x, kind: 'main' })), ...review.map((x) => ({ ...x, kind: 'review' }))]
+  return [...main.map((x) => ({ ...x, kind: 'main' })), ...review.map((x) => ({ ...x, kind: 'other' }))]
     .map((x, i) => ({ ...x, position: i + 1 }));
 }
 
@@ -163,7 +163,7 @@ export function buildStudentCurriculum({ modules, lessons, missions, attempts, p
     const passedLevels = missionLevels.filter((level) => level.isPassed).length;
     const totalLevels = missionLevels.length;
     const mainGameType = moduleMainGameType(module);
-    const mismatched = missionLevels.filter((level) => level.kind === 'review').map((level) => missionGameType(module, level.mission));
+    const mismatched = missionLevels.filter((level) => level.kind === 'other').map((level) => missionGameType(module, level.mission));
 
     /*
      * A module with no lessons yet is not "cleared" — there is nothing in it
@@ -217,7 +217,7 @@ export function buildStudentCurriculum({ modules, lessons, missions, attempts, p
         totalLevels,
         progressPercent: totalLevels ? Math.round((passedLevels / totalLevels) * 100) : 0,
         lessonsLeft: moduleLessons.length - completedLessons,
-        // Game types of levels that are not the module's main game (shown as "Review scenarios").
+        // Game types of levels that are not the module's main game (shown on the same path).
         mismatchedTypes: [...new Set(mismatched)],
       },
     };

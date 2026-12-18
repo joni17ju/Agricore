@@ -56,8 +56,8 @@ export default function MissionsPage() {
               {mission.levels.map((level) => (
                 <li
                   key={level.mission._id}
-                  className={`level-dot ${level.isPassed ? 'is-passed' : level.isAttempted ? 'is-attempted' : ''} ${level.kind === 'review' ? 'is-review' : ''}`}
-                  title={`Level ${level.position}${level.kind === 'review' ? ' (review scenario)' : ''}: ${level.mission.scenarioData?.title ?? ''}${level.bestScore !== null ? ` · best ${level.bestScore}%` : ''}`}
+                  className={`level-dot ${level.isPassed ? 'is-passed' : level.isAttempted ? 'is-attempted' : ''}`}
+                  title={`Level ${level.position}: ${level.mission.scenarioData?.title ?? ''}${level.bestScore !== null ? ` · best ${level.bestScore}%` : ''}`}
                 >
                   {level.isPassed ? <Icon name="check" size={12} strokeWidth={3} /> : level.position}
                 </li>

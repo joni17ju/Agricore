@@ -60,7 +60,7 @@ export async function getMissionForStudent(studentId, missionId) {
     throw new ServiceError('This level is locked. Finish every topic of the module, then pass the levels before it.', 403);
   }
 
-  // One mission per module: this level's place in it (main game first, then review scenarios).
+  // One mission per module: this level's place in it (main game levels first, then the others).
   const { moduleEntry, level } = findMissionLevel(curriculum, missionId);
   const missionAttempts = attempts
     .filter((a) => String(a.missionId) === String(missionId))

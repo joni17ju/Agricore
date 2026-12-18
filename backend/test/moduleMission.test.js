@@ -40,12 +40,12 @@ const build = (attempts = [], progress = []) => buildStudentCurriculum({ modules
 const m4 = (c) => c.find((e) => e.module._id === 'm4');
 
 describe('one mission per module', () => {
-  test('one mission per module, titled "Module N: Title Mission", main game levels first, then review scenarios', () => {
+  test('one mission per module, titled "Module N: Title Mission", main game levels first, then levels of another game type, all on one path', () => {
     const mission = m4(build()).mission;
     assert.equal(mission.title, 'Module 4: Weed Science Mission');
     assert.equal(mission.mainGameType, 'drag-and-drop');
     assert.deepEqual(mission.levels.map((l) => l.mission._id), ['w1', 'w2', 'w3', 'w8', 'r4', 'r5']);
-    assert.deepEqual(mission.levels.map((l) => l.kind), ['main', 'main', 'main', 'main', 'review', 'review']);
+    assert.deepEqual(mission.levels.map((l) => l.kind), ['main', 'main', 'main', 'main', 'other', 'other']);
     assert.deepEqual(mission.levels.map((l) => l.position), [1, 2, 3, 4, 5, 6]);
     assert.deepEqual(mission.mismatchedTypes, ['decision-making']);
     assert.equal(mission.totalLevels, 6);

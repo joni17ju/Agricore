@@ -559,7 +559,6 @@ a.module-card:hover .module-card__chevron { transform: translateX(4px); }
 }
 
 /* ── One mission per module: cards, the level map ── */
-.level-dot.is-review { border-style: dashed; }
 .mission-card { display: flex; flex-direction: column; gap: var(--space-3); }
 .mission-card__dots { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .mission-card__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
@@ -598,9 +597,7 @@ a.level-stop:focus-visible { outline: 3px solid var(--gold-500, #f3c84b); outlin
 .level-stop__text strong { overflow-wrap: anywhere; }
 .level-stop__text small { color: var(--text-muted); overflow-wrap: anywhere; }
 .level-stop__kicker { font-size: var(--text-xs); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--green-700); }
-.level-stop.is-review .level-stop__kicker { color: var(--text-muted); }
 .level-stop__score { font-weight: 800; color: var(--text-muted); white-space: nowrap; font-size: var(--text-sm); }
-.level-map--review .level-stop__dot { border-style: dashed; }
 @media (max-width: 480px) {
   .level-stop { grid-template-columns: 44px minmax(0, 1fr); padding-right: 10px; }
   .level-stop__score { grid-column: 2; justify-self: start; }

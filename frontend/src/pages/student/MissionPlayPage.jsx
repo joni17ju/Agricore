@@ -414,7 +414,7 @@ function MissionPlayScreen() {
           <Icon name="chevron-right" size={14} className="hide-sm" />
           <span className="hide-sm">{moduleMission?.title ?? `Module ${module.moduleNumber}: ${module.title}`}</span>
           <Icon name="chevron-right" size={14} className="hide-sm" />
-          <strong>{moduleMission ? `Level ${mission.levelNumber}${moduleMission.kind === 'review' ? ' · Review' : ''}` : lesson.title}</strong>
+          <strong>{moduleMission ? `Level ${mission.levelNumber}` : lesson.title}</strong>
         </nav>
         <div className="mission-topbar__right">
           {/* A game may put its own "?" tutorial button here (the Plant Clinic does). */}
