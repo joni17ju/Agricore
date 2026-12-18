@@ -18,6 +18,11 @@
 /* Step bar: stays visible while the student scrolls the step. */
 .four-a-stepbar {
   position: sticky;
+  /* Never wider than its panel: the tabs scroll inside their row, the progress line shrinks first. */
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   /* Stick below the app's top bar so the steps stay tappable. */
   top: calc(var(--topbar-total) + 0.5rem);
   z-index: 3;
@@ -32,6 +37,7 @@
 
 .four-a-stepbar ol {
   display: flex;
+  min-width: 0;
   gap: 0.5rem;
   margin: 0;
   padding: 0 0 2px;
@@ -94,10 +100,12 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  min-width: 0;
 }
 
 .four-a-stepbar__progress {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   height: 6px;
   overflow: hidden;
   border-radius: 999px;
@@ -120,6 +128,15 @@
   font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.four-a-stepbar__xp-short { display: none; }
+
+/* A very narrow bar (a small preview): "0/40 XP". */
+@container four-a (max-width: 300px) {
+  .four-a-stepbar__xp-short { display: inline; }
+  .four-a-stepbar__xp-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 
 .four-a-stepbar__xp .icon,
@@ -598,13 +615,13 @@
   .four-a-stepbar__xp svg { width: 12px; height: 12px; }
 }
 
-/* Laptops: one slim row (about 52px): the four tabs, then a thin bar with the XP inline. */
+/* Laptops: a slim bar. One row (the four tabs, then a thin line with the XP) only when the
+   panel is wide enough; in a narrow panel (the editor preview) the XP line goes under the tabs. */
 @media (min-width: 1024px) {
   .four-a-steps { --four-a-bar-height: 3.5rem; }
   .four-a-stepbar {
-    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    gap: 1rem;
+    gap: 0.25rem 1rem;
     padding: 0.25rem 0.5rem;
     border-radius: 0.75rem;
     background: var(--surface, #fff);
@@ -614,9 +631,29 @@
   .four-a-stepbar li { flex: 0 0 auto; }
   .four-a-stepbar__step { flex-direction: row; width: auto; min-height: 44px; gap: 0.4rem; padding: 0.2rem 0.75rem; font-size: 0.9rem; }
   .four-a-stepbar__icon { width: 24px; height: 24px; }
-  .four-a-stepbar__foot { gap: 0.6rem; min-width: 0; }
-  .four-a-stepbar__progress { height: 4px; min-width: 40px; }
+  .four-a-stepbar__foot { gap: 0.6rem; }
+  .four-a-stepbar__progress { height: 4px; }
   .four-a-stepbar__xp { font-size: 0.875rem; }
+
+  /* One row when the panel fits the four tabs and the XP line (measured: 520px with tight tabs). */
+  @container four-a (min-width: 520px) {
+    .four-a-stepbar { display: flex; }
+    .four-a-stepbar ol { flex: 0 1 auto; }
+    .four-a-stepbar__foot { flex: 1 0 auto; }
+  }
+  /* Tight one row: smaller tabs so nothing leaves the panel. */
+  @container four-a (min-width: 520px) and (max-width: 759px) {
+    .four-a-stepbar { gap: 0.75rem; }
+    .four-a-stepbar ol { gap: 0.25rem; }
+    .four-a-stepbar__step { gap: 0.3rem; padding: 0.2rem 0.35rem; font-size: 0.875rem; }
+    .four-a-stepbar__icon { width: 20px; height: 20px; }
+    .four-a-stepbar__icon svg { width: 14px; height: 14px; }
+  }
+  /* Tightest one row: the short XP text ("0/40 XP"). */
+  @container four-a (min-width: 520px) and (max-width: 619px) {
+    .four-a-stepbar__xp-short { display: inline; }
+    .four-a-stepbar__xp-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

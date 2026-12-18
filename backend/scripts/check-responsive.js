@@ -492,6 +492,39 @@ async function checkLessonSpacing(tab, width, height, metricsOut) {
   return out;
 }
 
+/**
+ * Lesson step bar: the bar and every child (tabs row, progress line, "Lesson XP")
+ * stay inside the bar's panel; only the tabs row may scroll, inside itself.
+ * On an editor page the student preview is opened first.
+ */
+async function checkStepBar(tab) {
+  let found = await tab.waitForSelector('.four-a-stepbar', { visible: true, timeout: 6000 }).then(() => true).catch(() => false);
+  if (!found) {
+    await tab.evaluate(() => [...document.querySelectorAll('button, [role="tab"]')].find((b) => /^preview$/i.test((b.innerText || '').trim()))?.click());
+    found = await tab.waitForSelector('.four-a-stepbar', { visible: true, timeout: 8000 }).then(() => true).catch(() => false);
+  }
+  if (!found) return [{ check: 'step-bar', detail: 'no lesson step bar on this page' }];
+  return tab.evaluate(() => {
+    const out = [];
+    for (const bar of [...document.querySelectorAll('.four-a-stepbar')].filter((el) => el.offsetParent)) {
+      const panel = bar.parentElement.getBoundingClientRect();
+      const b = bar.getBoundingClientRect();
+      if (b.left < panel.left - 1 || b.right > panel.right + 1) out.push({ check: 'step-bar', detail: `the bar (${Math.round(b.width)}px) is wider than its panel (${Math.round(panel.width)}px)` });
+      const list = bar.querySelector('ol');
+      for (const el of bar.querySelectorAll('ol, .four-a-stepbar__foot, .four-a-stepbar__progress, .four-a-stepbar__xp, .four-a-stepbar__xp > *')) {
+        const st = getComputedStyle(el);
+        if (st.display === 'none' || st.position === 'absolute') continue;
+        const r = el.getBoundingClientRect();
+        if (r.left < b.left - 1 || r.right > b.right + 1) out.push({ check: 'step-bar', detail: `${String(el.className || el.tagName).split(' ')[0]} goes past the bar edge by ${Math.round(Math.max(b.left - r.left, r.right - b.right))}px` });
+      }
+      const xp = bar.querySelector('.four-a-stepbar__xp');
+      if (xp && xp.scrollWidth > xp.clientWidth + 1) out.push({ check: 'step-bar', detail: 'the Lesson XP text is cut' });
+      if (list && getComputedStyle(list).overflowX === 'visible' && list.scrollWidth > list.clientWidth + 1) out.push({ check: 'step-bar', detail: 'the tabs row spills out instead of scrolling' });
+    }
+    return out;
+  });
+}
+
 /** Student Performance: six tiles, the charts, the heatmap; a cell puts its level in the address. */
 async function checkPerformance(tab) {
   const out = [];
@@ -683,10 +716,10 @@ async function pageList(models) {
     { name: 'student-dashboard', path: '/student', as: S, studentDashboard: true, extraViewports: ['1366x768'] },
     { name: 'modules', path: '/student/modules', as: S },
     { name: 'module', path: `/student/modules/${m1._id}`, as: S },
-    { name: 'lesson-top', path: `/student/lessons/${l1._id}`, as: S },
+    { name: 'lesson-top', path: `/student/lessons/${l1._id}`, as: S, stepBar: true, extraViewports: ['1366x768'] },
     ...['activity', 'analysis', 'abstraction', 'application'].map((key) => ({ name: `lesson-${key}`, path: `/student/lessons/${l1._id}#${key}`, as: S, scrollTo: `#${key}` })),
     { name: 'lesson-watch', path: watchLesson ? `/student/lessons/${watchLesson._id}` : null, as: S, watch: true, extraViewports: ['1366x768'] },
-    { name: 'lesson-match', path: matchLesson ? `/student/lessons/${matchLesson._id}#activity` : null, as: S, scrollTo: '#activity', match: true, spacing: true, extraViewports: ['1366x768'] },
+    { name: 'lesson-match', path: matchLesson ? `/student/lessons/${matchLesson._id}#activity` : null, as: S, scrollTo: '#activity', match: true, spacing: true, stepBar: true, extraViewports: ['1366x768'] },
     { name: 'module-mission', path: `/student/modules/${m1._id}/mission`, as: S },
     ...[1, 2, 3, 4, 5].map((n) => ({ name: `game-module-${n}`, path: gameOf(n) ? `/student/missions/${gameOf(n)._id}/play` : null, as: S, game: true })),
     // A Plant Clinic card open in Closer Inspection: the leaf photo in the image inspector.
@@ -710,7 +743,9 @@ async function pageList(models) {
     { name: 'admin-overview', path: '/admin', as: A },
     { name: 'course-content-admin', path: '/admin/course-content', as: A },
     { name: 'module-editor', path: `/admin/course-content/${m1._id}`, as: A },
-    { name: 'lesson-editor', path: `/admin/course-content/${m1._id}/lessons/${l1._id}`, as: A },
+    { name: 'lesson-editor', path: `/admin/course-content/${m1._id}/lessons/${l1._id}`, as: A, extraViewports: ['1366x768'] },
+    // The student preview inside the editor: the step bar must stay inside its panel.
+    { name: 'lesson-editor-preview', path: `/admin/course-content/${m1._id}/lessons/${l1._id}`, as: A, stepBar: true, extraViewports: ['1366x768'] },
     { name: 'history-panel', path: `/admin/course-content/${m1._id}`, as: A, action: 'history' },
     { name: 'game-settings', path: '/admin/game-settings', as: A },
     { name: 'admin-school-years', path: '/admin/school-years', as: A },
@@ -820,6 +855,7 @@ async function main() {
           if (page.watch) findings.push(...(await checkWatchCard(tab, width)));
           if (page.spacing) findings.push(...(await checkLessonSpacing(tab, width, height, spacingMetrics)));
           if (page.match) findings.push(...(await checkMatchCard(tab)));
+          if (page.stepBar) findings.push(...(await checkStepBar(tab)));
           if (page.panel) findings.push(...(await checkPanel(tab, width)));
           if (page.studentDashboard) findings.push(...(await checkStudentDashboard(tab, width, height)));
         } catch (error) {

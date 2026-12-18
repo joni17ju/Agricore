@@ -316,7 +316,12 @@ function StepBar({ done, xp, onStageChange = null }) {
         >
           <span style={{ width: `${(done.size / STAGE_KEYS.length) * 100}%` }} />
         </div>
-        <p className="four-a-stepbar__xp"><Icon name="star" size={16} /> <span>Lesson XP: {xp} of 40</span></p>
+        {/* The long text is read aloud; on a narrow bar the short one shows instead (the long one stays for screen readers). */}
+        <p className="four-a-stepbar__xp">
+          <Icon name="star" size={16} />
+          <span className="four-a-stepbar__xp-long">Lesson XP: {xp} of 40</span>
+          <span className="four-a-stepbar__xp-short" aria-hidden="true">{xp}/40 XP</span>
+        </p>
       </div>
     </nav>
   );
