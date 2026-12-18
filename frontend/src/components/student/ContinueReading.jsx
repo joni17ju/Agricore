@@ -3,7 +3,7 @@
  * carousel of modules and the Next Mission card. The data comes from the
  * dashboard request (backend/utils/continueReading.js).
  */
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Button from '../common/Button.jsx';
 import Card from '../common/Card.jsx';
@@ -43,14 +43,29 @@ export function HeroContinueButton({ reading }) {
 function moduleHref(m) {
   if (m.nextLesson) return lessonHref(m.nextLesson.lessonId, m.nextLesson.position?.stage);
   if (m.mission.state === 'open') return `/student/modules/${m.moduleId}/mission`;
+  if (m.state === 'completed') return `/student/modules/${m.moduleId}`;
   return `/student/modules/${m.moduleId}`;
 }
 
-function missionChip(mission) {
+const STATE_INFO = Object.freeze({
+  'in-progress': { label: 'In progress', icon: 'play', action: 'Continue', variant: 'primary' },
+  'not-started': { label: 'Not started', icon: 'clock', action: 'Start', variant: 'primary' },
+  completed: { label: 'Completed', icon: 'check-circle', action: 'Review', variant: 'secondary' },
+});
+
+/** The round icon on the cover: check, play or an empty circle. */
+function StateIcon({ state }) {
+  if (state === 'not-started') return <span className="cr-state cr-state--empty" aria-hidden="true" />;
+  return <span className={`cr-state cr-state--${state}`} aria-hidden="true"><Icon name={STATE_INFO[state].icon} size={16} /></span>;
+}
+
+function missionLine(module) {
+  const { mission, state } = module;
   if (mission.state === 'none') return null;
+  if (mission.state === 'cleared') return { icon: 'check-circle', text: 'Mission cleared', tone: 'done' };
   if (mission.state === 'locked') return { icon: 'lock', text: 'Locked: read the whole module to unlock', tone: 'locked' };
-  if (mission.state === 'cleared') return { icon: 'check-circle', text: `Mission: all ${mission.total} levels passed`, tone: 'done' };
-  return { icon: 'target', text: `Mission: ${mission.passed} of ${mission.total} levels passed`, tone: 'open' };
+  const text = `Mission: ${mission.passed} of ${mission.total} levels passed`;
+  return { icon: 'target', text, tone: state === 'completed' ? 'done' : 'open' };
 }
 
 function Cover({ module, size = 'md' }) {
@@ -58,27 +73,41 @@ function Cover({ module, size = 'md' }) {
     <span className={`cr-cover cr-cover--${size}`} aria-hidden="true">
       {module.coverImage
         ? <img src={module.coverImage} alt="" loading="lazy" decoding="async" />
-        : <Icon name="sprout" size={size === 'sm' ? 22 : 36} />}
+        : <Icon name="sprout" size={size === 'sm' ? 22 : 40} />}
     </span>
   );
 }
 
 function ModuleCard({ module }) {
-  const started = module.state === 'in-progress';
-  const chip = missionChip(module.mission);
-  const action = started ? 'Continue' : 'Start';
+  const info = STATE_INFO[module.state];
+  const percent = module.lessonsTotal ? Math.round((module.lessonsRead / module.lessonsTotal) * 100) : 0;
+  const done = module.state === 'completed';
+  const mission = missionLine(module);
+  const progressText = done ? 'All lessons read' : `${module.lessonsRead} of ${module.lessonsTotal} lessons read, ${percent}%`;
   return (
     <li className="cr-track__item">
-      <Link className="cr-card" to={moduleHref(module)} aria-label={`${action} Module ${module.moduleNumber}: ${module.title}. ${module.lessonsRead} of ${module.lessonsTotal} lessons read.`}>
-        <Cover module={module} />
-        <span className="cr-card__body">
+      <Link
+        className={`cr-card cr-card--${module.state}`}
+        to={moduleHref(module)}
+        aria-label={`${info.action} Module ${module.moduleNumber}: ${module.title}. ${info.label}. ${progressText}.`}
+      >
+        <span className="cr-card__cover">
+          <Cover module={module} />
           <span className="cr-card__tag">Module {module.moduleNumber}</span>
+          <StateIcon state={module.state} />
+        </span>
+        <span className="cr-card__body">
+          <span className={`cr-status cr-status--${module.state}`}><Icon name={info.icon} size={14} /> {info.label}</span>
           <span className="cr-card__title">{module.title}</span>
-          <ProgressBar value={module.lessonsTotal ? (module.lessonsRead / module.lessonsTotal) * 100 : 0} size="sm" />
-          <span className="cr-card__meta">{module.lessonsRead} of {module.lessonsTotal} lessons read</span>
-          {module.nextLesson && <span className="cr-card__next">Next: {module.nextLesson.title}</span>}
-          {chip && <span className={`cr-chip cr-chip--${chip.tone}`}><Icon name={chip.icon} size={14} /> {chip.text}</span>}
-          <span className="cr-card__action btn btn--primary btn--sm">{action} <Icon name="arrow-right" size={16} /></span>
+          <span className="cr-card__progress">
+            <ProgressBar value={done ? 100 : percent} size="sm" />
+            <span className="cr-card__meta">{progressText}</span>
+          </span>
+          {!done && module.nextLesson && <span className="cr-card__next">Next: {module.nextLesson.title}</span>}
+          {mission && <span className={`cr-card__mission cr-card__mission--${mission.tone}`}><Icon name={mission.icon} size={14} /> {mission.text}</span>}
+        </span>
+        <span className="cr-card__footer">
+          <span className={`btn btn--${info.variant} cr-card__action`}>{info.action} <Icon name="arrow-right" size={16} /></span>
         </span>
       </Link>
     </li>
@@ -91,20 +120,52 @@ function StartCard({ module }) {
     <Link className="cr-start" to={moduleHref(module)}>
       <Cover module={module} size="lg" />
       <span className="cr-start__body">
-        <span className="cr-card__tag">Your first step</span>
+        <span className="cr-card__tag cr-card__tag--plain">Your first step</span>
         <span className="cr-start__title">Start Module {module.moduleNumber}: {module.title}</span>
         <span className="cr-card__meta">{module.lessonsTotal} short lessons. Read them, then play the mission.</span>
-        <span className="cr-card__action btn btn--primary">Start <Icon name="arrow-right" size={16} /></span>
+        <span className="btn btn--primary cr-card__action">Start <Icon name="arrow-right" size={16} /></span>
       </span>
     </Link>
   );
 }
 
+const FILTERS = Object.freeze([
+  { value: 'all', label: 'All' },
+  { value: 'in-progress', label: 'In progress' },
+  { value: 'not-started', label: 'Not started' },
+  { value: 'completed', label: 'Completed' },
+]);
+const EMPTY_TEXT = Object.freeze({
+  all: 'No modules yet. Check back soon.',
+  'in-progress': 'No module in progress. Pick one under Not started.',
+  'not-started': 'You have started every module. Great work!',
+  completed: 'No completed modules yet. Finish a module to see it here.',
+});
+
 export function ContinueReadingSection({ reading }) {
   const track = useRef(null);
-  if (!reading || reading.modules.length === 0) return null;
-  const active = reading.modules.filter((m) => m.state !== 'completed');
-  const completed = reading.modules.filter((m) => m.state === 'completed');
+  const [filter, setFilter] = useState(null);
+  const [edge, setEdge] = useState({ start: true, end: false });
+  const list = reading?.modules ?? [];
+  const count = (state) => list.filter((m) => m.state === state).length;
+  const chosen = filter ?? (count('in-progress') > 0 ? 'in-progress' : 'all');
+  const shown = chosen === 'all' ? list : list.filter((m) => m.state === chosen);
+
+  const measure = () => {
+    const node = track.current;
+    if (!node) return;
+    setEdge({ start: node.scrollLeft <= 2, end: node.scrollLeft + node.clientWidth >= node.scrollWidth - 2 });
+  };
+  useEffect(() => {
+    measure();
+    const node = track.current;
+    if (!node) return undefined;
+    node.scrollTo?.({ left: 0 });
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [chosen, list.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!reading || list.length === 0) return null;
 
   const scroll = (direction) => {
     const node = track.current;
@@ -121,30 +182,32 @@ export function ContinueReadingSection({ reading }) {
   return (
     <section className="continue-reading anim-fade-up" aria-labelledby="continue-reading-title">
       <header className="continue-reading__head">
-        <h2 id="continue-reading-title" className="continue-reading__title"><Icon name="book" size={20} /> Continue reading</h2>
-        {!reading.isNew && active.length > 1 && (
-          <div className="continue-reading__arrows" role="group" aria-label="Scroll the modules">
-            <button type="button" className="icon-btn icon-btn--outline touch-44" aria-label="Previous modules" aria-controls="continue-reading-track" onClick={() => scroll(-1)}><Icon name="chevron-left" size={20} /></button>
-            <button type="button" className="icon-btn icon-btn--outline touch-44" aria-label="Next modules" aria-controls="continue-reading-track" onClick={() => scroll(1)}><Icon name="chevron-right" size={20} /></button>
+        <div className="continue-reading__heading">
+          <h2 id="continue-reading-title" className="continue-reading__title"><Icon name="book" size={20} /> Continue reading</h2>
+          <span className="continue-reading__count">{list.length} {list.length === 1 ? 'module' : 'modules'}</span>
+        </div>
+        {!reading.isNew && (
+          <div className="continue-reading__tools">
+            <div className="cr-filters" role="group" aria-label="Show modules">
+              {FILTERS.map((item) => (
+                <button key={item.value} type="button" className={`cr-filter${chosen === item.value ? ' is-active' : ''}`} aria-pressed={chosen === item.value} onClick={() => setFilter(item.value)}>
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <div className="continue-reading__arrows" role="group" aria-label="Scroll the modules">
+              <button type="button" className="icon-btn icon-btn--outline touch-44" aria-label="Previous modules" aria-controls="continue-reading-track" disabled={edge.start} onClick={() => scroll(-1)}><Icon name="chevron-left" size={20} /></button>
+              <button type="button" className="icon-btn icon-btn--outline touch-44" aria-label="Next modules" aria-controls="continue-reading-track" disabled={edge.end} onClick={() => scroll(1)}><Icon name="chevron-right" size={20} /></button>
+            </div>
           </div>
         )}
       </header>
-      {reading.isNew && active[0] ? <StartCard module={active[0]} /> : active.length > 0 && (
-        <ul id="continue-reading-track" className="cr-track" ref={track} tabIndex={0} onKeyDown={onKey} aria-label="Modules to read. Use the left and right arrow keys to scroll.">
-          {active.map((module) => <ModuleCard key={module.moduleId} module={module} />)}
-        </ul>
-      )}
-      {completed.length > 0 && (
-        <div className="cr-done">
-          <h3 className="cr-done__title">Completed</h3>
-          <ul className="cr-done__list">
-            {completed.map((module) => (
-              <li key={module.moduleId} className="cr-done__item">
-                <Cover module={module} size="sm" />
-                <span className="cr-done__name"><Icon name="check-circle" size={16} className="cr-done__check" /> Module {module.moduleNumber}: {module.title}</span>
-                <Button size="sm" variant="secondary" className="touch-44" to={`/student/modules/${module.moduleId}`} aria-label={`Review Module ${module.moduleNumber}: ${module.title}`}>Review</Button>
-              </li>
-            ))}
+      {reading.isNew && list[0] ? <StartCard module={list[0]} /> : shown.length === 0 ? (
+        <p className="cr-empty" role="status"><Icon name="sprout" size={18} /> {EMPTY_TEXT[chosen]}</p>
+      ) : (
+        <div role="region" aria-label="Modules carousel. Use the left and right arrow keys to scroll.">
+          <ul id="continue-reading-track" className="cr-track" ref={track} tabIndex={0} onKeyDown={onKey} onScroll={measure}>
+            {shown.map((module) => <ModuleCard key={module.moduleId} module={module} />)}
           </ul>
         </div>
       )}

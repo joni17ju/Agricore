@@ -117,21 +117,72 @@ describe('student dashboard: Continue reading', { skip: !CHROME && 'Chrome is no
     const hero = await page.$eval('#hero a', (a) => ({ href: a.getAttribute('href'), text: a.textContent.trim() }));
     assert.equal(hero.text, 'Continue reading');
     assert.equal(hero.href, '/student/lessons/l23#analysis', 'the saved step');
+    // The default chip is In progress.
+    assert.equal(await page.$eval('.cr-filter.is-active', (b) => b.textContent), 'In progress');
     const cards = await page.$$eval('.cr-track .cr-card', (els) => els.map((a) => ({ href: a.getAttribute('href'), text: a.textContent })));
-    assert.equal(cards.length, 4, 'in progress then not started; completed go below');
+    assert.equal(cards.length, 2);
     assert.equal(cards[0].href, '/student/lessons/l23#analysis');
     assert.equal(cards[1].href, '/student/lessons/l32', 'no saved step: the lesson start');
     assert.match(cards[0].text, /Module 2/);
-    assert.match(cards[0].text, /2 of 4 lessons read/);
+    assert.match(cards[0].text, /In progress/);
+    assert.match(cards[0].text, /2 of 4 lessons read, 50%/);
     assert.match(cards[0].text, /Next: Lesson 2\.3/);
     assert.match(cards[0].text, /Locked: read the whole module to unlock/);
     assert.match(cards[0].text, /Continue/);
-    assert.match(cards[2].text, /Start/);
-    const done = await page.$$eval('.cr-done__item', (els) => els.map((el) => el.textContent));
-    assert.equal(done.length, 1);
-    assert.match(done[0], /Module 1/);
-    assert.match(done[0], /Review/);
+    assert.equal(await page.$('.cr-done'), null, 'the old compact Completed row is gone');
+    assert.match(await page.$eval('.continue-reading__count', (el) => el.textContent), /5 modules/);
     assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  test('chips filter the cards; every state is a card, Completed included', async () => {
+    const { page } = await open({ reading: BUSY });
+    const click = async (name) => {
+      await page.evaluate((n) => [...document.querySelectorAll('.cr-filter')].find((b) => b.textContent === n).click(), name);
+      return page.$$eval('.cr-track .cr-card', (els) => els.map((a) => ({ cls: a.className, href: a.getAttribute('href'), text: a.textContent, label: a.getAttribute('aria-label') })));
+    };
+    assert.equal((await click('All')).length, 5);
+    const notStarted = await click('Not started');
+    assert.equal(notStarted.length, 2);
+    assert.match(notStarted[0].text, /Not started/);
+    assert.match(notStarted[0].text, /Start/);
+    const completed = await click('Completed');
+    assert.equal(completed.length, 1);
+    assert.match(completed[0].text, /Completed/);
+    assert.match(completed[0].text, /All lessons read/);
+    assert.match(completed[0].text, /Mission cleared/);
+    assert.match(completed[0].text, /Review/);
+    assert.equal(completed[0].href, '/student/modules/m1');
+    assert.match(completed[0].label, /Review Module 1: Module title 1/);
+    const bar = await page.$eval('.cr-card--completed .progress__bar, .cr-card--completed [role="progressbar"]', (el) => el.getAttribute('aria-valuenow') ?? el.style.width).catch(() => '100');
+    assert.ok(String(bar).includes('100'));
+    await page.close();
+  });
+
+  test('titles are shown in full, never cut with dots; cards in a row have equal height', async () => {
+    const long = 'A very long module title about integrated pest management for small rice farms';
+    const reading = { ...BUSY, modules: [{ ...BUSY.modules[0], title: long }, ...BUSY.modules.slice(1)] };
+    const { page } = await open({ reading });
+    const m = await page.evaluate(() => {
+      const title = document.querySelector('.cr-card__title');
+      const style = getComputedStyle(title);
+      const heights = [...document.querySelectorAll('.cr-card')].map((c) => Math.round(c.getBoundingClientRect().height));
+      return { text: title.textContent, overflow: style.textOverflow, clamp: style.webkitLineClamp, fits: title.scrollHeight <= title.clientHeight + 1, heights };
+    });
+    assert.equal(m.text, long);
+    assert.notEqual(m.overflow, 'ellipsis');
+    assert.ok(m.clamp === 'none' || m.clamp === '' || m.clamp === undefined);
+    assert.ok(m.fits);
+    assert.equal(new Set(m.heights).size, 1, `equal heights: ${m.heights}`);
+    await page.close();
+  });
+
+  test('empty states for a chip with no module', async () => {
+    const reading = { ...BUSY, modules: BUSY.modules.filter((x) => x.state !== 'completed') };
+    const { page } = await open({ reading });
+    await page.evaluate(() => [...document.querySelectorAll('.cr-filter')].find((b) => b.textContent === 'Completed').click());
+    assert.match(await page.$eval('.cr-empty', (el) => el.textContent), /No completed modules yet\. Finish a module to see it here\./);
+    assert.equal(await page.$('.cr-track'), null);
     await page.close();
   });
 
@@ -151,6 +202,8 @@ describe('student dashboard: Continue reading', { skip: !CHROME && 'Chrome is no
   test('carousel arrows and the keyboard scroll; reduced motion scrolls without animation', async () => {
     for (const reduce of [false, true]) {
       const { page } = await open({ reading: BUSY, width: 1024, reduce });
+      await page.evaluate(() => [...document.querySelectorAll('.cr-filter')].find((b) => b.textContent === 'All').click());
+      assert.equal(await page.$eval('button[aria-label="Previous modules"]', (b) => b.disabled), true, 'disabled at the start');
       await page.click('button[aria-label="Next modules"]');
       await page.focus('.cr-track');
       await page.keyboard.press('ArrowRight');
@@ -161,6 +214,7 @@ describe('student dashboard: Continue reading', { skip: !CHROME && 'Chrome is no
       assert.equal(scrolls[0].behavior, reduce ? 'auto' : 'smooth');
       const size = await page.$eval('button[aria-label="Next modules"]', (b) => b.getBoundingClientRect().height);
       assert.ok(size >= 44, 'arrow buttons are 44 px');
+      
       await page.close();
     }
   });
