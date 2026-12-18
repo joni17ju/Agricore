@@ -93,7 +93,7 @@ describe('the sections page has no Change instructor', () => {
   test('no button, dialog or service call is left', () => {
     const page = read('pages/instructor/SectionsPage.jsx');
     assert.doesNotMatch(page, /Change instructor|Assign instructor|AssignInstructorModal|assignInstructor|type: 'assign'/);
-    for (const label of ['Rename section', 'Delete section', 'ClaimSectionModal', 'SectionPasswordModal', 'SectionFormModal']) assert.match(page, new RegExp(label));
+    for (const label of ['Edit section', 'Delete section', 'ClaimSectionModal', 'SectionPasswordModal', 'SectionFormModal']) assert.match(page, new RegExp(label));
     assert.doesNotMatch(read('components/instructor/ManagementModals.jsx'), /AssignInstructorModal|Save assignment/);
     const service = read('services/sectionService.js');
     assert.doesNotMatch(service, /assignInstructor|setSectionInstructor/);

@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { SelectInput } from '../../components/common/Form.jsx';
-import { assignSectionInstructor } from '../../services/adminService.js';
+import EditSectionDialog from '../../components/admin/EditSectionDialog.jsx';
 import { ROLES, USER_STATUS } from '../../constants/roles.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
@@ -198,7 +197,7 @@ export default function SectionsPage() {
   };
   const unassigned = useAsync(adminView ? () => Promise.resolve([]) : listUnassignedSections, []);
   const instructors = useAsync(() => listUsers({ role: ROLES.INSTRUCTOR, status: USER_STATUS.ACTIVE }), []);
-  const [modal, setModal] = useState(null); // { type: 'create' | 'rename' | 'delete' | 'password' | 'claim', section? }
+  const [modal, setModal] = useState(null); // { type: 'create' | 'edit' | 'delete' | 'password' | 'claim', section? }
 
   // "Set now" from a reminder (?set=<id>) opens that section's password dialog.
   const wanted = params.get('set');
@@ -254,50 +253,47 @@ export default function SectionsPage() {
         <EmptyState icon="layers" title="No sections yet" action={<Button icon="plus" onClick={() => setModal({ type: 'create' })}>Create section</Button>} />
       ) : (
         <div className="section-grid">
-          {sections.data.map(({ section, instructor, studentCount, activeStudentCount }, index) => (
-            <article key={section._id} className="section-card anim-fade-up" style={{ '--i': index }}>
-              <header className="section-card__header">
-                <span className="section-card__icon"><Icon name="layers" size={22} /></span>
-                <div>
-                  <h2><BatchBadge section={section} /></h2>
-                  <p className="text-sm text-muted">{studentCount} students · {activeStudentCount} active · {section.joinPasswordSetAt ? 'Open' : 'Closed'}</p>
-                </div>
-                <div className="cell-actions">
-                  {adminView && <><IconButton icon="edit" label="Rename section" size="sm" onClick={() => setModal({ type: 'rename', section })} />
-                  <IconButton icon="trash" label="Delete section" size="sm" variant="danger" onClick={() => setModal({ type: 'delete', section })} /></>}
-                </div>
-              </header>
-              <div className={`section-card__instructor ${instructor ? '' : 'is-empty'}`}>
-                {instructor ? (
-                  <>
-                    <Avatar firstName={instructor.firstName} lastName={instructor.lastName} size={38} src={instructor.avatarUrl} />
-                    <div>
-                      <strong>Prof. {instructor.firstName} {instructor.lastName}</strong>
-                      <small>{instructor.email}</small>
+          {sections.data.map(({ section, instructor, studentCount, activeStudentCount }, index) => {
+            const status = section.closedAt ? ['neutral', 'lock', 'Closed'] : section.joinPasswordSetAt ? ['green', 'unlock', 'Open'] : ['amber', 'alert', 'No section password yet'];
+            return (
+              <article key={section._id} className="section-card anim-fade-up" style={{ '--i': index }}>
+                <header className="section-card__header">
+                  <span className="section-card__icon"><Icon name="layers" size={22} /></span>
+                  <div>
+                    <h2>{section.sectionName}</h2>
+                    <div className="section-card__chips">
+                      {section.schoolYear?.name && <StatusPill tone="blue">{section.schoolYear.name}</StatusPill>}
+                      <StatusPill tone={status[0]} icon={status[1]}>{status[2]}</StatusPill>
                     </div>
-                  </>
-                ) : (
-                  <>
-                    <Icon name="alert" size={20} />
-                    <div>
-                      <strong>No instructor assigned</strong>
-                      <small>Students in this section have no monitoring instructor</small>
-                    </div>
-                  </>
-                )}
-              </div>
-              <footer className="section-card__footer">
-                <SelectInput
-                  label="Instructor"
-                  value={section.instructorId ?? ''}
-                  placeholder="No instructor"
-                  options={(instructors.data ?? []).map((u) => ({ value: u._id, label: `Prof. ${u.firstName} ${u.lastName}` }))}
-                  onChange={(event) => run(() => assignSectionInstructor(section._id, event.target.value || null), 'The instructor of this section was changed.').catch((err) => toast.error(err.message))}
-                />
-                {instructor ? <StatusPill tone="green" icon="user-check">Assigned</StatusPill> : <StatusPill tone="amber" icon="alert">Unassigned</StatusPill>}
-              </footer>
-            </article>
-          ))}
+                    <p className="text-sm text-muted">{studentCount} student{studentCount === 1 ? '' : 's'} · {activeStudentCount} active</p>
+                  </div>
+                  <div className="cell-actions">
+                    <IconButton icon="edit" label={`Edit section ${section.sectionName}`} size="sm" onClick={() => setModal({ type: 'edit', section })} />
+                    {studentCount === 0 && <IconButton icon="trash" label={`Delete section ${section.sectionName}`} size="sm" variant="danger" onClick={() => setModal({ type: 'delete', section })} />}
+                  </div>
+                </header>
+                <div className={`section-card__instructor ${instructor ? '' : 'is-empty'}`}>
+                  {instructor ? (
+                    <>
+                      <Avatar firstName={instructor.firstName} lastName={instructor.lastName} size={38} src={instructor.avatarUrl} />
+                      <div>
+                        <strong>Prof. {instructor.firstName} {instructor.lastName}</strong>
+                        <small>{instructor.email}</small>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <Icon name="user-plus" size={20} />
+                      <div>
+                        <strong>No instructor yet</strong>
+                        <small>Click Edit to choose one.</small>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </article>
+            );
+          })}
         </div>
       ))}
 
@@ -322,6 +318,12 @@ export default function SectionsPage() {
         section={modal?.type === 'claim' ? modal.section : null}
         onClose={() => setModal(null)}
         onSubmit={(form) => run(() => claimSection(modal.section._id, { ...form, sectionName: modal.section.sectionName }), `${formatSectionLabel(modal.section)} is yours now. Share its new section password with your class.`)}
+      />
+      <EditSectionDialog
+        section={modal?.type === 'edit' ? modal.section : null}
+        instructors={(instructors.data ?? []).filter((u) => u.emailVerified !== false)}
+        onClose={() => setModal(null)}
+        onSaved={() => { setModal(null); sections.reload(); instructors.reload(); }}
       />
       <ConfirmDialog
         isOpen={modal?.type === 'delete'}

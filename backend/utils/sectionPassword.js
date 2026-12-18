@@ -126,7 +126,13 @@ export const SECTION_NOT_OPEN = 'That section is not open for new students.';
  * current batch and have an instructor who is ready.
  */
 export async function resolveSectionJoin({ sectionId, password, address }) {
-  const settings = await Section.findById(sectionId).select('requireSectionPassword').lean();
+  const settings = await Section.findById(sectionId).select('requireSectionPassword closedAt').lean();
+  // Closed by the administrator: nobody joins, whatever the password.
+  if (settings?.closedAt) {
+    const error = httpError(400, SECTION_NOT_OPEN);
+    error.code = 'section_not_open';
+    throw error;
+  }
   if (!settings || needsSectionPassword(settings)) return verifySectionJoin({ sectionId, password, address });
   const section = await Section.findOne({ _id: sectionId, ...(await sectionYearFilter()) });
   if (!section || !(await instructorReady(section))) {

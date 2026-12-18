@@ -817,7 +817,8 @@ async function pageList(models) {
     { name: 'admin-instructors-access', path: '/admin/instructors', as: A, action: 'manage-access', extraViewports: ['1366x768'] },
     { name: 'admin-students', path: '/admin/students', as: A, extraViewports: ['1366x768'] },
     { name: 'admin-students-move', path: '/admin/students', as: A, action: 'student-move', extraViewports: ['1366x768'] },
-    { name: 'admin-sections', path: '/admin/sections', as: A },
+    { name: 'admin-sections', path: '/admin/sections', as: A, extraViewports: ['1366x768'] },
+    { name: 'admin-sections-edit', path: '/admin/sections', as: A, action: 'section-edit', extraViewports: ['1366x768'] },
     { name: 'admin-performance', path: '/admin/performance', as: A, performance: true },
     { name: 'admin-reports', path: '/admin/reports', as: A },
     { name: 'admin-activity', path: '/admin/activity', as: A },
@@ -858,6 +859,12 @@ async function act(tab, action) {
       });
     }
     await wait(500);
+  }
+  if (action === 'section-edit') {
+    // All sections: the pencil opens the Edit section dialog.
+    await tab.waitForSelector('[aria-label^="Edit section"]', { timeout: 15000 }).catch(() => {});
+    await tab.evaluate(() => document.querySelector('[aria-label^="Edit section"]')?.click());
+    await wait(600);
   }
   if (action === 'manage-access') {
     // Manage instructors > Manage access: the drawer with presets and permission groups.

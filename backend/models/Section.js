@@ -36,6 +36,12 @@ const sectionSchema = new Schema(
      * missing value counts as true. PUT /api/sections/:id/require-password.
      */
     requireSectionPassword: { type: Boolean, default: true },
+    /*
+     * Set by the administrator (All sections > Edit section > Closed): no new
+     * student can join, whatever the password. Missing means open.
+     */
+    closedAt: { type: Date, default: undefined },
+    closedBy: { type: Schema.Types.ObjectId, ref: 'User', default: undefined },
     requirePasswordUpdatedAt: { type: Date, default: null },
     requirePasswordUpdatedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     autoApproveUpdatedAt: { type: Date, default: null },

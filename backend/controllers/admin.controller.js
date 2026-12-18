@@ -182,7 +182,8 @@ export async function listAllSections(req, res) {
     pendingCount: count(s._id, 'pending'),
     requireSectionPassword: s.requireSectionPassword !== false,
     autoApproveStudents: s.autoApproveStudents === true,
-    isOpen: Boolean(s.joinPasswordSetAt),
+    isOpen: Boolean(s.joinPasswordSetAt) && !s.closedAt,
+    closedAt: s.closedAt ?? null,
   })));
 }
 

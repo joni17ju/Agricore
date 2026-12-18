@@ -38,7 +38,7 @@ export async function listSections(req, res) {
  */
 export async function listSectionOptions(req, res) {
   // The sections of the current school year: open ones can be joined; the others show as "not open yet".
-  const sections = await Section.find(await sectionYearFilter()).select('sectionName instructorId joinPasswordSetAt termId requireSectionPassword').sort({ sectionName: 1 }).lean();
+  const sections = await Section.find(await sectionYearFilter()).select('sectionName instructorId joinPasswordSetAt termId requireSectionPassword closedAt').sort({ sectionName: 1 }).lean();
   const unassigned = new Set((await unassignedSectionIds({ currentYearOnly: true })).map(String));
   const ids = sections.map((s) => s._id);
   const instructors = await User.find({
@@ -60,7 +60,7 @@ export async function listSectionOptions(req, res) {
     schoolYear: years[i],
     instructorName: nameFor(section),
     // Open only with a password and, when it names an instructor, one who is active with a confirmed email.
-    isOpen: (needsSectionPassword(section) ? Boolean(section.joinPasswordSetAt) : true) && (!section.instructorId || instructors.some((u) => String(u._id) === String(section.instructorId))),
+    isOpen: !section.closedAt && (needsSectionPassword(section) ? Boolean(section.joinPasswordSetAt) : true) && (!section.instructorId || instructors.some((u) => String(u._id) === String(section.instructorId))),
     // False when the instructor turned the section password off: the form hides the box.
     requiresPassword: needsSectionPassword(section),
     // No instructor looks after it: a new instructor may claim it.
@@ -99,11 +99,17 @@ export const SECTION_INSTRUCTOR_LOCKED = "A section's instructor cannot be chang
 /** PATCH /api/sections/:id: rename only. The section password has its own route. */
 export async function updateSection(req, res) {
   const section = await findOr404(Section, req.params.id, 'Section');
-  const { sectionName, instructorId } = req.body ?? {};
+  const { sectionName, instructorId, status } = req.body ?? {};
+  const before = { name: section.sectionName, closed: Boolean(section.closedAt) };
   if (sectionName !== undefined) {
     const name = cleanSectionName(sectionName);
     await assertSectionNameFree(name, section._id, section.termId ?? undefined);
     section.sectionName = name;
+  }
+  if (status !== undefined) {
+    if (!['open', 'closed'].includes(status)) throw httpError(400, 'Status must be open or closed.');
+    if (status === 'closed' && !section.closedAt) { section.closedAt = new Date(); section.closedBy = req.user._id; }
+    if (status === 'open' && section.closedAt) { section.closedAt = undefined; section.closedBy = undefined; }
   }
   /*
    * "Change instructor" was removed. A section's instructor is set when an
@@ -117,19 +123,27 @@ export async function updateSection(req, res) {
     throw error;
   }
   await section.save();
+  const parts = [];
+  if (before.name !== section.sectionName) parts.push(`renamed ${before.name} to ${section.sectionName}`);
+  if (before.closed !== Boolean(section.closedAt)) parts.push(section.closedAt ? 'closed it to new students' : 'opened it again');
+  if (parts.length) {
+    await logActivity({ entityType: 'section', entityId: section._id, entityTitle: section.sectionName, action: 'edit-section', actor: actorOf(req.user), summary: `Section ${section.sectionName}: ${parts.join(', ')}.`, changedFields: [...(before.name !== section.sectionName ? ['sectionName'] : []), ...(before.closed !== Boolean(section.closedAt) ? ['closedAt'] : [])] });
+  }
   res.json(section);
 }
 
 /** DELETE /api/sections/:id — refuses while students are still enrolled. */
 export async function deleteSection(req, res) {
   const section = await findOr404(Section, req.params.id, 'Section');
-  const enrolled = await User.countDocuments({ role: 'student', sectionId: section._id });
+  // Removed students (hidden, records kept) do not count.
+  const enrolled = await User.countDocuments({ role: 'student', sectionId: section._id, removedAt: null });
   if (enrolled > 0) {
     throw httpError(409, `Move the ${enrolled} enrolled student(s) to another section first.`);
   }
   // Clear the reciprocal link before removing the section.
   await User.updateMany({ assignedSectionIds: section._id }, { $pull: { assignedSectionIds: section._id } });
   await section.deleteOne();
+  await logActivity({ entityType: 'section', entityId: section._id, entityTitle: section.sectionName, action: 'delete-section', actor: actorOf(req.user), summary: `Deleted the empty section ${section.sectionName}.` });
   res.json({ deleted: true });
 }
 

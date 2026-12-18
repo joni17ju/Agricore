@@ -27,6 +27,8 @@ export const removeStudent = (id, confirm) => api.post(`/admin/students/${id}/re
 export const bulkStudents = (action, ids, sectionId) => api.post('/admin/students/bulk', { action, ids, ...(sectionId ? { sectionId } : {}) });
 
 export const listAllSections = () => api.get('/admin/sections');
+/** Edit section: the name and Open or Closed (the instructor has its own call). */
+export const saveSectionDetails = (sectionId, { sectionName, status }) => api.patch(`/sections/${sectionId}`, { sectionName, status });
 export const assignSectionInstructor = (sectionId, instructorId) => api.put(`/admin/sections/${sectionId}/instructor`, { instructorId });
 export const getSettings = () => api.get('/admin/settings');
 export const saveSettings = (changes) => api.put('/admin/settings', changes);
