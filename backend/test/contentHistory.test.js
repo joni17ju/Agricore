@@ -129,15 +129,17 @@ describe('lesson versions', () => {
     assert.equal((await versions()).length, 0);
   });
 
-  test('every save adds a new version with its note; nothing is overwritten', async () => {
+  test('every save adds a new version with an automatic summary; a typed note is ignored; nothing is overwritten', async () => {
     await editLesson({ contentBody: '<p>One</p>', changeNote: '  Fixed a typo  ' });
-    await editLesson({ contentBody: '<p>Two</p>' });
-    await editLesson({ theme: 'meadow', changeNote: 'x'.repeat(200) });
+    await editLesson({ contentBody: '<p>Two</p>', title: 'A new title' });
+    await editLesson({ theme: 'meadow' });
     const list = await versions();
     assert.deepEqual(list.map((v) => v.versionNumber), [1, 2, 3, 4]);
     assert.deepEqual(list.map((v) => v.contentBody).slice(1, 3), ['<p>One</p>', '<p>Two</p>']);
-    assert.equal(list[1].changeNote, 'Fixed a typo');
-    assert.equal(list[3].changeNote.length, 140);
+    assert.equal(list[1].changeNote, 'Edited the lesson text', 'the "What did you change?" note is no longer taken');
+    assert.equal(list[2].changeNote, 'Edited the title and the lesson text');
+    assert.equal(list[3].changeNote, 'Edited the theme');
+    assert.ok(list.slice(1).every((v) => v.editorName && v.editedAt), 'each version keeps the editor name and time');
     assert.equal((await logs({ action: 'edit' })).length, 3);
   });
 

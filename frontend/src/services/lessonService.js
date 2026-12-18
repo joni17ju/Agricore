@@ -88,8 +88,8 @@ export async function saveFourADraft(lessonId, body) {
   return lesson;
 }
 
-export async function publishFourADraft(lessonId, body = {}) {
-  const lesson = await api.post(`/lessons/${lessonId}/four-a-publish`, body);
+export async function publishFourADraft(lessonId) {
+  const lesson = await api.post(`/lessons/${lessonId}/four-a-publish`, {});
   invalidateCourse();
   return lesson;
 }
@@ -108,13 +108,12 @@ export const saveLessonPosition = (lessonId, stage) => api.put(`/lessons/${lesso
 export const readFourAAbstraction = (lessonId) => api.post(`/lessons/${lessonId}/four-a/abstraction/read`, {});
 
 /**
- * Saves a lesson. changeNote is the optional "What did you change?" line;
- * baseVersion is the version the editor loaded, so the server can refuse a
+ * Saves a lesson (the server writes a short summary of what changed into the
+ * version history; no note is asked). baseVersion is the version the editor loaded, so the server can refuse a
  * save made on top of someone else's newer change (409, nothing overwritten).
  */
-export async function updateLesson(lessonId, { title, contentBody, theme, changeNote, baseVersion }) {
+export async function updateLesson(lessonId, { title, contentBody, theme, baseVersion }) {
   const changes = {};
-  if (changeNote?.trim()) changes.changeNote = changeNote.trim().slice(0, 140);
   if (baseVersion !== undefined && baseVersion !== null) changes.baseVersion = baseVersion;
   if (title !== undefined) {
     if (isBlank(title)) throw new ServiceError('Lesson title is required.');

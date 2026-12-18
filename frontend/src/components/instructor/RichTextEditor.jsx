@@ -69,6 +69,7 @@ const FULLSCREEN_CLOSE_MS = 160;
  *
  * @param {{ title: string, meta: string, isDirty: boolean, isSaving: boolean, onSave?: () => void } | null} fullscreenContext
  * @param {(isFullscreen: boolean) => void} [onFullscreenChange]
+ * @param {boolean} [allowFullscreen] false hides the Full screen button (the lesson page editor is already one clean page)
  */
 export default function RichTextEditor({
   documentKey,
@@ -77,6 +78,7 @@ export default function RichTextEditor({
   onInsertMedia,
   mediaImages = [],
   fullscreenContext = null,
+  allowFullscreen = true,
   onFullscreenChange,
 }) {
   const [linkDialog, setLinkDialog] = useState(null); // { url, text }
@@ -460,7 +462,7 @@ export default function RichTextEditor({
           )}
 
           {/* Always the last control, pinned right, so it never moves between modes. */}
-          <span className="rte__toolbar-end">
+          {allowFullscreen && <span className="rte__toolbar-end">
             <ToolButton
               icon={isFullscreen ? 'collapse' : 'expand'}
               label={isFullscreen ? 'Exit full screen' : 'Full screen'}
@@ -468,7 +470,7 @@ export default function RichTextEditor({
               buttonRef={fullscreenButtonRef}
               onClick={isFullscreen ? exitFullscreen : enterFullscreen}
             />
-          </span>
+          </span>}
         </div>
 
         {/* Image layout controls appear only while an image is selected. */}

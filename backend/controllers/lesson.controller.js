@@ -254,7 +254,6 @@ export async function publishFourADraft(req, res) {
     actor: actorOf(req.user),
     changeType,
     stampCreator: !lesson.createdByName,
-    changeNote: cleanChangeNote(req.body?.changeNote),
   });
   res.json({ ...lesson.toObject(), currentVersion: await currentVersionNumber('lesson', lesson._id) });
 }
@@ -325,7 +324,8 @@ export async function updateLesson(req, res) {
   const lesson = await findOr404(Lesson, req.params.id, 'Lesson');
   if (lesson.contentFormat === 'four-a') throw httpError(409, 'Use a 4 A’s draft to edit this lesson.');
   const before = lessonSnapshot(lesson);
-  const { title, contentBody, mediaAssets, theme, changeNote, baseVersion } = req.body ?? {};
+  // A typed change note is no longer taken (the version gets an automatic summary).
+  const { title, contentBody, mediaAssets, theme, baseVersion } = req.body ?? {};
   // Refuses a save made on top of an older version, so nothing is overwritten.
   await assertNotOutdated('lesson', lesson._id, baseVersion, req.user);
   if (title !== undefined) {
@@ -338,7 +338,7 @@ export async function updateLesson(req, res) {
   if (theme !== undefined) lesson.theme = normalizeLessonTheme(theme);
   await lesson.save();
   // Every saved change becomes a version and a log entry (utils/contentHistory.js).
-  await recordLessonChange({ id: lesson._id, title: lesson.title, before, after: lessonSnapshot(lesson), actor: actorOf(req.user), changeType: 'edited', changeNote: cleanChangeNote(changeNote) });
+  await recordLessonChange({ id: lesson._id, title: lesson.title, before, after: lessonSnapshot(lesson), actor: actorOf(req.user), changeType: 'edited' });
   res.json({ ...lesson.toObject(), currentVersion: await currentVersionNumber('lesson', lesson._id) });
 }
 

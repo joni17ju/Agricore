@@ -62,6 +62,31 @@ export function lessonChangedFields(before, after) {
   return fields;
 }
 
+const STAGE_NAMES = [['activity', 'Activity'], ['analysis', 'Analysis'], ['abstraction', 'Abstraction'], ['application', 'Application']];
+const joinNames = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
+
+/**
+ * The short line a lesson version gets instead of a typed note, from what
+ * changed: "Edited Activity and Abstraction", "Edited the title and the theme".
+ */
+export function autoLessonSummary(before, after) {
+  if (!before) return 'First version';
+  const names = [];
+  if (before.title !== after.title) names.push('the title');
+  const stagesBefore = before.fourAs ?? {};
+  const stagesAfter = after.fourAs ?? {};
+  for (const [key, label] of STAGE_NAMES) {
+    if (!sameJson(stagesBefore[key] ?? null, stagesAfter[key] ?? null)) names.push(label);
+  }
+  if ((before.contentFormat ?? 'legacy') !== (after.contentFormat ?? 'legacy') && after.contentFormat === 'four-a') names.unshift('the 4 A’s format');
+  if (before.contentBody !== after.contentBody && after.contentFormat !== 'four-a') names.push('the lesson text');
+  if (before.theme !== after.theme) names.push('the theme');
+  if (!sameJson(before.mediaAssets, after.mediaAssets)) names.push('the pictures and videos');
+  if (!names.length) return 'Saved without changes';
+  const line = `Edited ${joinNames(names)}`;
+  return line.length > 140 ? `${line.slice(0, 137)}...` : line;
+}
+
 export function moduleChangedFields(before, after) {
   const fields = [];
   if (before.title !== after.title) fields.push('title');
@@ -174,7 +199,9 @@ async function recordChange(kind, { id, title, before, after, actor, changeType,
   if (changeType === 'edited' && fields.length === 0) return null;
   await ensureBaseline(kind, id, before);
 
-  const version = await addVersion(kind, id, after, { actor, changeType, changeNote });
+  // Lessons no longer ask "What did you change?": the version gets a short summary of the changed parts.
+  const note = changeNote || (kind === 'lesson' && changeType === 'edited' ? autoLessonSummary(before, after) : '');
+  const version = await addVersion(kind, id, after, { actor, changeType, changeNote: note });
   const action = changeType === 'restored' ? 'restore' : 'edit';
   const summary = changeType === 'restored'
     ? `Restored the ${kind} "${title}" (${changeNote}), saved as version ${version.versionNumber}.`

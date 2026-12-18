@@ -389,16 +389,15 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
       assert.equal(await buttonLike(page, /Archive module/), null);
       assert.ok(!(await textOf(page)).includes('Second lesson'));
       await page.click('.lesson-rows a');
-      await waitText(page, 'Save Lesson');
+      await page.waitForSelector('[aria-label="Lesson title"]');
       const impact = await page.$eval('[aria-label="Learning content and syllabus versions"]', (notice) => notice.textContent);
       assert.match(impact, /v1\.0 Original syllabus.*Batch A/);
       assert.match(impact, /v2\.0 Current syllabus.*Batch B/);
       assert.equal(await buttonLike(page, /^Archive$/), null);
-      await clickButton(page, 'Edit Title');
       await page.$eval('[aria-label="Lesson title"]', (input) => { input.focus(); input.select(); });
       await page.type('[aria-label="Lesson title"]', 'Improved lesson');
       assert.equal(await page.$eval('[aria-label="Lesson title"]', (input) => input.value), 'Improved lesson');
-      await clickButton(page, 'Save Lesson');
+      await clickButton(page, 'Save');
       await waitText(page, 'Lesson saved.');
       const update = await page.evaluate(() => window.__calls.find((call) => call.method === 'PATCH' && call.path === '/lessons/l1'));
       assert.equal(update?.body.title, 'Improved lesson');

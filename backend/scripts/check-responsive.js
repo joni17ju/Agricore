@@ -525,6 +525,30 @@ async function checkStepBar(tab) {
   });
 }
 
+/**
+ * Lesson editor: one clean page. Nothing inside it is sticky or fixed, and no
+ * box scrolls up and down on its own (only the page does). The phone button
+ * row may scroll sideways.
+ */
+async function checkDocEditor(tab) {
+  const ready = await tab.waitForSelector('.doc-editor .doc-page', { timeout: 15000 }).then(() => true).catch(() => false);
+  if (!ready) return [{ check: 'doc-editor', detail: 'the clean editor page did not load' }];
+  await tab.waitForSelector('.doc-page .rte__surface', { timeout: 8000 }).catch(() => {});
+  return tab.evaluate(() => {
+    const out = [];
+    for (const el of document.querySelectorAll('.doc-editor *')) {
+      if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') continue;
+      const st = getComputedStyle(el);
+      const name = String(el.className || el.tagName).split(' ')[0];
+      // The student view in Preview keeps its own sticky step bar, as students see it.
+      if ((st.position === 'sticky' || st.position === 'fixed') && !el.closest('.doc-editor__preview')) out.push({ check: 'doc-editor', detail: `${name} is ${st.position}` });
+      if (['auto', 'scroll'].includes(st.overflowY) && !el.matches('input, textarea, select') && el.scrollHeight > el.clientHeight + 1) out.push({ check: 'doc-editor', detail: `${name} scrolls on its own` });
+    }
+    if (document.querySelector('.workspace-footer, .live-preview')) out.push({ check: 'doc-editor', detail: 'the old footer or side preview is still there' });
+    return out.slice(0, 4);
+  });
+}
+
 /** Student Performance: six tiles, the charts, the heatmap; a cell puts its level in the address. */
 async function checkPerformance(tab) {
   const out = [];
@@ -692,6 +716,11 @@ async function pageList(models) {
   // The Module 1 lesson with the Yield loss and Post-harvest losses match card.
   const matchLesson = lessons.find((l) => String(l.moduleId) === String(m1._id) && l.lessonNumber === 4);
   const l1 = lessons.find((l) => String(l.moduleId) === String(m1._id) && l.contentFormat === 'four-a') ?? lessons.find((l) => String(l.moduleId) === String(m1._id));
+  // A second 4 A's lesson with an open draft, so the editor shows its writing page (in-memory database only).
+  const draftLesson = lessons.find((l) => String(l.moduleId) === String(m1._id) && l.contentFormat === 'four-a' && String(l._id) !== String(l1._id));
+  if (draftLesson) {
+    await Lesson.updateOne({ _id: draftLesson._id }, { $set: { fourAsDraft: { title: draftLesson.title, theme: draftLesson.theme ?? 'classic', mediaAssets: draftLesson.mediaAssets ?? [], fourAs: draftLesson.fourAs, baseVersion: 0, revision: 1, updatedAt: new Date() } } });
+  }
   const gameOf = (n) => {
     const mod = modules.find((m) => m.moduleNumber === n);
     const ids = new Set(lessons.filter((l) => String(l.moduleId) === String(mod?._id)).map((l) => String(l._id)));
@@ -737,13 +766,14 @@ async function pageList(models) {
     { name: 'requests', path: '/instructor/requests', as: I },
     { name: 'course-content-instructor', path: '/instructor/course-content', as: I },
     { name: 'module-view', path: `/instructor/course-content/${m1._id}`, as: I },
-    { name: 'instructor-lesson-editor', path: `/instructor/course-content/${m1._id}/lessons/${l1._id}`, as: I },
+    { name: 'instructor-lesson-editor', path: `/instructor/course-content/${m1._id}/lessons/${l1._id}`, as: I, docEditor: true },
     // The administrator's pages, and their hidden login.
     { name: 'admin-login', path: '/admin/login' },
     { name: 'admin-overview', path: '/admin', as: A },
     { name: 'course-content-admin', path: '/admin/course-content', as: A },
     { name: 'module-editor', path: `/admin/course-content/${m1._id}`, as: A },
-    { name: 'lesson-editor', path: `/admin/course-content/${m1._id}/lessons/${l1._id}`, as: A, extraViewports: ['1366x768'] },
+    { name: 'lesson-editor', path: `/admin/course-content/${m1._id}/lessons/${l1._id}`, as: A, docEditor: true, extraViewports: ['1366x768'] },
+    { name: 'lesson-editor-draft', path: draftLesson ? `/admin/course-content/${m1._id}/lessons/${draftLesson._id}` : null, as: A, docEditor: true, extraViewports: ['1366x768'] },
     // The student preview inside the editor: the step bar must stay inside its panel.
     { name: 'lesson-editor-preview', path: `/admin/course-content/${m1._id}/lessons/${l1._id}`, as: A, stepBar: true, extraViewports: ['1366x768'] },
     { name: 'history-panel', path: `/admin/course-content/${m1._id}`, as: A, action: 'history' },
@@ -856,6 +886,7 @@ async function main() {
           if (page.spacing) findings.push(...(await checkLessonSpacing(tab, width, height, spacingMetrics)));
           if (page.match) findings.push(...(await checkMatchCard(tab)));
           if (page.stepBar) findings.push(...(await checkStepBar(tab)));
+          if (page.docEditor) findings.push(...(await checkDocEditor(tab)));
           if (page.panel) findings.push(...(await checkPanel(tab, width)));
           if (page.studentDashboard) findings.push(...(await checkStudentDashboard(tab, width, height)));
         } catch (error) {

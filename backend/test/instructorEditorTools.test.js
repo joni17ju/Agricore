@@ -153,7 +153,7 @@ describe('lesson editor: Preview and hidden figure tools (source)', () => {
 
   test('"Student view" is now "Preview" with an eye icon, and a banner with Back to editing', () => {
     assert.doesNotMatch(page, /Student view/);
-    assert.match(page, /\{ value: 'preview', label: 'Preview', icon: 'eye' \}/);
+    assert.match(page, /aria-pressed=\{tab === 'preview'\} onClick=\{\(\) => changeTab\('preview'\)\}><Icon name="eye" size=\{16\} \/> Preview<\/button>/);
     assert.match(page, /You are previewing this lesson as a student\./);
     assert.match(page, />Back to editing</);
   });
@@ -162,8 +162,8 @@ describe('lesson editor: Preview and hidden figure tools (source)', () => {
     assert.match(read('src/constants/editorFeatures.js'), /export const SHOW_FIGURE_TOOLS = false;/);
     // The page reads the switch through showFigures (the switch, or a scoped editor).
     assert.match(page, /const showFigures = SHOW_FIGURE_TOOLS \|\| scoped;/);
-    assert.match(page, /showFigures && \(!isFourA \|\| draftRevision !== null\) && \{ value: 'media', label: 'Figures and photos'/);
-    assert.match(page, /canEdit && showFigures && tab === 'media' && <MediaManager/);
+    assert.match(page, /label: 'Figures and photos', icon: 'image', onClick: \(\) => changeTab\('media'\), hidden: !\(showFigures && draftOpen\)/);
+    assert.match(page, /canEdit && showFigures && tab === 'media' && <div className="doc-editor__wide"><MediaManager/);
     assert.match(editor, /onInsertMedia && SHOW_FIGURE_TOOLS && \(/);
     assert.match(insert, /SHOW_FIGURE_TOOLS && \{ key: 'figure'/);
     assert.match(insert, /function FigureInsertDialog/);
