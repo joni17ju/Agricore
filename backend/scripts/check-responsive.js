@@ -590,6 +590,13 @@ async function checkPanel(tab, width) {
 
 async function checkClinicCard(tab, width, height) {
   const out = [];
+  // The general rules (text size, 44 px targets, no sideways scroll, ...) again on each Module 2 screen state.
+  const rules = async (state) => {
+    for (const f of await tab.evaluate(`(${CHECKS})()`)) {
+      const g = { check: f.check, detail: `[${state}] ${f.detail}` };
+      if (!out.some((x) => x.check === g.check && x.detail === g.detail)) out.push(g);
+    }
+  };
   const clickText = (re) => tab.evaluate((src) => { const b = [...document.querySelectorAll('button')].find((x) => new RegExp(src, 'i').test(x.innerText.trim())); b?.click(); return Boolean(b); }, re.source);
   await clickText(/^skip tutorial$/);
   await wait(400);
@@ -628,6 +635,7 @@ async function checkClinicCard(tab, width, height) {
   await tab.mouse.click(cx, cy);
   await wait(400);
   if (await tab.$('.pc-mark, .ii-spot, .pc-say')) out.push({ check: 'clinic-card', detail: 'the leaf still has spots to tap or a find the spots line' });
+  await rules('zoom');
   const card = await tab.evaluate(() => {
     const note = document.querySelector('.pc-note');
     const pin = note?.querySelector('.pc-pin');
@@ -659,6 +667,30 @@ async function checkClinicCard(tab, width, height) {
     });
     if (!book) out.push({ check: 'clinic-journal', detail: 'the journal did not open' });
     else if (book.left < -1 || book.right > width + 1 || book.wide) out.push({ check: 'clinic-journal', detail: `the open journal does not fit the screen width (${Math.round(book.left)} to ${Math.round(book.right)})` });
+    // The journal page shows the plant's real photo as its thumbnail.
+    const thumb = await tab.evaluate(() => { const i = document.querySelector('.pc-book .pc-page__sketch, .pc-book .pc-ribbon__pic'); return i ? { tag: i.tagName, w: i.naturalWidth } : null; });
+    if (thumb && (thumb.tag !== 'IMG' || !(thumb.w > 0))) out.push({ check: 'clinic-journal', detail: 'the journal thumbnail is not a loaded photo' });
+    await rules('journal');
+    await tab.keyboard.press('Escape');
+    await wait(400);
+  }
+  // Stem and Roots: a real photo, at least 1200 px on its long side, on screen.
+  await tab.evaluate(() => document.querySelector('.pc-sheet .pc-sheet__close, [aria-label="Close journal"]')?.click());
+  await wait(300);
+  await tab.evaluate(() => document.querySelector('[data-tour="tool-stem"]')?.click());
+  const stemOk = await tab.waitForFunction(() => { const i = document.querySelector('.pc-viewphoto img'); return i && i.complete && i.naturalWidth > 0; }, { timeout: 8000 }).then(() => true).catch(() => false);
+  if (!stemOk) out.push({ check: 'clinic-stem', detail: 'the Stem and Roots photo did not open' });
+  else {
+    await wait(400);
+    const st = await tab.evaluate(() => {
+      const i = document.querySelector('.pc-viewphoto img');
+      const r = i.getBoundingClientRect();
+      return { natural: Math.max(i.naturalWidth, i.naturalHeight), left: r.left, right: r.right, w: r.width, drawn: document.querySelectorAll('.pc-photo-missing, .pc-roots, .pc-leaf').length };
+    });
+    if (st.natural < 1200) out.push({ check: 'clinic-stem', detail: `the Stem and Roots photo is ${st.natural} px on its long side (under 1200)` });
+    if (st.left < -1 || st.right > width + 1) out.push({ check: 'clinic-stem', detail: `the Stem and Roots photo leaves the screen (${Math.round(st.left)} to ${Math.round(st.right)})` });
+    if (st.drawn) out.push({ check: 'clinic-stem', detail: 'a drawing or "Photo not available" box is on screen' });
+    await rules('stem');
   }
   return out;
 }
@@ -752,6 +784,7 @@ async function pageList(models) {
     { name: 'module-mission', path: `/student/modules/${m1._id}/mission`, as: S },
     ...[1, 2, 3, 4, 5].map((n) => ({ name: `game-module-${n}`, path: gameOf(n) ? `/student/missions/${gameOf(n)._id}/play` : null, as: S, game: true })),
     // A Plant Clinic card open in Closer Inspection: the leaf photo in the image inspector.
+    // Module 2 mission screens: the shelf (on start), the zoom view, the journal and Stem and Roots (checkClinicCard).
     { name: 'plant-clinic-card', path: clinicL1 ? `/student/missions/${clinicL1._id}/play` : null, as: S, game: true, clinic: true },
     // A Bug Lab specimen: Show me, a found part, and the question that opens by itself.
     { name: 'bug-lab-question', path: pestL1 ? `/student/missions/${pestL1._id}/play` : null, as: S, game: true, bugLab: true },
@@ -833,12 +866,32 @@ async function main() {
   const results = [];
   const skipped = [];
   const spacingMetrics = [];
+  /*
+   * Every game page starts a mission as the same test student, and the API
+   * allows 40 starts in 5 minutes (routes/missionAttempt.routes.js). A full
+   * run has more game pages than that, so starts are paced under the limit
+   * instead of being refused (a refused start shows an error toast).
+   */
+  const START_LIMIT = 38;
+  const START_WINDOW_MS = 5 * 60 * 1000 + 2000;
+  let startWindow = 0;
+  let starts = 0;
+  const paceStart = async () => {
+    if (Date.now() - startWindow >= START_WINDOW_MS) { startWindow = Date.now(); starts = 0; }
+    if (starts >= START_LIMIT) {
+      await wait(startWindow + START_WINDOW_MS - Date.now());
+      startWindow = Date.now();
+      starts = 0;
+    }
+    starts += 1;
+  };
   try {
     for (const page of list) {
       if (!page.path) { skipped.push({ page: page.name, reason: 'no seeded mission for this game' }); continue; }
       const pageViewports = arg('viewports') ? viewports : [...new Set([...viewports, ...(page.extraViewports ?? [])])];
       for (const vp of pageViewports) {
         const [width, height] = vp.split('x').map(Number);
+        if (page.game) await paceStart();
         const tab = await browser.newPage();
         await tab.setViewport({ width, height, isMobile: width < 1024, hasTouch: width < 1024 });
         await tab.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
