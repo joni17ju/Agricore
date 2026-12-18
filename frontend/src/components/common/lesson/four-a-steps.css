@@ -240,7 +240,7 @@
 }
 
 .four-a-pager__slide.is-current { visibility: visible; animation: four-a-slide 180ms ease-out; }
-.four-a-pager__slide .four-a-card { align-content: start; }
+.four-a-pager__slide .four-a-card { align-content: start; align-self: start; }
 
 @keyframes four-a-slide {
   from { opacity: 0; transform: translateX(12px); }

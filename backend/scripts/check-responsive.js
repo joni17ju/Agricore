@@ -375,6 +375,62 @@ async function checkWatchCard(tab, width) {
   return out;
 }
 
+/**
+ * The match pairs card (line matching): pair every term, then each line end
+ * must sit on its card edge (2 px), lines stay in the card, rows 56 px or more,
+ * tap targets 44 px or more, text 14 px or more, nothing scrolls sideways.
+ */
+async function checkMatchCard(tab) {
+  const out = [];
+  const found = await tab.waitForSelector('.qk-mp__card', { timeout: 15000 }).then(() => true).catch(() => false);
+  if (!found) return [{ check: 'match-card', detail: 'no match pairs card on this lesson' }];
+  await tab.evaluate(() => document.querySelector('.qk-mp')?.scrollIntoView({ block: 'center' }));
+  // One tap at a time, as a student would (each tap renders before the next).
+  const terms = await tab.$$eval('.qk-mp__board [data-mp-side="left"]', (nodes) => nodes.length);
+  for (let i = 0; i < terms; i += 1) {
+    for (const side of ['left', 'right']) {
+      await tab.evaluate((pick, index) => document.querySelectorAll('.qk-mp__board [data-mp-side="' + pick + '"]')[index]?.click(), side, i);
+      await wait(80);
+    }
+  }
+  await wait(500);
+  const m = await tab.evaluate(() => {
+    const root = document.querySelector('.qk-mp');
+    const card = root.closest('.four-a-card').getBoundingClientRect();
+    const board = root.querySelector('.qk-mp__board').getBoundingClientRect();
+    const cards = [...root.querySelectorAll('.qk-mp__card')];
+    const lines = [...root.querySelectorAll('.qk-mp__line')];
+    let off = 0;
+    for (const g of lines) {
+      const [a, b] = [...g.querySelectorAll('.qk-mp__end')].map((c) => ({ x: board.left + Number(c.getAttribute('cx')), y: board.top + Number(c.getAttribute('cy')) }));
+      const l = root.querySelector('[data-mp-side="left"][data-mp-id="' + g.dataset.left + '"]').getBoundingClientRect();
+      const r = root.querySelector('[data-mp-side="right"][data-mp-id="' + g.dataset.right + '"]').getBoundingClientRect();
+      if (Math.abs(a.x - l.right) > 2 || Math.abs(a.y - (l.top + l.height / 2)) > 2 || Math.abs(b.x - r.left) > 2 || Math.abs(b.y - (r.top + r.height / 2)) > 2) off += 1;
+    }
+    const svg = root.querySelector('.qk-mp__lines')?.getBoundingClientRect();
+    return {
+      terms: root.querySelectorAll('[data-mp-side="left"]').length,
+      lines: lines.length,
+      off,
+      outside: Boolean(svg) && (svg.left < card.left - 1 || svg.right > card.right + 1),
+      short: cards.filter((n) => n.getBoundingClientRect().height < 55.5).length,
+      narrow: cards.filter((n) => n.getBoundingClientRect().width < 44).length,
+      small: Math.min(...cards.map((n) => parseFloat(getComputedStyle(n).fontSize))),
+      over: document.documentElement.scrollWidth - innerWidth,
+      check: root.closest('.four-a-card').querySelector('.four-a-check')?.innerText.trim() ?? '',
+    };
+  });
+  if (m.lines !== m.terms) out.push({ check: 'match-card', detail: `${m.lines} line(s) for ${m.terms} pair(s)` });
+  if (m.off) out.push({ check: 'match-card', detail: `${m.off} line end(s) off their card edge by more than 2 px` });
+  if (m.outside) out.push({ check: 'match-card', detail: 'the lines leave the card' });
+  if (m.short) out.push({ check: 'match-card', detail: `${m.short} match row(s) under 56 px` });
+  if (m.narrow) out.push({ check: 'match-card', detail: `${m.narrow} match item(s) under 44 px wide` });
+  if (m.small < 14) out.push({ check: 'match-card', detail: `match text ${m.small} px (under 14)` });
+  if (m.over > 0) out.push({ check: 'match-card', detail: 'the page scrolls sideways' });
+  if (!/^Check \d+ of \d+$/.test(m.check)) out.push({ check: 'match-card', detail: `the Check button says "${m.check}" with every pair made` });
+  return out;
+}
+
 /** Student Performance: six tiles, the charts, the heatmap; a cell puts its level in the address. */
 async function checkPerformance(tab) {
   const out = [];
@@ -470,6 +526,8 @@ async function pageList(models) {
   const m1 = modules.find((m) => m.moduleNumber === 1) ?? modules[0];
   // The Module 2 lesson with a Watch and learn card (Disease Cycle).
   const watchLesson = lessons.find((l) => String(l.moduleId) === String(modules.find((m) => m.moduleNumber === 2)?._id) && l.lessonNumber === 4);
+  // The Module 1 lesson with the Yield loss and Post-harvest losses match card.
+  const matchLesson = lessons.find((l) => String(l.moduleId) === String(m1._id) && l.lessonNumber === 4);
   const l1 = lessons.find((l) => String(l.moduleId) === String(m1._id) && l.contentFormat === 'four-a') ?? lessons.find((l) => String(l.moduleId) === String(m1._id));
   const gameOf = (n) => {
     const mod = modules.find((m) => m.moduleNumber === n);
@@ -498,6 +556,7 @@ async function pageList(models) {
     { name: 'lesson-top', path: `/student/lessons/${l1._id}`, as: S },
     ...['activity', 'analysis', 'abstraction', 'application'].map((key) => ({ name: `lesson-${key}`, path: `/student/lessons/${l1._id}#${key}`, as: S, scrollTo: `#${key}` })),
     { name: 'lesson-watch', path: watchLesson ? `/student/lessons/${watchLesson._id}` : null, as: S, watch: true, extraViewports: ['1366x768'] },
+    { name: 'lesson-match', path: matchLesson ? `/student/lessons/${matchLesson._id}#activity` : null, as: S, scrollTo: '#activity', match: true, extraViewports: ['1366x768'] },
     { name: 'module-mission', path: `/student/modules/${m1._id}/mission`, as: S },
     ...[1, 2, 3, 4, 5].map((n) => ({ name: `game-module-${n}`, path: gameOf(n) ? `/student/missions/${gameOf(n)._id}/play` : null, as: S, game: true })),
     // A Plant Clinic card open in Closer Inspection: the leaf photo in the image inspector.
@@ -625,6 +684,7 @@ async function main() {
           if (page.dashboard) findings.push(...(await checkDashboard(tab, width)));
           if (page.performance) findings.push(...(await checkPerformance(tab)));
           if (page.watch) findings.push(...(await checkWatchCard(tab, width)));
+          if (page.match) findings.push(...(await checkMatchCard(tab)));
           if (page.panel) findings.push(...(await checkPanel(tab, width)));
           if (page.studentDashboard) findings.push(...(await checkStudentDashboard(tab, width, height)));
         } catch (error) {

@@ -69,6 +69,7 @@ function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onAnswered
   const Game = GAMES[question.kind] ?? null;
   const [result, setResult] = useState(alreadyCorrect ? { isCorrect: true, feedback: 'You already got this one right.' } : null);
   const [busy, setBusy] = useState(false);
+  const [matchStatus, setMatchStatus] = useState(null);
   const feedbackRef = useRef(null);
   const checked = useRef(false);
   const solved = result?.isCorrect;
@@ -100,15 +101,20 @@ function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onAnswered
   // Match cards keep their right pairs: they open the wrong ones themselves.
   const reopen = () => setResult(null);
   const isMatch = question.kind === 'match';
+  // A match card shows its own one line help, so a prompt that only says how to tap stays for screen readers only.
+  const promptIsHelp = isMatch && /^\s*(tap|drag)\b/i.test(question.prompt ?? '');
+  const checkLabel = !isMatch || !matchStatus ? 'Check'
+    : response ? `Check ${matchStatus.total} of ${matchStatus.total}`
+      : matchStatus.wrong ? 'Fix the amber pairs to check' : 'Match all pairs to check';
   const groupId = `${stageKey}-${question.id}`;
 
   return (
     <article className="four-a-card" aria-labelledby={`${groupId}-heading`}>
       <h3 className="four-a-card__heading" id={`${groupId}-heading`}>{question.heading || KIND_HEADINGS[question.kind] || 'Choose the best answer'}</h3>
       {question.picture && question.kind !== 'spot' && <QuestionPicture picture={question.picture} assets={assets} onZoom={onZoom} />}
-      <p className="four-a-card__prompt" id={`${groupId}-prompt`}>{question.prompt}</p>
+      <p className={promptIsHelp ? 'visually-hidden' : 'four-a-card__prompt'} id={`${groupId}-prompt`}>{question.prompt}</p>
       {Game ? (
-        <Game key={attempt} question={question} assets={assets} value={response} result={result} disabled={Boolean(result) || busy} onChange={setResponse} onRetry={isMatch ? reopen : undefined} />
+        <Game key={attempt} question={question} assets={assets} value={response} result={result} disabled={Boolean(result) || busy} onChange={setResponse} onRetry={isMatch ? reopen : undefined} onStatus={isMatch ? setMatchStatus : undefined} />
       ) : (
       <div className="four-a-card__options" role="radiogroup" aria-labelledby={`${groupId}-prompt`}>
         {question.options.map((option) => {
@@ -152,7 +158,7 @@ function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onAnswered
       )}
 
       <div className="four-a-card__actions">
-        {!result && <Button size="lg" icon="check" onClick={check} disabled={!response} isLoading={busy}>Check</Button>}
+        {!result && <Button size="lg" icon="check" className={isMatch && !response ? 'four-a-check is-waiting' : 'four-a-check'} onClick={check} disabled={!response} isLoading={busy}>{checkLabel}</Button>}
         {result && !solved && !(isMatch && result.pairResults) && <Button size="lg" variant="secondary" icon="refresh" onClick={retry}>Try again</Button>}
       </div>
     </article>
