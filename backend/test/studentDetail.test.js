@@ -159,17 +159,19 @@ describe('the student detail endpoint', () => {
   });
 
   test('the reminder: a notification, at most 1 per 24 hours, logged; students cannot send', async () => {
-    const first = await ctx.call('POST', `/students/${ids.Low}/reminder`, { token: fx.tokens.teachA });
+    const first = await ctx.call('POST', `/students/${ids.Low}/reminder`, { token: fx.tokens.admin });
     assert.equal(first.status, 200);
     assert.equal(first.body.body, 'Hi Low, your instructor invites you to practice Module 1 again in AgriCore. You can do it!');
     const notes = await ctx.models.Notification.find({ userId: ids.Low, type: 'reminder' }).lean();
     assert.equal(notes.length, 1);
-    const again = await ctx.call('POST', `/students/${ids.Low}/reminder`, { token: fx.tokens.teachA });
+    const again = await ctx.call('POST', `/students/${ids.Low}/reminder`, { token: fx.tokens.admin });
     assert.equal(again.status, 429);
     assert.match(again.body.message, /already got a reminder in the last 24 hours/);
     const log = await ctx.models.ActivityLog.findOne({ action: 'send-reminder', entityId: ids.Low }).lean();
-    assert.ok(log && log.actorRole === 'instructor' && /Sent a reminder to Low Cruz/.test(log.summary));
+    assert.ok(log && log.actorRole === 'admin' && /Sent a reminder to Low Cruz/.test(log.summary));
     assert.equal((await ctx.call('POST', `/students/${ids.Low}/reminder`, { token: fx.tokens.ana })).status, 403);
+    // Sending a reminder is for the administrator only.
+    assert.equal((await ctx.call('POST', `/students/${ids.Low}/reminder`, { token: fx.tokens.teachA })).status, 403);
     assert.equal((await ctx.call('POST', `/students/${fx.cara._id}/reminder`, { token: fx.tokens.teachA })).status, 403);
     const detail = (await get(`/students/${ids.Low}/detail`)).body;
     assert.equal(detail.reminder.canSend, false);

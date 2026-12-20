@@ -285,10 +285,10 @@ export default function StudentDetailDrawer({ studentId, context = { list: 'dash
         {data && (
           <footer className="sd-actions">
             <div className="sd-actions__main">
-              <Button onClick={() => setConfirming(true)} disabled={!data.reminder.canSend} icon="bell">Send a reminder</Button>
+              {user?.role === 'admin' && <Button onClick={() => setConfirming(true)} disabled={!data.reminder.canSend} icon="bell">Send a reminder</Button>}
               {rosterLink && <Button variant="secondary" to={rosterLink} icon="users">View in roster</Button>}
             </div>
-            {!data.reminder.canSend && <p className="sd-actions__hint">A reminder was sent in the last 24 hours.</p>}
+            {user?.role === 'admin' && !data.reminder.canSend && <p className="sd-actions__hint">A reminder was sent in the last 24 hours.</p>}
             <div className="sd-actions__nav">
               <IconButton icon="arrow-left" label="Previous student" disabled={!nav.previousId} onClick={() => onNavigate?.(nav.previousId)} />
               {nav.position && <span className="sd-actions__pos">{countOf(nav.position, nav.total)}</span>}

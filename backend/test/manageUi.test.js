@@ -44,7 +44,8 @@ describe('Manage access panel', () => {
     assert.match(drawer, /catalog\.groups\.map/);
     assert.match(drawer, /Admin only \(locked\)/);
     const perms = read('backend/utils/permissions.js');
-    for (const label of ['Standard instructor', 'Course editor', 'Read only', 'View lessons and modules', 'Edit lesson content', 'Create modules and lessons', 'Publish and unpublish', 'Reorder and archive', 'Edit mission content', 'View roster and progress', 'Approve or reject student requests', 'Send reminders', 'Export CSV', 'Manage section password', 'View dashboard analytics', 'View leaderboard']) {
+    assert.ok(!perms.includes('Send reminders') && !perms.includes('students.remind'));
+    for (const label of ['Standard instructor', 'Course editor', 'Read only', 'View lessons and modules', 'Edit lesson content', 'Create modules and lessons', 'Publish and unpublish', 'Reorder and archive', 'Edit mission content', 'View roster and progress', 'Approve or reject student requests', 'Export CSV', 'Manage section password', 'View dashboard analytics', 'View leaderboard']) {
       assert.ok(perms.includes(label), label);
     }
   });

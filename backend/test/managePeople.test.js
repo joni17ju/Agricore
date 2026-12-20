@@ -100,6 +100,19 @@ describe('instructor permissions', () => {
     assert.equal(presetOf(['content.view']), 'custom');
   });
 
+  test('Send reminders is gone: no key, and an old stored key is ignored without errors', async () => {
+    assert.ok(!PERMISSION_KEYS.includes('students.remind'));
+    for (const preset of Object.values(PRESETS)) assert.ok(!preset.keys.includes('students.remind'));
+    await ctx.models.User.updateOne({ _id: fx.teachA._id }, { $set: { permissions: ['content.view', 'students.remind', 'old.key'] } });
+    const me = await as('teachA', 'GET', '/auth/me');
+    assert.deepEqual(me.body.user.permissions, ['content.view']);
+    assert.equal((await as('teachA', 'GET', '/lessons')).status, 200);
+    assert.equal((await as('teachA', 'GET', '/users')).status, 403);
+    // The panel catalog has no reminder item.
+    const catalog = await as('admin', 'GET', '/admin/permissions');
+    assert.ok(!JSON.stringify(catalog.body).includes('Send reminders'));
+  });
+
   test('every route an instructor can reach checks a permission', () => {
     const dir = new URL('../routes/', import.meta.url);
     const missing = [];

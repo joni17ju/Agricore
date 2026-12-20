@@ -26,7 +26,6 @@ export const PERMISSION_GROUPS = Object.freeze([
     items: [
       { key: 'students.view', label: 'View roster and progress' },
       { key: 'students.approve', label: 'Approve or reject student requests' },
-      { key: 'students.remind', label: 'Send reminders' },
       { key: 'students.export', label: 'Export CSV' },
       { key: 'students.password', label: 'Manage section password' },
     ],
@@ -43,6 +42,7 @@ export const PERMISSION_GROUPS = Object.freeze([
 
 /** Shown locked in the panel: only an administrator can do these. */
 export const ADMIN_ONLY = Object.freeze([
+  'Send a reminder to a student',
   'Delete for good',
   'Game and XP rules',
   'School years',
