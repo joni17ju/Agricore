@@ -11,7 +11,8 @@ import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { sanitizeLessonHtml } from '../utils/lessonHtml.js';
 import { cleanMediaAssets, forViewer } from '../utils/lessonMedia.js';
 import { withEditorAnswers } from '../utils/questionKinds.js';
-import { cleanFourAs, cleanFourAsDraft, emptyFourAs, evaluateFourAInteraction, evaluateFourAQuestion, FOUR_A_STAGES, QUESTION_STAGES } from '../utils/fourAs.js';
+import { hasPermission } from '../utils/permissions.js';
+import { cleanFourAs, cleanFourAsDraft, emptyFourAs, evaluateFourAInteraction, fourAsChangeNeeds, evaluateFourAQuestion, FOUR_A_STAGES, QUESTION_STAGES } from '../utils/fourAs.js';
 import { completeStep, progressOf, recordCorrectAnswer } from '../utils/lessonXp.js';
 import { assertStudentLessonAccessible } from '../utils/studentCurriculum.js';
 import { studentSyllabusScope } from '../utils/studentSyllabus.js';
@@ -189,9 +190,20 @@ async function saveDraftChange(lesson, draftFilter) {
 }
 
 /** POST /api/lessons/:id/four-a-draft — creates a private draft without changing what students see. */
+/** 403 when an instructor lacks the key (the administrator has every key). */
+function denyWithout(user, key) {
+  if (user?.role !== 'instructor' || hasPermission(user, key)) return;
+  const error = httpError(403, key === 'content.games' ? 'Ask the program head for the permission to edit 4 A\u2019s games and settings.' : 'You do not have access to this. Ask the administrator.');
+  error.code = 'permission_denied';
+  error.permission = key;
+  throw error;
+}
+
 export async function createFourADraft(req, res) {
   const lesson = await findOr404(Lesson, req.params.id, 'Lesson');
   if (lesson.fourAsDraft) return res.json(withEditorAnswers(lesson));
+  // Turning an older lesson into the 4 A's format rewrites its content.
+  if (lesson.contentFormat !== 'four-a') denyWithout(req.user, 'content.edit');
   lesson.fourAsDraft = {
     title: lesson.title,
     theme: normalizeLessonTheme(lesson.theme),
@@ -217,10 +229,21 @@ export async function updateFourADraft(req, res) {
   await assertNotOutdated('lesson', lesson._id, lesson.fourAsDraft.baseVersion, req.user);
   if (title !== undefined && !String(title).trim()) throw httpError(400, 'title cannot be empty.');
   if (fourAs === undefined) throw httpError(400, 'fourAs is required.');
+  const cleaned = cleanFourAsDraft(fourAs);
+  if (req.user?.role === 'instructor') {
+    // Two separate permissions: the game type and settings, and everything else.
+    const needs = fourAsChangeNeeds(lesson.fourAsDraft.fourAs, cleaned);
+    const nextTitle = title === undefined ? lesson.fourAsDraft.title : String(title).trim().slice(0, 200);
+    if (nextTitle !== lesson.fourAsDraft.title
+      || (theme !== undefined && normalizeLessonTheme(theme) !== normalizeLessonTheme(lesson.fourAsDraft.theme))
+      || (mediaAssets !== undefined && JSON.stringify(cleanMediaAssets(mediaAssets)) !== JSON.stringify(cleanMediaAssets(lesson.fourAsDraft.mediaAssets ?? [])))) needs.content = true;
+    if (needs.content) denyWithout(req.user, 'content.edit');
+    if (needs.games) denyWithout(req.user, 'content.games');
+  }
   lesson.fourAsDraft.title = title === undefined ? lesson.fourAsDraft.title : String(title).trim().slice(0, 200);
   if (theme !== undefined) lesson.fourAsDraft.theme = normalizeLessonTheme(theme);
   if (mediaAssets !== undefined) lesson.fourAsDraft.mediaAssets = cleanMediaAssets(mediaAssets);
-  lesson.fourAsDraft.fourAs = cleanFourAsDraft(fourAs);
+  lesson.fourAsDraft.fourAs = cleaned;
   lesson.fourAsDraft.revision += 1;
   lesson.fourAsDraft.updatedAt = new Date();
   lesson.fourAsDraft.updatedBy = req.user?._id ?? null;

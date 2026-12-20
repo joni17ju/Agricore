@@ -64,6 +64,11 @@ export default function ManageAccessDrawer({ person, catalog, onClose, onSaved }
     }
   };
 
+  const labelOf = (key) => catalog.groups.flatMap((g) => g.items).find((i) => i.key === key)?.label ?? key;
+  const added = keys.filter((k) => !original.includes(k)).map(labelOf);
+  const removed = original.filter((k) => !keys.includes(k)).map(labelOf);
+  const lastName = person.lastName;
+  const askTitle = added.length === 1 && !removed.length ? `Give Prof. ${lastName} permission to ${added[0]}?` : removed.length === 1 && !added.length ? `Take away from Prof. ${lastName} the permission to ${removed[0]}?` : `Save access for ${name}?`;
   const presetLabel = shownPreset === 'custom' ? 'Custom' : catalog.presets.find((p) => p.key === shownPreset)?.label;
 
   return (
@@ -102,7 +107,7 @@ export default function ManageAccessDrawer({ person, catalog, onClose, onSaved }
             {group.items.map((item) => (
               <label key={item.key} className="access-check">
                 <input type="checkbox" checked={keys.includes(item.key)} onChange={() => { setCustomPicked(true); toggle(item.key); }} />
-                <span>{item.label}</span>
+                <span>{item.label}{item.help && <small className="access-check__help">{item.help}</small>}</span>
               </label>
             ))}
           </fieldset>
@@ -126,8 +131,8 @@ export default function ManageAccessDrawer({ person, catalog, onClose, onSaved }
         onConfirm={save}
         isLoading={saving}
         variant="primary"
-        title={`Save access for ${name}?`}
-        message={`${presetLabel}: ${keys.length} of ${order.length} permissions. It counts from their next click, and the change is written in the activity log.`}
+        title={askTitle}
+        message={`${added.length ? `Gives: ${added.join(', ')}. ` : ''}${removed.length ? `Takes away: ${removed.join(', ')}. ` : ''}${presetLabel}: ${keys.length} of ${order.length} permissions. It counts from their next click, and the change is written in the activity log.`}
         confirmLabel="Save access"
       />
       <ConfirmDialog

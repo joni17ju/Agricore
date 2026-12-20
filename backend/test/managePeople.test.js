@@ -123,7 +123,7 @@ describe('instructor permissions', () => {
         const adminOnly = /requireAdmin|requireContentEditor|\.\.\.admin\b/.test(line) || (file === 'syllabus.routes.js' && /\.\.\.editor/.test(line)) || (file === 'term.routes.js' && /\.\.\.viewer/.test(line));
         const studentOnly = /requireRole\('student'\)|allowStudentOrCourseEditor/.test(line);
         const open = !/requireAuth|\.\.\./.test(line) || /\/users\/me\/batch|missionAttempts\/(start|:attemptId)|missionAttempts', requireAuth, submitLimit|^router\.get\('\/sections', requireAuth, listSections/.test(line);
-        if (!adminOnly && !studentOnly && !open && !/requirePermission/.test(line)) missing.push(`${file}: ${line.trim().slice(0, 90)}`);
+        if (!adminOnly && !studentOnly && !open && !/require(Any)?Permission/.test(line)) missing.push(`${file}: ${line.trim().slice(0, 90)}`);
       }
     }
     assert.deepEqual(missing, []);

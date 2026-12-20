@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { answerFourAInteraction, readFourAAbstraction, saveLessonPosition, createFourADraft, createLesson, deleteLesson, deleteLessonPermanently, setLessonPublished, getLesson, getLessonVersion, listArchivedLessons, listLessonVersions, listLessons, publishFourADraft, reorderLessons, restoreLessonVersion, unarchiveLesson, updateFourADraft, updateLesson } from '../controllers/lesson.controller.js';
-import { requireAdmin, requireAuth, requireContentManager, requireRole, requirePermission } from '../middleware/auth.js';
+import { requireAdmin, requireAnyPermission, requireAuth, requireContentManager, requireRole, requirePermission } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 
 const router = Router();
@@ -12,8 +12,8 @@ router.get('/lessons/archived', ...editor, requirePermission('content.view'), li
 router.get('/lessons/:id/versions', ...editor, requirePermission('content.view'), listLessonVersions);
 router.get('/lessons/:id/versions/:number', ...editor, requirePermission('content.view'), getLessonVersion);
 router.post('/lessons/:id/versions/:number/restore', ...editor, requirePermission('content.edit'), restoreLessonVersion);
-router.post('/lessons/:id/four-a-draft', ...editor, requirePermission('content.edit'), createFourADraft);
-router.patch('/lessons/:id/four-a-draft', ...editor, requirePermission('content.edit'), updateFourADraft);
+router.post('/lessons/:id/four-a-draft', ...editor, requireAnyPermission('content.edit', 'content.games'), createFourADraft);
+router.patch('/lessons/:id/four-a-draft', ...editor, requireAnyPermission('content.edit', 'content.games'), updateFourADraft);
 router.post('/lessons/:id/four-a-publish', ...editor, requirePermission('content.publish'), publishFourADraft);
 router.put('/lessons/:id/position', requireAuth, requireRole('student'), fourAAnswerLimit, saveLessonPosition);
 router.post('/lessons/:id/four-a/abstraction/read', requireAuth, requireRole('student'), fourAAnswerLimit, readFourAAbstraction);

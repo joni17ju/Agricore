@@ -288,3 +288,32 @@ export function evaluateFourAQuestion(question, response) {
     ...(question.kind === 'match' ? { pairResults: matchPairResults(question, response) } : {}),
   };
 }
+
+/**
+ * What a save of a 4 A's draft changes, in two parts that have their own
+ * permission: `games` is the game type and its settings (attempts, shuffle,
+ * hints, feedback texts); `content` is everything else (text, items, pictures,
+ * titles). Picking another game type also replaces the items that belong to it,
+ * so those go with the type. Both sides are cleaned the same way before they
+ * are compared, so a save that changes nothing needs nothing.
+ */
+export function fourAsChangeNeeds(oldFourAs, newFourAs) {
+  const plain = (value) => cleanFourAsDraft(JSON.parse(JSON.stringify(value ?? {})));
+  const before = plain(oldFourAs);
+  const after = plain(newFourAs);
+  const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+  const split = (stage) => {
+    const { game, questions, ...rest } = stage ?? {};
+    const { gameType, settings, ...gameRest } = game ?? {};
+    return { gameType, settings, gameRest, questions, rest };
+  };
+  const needs = { games: false, content: false };
+  for (const { key } of FOUR_A_STAGES) {
+    const o = split(before[key]);
+    const n = split(after[key]);
+    const typeChanged = o.gameType !== n.gameType;
+    if (typeChanged || !same(o.settings, n.settings)) needs.games = true;
+    if (!same(o.rest, n.rest) || (!typeChanged && (!same(o.questions, n.questions) || !same(o.gameRest, n.gameRest)))) needs.content = true;
+  }
+  return needs;
+}

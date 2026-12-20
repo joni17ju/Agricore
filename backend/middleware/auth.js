@@ -205,6 +205,17 @@ export function requirePermission(key) {
   };
 }
 
+/** Passes when the instructor has at least one of the keys (the controller then checks the exact part). */
+export function requireAnyPermission(...keys) {
+  return (req, res, next) => {
+    if (!req.user) return next(httpError(401, 'Authentication required.'));
+    if (req.user.role !== 'instructor' || keys.some((key) => hasPermission(req.user, key))) return next();
+    const error = httpError(403, 'You do not have access to this. Ask the administrator.');
+    error.code = 'permission_denied';
+    return next(error);
+  };
+}
+
 /** Like requirePermission, but your own account is always yours to read and change. */
 export function requirePermissionUnlessSelf(key, getTargetId) {
   const gate = requirePermission(key);

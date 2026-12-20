@@ -14,10 +14,10 @@ import Button from '../../components/common/Button.jsx';
 import { ErrorState, LoadingState, StatusPill } from '../../components/common/Display.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import { ConfirmDialog } from '../../components/common/Modal.jsx';
-import { sanitizeHtml } from '../../components/common/SafeHtml.jsx';
+import SafeHtml, { sanitizeHtml } from '../../components/common/SafeHtml.jsx';
 import Tabs from '../../components/common/Tabs.jsx';
 import MoreMenu from '../../components/common/MoreMenu.jsx';
-import GameEditor from '../../components/instructor/gameEditor/GameEditor.jsx';
+import GameEditor, { CONTENT_LOCKED_NOTE } from '../../components/instructor/gameEditor/GameEditor.jsx';
 import { UploadModal } from '../../components/instructor/MediaManager.jsx';
 import { gameProblems } from '../../constants/fourAGames.js';
 import LessonThemeGallery from '../../components/instructor/LessonThemeGallery.jsx';
@@ -77,7 +77,7 @@ function useLeaveWarning(active) {
 export default function LessonEditorPage() {
   const { moduleId, lessonId } = useParams();
   const { user } = useAuth();
-  const canEdit = canManageCourseContent(user) && can(user, 'content.edit');
+  const canEdit = canManageCourseContent(user) && (can(user, 'content.edit') || can(user, 'content.games'));
   const adminRole = isAdminUser(user);
   const { data: structure, error, isLoading, reload } = useAsync(getCourseStructure, []);
   const syllabus = useSyllabusContent(adminRole, structure);
@@ -137,7 +137,11 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
   const { module } = moduleEntry;
   const { lesson, missions } = lessonEntry;
   // Without course content editing the lesson opens on Preview only.
-  const canEdit = canManageCourseContent(user) && can(user, 'content.edit');
+  // Two separate keys: lesson content (text, items, pictures) and the 4 A's games and settings.
+  const canContent = canManageCourseContent(user) && can(user, 'content.edit');
+  const canGames = canManageCourseContent(user) && can(user, 'content.games');
+  // Only the game part of a 4 A's lesson can be edited with the games key alone.
+  const canEdit = canContent || (canGames && (lesson.contentFormat === 'four-a' || Boolean(lesson.fourAsDraft)));
   const showFigures = SHOW_FIGURE_TOOLS || scoped;
   const [tab, setTab] = useState(canEdit ? (new URLSearchParams(window.location.search).get('tab') === 'missions' ? 'missions' : 'content') : 'preview');
   const [title, setTitle] = useState(lesson.fourAsDraft?.title ?? lesson.title);
@@ -452,7 +456,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
   };
   const menuItems = canEdit ? [
     { label: 'Version history', icon: 'clock', onClick: () => setHistoryOpen(true), disabled: isDirty, title: isDirty ? 'Save or discard your changes first' : undefined },
-    { label: 'Figures and photos', icon: 'image', onClick: () => changeTab('media'), hidden: !(showFigures && draftOpen) },
+    { label: 'Figures and photos', icon: 'image', onClick: () => changeTab('media'), hidden: !(canContent && showFigures && draftOpen) },
     { label: 'Start 4 A’s conversion', icon: 'layers', onClick: startFourADraft, hidden: !(!isFourA && lesson.isPublished !== false) },
     { label: 'Unpublish lesson', icon: 'eye-off', onClick: () => setConfirmUnpublish(true), hidden: !can(user, 'content.publish') || !(draftRevision === null && !scoped && lesson.isPublished !== false), disabled: isDirty },
     { label: 'Discard changes', icon: 'refresh', onClick: () => setConfirmDiscard(true), hidden: !draftOpen, disabled: !isDirty },
@@ -474,7 +478,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
               {!isFourA && lesson.isPublished === false && <StatusPill tone="amber">Draft</StatusPill>}
             </span>
             {canEdit && draftOpen
-              ? <input className="doc-editor__title" aria-label="Lesson title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
+              ? <input className="doc-editor__title" aria-label="Lesson title" disabled={!canContent} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
               : <h1 className="doc-editor__title doc-editor__title--read">{title}</h1>}
           </div>
         </div>
@@ -531,7 +535,13 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
               )}
               <article className="doc-page">
                 {isFourA && <p className="doc-page__purpose">{stageInfo?.purpose}{isCardFormat && activeStage !== 'abstraction' ? ' Write the opening text here; build the game below.' : ''}</p>}
-                <Suspense fallback={<div className="rte rte--loading">Loading editor…</div>}>
+                {!canContent && (
+                  <>
+                    <p className="ge-lock" role="note"><Icon name="lock" size={16} /> {CONTENT_LOCKED_NOTE}</p>
+                    <SafeHtml html={isFourA ? (fourAs[activeStage]?.contentBody ?? '') : html} />
+                  </>
+                )}
+                {canContent && <Suspense fallback={<div className="rte rte--loading">Loading editor…</div>}>
                   {isFourA ? (
                     <RichTextEditor
                       key={activeStage}
@@ -552,13 +562,13 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
                       allowFullscreen={false}
                     />
                   )}
-                </Suspense>
+                </Suspense>}
                 {isFourA && activeStage !== 'abstraction' && !isCardFormat && (
-                    <FourAInteractionEditor
+                    <fieldset disabled={!canContent} className="ge-fieldset"><FourAInteractionEditor
                       stageKey={activeStage}
                       value={fourAs[activeStage]?.interaction}
                       onChange={(interaction) => updateStage(activeStage, { interaction })}
-                    />
+                    /></fieldset>
                 )}
               </article>
               {isFourA && isCardFormat && activeStage !== 'abstraction' && (
@@ -570,10 +580,12 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
                   mediaAssets={editorLesson.mediaAssets}
                   missionLevels={missions.map((mission) => ({ levelNumber: mission.levelNumber, label: `Level ${mission.levelNumber}${mission.title ? `: ${mission.title}` : ''}` }))}
                   onUpload={() => setUploadOpen(true)}
+                  canGames={canGames}
+                  canContent={canContent}
                 />
               )}
               <UploadModal lessonId={lesson._id} isOpen={uploadOpen && tab === 'content'} onClose={() => setUploadOpen(false)} onUploaded={refreshDraft} draft={isFourA} />
-              <details className="doc-settings">
+              {canContent && <details className="doc-settings">
                 <summary><Icon name="settings" size={16} /> Lesson look and video cards</summary>
                 <div className="doc-settings__body">
                   <LessonThemeGallery value={theme} onChange={setTheme} onPreview={() => {}} userId={user?._id} />
@@ -584,7 +596,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
                     onRemove={(assetId) => changeWatchCards(editorLesson.mediaAssets.filter((asset) => asset.assetId !== assetId))}
                   />
                 </div>
-              </details>
+              </details>}
             </>
           )}
         </div>

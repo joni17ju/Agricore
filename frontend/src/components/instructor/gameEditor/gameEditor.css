@@ -116,3 +116,7 @@
   .ge-choice > .ge-check { grid-column: 1; }
   .ge-picture { grid-template-columns: minmax(0, 1fr); }
 }
+
+.ge-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: var(--space-3); }
+.ge-fieldset:disabled { opacity: 0.6; }
+.ge-lock { display: flex; align-items: center; gap: 6px; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--amber-100); color: var(--warning-fg); font-size: 14px; font-weight: 600; }

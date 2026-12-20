@@ -14,6 +14,7 @@ export const PERMISSION_GROUPS = Object.freeze([
     items: [
       { key: 'content.view', label: 'View lessons and modules' },
       { key: 'content.edit', label: 'Edit lesson content' },
+      { key: 'content.games', label: "Edit 4 A's games and settings", help: 'Pick the game type and change attempts, shuffle, hints and feedback for Activity, Analysis and Application.' },
       { key: 'content.create', label: 'Create modules and lessons' },
       { key: 'content.publish', label: 'Publish and unpublish' },
       { key: 'content.organize', label: 'Reorder and archive' },
@@ -43,6 +44,8 @@ export const PERMISSION_GROUPS = Object.freeze([
 /** Shown locked in the panel: only an administrator can do these. */
 export const ADMIN_ONLY = Object.freeze([
   'Send a reminder to a student',
+  'XP values and the 40 XP cap',
+  'The pass mark',
   'Delete for good',
   'Game and XP rules',
   'School years',
@@ -56,7 +59,7 @@ export const PERMISSION_KEYS = Object.freeze(PERMISSION_GROUPS.flatMap((group) =
 
 export const PRESETS = Object.freeze({
   standard: { label: 'Standard instructor', keys: PERMISSION_KEYS },
-  editor: { label: 'Course editor', keys: ['content.view', 'content.edit', 'content.create', 'content.publish', 'content.organize', 'content.missions', 'students.view', 'reports.dashboard', 'reports.leaderboard'] },
+  editor: { label: 'Course editor', keys: ['content.view', 'content.edit', 'content.games', 'content.create', 'content.publish', 'content.organize', 'content.missions', 'students.view', 'reports.dashboard', 'reports.leaderboard'] },
   readonly: { label: 'Read only', keys: ['content.view', 'students.view', 'reports.dashboard', 'reports.leaderboard'] },
 });
 

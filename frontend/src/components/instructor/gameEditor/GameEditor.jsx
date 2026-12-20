@@ -259,7 +259,15 @@ function SettingsPanel({ stageKey, game, onGame }) {
  * right (Edit and Preview tabs on phones). It only changes the section in the
  * draft; saving and publishing stay with the lesson editor.
  */
-export default function GameEditor({ stageKey, stage, onChange, mediaAssets = [], missionLevels = [], onUpload = null }) {
+export const GAMES_LOCKED_NOTE = "Ask the program head for the permission to edit 4 A's games and settings.";
+export const CONTENT_LOCKED_NOTE = "Ask the program head for the permission to edit lesson content.";
+
+/**
+ * canGames: pick the game type and use the Settings tab (permission content.games).
+ * canContent: the items, texts and pictures (permission content.edit).
+ * A locked part stays visible, with a note. The server checks the same keys.
+ */
+export default function GameEditor({ stageKey, stage, onChange, mediaAssets = [], missionLevels = [], onUpload = null, canGames = true, canContent = true }) {
   const [panel, setPanel] = useState('content');
   const [phoneView, setPhoneView] = useState('edit');
   const [device, setDevice] = useState('desktop');
@@ -304,12 +312,18 @@ export default function GameEditor({ stageKey, stage, onChange, mediaAssets = []
           <button type="button" role="tab" aria-selected={panel === 'settings'} className={panel === 'settings' ? 'is-on' : ''} disabled={!game} onClick={() => setPanel('settings')}>Settings</button>
         </div>
 
-        {panel === 'settings' && game ? <SettingsPanel stageKey={stageKey} game={game} onGame={setGame} /> : (
+        {panel === 'settings' && game ? (
+          <>
+            {!canGames && <p className="ge-lock" role="note"><Icon name="lock" size={16} /> {GAMES_LOCKED_NOTE}</p>}
+            <fieldset disabled={!canGames} className="ge-fieldset"><SettingsPanel stageKey={stageKey} game={game} onGame={setGame} /></fieldset>
+          </>
+        ) : (
           <div className="ge-panel__body">
             {!game || picking ? (
               <>
                 <p className="ge-lead">{game ? 'Pick another game type.' : `Pick a game for ${stageLabel}.`}</p>
-                <Gallery stageKey={stageKey} value={game?.gameType} onPick={pick} />
+                {!canGames && <p className="ge-lock" role="note"><Icon name="lock" size={16} /> {GAMES_LOCKED_NOTE}</p>}
+                <fieldset disabled={!canGames} className="ge-fieldset"><Gallery stageKey={stageKey} value={game?.gameType} onPick={pick} /></fieldset>
                 {game && <Button size="sm" variant="ghost" onClick={() => setPicking(false)}>Keep {info?.label}</Button>}
                 {!game && cards.length > 0 && (
                   <details className="ge-old">
@@ -323,8 +337,11 @@ export default function GameEditor({ stageKey, stage, onChange, mediaAssets = []
                 <div className="ge-type">
                   <span className="ge-gallery__icon" aria-hidden="true"><Icon name={info?.icon ?? 'layers'} size={20} /></span>
                   <span><strong>{info?.label}</strong><small>{info?.text}</small></span>
-                  <Button size="sm" variant="secondary" onClick={() => setPicking(true)}>Change</Button>
+                  <Button size="sm" variant="secondary" disabled={!canGames} onClick={() => setPicking(true)}>Change</Button>
                 </div>
+                {!canGames && <p className="ge-lock" role="note"><Icon name="lock" size={16} /> {GAMES_LOCKED_NOTE}</p>}
+                {!canContent && <p className="ge-lock" role="note"><Icon name="lock" size={16} /> {CONTENT_LOCKED_NOTE}</p>}
+                <fieldset disabled={!canContent} className="ge-fieldset">
                 <TextInput label="Title" placeholder={info?.label} maxLength={120} value={game.title ?? ''} onChange={(e) => setGame({ title: e.target.value })} />
                 <TextArea label="Short instructions" rows={2} maxLength={500} placeholder="Tell students what to do." value={game.instructions ?? ''} onChange={(e) => setGame({ instructions: e.target.value })} />
                 {stageKey === 'analysis' && (
@@ -360,6 +377,7 @@ export default function GameEditor({ stageKey, stage, onChange, mediaAssets = []
                 {stageKey === 'analysis' && (
                   <TextInput label="Think about it (optional, not scored)" maxLength={500} placeholder="What would you do first?" value={game.thinkPrompt ?? ''} onChange={(e) => setGame({ thinkPrompt: e.target.value })} />
                 )}
+                </fieldset>
                 {problems.length > 0 ? (
                   <div className="ge-problems" role="status">
                     <p><Icon name="alert" size={16} /> To publish, fix these:</p>
