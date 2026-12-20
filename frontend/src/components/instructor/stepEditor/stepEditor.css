@@ -242,3 +242,54 @@
   .se-item__head { flex-wrap: nowrap; }
   .se-tools { gap: 0; }
 }
+
+/* Pictures: dashed drop area, then a thumbnail with a small toolbar */
+.se-pic { display: grid; gap: var(--space-2); min-width: 0; }
+.se-drop { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 56px; padding: var(--space-3) var(--space-4); border: 2px dashed var(--border-strong); border-radius: var(--radius-md); background: var(--surface-muted); color: var(--text-muted); font: inherit; text-align: left; cursor: pointer; transition: border-color var(--duration-fast), background var(--duration-fast); }
+.se-drop svg { flex: none; color: var(--green-700); }
+.se-drop__text { display: grid; gap: 2px; min-width: 0; font-size: 0.875rem; }
+.se-drop__text strong { color: var(--green-700); font-size: 0.9375rem; }
+.se-drop:hover, .se-drop.is-over { border-color: var(--green-600); background: var(--green-50); }
+.se-drop:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.se-pic.is-compact .se-drop { min-height: 44px; padding: var(--space-2) var(--space-3); border-width: 1px; }
+.se-pic__figures { justify-self: start; font-size: 0.875rem; }
+.se-figs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.5rem), 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.se-fig { display: grid; gap: var(--space-1); width: 100%; padding: var(--space-1); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-body); font: inherit; font-size: 0.875rem; text-align: left; cursor: pointer; }
+.se-fig img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-xs); }
+.se-fig span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.se-fig:hover { border-color: var(--green-600); }
+.se-fig:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.se-pic--set { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+.se-pic--set > .se-error { grid-column: 1 / -1; }
+.se-pic__thumb { width: 88px; }
+.se-pic.is-compact .se-pic__thumb { width: 64px; }
+.se-pic__about { display: grid; gap: 2px; min-width: 0; }
+.se-pic__alt { color: var(--text); font-size: 0.9375rem; overflow-wrap: anywhere; }
+.se-pic__credit { color: var(--text-muted); font-size: 0.875rem; overflow-wrap: anywhere; }
+.se-pic__toolbar { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; }
+@container step-editor (max-width: 420px) {
+  .se-pic--set { grid-template-columns: auto minmax(0, 1fr); }
+  .se-pic__toolbar { grid-column: 1 / -1; justify-content: flex-start; }
+}
+.se-pic__label { margin: 0; color: var(--text); font-weight: 600; font-size: 0.9375rem; }
+.se-pic__panel { display: grid; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--green-200); border-radius: var(--radius-md); background: var(--green-50); }
+@container step-editor (min-width: 700px) { .se-pic__panel { grid-template-columns: 160px minmax(0, 1fr); align-items: start; } }
+.se-pic__preview { display: block; width: 100%; max-width: 240px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.se-pic__preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.se-pic__preview--4\:3 { aspect-ratio: 4 / 3; }
+.se-pic__preview--square { aspect-ratio: 1; }
+.se-pic__preview--original img { height: auto; object-fit: contain; }
+.se-pic__fields { display: grid; gap: var(--space-3); min-width: 0; }
+.se-pic__buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.se-pic__buttons .btn { min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { .se-drop { transition: none; } }
+
+/* Compact pictures (choices, items, steps): thumbnail, words, then tools, stacked so nothing is squeezed. */
+.se-pic--set.is-compact { grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-2); }
+.se-pic--set.is-compact .se-pic__thumb { width: 96px; }
+.se-pic--set.is-compact .se-pic__about { width: 100%; }
+.se-pic--set.is-compact .se-pic__toolbar { grid-column: 1; justify-content: flex-start; }
+@container step-editor (max-width: 599px) {
+  .se-row > .se-tools { grid-column: 1 / -1; justify-content: flex-end; margin-left: 0; }
+  .se-badge--soft { margin-top: 30px; }
+}

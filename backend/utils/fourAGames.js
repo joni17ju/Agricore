@@ -1,4 +1,5 @@
 import { httpError } from './http.js';
+import { cleanImage, publicImage } from './questionImage.js';
 
 /**
  * The game style of one 4 A's section (Activity, Analysis, Application), set in
@@ -73,13 +74,20 @@ export function cleanGame(raw, key, { strict = true } = {}) {
     settings: cleanGameSettings(raw.settings),
   };
   if (gameType === 'flip') {
-    game.flipCards = (Array.isArray(raw.flipCards) ? raw.flipCards : []).slice(0, 8).map((card) => ({ front: text(card?.front, 120), back: text(card?.back, 300) }));
-    if (strict && game.flipCards.filter((card) => card.front && card.back).length < 2) throw httpError(400, 'Activity: add at least 2 flip cards, each with a word and its meaning.');
-    if (strict && game.flipCards.some((card) => !card.front || !card.back)) throw httpError(400, 'Activity: fill in both sides of every flip card.');
+    game.flipCards = (Array.isArray(raw.flipCards) ? raw.flipCards : []).slice(0, 8).map((card, i) => ({
+      front: text(card?.front, 120),
+      back: text(card?.back, 300),
+      ...(card?.frontImage ? { frontImage: cleanImage(card.frontImage, `Flip card ${i + 1}, front`) } : {}),
+      ...(card?.backImage ? { backImage: cleanImage(card.backImage, `Flip card ${i + 1}, back`) } : {}),
+    }));
+    const sideFilled = (card, side) => Boolean(card[side] || card[`${side}Image`]);
+    if (strict && game.flipCards.filter((card) => sideFilled(card, 'front') && sideFilled(card, 'back')).length < 2) throw httpError(400, 'Activity: add at least 2 flip cards, each with a word and its meaning.');
+    if (strict && game.flipCards.some((card) => !sideFilled(card, 'front') || !sideFilled(card, 'back'))) throw httpError(400, 'Activity: fill in both sides of every flip card.');
   }
   if (key === 'analysis') {
     game.caseText = text(raw.caseText, 2000);
     if (raw.casePicture?.assetId) game.casePicture = { assetId: text(raw.casePicture.assetId, 80) };
+    Object.assign(game, raw.caseImage ? { caseImage: cleanImage(raw.caseImage, 'Analysis, case photo') } : {});
     game.thinkPrompt = text(raw.thinkPrompt, 500);
     if (strict && gameType === 'think' && !game.thinkPrompt) throw httpError(400, 'Analysis: write the question students think about.');
     if (strict && gameType !== 'think' && !game.caseText) throw httpError(400, 'Analysis: add the short case for students to read.');
@@ -133,8 +141,9 @@ export function publicGame(game) {
   const out = { gameType: game.gameType, title: game.title ?? '', instructions: game.instructions ?? '', settings: cleanGameSettings(game.settings) };
   if (game.caseText !== undefined) out.caseText = game.caseText;
   if (game.casePicture?.assetId) out.casePicture = { assetId: game.casePicture.assetId };
+  if (game.caseImage) out.caseImage = publicImage(game.caseImage);
   if (game.thinkPrompt) out.thinkPrompt = game.thinkPrompt;
   // Study cards: shown to students on purpose (the scored cards stay separate).
-  if (Array.isArray(game.flipCards) && game.flipCards.length) out.flipCards = game.flipCards.map(({ front, back }) => ({ front, back }));
+  if (Array.isArray(game.flipCards) && game.flipCards.length) out.flipCards = game.flipCards.map(({ front, back, frontImage, backImage }) => ({ front, back, ...(frontImage ? { frontImage: publicImage(frontImage) } : {}), ...(backImage ? { backImage: publicImage(backImage) } : {}) }));
   return out;
 }

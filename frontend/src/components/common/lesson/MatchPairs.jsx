@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import QuestionImage from './QuestionImage.jsx';
 import Icon from '../Icon.jsx';
 import { playLessonSound } from './lessonSound.js';
 
@@ -27,7 +28,7 @@ const DRAG_START_PX = 8;
 
 const pictureOf = (assets, assetId) => assets?.[assetId] ?? null;
 const altOf = (asset, fallback) => asset?.alt || asset?.caption || asset?.title || fallback;
-const nameOf = (item) => item?.text || 'picture';
+const nameOf = (item) => item?.text || item?.image?.alt || 'picture';
 /** Texts longer than this get a slightly smaller size on phones. */
 const LONG_TEXT = 40;
 
@@ -35,7 +36,8 @@ function ItemFace({ item, assets }) {
   const asset = pictureOf(assets, item.assetId);
   return (
     <>
-      {asset?.url && <span className="qk-item__img"><img src={asset.url} alt={altOf(asset, item.text)} loading="lazy" decoding="async" /></span>}
+      {item.image && <span className="qk-item__img qk-item__img--q"><QuestionImage image={item.image} assets={assets} size="small" /></span>}
+      {!item.image && asset?.url && <span className="qk-item__img"><img src={asset.url} alt={altOf(asset, item.text)} loading="lazy" decoding="async" /></span>}
       {item.text && <span className="qk-item__text">{item.text}</span>}
     </>
   );
@@ -77,7 +79,7 @@ export function MatchPairs({ question, assets, disabled, result, onChange, onRet
     return 'open';
   };
   // Short terms beside long cases: the cases get more room (fewer lines on a phone).
-  const textSize = (items) => items.reduce((sum, item) => sum + (item.text?.length ?? 0) + (item.assetId ? 20 : 0), 0);
+  const textSize = (items) => items.reduce((sum, item) => sum + (item.text?.length ?? 0) + (item.assetId || item.image ? 20 : 0), 0);
   const wideRight = textSize(right) >= 1.5 * Math.max(1, textSize(left));
   const done = pairs.filter((pair) => !stale.includes(pair.left)).length;
 

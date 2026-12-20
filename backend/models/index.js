@@ -19,3 +19,5 @@ export { default as SyllabusVersion } from './SyllabusVersion.js';
 export { default as SyllabusSequence } from './SyllabusSequence.js';
 export { default as CourseAccessState } from './CourseAccessState.js';
 export { default as SystemSetting } from './SystemSetting.js';
+// Pictures in 4 A's questions (bytes stored once, served by a random key).
+export { default as LessonPicture } from './LessonPicture.js';

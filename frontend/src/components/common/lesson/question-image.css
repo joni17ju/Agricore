@@ -1,0 +1,27 @@
+/* Pictures in 4 A's questions (QuestionImage.jsx): reserved box, no overflow, calm fallback. */
+.qi { display: grid; gap: var(--space-1); min-width: 0; max-width: 100%; margin: 0; }
+.qi__frame { position: relative; display: block; width: 100%; max-width: 100%; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-muted); }
+.qi--question { max-width: 640px; }
+.qi--question .qi__frame { max-height: 70vh; }
+.qi--question img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.qi--small .qi__frame { aspect-ratio: 4 / 3; border-radius: var(--radius-sm); }
+.qi--small img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.qi__zoom { position: absolute; right: var(--space-2); bottom: var(--space-2); display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(var(--ink-rgb), 0.72); color: var(--white); cursor: zoom-in; }
+.qi__zoom:hover { background: rgba(var(--ink-rgb), 0.86); }
+.qi__zoom:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--white), 0 0 0 6px var(--green-700); }
+.qi__credit { color: var(--text-muted); font-size: 0.875rem; line-height: 1.4; overflow-wrap: anywhere; }
+.qi-missing { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); width: 100%; height: 100%; min-height: 72px; padding: var(--space-2); color: var(--text-muted); font-size: 0.875rem; line-height: 1.3; text-align: center; overflow-wrap: anywhere; }
+.qi--question .qi-missing { min-height: 160px; }
+
+/* Inside choices, items, groups and flip cards: a fixed small box, so rows stay even. */
+.qk-item__img--q { width: 72px; background: transparent; overflow: visible; aspect-ratio: auto; }
+.qk-item__img--q .qi__frame { border-radius: var(--radius-sm); }
+.qk-mp__body .qk-item__img--q { width: 64px; height: auto; aspect-ratio: auto; }
+.four-a-option.has-image { align-items: center; }
+.four-a-option__img { flex: 0 0 auto; width: 96px; }
+.qk-group__head.has-image { gap: var(--space-2); }
+.qk-group__img { flex: 0 0 auto; width: 56px; }
+.flip-card__img { display: block; width: min(160px, 100%); margin: 0 auto; }
+@media (max-width: 420px) {
+  .four-a-option__img { width: 80px; }
+}

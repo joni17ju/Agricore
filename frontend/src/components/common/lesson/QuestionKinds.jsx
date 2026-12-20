@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Icon from '../Icon.jsx';
 import { playLessonSound } from './lessonSound.js';
+import QuestionImage from './QuestionImage.jsx';
 
 /**
  * The visual and game parts of a 4 A's question card. Each one works with
@@ -69,11 +70,15 @@ export function PictureChoice({ question, assets, value, disabled, result, onCha
   );
 }
 
+/** The words students see for an item (its text, or the picture's description). */
+export const itemName = (item) => item?.text || item?.image?.alt || 'Picture';
+
 function ItemFace({ item, assets }) {
   const asset = pictureOf(assets, item.assetId);
   return (
     <>
-      {asset?.url && <span className="qk-item__img"><img src={asset.url} alt={altOf(asset, item.text)} loading="lazy" decoding="async" /></span>}
+      {item.image && <span className="qk-item__img qk-item__img--q"><QuestionImage image={item.image} assets={assets} size="small" /></span>}
+      {!item.image && asset?.url && <span className="qk-item__img"><img src={asset.url} alt={altOf(asset, item.text)} loading="lazy" decoding="async" /></span>}
       {item.text && <span className="qk-item__text">{item.text}</span>}
     </>
   );
@@ -110,7 +115,15 @@ export function SortGroups({ question, assets, disabled, onChange }) {
         <ul className="qk-list qk-list--cards" aria-label="Cards to sort">
           {waiting.map((card) => (
             <li key={card.id}>
-              <button type="button" disabled={disabled} className={['qk-item', active === card.id && 'is-selected'].filter(Boolean).join(' ')} aria-pressed={active === card.id} onClick={() => setActive(active === card.id ? null : card.id)}>
+              <button
+                type="button"
+                disabled={disabled}
+                className={['qk-item', active === card.id && 'is-selected'].filter(Boolean).join(' ')}
+                aria-pressed={active === card.id}
+                onClick={() => setActive(active === card.id ? null : card.id)}
+                draggable={!disabled}
+                onDragStart={(event) => { event.dataTransfer.setData('text/plain', card.id); setActive(card.id); }}
+              >
                 <ItemFace item={card} assets={assets} />
               </button>
             </li>
@@ -120,13 +133,21 @@ export function SortGroups({ question, assets, disabled, onChange }) {
       <div className="qk-groups">
         {question.groups.map((group) => (
           <div key={group.id} className="qk-group">
-            <button type="button" className={['qk-group__head', active && 'is-target'].filter(Boolean).join(' ')} disabled={disabled || !active} onClick={() => place(group.id)} aria-label={`Put it in: ${group.label}`}>
-              <Icon name="folder" size={18} /> {group.label}
+            <button
+              type="button"
+              className={['qk-group__head', active && 'is-target', group.image && 'has-image'].filter(Boolean).join(' ')}
+              disabled={disabled || !active}
+              onClick={() => place(group.id)}
+              onDragOver={(event) => { if (!disabled) event.preventDefault(); }}
+              onDrop={(event) => { event.preventDefault(); if (!disabled && active) place(group.id); }}
+              aria-label={`Put it in: ${group.label}`}
+            >
+              {group.image ? <span className="qk-group__img"><QuestionImage image={group.image} assets={assets} size="small" /></span> : <Icon name="folder" size={18} />} {group.label}
             </button>
             <ul className="qk-list">
               {question.cards.filter((card) => placed[card.id] === group.id).map((card) => (
                 <li key={card.id}>
-                  <button type="button" disabled={disabled} className="qk-item is-paired" onClick={() => unplace(card.id)} aria-label={`${card.text || 'Picture'}, in ${group.label}. Tap to move it back.`}>
+                  <button type="button" disabled={disabled} className="qk-item is-paired" onClick={() => unplace(card.id)} aria-label={`${itemName(card)}, in ${group.label}. Tap to move it back.`}>
                     <Icon name="check" size={16} />
                     <ItemFace item={card} assets={assets} />
                   </button>
@@ -156,7 +177,7 @@ export function PutInOrder({ question, assets, disabled, onChange }) {
           const number = order.indexOf(step.id) + 1;
           return (
             <li key={step.id}>
-              <button type="button" disabled={disabled} className={['qk-item', number && 'is-paired'].filter(Boolean).join(' ')} onClick={() => tap(step.id)} aria-label={`${step.text}${number ? `, step ${number}. Tap to take it back.` : ''}`}>
+              <button type="button" disabled={disabled} className={['qk-item', number && 'is-paired'].filter(Boolean).join(' ')} onClick={() => tap(step.id)} aria-label={`${itemName(step)}${number ? `, step ${number}. Tap to take it back.` : ''}`}>
                 <span className="qk-number" aria-hidden="true">{number || ''}</span>
                 <ItemFace item={step} assets={assets} />
               </button>

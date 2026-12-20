@@ -2,12 +2,32 @@ import mongoose from 'mongoose';
 
 const { Schema } = mongoose;
 
+/**
+ * An optional picture on a question, choice, item, group, case or flip card
+ * side (utils/questionImage.js): an uploaded picture (pictureId) or one of the
+ * lesson's figures (assetId), with its alt text and credit.
+ */
+const questionImageSchema = new Schema(
+  {
+    pictureId: { type: String },
+    assetId: { type: String },
+    alt: { type: String, default: '' },
+    credit: { type: String },
+    width: { type: Number },
+    height: { type: Number },
+  },
+  { _id: false },
+);
+const image = { type: questionImageSchema, default: undefined };
+
 const optionSchema = new Schema(
   {
     id: { type: String, required: true },
-    text: { type: String, required: true, trim: true },
+    // Required words before pictures existed; a choice may now be a picture only.
+    text: { type: String, default: '', trim: true },
     // A picture choice: one of the lesson's own pictures (mediaAssets assetId).
     assetId: { type: String },
+    image,
     // Farm decision: what a student reads after picking this action (never sent before an answer).
     feedback: { type: String },
   },
@@ -20,6 +40,7 @@ const gameItemSchema = new Schema(
     id: { type: String, required: true },
     text: { type: String, default: '' },
     assetId: { type: String },
+    image,
   },
   { _id: false },
 );
@@ -91,9 +112,10 @@ export const fourAQuestionSchema = new Schema(
      */
     kind: { type: String, enum: ['', 'picture-choice', 'match', 'sort', 'spot', 'order'], default: undefined },
     picture: { type: new Schema({ assetId: { type: String, required: true }, ratio: { type: Number } }, { _id: false }), default: undefined },
+    image,
     left: { type: [gameItemSchema], default: undefined },
     right: { type: [gameItemSchema], default: undefined },
-    groups: { type: [new Schema({ id: { type: String, required: true }, label: { type: String, required: true } }, { _id: false })], default: undefined },
+    groups: { type: [new Schema({ id: { type: String, required: true }, label: { type: String, required: true }, image }, { _id: false })], default: undefined },
     cards: { type: [gameItemSchema], default: undefined },
     steps: { type: [gameItemSchema], default: undefined },
     matchKey: { type: [new Schema({ left: String, right: String }, { _id: false })], default: undefined },
@@ -113,8 +135,9 @@ export const fourAGameSchema = new Schema(
     instructions: { type: String, default: '' },
     caseText: { type: String },
     casePicture: { type: new Schema({ assetId: { type: String, required: true } }, { _id: false }), default: undefined },
+    caseImage: image,
     thinkPrompt: { type: String },
-    flipCards: { type: [new Schema({ front: { type: String, default: '' }, back: { type: String, default: '' } }, { _id: false })], default: undefined },
+    flipCards: { type: [new Schema({ front: { type: String, default: '' }, back: { type: String, default: '' }, frontImage: image, backImage: image }, { _id: false })], default: undefined },
     settings: {
       type: new Schema({
         attempts: { type: Number, default: 0 },

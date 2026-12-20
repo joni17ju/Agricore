@@ -1,4 +1,5 @@
 import { httpError } from './http.js';
+import { cleanImage, publicImage, withImage } from './questionImage.js';
 
 /**
  * The visual and game question kinds of the 4 A's cards. A question without a
@@ -9,8 +10,8 @@ import { httpError } from './http.js';
 export const QUESTION_KINDS = Object.freeze(['picture-choice', 'match', 'sort', 'spot', 'order']);
 
 const text = (value, max) => String(value ?? '').trim().slice(0, max);
-const item = (raw) => ({ id: text(raw?.id, 80), text: text(raw?.text, 300), ...(raw?.assetId ? { assetId: text(raw.assetId, 80) } : {}) });
-const list = (raw, max) => (Array.isArray(raw) ? raw.slice(0, max).map(item) : undefined);
+const item = (raw, label) => ({ id: text(raw?.id, 80), text: text(raw?.text, 300), ...(raw?.assetId ? { assetId: text(raw.assetId, 80) } : {}), ...withImage(cleanImage(raw?.image, label)) });
+const list = (raw, max, label = 'An item') => (Array.isArray(raw) ? raw.slice(0, max).map((entry, i) => item(entry, `${label} ${i + 1}`)) : undefined);
 const num = (value) => (Number.isFinite(Number(value)) ? Math.min(1, Math.max(0, Number(value))) : 0);
 
 /** The kind fields of a question, cleaned. strict checks they are complete. */
@@ -18,6 +19,9 @@ export function cleanKindFields(raw, label, { strict = true } = {}) {
   const kind = QUESTION_KINDS.includes(raw.kind) ? raw.kind : '';
   const out = {};
   if (kind) out.kind = kind;
+  // A picture above the question (any kind, also a plain choice).
+  const image = cleanImage(raw.image, label);
+  if (image) out.image = image;
   if (raw.picture?.assetId) {
     out.picture = { assetId: text(raw.picture.assetId, 80) };
     if (Number(raw.picture.ratio) > 0) out.picture.ratio = Math.round(Number(raw.picture.ratio) * 1000) / 1000;
@@ -25,15 +29,15 @@ export function cleanKindFields(raw, label, { strict = true } = {}) {
   // The game editor sends the answer as `answer` (the browser never names the key fields).
   const sentAnswer = Array.isArray(raw.answer) ? raw.answer : null;
   if (kind === 'match') {
-    out.left = list(raw.left, 4) ?? [];
-    out.right = list(raw.right, 4) ?? [];
+    out.left = list(raw.left, 4, `${label}, word`) ?? [];
+    out.right = list(raw.right, 4, `${label}, partner`) ?? [];
     out.matchKey = (sentAnswer ?? raw.matchKey ?? []).slice(0, 4).map((pair) => ({ left: text(pair?.left, 80), right: text(pair?.right, 80) }));
   } else if (kind === 'sort') {
-    out.groups = (raw.groups ?? []).slice(0, 3).map((group) => ({ id: text(group?.id, 80), label: text(group?.label, 120) }));
-    out.cards = list(raw.cards, 6) ?? [];
+    out.groups = (raw.groups ?? []).slice(0, 3).map((group, i) => ({ id: text(group?.id, 80), label: text(group?.label, 120), ...withImage(cleanImage(group?.image, `${label}, group ${i + 1}`)) }));
+    out.cards = list(raw.cards, 6, `${label}, item`) ?? [];
     out.sortKey = (sentAnswer ?? raw.sortKey ?? []).slice(0, 6).map((entry) => ({ card: text(entry?.card, 80), group: text(entry?.group, 80) }));
   } else if (kind === 'order') {
-    out.steps = list(raw.steps, 6) ?? [];
+    out.steps = list(raw.steps, 6, `${label}, step`) ?? [];
     out.orderKey = (sentAnswer ?? raw.orderKey ?? []).slice(0, 6).map((id) => text(id, 80));
   } else if (kind === 'spot') {
     out.spotRegions = (raw.spotRegions ?? []).slice(0, 3).map((r) => ({ cx: num(r?.cx), cy: num(r?.cy), rx: num(r?.rx), ry: num(r?.ry) }));
@@ -42,7 +46,7 @@ export function cleanKindFields(raw, label, { strict = true } = {}) {
 
   const ids = (items) => new Set(items.map((entry) => entry.id));
   const unique = (items, what) => {
-    if (items.some((entry) => !entry.id || (!entry.text && !entry.assetId))) throw httpError(400, `${label}: every ${what} needs an id and a label or picture.`);
+    if (items.some((entry) => !entry.id || (!entry.text && !entry.assetId && !entry.image))) throw httpError(400, `${label}: every ${what} needs an id and a label or picture.`);
     if (ids(items).size !== items.length) throw httpError(400, `${label}: ${what} ids must be unique.`);
   };
   if (kind === 'match') {
@@ -82,13 +86,14 @@ export const usesOptions = (kind) => !kind || kind === 'picture-choice';
 export function publicKindFields(question) {
   const out = {};
   if (question.kind) out.kind = question.kind;
+  if (question.image) out.image = publicImage(question.image);
   if (question.picture?.assetId) out.picture = { assetId: question.picture.assetId, ...(question.picture.ratio ? { ratio: question.picture.ratio } : {}) };
-  const copy = (items) => items.map(({ id, text: label, assetId }) => ({ id, text: label ?? '', ...(assetId ? { assetId } : {}) }));
+  const copy = (items) => items.map(({ id, text: label, assetId, image }) => ({ id, text: label ?? '', ...(assetId ? { assetId } : {}), ...withImage(publicImage(image)) }));
   if (question.kind === 'match') {
     out.left = copy(question.left ?? []);
     out.right = copy(question.right ?? []);
   } else if (question.kind === 'sort') {
-    out.groups = (question.groups ?? []).map(({ id, label }) => ({ id, label }));
+    out.groups = (question.groups ?? []).map(({ id, label, image }) => ({ id, label, ...withImage(publicImage(image)) }));
     out.cards = copy(question.cards ?? []);
   } else if (question.kind === 'order') {
     out.steps = copy(question.steps ?? []);

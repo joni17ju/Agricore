@@ -4,6 +4,7 @@ import { SelectInput, TextArea, TextInput } from '../../common/Form.jsx';
 import {
   KIND_OF, MAX_CARDS, cardProblems, isBlank, isThink, isTrueFalse, newCard, newId,
 } from '../../../constants/fourAGames.js';
+import PictureField from './PictureField.jsx';
 
 const LIMITS = { options: 4, pairs: 4, groups: 3, items: 6, steps: 6, flips: 8 };
 
@@ -33,9 +34,6 @@ function AddButton({ children, onClick, small = false }) {
 }
 
 const Problem = ({ text }) => (text ? <p className="se-error" role="alert"><Icon name="alert" size={16} /> {text}</p> : null);
-
-/** No picture tools in this editor (the picture slot renders nothing). */
-const NoPicture = () => null;
 
 /** Choices of a plain card (multiple choice, fill in the blank, farm decision, case choice). */
 function ChoicesEditor({ card, type, onCard, Picture, problems }) {
@@ -286,7 +284,7 @@ function ItemCard({ card, index, count, type, onCard, onMove, onDuplicate, onRem
  * Step 2: the items of the chosen practice type. Only changes the section in
  * the draft (the lesson editor saves it).
  */
-export default function QuestionsStep({ stageKey, type, stage, onChange, missionLevels = [], Picture = NoPicture, showErrors = false }) {
+export default function QuestionsStep({ stageKey, type, stage, onChange, missionLevels = [], Picture = PictureField, showErrors = false }) {
   const game = stage?.game ?? {};
   const cards = stage?.questions ?? [];
   const [from, setFrom] = useState(null);

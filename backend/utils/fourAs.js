@@ -1,4 +1,5 @@
 import { httpError } from './http.js';
+import { cleanImage, publicImage, withImage } from './questionImage.js';
 import { sanitizeLessonHtml } from './lessonHtml.js';
 import { cleanKindFields, evaluateKind, matchPairResults, publicKindFields, usesOptions } from './questionKinds.js';
 import { checkGameQuestions, cleanGame, publicGame } from './fourAGames.js';
@@ -53,8 +54,8 @@ export function cleanQuestions(list, key, { strict = true } = {}) {
     seen.add(id);
     const type = ['choice', 'multi-select', 'scenario'].includes(raw.type) ? raw.type : 'choice';
     if (raw.options !== undefined && !Array.isArray(raw.options)) throw httpError(400, `${key} choices must be a list.`);
-    const options = (raw.options ?? []).slice(0, 8).map((option) => ({ id: text(option?.id, 80), text: text(option?.text, 500), ...(option?.assetId ? { assetId: text(option.assetId, 80) } : {}), ...(option?.feedback ? { feedback: text(option.feedback, 300) } : {}) }));
     const label = `${key} question ${index + 1}`;
+    const options = (raw.options ?? []).slice(0, 8).map((option, i) => ({ id: text(option?.id, 80), text: text(option?.text, 500), ...(option?.assetId ? { assetId: text(option.assetId, 80) } : {}), ...(option?.feedback ? { feedback: text(option.feedback, 300) } : {}), ...withImage(cleanImage(option?.image, `${label}, choice ${i + 1}`)) }));
     const kindFields = cleanKindFields(raw, label, { strict });
     const question = {
       id,
@@ -76,7 +77,7 @@ export function cleanQuestions(list, key, { strict = true } = {}) {
       if (!question.explanation) throw httpError(400, `Add an explanation to ${label}.`);
       return { ...question, options: [], correctOptionId: '', correctOptionIds: [] };
     }
-    if (options.length < 2 || options.some((option) => !option.id || !option.text)) throw httpError(400, `${label} needs at least 2 choices with text.`);
+    if (options.length < 2 || options.some((option) => !option.id || (!option.text && !option.image))) throw httpError(400, `${label} needs at least 2 choices, each with words or a picture.`);
     const ids = new Set(options.map((option) => option.id));
     if (ids.size !== options.length) throw httpError(400, `${label} choice ids must be unique.`);
     const answers = type === 'multi-select' ? question.correctOptionIds : [question.correctOptionId];
@@ -235,7 +236,7 @@ export function publicFourAs(value) {
     const questions = Array.isArray(stage.questions)
       ? stage.questions.map((question) => {
         const { id, heading, type, prompt, options } = question;
-        return { id, heading, type, prompt, options: (options ?? []).map(({ id: optionId, text, assetId }) => ({ id: optionId, text, ...(assetId ? { assetId } : {}) })), ...publicKindFields(question) };
+        return { id, heading, type, prompt, options: (options ?? []).map(({ id: optionId, text, assetId, image }) => ({ id: optionId, text, ...(assetId ? { assetId } : {}), ...withImage(publicImage(image)) })), ...publicKindFields(question) };
       })
       : undefined;
     const game = publicGame(stage.game);

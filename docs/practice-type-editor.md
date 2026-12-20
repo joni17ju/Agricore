@@ -71,3 +71,29 @@ lesson opens, renders and scores as before.
 - The mission games (Plant Clinic, Bug Lab and others) keep the word mission.
 - A search of the repo for the word for a multi step setup helper found no
   matches before this work, and the component is called StepEditor.
+
+## Pictures in questions
+
+- Where: the question (every type), each choice (multiple choice, case,
+  farm decision), both sides of a pair, sort items and groups, order steps,
+  the case photo, and both sides of a flip card.
+- Editor: "Add picture" (or drop a photo) opens a small panel with the
+  crop (Original, 4 by 3, Square), "Describe the picture" (required) and
+  "Photo credit" (optional). "Choose from this lesson's figures" reuses a
+  figure; then "Use the caption" can fill the description.
+- Upload: JPG, PNG or WebP up to 5 MB. The browser crops, makes the long
+  side at most 1600 px and writes WebP of about 150 to 300 KB plus a 480 px
+  thumbnail. `POST /api/lessons/:id/pictures` (needs "Edit lesson content")
+  checks the real type and size and strips metadata (EXIF location, XMP,
+  comments) again. Pictures are stored once (`lessonpictures`) and never
+  changed, so every lesson version keeps showing them.
+- Served: `GET /api/lesson-pictures/:key` (and `?size=thumb`), cached for a
+  year. The key is random and says nothing about the question.
+- Stored on the question: `image: { pictureId | assetId, alt, credit, width, height }`.
+  Additive: older questions have no `image` and render and score as before.
+- The description and the credit reach students, so the server refuses
+  words that give the answer away (such as "correct" or "the answer").
+- Students: the picture keeps its shape with a reserved box, loads lazily
+  (thumbnail for small places), never overflows, opens larger with a tap
+  (Esc or the close button closes it), and shows a calm box with its
+  description if it cannot load.

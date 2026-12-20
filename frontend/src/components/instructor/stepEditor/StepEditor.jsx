@@ -9,6 +9,7 @@ import QuestionsStep from './QuestionsStep.jsx';
 import SettingsStep, { LockNote, PRACTICE_LOCKED_NOTE } from './SettingsStep.jsx';
 import PracticePreview from './PracticePreview.jsx';
 import PracticeArt from './illustrations.jsx';
+import { PictureContext } from './PictureField.jsx';
 import { FourAQuestionsEditor } from '../../common/lesson/FourAInteraction.jsx';
 import './stepEditor.css';
 
@@ -99,13 +100,14 @@ function DeviceToggle({ device, onDevice }) {
  * saves: onAutosave after each step (a private draft), onDone for a new
  * lesson version (the draft is published, with the editor's name and time).
  *
+ * pictures: the picture tools ({ upload, figures, assets }, see PictureField.jsx).
  * canGames: the gallery and the settings (permission content.games).
  * canContent: the questions, texts and pictures (permission content.edit).
  * A locked part stays visible with a lock and the reason; the server checks
  * the same keys.
  */
 export default function StepEditor({
-  stageKey, stage, onChange, lessonTitle = '', mediaAssets = [], missionLevels = [], Picture,
+  stageKey, stage, onChange, lessonTitle = '', mediaAssets = [], missionLevels = [], Picture, pictures = null,
   canGames = true, canContent = true, onAutosave = null, onDone = null, save = null, onRetrySave = null,
 }) {
   const game = stage?.game ?? null;
@@ -175,6 +177,7 @@ export default function StepEditor({
   ].filter(Boolean).join(' ') : '';
 
   return (
+    <PictureContext.Provider value={pictures}>
     <div className="step-editor" data-step={step}>
       <header className="se-head">
         <div className="se-head__text">
@@ -277,5 +280,6 @@ export default function StepEditor({
         confirmLabel={pending?.dropped ? `Change and remove ${pending.dropped}` : 'Change the practice type'}
       />
     </div>
+    </PictureContext.Provider>
   );
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Button from '../Button.jsx';
 import Icon from '../Icon.jsx';
 import { QuestionPicture } from './QuestionKinds.jsx';
+import QuestionImage from './QuestionImage.jsx';
 
 /**
  * The parts a game style section adds around its cards (only when the section
@@ -12,7 +13,7 @@ import { QuestionPicture } from './QuestionKinds.jsx';
 /** Title, short instructions and, in Analysis, the short case with its photo. */
 export function GameIntro({ game, assets, onZoom }) {
   if (!game) return null;
-  const hasCase = Boolean(game.caseText || game.casePicture);
+  const hasCase = Boolean(game.caseText || game.casePicture || game.caseImage);
   if (!game.title && !game.instructions && !hasCase) return null;
   return (
     <div className="game-intro">
@@ -21,7 +22,7 @@ export function GameIntro({ game, assets, onZoom }) {
       {hasCase && (
         <div className="game-case">
           <p className="game-case__label"><Icon name="search" size={16} /> Read the case</p>
-          {game.casePicture && <QuestionPicture picture={game.casePicture} assets={assets} onZoom={onZoom} />}
+          {game.caseImage ? <QuestionImage image={game.caseImage} assets={assets} /> : game.casePicture && <QuestionPicture picture={game.casePicture} assets={assets} onZoom={onZoom} />}
           {game.caseText && <p className="game-case__text">{game.caseText}</p>}
         </div>
       )}
@@ -30,9 +31,9 @@ export function GameIntro({ game, assets, onZoom }) {
 }
 
 /** Flip cards: a word on the front, its meaning on the back. Study only, not scored. */
-export function FlipDeck({ cards = [] }) {
+export function FlipDeck({ cards = [], assets = {} }) {
   const [flipped, setFlipped] = useState(() => new Set());
-  const shown = cards.filter((card) => card.front || card.back);
+  const shown = cards.filter((card) => card.front || card.back || card.frontImage || card.backImage);
   if (!shown.length) return null;
   const toggle = (index) => setFlipped((now) => {
     const next = new Set(now);
@@ -49,6 +50,7 @@ export function FlipDeck({ cards = [] }) {
             <li key={`${index}-${card.front}`}>
               <button type="button" className={`flip-card${isBack ? ' is-back' : ''}`} aria-pressed={isBack} onClick={() => toggle(index)}>
                 <span className="flip-card__side">{isBack ? 'Meaning' : 'Word'}</span>
+                {(isBack ? card.backImage : card.frontImage) && <span className="flip-card__img"><QuestionImage image={isBack ? card.backImage : card.frontImage} assets={assets} size="small" /></span>}
                 <span className="flip-card__text">{isBack ? card.back : card.front}</span>
               </button>
             </li>

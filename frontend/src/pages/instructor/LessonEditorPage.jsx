@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useBreadcrumb } from '../../context/BreadcrumbContext.jsx';
@@ -18,6 +18,7 @@ import SafeHtml, { sanitizeHtml } from '../../components/common/SafeHtml.jsx';
 import Tabs from '../../components/common/Tabs.jsx';
 import MoreMenu from '../../components/common/MoreMenu.jsx';
 import StepEditor, { CONTENT_LOCKED_NOTE } from '../../components/instructor/stepEditor/StepEditor.jsx';
+import { uploadQuestionPicture } from '../../services/questionPicture.js';
 import { UploadModal } from '../../components/instructor/MediaManager.jsx';
 import { gameProblems } from '../../constants/fourAGames.js';
 import LessonThemeGallery from '../../components/instructor/LessonThemeGallery.jsx';
@@ -201,6 +202,12 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
       toast.error(err.message);
     }
   };
+  // Picture tools of the StepEditor: upload a question picture, or pick one of this lesson's figures.
+  const pictureTools = useMemo(() => ({
+    upload: (file, options) => uploadQuestionPicture(lesson._id, file, options),
+    figures: editorLesson.mediaAssets ?? [],
+    assets: Object.fromEntries((editorLesson.mediaAssets ?? []).filter((asset) => asset.url).map((asset) => [asset.assetId, asset])),
+  }), [lesson._id, editorLesson.mediaAssets]);
   const templateMission = moduleEntry.lessons.flatMap((l) => l.missions)[0] ?? null;
 
   const [conflict, setConflict] = useState(null);
@@ -593,6 +600,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
                     missionLevels={missions.map((mission) => ({ levelNumber: mission.levelNumber, label: `Level ${mission.levelNumber}${mission.title ? `: ${mission.title}` : ''}` }))}
                     canGames={canGames}
                     canContent={canContent}
+                    pictures={pictureTools}
                     onAutosave={() => doSave({ quiet: true })}
                     onDone={publish}
                     onRetrySave={() => doSave({ quiet: true })}

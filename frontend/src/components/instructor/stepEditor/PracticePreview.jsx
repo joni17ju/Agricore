@@ -41,7 +41,7 @@ export default function PracticePreview({ stageKey, stage, mediaAssets = [], dev
             </header>
             <div className="rich-text four-a-step__intro">{intro}</div>
             {game && <GameIntro game={game} assets={assets} />}
-            {game?.gameType === 'flip' && <FlipDeck cards={game.flipCards} />}
+            {game?.gameType === 'flip' && <FlipDeck cards={game.flipCards} assets={assets} />}
             {game?.gameType === 'think' ? (
               game.thinkPrompt ? <ThinkPrompt prompt={game.thinkPrompt} onDone={() => {}} /> : <p className="game-preview__empty">Write the question to think about to see it here.</p>
             ) : questions.length > 0 ? (

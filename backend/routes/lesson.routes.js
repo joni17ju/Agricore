@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { answerFourAInteraction, finishFourAThink, readFourAAbstraction, saveLessonPosition, createFourADraft, createLesson, deleteLesson, deleteLessonPermanently, setLessonPublished, getLesson, getLessonVersion, listArchivedLessons, listLessonVersions, listLessons, publishFourADraft, reorderLessons, restoreLessonVersion, unarchiveLesson, updateFourADraft, updateLesson } from '../controllers/lesson.controller.js';
 import { requireAdmin, requireAnyPermission, requireAuth, requireContentManager, requireRole, requirePermission } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
+import { serveLessonPicture, uploadLessonPicture } from '../controllers/lessonPicture.controller.js';
 
 const router = Router();
 router.get('/lessons', requireAuth, requirePermission('content.view'), listLessons);
@@ -24,6 +25,10 @@ router.get('/lessons/:id', requireAuth, requirePermission('content.view'), getLe
 router.post('/lessons', requireAuth, requireContentManager, requirePermission('content.create'), createLesson);
 router.patch('/lessons/reorder', requireAuth, requireContentManager, requirePermission('content.organize'), reorderLessons);
 router.patch('/lessons/:id', requireAuth, requireContentManager, requirePermission('content.edit'), updateLesson);
+// Pictures in 4 A's questions: upload (lesson content editors), then served by their random key to <img> tags.
+const pictureLimit = rateLimit({ name: 'lesson-picture', windowMs: 10 * 60 * 1000, max: 120 });
+router.post('/lessons/:id/pictures', ...editor, requirePermission('content.edit'), pictureLimit, uploadLessonPicture);
+router.get('/lesson-pictures/:key', serveLessonPicture);
 router.patch('/lessons/:id/published', requireAuth, requireContentManager, requirePermission('content.publish'), setLessonPublished);
 router.delete('/lessons/:id/permanent', requireAuth, requireAdmin, deleteLessonPermanently);
 router.delete('/lessons/:id', requireAuth, requireContentManager, requirePermission('content.organize'), deleteLesson);

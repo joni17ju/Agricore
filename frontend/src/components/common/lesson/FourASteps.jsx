@@ -8,6 +8,7 @@ import { FOUR_A_STAGES } from '../../../constants/fourAs.js';
 import { playLessonSound } from './lessonSound.js';
 import './four-a-steps.css';
 import ReadingLock from '../../student/ReadingLock.jsx';
+import QuestionImage from './QuestionImage.jsx';
 import { MatchPairs, PictureChoice, PutInOrder, QuestionPicture, SortGroups, SpotIt } from './QuestionKinds.jsx';
 import './question-kinds.css';
 
@@ -127,7 +128,8 @@ export function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onA
   return (
     <article className="four-a-card" aria-labelledby={`${groupId}-heading`}>
       <h3 className="four-a-card__heading" id={`${groupId}-heading`}>{question.heading || KIND_HEADINGS[question.kind] || 'Choose the best answer'}</h3>
-      {question.picture && question.kind !== 'spot' && <QuestionPicture picture={question.picture} assets={assets} onZoom={onZoom} />}
+      {question.image && question.kind !== 'spot' && <QuestionImage image={question.image} assets={assets} />}
+      {!question.image && question.picture && question.kind !== 'spot' && <QuestionPicture picture={question.picture} assets={assets} onZoom={onZoom} />}
       <p className={promptIsHelp ? 'visually-hidden' : 'four-a-card__prompt'} id={`${groupId}-prompt`}>{isBlank ? <BlankSentence text={question.prompt} /> : question.prompt}</p>
       {settings?.attempts > 0 && !solved && (
         <p className="four-a-card__tries">{wrongTries < settings.attempts ? `Try ${wrongTries + 1} of ${settings.attempts}` : 'You used the counted tries. Keep going to finish this section.'}</p>
@@ -145,14 +147,15 @@ export function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onA
               type="button"
               role="radio"
               aria-checked={isPicked}
-              className={['four-a-option', isPicked ? 'is-selected' : '', state].filter(Boolean).join(' ')}
+              className={['four-a-option', isPicked ? 'is-selected' : '', state, option.image ? 'has-image' : ''].filter(Boolean).join(' ')}
               disabled={Boolean(result) || busy}
               onClick={() => setResponse({ optionId: option.id })}
             >
               <span className="four-a-option__mark" aria-hidden="true">
                 {state === 'is-correct' ? <Icon name="check" size={18} /> : state === 'is-wrong' ? <Icon name="x" size={18} /> : null}
               </span>
-              <span className="four-a-option__text">{option.text}</span>
+              {option.image && <span className="four-a-option__img"><QuestionImage image={option.image} assets={assets} size="small" /></span>}
+              {option.text && <span className="four-a-option__text">{option.text}</span>}
               {state && <span className="visually-hidden">{state === 'is-correct' ? ' (correct)' : ' (not correct)'}</span>}
             </button>
           );
@@ -461,7 +464,7 @@ export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, onTh
             {key === 'abstraction' && !done.has(key) && <ReadEndMarker onEnd={readEnd} />}
 
             {game && <GameIntro game={game} assets={assets} onZoom={onZoom} />}
-            {game?.gameType === 'flip' && <FlipDeck cards={game.flipCards} />}
+            {game?.gameType === 'flip' && <FlipDeck cards={game.flipCards} assets={assets} />}
 
             {game?.gameType === 'think' && (
               <ThinkPrompt prompt={game.thinkPrompt} done={done.has(key)} onDone={thinkDone} />

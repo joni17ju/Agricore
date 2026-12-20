@@ -10,6 +10,8 @@
 import { ServiceError } from './serviceError.js';
 
 const BASE_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:5000/api').replace(/\/$/, '');
+/** The API address, for <img> tags that load from it (question pictures). */
+export const API_BASE_URL = BASE_URL;
 
 /*
  * The token is kept in localStorage rather than only in memory.
