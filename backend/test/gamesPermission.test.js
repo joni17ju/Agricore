@@ -135,11 +135,13 @@ describe('the three combinations (server)', () => {
 
 describe('the editor locks (source)', () => {
   test('the type picker and the Settings tab stay visible and locked with the exact message', () => {
-    const game = read('frontend/src/components/instructor/gameEditor/GameEditor.jsx');
-    assert.match(game, /Ask the program head for the permission to edit 4 A.s practice types and settings\./);
-    assert.match(game, /<fieldset disabled=\{!canGames\} className="ge-fieldset"><SettingsPanel/);
-    assert.match(game, /disabled=\{!canGames\} onClick=\{\(\) => setPicking\(true\)\}/);
-    assert.match(game, /<fieldset disabled=\{!canContent\}/);
+    const steps = read('frontend/src/components/instructor/stepEditor/StepEditor.jsx');
+    const settings = read('frontend/src/components/instructor/stepEditor/SettingsStep.jsx');
+    assert.match(settings, /Ask the program head for the permission to edit 4 A.s practice types and settings\./);
+    assert.match(settings, /<fieldset className="se-fieldset" disabled=\{!canGames\}>/);
+    assert.match(steps, /<TypeGallery stageKey=\{stageKey\} value=\{type\} onPick=\{pick\} disabled=\{!canGames\}/);
+    assert.match(steps, /\{!canGames && <LockNote>\{PRACTICE_LOCKED_NOTE\}<\/LockNote>\}/);
+    assert.match(steps, /<fieldset className="se-fieldset" disabled=\{!canContent\}>/);
     const page = read('frontend/src/pages/instructor/LessonEditorPage.jsx');
     assert.match(page, /can\(user, 'content\.games'\)/);
     assert.match(page, /canGames=\{canGames\}/);

@@ -318,6 +318,20 @@ export async function readFourAAbstraction(req, res) {
   res.json(await completeStep({ student: req.user, lessonId: lesson._id, step: 'abstraction' }));
 }
 
+/**
+ * POST /api/lessons/:id/four-a/think/done: the student finished a "Think
+ * about it" Analysis (a reflection, nothing is scored or saved). Pays the
+ * Analysis step XP once, like reading the Abstraction; the XP rules and the
+ * 40 XP cap stay in utils/lessonXp.js.
+ */
+export async function finishFourAThink(req, res) {
+  const lesson = await Lesson.findOne({ _id: toObjectId(req.params.id, 'Lesson id'), isPublished: true, contentFormat: 'four-a' }).lean();
+  if (!lesson) throw httpError(404, 'Lesson not found.');
+  await assertStudentLessonAccessible(req.user, lesson._id);
+  if (lesson.fourAs?.analysis?.game?.gameType !== 'think') throw httpError(400, 'This Analysis has questions to answer.');
+  res.json(await completeStep({ student: req.user, lessonId: lesson._id, step: 'analysis' }));
+}
+
 /** How often a student's reading position may be saved. */
 export const POSITION_THROTTLE_MS = 15 * 1000;
 

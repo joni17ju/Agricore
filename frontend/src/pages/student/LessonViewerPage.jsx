@@ -5,7 +5,7 @@ import { useBreadcrumb } from '../../context/BreadcrumbContext.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { completeLesson, getLessonForStudent, markLessonViewed } from '../../services/progressService.js';
-import { answerFourAInteraction, answerFourAQuestion, readFourAAbstraction, saveLessonPosition } from '../../services/lessonService.js';
+import { answerFourAInteraction, answerFourAQuestion, finishFourAThink, readFourAAbstraction, saveLessonPosition } from '../../services/lessonService.js';
 import { LESSON_STATE } from '../../constants/rules.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { prefetchLesson } from '../../services/serviceContext.js';
@@ -121,6 +121,7 @@ export default function LessonViewerPage() {
   };
   const checkFourA = (stage, response) => answerFourAInteraction(lessonId, stage, response);
   const checkQuestion = (stage, questionId, response) => answerFourAQuestion(lessonId, stage, questionId, response);
+  const thinkDone = () => finishFourAThink(lessonId);
   const readEnd = async () => {
     const result = await readFourAAbstraction(lessonId);
     loadReading(true);
@@ -176,6 +177,7 @@ export default function LessonViewerPage() {
         fourAProgress={lesson.fourAProgress}
         onQuestionAnswer={checkQuestion}
         onReadEnd={readEnd}
+        onThinkDone={thinkDone}
         playMission={playMission}
         finalMission={finalMission}
         mediaAssets={lesson.mediaAssets}

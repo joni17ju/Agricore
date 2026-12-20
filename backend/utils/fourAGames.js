@@ -12,7 +12,7 @@ import { httpError } from './http.js';
  */
 export const STAGE_GAMES = Object.freeze({
   activity: Object.freeze(['match', 'choice', 'true-false', 'sort', 'order', 'blank', 'flip']),
-  analysis: Object.freeze(['case-choice', 'case-true-false', 'case-blank']),
+  analysis: Object.freeze(['case-choice', 'case-true-false', 'case-blank', 'think']),
   application: Object.freeze(['mission', 'farm-decision']),
 });
 
@@ -29,6 +29,8 @@ export const GAME_KIND = Object.freeze({
   'case-choice': '',
   'case-true-false': '',
   'case-blank': '',
+  // Think about it: a reflection prompt, no scored questions.
+  think: '',
   mission: '',
   'farm-decision': '',
 });
@@ -79,7 +81,8 @@ export function cleanGame(raw, key, { strict = true } = {}) {
     game.caseText = text(raw.caseText, 2000);
     if (raw.casePicture?.assetId) game.casePicture = { assetId: text(raw.casePicture.assetId, 80) };
     game.thinkPrompt = text(raw.thinkPrompt, 500);
-    if (strict && !game.caseText) throw httpError(400, 'Analysis: add the short case for students to read.');
+    if (strict && gameType === 'think' && !game.thinkPrompt) throw httpError(400, 'Analysis: write the question students think about.');
+    if (strict && gameType !== 'think' && !game.caseText) throw httpError(400, 'Analysis: add the short case for students to read.');
   }
   return game;
 }
@@ -95,6 +98,10 @@ export function checkGameQuestions(game, questions, key) {
   if (!game) return;
   const name = label(key);
   const kind = GAME_KIND[game.gameType];
+  if (game.gameType === 'think') {
+    if (questions.length) throw httpError(400, `${name}: Think about it has no scored questions. Remove them or pick another practice type.`);
+    return;
+  }
   if (!questions.length) throw httpError(400, `${name}: add at least one question.`);
   questions.forEach((question, index) => {
     const card = `${name}, card ${index + 1}`;
@@ -116,6 +123,9 @@ export function checkGameQuestions(game, questions, key) {
     }
   });
 }
+
+/** Whether a section is a "Think about it" reflection (no scored questions). */
+export const isThinkGame = (game) => game?.gameType === 'think';
 
 /** What a student may see of a game: everything here is safe (no keys live in it). */
 export function publicGame(game) {

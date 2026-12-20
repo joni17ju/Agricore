@@ -17,7 +17,7 @@ import { ConfirmDialog } from '../../components/common/Modal.jsx';
 import SafeHtml, { sanitizeHtml } from '../../components/common/SafeHtml.jsx';
 import Tabs from '../../components/common/Tabs.jsx';
 import MoreMenu from '../../components/common/MoreMenu.jsx';
-import GameEditor, { CONTENT_LOCKED_NOTE } from '../../components/instructor/gameEditor/GameEditor.jsx';
+import StepEditor, { CONTENT_LOCKED_NOTE } from '../../components/instructor/stepEditor/StepEditor.jsx';
 import { UploadModal } from '../../components/instructor/MediaManager.jsx';
 import { gameProblems } from '../../constants/fourAGames.js';
 import LessonThemeGallery from '../../components/instructor/LessonThemeGallery.jsx';
@@ -161,6 +161,9 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
   }));
   const [activeStage, setActiveStage] = useState('activity');
   const [isSaving, setIsSaving] = useState(false);
+  // The draft's save state for the StepEditor ("Saved just now", or an error with Retry).
+  const [savedAt, setSavedAt] = useState(null);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmUnpublish, setConfirmUnpublish] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -252,6 +255,8 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
         setDraftRevision(saved.fourAsDraft.revision);
         setSavedDraft(sent);
         setConflict(null);
+        setSavedAt(new Date());
+        setSaveFailed(false);
         return true;
       }
       if (isFourA) {
@@ -272,6 +277,8 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
         setTheme(normalizeLessonTheme(updated.theme));
         setSavedDraft({ title: updated.title, theme: normalizeLessonTheme(updated.theme), fourAs: nextFourAs, mediaAssets: nextMedia });
         setConflict(null);
+        setSavedAt(new Date());
+        setSaveFailed(false);
         toast.success('4 A’s draft saved. Students still see the published lesson until you publish.');
         onChanged();
         return true;
@@ -287,6 +294,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
     } catch (err) {
       const message = conflictMessage(err);
       if (message) setConflict(message);
+      else if (quiet) setSaveFailed(true);
       else toast.error(err.message);
       return false;
     } finally {
@@ -369,7 +377,9 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
         mediaAssets: result.mediaAssets ?? [],
       });
       setConflict(null);
-      toast.success('The 4 A’s lesson is published.');
+      setSavedAt(new Date());
+      setSaveFailed(false);
+      toast.success('Saved as a new lesson version. Students see it now.');
       onChanged();
     } catch (err) {
       const message = conflictMessage(err);
@@ -537,7 +547,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
                 {isFourA && <p className="doc-page__purpose">{stageInfo?.purpose}{isCardFormat && activeStage !== 'abstraction' ? ' Write the opening text here; build the practice below.' : ''}</p>}
                 {!canContent && (
                   <>
-                    <p className="ge-lock" role="note"><Icon name="lock" size={16} /> {CONTENT_LOCKED_NOTE}</p>
+                    <p className="se-lock" role="note"><Icon name="lock" size={16} /> {CONTENT_LOCKED_NOTE}</p>
                     <SafeHtml html={isFourA ? (fourAs[activeStage]?.contentBody ?? '') : html} />
                   </>
                 )}
@@ -564,7 +574,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
                   )}
                 </Suspense>}
                 {isFourA && activeStage !== 'abstraction' && !isCardFormat && (
-                    <fieldset disabled={!canContent} className="ge-fieldset"><FourAInteractionEditor
+                    <fieldset disabled={!canContent} className="se-fieldset"><FourAInteractionEditor
                       stageKey={activeStage}
                       value={fourAs[activeStage]?.interaction}
                       onChange={(interaction) => updateStage(activeStage, { interaction })}
@@ -572,17 +582,23 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
                 )}
               </article>
               {isFourA && isCardFormat && activeStage !== 'abstraction' && (
-                <GameEditor
-                  key={activeStage}
-                  stageKey={activeStage}
-                  stage={fourAs[activeStage]}
-                  onChange={(patch) => updateStage(activeStage, patch)}
-                  mediaAssets={editorLesson.mediaAssets}
-                  missionLevels={missions.map((mission) => ({ levelNumber: mission.levelNumber, label: `Level ${mission.levelNumber}${mission.title ? `: ${mission.title}` : ''}` }))}
-                  onUpload={() => setUploadOpen(true)}
-                  canGames={canGames}
-                  canContent={canContent}
-                />
+                <div className="step-editor-wrap">
+                  <StepEditor
+                    key={activeStage}
+                    stageKey={activeStage}
+                    stage={fourAs[activeStage]}
+                    onChange={(patch) => updateStage(activeStage, patch)}
+                    lessonTitle={title}
+                    mediaAssets={editorLesson.mediaAssets}
+                    missionLevels={missions.map((mission) => ({ levelNumber: mission.levelNumber, label: `Level ${mission.levelNumber}${mission.title ? `: ${mission.title}` : ''}` }))}
+                    canGames={canGames}
+                    canContent={canContent}
+                    onAutosave={() => doSave({ quiet: true })}
+                    onDone={publish}
+                    onRetrySave={() => doSave({ quiet: true })}
+                    save={{ status: isSaving ? 'saving' : saveFailed ? 'error' : isDirty ? 'dirty' : 'saved', at: savedAt }}
+                  />
+                </div>
               )}
               <UploadModal lessonId={lesson._id} isOpen={uploadOpen && tab === 'content'} onClose={() => setUploadOpen(false)} onUploaded={refreshDraft} draft={isFourA} />
               {canContent && <details className="doc-settings">

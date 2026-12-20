@@ -101,8 +101,8 @@ function cleanStage(stage, key) {
 
   const questions = cleanQuestions(stage.questions, key);
   if (questions !== undefined) {
-    if (QUESTION_STAGES.includes(key) && !questions.length) throw httpError(400, `Add at least one question to the ${key} stage.`);
     const game = cleanGame(stage.game, key);
+    if (QUESTION_STAGES.includes(key) && !questions.length && game?.gameType !== 'think') throw httpError(400, `Add at least one question to the ${key} stage.`);
     checkGameQuestions(game, questions, key);
     return {
       contentBody,

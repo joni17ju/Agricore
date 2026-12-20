@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { answerFourAInteraction, readFourAAbstraction, saveLessonPosition, createFourADraft, createLesson, deleteLesson, deleteLessonPermanently, setLessonPublished, getLesson, getLessonVersion, listArchivedLessons, listLessonVersions, listLessons, publishFourADraft, reorderLessons, restoreLessonVersion, unarchiveLesson, updateFourADraft, updateLesson } from '../controllers/lesson.controller.js';
+import { answerFourAInteraction, finishFourAThink, readFourAAbstraction, saveLessonPosition, createFourADraft, createLesson, deleteLesson, deleteLessonPermanently, setLessonPublished, getLesson, getLessonVersion, listArchivedLessons, listLessonVersions, listLessons, publishFourADraft, reorderLessons, restoreLessonVersion, unarchiveLesson, updateFourADraft, updateLesson } from '../controllers/lesson.controller.js';
 import { requireAdmin, requireAnyPermission, requireAuth, requireContentManager, requireRole, requirePermission } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 
@@ -17,6 +17,7 @@ router.patch('/lessons/:id/four-a-draft', ...editor, requireAnyPermission('conte
 router.post('/lessons/:id/four-a-publish', ...editor, requirePermission('content.publish'), publishFourADraft);
 router.put('/lessons/:id/position', requireAuth, requireRole('student'), fourAAnswerLimit, saveLessonPosition);
 router.post('/lessons/:id/four-a/abstraction/read', requireAuth, requireRole('student'), fourAAnswerLimit, readFourAAbstraction);
+router.post('/lessons/:id/four-a/think/done', requireAuth, requireRole('student'), fourAAnswerLimit, finishFourAThink);
 router.post('/lessons/:id/four-a/:stage/answer', requireAuth, requireRole('student'), fourAAnswerLimit, answerFourAInteraction);
 router.post('/lessons/:id/unarchive', ...editor, requirePermission('content.organize'), unarchiveLesson);
 router.get('/lessons/:id', requireAuth, requirePermission('content.view'), getLesson);

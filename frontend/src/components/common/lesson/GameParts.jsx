@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Button from '../Button.jsx';
 import Icon from '../Icon.jsx';
 import { QuestionPicture } from './QuestionKinds.jsx';
 
@@ -58,14 +59,26 @@ export function FlipDeck({ cards = [] }) {
   );
 }
 
-/** "Think about it": a question to think over. Nothing is scored or saved. */
-export function ThinkPrompt({ prompt }) {
+/**
+ * "Think about it": a question to think over. Nothing written is scored or
+ * saved. onDone (only for the "Think about it" practice type) adds a button
+ * that finishes the section.
+ */
+export function ThinkPrompt({ prompt, onDone = null, done = false }) {
+  const [busy, setBusy] = useState(false);
   if (!prompt) return null;
+  const finish = async () => {
+    setBusy(true);
+    try { await onDone(); } finally { setBusy(false); }
+  };
   return (
     <div className="game-think">
       <p className="game-think__title"><Icon name="lightbulb" size={18} /> Think about it</p>
       <p className="game-think__text">{prompt}</p>
       <textarea className="game-think__box" rows={3} aria-label="Your thoughts (not scored, not saved)" placeholder="Write your thoughts here. This is not scored and not saved." />
+      {onDone && (done
+        ? <p className="game-think__done"><Icon name="check-circle" size={16} /> Done. Nice thinking.</p>
+        : <Button icon="check" className="game-think__button" onClick={finish} isLoading={busy}>I thought about it</Button>)}
     </div>
   );
 }

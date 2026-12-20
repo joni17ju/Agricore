@@ -9,11 +9,11 @@ import { FOUR_A_STAGES } from '../../../constants/fourAs.js';
 
 /**
  * The section as a student sees it, built from the same components as the
- * lesson page and updated as the teacher types. Answers are checked here on
- * the page (this is the editor, which has the answers); nothing is saved and
- * no XP is given.
+ * lesson page and updated as the teacher types. "Try it" (the default): the
+ * answers are checked here on the page with the editor's own answer key;
+ * nothing is sent, saved or scored. "Look": the same view, not clickable.
  */
-export default function GamePreview({ stageKey, stage, mediaAssets = [], device = 'desktop' }) {
+export default function PracticePreview({ stageKey, stage, mediaAssets = [], device = 'desktop', mode = 'try' }) {
   const assets = useMemo(() => Object.fromEntries(mediaAssets.filter((item) => item.url && item.type === 'image').map((item) => [item.assetId, item])), [mediaAssets]);
   const intro = useMemo(() => renderLessonContent(prepareLessonContent(stage?.contentBody ?? '').root, {}), [stage?.contentBody]);
   const label = FOUR_A_STAGES.find((item) => item.key === stageKey)?.label ?? stageKey;
@@ -21,15 +21,15 @@ export default function GamePreview({ stageKey, stage, mediaAssets = [], device 
   const questions = (stage?.questions ?? []).filter((question) => String(question.prompt ?? '').trim());
   const answer = (_stage, questionId, response) => {
     const question = (stage?.questions ?? []).find((item) => item.id === questionId);
-    return question ? Promise.resolve(previewGrade(question, response)) : Promise.reject(new Error('This card changed. Try it again.'));
+    return question ? Promise.resolve(previewGrade(question, response)) : Promise.reject(new Error('This question changed. Try it again.'));
   };
-  // A new card (or a changed answer) starts fresh in the preview.
+  // A new question (or a changed answer) starts fresh in the preview.
   const version = JSON.stringify(stage?.questions ?? []).length;
 
   return (
-    <div className={`game-preview game-preview--${device}`}>
-      <p className="game-preview__note"><Icon name="info" size={14} /> Try it like a student. Answers are checked here; nothing is saved.</p>
-      <div className="game-preview__frame">
+    <div className={`game-preview game-preview--${device}${mode === 'look' ? ' is-look' : ''}`} data-testid="practice-preview">
+      <p className="game-preview__note"><Icon name="info" size={16} /> {mode === 'look' ? 'This is what students see.' : 'Try it like a student. Answers are checked here; nothing is sent or scored.'}</p>
+      <div className="game-preview__frame" inert={mode === 'look' ? '' : undefined}>
         <div className="four-a-steps">
           <section className={`four-a-step four-a-step--${stageKey}`} aria-label={`${label} preview`}>
             <header className="four-a-step__head">
@@ -42,7 +42,9 @@ export default function GamePreview({ stageKey, stage, mediaAssets = [], device 
             <div className="rich-text four-a-step__intro">{intro}</div>
             {game && <GameIntro game={game} assets={assets} />}
             {game?.gameType === 'flip' && <FlipDeck cards={game.flipCards} />}
-            {questions.length > 0 ? (
+            {game?.gameType === 'think' ? (
+              game.thinkPrompt ? <ThinkPrompt prompt={game.thinkPrompt} onDone={() => {}} /> : <p className="game-preview__empty">Write the question to think about to see it here.</p>
+            ) : questions.length > 0 ? (
               <QuestionPager
                 key={`${game?.gameType ?? 'cards'}-${questions.length}-${version}`}
                 questions={questions}
@@ -53,8 +55,8 @@ export default function GamePreview({ stageKey, stage, mediaAssets = [], device 
                   <QuestionCard stageKey={stageKey} question={question} alreadyCorrect={false} onAnswer={answer} onAnswered={onAnswered} assets={assets} game={game} />
                 )}
               />
-            ) : <p className="game-preview__empty">Write a question in a card to see it here.</p>}
-            {game?.thinkPrompt && <ThinkPrompt prompt={game.thinkPrompt} />}
+            ) : <p className="game-preview__empty">Write a question to see it here.</p>}
+            {game?.thinkPrompt && game.gameType !== 'think' && <ThinkPrompt prompt={game.thinkPrompt} />}
           </section>
         </div>
       </div>

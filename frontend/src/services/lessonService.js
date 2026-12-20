@@ -106,6 +106,8 @@ export const answerFourAQuestion = (lessonId, stage, questionId, response) =>
 export const saveLessonPosition = (lessonId, stage) => api.put(`/lessons/${lessonId}/position`, { stage });
 
 export const readFourAAbstraction = (lessonId) => api.post(`/lessons/${lessonId}/four-a/abstraction/read`, {});
+/** "Think about it" (Analysis): the student finished thinking; pays the step once. */
+export const finishFourAThink = (lessonId) => api.post(`/lessons/${lessonId}/four-a/think/done`, {});
 
 /**
  * Saves a lesson (the server writes a short summary of what changed into the

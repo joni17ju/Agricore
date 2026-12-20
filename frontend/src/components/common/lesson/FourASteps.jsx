@@ -25,6 +25,7 @@ const KIND_HEADINGS = Object.freeze({ match: 'Match the pairs', sort: 'Sort into
  * @param {object} progress      { stages, correct, xp, lessonDone } from the server
  * @param {(stage, questionId, response) => Promise} onAnswer  grades one card
  * @param {() => Promise} [onReadEnd]   the student reached the end of Abstraction
+ * @param {() => Promise} [onThinkDone] the student finished a "Think about it" Analysis
  * @param {(root) => node} renderHtml   renders a stage's rich text (lesson figures stay)
  * @param {object} [play]         { to, label, locked, hint, status } the matching mission level
  * @param {object} [finalMission] { to, locked, hint } on the module's last lesson
@@ -370,7 +371,7 @@ function Cheers({ queue, onShown }) {
   );
 }
 
-export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, renderHtml, play = null, finalMission = null, assets = {}, onZoom = null, onStageChange = null }) {
+export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, onThinkDone = null, renderHtml, play = null, finalMission = null, assets = {}, onZoom = null, onStageChange = null }) {
   const [done, setDone] = useState(() => new Set(progress?.stages ?? []));
   const [correct, setCorrect] = useState(() => new Set(progress?.correct ?? []));
   const [xp, setXp] = useState(progress?.xp ?? 0);
@@ -409,6 +410,15 @@ export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, rend
       celebrate(result, stageKey);
     }
     return result;
+  };
+  // "Think about it" (Analysis): the student says they thought about it; the server pays the step once.
+  const thinkDone = async () => {
+    if (!onThinkDone) return;
+    try {
+      celebrate(await onThinkDone(), 'analysis');
+    } catch {
+      // It still counts next time; never block the lesson.
+    }
   };
   const readEnd = async () => {
     if (!onReadEnd) return;
@@ -453,6 +463,9 @@ export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, rend
             {game && <GameIntro game={game} assets={assets} onZoom={onZoom} />}
             {game?.gameType === 'flip' && <FlipDeck cards={game.flipCards} />}
 
+            {game?.gameType === 'think' && (
+              <ThinkPrompt prompt={game.thinkPrompt} done={done.has(key)} onDone={thinkDone} />
+            )}
             {questions.length > 0 && (
               <QuestionPager
                 questions={questions}
@@ -473,7 +486,7 @@ export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, rend
                 )}
               />
             )}
-            {game?.thinkPrompt && <ThinkPrompt prompt={game.thinkPrompt} />}
+            {game?.thinkPrompt && game.gameType !== 'think' && <ThinkPrompt prompt={game.thinkPrompt} />}
 
             {key === 'application' && (play || finalMission) && (
               <div className="four-a-missions">

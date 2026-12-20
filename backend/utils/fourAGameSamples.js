@@ -38,6 +38,8 @@ export const SAMPLE_ANALYSIS = Object.freeze({
   'case-choice': [choice('a1', 'What should Mang Ben check first?', [{ id: 'a', text: 'The underside of the leaves' }, { id: 'b', text: 'The price of rice' }], 'a')],
   'case-true-false': [tf('a2', 'The yellow leaves are a sign of pest damage.', 'true')],
   'case-blank': [choice('a3', 'The insects under the leaves are ___.', [{ id: 'a', text: 'aphids' }, { id: 'b', text: 'bees' }], 'a')],
+  // Think about it: a reflection prompt only (no scored questions).
+  think: [],
 });
 
 export const SAMPLE_APPLICATION = Object.freeze({
