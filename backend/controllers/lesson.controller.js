@@ -193,7 +193,7 @@ async function saveDraftChange(lesson, draftFilter) {
 /** 403 when an instructor lacks the key (the administrator has every key). */
 function denyWithout(user, key) {
   if (user?.role !== 'instructor' || hasPermission(user, key)) return;
-  const error = httpError(403, key === 'content.games' ? 'Ask the program head for the permission to edit 4 A\u2019s games and settings.' : 'You do not have access to this. Ask the administrator.');
+  const error = httpError(403, key === 'content.games' ? 'Ask the program head for the permission to edit 4 A\u2019s practice types and settings.' : 'You do not have access to this. Ask the administrator.');
   error.code = 'permission_denied';
   error.permission = key;
   throw error;

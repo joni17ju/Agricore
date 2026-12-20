@@ -137,7 +137,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
   const { module } = moduleEntry;
   const { lesson, missions } = lessonEntry;
   // Without course content editing the lesson opens on Preview only.
-  // Two separate keys: lesson content (text, items, pictures) and the 4 A's games and settings.
+  // Two separate keys: lesson content (text, items, pictures) and the 4 A's practice types and settings.
   const canContent = canManageCourseContent(user) && can(user, 'content.edit');
   const canGames = canManageCourseContent(user) && can(user, 'content.games');
   // Only the game part of a 4 A's lesson can be edited with the games key alone.
@@ -534,7 +534,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
                 </nav>
               )}
               <article className="doc-page">
-                {isFourA && <p className="doc-page__purpose">{stageInfo?.purpose}{isCardFormat && activeStage !== 'abstraction' ? ' Write the opening text here; build the game below.' : ''}</p>}
+                {isFourA && <p className="doc-page__purpose">{stageInfo?.purpose}{isCardFormat && activeStage !== 'abstraction' ? ' Write the opening text here; build the practice below.' : ''}</p>}
                 {!canContent && (
                   <>
                     <p className="ge-lock" role="note"><Icon name="lock" size={16} /> {CONTENT_LOCKED_NOTE}</p>

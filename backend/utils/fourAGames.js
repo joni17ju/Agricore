@@ -58,10 +58,10 @@ export function cleanGameSettings(raw = {}) {
  */
 export function cleanGame(raw, key, { strict = true } = {}) {
   if (raw === undefined || raw === null || !STAGE_GAMES[key]) return undefined;
-  if (typeof raw !== 'object' || Array.isArray(raw)) throw httpError(400, `The ${key} game must be an object.`);
+  if (typeof raw !== 'object' || Array.isArray(raw)) throw httpError(400, `The ${key} practice type must be an object.`);
   const gameType = STAGE_GAMES[key].includes(raw.gameType) ? raw.gameType : '';
   if (!gameType) {
-    if (strict) throw httpError(400, `Pick a game type for the ${label(key)} section.`);
+    if (strict) throw httpError(400, `Pick a practice type for the ${label(key)} section.`);
     return undefined;
   }
   const game = {
@@ -95,11 +95,11 @@ export function checkGameQuestions(game, questions, key) {
   if (!game) return;
   const name = label(key);
   const kind = GAME_KIND[game.gameType];
-  if (!questions.length) throw httpError(400, `${name}: add at least one card to the game.`);
+  if (!questions.length) throw httpError(400, `${name}: add at least one question.`);
   questions.forEach((question, index) => {
     const card = `${name}, card ${index + 1}`;
     if ((question.kind ?? '') !== kind && !(kind === '' && question.kind === 'picture-choice' && game.gameType === 'choice')) {
-      throw httpError(400, `${card} does not fit this game type. Remove it or make it again.`);
+      throw httpError(400, `${card} does not fit this practice type. Remove it or make it again.`);
     }
     if (kind === 'match' && (question.left?.length ?? 0) < 2) throw httpError(400, `${card}: add at least 2 pairs.`);
     if (kind === 'sort' && (question.groups?.length ?? 0) < 2) throw httpError(400, `${card}: add at least 2 groups.`);

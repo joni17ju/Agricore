@@ -14,7 +14,7 @@ export const PERMISSION_GROUPS = Object.freeze([
     items: [
       { key: 'content.view', label: 'View lessons and modules' },
       { key: 'content.edit', label: 'Edit lesson content' },
-      { key: 'content.games', label: "Edit 4 A's games and settings", help: 'Pick the game type and change attempts, shuffle, hints and feedback for Activity, Analysis and Application.' },
+      { key: 'content.games', label: "Edit 4 A's practice types and settings", help: 'Pick the practice type and change attempts, shuffle, hints and feedback for Activity, Analysis and Application.' },
       { key: 'content.create', label: 'Create modules and lessons' },
       { key: 'content.publish', label: 'Publish and unpublish' },
       { key: 'content.organize', label: 'Reorder and archive' },

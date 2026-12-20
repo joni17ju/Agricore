@@ -237,7 +237,7 @@ if (/[–—]/.test(pager)) fail('QuestionPager.jsx has a long dash');
     for (const key of ['correctOptionId', 'matchKey', 'sortKey', 'orderKey', 'explanation', '"feedback"']) {
       if (view.includes(key.startsWith('"') ? key : `"${key}"`)) fail(`game ${JSON.stringify(combo)}: the student view contains ${key}`);
     }
-    if (!/"gameType"/.test(view)) fail(`game ${JSON.stringify(combo)}: the student view lost the game type`);
+    if (!/"gameType"/.test(view)) fail(`game ${JSON.stringify(combo)}: the student view lost the practice type`);
   }
   const broken = sampleGameFourAs({ activity: 'match' });
   broken.activity.questions[0].left = broken.activity.questions[0].left.slice(0, 1);

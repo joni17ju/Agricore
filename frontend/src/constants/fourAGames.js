@@ -1,5 +1,5 @@
 /**
- * The game editor's game types for the 4 A's sections (backend/utils/fourAGames.js
+ * The practice types for the 4 A's sections (backend/utils/fourAGames.js
  * keeps the same list and checks it again on publish). A game card keeps its
  * right answer in `answer` (the server stores it and never sends it to students).
  */
@@ -28,7 +28,7 @@ export const GAME_TYPES = Object.freeze({
 
 export const gameInfo = (stageKey, type) => GAME_TYPES[stageKey]?.find((item) => item.key === type) ?? null;
 
-/** Which card kind a game type is made of ('' is a plain choice card). */
+/** Which card kind a practice type is made of ('' is a plain choice card). */
 export const KIND_OF = Object.freeze({
   match: 'match', flip: '', sort: 'sort', order: 'order',
   choice: '', 'true-false': '', blank: '', 'case-choice': '', 'case-true-false': '', 'case-blank': '', mission: '', 'farm-decision': '',
@@ -46,7 +46,7 @@ export const defaultSettings = () => ({ attempts: 0, shuffle: false, hints: true
 
 const choiceOptions = (texts) => texts.map((text, index) => ({ id: `o${index + 1}`, text }));
 
-/** A new card for a game type, filled with a small example the teacher replaces. */
+/** A new card for a practice type, filled with a small example the teacher replaces. */
 export function newCard(type) {
   const id = newId();
   const base = { id, heading: '', type: 'choice', prompt: '', options: [], correctOptionId: '', explanation: '' };
@@ -87,7 +87,7 @@ export function newGame(stageKey, type, previous = null) {
   };
 }
 
-/** Whether the cards already fit a game type (so changing type can keep them). */
+/** Whether the cards already fit a practice type (so changing type can keep them). */
 export const cardsFit = (type, questions = []) => questions.length > 0 && questions.every((question) => (question.kind ?? '') === KIND_OF[type]
   && (!isTrueFalse(type) || (question.options ?? []).map((o) => o.id).sort().join() === 'false,true'));
 
@@ -95,7 +95,7 @@ const filled = (value) => String(value ?? '').trim().length > 0;
 
 /**
  * Friendly problems that keep a game from being published, in the words the
- * teacher sees on screen. An empty list means the game is ready.
+ * teacher sees on screen. An empty list means the practice is ready.
  */
 export function gameProblems(stageKey, stage) {
   const game = stage?.game;

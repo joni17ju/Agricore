@@ -1,5 +1,5 @@
 /**
- * "Edit 4 A's games and settings" (content.games) is separate from "Edit lesson
+ * "Edit 4 A's practice types and settings" (content.games) is separate from "Edit lesson
  * content" (content.edit): the three combinations, the server refusals, the
  * panel label and helper line, presets, the default grant and the data scripts.
  */
@@ -49,10 +49,10 @@ describe('the new permission in the panel', () => {
   test('under Course content, with the exact label and helper line; admin only items stay locked', async () => {
     const group = PERMISSION_GROUPS.find((g) => g.key === 'content');
     const item = group.items.find((i) => i.key === 'content.games');
-    assert.equal(item.label, "Edit 4 A's games and settings");
-    assert.equal(item.help, 'Pick the game type and change attempts, shuffle, hints and feedback for Activity, Analysis and Application.');
+    assert.equal(item.label, "Edit 4 A's practice types and settings");
+    assert.equal(item.help, 'Pick the practice type and change attempts, shuffle, hints and feedback for Activity, Analysis and Application.');
     const catalog = (await as('admin', 'GET', '/admin/permissions')).body;
-    assert.ok(JSON.stringify(catalog).includes("Edit 4 A's games and settings"));
+    assert.ok(JSON.stringify(catalog).includes("Edit 4 A's practice types and settings"));
     assert.ok(!JSON.stringify(catalog).includes('Send reminders'));
     assert.ok(ADMIN_ONLY.includes('XP values and the 40 XP cap') && ADMIN_ONLY.includes('The pass mark'));
     const drawer = read('frontend/src/components/admin/ManageAccessDrawer.jsx');
@@ -71,7 +71,7 @@ describe('the new permission in the panel', () => {
     await setAccess(['content.view', 'content.edit']);
     await setAccess(['content.view', 'content.edit', 'content.games']);
     const log = (await ctx.models.ActivityLog.find({ action: 'set-permissions' }).sort({ at: -1 }).lean())[0];
-    assert.match(log.summary, /gave Edit 4 A's games and settings/);
+    assert.match(log.summary, /gave Edit 4 A's practice types and settings/);
   });
 });
 
@@ -83,7 +83,7 @@ describe('the three combinations (server)', () => {
     const settings = await save('teachA', changeSettings);
     assert.equal(settings.status, 403);
     assert.equal(settings.body.code, 'permission_denied');
-    assert.match(settings.body.message, /permission to edit 4 A.s games and settings/);
+    assert.match(settings.body.message, /permission to edit 4 A.s practice types and settings/);
     assert.equal((await save('teachA', changeType)).status, 403);
     // A text change together with a settings change is refused as a whole.
     assert.equal((await save('teachA', (f) => { changeText(f); changeSettings(f); })).status, 403);
@@ -136,7 +136,7 @@ describe('the three combinations (server)', () => {
 describe('the editor locks (source)', () => {
   test('the type picker and the Settings tab stay visible and locked with the exact message', () => {
     const game = read('frontend/src/components/instructor/gameEditor/GameEditor.jsx');
-    assert.match(game, /Ask the program head for the permission to edit 4 A's games and settings\./);
+    assert.match(game, /Ask the program head for the permission to edit 4 A.s practice types and settings\./);
     assert.match(game, /<fieldset disabled=\{!canGames\} className="ge-fieldset"><SettingsPanel/);
     assert.match(game, /disabled=\{!canGames\} onClick=\{\(\) => setPicking\(true\)\}/);
     assert.match(game, /<fieldset disabled=\{!canContent\}/);

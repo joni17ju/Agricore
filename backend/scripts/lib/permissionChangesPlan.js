@@ -7,7 +7,7 @@ export function planRemoveReminderKey(users) {
     .map((u) => row(u, u.permissions.filter((key) => key !== 'students.remind')));
 }
 
-/** Gives "Edit 4 A's games and settings" to everyone who can edit lesson content. */
+/** Gives "Edit 4 A's practice types and settings" to everyone who can edit lesson content. */
 export function planGrantGamesKey(users) {
   return users.filter((u) => u.role === 'instructor' && has(u) && u.permissions.includes('content.edit') && !u.permissions.includes('content.games'))
     .map((u) => row(u, [...u.permissions, 'content.games']));

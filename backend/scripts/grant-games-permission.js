@@ -1,5 +1,5 @@
 /**
- * Gives the new permission "Edit 4 A's games and settings" (content.games) to
+ * Gives the new permission "Edit 4 A's practice types and settings" (content.games) to
  * every instructor whose stored list has "Edit lesson content", so they keep
  * what they can do today.
  *

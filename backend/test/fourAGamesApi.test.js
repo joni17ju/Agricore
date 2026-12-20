@@ -36,8 +36,8 @@ beforeEach(async () => {
   fx = await seedFixture(ctx);
 });
 
-describe('game types', () => {
-  test('every game type saves, publishes and keeps its type and settings', async () => {
+describe('practice types', () => {
+  test('every practice type saves, publishes and keeps its type and settings', async () => {
     const combos = [
       ...STAGE_GAMES.activity.map((activity) => ({ activity })),
       ...STAGE_GAMES.analysis.map((analysis) => ({ analysis })),

@@ -32,10 +32,10 @@ function RowTools({ index, count, onMove, onDuplicate, onRemove, what, min = 0 }
   );
 }
 
-/** The game type picker: one card per type with its icon and a one line description. */
+/** The practice type picker: one card per type with its icon and a one line description. */
 function Gallery({ stageKey, value, onPick }) {
   return (
-    <div className="ge-gallery" role="list" aria-label="Game types">
+    <div className="ge-gallery" role="list" aria-label="Practice types">
       {GAME_TYPES[stageKey].map((type) => (
         <button key={type.key} type="button" role="listitem" className={`ge-gallery__card${value === type.key ? ' is-on' : ''}`} aria-pressed={value === type.key} onClick={() => onPick(type.key)}>
           <span className="ge-gallery__icon" aria-hidden="true"><Icon name={type.icon} size={22} /></span>
@@ -254,16 +254,16 @@ function SettingsPanel({ stageKey, game, onGame }) {
 }
 
 /**
- * The game editor of one 4 A's section (Activity, Analysis or Application):
+ * The practice editor of one 4 A's section (Activity, Analysis or Application):
  * Content and Settings on the left, a live preview of the student view on the
  * right (Edit and Preview tabs on phones). It only changes the section in the
  * draft; saving and publishing stay with the lesson editor.
  */
-export const GAMES_LOCKED_NOTE = "Ask the program head for the permission to edit 4 A's games and settings.";
+export const GAMES_LOCKED_NOTE = "Ask the program head for the permission to edit 4 A's practice types and settings.";
 export const CONTENT_LOCKED_NOTE = "Ask the program head for the permission to edit lesson content.";
 
 /**
- * canGames: pick the game type and use the Settings tab (permission content.games).
+ * canGames: pick the practice type and use the Settings tab (permission content.games).
  * canContent: the items, texts and pictures (permission content.edit).
  * A locked part stays visible, with a note. The server checks the same keys.
  */
@@ -301,13 +301,13 @@ export default function GameEditor({ stageKey, stage, onChange, mediaAssets = []
   return (
     <div className="game-editor-wrap">
     <div className="game-editor" data-view={phoneView}>
-      <div className="ge-phone-tabs" role="group" aria-label="Game editor view">
+      <div className="ge-phone-tabs" role="group" aria-label="Practice editor view">
         <button type="button" className={phoneView === 'edit' ? 'is-on' : ''} aria-pressed={phoneView === 'edit'} onClick={() => setPhoneView('edit')}><Icon name="edit" size={16} /> Edit</button>
         <button type="button" className={phoneView === 'preview' ? 'is-on' : ''} aria-pressed={phoneView === 'preview'} onClick={() => setPhoneView('preview')}><Icon name="eye" size={16} /> Preview</button>
       </div>
 
       <div className="ge-panel">
-        <div className="ge-panel__tabs" role="tablist" aria-label={`${stageLabel} game`}>
+        <div className="ge-panel__tabs" role="tablist" aria-label={`${stageLabel} practice`}>
           <button type="button" role="tab" aria-selected={panel === 'content'} className={panel === 'content' ? 'is-on' : ''} onClick={() => setPanel('content')}>Content</button>
           <button type="button" role="tab" aria-selected={panel === 'settings'} className={panel === 'settings' ? 'is-on' : ''} disabled={!game} onClick={() => setPanel('settings')}>Settings</button>
         </div>
@@ -321,7 +321,7 @@ export default function GameEditor({ stageKey, stage, onChange, mediaAssets = []
           <div className="ge-panel__body">
             {!game || picking ? (
               <>
-                <p className="ge-lead">{game ? 'Pick another game type.' : `Pick a game for ${stageLabel}.`}</p>
+                <p className="ge-lead">{game ? 'Pick another practice type.' : `Pick a practice type for ${stageLabel}.`}</p>
                 {!canGames && <p className="ge-lock" role="note"><Icon name="lock" size={16} /> {GAMES_LOCKED_NOTE}</p>}
                 <fieldset disabled={!canGames} className="ge-fieldset"><Gallery stageKey={stageKey} value={game?.gameType} onPick={pick} /></fieldset>
                 {game && <Button size="sm" variant="ghost" onClick={() => setPicking(false)}>Keep {info?.label}</Button>}
@@ -383,7 +383,7 @@ export default function GameEditor({ stageKey, stage, onChange, mediaAssets = []
                     <p><Icon name="alert" size={16} /> To publish, fix these:</p>
                     <ul>{problems.map((problem) => <li key={problem}>{problem}</li>)}</ul>
                   </div>
-                ) : <p className="ge-ready" role="status"><Icon name="check-circle" size={16} /> This game is ready.</p>}
+                ) : <p className="ge-ready" role="status"><Icon name="check-circle" size={16} /> This practice is ready.</p>}
               </>
             )}
           </div>
@@ -405,9 +405,9 @@ export default function GameEditor({ stageKey, stage, onChange, mediaAssets = []
         isOpen={Boolean(pending)}
         onClose={() => setPending(null)}
         onConfirm={confirmPick}
-        title={`Change to ${pendingInfo?.label ?? 'this game'}?`}
-        message={`Your ${cards.length} card(s) do not fit this game type. They are replaced by one new card.`}
-        confirmLabel="Change the game"
+        title={`Change to ${pendingInfo?.label ?? 'this practice type'}?`}
+        message={`Your ${cards.length} card(s) do not fit this practice type. They are replaced by one new card.`}
+        confirmLabel="Change the practice type"
       />
     </div>
     </div>
