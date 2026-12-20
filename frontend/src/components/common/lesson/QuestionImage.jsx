@@ -52,7 +52,7 @@ export default function QuestionImage({ image, assets, size = 'question', zoom =
     <img
       src={small && sources.thumb ? sources.thumb : sources.src}
       srcSet={sources.thumb && !small ? `${sources.thumb} 480w, ${sources.src} 1600w` : undefined}
-      sizes={sources.thumb && !small ? '(max-width: 640px) 100vw, 640px' : undefined}
+      sizes={sources.thumb && !small ? '(max-width: 520px) 100vw, 480px' : undefined}
       alt={alt}
       loading="lazy"
       decoding="async"

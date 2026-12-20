@@ -64,7 +64,7 @@ function ChoicesEditor({ card, type, onCard, Picture, problems }) {
       <Problem text={problems.options} />
       <Problem text={problems.correct} />
       {options.length < LIMITS.options && (
-        <AddButton small onClick={() => onCard({ options: [...options, { id: newId('o'), text: '', ...(farm ? { feedback: '' } : {}) }] })}>Add a {noun.toLowerCase()}</AddButton>
+        <AddButton small onClick={() => onCard({ options: [...options, { id: newId('o'), text: '', ...(farm ? { feedback: '' } : {}) }] })}>Add {/^[aeiou]/i.test(noun) ? 'an' : 'a'} {noun.toLowerCase()}</AddButton>
       )}
     </fieldset>
   );

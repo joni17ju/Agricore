@@ -293,3 +293,12 @@
   .se-row > .se-tools { grid-column: 1 / -1; justify-content: flex-end; margin-left: 0; }
   .se-badge--soft { margin-top: 30px; }
 }
+
+/* Phones: a choice puts its Correct mark and remove button on top, the fields below at full width. */
+@container step-editor (max-width: 599px) {
+  .se-choice { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'right tool' 'main main'; }
+  .se-choice > .se-right { grid-area: right; flex-direction: row; justify-self: start; gap: var(--space-2); margin-top: 0; }
+  .se-choice > .se-choice__main { grid-area: main; }
+  .se-choice > .se-tool { grid-area: tool; }
+}
+.se-pic.is-compact .se-drop { min-height: 46px; }

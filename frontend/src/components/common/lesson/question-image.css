@@ -1,8 +1,8 @@
 /* Pictures in 4 A's questions (QuestionImage.jsx): reserved box, no overflow, calm fallback. */
 .qi { display: grid; gap: var(--space-1); min-width: 0; max-width: 100%; margin: 0; }
 .qi__frame { position: relative; display: block; width: 100%; max-width: 100%; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-muted); }
-.qi--question { max-width: 640px; }
-.qi--question .qi__frame { max-height: 70vh; }
+.qi--question { width: 100%; max-width: 480px; }
+.qi--question .qi__frame { max-height: 360px; }
 .qi--question img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .qi--small .qi__frame { aspect-ratio: 4 / 3; border-radius: var(--radius-sm); }
 .qi--small img { display: block; width: 100%; height: 100%; object-fit: cover; }
