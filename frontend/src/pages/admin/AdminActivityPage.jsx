@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Card from '../../components/common/Card.jsx';
 import { SelectInput } from '../../components/common/Form.jsx';
 import { EmptyState, ErrorState, LoadingState, PageHeader } from '../../components/common/Display.jsx';
@@ -8,7 +9,7 @@ import { listActivity } from '../../services/adminService.js';
 import { formatWhen } from '../../components/instructor/EditorLine.jsx';
 
 const TYPES = [
-  { value: '', label: 'Everything' },
+  { value: '', label: 'All' },
   { value: 'module', label: 'Modules' },
   { value: 'lesson', label: 'Lessons' },
   { value: 'mission', label: 'Missions' },
@@ -19,9 +20,14 @@ const TYPES = [
   { value: 'settings', label: 'System settings' },
 ];
 
+/** "all" and the old "everything" both mean no filter; an unknown value also shows All. */
+const typeFrom = (raw) => (TYPES.some((t) => t.value && t.value === raw) ? raw : '');
+
 export default function AdminActivityPage() {
   useDocumentTitle('Activity log');
-  const [type, setType] = useState('');
+  const [params, setParams] = useSearchParams();
+  const [type, setTypeState] = useState(() => typeFrom(params.get('type')));
+  const setType = (next) => { setTypeState(next); setParams(next ? { type: next } : {}, { replace: true }); };
   const { data, error, isLoading, reload } = useAsync(() => listActivity(type), [type]);
   return (
     <div className="page admin-page">

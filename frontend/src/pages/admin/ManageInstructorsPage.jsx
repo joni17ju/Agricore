@@ -21,7 +21,7 @@ import {
 import '../../components/admin/manage.css';
 
 const PAGE_SIZE = 10;
-const PRESET_NAMES = { standard: 'Standard instructor', editor: 'Course editor', readonly: 'Read only', custom: 'Custom access', admin: 'Everything' };
+const PRESET_NAMES = { standard: 'Standard instructor', editor: 'Course editor', readonly: 'Read only', custom: 'Custom access', admin: 'All access' };
 const STATUS = { active: ['green', 'Active'], pending: ['amber', 'Waiting'], inactive: ['neutral', 'Inactive'] };
 
 /** What the confirm box says for each risky action. */

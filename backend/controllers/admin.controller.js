@@ -39,7 +39,9 @@ const activityRow = (a) => ({ _id: a._id, at: a.at, actorName: a.actorName, acto
 /** GET /api/admin/activity?limit=&type= */
 export async function activity(req, res) {
   const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 200);
-  const filter = req.query.type ? { entityType: String(req.query.type) } : {};
+  // "all" (and the old "everything") mean no filter.
+  const type = String(req.query.type ?? '').trim();
+  const filter = type && !['all', 'everything'].includes(type.toLowerCase()) ? { entityType: type } : {};
   const rows = await ActivityLog.find(filter).sort({ at: -1 }).limit(limit).lean();
   res.json(rows.map(activityRow));
 }
