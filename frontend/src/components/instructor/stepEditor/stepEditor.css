@@ -306,3 +306,6 @@ body:has(.step-editor) .scroll-top { display: none; }
   .se-choice > .se-tool { grid-area: tool; }
 }
 .se-pic.is-compact .se-drop { min-height: 46px; }
+
+/* The older question list (lessons without a practice type) keeps the full 44px answer target here too. */
+.step-editor .four-a-choice-list__answer { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
