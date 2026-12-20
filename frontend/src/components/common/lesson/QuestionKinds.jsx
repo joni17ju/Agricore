@@ -121,8 +121,6 @@ export function SortGroups({ question, assets, disabled, onChange }) {
                 className={['qk-item', active === card.id && 'is-selected'].filter(Boolean).join(' ')}
                 aria-pressed={active === card.id}
                 onClick={() => setActive(active === card.id ? null : card.id)}
-                draggable={!disabled}
-                onDragStart={(event) => { event.dataTransfer.setData('text/plain', card.id); setActive(card.id); }}
               >
                 <ItemFace item={card} assets={assets} />
               </button>
@@ -138,8 +136,6 @@ export function SortGroups({ question, assets, disabled, onChange }) {
               className={['qk-group__head', active && 'is-target', group.image && 'has-image'].filter(Boolean).join(' ')}
               disabled={disabled || !active}
               onClick={() => place(group.id)}
-              onDragOver={(event) => { if (!disabled) event.preventDefault(); }}
-              onDrop={(event) => { event.preventDefault(); if (!disabled && active) place(group.id); }}
               aria-label={`Put it in: ${group.label}`}
             >
               {group.image ? <span className="qk-group__img"><QuestionImage image={group.image} assets={assets} size="small" /></span> : <Icon name="folder" size={18} />} {group.label}

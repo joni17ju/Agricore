@@ -541,8 +541,10 @@ async function checkDocEditor(tab) {
       const st = getComputedStyle(el);
       const name = String(el.className || el.tagName).split(' ')[0];
       // The student view in Preview keeps its own sticky step bar, as students see it.
-      if ((st.position === 'sticky' || st.position === 'fixed') && !el.closest('.doc-editor__preview')) out.push({ check: 'doc-editor', detail: `${name} is ${st.position}` });
-      if (['auto', 'scroll'].includes(st.overflowY) && !el.matches('input, textarea, select') && el.scrollHeight > el.clientHeight + 1) out.push({ check: 'doc-editor', detail: `${name} scrolls on its own` });
+      // The StepEditor keeps its live preview beside the questions and its Back and Next bar on phones in view, on purpose.
+      const stepEditorSticky = el.matches('.step-editor .se-preview, .step-editor .se-actions');
+      if ((st.position === 'sticky' || st.position === 'fixed') && !el.closest('.doc-editor__preview') && !stepEditorSticky) out.push({ check: 'doc-editor', detail: `${name} is ${st.position}` });
+      if (['auto', 'scroll'].includes(st.overflowY) && !el.matches('input, textarea, select') && !stepEditorSticky && el.scrollHeight > el.clientHeight + 1) out.push({ check: 'doc-editor', detail: `${name} scrolls on its own` });
     }
     if (document.querySelector('.workspace-footer, .live-preview')) out.push({ check: 'doc-editor', detail: 'the old footer or side preview is still there' });
     return out.slice(0, 4);
@@ -735,6 +737,48 @@ async function checkBugLab(tab, width, height) {
 }
 
 /* ── The pages. ── */
+/** The StepEditor sizes asked for: phones, a tablet both ways and a laptop. */
+const STEP_EDITOR_VIEWPORTS = ['360x740', '412x915', '768x1024', '1024x768', '1366x768'];
+
+/**
+ * StepEditor pages on the draft lesson (in-memory database only). Each page's
+ * setup writes the draft's sections with one practice type and a picture on
+ * the question, the choices and the items, then the action opens the step.
+ */
+async function stepEditorPageList(models, draftLesson, path, as) {
+  const { sampleGameFourAs } = await import('../utils/fourAGameSamples.js');
+  const { STAGE_GAMES } = await import('../utils/fourAGames.js');
+  // A small real picture (served by the API like any question picture).
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAE0lEQVR42mNk2PWfARswwSYoBQBdtwIFqv2v4AAAAABJRU5ErkJggg==', 'base64');
+  const key = 'e'.repeat(24);
+  await models.LessonPicture.updateOne({ key }, { $setOnInsert: { key, lessonId: draftLesson._id, type: 'image/png', data: png, width: 4, height: 3, bytes: png.length } }, { upsert: true });
+  const img = (alt) => ({ pictureId: key, alt, credit: 'Photo: AgriCore', width: 400, height: 300 });
+  const withPictures = (types) => {
+    const four = sampleGameFourAs(types);
+    for (const k of ['activity', 'analysis', 'application']) {
+      for (const q of four[k].questions) {
+        q.image = img('A rice field');
+        for (const o of q.options ?? []) o.image = img('A farm photo');
+        for (const list of [q.left, q.right, q.cards, q.steps]) for (const item of list ?? []) item.image = img('A farm photo');
+        for (const g of q.groups ?? []) g.image = img('A basket');
+      }
+    }
+    four.analysis.game.caseImage = img('Yellow pechay leaves');
+    if (four.activity.game.flipCards) four.activity.game.flipCards[0].frontImage = img('A pest on a leaf');
+    return four;
+  };
+  const setDraft = (types) => async () => {
+    await models.Lesson.updateOne({ _id: draftLesson._id }, { $set: { 'fourAsDraft.fourAs': withPictures(types), 'fourAsDraft.revision': 1 } });
+  };
+  const page = (name, types, action) => ({ name, path, as, action, setup: setDraft(types), docEditor: true, onlyViewports: STEP_EDITOR_VIEWPORTS });
+  return [
+    ...['activity', 'analysis', 'application'].map((key) => page(`step-editor-gallery-${key}`, {}, `steps-${key}-gallery`)),
+    ...Object.entries(STAGE_GAMES).flatMap(([key, types]) => types.map((type) => page(`step-editor-${type}`, { [key]: type }, `steps-${key}-questions`))),
+    page('step-editor-settings', { activity: 'choice' }, 'steps-activity-settings'),
+    page('step-editor-preview', { activity: 'sort' }, 'steps-activity-preview'),
+  ];
+}
+
 async function pageList(models) {
   const { Lesson, Mission, Module, User } = models;
   const modules = await Module.find().sort({ moduleNumber: 1 }).lean();
@@ -769,6 +813,7 @@ async function pageList(models) {
   const S = 'student';
   const I = 'instructor';
   const A = 'admin';
+  const stepEditorPages = draftLesson ? await stepEditorPageList(models, draftLesson, `/admin/course-content/${m1._id}/lessons/${draftLesson._id}`, A) : [];
   const list = [
     { name: 'landing', path: '/' },
     { name: 'login', path: '/login' },
@@ -807,7 +852,8 @@ async function pageList(models) {
     { name: 'module-editor', path: `/admin/course-content/${m1._id}`, as: A },
     { name: 'lesson-editor', path: `/admin/course-content/${m1._id}/lessons/${l1._id}`, as: A, docEditor: true, extraViewports: ['1366x768'] },
     { name: 'lesson-editor-draft', path: draftLesson ? `/admin/course-content/${m1._id}/lessons/${draftLesson._id}` : null, as: A, docEditor: true, extraViewports: ['1366x768'] },
-    ...['content', 'settings', 'preview'].map((view) => ({ name: `game-editor-${view}`, path: draftLesson ? `/admin/course-content/${m1._id}/lessons/${draftLesson._id}` : null, as: A, action: `game-${view}`, docEditor: true, extraViewports: ['1366x768'] })),
+    // The 4 A's StepEditor: the gallery of each section, every practice type with pictures, settings, preview.
+    ...stepEditorPages,
     // The student preview inside the editor: the step bar must stay inside its panel.
     { name: 'lesson-editor-preview', path: `/admin/course-content/${m1._id}/lessons/${l1._id}`, as: A, stepBar: true, extraViewports: ['1366x768'] },
     { name: 'history-panel', path: `/admin/course-content/${m1._id}`, as: A, action: 'history' },
@@ -842,22 +888,24 @@ async function act(tab, action) {
     }, action);
     await wait(400);
   }
-  if (action.startsWith('game-')) {
-    // The game editor: pick Match pairs, then (for settings or preview) open that tab.
-    await tab.waitForSelector('.ge-gallery__card', { timeout: 15000 }).catch(() => {});
-    await tab.evaluate(() => [...document.querySelectorAll('.ge-gallery__card')].find((b) => /Match pairs/.test(b.innerText))?.click());
+  if (action.startsWith('steps-')) {
+    // The StepEditor: open the section, then the step to check.
+    const [, key, view] = action.split('-');
+    const labels = { activity: 'Activity', analysis: 'Analysis', application: 'Application' };
+    await tab.waitForSelector('.doc-editor__stages', { timeout: 15000 }).catch(() => {});
+    await tab.evaluate((label) => [...document.querySelectorAll('.doc-editor__stages [role="tab"], .doc-editor__stages button')].find((b) => b.innerText.trim() === label)?.click(), labels[key]);
+    await tab.waitForSelector('.step-editor', { timeout: 10000 }).catch(() => {});
     await wait(400);
-    // The cards do not fit a match game: confirm the change.
-    await tab.evaluate(() => [...document.querySelectorAll('[role="dialog"] button, .modal button')].find((b) => /Change the game/.test(b.innerText))?.click());
-    await wait(500);
-    if (action === 'game-settings') await tab.evaluate(() => [...document.querySelectorAll('.ge-panel__tabs button')].find((b) => /Settings/.test(b.innerText))?.click());
-    if (action === 'game-preview') {
+    if (view === 'gallery') await tab.evaluate(() => [...document.querySelectorAll('.se-current button')].find((b) => /Change practice type/.test(b.innerText))?.click());
+    if (view === 'settings') await tab.evaluate(() => [...document.querySelectorAll('.se-actions button')].find((b) => /Next/.test(b.innerText))?.click());
+    if (view === 'preview') {
       await tab.evaluate(() => {
-        const phone = [...document.querySelectorAll('.ge-phone-tabs button')].find((b) => /Preview/.test(b.innerText));
+        const phone = [...document.querySelectorAll('.se-tabs button')].find((b) => /Preview/.test(b.innerText));
         if (phone && phone.offsetParent) phone.click();
-        else document.querySelector('.ge-preview')?.scrollIntoView({ block: 'start' });
+        else document.querySelector('.se-preview')?.scrollIntoView({ block: 'start' });
       });
     }
+    if (view === 'questions') await tab.evaluate(() => document.querySelector('.se-items')?.scrollIntoView({ block: 'start' }));
     await wait(500);
   }
   if (action === 'section-edit') {
@@ -932,7 +980,7 @@ async function main() {
   try {
     for (const page of list) {
       if (!page.path) { skipped.push({ page: page.name, reason: 'no seeded mission for this game' }); continue; }
-      const pageViewports = arg('viewports') ? viewports : [...new Set([...viewports, ...(page.extraViewports ?? [])])];
+      const pageViewports = page.onlyViewports && !arg('viewports') ? page.onlyViewports : arg('viewports') ? viewports : [...new Set([...viewports, ...(page.extraViewports ?? [])])];
       for (const vp of pageViewports) {
         const [width, height] = vp.split('x').map(Number);
         if (page.game) await paceStart();
@@ -946,6 +994,7 @@ async function main() {
         tab.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
         let findings = [];
         try {
+          if (page.setup) await page.setup();
           await tab.goto(origin + page.path, { waitUntil: 'load', timeout: 30000 });
           // Some pages keep a video or animation loading: wait for a quiet moment, at most 6 seconds.
           await tab.waitForNetworkIdle({ idleTime: 500, timeout: 6000 }).catch(() => {});

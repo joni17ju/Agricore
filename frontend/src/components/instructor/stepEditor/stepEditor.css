@@ -224,10 +224,14 @@
 .se-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--border); }
 .se-actions .btn { min-height: 48px; min-width: 120px; }
 @container step-editor (max-width: 599px) {
-  .se-actions { position: sticky; bottom: 0; z-index: 5; margin: 0 calc(var(--space-4) * -1); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border); background: var(--surface); box-shadow: 0 -6px 16px rgba(var(--ink-rgb), 0.08); }
+  .se-actions { position: sticky; bottom: 0; z-index: 5; margin: 0; padding: var(--space-3); border-top: 1px solid var(--border); background: var(--surface); box-shadow: 0 -6px 16px rgba(var(--ink-rgb), 0.08); }
   .se-actions .btn { flex: 1; min-width: 0; }
   .se-head { flex-direction: column; }
 }
+
+/* The page's Back to top button would sit on the gallery and on the phone Back and Next bar;
+   the steps at the top already lead back, so it stays hidden while the editor is open. */
+body:has(.step-editor) .scroll-top { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .se-body { animation: none; }
