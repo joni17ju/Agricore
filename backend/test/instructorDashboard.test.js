@@ -365,7 +365,7 @@ describe('the Class Dashboard on screen', { skip: !CHROME && 'Chrome not found' 
     await page.close();
   });
 
-  test('the student panel: URL, arrows and keys, focus trap, Esc returns focus, reminder', async () => {
+  test('the student panel: URL, arrows and keys, focus trap, Esc returns focus, no reminder button', async () => {
     const { page } = await open();
     await waitText(page, 'Student details');
     await page.focus('.cd-table tbody tr:nth-child(2) .cd-namebtn');
@@ -384,11 +384,9 @@ describe('the Class Dashboard on screen', { skip: !CHROME && 'Chrome not found' 
     await panelName(page, 'Student 03');
     for (let i = 0; i < 30; i += 1) await page.keyboard.press('Tab');
     assert.ok(await page.evaluate(() => Boolean(document.activeElement?.closest('.sd-drawer'))), 'Tab stays inside the panel');
-    await clickText(page, '.sd-actions button', 'Send a reminder');
-    await waitText(page, 'Send a reminder to Student?');
-    await clickText(page, '.modal__footer button', 'Send reminder');
-    await waitText(page, 'They will see: "Hi Student');
-    assert.equal(await page.evaluate(() => window.__reminders), 1);
+    const hasReminder = await page.evaluate(() => [...document.querySelectorAll('.sd-drawer button')].some((b) => /Send a reminder/.test(b.innerText)));
+    assert.equal(hasReminder, false, 'reminders are admin only, so an instructor sees no reminder button');
+    assert.equal(await page.evaluate(() => window.__reminders), 0);
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('.sd-drawer'));
     await page.waitForFunction(() => !window.__loc.includes('student='));
