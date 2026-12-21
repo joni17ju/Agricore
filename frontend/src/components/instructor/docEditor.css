@@ -126,3 +126,34 @@
 /* Small controls inside the page and its settings get the full 44px target. */
 .doc-page .four-a-choice-list__answer { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
 .doc-settings .theme-ribbon__arrow { min-width: 44px; min-height: 44px; }
+
+/* Admin only: one small line under the title with the syllabus versions, and its popover. */
+.syllabus-usage { position: relative; display: flex; align-items: center; gap: 2px; min-width: 0; color: var(--text-muted); font-size: var(--text-sm); }
+.syllabus-usage__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.syllabus-usage__info {
+  display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; margin-block: -12px;
+  border: 0; border-radius: var(--radius-full); background: transparent; color: var(--green-700); cursor: pointer;
+}
+.syllabus-usage__info:hover, .syllabus-usage__info[aria-expanded='true'] { background: var(--green-50, var(--surface-muted)); }
+.syllabus-usage__info:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.syllabus-usage__popover {
+  position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; display: grid; gap: var(--space-2);
+  width: min(380px, calc(100vw - 32px)); padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-lg);
+  color: var(--text); font-size: var(--text-sm); line-height: 1.45; overflow-wrap: anywhere;
+}
+.syllabus-usage__popover p { margin: 0; }
+.syllabus-usage__heading { font-weight: 600; }
+.syllabus-usage__popover ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.syllabus-usage__popover li { display: grid; padding-left: var(--space-2); border-left: 2px solid var(--green-300); }
+.syllabus-usage__popover li span { color: var(--text-muted); }
+.syllabus-usage__action { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--green-700); font-weight: 600; }
+
+/* Editing a published lesson with students: a small yellow note, hidden for the session once closed. */
+.doc-editor__version-bar {
+  display: flex; align-items: center; gap: var(--space-2); margin-inline: var(--space-2); padding: 0 0 0 var(--space-3);
+  border: 1px solid var(--amber-200); border-radius: var(--radius-sm); background: var(--amber-100); color: var(--amber-700); font-size: var(--text-sm);
+}
+.doc-editor__version-bar > span { flex: 1; min-width: 0; padding-block: var(--space-2); }
+.doc-editor__version-bar-close { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; background: transparent; color: inherit; cursor: pointer; border-radius: var(--radius-sm); }
+.doc-editor__version-bar-close:focus-visible { outline: none; box-shadow: var(--focus-ring); }

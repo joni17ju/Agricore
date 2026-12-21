@@ -551,6 +551,15 @@ async function checkDocEditor(tab) {
   });
 }
 
+/** The lesson editor starts high: on a laptop screen the formatting toolbar shows without scrolling. */
+async function checkEditorTop(tab, width, height) {
+  if (width < 1024) return [];
+  await tab.waitForSelector('.rte__toolbar', { timeout: 8000 }).catch(() => {});
+  const box = await tab.evaluate(() => { window.scrollTo(0, 0); const r = document.querySelector('.rte__toolbar')?.getBoundingClientRect(); return r ? { top: r.top, bottom: r.bottom } : null; });
+  if (!box) return [{ check: 'editor-top', detail: 'no formatting toolbar on the page' }];
+  return box.bottom <= height ? [] : [{ check: 'editor-top', detail: `the toolbar ends at ${Math.round(box.bottom)}px on a ${height}px screen` }];
+}
+
 /** Student Performance: six tiles, the charts, the heatmap; a cell puts its level in the address. */
 async function checkPerformance(tab) {
   const out = [];
@@ -851,7 +860,7 @@ async function pageList(models) {
     { name: 'course-content-admin', path: '/admin/course-content', as: A },
     { name: 'module-editor', path: `/admin/course-content/${m1._id}`, as: A },
     { name: 'lesson-editor', path: `/admin/course-content/${m1._id}/lessons/${l1._id}`, as: A, docEditor: true, extraViewports: ['1366x768'] },
-    { name: 'lesson-editor-draft', path: draftLesson ? `/admin/course-content/${m1._id}/lessons/${draftLesson._id}` : null, as: A, docEditor: true, extraViewports: ['1366x768'] },
+    { name: 'lesson-editor-draft', path: draftLesson ? `/admin/course-content/${m1._id}/lessons/${draftLesson._id}` : null, as: A, docEditor: true, editorTop: true, extraViewports: ['1366x768'] },
     // The 4 A's StepEditor: the gallery of each section, every practice type with pictures, settings, preview.
     ...stepEditorPages,
     // The student preview inside the editor: the step bar must stay inside its panel.
@@ -1033,6 +1042,7 @@ async function main() {
           if (page.match) findings.push(...(await checkMatchCard(tab)));
           if (page.stepBar) findings.push(...(await checkStepBar(tab)));
           if (page.docEditor) findings.push(...(await checkDocEditor(tab)));
+          if (page.editorTop) findings.push(...(await checkEditorTop(tab, width, height)));
           if (page.panel) findings.push(...(await checkPanel(tab, width)));
           if (page.studentDashboard) findings.push(...(await checkStudentDashboard(tab, width, height)));
         } catch (error) {

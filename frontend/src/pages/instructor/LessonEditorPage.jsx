@@ -8,7 +8,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { createFourADraft, deleteLesson, getLessonForEditing, publishFourADraft, saveFourADraft, saveLessonMedia, setLessonPublished, updateLesson } from '../../services/lessonService.js';
 import { invalidateCourse } from '../../services/serviceContext.js';
 import { conflictMessage } from '../../components/history/SaveHelpers.jsx';
-import SyllabusContentNotice, { useSyllabusContent } from '../../components/instructor/SyllabusContentNotice.jsx';
+import { SyllabusUsageLine, useSyllabusContent } from '../../components/instructor/SyllabusContentNotice.jsx';
 import { getCourseStructure } from '../../services/moduleService.js';
 import Button from '../../components/common/Button.jsx';
 import { ErrorState, LoadingState, StatusPill } from '../../components/common/Display.jsx';
@@ -116,7 +116,6 @@ export default function LessonEditorPage() {
 
   return (
     <div className="page">
-      {adminRole && <SyllabusContentNotice versions={syllabus.data} moduleId={moduleId} lessonId={lessonId} version={syllabus.version} />}
       <LessonWorkspace
         key={lessonEntry.lesson._id}
         structure={curriculum}
@@ -127,13 +126,14 @@ export default function LessonEditorPage() {
         onChanged={reload}
         onDeleted={() => navigate(modulePath)}
         toast={toast}
+        usage={adminRole ? <SyllabusUsageLine versions={syllabus.data ?? []} lessonId={lessonId} version={syllabus.version} /> : null}
       />
     </div>
   );
 }
 
 /** Lesson Content Editor (Proposal Fig 25) — unchanged behaviour, now full page. */
-function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, onChanged, onDeleted, toast }) {
+function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, onChanged, onDeleted, toast, usage = null }) {
   const { user } = useAuth();
   const { module } = moduleEntry;
   const { lesson, missions } = lessonEntry;
@@ -214,12 +214,21 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
   // The version this editor works on top of (edit conflict guard). Loaded fresh
   // from the server: when the cached course is older, the latest text is loaded.
   const [baseVersion, setBaseVersion] = useState(null);
+  // Students who opened this lesson (staff only, from the server): drives the new version bar.
+  const [studentCount, setStudentCount] = useState(0);
+  const barKey = `agricore.versionBar.${lesson._id}`;
+  const [barHidden, setBarHidden] = useState(() => { try { return sessionStorage.getItem(barKey) === '1'; } catch { return false; } });
+  const hideBar = () => {
+    setBarHidden(true);
+    try { sessionStorage.setItem(barKey, '1'); } catch { /* storage off */ }
+  };
   useEffect(() => {
     if (!canEdit) return undefined;
     let live = true;
     getLessonForEditing(lesson._id).then((fresh) => {
       if (!live) return;
       setBaseVersion(fresh.currentVersion ?? 0);
+      setStudentCount(Number(fresh.studentCount) || 0);
       // Always start from the server's editor copy (it carries each game card's answer).
       const changedSince = fresh.updatedAt && lesson.updatedAt && fresh.updatedAt !== lesson.updatedAt;
       {
@@ -497,6 +506,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
             {canEdit && draftOpen
               ? <input className="doc-editor__title" aria-label="Lesson title" disabled={!canContent} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
               : <h1 className="doc-editor__title doc-editor__title--read">{title}</h1>}
+            {usage}
           </div>
         </div>
         {canEdit && (
@@ -523,6 +533,13 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
       </header>
 
       <div className="doc-editor__line"><EditorLineFull item={lesson} /></div>
+      {canEdit && draftOpen && tab === 'content' && lesson.isPublished !== false && studentCount > 0 && !barHidden && (
+        <div className="doc-editor__version-bar" role="status">
+          <Icon name="info" size={16} />
+          <span>Saving creates a new version. Student progress is kept.</span>
+          <button type="button" className="doc-editor__version-bar-close" aria-label="Hide this note" title="Hide this note" onClick={hideBar}><Icon name="x" size={16} /></button>
+        </div>
+      )}
       {conflict && (
         <div className="form-error doc-editor__conflict" role="alert">
           <Icon name="alert" size={16} /> {conflict}

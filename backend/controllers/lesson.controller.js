@@ -138,7 +138,9 @@ export async function getLesson(req, res) {
   }
   const lesson = await Lesson.findById(toObjectId(req.params.id, 'Lesson id')).select(EDITOR_SELECT).lean();
   if (!lesson) throw httpError(404, 'Lesson not found.');
-  res.json(forViewer({ ...(await withEditorNames(lesson)), currentVersion: await currentVersionNumber('lesson', lesson._id) }, req.user));
+  // studentCount: students with progress on this lesson (staff only), so the editor can say progress is kept.
+  const [currentVersion, studentCount] = await Promise.all([currentVersionNumber('lesson', lesson._id), Progress.countDocuments({ lessonId: lesson._id })]);
+  res.json(forViewer({ ...(await withEditorNames(lesson)), currentVersion, studentCount }, req.user));
 }
 
 /** POST /api/lessons — instructor CMS. Numbering continues from the module's last lesson. */
