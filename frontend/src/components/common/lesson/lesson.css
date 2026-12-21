@@ -426,6 +426,9 @@
 /* ───────── Tables ───────── */
 
 /* Plain data tables: a tinted header row and thin borders, both from the lesson theme. */
+.lesson-table-scroll { margin: 1.6em 0; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 2px; }
+.lesson-table-scroll:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.lesson-table-scroll > table { margin: 0; }
 .lesson-prose table { width: 100%; margin: 1.6em 0; border-collapse: collapse; font-size: 0.92em; line-height: 1.45; }
 .lesson-prose th,
 .lesson-prose td { padding: 0.5em 0.75em; border: 1px solid var(--lesson-table-border, var(--paper-rule)); text-align: left; vertical-align: top; }

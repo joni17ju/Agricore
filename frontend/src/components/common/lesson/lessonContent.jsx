@@ -325,6 +325,10 @@ function toReact(node, key, context) {
   // Lesson lists drop the browser bullets; role="list" keeps them announced as lists (Safari/VoiceOver).
   if (tag === 'UL' || tag === 'OL') props.role = 'list';
 
+  // A wide table scrolls sideways inside its own box, never the page.
+  if (tag === 'TABLE') {
+    return <div key={key} className="lesson-table-scroll" role="region" aria-label="Table" tabIndex={0}>{createElement('table', { ...props, key: undefined }, children)}</div>;
+  }
   return createElement(tag.toLowerCase(), props, children);
 }
 

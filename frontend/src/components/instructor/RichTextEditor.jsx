@@ -36,6 +36,8 @@ import {
   VideoEmbedNode,
 } from './editorExtensions.jsx';
 import { FormattingHelp, InsertDialogs, InsertMenu } from './LessonInsertTools.jsx';
+import { LessonBlocks, TABLE_EXTENSIONS, editorHtml } from './editorBlocks.jsx';
+import BlockToolbar from './BlockToolbar.jsx';
 
 const MAX_IMAGE_BYTES = 1.5 * 1024 * 1024;
 
@@ -89,6 +91,7 @@ export default function RichTextEditor({
   const [contextMenu, setContextMenu] = useState(null); // { x, y }
   const [insertDialog, setInsertDialog] = useState(null); // 'objectives' | 'terms' | 'figure'
   const fileInputRef = useRef(null);
+  const surfaceRef = useRef(null);
   const toast = useToast();
   // Word refers to its pictures by a path on the author's computer, which no browser can read.
   const pasteNoticeRef = useRef(null);
@@ -112,6 +115,8 @@ export default function RichTextEditor({
         FigureNode,
         LessonListStyle,
         LessonTextStyles,
+        LessonBlocks,
+        ...TABLE_EXTENSIONS,
         LegacySectionHints,
         ListRoles,
       ],
@@ -149,7 +154,7 @@ export default function RichTextEditor({
           return true;
         },
       },
-      onUpdate: ({ editor: instance }) => onChange(instance.getHTML()),
+      onUpdate: ({ editor: instance }) => onChange(editorHtml(instance)),
     },
     [documentKey],
   );
@@ -159,7 +164,7 @@ export default function RichTextEditor({
 
   // Load a different lesson's content into the same editor instance.
   useEffect(() => {
-    if (editor && !editor.isDestroyed && initialHtml !== undefined && editor.getHTML() !== initialHtml) {
+    if (editor && !editor.isDestroyed && initialHtml !== undefined && editorHtml(editor) !== initialHtml) {
       editor.commands.setContent(initialHtml || '<p></p>', { emitUpdate: false });
     }
     // Only when switching documents — typing must not reset the caret.
@@ -442,7 +447,7 @@ export default function RichTextEditor({
           <ToolButton icon="video" label="Embed video" onClick={() => setVideoDialog({ url: '' })} />
           <span className="rte__divider" />
 
-          <InsertMenu editor={editor} onOpenDialog={setInsertDialog} />
+          <InsertMenu editor={editor} onOpenDialog={setInsertDialog} onPicture={() => setImageDialog({ url: '', alt: '', layout: 'center', file: null })} onVideo={() => setVideoDialog({ url: '' })} />
           <ToolButton icon="sprout" label={`${CALLOUT_LABELS.tip} box`} isActive={editor.isActive('callout', { variant: 'tip' })} onClick={() => editor.chain().focus().toggleCallout('tip').run()} />
           <ToolButton icon="info" label={`${CALLOUT_LABELS.info} box`} isActive={editor.isActive('callout', { variant: 'info' })} onClick={() => editor.chain().focus().toggleCallout('info').run()} />
           <ToolButton icon="alert" label={`${CALLOUT_LABELS.warning} box`} isActive={editor.isActive('callout', { variant: 'warning' })} onClick={() => editor.chain().focus().toggleCallout('warning').run()} />
@@ -494,6 +499,7 @@ export default function RichTextEditor({
       <FormattingHelp />
 
       <div
+        ref={surfaceRef}
         className="rte__surface"
         onContextMenu={(event) => {
           event.preventDefault();
@@ -501,6 +507,8 @@ export default function RichTextEditor({
         }}
       >
         <EditorContent editor={editor} />
+        {/* Right after the text, so Tab from a selected block reaches its tools. */}
+        <BlockToolbar editor={editor} surfaceRef={surfaceRef} />
       </div>
 
       {editor && (

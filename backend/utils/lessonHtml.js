@@ -89,6 +89,13 @@ const ALLOWED_TAGS = Object.freeze({
   },
   FIGURE: { 'data-layout': oneOf(IMAGE_LAYOUTS) },
   FIGCAPTION: {},
+  // Plain data tables (no attributes): the renderer puts each in its own sideways scroll box.
+  TABLE: {},
+  THEAD: {},
+  TBODY: {},
+  TR: {},
+  TH: {},
+  TD: {},
   DIV: {
     'data-callout': oneOf(CALLOUT_VARIANTS),
     'data-video': oneOf(VIDEO_PROVIDERS),

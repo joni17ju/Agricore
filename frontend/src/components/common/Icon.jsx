@@ -104,6 +104,7 @@ const PATHS = {
   'align-right': <path d="M4 6h16M10 10h10M4 14h16M10 18h10" />,
   link: <><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5" /><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5" /></>,
   highlight: <><path d="M14 4l6 6-9 9H5v-6Z" /><path d="M3 21h18" /><path d="m11 7 6 6" /></>,
+  table: <><rect x="3.5" y="5" width="17" height="14" rx="1.5" /><path d="M3.5 10h17M3.5 14.5h17M9.5 10v9M15 10v9" /></>,
   divider: <path d="M3 12h18M6 7h12M6 17h12" />,
   eraser: <><path d="M4 16 13 7a2 2 0 0 1 3 0l4 4a2 2 0 0 1 0 3l-6 6H8Z" /><path d="M9 20h11M10 11l6 6" /></>,
   undo: <><path d="M9 14 4 9l5-5" /><path d="M4 9h11a5 5 0 0 1 0 10h-3" /></>,

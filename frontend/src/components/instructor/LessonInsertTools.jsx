@@ -22,16 +22,21 @@ const MAX_IMAGE_BYTES = 1.5 * 1024 * 1024;
 const LAYOUT_LABELS = { inline: 'Beside the text', center: 'Centred block', full: 'Full width' };
 
 /** "Insert" menu button with a keyboard-navigable list of lesson elements. */
-export function InsertMenu({ editor, onOpenDialog }) {
+export function InsertMenu({ editor, onOpenDialog, onPicture, onVideo }) {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef(null);
   const menuRef = useRef(null);
 
   const items = [
-    { key: 'objectives', icon: 'check-circle', label: 'Learning objectives', hint: 'Numbered box at the top of the lesson', run: () => onOpenDialog('objectives') },
-    { key: 'terms', icon: 'list', label: 'Key terms', hint: 'Term and meaning pairs', run: () => onOpenDialog('terms') },
+    { key: 'objectives', icon: 'check-circle', label: 'Learning objectives', hint: 'Numbered goals in a box; add or remove them inside', run: () => editor.chain().focus().insertNewBlock('objectives').run() },
+    { key: 'section', icon: 'heading', label: 'Numbered section', hint: 'Section title, numbered 1, 2, 3 in order', run: () => editor.chain().focus().insertNewBlock('section').run() },
+    { key: 'notes', icon: 'list', label: 'Notes list', hint: 'A bold label with indented notes under it', run: () => editor.chain().focus().insertNewBlock('notes').run() },
+    { key: 'terms', icon: 'book', label: 'Key terms', hint: 'Term and meaning pairs', run: () => onOpenDialog('terms') },
+    { key: 'table', icon: 'table', label: 'Table', hint: 'Rows and columns with a header row', run: () => editor.chain().focus().insertNewBlock('table').run() },
+    onPicture && { key: 'picture', icon: 'image', label: 'Picture', hint: 'Photo or drawing, with caption and credit', run: onPicture },
     // Hidden while SHOW_FIGURE_TOOLS is false (constants/editorFeatures.js).
     SHOW_FIGURE_TOOLS && { key: 'figure', icon: 'image', label: 'Figure with caption', hint: 'Picture numbered “Figure N.”', run: () => onOpenDialog('figure') },
+    onVideo && { key: 'video', icon: 'video', label: 'Video', hint: 'YouTube or Vimeo link', run: onVideo },
     { key: 'tip', icon: 'sprout', label: `${CALLOUT_LABELS.tip} box`, hint: 'The one point to remember', run: () => editor.chain().focus().toggleCallout('tip').run() },
     { key: 'info', icon: 'info', label: `${CALLOUT_LABELS.info} box`, hint: 'Local example or observation', run: () => editor.chain().focus().toggleCallout('info').run() },
     { key: 'warning', icon: 'alert', label: `${CALLOUT_LABELS.warning} box`, hint: 'Safety or common mistake', run: () => editor.chain().focus().toggleCallout('warning').run() },
@@ -342,7 +347,11 @@ const HELP = [
   { element: 'Key term in a sentence', how: 'Select the words, then Highlight styles → Key term (Ctrl+Shift+K). Students see a tan label, like “World population”.' },
   { element: 'Highlight', how: 'Select the words, then Highlight styles → Yellow (Ctrl+Shift+H), Green, Blue or Pink. Pick another style to change it, or Remove highlight.' },
   { element: 'Bulleted or numbered list', how: 'Toolbar: Bulleted list or Numbered list. Press Tab inside a list to indent.' },
-  { element: 'Learning objectives', how: 'Insert → Learning objectives. Type one per line. Place it first in the lesson.' },
+  { element: 'Learning objectives', how: 'Insert → Learning objectives. Type one objective; Enter adds the next. Click the box to add, remove or reorder objectives. Place it first in the lesson.' },
+  { element: 'Numbered section', how: 'Insert → Numbered section. Numbers follow the order of sections and update when a section moves.' },
+  { element: 'Notes list', how: 'Insert → Notes list: a bold label with notes under it (left line and dashes). Tab indents a note, Shift+Tab brings it back.' },
+  { element: 'Table', how: 'Insert → Table. Tab moves to the next cell (a new row at the end). Click the table to add or remove rows and columns.' },
+  { element: 'Moving a block', how: 'Click a box, list, table or picture: the small bar above it moves it up or down, copies or removes it, or adds a line above or below. Alt+Up and Alt+Down move it too.' },
   { element: 'Key terms', how: 'Insert → Key terms. Type each term and its meaning; shown as a two-column list.' },
   { element: `${CALLOUT_LABELS.tip}, ${CALLOUT_LABELS.info}, ${CALLOUT_LABELS.warning}`, how: 'Put the caret in a paragraph, then Insert → the box you want. Choose it again to remove the box.' },
   SHOW_FIGURE_TOOLS && { element: 'Figure with caption', how: 'Insert → Figure with caption. Upload or choose a picture and type the caption; “Figure N.” is added for you.' },

@@ -984,3 +984,23 @@ a.module-card:hover .module-card__edit { transform: scale(1.12); background: var
 .hl-sample--key { font-weight: 600; background: linear-gradient(transparent 64%, var(--ochre-wash) 64%); }
 .hl-sample--none { color: var(--text-muted); }
 @media (max-width: 420px) { .hl-menu__kbd { display: none; } }
+
+/* ───────── Lesson blocks in the editor ───────── */
+.rte__surface { position: relative; }
+/* Tables: the lesson look; a wide one scrolls sideways inside itself. */
+.rte__content table { display: block; max-width: 100%; overflow-x: auto; }
+.rte__content :is(th, td) { min-width: 4em; }
+/* The block bar: above the block with the caret, never covering the toolbar. */
+.block-bar {
+  position: absolute; z-index: 8; display: flex; flex-wrap: wrap; align-items: center; gap: 2px;
+  max-width: 100%; padding: 2px; border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--surface); box-shadow: var(--shadow-md, 0 6px 18px rgba(var(--ink-rgb), 0.14)); font-size: var(--text-sm);
+}
+.block-bar__name { padding: 0 var(--space-2); color: var(--green-800); font-weight: 600; white-space: nowrap; }
+.block-bar__group { display: inline-flex; align-items: center; gap: 2px; padding-left: 4px; border-left: 1px solid var(--border); }
+.block-bar__tool { min-width: 44px; min-height: 44px; }
+.block-bar__tool.rte__tool--wide { gap: 4px; padding-inline: 8px; }
+.block-bar__tool span { font-size: var(--text-sm); }
+.block-bar__lock { display: inline-flex; align-items: center; gap: 6px; padding: 0 var(--space-2); color: var(--text-muted); }
+@media (prefers-reduced-motion: no-preference) { .block-bar { animation: block-bar-in 120ms ease-out; } }
+@keyframes block-bar-in { from { opacity: 0; transform: translateY(3px); } }
