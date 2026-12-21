@@ -12,7 +12,8 @@ import StarterKit from '@tiptap/starter-kit';
 import Button from '../common/Button.jsx';
 import { SelectInput, TextInput } from '../common/Form.jsx';
 import Icon from '../common/Icon.jsx';
-import Modal from '../common/Modal.jsx';
+import Modal, { ConfirmDialog } from '../common/Modal.jsx';
+import { API_BASE_URL } from '../../services/apiClient.js';
 import { IMAGE_LAYOUTS, isSafeLinkUrl, parseVideoUrl } from '../../utils/richText.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { cleanWordHtml, isWordHtml } from '../../utils/wordPaste.js';
@@ -23,12 +24,10 @@ import HighlightMenu from './HighlightMenu.jsx';
 import { activeTextStyle, readLastTextStyle, textStyleByKey } from '../../utils/textStyles.js';
 import {
   AgriHighlight,
-  AgriImage,
   AgriTextAlign,
   AgriTextColor,
   AgriTextStyle,
   CalloutNode,
-  FigureNode,
   LegacySectionHints,
   LessonListStyle,
   LessonTextStyles,
@@ -38,8 +37,13 @@ import {
 import { FormattingHelp, InsertDialogs, InsertMenu } from './LessonInsertTools.jsx';
 import { LessonBlocks, TABLE_EXTENSIONS, editorHtml } from './editorBlocks.jsx';
 import BlockToolbar from './BlockToolbar.jsx';
+import { PictureNode, pictureAt } from './editorFigure.jsx';
+import PictureToolbar from './PictureToolbar.jsx';
+import { BuiltInFigures } from './editorBuiltIns.js';
 
 const MAX_IMAGE_BYTES = 1.5 * 1024 * 1024;
+/** One shared empty list, so a missing builtIns prop never looks like a change. */
+const NO_BUILT_INS = Object.freeze([]);
 
 const LAYOUT_LABELS = { inline: 'Inline (text wraps)', center: 'Centered block', full: 'Full width' };
 
@@ -84,12 +88,20 @@ export default function RichTextEditor({
   fullscreenContext = null,
   allowFullscreen = true,
   onFullscreenChange,
+  uploadPicture = null,
+  builtIns = NO_BUILT_INS,
+  onBuiltInMove = null,
+  onBuiltInRemove = null,
+  onBuiltInSettings = null,
 }) {
   const [linkDialog, setLinkDialog] = useState(null); // { url, text }
   const [imageDialog, setImageDialog] = useState(null); // { url, alt, layout, file }
   const [videoDialog, setVideoDialog] = useState(null); // { url, error }
   const [contextMenu, setContextMenu] = useState(null); // { x, y }
   const [insertDialog, setInsertDialog] = useState(null); // 'objectives' | 'terms' | 'figure'
+  const [details, setDetails] = useState(null); // { pos, focus, caption, alt, credit, href, error }
+  const [removePos, setRemovePos] = useState(null);
+  const [builtInRemove, setBuiltInRemove] = useState(null);
   const fileInputRef = useRef(null);
   const surfaceRef = useRef(null);
   const toast = useToast();
@@ -109,10 +121,10 @@ export default function RichTextEditor({
         AgriHighlight,
         AgriTextStyle,
         AgriTextColor,
-        AgriImage,
+        PictureNode,
         VideoEmbedNode,
         CalloutNode,
-        FigureNode,
+        BuiltInFigures,
         LessonListStyle,
         LessonTextStyles,
         LessonBlocks,
@@ -161,6 +173,33 @@ export default function RichTextEditor({
 
   const editorRef = useRef(null);
   editorRef.current = editor;
+
+  // Pictures: Enter or a double click opens the details, Delete asks first (see editorFigure.jsx).
+  const openDetails = useCallback((pos, focus = 'caption') => {
+    const instance = editorRef.current;
+    const node = instance?.state.doc.nodeAt(pos);
+    if (!node || node.type.name !== 'figure') return;
+    setDetails({ pos, focus, caption: node.textContent, alt: node.attrs.alt ?? '', credit: node.attrs.credit ?? '', href: node.attrs.href ?? '', error: '' });
+  }, []);
+  useEffect(() => {
+    if (!editor) return;
+    editor.storage.picture = { openDetails, confirmRemove: setRemovePos };
+  }, [editor, openDetails]);
+
+  // Built in figures (Watch and learn cards): shown where students see them, moved by their anchor.
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    const store = editor.storage.builtInFigures;
+    if (store.items === builtIns && store.onMove === onBuiltInMove && store.onSettings === onBuiltInSettings && store.removeSource === onBuiltInRemove) return;
+    Object.assign(store, {
+      removeSource: onBuiltInRemove,
+      items: builtIns,
+      onMove: onBuiltInMove,
+      onRemove: onBuiltInRemove ? (assetId) => setBuiltInRemove(builtIns.find((item) => item.assetId === assetId) ?? null) : null,
+      onSettings: onBuiltInSettings,
+    });
+    editor.view.dispatch(editor.state.tr.setMeta('builtInFigures', true));
+  }, [editor, builtIns, onBuiltInMove, onBuiltInRemove, onBuiltInSettings]);
 
   // Load a different lesson's content into the same editor instance.
   useEffect(() => {
@@ -317,31 +356,75 @@ export default function RichTextEditor({
     setLinkDialog(null);
   };
 
-  const applyImage = async () => {
-    const { url, alt, layout, file } = imageDialog;
-    let src = url;
-    if (file) {
-      if (file.size > MAX_IMAGE_BYTES) {
-        setImageDialog({ ...imageDialog, error: 'Images must be 1.5 MB or smaller. Use the Media tab for larger files.' });
-        return;
-      }
-      src = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error('The file could not be read.'));
-        reader.readAsDataURL(file);
-      }).catch(() => null);
-      if (!src) {
-        setImageDialog({ ...imageDialog, error: 'The file could not be read.' });
-        return;
-      }
+  /** A picture file: through the lesson picture upload (resized and compressed) when there is one, else kept inline. */
+  const pictureSource = async (file) => {
+    if (uploadPicture) {
+      const saved = await uploadPicture(file);
+      return `${API_BASE_URL}/lesson-pictures/${saved.pictureId}`;
     }
-    if (!src) {
+    if (file.size > MAX_IMAGE_BYTES) throw new Error('Images must be 1.5 MB or smaller. Use the Media tab for larger files.');
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error('The file could not be read.'));
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const applyImage = async () => {
+    const { url, alt, layout, file, replacePos } = imageDialog;
+    const replacing = Number.isInteger(replacePos);
+    if (!file && !url) {
       setImageDialog({ ...imageDialog, error: 'Choose a file or paste an image URL.' });
       return;
     }
-    editor.chain().focus().setImage({ src, alt: alt || '', layout: layout || 'center' }).run();
+    if (!alt.trim()) {
+      setImageDialog({ ...imageDialog, error: 'Describe the picture in a few words (alt text). Screen readers read it aloud.' });
+      return;
+    }
+    let src = url;
+    if (file) {
+      setImageDialog({ ...imageDialog, busy: true, error: '' });
+      src = await pictureSource(file).catch((error) => {
+        setImageDialog({ ...imageDialog, busy: false, error: error?.message || 'The picture could not be uploaded. Try again.' });
+        return null;
+      });
+      if (!src) return;
+    }
+    if (replacing) {
+      const node = editor.state.doc.nodeAt(replacePos);
+      if (node?.type.name === 'figure') {
+        editor.chain().focus().command(({ tr }) => { tr.setNodeMarkup(replacePos, undefined, { ...node.attrs, src, alt: alt.trim() }); return true; }).setNodeSelection(replacePos).run();
+      }
+    } else {
+      editor.chain().focus().insertPicture({ src, alt: alt.trim(), layout: layout || 'center' }).run();
+    }
     setImageDialog(null);
+  };
+
+  /** Save the details of a picture: caption, alt text (required), photo credit and link. */
+  const applyDetails = () => {
+    const { pos, caption, alt, credit, href } = details;
+    const node = editor.state.doc.nodeAt(pos);
+    if (!node || node.type.name !== 'figure') { setDetails(null); return; }
+    if (!alt.trim()) { setDetails({ ...details, error: 'Alt text is required: describe the picture in a few words.' }); return; }
+    if (href.trim() && !isSafeLinkUrl(href.trim())) { setDetails({ ...details, error: 'Enter a link that starts with https://' }); return; }
+    editor.chain().focus().command(({ tr, state }) => {
+      tr.setNodeMarkup(pos, undefined, { ...node.attrs, alt: alt.trim(), credit: credit.trim(), href: href.trim() });
+      if (caption !== node.textContent) {
+        const text = caption.trim();
+        tr.replaceWith(pos + 1, pos + 1 + node.content.size, text ? state.schema.text(text) : []);
+      }
+      return true;
+    }).setNodeSelection(pos).run();
+    setDetails(null);
+  };
+
+  const removePicture = () => {
+    const pos = removePos;
+    setRemovePos(null);
+    const node = editor.state.doc.nodeAt(pos);
+    if (node?.type.name === 'figure') editor.chain().focus().command(({ tr }) => { tr.delete(pos, pos + node.nodeSize); return true; }).run();
   };
 
   const applyVideo = () => {
@@ -354,8 +437,6 @@ export default function RichTextEditor({
     setVideoDialog(null);
   };
 
-  const imageActive = editor.isActive('image');
-  const currentLayout = editor.getAttributes('image').layout ?? 'center';
 
   const fullscreenLabel = fullscreenContext?.title
     ? `Editing ${fullscreenContext.title} in full screen`
@@ -476,24 +557,6 @@ export default function RichTextEditor({
           </span>}
         </div>
 
-        {/* Image layout controls appear only while an image is selected. */}
-        {imageActive && (
-          <div className="rte__contextbar" role="toolbar" aria-label="Image layout">
-            <span className="rte__contextbar-label"><Icon name="image" size={14} /> Image</span>
-            {IMAGE_LAYOUTS.map((layout) => (
-              <ToolButton
-                key={layout}
-                label={LAYOUT_LABELS[layout]}
-                wide
-                isActive={currentLayout === layout}
-                onClick={() => editor.chain().focus().updateAttributes('image', { layout }).run()}
-              >
-                {LAYOUT_LABELS[layout]}
-              </ToolButton>
-            ))}
-            <ToolButton icon="trash" label="Remove image" onClick={() => editor.chain().focus().deleteSelection().run()} />
-          </div>
-        )}
       </div>
 
       <FormattingHelp />
@@ -508,7 +571,14 @@ export default function RichTextEditor({
       >
         <EditorContent editor={editor} />
         {/* Right after the text, so Tab from a selected block reaches its tools. */}
-        <BlockToolbar editor={editor} surfaceRef={surfaceRef} />
+        <BlockToolbar editor={editor} surfaceRef={surfaceRef} hidden={Boolean(pictureAt(editor.state))} />
+        <PictureToolbar
+          editor={editor}
+          surfaceRef={surfaceRef}
+          onReplace={(pos) => setImageDialog({ url: '', alt: editor.state.doc.nodeAt(pos)?.attrs.alt ?? '', layout: 'center', file: null, replacePos: pos })}
+          onDetails={openDetails}
+          onRemove={setRemovePos}
+        />
       </div>
 
       {editor && (
@@ -577,12 +647,12 @@ export default function RichTextEditor({
       <Modal
         isOpen={Boolean(imageDialog)}
         onClose={() => setImageDialog(null)}
-        title="Insert image"
-        description="Upload a file (max 1.5 MB) or paste an image URL."
+        title={Number.isInteger(imageDialog?.replacePos) ? 'Replace picture' : 'Insert image'}
+        description={uploadPicture ? 'Upload a photo (it is made smaller for phones) or paste an image link.' : 'Upload a file (max 1.5 MB) or paste an image URL.'}
         footer={
           <>
             <Button variant="secondary" onClick={() => setImageDialog(null)}>Cancel</Button>
-            <Button icon="image" onClick={applyImage}>Insert</Button>
+            <Button icon="image" onClick={applyImage} isLoading={imageDialog?.busy}>{Number.isInteger(imageDialog?.replacePos) ? 'Replace' : 'Insert'}</Button>
           </>
         }
       >
@@ -612,17 +682,58 @@ export default function RichTextEditor({
             </label>
             <TextInput label="…or image URL" value={imageDialog.url} onChange={(e) => setImageDialog({ ...imageDialog, url: e.target.value, file: null })} placeholder="https://…" />
             <div className="form-grid">
-              <TextInput label="Alt text" value={imageDialog.alt} onChange={(e) => setImageDialog({ ...imageDialog, alt: e.target.value })} placeholder="Describe the image" />
-              <SelectInput
+              <TextInput label="Alt text (required)" value={imageDialog.alt} onChange={(e) => setImageDialog({ ...imageDialog, alt: e.target.value })} placeholder="Describe the picture in a few words" />
+              {!Number.isInteger(imageDialog.replacePos) && <SelectInput
                 label="Layout"
                 value={imageDialog.layout}
                 onChange={(e) => setImageDialog({ ...imageDialog, layout: e.target.value })}
                 options={IMAGE_LAYOUTS.map((layout) => ({ value: layout, label: LAYOUT_LABELS[layout] }))}
-              />
+              />}
             </div>
           </div>
         )}
       </Modal>
+
+      <Modal
+        isOpen={Boolean(details)}
+        onClose={() => setDetails(null)}
+        title="Picture details"
+        description="Students read the caption under the picture. Alt text is read aloud by screen readers."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setDetails(null)}>Cancel</Button>
+            <Button icon="check" onClick={applyDetails}>Save</Button>
+          </>
+        }
+      >
+        {details && (
+          <div className="stack">
+            {details.error && <div className="form-error" role="alert"><Icon name="alert" size={16} /> {details.error}</div>}
+            <TextInput label="Caption (optional)" value={details.caption} autoFocus={details.focus === 'caption'} onChange={(e) => setDetails({ ...details, caption: e.target.value })} placeholder="What the picture shows" />
+            <TextInput label="Alt text (required)" value={details.alt} autoFocus={details.focus === 'alt'} onChange={(e) => setDetails({ ...details, alt: e.target.value })} placeholder="Describe the picture in a few words" />
+            <TextInput label="Photo credit (optional)" value={details.credit} autoFocus={details.focus === 'credit'} onChange={(e) => setDetails({ ...details, credit: e.target.value })} placeholder="Photo: name, licence" maxLength={200} />
+            <TextInput label="Link (optional)" value={details.href} autoFocus={details.focus === 'href'} onChange={(e) => setDetails({ ...details, href: e.target.value })} placeholder="https://" />
+          </div>
+        )}
+      </Modal>
+
+      <ConfirmDialog
+        isOpen={removePos !== null}
+        title="Remove this picture?"
+        message="The picture and its caption leave the lesson. Undo brings them back."
+        confirmLabel="Remove"
+        onConfirm={removePicture}
+        onClose={() => setRemovePos(null)}
+      />
+
+      <ConfirmDialog
+        isOpen={Boolean(builtInRemove)}
+        title="Remove the video card?"
+        message={`“${builtInRemove?.title || 'Watch and learn'}” leaves this lesson.`}
+        confirmLabel="Remove"
+        onConfirm={() => { const item = builtInRemove; setBuiltInRemove(null); onBuiltInRemove?.(item.assetId); }}
+        onClose={() => setBuiltInRemove(null)}
+      />
 
       <Modal
         isOpen={Boolean(videoDialog)}

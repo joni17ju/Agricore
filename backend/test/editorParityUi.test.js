@@ -67,6 +67,7 @@ describe('highlight styles', { skip: !CHROME && 'Chrome not found' }, () => {
     const focused = await tab.evaluate(() => document.activeElement?.querySelector('.hl-menu__name')?.textContent);
     assert.equal(focused, 'Yellow highlight', 'focus moves into the menu');
     await tab.keyboard.press('ArrowDown');
+    await pause(100);
     assert.equal(await tab.evaluate(() => document.activeElement?.querySelector('.hl-menu__name')?.textContent), 'Key term');
     await tab.keyboard.press('Escape');
     await pause();
@@ -311,5 +312,200 @@ describe('blocks from the Insert menu', { skip: !CHROME && 'Chrome not found' },
     const box = await tab.$eval('.block-bar', (n) => { const r = n.getBoundingClientRect(); return { left: r.left, right: r.right }; });
     assert.ok(box.left >= 0 && box.right <= 360, JSON.stringify(box));
     assert.ok(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways page scroll');
+  });
+});
+
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAE0lEQVR42mNk2PWfARswwSYoBQBdtwIFqv2v4AAAAABJRU5ErkJggg==';
+const BARE = `<p>One</p><img src="${PNG}" alt="A rice field" data-layout="center"><p>Two</p>`;
+
+describe('pictures', { skip: !CHROME && 'Chrome not found' }, () => {
+  let page;
+  before(async () => { page = await openPage('editor-parity-pictures', EDITOR_SOURCE, EDITOR_SHEETS); });
+  after(async () => { await page?.browser.close(); });
+
+  const clickPicture = async (tab, index = 0) => {
+    const box = await tab.evaluate((i) => { const r = document.querySelectorAll('.rte-figure__frame')[i].getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }, index);
+    await tab.mouse.click(box.x, box.y);
+    await pause();
+  };
+  const bar = (tab, label) => tab.evaluate((l) => {
+    const button = [...document.querySelectorAll('.picture-bar button')].find((b) => b.getAttribute('aria-label') === l);
+    if (!button) throw new Error('no button ' + l);
+    button.click();
+  }, label);
+  const field = (tab, label, value) => tab.evaluate((l, v) => {
+    const input = [...document.querySelectorAll('.modal input')].find((n) => n.closest('.field')?.textContent.includes(l));
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+    set.call(input, v);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }, label, value);
+  const modalButton = (tab, words) => tab.evaluate((w) => [...document.querySelectorAll('.modal button')].find((b) => b.textContent.trim() === w).click(), words);
+
+  test('a picture from AI made or seed content saves unchanged, and clicking it selects it like an inserted one', async () => {
+    const tab = await page.tab({ width: 1366 });
+    await tab.evaluate((h) => window.show(h), BARE);
+    await pause(300);
+    assert.equal(await tab.evaluate(() => window.getHtml()), BARE, 'nothing changes on open and save');
+    await clickPicture(tab);
+    assert.ok(await tab.$('.rte-figure.is-selected'), 'selection ring');
+    assert.equal(await tab.$$eval('.rte-figure__handle', (n) => n.length), 2, 'resize handles');
+    const labels = await tab.$$eval('.picture-bar button', (nodes) => nodes.map((n) => n.getAttribute('aria-label')));
+    for (const label of ['Replace picture', 'Size: Small', 'Size: Medium', 'Size: Large', 'Size: Full width', 'Align left', 'Align center', 'Align right', 'Caption', 'Alt text', 'Photo credit', 'Link', 'Remove picture']) assert.ok(labels.includes(label), `${label} in ${labels}`);
+    const sizes = await tab.$$eval('.picture-bar button', (nodes) => nodes.map((n) => Math.min(n.offsetWidth, n.offsetHeight)));
+    assert.ok(sizes.every((s) => s >= 44), `44px: ${sizes}`);
+    assert.equal(await tab.$('.block-bar:not(.picture-bar)'), null, 'one bar at a time');
+  });
+
+  test('size and alignment save as figure attributes the student page draws', async () => {
+    const tab = await page.tab({ width: 1366 });
+    await tab.evaluate((h) => window.show(h), BARE);
+    await pause(300);
+    await clickPicture(tab);
+    await bar(tab, 'Size: Medium');
+    await pause();
+    await bar(tab, 'Align left');
+    await pause();
+    assert.equal(await tab.evaluate(() => window.getHtml()), `<p>One</p><figure data-layout="center" data-size="medium" data-align="left"><img src="${PNG}" alt="A rice field"><figcaption></figcaption></figure><p>Two</p>`);
+    const width = await tab.$eval('.rte-figure', (n) => n.getBoundingClientRect().width);
+    const pageWidth = await tab.$eval(".ProseMirror", (n) => n.getBoundingClientRect().width);
+    assert.ok(width < pageWidth * 0.75, `medium is narrower (${width} of ${pageWidth})`);
+  });
+
+  test('double click opens caption, alt text, credit and link; alt text is required', async () => {
+    const tab = await page.tab({ width: 1366 });
+    await tab.evaluate((h) => window.show(h), BARE);
+    await pause(300);
+    const box = await tab.$eval('.rte-figure__frame', (n) => { const r = n.getBoundingClientRect(); return { x: r.x + 20, y: r.y + 20 }; });
+    await tab.mouse.click(box.x, box.y, { count: 2 });
+    await pause(250);
+    assert.match(await tab.$eval('.modal', (n) => n.textContent), /Picture details/);
+    await field(tab, 'Alt text', '');
+    await modalButton(tab, 'Save');
+    await pause();
+    assert.match(await tab.$eval('.modal [role="alert"]', (n) => n.textContent), /Alt text is required/);
+    await field(tab, 'Alt text', 'Rice field before harvest');
+    await field(tab, 'Caption', 'Rice ready for harvest.');
+    await field(tab, 'Photo credit', 'Photo: DOrSU farm');
+    await field(tab, 'Link', 'https://example.org/rice');
+    await modalButton(tab, 'Save');
+    await pause();
+    assert.equal(await tab.evaluate(() => window.getHtml()), `<p>One</p><figure data-layout="center" data-credit="Photo: DOrSU farm" data-href="https://example.org/rice"><img src="${PNG}" alt="Rice field before harvest"><figcaption>Rice ready for harvest.</figcaption></figure><p>Two</p>`);
+  });
+
+  test('keyboard: Enter on a selected picture opens its details, Tab reaches the picture bar, Delete asks before removing', async () => {
+    const tab = await page.tab({ width: 1366 });
+    await tab.evaluate((h) => window.show(h), BARE);
+    await pause(300);
+    await tab.evaluate(() => { window.ed().commands.focus(); window.ed().commands.setNodeSelection(5); });
+    await pause();
+    await tab.keyboard.press('Enter');
+    await pause(250);
+    assert.ok(await tab.$('.modal'), 'details open');
+    await modalButton(tab, 'Cancel');
+    await pause(250);
+    await tab.evaluate(() => { window.ed().commands.focus(); window.ed().commands.setNodeSelection(5); });
+    await tab.keyboard.press('Tab');
+    await pause();
+    assert.ok(await tab.evaluate(() => Boolean(document.activeElement?.closest('.picture-bar'))), 'Tab goes to the picture bar');
+    await tab.evaluate(() => { window.ed().commands.focus(); window.ed().commands.setNodeSelection(5); });
+    await tab.keyboard.press('Delete');
+    await pause(250);
+    assert.match(await tab.$eval('.modal', (n) => n.textContent), /Remove this picture\?/);
+    assert.match(await tab.evaluate(() => window.getHtml()), /<img/, 'still there until confirmed');
+    await modalButton(tab, 'Remove');
+    await pause();
+    assert.equal(await tab.evaluate(() => window.getHtml()), '<p>One</p><p>Two</p>');
+  });
+
+  test('Replace swaps the picture and keeps its place; inserting asks for alt text and uploads the file', async () => {
+    const tab = await page.tab({ width: 1366 });
+    await tab.evaluate((h) => { window.uploads = 0; window.show(h, { uploadPicture: async () => { window.uploads += 1; return { pictureId: 'a'.repeat(24) }; } }); }, BARE);
+    await pause(300);
+    await clickPicture(tab);
+    await bar(tab, 'Replace picture');
+    await pause(250);
+    await field(tab, 'image URL', 'https://example.org/new.jpg');
+    await modalButton(tab, 'Replace');
+    await pause();
+    assert.equal(await tab.evaluate(() => window.getHtml()), '<p>One</p><img src="https://example.org/new.jpg" alt="A rice field" data-layout="center"><p>Two</p>');
+    const input = await tab.evaluate(() => window.selectWords('Two'));
+    assert.ok(input);
+    await tab.click('.rte-insert__button');
+    await pause();
+    await tab.evaluate(() => [...document.querySelectorAll('.rte-insert__item')].find((b) => b.textContent.startsWith('Picture')).click());
+    await pause(250);
+    const file = await tab.$('.modal input[type="file"]');
+    const fs = await import('node:fs');
+    const os = await import('node:os');
+    const path = await import('node:path');
+    const png = path.join(os.tmpdir(), `agricore-parity-${process.pid}.png`);
+    fs.writeFileSync(png, Buffer.from(PNG.split(',')[1], 'base64'));
+    await file.uploadFile(png);
+    await pause();
+    await modalButton(tab, 'Insert');
+    await pause();
+    assert.match(await tab.$eval('.modal [class*="error"]', (n) => n.textContent), /alt text/i, 'alt text is required');
+    await field(tab, 'Alt text', 'Rice seedlings');
+    await modalButton(tab, 'Insert');
+    await pause(1500);
+    fs.rmSync(png, { force: true });
+    assert.equal(await tab.evaluate(() => window.uploads), 1, 'went through the upload');
+    assert.match(await tab.evaluate(() => window.getHtml()), /<img src="\/lesson-pictures\/a{24}" alt="Rice seedlings" data-layout="center">|<img src="[^"]*\/lesson-pictures\/a{24}" alt="Rice seedlings" data-layout="center">/);
+  });
+
+  test('a picture inside a box is clickable and saves unchanged; dragging a corner resizes it', async () => {
+    const tab = await page.tab({ width: 1366 });
+    const html = `<div data-callout="info"><p>Look at the leaves.</p><figure data-layout="center"><img src="${PNG}" alt="Yellow leaves"><figcaption>Yellow leaves.</figcaption></figure></div><p>After</p>`;
+    await tab.evaluate((h) => window.show(h), html);
+    await pause(300);
+    assert.equal(await tab.evaluate(() => window.getHtml()), html);
+    await clickPicture(tab);
+    assert.ok(await tab.$('.picture-bar'), 'picture bar inside a box');
+    const handle = await tab.$eval('.rte-figure__handle--right', (n) => { const r = n.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+    await tab.mouse.move(handle.x, handle.y);
+    await tab.mouse.down();
+    await tab.mouse.move(handle.x - 500, handle.y, { steps: 8 });
+    await tab.mouse.up();
+    await pause();
+    assert.match(await tab.evaluate(() => window.getHtml()), /<figure data-layout="center" data-size="(small|medium)">/);
+  });
+
+  test('built in figures show where students see them, locked, with Move, Remove and Edit settings', async () => {
+    const tab = await page.tab({ width: 1366 });
+    await tab.evaluate(() => {
+      window.calls = [];
+      window.show('<p>Pests eat crops.</p><p>Life cycle of the stem borer.</p><p>Control methods.</p>', {
+        builtIns: [{ assetId: 'w1', title: 'Stem borer life cycle', anchor: 'Life cycle of the stem borer' }],
+        onBuiltInMove: (id, anchor) => window.calls.push(['move', id, anchor]),
+        onBuiltInRemove: (id) => window.calls.push(['remove', id]),
+        onBuiltInSettings: (id) => window.calls.push(['settings', id]),
+      });
+    });
+    await pause(300);
+    const card = await tab.evaluate(() => {
+      const node = document.querySelector('.builtin-figure');
+      return { text: node.textContent, after: node.previousElementSibling?.textContent, buttons: [...node.querySelectorAll('button')].map((b) => b.getAttribute('aria-label')) };
+    });
+    assert.match(card.text, /Built in figure\. You can move or remove it\./);
+    assert.equal(card.after, 'Life cycle of the stem borer.');
+    assert.deepEqual(card.buttons, ['Move up', 'Move down', 'Remove', 'Edit settings']);
+    await tab.evaluate(() => document.querySelector('.builtin-figure button[aria-label="Move up"]').click());
+    await tab.evaluate(() => document.querySelector('.builtin-figure button[aria-label="Edit settings"]').click());
+    await tab.evaluate(() => document.querySelector('.builtin-figure button[aria-label="Remove"]').click());
+    await pause(250);
+    await modalButton(tab, 'Remove');
+    await pause();
+    assert.deepEqual(await tab.evaluate(() => window.calls), [['move', 'w1', 'Pests eat crops.'], ['settings', 'w1'], ['remove', 'w1']]);
+    assert.equal(await tab.evaluate(() => window.getHtml()), '<p>Pests eat crops.</p><p>Life cycle of the stem borer.</p><p>Control methods.</p>', 'the card is not lesson text');
+  });
+
+  test('on a phone the picture bar stays on the page', async () => {
+    const tab = await page.tab({ width: 360 });
+    await tab.evaluate((h) => window.show(h), BARE);
+    await pause(300);
+    await clickPicture(tab);
+    const box = await tab.$eval('.picture-bar', (n) => { const r = n.getBoundingClientRect(); return { left: r.left, right: r.right }; });
+    assert.ok(box.left >= 0 && box.right <= 360, JSON.stringify(box));
+    assert.ok(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   });
 });

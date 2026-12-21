@@ -265,8 +265,9 @@ function renderFigure(node, key, context) {
   }
 
   const image = img ? toReact(img, 'img', context) : null;
+  const { size, align, credit, href } = node.dataset;
   return (
-    <figure key={key} className="lesson-figure" data-layout={node.dataset.layout ?? 'center'}>
+    <figure key={key} className="lesson-figure" data-layout={node.dataset.layout ?? 'center'} data-size={size} data-align={align}>
       {image && context.onZoom ? (
         <button
           type="button"
@@ -278,6 +279,13 @@ function renderFigure(node, key, context) {
         </button>
       ) : image}
       {captionNode}
+      {(credit || href) && (
+        <p className="lesson-figure__credit">
+          {credit}
+          {credit && href && ' · '}
+          {href && <a href={href} target="_blank" rel="noopener noreferrer nofollow">Source</a>}
+        </p>
+      )}
     </figure>
   );
 }

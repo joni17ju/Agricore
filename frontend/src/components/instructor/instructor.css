@@ -1004,3 +1004,33 @@ a.module-card:hover .module-card__edit { transform: scale(1.12); background: var
 .block-bar__lock { display: inline-flex; align-items: center; gap: 6px; padding: 0 var(--space-2); color: var(--text-muted); }
 @media (prefers-reduced-motion: no-preference) { .block-bar { animation: block-bar-in 120ms ease-out; } }
 @keyframes block-bar-in { from { opacity: 0; transform: translateY(3px); } }
+
+/* ───────── Pictures in the editor: one look for every picture ───────── */
+.rte-figure { position: relative; }
+.rte-figure__frame { position: relative; cursor: pointer; }
+.rte-figure__frame img { display: block; width: 100%; height: auto; }
+.rte-figure.is-selected .rte-figure__frame { outline: 3px solid var(--green-600); outline-offset: 2px; }
+.rte-figure__warn {
+  position: absolute; top: 8px; left: 8px; padding: 2px 8px; border-radius: var(--radius-full);
+  background: var(--amber-100); color: var(--amber-700); font-size: var(--text-sm); font-weight: 600;
+}
+.rte-figure__size { position: absolute; top: 8px; right: 8px; padding: 2px 8px; border-radius: var(--radius-full); background: rgba(var(--ink-rgb), 0.78); color: var(--white); font-size: var(--text-sm); }
+.rte-figure__missing { display: grid; place-items: center; min-height: 120px; padding: var(--space-3); background: var(--surface-muted); color: var(--text-muted); font-size: var(--text-sm); text-align: center; }
+/* Resize handles: a small dot, a 44px target. */
+.rte-figure__handle { position: absolute; bottom: -22px; width: 44px; height: 44px; cursor: ew-resize; touch-action: none; }
+.rte-figure__handle::after { content: ''; position: absolute; inset: 15px; border: 2px solid var(--white); border-radius: 50%; background: var(--green-600); box-shadow: 0 1px 3px rgba(var(--ink-rgb), 0.35); }
+.rte-figure__handle--left { left: -22px; }
+.rte-figure__handle--right { right: -22px; }
+.rte-figure__link { overflow-wrap: anywhere; }
+.rte__content figure.ProseMirror-selectednode { outline: none; }
+/* Built in figures: the Watch and learn cards, shown where students see them. */
+.builtin-figure {
+  display: grid; gap: var(--space-1); margin: 1.4em 0; padding: var(--space-3); border: 1px dashed var(--border-strong, var(--border));
+  border-radius: var(--radius-md); background: var(--surface-muted); font-family: var(--font-sans, inherit); font-size: var(--text-sm); user-select: none;
+}
+.builtin-figure:focus-within, .builtin-figure:focus-visible { outline: 3px solid var(--green-600); outline-offset: 2px; }
+.builtin-figure__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
+.builtin-figure__kind { color: var(--green-800); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.builtin-figure__title { color: var(--text); }
+.builtin-figure__lock { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--text-muted); }
+.builtin-figure__tools { display: flex; flex-wrap: wrap; gap: 2px; }

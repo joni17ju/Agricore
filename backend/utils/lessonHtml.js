@@ -26,6 +26,7 @@ const YOUTUBE_ID = /^[\w-]{11}$/;
 const VIMEO_ID = /^\d{6,12}$/;
 const ALIGNMENTS = ['left', 'center', 'right'];
 const IMAGE_LAYOUTS = ['inline', 'center', 'full'];
+const FIGURE_SIZES = ['small', 'medium', 'large', 'full'];
 const CALLOUT_VARIANTS = ['info', 'warning', 'tip'];
 // Lists the editor marks as the learning-objectives box or the key-terms list.
 const LESSON_LIST_CLASSES = ['lesson-objectives', 'lesson-key-terms'];
@@ -87,7 +88,14 @@ const ALLOWED_TAGS = Object.freeze({
     alt: (value) => String(value ?? '').slice(0, 300),
     'data-layout': oneOf(IMAGE_LAYOUTS),
   },
-  FIGURE: { 'data-layout': oneOf(IMAGE_LAYOUTS) },
+  // Size, alignment, photo credit and link of a picture (all optional; older figures carry only data-layout).
+  FIGURE: {
+    'data-layout': oneOf(IMAGE_LAYOUTS),
+    'data-size': oneOf(FIGURE_SIZES),
+    'data-align': oneOf(ALIGNMENTS),
+    'data-credit': (value) => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, 200) || null,
+    'data-href': (value) => (isSafeLinkUrl(value) ? String(value).trim() : null),
+  },
   FIGCAPTION: {},
   // Plain data tables (no attributes): the renderer puts each in its own sideways scroll box.
   TABLE: {},

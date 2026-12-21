@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useBreadcrumb } from '../../context/BreadcrumbContext.jsx';
@@ -38,6 +38,7 @@ import { missionCode } from '../../utils/format.js';
 import { copyFourAs, FOUR_A_STAGES } from '../../constants/fourAs.js';
 import { FourAInteractionEditor } from '../../components/common/lesson/FourAInteraction.jsx';
 import { portalBase } from '../../utils/portalBase.js';
+import { watchCards } from '../../utils/lessonFigures.js';
 import '../../components/instructor/docEditor.css';
 
 /**
@@ -45,6 +46,9 @@ import '../../components/instructor/docEditor.css';
  * opens a lesson — students never download it.
  */
 const RichTextEditor = lazy(() => import('../../components/instructor/RichTextEditor.jsx'));
+
+/** No built in figures outside Abstraction (one shared list, so it never looks changed). */
+const NO_BUILT_INS = Object.freeze([]);
 
 /** How long after the last change a 4 A's draft saves by itself. */
 const AUTOSAVE_MS = 4000;
@@ -202,6 +206,25 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
       toast.error(err.message);
     }
   };
+  /*
+   * The lesson text editor: pictures upload through the lesson picture route
+   * (made smaller for phones); the Watch and learn cards show inside the text
+   * where students see them and can be moved, removed or set up from there.
+   */
+  const settingsRef = useRef(null);
+  const textEditorTools = useMemo(() => ({
+    uploadPicture: canContent ? (file) => uploadQuestionPicture(lesson._id, file) : null,
+    onBuiltInMove: canContent ? (assetId, anchor) => changeWatchCards(editorLesson.mediaAssets.map((asset) => (asset.assetId === assetId ? { ...asset, anchor } : asset))) : null,
+    onBuiltInRemove: canContent ? (assetId) => changeWatchCards(editorLesson.mediaAssets.filter((asset) => asset.assetId !== assetId)) : null,
+    onBuiltInSettings: canContent ? () => {
+      const box = settingsRef.current;
+      if (!box) return;
+      box.open = true;
+      box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    } : null,
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [canContent, lesson._id, editorLesson.mediaAssets]);
+  const builtIns = useMemo(() => watchCards(editorLesson.mediaAssets), [editorLesson.mediaAssets]);
   // Picture tools of the StepEditor: upload a question picture, or pick one of this lesson's figures.
   const pictureTools = useMemo(() => ({
     upload: (file, options) => uploadQuestionPicture(lesson._id, file, options),
@@ -585,6 +608,8 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
                       mediaImages={editorLesson.mediaAssets.filter((asset) => asset.type === 'image' && asset.url).map((asset) => ({ title: asset.title, url: asset.url }))}
                       onInsertMedia={openMedia}
                       allowFullscreen={false}
+                      {...textEditorTools}
+                      builtIns={activeStage === 'abstraction' ? builtIns : NO_BUILT_INS}
                     />
                   ) : (
                     <RichTextEditor
@@ -594,6 +619,8 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
                       mediaImages={lesson.mediaAssets.filter((asset) => asset.type === 'image' && asset.url).map((asset) => ({ title: asset.title, url: asset.url }))}
                       onInsertMedia={openMedia}
                       allowFullscreen={false}
+                      {...textEditorTools}
+                      builtIns={builtIns}
                     />
                   )}
                 </Suspense>}
@@ -626,7 +653,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
                 </div>
               )}
               <UploadModal lessonId={lesson._id} isOpen={uploadOpen && tab === 'content'} onClose={() => setUploadOpen(false)} onUploaded={refreshDraft} draft={isFourA} />
-              {canContent && <details className="doc-settings">
+              {canContent && <details className="doc-settings" ref={settingsRef}>
                 <summary><Icon name="settings" size={16} /> Lesson look and video cards</summary>
                 <div className="doc-settings__body">
                   <LessonThemeGallery value={theme} onChange={setTheme} onPreview={() => {}} userId={user?._id} />

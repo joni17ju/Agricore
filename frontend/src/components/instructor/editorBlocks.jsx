@@ -380,6 +380,13 @@ export const LessonBlocks = Extension.create({
     return {
       'Alt-ArrowUp': () => this.editor.commands.moveBlock(-1),
       'Alt-ArrowDown': () => this.editor.commands.moveBlock(1),
+      // Alt+F10 reaches the bar of the block or picture with the caret.
+      'Alt-F10': () => {
+        const button = this.editor.view.dom.closest('.rte__surface')?.querySelector('.block-bar button:not([disabled])');
+        if (!button) return false;
+        button.focus();
+        return true;
+      },
     };
   },
 });

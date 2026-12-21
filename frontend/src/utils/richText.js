@@ -71,7 +71,7 @@ export function videoPlayerUrl(provider, id) {
 /** Links may only point at http(s) or mailto. */
 export function isSafeLinkUrl(value) {
   try {
-    const url = new URL(String(value ?? '').trim(), window.location.origin);
+    const url = new URL(String(value ?? '').trim(), 'https://agricore.invalid');
     return ['http:', 'https:', 'mailto:'].includes(url.protocol);
   } catch {
     return false;
@@ -83,7 +83,9 @@ export function isSafeImageSrc(value) {
   const raw = String(value ?? '').trim();
   if (/^data:image\/(png|jpe?g|gif|webp|avif);base64,[a-z0-9+/=\s]+$/i.test(raw)) return true;
   try {
-    const url = new URL(raw, window.location.origin);
+    // A fixed placeholder base, as on the server: only the protocol is judged,
+    // and a page with no real origin (a blank or file page) cannot break it.
+    const url = new URL(raw, 'https://agricore.invalid');
     return ['http:', 'https:'].includes(url.protocol);
   } catch {
     return false;
@@ -92,6 +94,7 @@ export function isSafeImageSrc(value) {
 
 export const ALIGNMENTS = ['left', 'center', 'right'];
 export const IMAGE_LAYOUTS = ['inline', 'center', 'full'];
+export const FIGURE_SIZES = ['small', 'medium', 'large', 'full'];
 export const CALLOUT_VARIANTS = ['info', 'warning', 'tip'];
 
 /**
@@ -140,7 +143,14 @@ export const ALLOWED_TAGS = Object.freeze({
     alt: (value) => String(value ?? '').slice(0, 300),
     'data-layout': oneOf(IMAGE_LAYOUTS),
   },
-  FIGURE: { 'data-layout': oneOf(IMAGE_LAYOUTS) },
+  // Size, alignment, photo credit and link of a picture (all optional; older figures carry only data-layout).
+  FIGURE: {
+    'data-layout': oneOf(IMAGE_LAYOUTS),
+    'data-size': oneOf(FIGURE_SIZES),
+    'data-align': oneOf(ALIGNMENTS),
+    'data-credit': (value) => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, 200) || null,
+    'data-href': (value) => (isSafeLinkUrl(value) ? String(value).trim() : null),
+  },
   FIGCAPTION: {},
   // Plain data tables (no attributes): the renderer puts each in its own sideways scroll box.
   TABLE: {},

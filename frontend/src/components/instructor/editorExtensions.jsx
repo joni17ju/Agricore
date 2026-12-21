@@ -271,7 +271,8 @@ function VideoNodeView({ node, selected }) {
 export const CalloutNode = Node.create({
   name: 'callout',
   group: 'block',
-  content: 'paragraph+',
+  // Paragraphs, and pictures (each clickable like any other picture).
+  content: '(paragraph | figure)+',
   defining: true,
 
   addAttributes() {
