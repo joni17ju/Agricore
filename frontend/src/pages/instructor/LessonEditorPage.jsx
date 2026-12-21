@@ -39,6 +39,7 @@ import { copyFourAs, FOUR_A_STAGES } from '../../constants/fourAs.js';
 import { FourAInteractionEditor } from '../../components/common/lesson/FourAInteraction.jsx';
 import { portalBase } from '../../utils/portalBase.js';
 import { watchCards } from '../../utils/lessonFigures.js';
+import CopyLessonContent from '../../components/instructor/CopyLessonContent.jsx';
 import '../../components/instructor/docEditor.css';
 
 /**
@@ -173,6 +174,8 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
   const [confirmUnpublish, setConfirmUnpublish] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [copyOpen, setCopyOpen] = useState(false);
+  const editorHandle = useRef(null);
   // An open mission editor with unsaved edits; switching tabs would unmount it.
   const [missionDirty, setMissionDirty] = useState(false);
   const [pendingTab, setPendingTab] = useState(null);
@@ -224,6 +227,15 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
     } : null,
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [canContent, lesson._id, editorLesson.mediaAssets]);
+  // Copy lesson content from another lesson: add it at the cursor or at the end of this section.
+  const insertCopied = (copied, where, source) => {
+    const instance = editorHandle.current;
+    if (!instance || instance.isDestroyed) return false;
+    if (where === 'end') instance.chain().focus('end').insertContentAt(instance.state.doc.content.size, copied).run();
+    else instance.chain().focus().insertContent(copied).run();
+    toast.success(`Copied ${source.section ? `the ${source.section} section of ` : ''}“${source.title}”. Save to keep it.`);
+    return true;
+  };
   const builtIns = useMemo(() => watchCards(editorLesson.mediaAssets), [editorLesson.mediaAssets]);
   // Picture tools of the StepEditor: upload a question picture, or pick one of this lesson's figures.
   const pictureTools = useMemo(() => ({
@@ -505,6 +517,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
   };
   const menuItems = canEdit ? [
     { label: 'Version history', icon: 'clock', onClick: () => setHistoryOpen(true), disabled: isDirty, title: isDirty ? 'Save or discard your changes first' : undefined },
+    { label: 'Copy lesson content from another lesson', icon: 'copy', onClick: () => setCopyOpen(true), hidden: !(canContent && draftOpen && tab === 'content') },
     { label: 'Figures and photos', icon: 'image', onClick: () => changeTab('media'), hidden: !(canContent && showFigures && draftOpen) },
     { label: 'Start 4 A’s conversion', icon: 'layers', onClick: startFourADraft, hidden: !(!isFourA && lesson.isPublished !== false) },
     { label: 'Unpublish lesson', icon: 'eye-off', onClick: () => setConfirmUnpublish(true), hidden: !can(user, 'content.publish') || !(draftRevision === null && !scoped && lesson.isPublished !== false), disabled: isDirty },
@@ -609,6 +622,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
                       onInsertMedia={openMedia}
                       allowFullscreen={false}
                       {...textEditorTools}
+                      editorHandle={editorHandle}
                       builtIns={activeStage === 'abstraction' ? builtIns : NO_BUILT_INS}
                     />
                   ) : (
@@ -620,6 +634,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
                       onInsertMedia={openMedia}
                       allowFullscreen={false}
                       {...textEditorTools}
+                      editorHandle={editorHandle}
                       builtIns={builtIns}
                     />
                   )}
@@ -732,6 +747,9 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
         message="Everything you changed since the last save is thrown away. This cannot be undone."
         confirmLabel="Discard changes"
       />
+      {copyOpen && (
+        <CopyLessonContent isOpen onClose={() => setCopyOpen(false)} structure={structure} currentLessonId={lesson._id} onCopy={insertCopied} />
+      )}
       {canEdit && (
         <HistoryDrawer
           isOpen={historyOpen}

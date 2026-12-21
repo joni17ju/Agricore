@@ -56,7 +56,8 @@ export default function Modal({
     const previousFocus = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    dialogRef.current?.focus();
+    // A field that asked for the focus (autoFocus) keeps it; otherwise the dialog takes it.
+    if (!dialogRef.current?.contains(document.activeElement)) dialogRef.current?.focus();
     const me = dialogRef;
     openDialogs.push(me);
 

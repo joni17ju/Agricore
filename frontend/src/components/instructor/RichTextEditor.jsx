@@ -16,7 +16,7 @@ import Modal, { ConfirmDialog } from '../common/Modal.jsx';
 import { API_BASE_URL } from '../../services/apiClient.js';
 import { IMAGE_LAYOUTS, isSafeLinkUrl, parseVideoUrl } from '../../utils/richText.js';
 import { useToast } from '../../context/ToastContext.jsx';
-import { cleanWordHtml, isWordHtml } from '../../utils/wordPaste.js';
+import { prepareLessonPaste } from '../../utils/lessonPaste.js';
 import { CALLOUT_LABELS } from '../common/Callout.jsx';
 import { SHOW_FIGURE_TOOLS } from '../../constants/editorFeatures.js';
 import ColorMenu from './ColorMenu.jsx';
@@ -93,6 +93,8 @@ export default function RichTextEditor({
   onBuiltInMove = null,
   onBuiltInRemove = null,
   onBuiltInSettings = null,
+  // The page reads the editor from here to add copied lesson content.
+  editorHandle = null,
 }) {
   const [linkDialog, setLinkDialog] = useState(null); // { url, text }
   const [imageDialog, setImageDialog] = useState(null); // { url, alt, layout, file }
@@ -108,7 +110,9 @@ export default function RichTextEditor({
   // Word refers to its pictures by a path on the author's computer, which no browser can read.
   const pasteNoticeRef = useRef(null);
   pasteNoticeRef.current = (count) =>
-    toast.info(`${count} picture${count === 1 ? '' : 's'} from Word could not be pasted. Add ${count === 1 ? 'it' : 'them'} with ${SHOW_FIGURE_TOOLS ? 'Insert → Figure with caption' : 'Insert image'}.`);
+    toast.info(`${count} picture${count === 1 ? '' : 's'} could not be pasted because ${count === 1 ? 'it is' : 'they are'} saved on another computer. Add ${count === 1 ? 'it' : 'them'} with Insert, Picture.`);
+  // Pictures from other websites are copied into the lesson; pasted picture files are uploaded.
+  const pasteJobsRef = useRef(null);
 
   const editor = useEditor(
     {
@@ -150,14 +154,22 @@ export default function RichTextEditor({
          * as text. Other sources paste as before.
          */
         transformPastedHTML: (html) => {
-          if (!isWordHtml(html)) return html;
-          const { html: clean, droppedImages } = cleanWordHtml(html);
+          const { html: clean, droppedImages, outside } = prepareLessonPaste(html, { apiBase: API_BASE_URL });
           if (droppedImages > 0) pasteNoticeRef.current?.(droppedImages);
+          // The paste lands in this same event; copy outside pictures once it has.
+          if (outside.length) setTimeout(() => pasteJobsRef.current?.copyOutside(outside), 0);
           return clean;
         },
         // Pasting a video link drops in a player instead of a bare link.
         handlePaste: (view, event) => {
-          const text = event.clipboardData?.getData('text/plain')?.trim();
+          const data = event.clipboardData;
+          const files = [...(data?.files ?? [])].filter((file) => file.type.startsWith('image/'));
+          if (files.length && !data.getData('text/html')) {
+            event.preventDefault();
+            pasteJobsRef.current?.pasteFiles(files);
+            return true;
+          }
+          const text = data?.getData('text/plain')?.trim();
           if (!text) return false;
           const video = parseVideoUrl(text);
           if (!video) return false;
@@ -173,6 +185,11 @@ export default function RichTextEditor({
 
   const editorRef = useRef(null);
   editorRef.current = editor;
+  useEffect(() => {
+    if (!editorHandle) return undefined;
+    editorHandle.current = editor;
+    return () => { if (editorHandle.current === editor) editorHandle.current = null; };
+  }, [editor, editorHandle]);
 
   // Pictures: Enter or a double click opens the details, Delete asks first (see editorFigure.jsx).
   const openDetails = useCallback((pos, focus = 'caption') => {
@@ -369,6 +386,47 @@ export default function RichTextEditor({
       reader.onerror = () => reject(new Error('The file could not be read.'));
       reader.readAsDataURL(file);
     });
+  };
+
+  pasteJobsRef.current = {
+    // A picture from another website: copy it into the lesson so it keeps showing.
+    copyOutside: async (sources) => {
+      let failed = 0;
+      for (const src of sources) {
+        let next = null;
+        try {
+          const response = await fetch(src, { mode: 'cors', credentials: 'omit' });
+          const blob = response.ok ? await response.blob() : null;
+          if (!blob?.type.startsWith('image/')) throw new Error('not a picture');
+          next = await pictureSource(new File([blob], 'pasted-picture', { type: blob.type }));
+        } catch {
+          failed += 1;
+        }
+        const instance = editorRef.current;
+        if (!next || !instance || instance.isDestroyed) continue;
+        const { tr } = instance.state;
+        instance.state.doc.descendants((node, pos) => {
+          if (node.type.name === 'figure' && node.attrs.src === src) tr.setNodeMarkup(pos, undefined, { ...node.attrs, src: next });
+        });
+        if (tr.docChanged) instance.view.dispatch(tr);
+      }
+      if (failed) toast.info(`${failed} picture${failed === 1 ? '' : 's'} could not be copied from ${failed === 1 ? 'its' : 'their'} website. ${failed === 1 ? 'It still shows' : 'They still show'} from there; if one stops showing, add it again with Insert, Picture.`);
+    },
+    // A picture file or screenshot: upload it, then ask for its alt text.
+    pasteFiles: async (files) => {
+      for (const file of files) {
+        try {
+          const src = await pictureSource(file);
+          const instance = editorRef.current;
+          if (!instance || instance.isDestroyed) return;
+          instance.chain().focus().insertPicture({ src, alt: '', layout: 'center' }).run();
+          const { selection } = instance.state;
+          openDetails(selection.from, 'alt');
+        } catch (err) {
+          toast.error(err.message || 'The picture could not be pasted.');
+        }
+      }
+    },
   };
 
   const applyImage = async () => {

@@ -352,6 +352,7 @@ const HELP = [
   { element: 'Notes list', how: 'Insert → Notes list: a bold label with notes under it (left line and dashes). Tab indents a note, Shift+Tab brings it back.' },
   { element: 'Table', how: 'Insert → Table. Tab moves to the next cell (a new row at the end). Click the table to add or remove rows and columns.' },
   { element: 'Moving a block', how: 'Click a box, list, table or picture: the small bar above it moves it up or down, copies or removes it, or adds a line above or below. Alt+Up and Alt+Down move it too.' },
+  { element: 'Copy and paste', how: 'Copy from this editor, the Preview, another lesson, Word or Google Docs; the lesson look is kept and other fonts and colours are dropped. Ctrl+Shift+V pastes plain text. To bring in a whole section, use ⋯ → Copy lesson content from another lesson.' },
   { element: 'Key terms', how: 'Insert → Key terms. Type each term and its meaning; shown as a two-column list.' },
   { element: `${CALLOUT_LABELS.tip}, ${CALLOUT_LABELS.info}, ${CALLOUT_LABELS.warning}`, how: 'Put the caret in a paragraph, then Insert → the box you want. Choose it again to remove the box.' },
   SHOW_FIGURE_TOOLS && { element: 'Figure with caption', how: 'Insert → Figure with caption. Upload or choose a picture and type the caption; “Figure N.” is added for you.' },

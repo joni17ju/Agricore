@@ -18,7 +18,7 @@ export function isWordHtml(html) {
   return /urn:schemas-microsoft-com:office|class="?Mso|mso-list|<o:p>/i.test(html ?? '');
 }
 
-const KEEP = new Set(['P', 'H2', 'H3', 'H4', 'UL', 'OL', 'LI', 'STRONG', 'B', 'EM', 'I', 'U', 'A', 'IMG', 'BR']);
+const KEEP = new Set(['P', 'H2', 'H3', 'H4', 'UL', 'OL', 'LI', 'STRONG', 'B', 'EM', 'I', 'U', 'A', 'IMG', 'BR', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD']);
 const HEADING_MAP = { H1: 'H2', H2: 'H3', H3: 'H4', H4: 'H4', H5: 'H4', H6: 'H4' };
 const ORDERED_MARKER = /^\(?([0-9]+|[a-z]|[ivxlc]+)[.)]$/i;
 
