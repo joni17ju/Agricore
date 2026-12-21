@@ -702,13 +702,14 @@ a.module-card:hover .module-card__edit { transform: scale(1.12); background: var
 .rte-insert { position: relative; display: inline-flex; }
 .rte-insert__button { gap: 4px; font-weight: 700; }
 .rte-insert__menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 130;
+  /* Portalled to <body>; top, left and max-height are set from the Insert button. */
+  position: fixed;
+  z-index: 1200;
   display: flex;
   flex-direction: column;
-  min-width: 270px;
+  width: min(320px, calc(100vw - 16px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 6px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);

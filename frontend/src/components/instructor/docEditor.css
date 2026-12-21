@@ -142,6 +142,12 @@
   border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-lg);
   color: var(--text); font-size: var(--text-sm); line-height: 1.45; overflow-wrap: anywhere;
 }
+/* Phones: the popover spans the editor bar instead of starting at the line, so it never runs off the screen. */
+@media (max-width: 640px) {
+  .doc-editor__bar { position: relative; }
+  .syllabus-usage { position: static; }
+  .syllabus-usage__popover { top: calc(100% - var(--space-1)); left: var(--space-2); right: var(--space-2); width: auto; }
+}
 .syllabus-usage__popover p { margin: 0; }
 .syllabus-usage__heading { font-weight: 600; }
 .syllabus-usage__popover ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }

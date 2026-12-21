@@ -40,6 +40,12 @@ export default function Modal({
   const dialogRef = useRef(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  // Where the focus was when the dialog opened, read before a field inside it
+  // takes the focus (autoFocus), so closing hands it back to the right place.
+  const openerRef = useRef(null);
+  const wasOpenRef = useRef(false);
+  if (isOpen && !wasOpenRef.current && typeof document !== 'undefined') openerRef.current = document.activeElement;
+  wasOpenRef.current = isOpen;
 
   useEffect(() => {
     if (isOpen) {
@@ -53,7 +59,7 @@ export default function Modal({
   useEffect(() => {
     // Waits for the dialog to be in the page (it mounts one render after isOpen), so it can take the focus.
     if (!isOpen || !isRendered) return undefined;
-    const previousFocus = document.activeElement;
+    const previousFocus = openerRef.current && !dialogRef.current?.contains(openerRef.current) ? openerRef.current : document.activeElement;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     // A field that asked for the focus (autoFocus) keeps it; otherwise the dialog takes it.

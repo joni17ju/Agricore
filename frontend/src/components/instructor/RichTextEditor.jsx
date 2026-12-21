@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import { BubbleMenu } from '@tiptap/react/menus';
 import StarterKit from '@tiptap/starter-kit';
+import { NodeSelection } from '@tiptap/pm/state';
 import Button from '../common/Button.jsx';
 import { SelectInput, TextInput } from '../common/Form.jsx';
 import Icon from '../common/Icon.jsx';
@@ -79,6 +80,20 @@ const FULLSCREEN_CLOSE_MS = 160;
  * @param {(isFullscreen: boolean) => void} [onFullscreenChange]
  * @param {boolean} [allowFullscreen] false hides the Full screen button (the lesson page editor is already one clean page)
  */
+/**
+ * The text bubble is for selected words: not for a selected picture, video or
+ * box. Defined once here: a new function on every render would make the bubble
+ * update the editor, and the editor render again, without end.
+ */
+function showTextBubble({ editor, state, from, to }) {
+  return from !== to
+    && !(state.selection instanceof NodeSelection)
+    && state.doc.textBetween(from, to).trim().length > 0
+    && editor.isEditable
+    && !editor.isDestroyed
+    && editor.view.hasFocus();
+}
+
 export default function RichTextEditor({
   documentKey,
   initialHtml,
@@ -640,7 +655,11 @@ export default function RichTextEditor({
       </div>
 
       {editor && (
-        <BubbleMenu editor={editor} className="rte__bubble">
+        <BubbleMenu
+          editor={editor}
+          className="rte__bubble"
+          shouldShow={showTextBubble}
+        >
           <ToolButton icon="bold" label="Bold (Key term in a paragraph)" isActive={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()} />
           <ToolButton icon="italic" label="Italic" isActive={editor.isActive('italic')} onClick={() => editor.chain().focus().toggleItalic().run()} />
           <ToolButton icon="underline" label="Underline" isActive={editor.isActive('underline')} onClick={() => editor.chain().focus().toggleUnderline().run()} />

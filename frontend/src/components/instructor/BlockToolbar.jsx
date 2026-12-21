@@ -30,6 +30,20 @@ const ITEM_WORD = { objectives: 'objective', terms: 'term', notes: 'note', list:
  * remove and reorder objectives), tables get row and column buttons.
  * `extra` adds controls for one kind (pictures, in PictureTools).
  */
+
+/**
+ * A bar placed below the last lines must not hang past the editor's bottom
+ * edge: the text area grows by what the bar needs while it shows.
+ */
+export function roomForBar(surface, bottom) {
+  const content = surface?.querySelector('.rte__content');
+  if (!content) return;
+  const current = parseFloat(content.style.marginBottom) || 0;
+  const contentBottom = content.offsetTop + content.offsetHeight + 8 - current;
+  const room = Math.max(0, Math.ceil(bottom - contentBottom));
+  if (room !== current) content.style.marginBottom = room ? `${room}px` : '';
+}
+
 export default function BlockToolbar({ editor, surfaceRef, extra = null, hidden = false }) {
   const barRef = useRef(null);
   const [focusInside, setFocusInside] = useState(false);
@@ -48,8 +62,15 @@ export default function BlockToolbar({ editor, surfaceRef, extra = null, hidden 
   const kind = blockKind(block?.node);
   const show = !hidden && Boolean(kind) && (focused || focusInside);
 
+  const roomRef = useRef(false);
   useLayoutEffect(() => {
-    if (!show) return;
+    if (!show) {
+      // Give back the room this bar asked for (only once, so the other bar keeps its own).
+      if (roomRef.current) roomForBar(surfaceRef.current, 0);
+      roomRef.current = false;
+      return;
+    }
+    roomRef.current = true;
     const surface = surfaceRef.current;
     const dom = editor.view.nodeDOM(block.pos);
     const bar = barRef.current;
@@ -61,6 +82,7 @@ export default function BlockToolbar({ editor, surfaceRef, extra = null, hidden 
     let top = r.top - s.top + surface.scrollTop - height - GAP;
     if (top < surface.scrollTop) top = r.bottom - s.top + surface.scrollTop + GAP;
     const next = { top: Math.round(top), left: Math.max(0, Math.round(Math.min(r.left - s.left, s.width - bar.offsetWidth))) };
+    roomForBar(surface, next.top + height);
     setPlace((prev) => (prev && prev.top === next.top && prev.left === next.left ? prev : next));
   });
 

@@ -323,6 +323,8 @@ describe('pictures', { skip: !CHROME && 'Chrome not found' }, () => {
     const sizes = await tab.$$eval('.picture-bar button', (nodes) => nodes.map((n) => Math.min(n.offsetWidth, n.offsetHeight)));
     assert.ok(sizes.every((s) => s >= 44), `44px: ${sizes}`);
     assert.equal(await tab.$('.block-bar:not(.picture-bar)'), null, 'one bar at a time');
+    await pause(200);
+    assert.equal(await tab.evaluate(() => [...document.querySelectorAll('.rte__bubble')].some((n) => n.offsetParent && getComputedStyle(n).visibility !== 'hidden')), false, 'no text formatting bubble over a picture');
   });
 
   test('size and alignment save as figure attributes the student page draws', async () => {

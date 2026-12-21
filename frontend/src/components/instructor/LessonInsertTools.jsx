@@ -8,7 +8,8 @@
  * reopening, and can be edited afterwards like any other text. Nothing depends
  * on special heading text.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Button from '../common/Button.jsx';
 import { CALLOUT_LABELS } from '../common/Callout.jsx';
 import { SelectInput, TextArea, TextInput } from '../common/Form.jsx';
@@ -21,11 +22,40 @@ import { insertLessonList } from './editorExtensions.jsx';
 const MAX_IMAGE_BYTES = 1.5 * 1024 * 1024;
 const LAYOUT_LABELS = { inline: 'Beside the text', center: 'Centred block', full: 'Full width' };
 
-/** "Insert" menu button with a keyboard-navigable list of lesson elements. */
+/**
+ * "Insert" menu button with a keyboard-navigable list of lesson elements. The
+ * list is portalled to <body> and placed under the button, so the toolbar's
+ * sideways scroll on phones and tablets never clips it.
+ */
 export function InsertMenu({ editor, onOpenDialog, onPicture, onVideo }) {
   const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState({ top: -9999, left: -9999, maxHeight: 0 });
   const buttonRef = useRef(null);
   const menuRef = useRef(null);
+
+  const place = useCallback(() => {
+    const anchor = buttonRef.current?.getBoundingClientRect();
+    const menu = menuRef.current;
+    if (!anchor || !menu) return;
+    const edge = 8;
+    const viewportWidth = document.documentElement.clientWidth;
+    const left = Math.max(edge, Math.min(anchor.left, viewportWidth - menu.offsetWidth - edge));
+    const below = window.innerHeight - anchor.bottom - 6 - edge;
+    const above = anchor.top - 6 - edge;
+    // Below the button when it fits (or when there is more room there), else above it.
+    if (menu.scrollHeight <= below || below >= above) setPosition({ top: Math.round(anchor.bottom + 6), left: Math.round(left), maxHeight: Math.floor(below) });
+    else setPosition({ top: Math.round(Math.max(edge, anchor.top - 6 - Math.min(menu.scrollHeight, above))), left: Math.round(left), maxHeight: Math.floor(above) });
+  }, []);
+  useLayoutEffect(() => {
+    if (!open) return undefined;
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+    };
+  }, [open, place]);
 
   const items = [
     { key: 'objectives', icon: 'check-circle', label: 'Learning objectives', hint: 'Numbered goals in a box; add or remove them inside', run: () => editor.chain().focus().insertNewBlock('objectives').run() },
@@ -84,8 +114,8 @@ export function InsertMenu({ editor, onOpenDialog, onPicture, onVideo }) {
       >
         <Icon name="plus" size={16} /> Insert
       </button>
-      {open && (
-        <div ref={menuRef} className="rte-insert__menu" role="menu" aria-label="Insert a lesson element" onKeyDown={onMenuKeyDown}>
+      {open && createPortal(
+        <div ref={menuRef} className="rte-insert__menu" role="menu" aria-label="Insert a lesson element" onKeyDown={onMenuKeyDown} style={{ top: position.top, left: position.left, maxHeight: position.maxHeight || undefined }}>
           {items.map((item) => (
             <button
               key={item.key}
@@ -105,7 +135,8 @@ export function InsertMenu({ editor, onOpenDialog, onPicture, onVideo }) {
               </span>
             </button>
           ))}
-        </div>
+        </div>,
+        document.body,
       )}
     </span>
   );

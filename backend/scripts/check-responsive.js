@@ -133,7 +133,7 @@ const CHECKS = String(function runChecks() {
     const s = getComputedStyle(el);
     if (s.position !== 'fixed' && s.position !== 'sticky') return false;
     const r = el.getBoundingClientRect();
-    return r.top < H * 0.3 && r.bottom > 0 && r.height < H * 0.9 && r.width > W * 0.5 && !el.closest('[role="dialog"], [aria-modal="true"]');
+    return r.top < H * 0.3 && r.bottom > 0 && r.height < H * 0.9 && r.width > W * 0.5 && !el.closest('[role="dialog"], [aria-modal="true"], [role="menu"]'); // an open menu is not a header
   });
   const outer = tops.filter((el) => !tops.some((o) => o !== el && o.contains(el)));
   const used = outer.reduce((sum, el) => { const r = el.getBoundingClientRect(); return sum + Math.max(0, Math.min(r.bottom, H) - Math.max(r.top, 0)); }, 0);
@@ -861,6 +861,11 @@ async function pageList(models) {
     { name: 'module-editor', path: `/admin/course-content/${m1._id}`, as: A },
     { name: 'lesson-editor', path: `/admin/course-content/${m1._id}/lessons/${l1._id}`, as: A, docEditor: true, extraViewports: ['1366x768'] },
     { name: 'lesson-editor-draft', path: draftLesson ? `/admin/course-content/${m1._id}/lessons/${draftLesson._id}` : null, as: A, docEditor: true, editorTop: true, extraViewports: ['1366x768'] },
+    // The lesson editor's menus and bars, open, at the editor sizes: Insert, highlight styles,
+    // a selected picture, a block's bar and the "Used in" popover.
+    ...(draftLesson ? ['insert', 'highlight', 'picture', 'blocks', 'usage'].map((what) => ({
+      name: `editor-${what}`, path: `/admin/course-content/${m1._id}/lessons/${draftLesson._id}`, as: A, docEditor: true, action: `editor-${what}`, onlyViewports: STEP_EDITOR_VIEWPORTS,
+    })) : []),
     // The 4 A's StepEditor: the gallery of each section, every practice type with pictures, settings, preview.
     ...stepEditorPages,
     // The student preview inside the editor: the step bar must stay inside its panel.
@@ -915,6 +920,22 @@ async function act(tab, action) {
       });
     }
     if (view === 'questions') await tab.evaluate(() => document.querySelector('.se-items')?.scrollIntoView({ block: 'start' }));
+    await wait(500);
+  }
+  if (action.startsWith('editor-')) {
+    // The lesson editor with one of its menus or bars open (nothing is saved).
+    const what = action.slice('editor-'.length);
+    await tab.waitForSelector('.ProseMirror', { timeout: 15000 }).catch(() => {});
+    await wait(400);
+    const editor = (code) => tab.evaluate((source) => {
+      const ed = document.querySelector('.ProseMirror')?.editor;
+      if (ed) new Function('ed', source)(ed);
+    }, code);
+    if (what === 'insert') await tab.evaluate(() => document.querySelector('.rte-insert__button')?.click());
+    if (what === 'highlight') await tab.evaluate(() => document.querySelector('.hl-menu .rte-color__chevron')?.click());
+    if (what === 'picture') await editor("ed.chain().focus('start').insertPicture({ src: '/images/lessons/module-1/w02-fig1-world-population-top-20-countries.jpg', alt: 'A table of countries' }).run();");
+    if (what === 'blocks') await editor("ed.chain().focus('start').insertNewBlock('objectives').run();");
+    if (what === 'usage') await tab.evaluate(() => document.querySelector('.syllabus-usage__info')?.click());
     await wait(500);
   }
   if (action === 'section-edit') {

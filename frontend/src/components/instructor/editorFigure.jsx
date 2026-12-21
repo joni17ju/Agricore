@@ -67,6 +67,8 @@ export const PictureNode = Node.create({
       href: { default: '' },
       // Stored as a bare <img>: written back that way while nothing is added.
       bare: { default: false },
+      // A bare picture that sat alone in a paragraph (<p><img></p>): written back the same way.
+      paragraph: { default: false },
     };
   },
 
@@ -92,6 +94,23 @@ export const PictureNode = Node.create({
         },
       },
       {
+        // A paragraph holding only a picture: one picture, no empty paragraph left behind.
+        tag: 'p',
+        priority: 60,
+        contentElement: (element) => element.ownerDocument.createElement('span'),
+        getAttrs: (element) => {
+          const img = element.children.length === 1 && element.children[0].tagName === 'IMG' ? element.children[0] : null;
+          if (!img?.getAttribute('src') || element.textContent.trim()) return false;
+          return {
+            src: img.getAttribute('src'),
+            alt: img.getAttribute('alt') ?? '',
+            layout: oneOf(IMAGE_LAYOUTS, img.getAttribute('data-layout')) ?? 'center',
+            bare: true,
+            paragraph: true,
+          };
+        },
+      },
+      {
         tag: 'img[src]',
         getAttrs: (img) => ({
           src: img.getAttribute('src'),
@@ -107,7 +126,10 @@ export const PictureNode = Node.create({
     const a = node.attrs;
     const image = { src: a.src, alt: a.alt ?? '' };
     const plain = a.bare && node.content.size === 0 && !a.size && !a.align && !a.credit && !a.href;
-    if (plain) return ['img', { ...image, 'data-layout': layoutFor(a) }];
+    if (plain) {
+      const img = ['img', { ...image, 'data-layout': layoutFor(a) }];
+      return a.paragraph ? ['p', {}, img] : img;
+    }
     const figure = { 'data-layout': layoutFor(a) };
     if (a.size) figure['data-size'] = a.size;
     if (a.align) figure['data-align'] = a.align;

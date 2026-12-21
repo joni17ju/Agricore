@@ -76,3 +76,22 @@ Yes = works today. GAP = missing or broken, with the unit that closes it.
 - Tables get real support: `table`, `thead`, `tbody`, `tr`, `th`, `td` with no attributes, in both allow-lists and the editor. Five published Abstraction sections (Arthropod Pests, Pest Management Strategies, Causes of Plant Diseases, Definition of Pests, Recognizing Insect Orders) then show their tables as tables instead of loose text. The stored data does not change.
 - Notes list is ordinary nested list markup, so no new class is needed.
 - Pictures: one `figure` node. A picture stored as a bare `img` stays a bare `img` on save until the teacher adds a caption, size, credit or link, so unchanged lessons save the same HTML.
+
+## Result (2026-12-21)
+
+Every gap in the parity table is closed:
+
+| Gap | Closed by |
+| --- | --- |
+| Long green notice above the editor | U2: one "Used in ..." line with an info popover (admin only), and a yellow bar only when a published lesson with students is edited |
+| Key term and highlights picked from a free colour picker | U3: named styles (Yellow, Key term, Green, Blue, Pink, Remove), Ctrl+Shift+H and Ctrl+Shift+K |
+| Objectives, numbered sections, Notes list, tables not in Insert | U4: Insert menu blocks with a block bar (move, duplicate, remove, add a line above or below) |
+| Tables unwrapped into loose text on save | U4: real table support in both allow-lists, scroll box on the student page |
+| Pictures not clickable, two picture types | U5: one picture node with a bar (Replace, Size, Align, Caption, Alt text, Credit, Link, Move, Duplicate, Remove); built in figures shown locked |
+| Paste lost lesson blocks; Word only | U6: editor copy kept exactly; Preview markup, Google Docs and Word mapped back; Ctrl+Shift+V; outside pictures copied in; "Copy lesson content from another lesson" |
+| Callouts with a list lost the list; a picture alone in a paragraph left an empty line | U7: callouts hold lists; the picture keeps its paragraph |
+
+Checks in U7: all 133 shipped sections (seed, 4 A's, expanded, AI made) open and save back unchanged
+(test/editorGoldenUi.test.js), and the World Population Abstraction section is rebuilt with only
+Insert, the toolbar, the picture bar and typing. Two differences are ignored on purpose because they
+draw the same: white space between blocks, and list item text with or without its own paragraph.

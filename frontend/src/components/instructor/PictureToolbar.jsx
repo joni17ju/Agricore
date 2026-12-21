@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { TextSelection } from '@tiptap/pm/state';
 import Icon from '../common/Icon.jsx';
 import { SIZE_LABELS, pictureAt } from './editorFigure.jsx';
+import { roomForBar } from './BlockToolbar.jsx';
 
 const GAP = 6;
 
@@ -46,8 +47,15 @@ export default function PictureToolbar({ editor, surfaceRef, onReplace, onDetail
   const picture = pictureAt(editor.state);
   const show = Boolean(picture) && (focused || focusInside);
 
+  const roomRef = useRef(false);
   useLayoutEffect(() => {
-    if (!show) return;
+    if (!show) {
+      // Give back the room this bar asked for (only once, so the other bar keeps its own).
+      if (roomRef.current) roomForBar(surfaceRef.current, 0);
+      roomRef.current = false;
+      return;
+    }
+    roomRef.current = true;
     const surface = surfaceRef.current;
     const dom = editor.view.nodeDOM(picture.pos);
     const bar = barRef.current;
@@ -57,6 +65,7 @@ export default function PictureToolbar({ editor, surfaceRef, onReplace, onDetail
     let top = r.top - s.top + surface.scrollTop - bar.offsetHeight - GAP;
     if (top < surface.scrollTop) top = r.bottom - s.top + surface.scrollTop + GAP;
     const next = { top: Math.round(top), left: Math.max(0, Math.round(Math.min(r.left - s.left, s.width - bar.offsetWidth))) };
+    roomForBar(surface, next.top + bar.offsetHeight);
     setPlace((prev) => (prev && prev.top === next.top && prev.left === next.left ? prev : next));
   });
 
