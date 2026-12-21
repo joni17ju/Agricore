@@ -339,7 +339,8 @@ function FigureInsertDialog({ editor, isOpen, onClose, mediaImages }) {
 const HELP = [
   { element: 'Section heading', how: 'Toolbar: Heading. Numbered automatically 1, 2, 3 and listed under “On this page”.' },
   { element: 'Subsection heading', how: 'Toolbar: Subheading. Numbered 1.1, 1.2 under its section.' },
-  { element: 'Key term in a sentence', how: 'Select the word, then Bold. Students see it with a light ochre underline.' },
+  { element: 'Key term in a sentence', how: 'Select the words, then Highlight styles → Key term (Ctrl+Shift+K). Students see a tan label, like “World population”.' },
+  { element: 'Highlight', how: 'Select the words, then Highlight styles → Yellow (Ctrl+Shift+H), Green, Blue or Pink. Pick another style to change it, or Remove highlight.' },
   { element: 'Bulleted or numbered list', how: 'Toolbar: Bulleted list or Numbered list. Press Tab inside a list to indent.' },
   { element: 'Learning objectives', how: 'Insert → Learning objectives. Type one per line. Place it first in the lesson.' },
   { element: 'Key terms', how: 'Insert → Key terms. Type each term and its meaning; shown as a two-column list.' },

@@ -20,6 +20,7 @@ import Callout from '../common/Callout.jsx';
 import VideoEmbed from '../common/VideoEmbed.jsx';
 import { LEGACY_HIGHLIGHTS, normalizeCssColor } from '../../utils/cssColor.js';
 import { ALIGNMENTS, CALLOUT_VARIANTS, IMAGE_LAYOUTS, LESSON_LIST_STYLES, isValidVideoId } from '../../utils/richText.js';
+import { rememberTextStyle, textStyleByKey } from '../../utils/textStyles.js';
 
 /**
  * Insert a block node (video, image) at the caret.
@@ -117,7 +118,42 @@ export const AgriHighlight = Highlight.extend({
       },
     };
   },
+  // Ctrl+Shift+H belongs to the named styles below (Yellow highlight).
+  addKeyboardShortcuts() {
+    return {};
+  },
 }).configure({ multicolor: true });
+
+/**
+ * Named text styles (utils/textStyles.js): Key term is bold, the others are
+ * highlight colours. One replaces another, so the same words never carry two.
+ */
+export const LessonTextStyles = Extension.create({
+  name: 'lessonTextStyles',
+  addCommands() {
+    return {
+      setLessonTextStyle:
+        (key) =>
+        ({ chain }) => {
+          const style = textStyleByKey(key);
+          if (!style) return false;
+          rememberTextStyle(key);
+          const base = chain().unsetHighlight().unsetBold();
+          return (style.color ? base.setHighlight({ color: style.color }) : base.setBold()).run();
+        },
+      unsetLessonTextStyle:
+        () =>
+        ({ chain }) =>
+          chain().unsetHighlight().unsetBold().run(),
+    };
+  },
+  addKeyboardShortcuts() {
+    return {
+      'Mod-Shift-h': () => this.editor.commands.setLessonTextStyle('yellow'),
+      'Mod-Shift-k': () => this.editor.commands.setLessonTextStyle('key-term'),
+    };
+  },
+});
 
 /**
  * The span that carries text colour, ranked below every formatting mark.

@@ -13,13 +13,14 @@ import Button from '../common/Button.jsx';
 import { SelectInput, TextInput } from '../common/Form.jsx';
 import Icon from '../common/Icon.jsx';
 import Modal from '../common/Modal.jsx';
-import { DEFAULT_COLOR, readRecentColors } from '../../utils/colorPalette.js';
 import { IMAGE_LAYOUTS, isSafeLinkUrl, parseVideoUrl } from '../../utils/richText.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { cleanWordHtml, isWordHtml } from '../../utils/wordPaste.js';
 import { CALLOUT_LABELS } from '../common/Callout.jsx';
 import { SHOW_FIGURE_TOOLS } from '../../constants/editorFeatures.js';
 import ColorMenu from './ColorMenu.jsx';
+import HighlightMenu from './HighlightMenu.jsx';
+import { activeTextStyle, readLastTextStyle, textStyleByKey } from '../../utils/textStyles.js';
 import {
   AgriHighlight,
   AgriImage,
@@ -30,6 +31,7 @@ import {
   FigureNode,
   LegacySectionHints,
   LessonListStyle,
+  LessonTextStyles,
   ListRoles,
   VideoEmbedNode,
 } from './editorExtensions.jsx';
@@ -109,6 +111,7 @@ export default function RichTextEditor({
         CalloutNode,
         FigureNode,
         LessonListStyle,
+        LessonTextStyles,
         LegacySectionHints,
         ListRoles,
       ],
@@ -397,7 +400,7 @@ export default function RichTextEditor({
           <ToolButton icon="redo" label="Redo" onClick={() => editor.chain().focus().redo().run()} disabled={!editor.can().redo()} />
           <span className="rte__divider" />
 
-          <ToolButton icon="bold" label="Bold" isActive={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()} />
+          <ToolButton icon="bold" label="Bold (Key term in a paragraph)" isActive={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()} />
           <ToolButton icon="italic" label="Italic" isActive={editor.isActive('italic')} onClick={() => editor.chain().focus().toggleItalic().run()} />
           <ToolButton icon="underline" label="Underline" isActive={editor.isActive('underline')} onClick={() => editor.chain().focus().toggleUnderline().run()} />
           <ToolButton icon="minus" label="Strikethrough" isActive={editor.isActive('strike')} onClick={() => editor.chain().focus().toggleStrike().run()} />
@@ -425,12 +428,7 @@ export default function RichTextEditor({
             puts the caret and selection back — and with nothing selected,
             setMark stores the colour for the next text typed.
           */}
-          <ColorMenu
-            kind="highlight"
-            activeColor={editor.getAttributes('highlight').color}
-            onApply={(color) => editor.chain().focus().setHighlight({ color }).run()}
-            onClear={() => editor.chain().focus().unsetHighlight().run()}
-          />
+          <HighlightMenu editor={editor} />
           <ColorMenu
             kind="text"
             activeColor={editor.getAttributes('textStyle').color}
@@ -507,10 +505,10 @@ export default function RichTextEditor({
 
       {editor && (
         <BubbleMenu editor={editor} className="rte__bubble">
-          <ToolButton icon="bold" label="Bold" isActive={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()} />
+          <ToolButton icon="bold" label="Bold (Key term in a paragraph)" isActive={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()} />
           <ToolButton icon="italic" label="Italic" isActive={editor.isActive('italic')} onClick={() => editor.chain().focus().toggleItalic().run()} />
           <ToolButton icon="underline" label="Underline" isActive={editor.isActive('underline')} onClick={() => editor.chain().focus().toggleUnderline().run()} />
-          <ToolButton icon="highlight" label="Highlight" isActive={editor.isActive('highlight')} onClick={() => editor.chain().focus().toggleHighlight({ color: readRecentColors('highlight')[0] ?? DEFAULT_COLOR.highlight }).run()} />
+          <ToolButton icon="highlight" label={`Highlight: ${textStyleByKey(readLastTextStyle()).name}`} isActive={Boolean(activeTextStyle(editor)) && activeTextStyle(editor) !== 'key-term'} onClick={() => editor.chain().focus().setLessonTextStyle(readLastTextStyle()).run()} />
           <ToolButton icon="link" label="Add link" isActive={editor.isActive('link')} onClick={openLinkDialog} />
         </BubbleMenu>
       )}
