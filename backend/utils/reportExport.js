@@ -143,7 +143,7 @@ function excelValue(col, row) {
 function widthOf(col, rows) {
   const longest = rows.reduce((max, r) => Math.max(max, String(col.get(r) ?? '').length), 0);
   const head = Math.max(...col.header.split(' ').map((w) => w.length));
-  const base = col.kind === 'score' || col.kind === 'percent' || col.kind === 'int' || col.kind === 'xp' ? 9 : 10;
+  const base = col.kind === 'int' ? 7 : col.kind === 'score' || col.kind === 'percent' || col.kind === 'xp' ? 10 : 11;
   return Math.min(Math.max(base, longest + 2, head + 3), col.kind === 'text' ? 34 : 28);
 }
 

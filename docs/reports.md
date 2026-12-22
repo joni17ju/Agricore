@@ -55,3 +55,29 @@ sum of mission XP (`row.xp`), so the export uses the same number.
   pass mark or no activity for 7 days; also finished but below the pass mark), else "In progress".
 - The pass mark comes from `PASS_MARK` in utils/studentStatus.js. There is no grade equivalent or
   transmutation table. A grading scale can be added later if the instructor provides one.
+
+## Result
+
+- Admin Reports (`/admin/reports`): filters, five tiles, tabs Overview, Grades, Progress per section
+  and Exports (Gradebook, Progress summary per section, Student list; Excel and CSV).
+- Instructor: Student Performance has an Export split button (follows the filters); the student
+  panel has "Download student report". Without "Export grades" a locked hint shows instead.
+- Activity log: every export is listed under the new "Exports" filter.
+- Activity log export card: left out, because the admin has no activity log download yet.
+
+### Giving "Export grades" to existing instructors (live)
+
+Run from a clean copy of origin/main with backend/.env pointing at agricore_db:
+
+```
+git worktree add ../agricore-live origin/main
+cd ../agricore-live/backend
+npm ci
+cp <your backend/.env> .env
+node scripts/add-export-grades-permission.js            # dry run: lists who would get it
+node scripts/add-export-grades-permission.js --apply    # backup in backend/backups/, then writes
+node scripts/add-export-grades-permission.js            # should say "Nothing to change."
+rm .env
+```
+
+To undo: `node scripts/add-export-grades-permission.js --restore backups/<file> --apply`.
