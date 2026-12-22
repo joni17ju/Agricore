@@ -25,9 +25,9 @@ window.__mount = (at) => createRoot(document.getElementById('root')).render(
 );
 `;
 
-const ADMIN_ITEMS = ['Overview', 'Course Content', 'Game settings', 'School years', 'Manage instructors', 'All sections', 'Reports', 'Activity log', 'System settings', 'Profile'];
+const ADMIN_ITEMS = ['Overview', 'Course Content', 'Game settings', 'Manage instructors', 'Manage students', 'Batches', 'All sections', 'Reports', 'Activity log', 'System settings', 'Profile'];
 const INSTRUCTOR_ITEMS = ['Dashboard', 'Course Content', 'Roster and Enrollment', 'Account Requests', 'My sections', 'Student Performance', 'Leaderboard', 'Profile'];
-const MOVED = ['School years', 'School Years', 'Game settings', 'Course access', 'Manage instructors', 'System settings', 'Reports', 'Activity log', 'All sections', 'Administrator'];
+const MOVED = ['Batches', 'School years', 'School Years', 'Game settings', 'Course access', 'Manage instructors', 'System settings', 'Reports', 'Activity log', 'All sections', 'Administrator'];
 
 let browser;
 let bundle;
@@ -381,5 +381,46 @@ describe('the administrator on screen', { skip: !CHROME && 'Chrome not found' },
       small: [...document.querySelectorAll('.ao *')].filter((el) => el.childNodes.length && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 14).length }));
     assert.ok(r.over <= 0, `scroll width over by ${r.over}`);
     await page.close();
+  });
+
+  test('Batches: the menu order and groups, the page, and the old School years address', async () => {
+    const layout = fs.readFileSync(path.join(FRONTEND, 'src/layouts/AdminLayout.jsx'), 'utf8');
+    const group = (name) => layout.split(`label: '${name}',`)[1].split(/\n  \},/)[0];
+    const labelsOf = (block) => [...block.matchAll(/label: '([^']+)'/g)].map((m) => m[1]);
+    assert.deepEqual(labelsOf(group('Course')), ['Course Content', 'Game settings'], 'Course group');
+    assert.deepEqual(labelsOf(group('Manage')), ['Manage instructors', 'Manage students', 'Batches', 'All sections'], 'Manage group');
+    assert.ok(!/School years/.test(layout));
+    const { page, errors } = await open({ at: '/admin/school-years' });
+    await page.waitForFunction(() => [...document.querySelectorAll('.sidebar a[aria-current="page"]')].some((a) => a.textContent.includes('Batches')), { timeout: 8000 });
+    const labels = (await navLabels(page)).map((l) => l.replace(/^(Manage instructors).*$/, '$1'));
+    const order = labels.filter((l) => ['Course Content', 'Game settings', 'Manage instructors', 'Manage students', 'Batches', 'All sections'].includes(l));
+    assert.deepEqual(order, ['Course Content', 'Game settings', 'Manage instructors', 'Manage students', 'Batches', 'All sections']);
+    assert.ok(!labels.includes('School years'));
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  test('Batches: instructors and students cannot open it or the admin Overview', async () => {
+    for (const role of ['instructor', 'student']) {
+      for (const at of ['/admin/batches', '/admin']) {
+        const { page } = await open({ role, at });
+        await page.waitForSelector('.sidebar, form, main', { timeout: 8000 }).catch(() => {});
+        await new Promise((r) => setTimeout(r, 400));
+        const text = await textOf(page);
+        assert.doesNotMatch(text, /Create batch|Welcome back, Ari|Pending approvals/, `${role} at ${at}`);
+        assert.ok(!(await page.evaluate(() => (window.__calls ?? []).some((c) => c.route === '/admin/dashboard' || c.route === '/terms'))), `${role} at ${at} asked for admin data`);
+        await page.close();
+      }
+    }
+  });
+
+  test('the word "wizard" is nowhere, and school years are called Batches in the admin screens', () => {
+    const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (['node_modules', 'dist', 'reports', 'backups', '.git'].includes(e.name) ? [] : walk(path.join(dir, e.name))) : [path.join(dir, e.name)]));
+    const files = [...walk(path.join(FRONTEND, 'src')), ...walk(path.join(FRONTEND, '..', 'docs'))].filter((f) => /\.(jsx?|css|md)$/.test(f));
+    for (const f of files) assert.doesNotMatch(fs.readFileSync(f, 'utf8'), /wizard/i, f);
+    const page = fs.readFileSync(path.join(FRONTEND, 'src/pages/admin/BatchesPage.jsx'), 'utf8');
+    assert.match(page, /title="Batches" subtitle="A batch is one school year \(for example A\.Y\. 2026-2027\)\. Sections belong to a batch\./);
+    assert.match(page, />Create batch</);
+    for (const f of ['pages/admin/ManageStudentsPage.jsx', 'pages/admin/AdminActivityPage.jsx', 'layouts/AdminLayout.jsx']) assert.doesNotMatch(fs.readFileSync(path.join(FRONTEND, 'src', f), 'utf8'), /'School years'|"School year"|All years/, f);
   });
 });

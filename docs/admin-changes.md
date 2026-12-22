@@ -21,11 +21,11 @@ Controls that move sections or students between batches: none found.
 
 Where the batch label is only displayed (kept):
 
-- `BatchBadge` (`frontend/src/components/common/BatchBadge.jsx`): section cards on All sections and My sections, roster rows, account requests, School years section lists.
+- `BatchBadge` (`frontend/src/components/common/BatchBadge.jsx`): section cards on All sections and My sections, roster rows, account requests, Batches section lists.
 - `BatchLine` on the student dashboard and profile; `GET /api/users/me/batch`.
 - `SchoolYearFilter` (roster filter) in `InstructorWidgets.jsx`.
 - Registration form section list shows the batch of each section.
-- School years page (`SchoolYearsPage.jsx`): create, rename, make current, sections of a batch (read only list), snapshots. Kept as is.
+- Batches page (`SchoolYearsPage.jsx`): create, rename, make current, sections of a batch (read only list), snapshots. Kept as is.
 - `check:batch-labels` checks the labels.
 
 ## 2. Lesson editor layout (`frontend/src/pages/instructor/LessonEditorPage.jsx`)
@@ -69,7 +69,7 @@ Where the batch label is only displayed (kept):
 
 ## Results
 
-- Part 1 (batch assignment): nothing assigned or moved sections or students to a batch, so no control was removed. The syllabus "Batch Assignments" button stays because students read their syllabus from their school year. `backend/test/noBatchAssignment.test.js` keeps it that way: no school year picker, no move to batch action, a `termId` sent by hand is ignored, and the School years page keeps create, rename and make current.
+- Part 1 (batch assignment): nothing assigned or moved sections or students to a batch, so no control was removed. The syllabus "Batch Assignments" button stays because students read their syllabus from their school year. `backend/test/noBatchAssignment.test.js` keeps it that way: no school year picker, no move to batch action, a `termId` sent by hand is ignored, and the Batches page keeps create, rename and make current.
 - Part 3 (step bar): the Lesson XP line shrinks to "0/40 XP" when the bar is narrow; check:responsive measures the bar at 360, 412, 768, 1024 and 1366.
 - Part 4 (lesson editor): one writing page with a slim bar (Back, title, save status, Edit, Preview, Missions, Save draft, Publish, three dots menu). No "What did you change?" panel: each version gets an automatic summary such as "Edited Activity and Abstraction".
 - Part 5 (games): Activity, Analysis and Application each pick a game (see `backend/utils/fourAGames.js`). Content and Settings tabs on the left, a live preview on the right. Stored as an optional `game` field on the section; keys stay on the server, and staff see them as `answer`.

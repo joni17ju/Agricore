@@ -27,7 +27,7 @@ Yes = allowed. 403 = refused by the server.
 | Restore a version another editor saved | 403 | 403 | 403 | yes | yes |
 | Permanent delete (archived modules, lessons) | 403 | 403 | 403 | none | yes |
 | Game and XP rules (XP values, pass mark, bonus caps) | 403 | 403 | 403 | yes | yes |
-| School years, syllabus, instructor accounts, all sections, system settings | 403 | 403 | 403 | yes | yes |
+| Batches, syllabus, instructor accounts, all sections, system settings | 403 | 403 | 403 | yes | yes |
 
 ## Rules for every save
 

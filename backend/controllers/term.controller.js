@@ -42,7 +42,7 @@ export async function listTermNames(req, res) {
 }
 
 export async function startTerm(req, res) {
-  if (req.body?.confirm !== true) throw httpError(400, 'Confirm that you want to start a new school year.');
+  if (req.body?.confirm !== true) throw httpError(400, 'Confirm that you want to start a new batch.');
   const result = await startNewTerm({ name: req.body?.name, expectedCurrentId: req.body?.currentTermId, user: req.user });
   res.status(201).json({ term: result.term, ended: { _id: result.ended._id, name: result.ended.name }, modules: result.modules });
 }
@@ -63,7 +63,7 @@ export async function makeSchoolYearCurrent(req, res) {
 /** GET /api/terms/:id/sections the sections in one batch, with their instructor and number of students. */
 export async function listSchoolYearSections(req, res) {
   const term = await Term.findById(toObjectId(req.params.id, 'termId')).lean();
-  if (!term) throw httpError(404, 'School year not found.');
+  if (!term) throw httpError(404, 'Batch not found.');
   const first = await Term.findOne().sort({ startedAt: 1, _id: 1 }).select('_id').lean();
   const filter = first && String(first._id) === String(term._id) ? { termId: { $in: [term._id, null] } } : { termId: term._id };
   const sections = await Section.find(filter).sort({ sectionName: 1 }).select('sectionName instructorId').lean();
@@ -79,7 +79,7 @@ export async function listSchoolYearSections(req, res) {
   });
 }
 
-/** PATCH /api/terms/:id { name } renames a school year. */
+/** PATCH /api/terms/:id { name } renames a batch. */
 export async function renameSchoolYear(req, res) {
   const term = await renameTerm({ id: toObjectId(req.params.id, 'termId'), name: req.body?.name, user: req.user });
   res.json({ _id: term._id, name: term.name });
@@ -87,9 +87,9 @@ export async function renameSchoolYear(req, res) {
 
 async function termWithSnapshot(id) {
   const term = await Term.findById(toObjectId(id, 'termId')).lean();
-  if (!term) throw httpError(404, 'School year not found.');
+  if (!term) throw httpError(404, 'Batch not found.');
   const rows = await TermSnapshot.find({ termId: term._id }).lean();
-  if (!rows.length) throw httpError(404, 'This school year has no snapshot yet. A snapshot is saved when the school year ends.');
+  if (!rows.length) throw httpError(404, 'This batch has no snapshot yet. A snapshot is saved when the batch ends.');
   return { term, rows };
 }
 

@@ -1,4 +1,4 @@
-# School years and read only snapshots
+# Batches and read only snapshots
 
 The course runs once a year, so a school year is the "batch" of its sections and
 students. In the database a school year is still called a **term** (the `terms`
@@ -23,7 +23,7 @@ collection and the `termId` fields keep their names); everything users see says
 
 A school year is named from the date: from June to December it is this year to the next
 ("A.Y. 2026-2027"), from January to May the year before to this year. `SCHOOL_YEAR_NAME`
-in backend/.env overrides it. The admin can rename a school year on the School years
+in backend/.env overrides it. The admin can rename a school year on the Batches
 page ("Rename", 3 to 40 characters). Each rename is written to the activity log.
 
 ## Install
@@ -49,7 +49,7 @@ No attempts, scores, XP or progress are changed.
 
 ## Starting a new school year
 
-The administrator sees "School years" in the menu.
+The administrator sees "Batches" in the menu.
 "Start new school year" asks for a name (filled in from the date) and, after a
 confirmation:
 
@@ -70,7 +70,7 @@ repeated click, or two admins at once, can never start two school years.
 
 ## Who sees what
 
-* The admin: the School years page (list, Start new school year, Rename, View snapshot).
+* The admin: the Batches page (list, Start new school year, Rename, View snapshot).
   The old address `/instructor/terms` goes to it; instructors who open it go to their
   dashboard.
 * Instructors: a school year chip on each section (Sections page), and a "School year"

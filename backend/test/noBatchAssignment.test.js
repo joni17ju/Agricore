@@ -65,12 +65,12 @@ describe('admin screens have no batch picker or move control', () => {
     }
   });
 
-  test('the School years page keeps create, rename, make current and the batch labels', () => {
+  test('the Batches page keeps create, rename, make current and the batch labels', () => {
     const routes = read('backend/routes/term.routes.js');
     for (const line of ["router.post('/terms'", "router.patch('/terms/:id'", "router.post('/terms/:id/current'", "router.get('/terms/:id/sections'"]) {
       assert.ok(routes.includes(line), line);
     }
-    const page = read('frontend/src/pages/instructor/SchoolYearsPage.jsx');
+    const page = read('frontend/src/pages/admin/BatchesPage.jsx');
     for (const call of ['createBatch', 'renameTerm', 'makeBatchCurrent', 'listBatchSections']) assert.ok(page.includes(call), call);
     assert.ok(read('frontend/src/components/common/BatchBadge.jsx').length > 0);
   });

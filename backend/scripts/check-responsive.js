@@ -872,7 +872,7 @@ async function pageList(models) {
     { name: 'lesson-editor-preview', path: `/admin/course-content/${m1._id}/lessons/${l1._id}`, as: A, stepBar: true, extraViewports: ['1366x768'] },
     { name: 'history-panel', path: `/admin/course-content/${m1._id}`, as: A, action: 'history' },
     { name: 'game-settings', path: '/admin/game-settings', as: A },
-    { name: 'admin-school-years', path: '/admin/school-years', as: A, extraViewports: ['1366x768'] },
+    { name: 'admin-batches', path: '/admin/batches', as: A, extraViewports: ['1366x768'] },
     { name: 'admin-instructors', path: '/admin/instructors', as: A, extraViewports: ['1366x768'] },
     { name: 'admin-instructors-access', path: '/admin/instructors', as: A, action: 'manage-access', extraViewports: ['1366x768'] },
     { name: 'admin-students', path: '/admin/students', as: A, extraViewports: ['1366x768'] },

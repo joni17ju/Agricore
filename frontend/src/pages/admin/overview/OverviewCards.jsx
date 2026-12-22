@@ -5,7 +5,7 @@ import { Avatar, AVATAR_TONES } from '../../../components/common/Display.jsx';
 import { timeAgo } from '../../../utils/timeAgo.js';
 import { FarmScene, SproutArt } from './OverviewArt.jsx';
 
-export const BATCHES_PATH = '/admin/school-years';
+export const BATCHES_PATH = '/admin/batches';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 

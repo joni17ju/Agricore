@@ -60,7 +60,7 @@ describe('Manage access panel', () => {
 describe('Manage students', () => {
   const page = read('frontend/src/pages/admin/ManageStudentsPage.jsx');
   test('filters: section, status, school year; progress bar and average score', () => {
-    for (const text of ['label="Section"', 'label="Status"', 'label="School year"', '<ProgressBar', 'Average score']) assert.ok(page.includes(text), text);
+    for (const text of ['label="Section"', 'label="Status"', 'label="Batch"', '<ProgressBar', 'Average score']) assert.ok(page.includes(text), text);
   });
   test('actions with confirmations; remove needs the email typed; bulk approve, reject and move', () => {
     for (const text of ['Move to section', 'Send password reset email', 'Remove student', 'to confirm', "bulkStudents('move'", "setConfirm({ kind: 'bulk-approve' })", "setConfirm({ kind: 'bulk-reject' })", 'stay with them']) {

@@ -50,7 +50,7 @@ const PestLabCalibratePage = lazy(() => import('../pages/PestLabCalibratePage.js
 const RosterPage = lazy(() => import('../pages/instructor/RosterPage.jsx'));
 const AccountRequestsPage = lazy(() => import('../pages/instructor/AccountRequestsPage.jsx'));
 const GameSettingsPage = lazy(() => import('../pages/instructor/GameSettingsPage.jsx'));
-const SchoolYearsPage = lazy(() => import('../pages/instructor/SchoolYearsPage.jsx'));
+const BatchesPage = lazy(() => import('../pages/admin/BatchesPage.jsx'));
 const AdminLayout = lazy(() => import('../layouts/AdminLayout.jsx'));
 const AdminOverviewPage = lazy(() => import('../pages/admin/AdminOverviewPage.jsx'));
 const ManageInstructorsPage = lazy(() => import('../pages/admin/ManageInstructorsPage.jsx'));
@@ -151,9 +151,10 @@ export default function AppRouter() {
               {/* Old addresses keep working. */}
               <Route path="modules/*" element={<OldContentRedirect />} />
               <Route path="game-settings" element={<GameSettingsPage />} />
-              <Route path="school-years" element={<SchoolYearsPage />} />
+              <Route path="batches" element={<BatchesPage />} />
+              <Route path="school-years" element={<Navigate to="/admin/batches" replace />} />
               <Route path="syllabus" element={<Navigate to="/admin/course-content" replace />} />
-              <Route path="terms" element={<Navigate to="/admin/school-years" replace />} />
+              <Route path="terms" element={<Navigate to="/admin/batches" replace />} />
               <Route path="instructors" element={<ManageInstructorsPage />} />
               <Route path="students" element={<ManageStudentsPage />} />
               <Route path="sections" element={<SectionsPage />} />

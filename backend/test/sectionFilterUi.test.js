@@ -82,13 +82,13 @@ test('section filter shows names only, scopes options and statistics by school y
   const page = await open(1366);
   const options = async () => page.$$eval('select[aria-label="Filter by section"] option', (items) => items.map((item) => item.textContent));
   assert.deepEqual(await options(), ['Filter by Section', 'BSA 1-A', 'BSA 1-B']);
-  assert.equal(await page.$eval('[aria-label="Filter by school year"]', (el) => el.value), 'y1');
+  assert.equal(await page.$eval('[aria-label="Filter by batch"]', (el) => el.value), 'y1');
   assert.equal(await page.$eval('[aria-label="Dashboard students"]', (el) => el.textContent), 'Students: 3');
 
   await page.select('[aria-label="Filter by section"]', 's2');
   assert.equal(await page.$eval('[aria-label="Dashboard students"]', (el) => el.textContent), 'Students: 1');
 
-  await page.select('[aria-label="Filter by school year"]', 'y2');
+  await page.select('[aria-label="Filter by batch"]', 'y2');
   assert.deepEqual(await options(), ['Filter by Section', 'BSA 1-A']);
   assert.equal(await page.$eval('[aria-label="Filter by section"]', (el) => el.value), '', 'changing year clears a section that is no longer available');
   assert.equal(await page.$eval('[aria-label="Dashboard students"]', (el) => el.textContent), 'Students: 1');

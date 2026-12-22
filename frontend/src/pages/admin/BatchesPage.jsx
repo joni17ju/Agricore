@@ -16,7 +16,7 @@ import { cleanBatchName, nextBatchName } from '../../utils/schoolYear.js';
 import BatchBadge from '../../components/common/BatchBadge.jsx';
 import { formatDate } from '../../utils/format.js';
 
-/** One school year's snapshot: modules and lessons, each opening read only. */
+/** One batch's snapshot: modules and lessons, each opening read only. */
 function SnapshotView({ term, onClose }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -100,7 +100,7 @@ function BatchSections({ year }) {
 }
 
 /** One batch in the list: its status, a small "Rename" form, "Make current", its sections and snapshot. */
-function SchoolYearRow({ year, onView, onRenamed, onMakeCurrent }) {
+function BatchRow({ year, onView, onRenamed, onMakeCurrent }) {
   const toast = useToast();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(year.name);
@@ -164,13 +164,13 @@ function SchoolYearRow({ year, onView, onRenamed, onMakeCurrent }) {
 }
 
 /**
- * School years (the administrator). The course runs once a year, so a
- * school year is the "batch" of its sections and
+ * Batches (the administrator). The course runs once a year, so a
+ * batch (a school year) holds its sections and
  * students: create the next batch, make it current, see the sections in each,
  * rename one, and view each ended batch's snapshot, read only.
  */
-export default function SchoolYearsPage() {
-  useDocumentTitle('School years');
+export default function BatchesPage() {
+  useDocumentTitle('Batches');
   const { user, isReady } = useAuth();
   const toast = useToast();
   const canEditCourse = canEditCourseContent(user);
@@ -188,10 +188,10 @@ export default function SchoolYearsPage() {
   useEffect(() => { if (canEditCourse) load(); }, [canEditCourse, load]);
 
   // Anyone who is not the administrator goes to their dashboard.
-  if (!isReady && !user) return <LoadingState label="Loading school years…" />;
+  if (!isReady && !user) return <LoadingState label="Loading batches…" />;
   if (!canEditCourse) return <Navigate to="/instructor" replace />;
   if (error && !years) return <ErrorState error={error} onRetry={load} />;
-  if (!years) return <LoadingState label="Loading school years…" />;
+  if (!years) return <LoadingState label="Loading batches…" />;
   const current = years.find((t) => t.isCurrent) ?? null;
   const clean = cleanBatchName(name);
 
@@ -201,7 +201,7 @@ export default function SchoolYearsPage() {
     setCreating(true);
     try {
       const made = await createBatch(clean);
-      toast.success(`"${made.name}" was created. Make it current when the school year starts.`);
+      toast.success(`"${made.name}" was created. Make it current when the batch starts.`);
       setName('');
       await load();
     } catch (err) {
@@ -230,8 +230,8 @@ export default function SchoolYearsPage() {
 
   return (
     <div className="page terms-page">
-      <PageHeader title="School years" subtitle="The course runs once a year. Each batch keeps its sections and students, and a read only snapshot of the modules and lessons as they were when it ended. Modules are shared by every batch." />
-      <Card title="Create the next batch" icon="plus">
+      <PageHeader title="Batches" subtitle="A batch is one school year (for example A.Y. 2026-2027). Sections belong to a batch. Each batch keeps its sections and students, and a read only snapshot of the modules and lessons as they were when it ended. Modules are shared by every batch." />
+      <Card title="Create batch" icon="plus" id="create-batch">
         <p className="text-muted">Create the batch ahead of time. Nothing changes until you make it current: then the current batch ends, its snapshot is saved, and new sections and registrations use the new batch. Students keep all their results.</p>
         <form className="terms-start" onSubmit={create}>
           <TextInput label="Batch name" value={name} onChange={(e) => setName(e.target.value)} maxLength={20} placeholder="A.Y. 2027-2028" hint={BATCH_HINT} error={name && !clean ? 'Use the form A.Y. 2027-2028.' : undefined} required />
@@ -240,7 +240,7 @@ export default function SchoolYearsPage() {
       </Card>
       <Card title="All batches" icon="clock">
         <ul className="terms-list">
-          {years.map((t) => <SchoolYearRow key={t._id} year={t} onView={setViewing} onRenamed={load} onMakeCurrent={setConfirm} />)}
+          {years.map((t) => <BatchRow key={t._id} year={t} onView={setViewing} onRenamed={load} onMakeCurrent={setConfirm} />)}
         </ul>
       </Card>
       {viewing && <SnapshotView key={viewing._id} term={viewing} onClose={() => setViewing(null)} />}

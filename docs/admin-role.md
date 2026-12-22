@@ -34,7 +34,7 @@ Three roles: student, instructor, admin.
 | Course Content: permanent delete, restore any version | `DELETE /modules/:id/permanent`, `DELETE /lessons/:id/permanent` | none | admin only |
 | Game settings | `/game-settings*` | instructor | admin |
 | Syllabus versions | `/syllabus-versions*`, `PUT /terms/:id/syllabus` | Course access | admin |
-| School years and batches | `/terms*`, `/instructor/school-years` | Course access | admin |
+| Batches and batches | `/terms*`, `/instructor/school-years` | Course access | admin |
 | Activity log | `/modules/:id/activity*`, `/admin/activity` | Course access | admin |
 | Approve instructor accounts (switch) | `/admin/settings` | none | admin |
 | Course access list and switch | `/users/instructors/course-access`, `PATCH /users/:id/course-access` | Course access | removed (replaced by Manage instructors) |

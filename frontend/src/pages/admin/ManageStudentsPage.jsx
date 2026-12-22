@@ -120,7 +120,7 @@ export default function ManageStudentsPage() {
         <SearchInput value={search} onChange={setSearch} placeholder="Search by name, email or school ID" label="Search students" />
         <SelectInput label="Section" value={sectionId} onChange={(e) => setSectionId(e.target.value)} options={[{ value: '', label: 'All sections' }, ...sectionOptions]} />
         <SelectInput label="Status" value={status} onChange={(e) => setStatus(e.target.value)} options={[{ value: '', label: 'All' }, { value: 'pending', label: 'Waiting' }, { value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }]} />
-        <SelectInput label="School year" value={termId} onChange={(e) => setTermId(e.target.value)} options={[{ value: '', label: 'All years' }, ...years.map((y) => ({ value: String(y._id), label: y.isCurrent ? `${y.name} (current)` : y.name }))]} />
+        <SelectInput label="Batch" value={termId} onChange={(e) => setTermId(e.target.value)} options={[{ value: '', label: 'All batches' }, ...years.map((y) => ({ value: String(y._id), label: y.isCurrent ? `${y.name} (current)` : y.name }))]} />
       </div>
 
       <div className="manage-bulk" role="region" aria-label="Selected students">

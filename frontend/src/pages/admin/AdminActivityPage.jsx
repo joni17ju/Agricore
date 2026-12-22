@@ -14,7 +14,7 @@ const TYPES = [
   { value: 'lesson', label: 'Lessons' },
   { value: 'mission', label: 'Missions' },
   { value: 'gameSettings', label: 'Game settings' },
-  { value: 'term', label: 'School years' },
+  { value: 'term', label: 'Batches' },
   { value: 'section', label: 'Sections' },
   { value: 'user', label: 'Accounts and roles' },
   { value: 'settings', label: 'System settings' },

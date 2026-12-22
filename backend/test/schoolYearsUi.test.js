@@ -21,16 +21,16 @@ const ENTRY = `import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '../../../src/context/AuthContext.jsx';
 import { ToastProvider } from '../../../src/context/ToastContext.jsx';
-import SchoolYearsPage from '../../../src/pages/instructor/SchoolYearsPage.jsx';
+import SchoolYearsPage from '../../../src/pages/admin/BatchesPage.jsx';
 import BatchLine from '../../../src/components/student/BatchLine.jsx';
 
 window.__mount = (name) => createRoot(document.getElementById('root')).render(
-  <MemoryRouter initialEntries={[name === 'batch' ? '/student' : '/instructor/school-years']}>
+  <MemoryRouter initialEntries={[name === 'batch' ? '/student' : '/admin/batches']}>
     <AuthProvider>
       <ToastProvider>
         <Routes>
           <Route path="/instructor" element={<p id="dashboard">Dashboard</p>} />
-          <Route path="/instructor/school-years" element={<SchoolYearsPage />} />
+          <Route path="/admin/batches" element={<SchoolYearsPage />} />
           <Route path="/student" element={<div id="header" style={{ width: '100%' }}><h1>Hello</h1><BatchLine className="batch-line--dashboard" /></div>} />
         </Routes>
       </ToastProvider>
@@ -126,12 +126,13 @@ describe('school years on screen', { skip: !CHROME && 'Chrome is not installed' 
     await page.close();
   });
 
-  test('a Course access instructor sees "School years", creates a batch, makes one current, sees its sections and renames one', async () => {
+  test('a Course access instructor sees "Batches", creates a batch, makes one current, sees its sections and renames one', async () => {
     const { page, errors } = await open(1366, 'courseEditor', 'page');
     await page.waitForSelector('.terms-list__item');
     const body = await page.evaluate(() => document.body.innerText);
-    assert.match(body, /School years/);
-    assert.match(body, /Create the next batch/);
+    assert.match(body, /Batches/);
+    assert.match(body, /A batch is one school year \(for example A\.Y\. 2026-2027\)\. Sections belong to a batch\./);
+    assert.match(body, /Create batch/);
     assert.match(body, /All batches/);
     assert.match(body, /Not started/);
     assert.match(body, /The snapshot is saved when this batch ends\./);
@@ -206,15 +207,17 @@ describe('school years on screen', { skip: !CHROME && 'Chrome is not installed' 
 });
 
 describe('menu, routes and words', () => {
-  test('School Years is in the administrator menu only, not the instructor menu', () => {
+  test('Batches is in the administrator menu only, not the instructor menu', () => {
     const layout = fs.readFileSync(path.join(FRONTEND, 'src/layouts/InstructorLayout.jsx'), 'utf8');
-    assert.ok(!/school-years|School Years/.test(layout), 'the instructor menu has no School Years');
+    assert.ok(!/school-years|School Years|Batches/.test(layout), 'the instructor menu has no Batches');
     const admin = fs.readFileSync(path.join(FRONTEND, 'src/layouts/AdminLayout.jsx'), 'utf8');
-    assert.match(admin, /to: '\/admin\/school-years', label: 'School years'/);
+    assert.match(admin, /to: '\/admin\/batches', label: 'Batches'/);
+    assert.ok(!/School years/.test(admin), 'the old menu text is gone');
     assert.ok(!/label: 'Terms'/.test(layout + admin));
     const router = fs.readFileSync(path.join(FRONTEND, 'src/routes/AppRouter.jsx'), 'utf8');
-    assert.match(router, /<Route path="terms" element=\{<Navigate to="\/admin\/school-years" replace \/>\} \/>/);
-    assert.match(router, /<Route path="school-years" element=\{<SchoolYearsPage \/>\} \/>/);
+    assert.match(router, /<Route path="terms" element=\{<Navigate to="\/admin\/batches" replace \/>\} \/>/);
+    assert.match(router, /<Route path="batches" element=\{<BatchesPage \/>\} \/>/);
+    assert.match(router, /<Route path="school-years" element=\{<Navigate to="\/admin\/batches" replace \/>\} \/>/, 'the old admin link redirects');
     assert.match(router, /<Route path="school-years" element=\{<Navigate to="\/instructor" replace \/>\} \/>/, 'the old instructor link goes to the dashboard');
   });
 

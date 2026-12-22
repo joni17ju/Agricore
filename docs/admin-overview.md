@@ -20,3 +20,8 @@
 - Progress numbers use published modules only (a module with at least one published lesson).
 - Needs attention: needs help (average below 70) or no activity for 7 days.
 - Batch filter: a batch is a school year (stored as a term). "All batches" is the default.
+
+## Batches (was School years)
+- Menu: Manage group, order Manage instructors, Manage students, Batches, All sections. Route `/admin/batches`; `/admin/school-years` and `/admin/terms` redirect to it.
+- Page: `pages/admin/BatchesPage.jsx`. Only labels changed. Database names (`terms`, `termId`) and API paths are the same.
+- Format of a batch name stays "A.Y. 2026-2027".

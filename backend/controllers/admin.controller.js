@@ -327,7 +327,7 @@ const toCsv = (columns, rows) => [columns.map((c) => c[1]).map(csvCell).join(','
 export async function exportReport(req, res) {
   const type = String(req.query.type ?? 'sections');
   const defs = {
-    sections: [sectionReport, [['sectionName', 'Section'], ['schoolYear', 'School year'], ['students', 'Students'], ['lessonsCompleted', 'Lessons completed'], ['averageCompletionPercent', 'Average completion %'], ['totalXP', 'Total XP']]],
+    sections: [sectionReport, [['sectionName', 'Section'], ['schoolYear', 'Batch'], ['students', 'Students'], ['lessonsCompleted', 'Lessons completed'], ['averageCompletionPercent', 'Average completion %'], ['totalXP', 'Total XP']]],
     modules: [moduleReport, [['title', 'Module'], ['lessons', 'Lessons'], ['completions', 'Lesson completions'], ['completionPercent', 'Completion %']]],
     leaderboard: [leaderboardReport, [['rank', 'Rank'], ['name', 'Student'], ['sectionName', 'Section'], ['totalXP', 'Total XP']]],
   };

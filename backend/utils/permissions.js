@@ -48,7 +48,7 @@ export const ADMIN_ONLY = Object.freeze([
   'The pass mark',
   'Delete for good',
   'Game and XP rules',
-  'School years',
+  'Batches',
   'Manage instructors and students',
   'System settings',
   'All sections',

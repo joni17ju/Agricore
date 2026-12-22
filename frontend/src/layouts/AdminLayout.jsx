@@ -17,7 +17,6 @@ export const buildAdminNav = (pendingCount = 0) => [
     items: [
       { to: '/admin/course-content', label: 'Course Content', icon: 'folder' },
       { to: '/admin/game-settings', label: 'Game settings', icon: 'settings' },
-      { to: '/admin/school-years', label: 'School years', icon: 'layers' },
     ],
   },
   {
@@ -25,6 +24,7 @@ export const buildAdminNav = (pendingCount = 0) => [
     items: [
       { to: '/admin/instructors', label: 'Manage instructors', icon: 'user-check', badge: pendingCount },
       { to: '/admin/students', label: 'Manage students', icon: 'id' },
+      { to: '/admin/batches', label: 'Batches', icon: 'layers' },
       { to: '/admin/sections', label: 'All sections', icon: 'users' },
     ],
   },
