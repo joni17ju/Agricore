@@ -1,3 +1,5 @@
+import { presetOf } from '../../utils/permissions.js';
+
 const has = (u) => Array.isArray(u.permissions);
 const row = (u, permissions) => ({ _id: String(u._id), email: u.email, status: u.status, before: u.permissions, set: { permissions } });
 
@@ -11,4 +13,15 @@ export function planRemoveReminderKey(users) {
 export function planGrantGamesKey(users) {
   return users.filter((u) => u.role === 'instructor' && has(u) && u.permissions.includes('content.edit') && !u.permissions.includes('content.games'))
     .map((u) => row(u, [...u.permissions, 'content.games']));
+}
+
+/**
+ * Gives "Export grades" to every instructor whose list is the Standard instructor or Course
+ * editor preset from before the key existed (adding the key makes it that preset exactly).
+ * Read only and Custom lists are left alone.
+ */
+export function planGrantExportGradesKey(users) {
+  const KEY = 'students.exportGrades';
+  return users.filter((u) => u.role === 'instructor' && has(u) && !u.permissions.includes(KEY) && ['standard', 'editor'].includes(presetOf([...u.permissions, KEY])))
+    .map((u) => row(u, [...u.permissions, KEY]));
 }

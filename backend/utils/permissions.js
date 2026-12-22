@@ -28,6 +28,7 @@ export const PERMISSION_GROUPS = Object.freeze([
       { key: 'students.view', label: 'View roster and progress' },
       { key: 'students.approve', label: 'Approve or reject student requests' },
       { key: 'students.export', label: 'Export CSV' },
+      { key: 'students.exportGrades', label: 'Export grades', help: 'Download the gradebook of your own sections as Excel or CSV.' },
       { key: 'students.password', label: 'Manage section password' },
     ],
   },
@@ -59,7 +60,7 @@ export const PERMISSION_KEYS = Object.freeze(PERMISSION_GROUPS.flatMap((group) =
 
 export const PRESETS = Object.freeze({
   standard: { label: 'Standard instructor', keys: PERMISSION_KEYS },
-  editor: { label: 'Course editor', keys: ['content.view', 'content.edit', 'content.games', 'content.create', 'content.publish', 'content.organize', 'content.missions', 'students.view', 'reports.dashboard', 'reports.leaderboard'] },
+  editor: { label: 'Course editor', keys: ['content.view', 'content.edit', 'content.games', 'content.create', 'content.publish', 'content.organize', 'content.missions', 'students.view', 'students.exportGrades', 'reports.dashboard', 'reports.leaderboard'] },
   readonly: { label: 'Read only', keys: ['content.view', 'students.view', 'reports.dashboard', 'reports.leaderboard'] },
 });
 
