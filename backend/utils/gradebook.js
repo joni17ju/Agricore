@@ -12,7 +12,7 @@ import { Section, Term } from '../models/index.js';
 import { httpError } from './http.js';
 import { formatSectionLabel, withBatchName } from './sectionLabel.js';
 import { INACTIVE_DAYS, PASS_MARK, STATUS, plural } from './studentStatus.js';
-import { analyzeClass, average, countedStudents, instructorSections, loadPublishedCourse, normalizeQuery } from './classDashboard.js';
+import { analyzeClass, average, countedStudents, filterRows, instructorSections, loadPublishedCourse, normalizeQuery, searchRows } from './classDashboard.js';
 import { moduleScore } from './studentPerformance.js';
 
 export const REMARKS = Object.freeze({
@@ -116,7 +116,9 @@ export async function buildGrades(viewer, raw = {}, now = new Date()) {
   if (filters.moduleId && !course.modulesById.has(filters.moduleId)) filters.moduleId = null;
   const modules = filters.moduleId ? course.modules.filter((m) => String(m._id) === filters.moduleId) : course.modules;
   const students = await countedStudents(sections.map((s) => s._id));
-  const { rows } = await analyzeClass({ students, sections, course, moduleId: filters.moduleId, range: filters.range, now });
+  const { rows: all } = await analyzeClass({ students, sections, course, moduleId: filters.moduleId, range: filters.range, now });
+  // The Student Performance filters (status, score group, search) narrow the rows the same way.
+  const rows = searchRows(filterRows(all, filters), filters.q);
   const grades = sortGrades(rows.map((r) => gradeRowOf(r, course, modules)));
   const batch = filters.batchId ? terms.find((t) => String(t._id) === filters.batchId) : null;
   const chosen = filters.sectionId ? sections[0] : null;

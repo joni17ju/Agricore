@@ -31,8 +31,8 @@ export async function downloadAdminReport({ type, format, filters }) {
 
 /** Instructor export (own sections only, checked on the server). */
 export async function downloadInstructorReport({ type, format, filters = {}, studentId }) {
-  const { section = '', module = '', range = 'all', status = '', q = '' } = filters;
-  const params = { type, format, section: section || 'all', module, range: range === 'all' ? '' : range, status, q, id: studentId };
+  const { section = '', module = '', range = 'all', status = '', bucket = '', q = '' } = filters;
+  const params = { type, format, section: section || 'all', module, range: range === 'all' ? '' : range, status, bucket, q, id: studentId };
   const file = await api.downloadNamed('/instructor/reports/export', params);
   saveBlob(file, `AgriCore_${type}.${format}`);
 }

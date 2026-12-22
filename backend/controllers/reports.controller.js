@@ -2,7 +2,8 @@ import { actorOf, logActivity } from '../utils/contentHistory.js';
 import { httpError } from '../utils/http.js';
 import { buildAdminReports } from '../utils/adminReports.js';
 import { buildGrades, sectionSummary } from '../utils/gradebook.js';
-import { FORMATS, buildReportFile, exportFileName } from '../utils/reportExport.js';
+import { FORMATS, buildReportFile, buildStudentFile, exportFileName, studentModuleRows } from '../utils/reportExport.js';
+import { studentForViewer } from '../utils/studentDetail.js';
 
 const TYPE_LABELS = { gradebook: 'gradebook', progress: 'progress summary per section', students: 'student list', student: 'student report' };
 const FORMAT_LABELS = { xlsx: 'Excel', csv: 'CSV' };
@@ -38,10 +39,10 @@ export function sendFile(res, file, name) {
 }
 
 /** Builds, logs and sends a gradebook, progress or student list export for the viewer's scope. */
-export async function sendGradeExport(req, res, types) {
-  const { type, format } = readExportKind(req.query, types);
+export async function sendGradeExport(req, res, types, query = req.query) {
+  const { type, format } = readExportKind(query, types);
   const now = new Date();
-  const data = await buildGrades(req.user, req.query, now);
+  const data = await buildGrades(req.user, query, now);
   data.summary = sectionSummary(data.sections, data.grades);
   const by = actorOf(req.user).name;
   const file = await buildReportFile({ type, format, data, by, now });
@@ -66,3 +67,32 @@ export async function adminReportExport(req, res) {
   await sendGradeExport(req, res, ['gradebook', 'progress', 'students']);
 }
 
+
+/**
+ * GET /api/instructor/reports/export?type=gradebook|students|student&format=xlsx|csv&section=<id or all>
+ *   &module=&range=&status=&q=&id=<student id, for type=student>
+ * An instructor gets only the sections assigned to them ("all" means all of their sections); a
+ * section or student outside them is a 403. The administrator may use it too (every section).
+ */
+export async function instructorReportExport(req, res) {
+  const { type, format } = readExportKind(req.query, ['gradebook', 'students', 'student']);
+  const query = { ...req.query, section: req.query.section === 'all' ? '' : req.query.section };
+  if (type !== 'student') {
+    await sendGradeExport(req, res, ['gradebook', 'students'], query);
+    return;
+  }
+  if (!/^[a-f0-9]{24}$/i.test(String(req.query.id ?? ''))) throw httpError(400, 'Choose a student.');
+  const student = await studentForViewer(req.user, req.query.id);
+  if (!student.sectionId) throw httpError(403, 'You can only export students in your own sections.');
+  const now = new Date();
+  const data = await buildGrades(req.user, { section: String(student.sectionId) }, now);
+  const grade = data.grades.find((g) => g.id === String(student._id));
+  const row = data.rows.find((r) => String(r.student._id) === String(student._id));
+  if (!grade || !row) throw httpError(404, 'This student has no report yet.');
+  const by = actorOf(req.user).name;
+  const modules = studentModuleRows(row, grade, data.course);
+  const file = await buildStudentFile({ format, grade, modules, by, now });
+  const name = exportFileName({ type, format, section: `${grade.lastName} ${grade.firstName}`, batch: grade.batch, now });
+  await logExport(req.user, { type, format, rowCount: 1, sections: [{ section: grade.section }], filters: { student: grade.id } });
+  sendFile(res, file, name);
+}

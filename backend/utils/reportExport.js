@@ -332,3 +332,77 @@ export async function buildReportFile({ type, format, data, by, now = new Date()
   addNotesSheet(wb);
   return { body: Buffer.from(await wb.xlsx.writeBuffer()), rowCount, contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
 }
+
+/* ---------- One student's report ---------- */
+
+export const STUDENT_REPORT_COLUMNS = [
+  { header: 'Module', kind: 'text', get: (r) => r.module },
+  { header: 'Module title', kind: 'name', get: (r) => r.title },
+  { header: 'Module score', kind: 'score', get: (r) => scoreOrBlank(r.score) },
+  { header: 'Lessons finished', kind: 'text', get: (r) => `${r.lessonsDone} of ${r.lessonsTotal}` },
+  { header: 'Levels passed', kind: 'text', get: (r) => `${r.levelsPassed} of ${r.levelsTotal}` },
+  { header: 'Status', kind: 'text', get: (r) => r.status },
+];
+
+const CSV_STUDENT_COLUMNS = [
+  { header: 'Last name', get: (r) => r.grade.lastName },
+  { header: 'First name', get: (r) => r.grade.firstName },
+  { header: 'Section', get: (r) => r.grade.section },
+  { header: 'Batch (A.Y.)', get: (r) => r.grade.batch },
+  { header: 'Module', get: (r) => r.module },
+  { header: 'Module title', get: (r) => r.title },
+  { header: 'Module score', get: (r) => scoreOrBlank(r.score) },
+  { header: 'Lessons finished', get: (r) => r.lessonsDone },
+  { header: 'Lessons total', get: (r) => r.lessonsTotal },
+  { header: 'Levels passed', get: (r) => r.levelsPassed },
+  { header: 'Levels total', get: (r) => r.levelsTotal },
+  { header: 'Missions average', get: (r) => scoreOrBlank(r.grade.missionsAverage) },
+  { header: 'Overall average', get: (r) => scoreOrBlank(r.grade.overall) },
+  { header: 'Total XP', get: (r) => r.grade.xp ?? 0 },
+  { header: 'Completion %', get: (r) => r.grade.completion ?? 0 },
+  { header: 'Remarks', get: (r) => r.grade.remarks },
+  { header: 'Last active', get: (r) => manilaDay(r.grade.lastActiveAt) },
+];
+
+/** The module rows of one student, from the analysis row (published modules only). */
+export function studentModuleRows(row, grade, course) {
+  return course.modules.map((m) => {
+    const state = row.chain.modules.find((x) => x.moduleId === String(m._id)) ?? {};
+    const done = state.completedLessons ?? 0;
+    const total = state.totalLessons ?? 0;
+    const status = state.isCleared ? 'Cleared' : done === 0 && !grade.scores[String(m._id)] ? 'Not started' : 'In progress';
+    return {
+      module: `Module ${m.moduleNumber}`,
+      title: m.title,
+      score: grade.scores[String(m._id)] ?? null,
+      lessonsDone: done,
+      lessonsTotal: total,
+      levelsPassed: state.passedLevels ?? 0,
+      levelsTotal: state.totalLevels ?? 0,
+      status,
+      grade,
+    };
+  });
+}
+
+/** One student's report: a profile block, then one row per module (Excel), or module rows (CSV). */
+export async function buildStudentFile({ format, grade, modules, by, now = new Date() }) {
+  if (format === 'csv') return { body: toCsv(CSV_STUDENT_COLUMNS, modules), rowCount: 1, contentType: 'text/csv; charset=utf-8' };
+  const wb = newWorkbook(by);
+  const stamp = manilaStamp(now);
+  const lines = titleLines({ title: 'AgriCore Student Report', batch: grade.batch || 'No batch', section: grade.section, by, now });
+  addTableSheet(wb, { name: 'Student report', titleLines: [...lines, '', ...profileLines(grade)], columns: STUDENT_REPORT_COLUMNS, rows: modules, freezeCols: 0, stamp });
+  addNotesSheet(wb);
+  return { body: Buffer.from(await wb.xlsx.writeBuffer()), rowCount: 1, contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
+}
+
+function profileLines(g) {
+  const value = (v, suffix = '') => (v === null || v === undefined ? 'None yet' : `${v}${suffix}`);
+  return [
+    `Student: ${g.lastName}, ${g.firstName}`,
+    `Email: ${g.email || 'None'}`,
+    `Overall average: ${value(g.overall)} | Missions average: ${value(g.missionsAverage)} | Pass mark: ${PASS_MARK}`,
+    `Total XP: ${(g.xp ?? 0).toLocaleString('en-US')} | Completion: ${value(g.completion, '%')}`,
+    `Remarks: ${g.remarks} | Last active: ${manilaDay(g.lastActiveAt) || 'Never'}`,
+  ];
+}

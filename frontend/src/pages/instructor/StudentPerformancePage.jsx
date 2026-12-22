@@ -13,6 +13,9 @@ import StudentDetailDrawer, { useStudentDrawer } from '../../components/instruct
 import { PERFORMANCE_KEYS, performanceTiles, readFilters } from '../../components/instructor/performance/performanceText.js';
 import { downloadPerformanceCsv, getStudentPerformancePage } from '../../services/studentPerformanceService.js';
 import { detailContext } from '../../services/studentDetailService.js';
+import { downloadInstructorReport } from '../../services/reportsService.js';
+import { can } from '../../utils/contentPermission.js';
+import ExportMenu, { ExportLocked } from '../../components/reports/ExportMenu.jsx';
 import '../../components/instructor/dashboard/classDashboard.css';
 import '../../components/instructor/performance/performance.css';
 
@@ -77,7 +80,11 @@ export default function StudentPerformancePage() {
         onRefresh={reload}
         onExport={exportCsv}
         canExport={Boolean(data?.table.total)}
-      />
+      >
+        {can(user, 'students.exportGrades')
+          ? <ExportMenu count={data?.table.total ?? 0} disabled={!data?.table.total} onDownload={(format) => downloadInstructorReport({ type: 'gradebook', format, filters })} />
+          : <ExportLocked />}
+      </DashboardHeader>
 
       {!data ? <DashboardSkeleton /> : data.options.sections.length === 0 ? (
         <section className="card card--padded cd-empty-page">

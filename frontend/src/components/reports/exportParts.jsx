@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Button from '../common/Button.jsx';
 import Icon from '../common/Icon.jsx';
+import './exportMenu.css';
 
 export const PRIVACY_NOTE = 'This file has student information. Keep it private.';
 export const SHEETS_HELP = 'How to open in Google Sheets: download the Excel file, upload it to Google Drive and open it with Google Sheets. Or in Google Sheets choose File, Import, Upload and pick the CSV.';

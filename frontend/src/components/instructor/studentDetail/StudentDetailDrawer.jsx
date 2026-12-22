@@ -7,6 +7,9 @@ import StudentAvatar from '../../common/StudentAvatar.jsx';
 import Button, { IconButton } from '../../common/Button.jsx';
 import { useAsync } from '../../../hooks/useAsync.js';
 import { useAuth } from '../../../context/AuthContext.jsx';
+import { can } from '../../../utils/contentPermission.js';
+import { ExportLocked } from '../../reports/ExportMenu.jsx';
+import StudentReportButtons from '../../reports/StudentReportButtons.jsx';
 import { useToast } from '../../../context/ToastContext.jsx';
 import { getStudentDetail, sendStudentReminder } from '../../../services/studentDetailService.js';
 import { StatusChip } from '../dashboard/DashboardChrome.jsx';
@@ -276,6 +279,11 @@ export default function StudentDetailDrawer({ studentId, context = { list: 'dash
                   ))}
                 </ol>
               )}
+            </section>
+
+            <section aria-labelledby="sd-report">
+              <h3 id="sd-report">Download student report</h3>
+              {can(user, 'students.exportGrades') ? <StudentReportButtons studentId={s.id} name={s.name} /> : <ExportLocked />}
             </section>
 
             {reminderNote && <p className={`sd-reminder-note sd-reminder-note--${reminderNote.tone}`} role="status">{reminderNote.text}</p>}

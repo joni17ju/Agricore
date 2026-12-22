@@ -819,9 +819,12 @@ async function pageList(models) {
   const panelStudent = await User.findOne({ role: 'student', status: 'active', sectionId: { $in: ownSections } }).sort({ lastName: 1 });
   // The administrator (program head): made here only for the check, in the in-memory database.
   const admin = await User.create({ role: 'admin', firstName: 'Program', lastName: 'Head', email: 'program.head@example.test', passwordHash: 'x', status: 'active', emailVerified: true });
+  // A Read only instructor in the same sections: Student Performance shows the locked export hint.
+  const lockedInstructor = await User.create({ role: 'instructor', firstName: 'Read', lastName: 'Only', email: 'read.only@example.test', passwordHash: 'x', status: 'active', emailVerified: true, assignedSectionIds: ownSections, permissions: ['content.view', 'students.view', 'reports.dashboard', 'reports.leaderboard'] });
   const S = 'student';
   const I = 'instructor';
   const A = 'admin';
+  const L = 'locked';
   const stepEditorPages = draftLesson ? await stepEditorPageList(models, draftLesson, `/admin/course-content/${m1._id}/lessons/${draftLesson._id}`, A) : [];
   const list = [
     { name: 'landing', path: '/' },
@@ -848,6 +851,9 @@ async function pageList(models) {
     { name: 'instructor-dashboard', path: '/instructor', as: I, dashboard: true, extraViewports: ['1366x768'] },
     { name: 'student-panel', path: `/instructor?student=${panelStudent?._id}`, as: I, panel: true, extraViewports: ['1366x768'] },
     { name: 'student-performance', path: '/instructor/performance', as: I, performance: true, extraViewports: ['1366x768'] },
+    { name: 'student-performance-export', path: '/instructor/performance', as: I, action: 'export-menu', extraViewports: ['1366x768'] },
+    { name: 'student-performance-locked', path: '/instructor/performance', as: L, action: 'export-locked', extraViewports: ['1366x768'] },
+    { name: 'student-performance-report', path: `/instructor/performance?student=${panelStudent?._id}`, as: I, panel: true, action: 'panel-report', extraViewports: ['1366x768'] },
     { name: 'sections', path: '/instructor/sections', as: I },
     { name: 'roster', path: '/instructor/roster', as: I },
     { name: 'requests', path: '/instructor/requests', as: I },
@@ -889,7 +895,7 @@ async function pageList(models) {
     { name: 'admin-settings', path: '/admin/settings', as: A },
   ];
   const { issueToken } = await import('../middleware/auth.js');
-  const tokens = { [S]: issueToken(student), [I]: issueToken(await User.findById(instructor._id)), [A]: issueToken(admin) };
+  const tokens = { [S]: issueToken(student), [I]: issueToken(await User.findById(instructor._id)), [A]: issueToken(admin), [L]: issueToken(lockedInstructor) };
   return { list: list.filter((p) => !onlyPages || onlyPages.some((o) => p.name.startsWith(o))), tokens };
 }
 
@@ -941,6 +947,22 @@ async function act(tab, action) {
     if (what === 'blocks') await editor("ed.chain().focus('start').insertNewBlock('objectives').run();");
     if (what === 'usage') await tab.evaluate(() => document.querySelector('.syllabus-usage__info')?.click());
     await wait(500);
+  }
+  if (action === 'export-menu') {
+    // Student Performance: the Export split button, then its arrow (a menu, or a bottom sheet on phones).
+    await tab.waitForSelector('.ex__more:not([disabled])', { timeout: 15000 }).catch(() => {});
+    await tab.evaluate(() => document.querySelector('.ex__more')?.click());
+    await tab.waitForSelector('.ex-menu, .ex-sheet', { timeout: 8000 }).catch(() => {});
+    await wait(400);
+  }
+  if (action === 'export-locked') {
+    await tab.waitForSelector('.ex-locked', { timeout: 15000 }).catch(() => {});
+  }
+  if (action === 'panel-report') {
+    // The student panel: scroll to "Download student report".
+    await tab.waitForSelector('#sd-report', { timeout: 15000 }).catch(() => {});
+    await tab.evaluate(() => document.querySelector('#sd-report')?.scrollIntoView({ block: 'center' }));
+    await wait(300);
   }
   if (action === 'reports-panel') {
     // Reports > Progress per section: a section row opens the side panel with its students.

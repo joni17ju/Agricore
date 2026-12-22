@@ -229,3 +229,89 @@ describe('admin Reports and export', () => {
     }
   });
 });
+
+describe('instructor export', () => {
+  let ctx;
+  let data;
+  before(async () => {
+    ctx = await startTestServer();
+    data = await seedClass(ctx);
+  });
+  after(async () => { await ctx?.stop(); });
+  const path = (q) => `/instructor/reports/export?${q}`;
+  const csvAs = (q, who = 'teachA') => readCsv(ctx.base, path(q), data.fx.tokens[who]);
+
+  test('only the instructor\'s own sections; "all" means all of theirs', async () => {
+    const res = await csvAs('type=gradebook&format=csv&section=all');
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-disposition'), /AgriCore_Gradebook_MySections_/);
+    assert.match(res.body, /Reyes/);
+    assert.doesNotMatch(res.body, /Cruz, Jr\./, 'section B is not theirs');
+    const lines = res.body.trim().split('\r\n');
+    assert.equal(lines.length, 1 + 3, 'header and three students of BSA 1-A');
+  });
+
+  test('a section or student outside their sections is refused', async () => {
+    assert.equal((await csvAs(`type=gradebook&format=csv&section=${data.fx.sectionB._id}`)).status, 403);
+    assert.equal((await csvAs(`type=student&format=csv&id=${data.formula._id}`)).status, 403);
+    assert.equal((await csvAs('type=student&format=csv&id=nope')).status, 400);
+    assert.equal((await csvAs('type=progress&format=csv')).status, 400, 'admin only type');
+  });
+
+  test('missing permission: 403; students: 403; admin: every section', async () => {
+    const { User } = ctx.models;
+    await User.updateOne({ _id: data.fx.teachA._id }, { $set: { permissions: ['content.view', 'students.view', 'reports.dashboard', 'reports.leaderboard'] } });
+    const denied = await csvAs('type=gradebook&format=csv&section=all');
+    assert.equal(denied.status, 403);
+    await User.updateOne({ _id: data.fx.teachA._id }, { $unset: { permissions: 1 } });
+    assert.equal((await csvAs('type=gradebook&format=csv', 'ana')).status, 403);
+    const admin = await csvAs('type=gradebook&format=csv&section=all', 'admin');
+    assert.equal(admin.status, 200);
+    assert.match(admin.body, /Cruz, Jr\./);
+  });
+
+  test('the same numbers in the admin and instructor exports and on Student Performance', async () => {
+    const perf = await ctx.call('GET', '/performance', { token: data.fx.tokens.teachA });
+    const mine = await csvAs('type=gradebook&format=csv&section=all');
+    const admin = await readCsv(ctx.base, `/admin/reports/export?type=gradebook&format=csv&section=${data.fx.sectionA._id}`, data.fx.tokens.admin);
+    const strip = (text) => text.split('\r\n').map((l) => l.replace(/^\d+,/, ''));
+    assert.deepEqual(strip(mine.body), strip(admin.body));
+    const tala = perf.body.table.rows.find((r) => r.name.startsWith('Tala'));
+    const line = mine.body.split('\r\n').find((l) => l.includes('Reyes'));
+    assert.ok(line.includes(`,${tala.averageScore},${tala.xp},`), line);
+  });
+
+  test('filters follow Student Performance: status and search', async () => {
+    const help = await csvAs('type=gradebook&format=csv&section=all&status=needs-help');
+    assert.equal(help.body.trim().split('\r\n').length, 3, 'Lito (low score) and Quinn (never started, account 60 days old)');
+    assert.match(help.body, /Bautista/);
+    assert.match(help.body, /Abad/);
+    const search = await csvAs('type=students&format=csv&section=all&q=tala');
+    assert.equal(search.body.trim().split('\r\n').length, 2);
+  });
+
+  test('one student report, in Excel and CSV, logged', async () => {
+    const before = await ctx.models.ActivityLog.countDocuments({ entityType: 'report' });
+    const file = await readBinary(ctx.base, path(`type=student&format=xlsx&id=${data.top._id}`), data.fx.tokens.teachA);
+    assert.equal(file.status, 200);
+    assert.match(file.headers.get('content-disposition'), /AgriCore_StudentReport_Reyes-Tala_/);
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(file.buffer);
+    const ws = wb.getWorksheet('Student report');
+    assert.equal(ws.getCell('A1').value, 'AgriCore Student Report');
+    const text = ws.getSheetValues().flat().map(String).join(' ');
+    assert.match(text, /Student: Reyes, Tala/);
+    assert.match(text, /Remarks: Passed/);
+    assert.match(text, /Module 1/);
+    assert.match(text, /92\.5/);
+    const csv = await csvAs(`type=student&format=csv&id=${data.top._id}`);
+    assert.equal(csv.status, 200);
+    assert.ok(csv.body.startsWith('﻿Last name,First name,Section'));
+    assert.equal(csv.body.trim().split('\r\n').length, 1 + 2, 'one row per module');
+    const log = await ctx.models.ActivityLog.find({ entityType: 'report' }).sort({ at: -1 }).lean();
+    assert.equal(log.length, before + 2);
+    assert.equal(log[0].details.type, 'student');
+    assert.deepEqual(log[0].details.sections, ['BSA 1-A']);
+    assert.equal(log[0].actorName, 'TeachA Tester');
+  });
+});

@@ -1,0 +1,34 @@
+/* Export parts shared by admin Reports and the instructor pages. */
+.rp-privacy { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning-fg); font-weight: 600; }
+.rp-privacy svg { flex: none; margin-top: 3px; }
+.rp-error { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; color: var(--danger-fg); }
+
+/* The Export split button */
+.ex { position: relative; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px var(--space-2); }
+.ex__split { display: inline-flex; }
+.ex__split .ex__main { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.ex__split .ex__more { min-width: 44px; padding-inline: 10px; border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 1px solid rgba(var(--white-rgb), 0.45); }
+.ex__count { order: -1; color: var(--text-muted); font-size: var(--text-sm); white-space: nowrap; }
+.ex > .rp-error { flex-basis: 100%; }
+.ex-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; display: flex; flex-direction: column; width: min(320px, calc(100vw - 32px)); padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-lg); }
+.ex-menu__item { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.ex-menu__item:hover, .ex-menu__item:focus-visible { background: var(--green-50); color: var(--green-800); outline: none; }
+.ex-menu__item:disabled { opacity: 0.6; cursor: wait; }
+.ex-menu__help, .ex-menu__privacy { display: flex; gap: 6px; margin: var(--space-2) var(--space-2) 0; color: var(--text-muted); font-size: var(--text-sm); }
+.ex-menu__help svg, .ex-menu__privacy svg { flex: none; margin-top: 3px; }
+.ex-menu__privacy { color: var(--warning-fg); font-weight: 600; }
+.ex-sheet__list { display: flex; flex-direction: column; }
+.ex-locked { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 6px 10px; border-radius: var(--radius-full); background: var(--gray-100); color: var(--text-muted); font-size: var(--text-sm); }
+.ex-locked svg { flex: none; }
+.ex .rp-error { justify-content: flex-end; font-size: var(--text-sm); }
+@media (max-width: 560px) {
+  .ex { flex-direction: column; align-items: stretch; width: 100%; }
+  .ex__split .ex__main { flex: 1; }
+  .ex__count { order: 0; text-align: center; }
+}
+
+/* Student panel: Download student report */
+.ex-student { display: flex; flex-direction: column; gap: var(--space-2); }
+.ex-student__line { margin: 0; color: var(--text-muted); }
+.ex-student__buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--space-2); }
+.ex-student__buttons .btn { justify-content: center; }
