@@ -7,7 +7,7 @@ import Button from '../../components/common/Button.jsx';
 import Card from '../../components/common/Card.jsx';
 import Modal, { ConfirmDialog } from '../../components/common/Modal.jsx';
 import { TextInput } from '../../components/common/Form.jsx';
-import { ErrorState, LoadingState, PageHeader, StatusPill } from '../../components/common/Display.jsx';
+import { EmptyState, ErrorState, LoadingState, PageHeader, StatusPill } from '../../components/common/Display.jsx';
 import LessonDocument from '../../components/common/lesson/LessonDocument.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { createBatch, getSnapshot, getSnapshotLesson, getSnapshotModule, listBatchSections, listTerms, makeBatchCurrent, renameTerm } from '../../services/termService.js';
@@ -239,6 +239,7 @@ export default function BatchesPage() {
         </form>
       </Card>
       <Card title="All batches" icon="clock">
+        {years.length === 0 && <EmptyState icon="layers" title="No batches yet" message="Create your first batch above. Sections and students belong to a batch." />}
         <ul className="terms-list">
           {years.map((t) => <BatchRow key={t._id} year={t} onView={setViewing} onRenamed={load} onMakeCurrent={setConfirm} />)}
         </ul>
