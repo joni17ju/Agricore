@@ -91,7 +91,8 @@ export function levelHeatmap(rows, course, modules) {
   }));
 }
 
-const moduleScore = (row, course, moduleId) => average([...bestByMission(row.scopedAttempts.filter((a) => inModuleOf(course, a.missionId, moduleId))).values()].map((a) => a.score));
+/** A student's module score: the average of the best score on each mission level of the module (blank when not started). */
+export const moduleScore = (row, course, moduleId) => average([...bestByMission(row.scopedAttempts.filter((a) => inModuleOf(course, a.missionId, moduleId))).values()].map((a) => a.score));
 
 /** Average score by module; with every section chosen, one bar per section as well. */
 export function scoresByModule(rows, course, modules, sections) {

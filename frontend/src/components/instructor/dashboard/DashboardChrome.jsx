@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Button from '../../common/Button.jsx';
 import Icon from '../../common/Icon.jsx';
@@ -29,7 +29,7 @@ export function StatusChip({ status, label }) {
 
 /** "Class Dashboard" header: subtitle, refreshed time, refresh and a small menu. */
 export function DashboardHeader({
-  refreshedAt, isRefreshing, onRefresh, onExport, onHelp, canExport,
+  refreshedAt, isRefreshing, onRefresh, onExport, onHelp, canExport, updatedText = null, children = null,
   title = 'Class Dashboard', subtitle = 'How your students are doing in Principles of Crop Protection I', helpLabel = 'How to read this dashboard',
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -56,19 +56,20 @@ export function DashboardHeader({
         <p className="cd-header__subtitle">{subtitle}</p>
       </div>
       <div className="cd-header__tools">
-        <span className="cd-header__time" aria-live="polite">{isRefreshing ? 'Refreshing…' : time && `Data refreshed at ${time}`}</span>
+        <span className="cd-header__time" aria-live="polite">{isRefreshing ? 'Refreshing…' : updatedText ?? (time && `Data refreshed at ${time}`)}</span>
         <Button variant="secondary" size="sm" className="btn-touch" icon="refresh" onClick={onRefresh} disabled={isRefreshing}>Refresh</Button>
-        <div className="cd-menu" ref={menuRef}>
+        {children}
+        {(onExport || onHelp) && <div className="cd-menu" ref={menuRef}>
           <Button variant="secondary" size="sm" className="btn-touch" icon="menu" aria-haspopup="true" aria-expanded={menuOpen} aria-controls={menuId} onClick={() => setMenuOpen((v) => !v)}>
             More
           </Button>
           {menuOpen && (
             <div className="cd-menu__list" id={menuId} role="group" aria-label="More actions">
-              <button type="button" onClick={pick(onExport)} disabled={!canExport}><Icon name="file" size={16} /> Export CSV</button>
+              {onExport && <button type="button" onClick={pick(onExport)} disabled={!canExport}><Icon name="file" size={16} /> Export CSV</button>}
               {onHelp && <button type="button" onClick={pick(onHelp)}><Icon name="help" size={16} /> {helpLabel}</button>}
             </div>
           )}
-        </div>
+        </div>}
       </div>
     </header>
   );
@@ -151,7 +152,7 @@ export function HowToRead({ open, onClose }) {
   );
 }
 
-function FilterFields({ options, filters, onChange, idPrefix }) {
+function FilterFields({ options, filters, onChange, idPrefix, fields = null }) {
   const field = (key, label, items, icon) => (
     <label className="cd-filter" htmlFor={`${idPrefix}-${key}`}>
       <span className="cd-filter__label"><Icon name={icon} size={14} /> {label}</span>
@@ -160,6 +161,8 @@ function FilterFields({ options, filters, onChange, idPrefix }) {
       </select>
     </label>
   );
+  // A page may pass its own fields: [{ key, label, icon, items: [{ value, label }] }].
+  if (fields) return <>{fields.map((f) => <Fragment key={f.key}>{field(f.key, f.label, f.items, f.icon)}</Fragment>)}</>;
   return (
     <>
       {field('section', 'Section', [{ value: '', label: 'All sections' }, ...options.sections.map((s) => ({ value: s.id, label: s.label }))], 'layers')}
@@ -171,13 +174,13 @@ function FilterFields({ options, filters, onChange, idPrefix }) {
 }
 
 /** The filter row; on phones one "Filters" button that opens a bottom sheet. */
-export function FilterBar({ options, filters, onChange, onReset, sheetDescription = 'Choose what the dashboard shows.' }) {
+export function FilterBar({ options, filters, onChange, onReset, sheetDescription = 'Choose what the dashboard shows.', fields = null, activeCount = null }) {
   const [sheetOpen, setSheetOpen] = useState(false);
-  const count = activeFilterCount(filters);
+  const count = activeCount ?? activeFilterCount(filters);
   return (
     <section className="cd-filters" aria-label="Filters">
       <div className="cd-filters__row">
-        <FilterFields options={options} filters={filters} onChange={onChange} idPrefix="cd-f" />
+        <FilterFields options={options} filters={filters} onChange={onChange} idPrefix="cd-f" fields={fields} />
         {count > 0 && <Button variant="ghost" size="sm" className="btn-touch cd-filters__reset" onClick={onReset}>Clear filters</Button>}
       </div>
       <div className="cd-filters__phone">
@@ -194,7 +197,7 @@ export function FilterBar({ options, filters, onChange, onReset, sheetDescriptio
         footer={<Button className="btn-touch" onClick={() => setSheetOpen(false)}>Show results</Button>}
       >
         <div className="cd-sheet">
-          <FilterFields options={options} filters={filters} onChange={onChange} idPrefix="cd-s" />
+          <FilterFields options={options} filters={filters} onChange={onChange} idPrefix="cd-s" fields={fields} />
         </div>
       </Modal>
     </section>

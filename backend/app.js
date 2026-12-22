@@ -34,6 +34,8 @@ export function createApp({ corsOrigins = process.env.CORS_ORIGINS ?? 'http://lo
         return callback(error);
       },
       credentials: true,
+      // The export file name (set by the server) must be readable by the page.
+      exposedHeaders: ['Content-Disposition'],
       // Lets browsers reuse the preflight for ten minutes instead of asking
       // again before every authenticated request.
       maxAge: 600,

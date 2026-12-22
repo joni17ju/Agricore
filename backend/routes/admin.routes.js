@@ -1,13 +1,14 @@
 import { Router } from 'express';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
 import {
-  activity, approveInstructor, dashboard, assignInstructor, changeRole, exportReport, getSettings, listAllSections, listInstructors,
-  overview, rejectInstructor, reports, resetAccess, saveSettings, setInstructorStatus,
+  activity, approveInstructor, dashboard, assignInstructor, changeRole, getSettings, listAllSections, listInstructors,
+  overview, rejectInstructor, resetAccess, saveSettings, setInstructorStatus,
 } from '../controllers/admin.controller.js';
 import {
   approveStudent, bulkStudents, listStudents, moveStudent, permissionCatalog, rejectStudent, removeStudent, resetStudentAccess,
   setInstructorPermissions, setStudentStatus,
 } from '../controllers/adminPeople.controller.js';
+import { adminReportExport, adminReports } from '../controllers/reports.controller.js';
 
 const router = Router();
 /** Everything here is for the administrator (program head) only. */
@@ -35,6 +36,6 @@ router.get('/admin/sections', ...admin, listAllSections);
 router.put('/admin/sections/:id/instructor', ...admin, assignInstructor);
 router.get('/admin/settings', ...admin, getSettings);
 router.put('/admin/settings', ...admin, saveSettings);
-router.get('/admin/reports', ...admin, reports);
-router.get('/admin/reports/export', ...admin, exportReport);
+router.get('/admin/reports', ...admin, adminReports);
+router.get('/admin/reports/export', ...admin, adminReportExport);
 export default router;

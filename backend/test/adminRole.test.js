@@ -32,7 +32,7 @@ describe('administrator role', () => {
   describe('route matrix', () => {
     const adminRoutes = [
       ['GET', '/admin/overview'], ['GET', '/admin/activity'], ['GET', '/admin/instructors'], ['GET', '/admin/sections'],
-      ['GET', '/admin/settings'], ['GET', '/admin/reports'], ['GET', '/admin/reports/export?type=sections'],
+      ['GET', '/admin/settings'], ['GET', '/admin/reports'], ['GET', '/admin/reports/export?type=progress&format=csv'],
       ['GET', '/terms'], ['GET', '/game-settings/sections'],
       ['GET', '/syllabus-versions'], ['POST', '/sections'],
     ];
@@ -258,7 +258,7 @@ describe('administrator role', () => {
       assert.equal(o.body.counts.students, 3);
       assert.equal(o.body.counts.sections, 2);
       await ctx.models.Section.updateOne({ _id: fx.sectionA._id }, { $set: { sectionName: '=HYPERLINK("x")' } });
-      const csv = await as('admin', 'GET', '/admin/reports/export?type=sections');
+      const csv = await as('admin', 'GET', '/admin/reports/export?type=progress&format=csv');
       assert.equal(csv.status, 200);
       assert.match(csv.body, /'=HYPERLINK/);
     });

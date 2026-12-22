@@ -197,7 +197,7 @@ async function request(path, { method = 'GET', body, responseType = 'json', head
 
   if (response.status === 204) return null;
 
-  const text = response.ok && responseType === 'blob' ? '' : await response.text();
+  const text = response.ok && (responseType === 'blob' || responseType === 'file') ? '' : await response.text();
   let data = null;
   if (text) {
     try {
@@ -230,6 +230,11 @@ async function request(path, { method = 'GET', body, responseType = 'json', head
   }
 
   if (responseType === 'blob') return response.blob();
+  if (responseType === 'file') {
+    // The file and the name the server gave it (Content-Disposition), for exports.
+    const name = /filename="([^"]+)"/.exec(response.headers.get('Content-Disposition') ?? '')?.[1] ?? null;
+    return { blob: await response.blob(), filename: name };
+  }
   return data;
 }
 
@@ -260,4 +265,6 @@ export const api = {
   downloadPdf: (path) => request(path, { method: 'GET', responseType: 'blob' }),
   // Any file download (a CSV export, for example), with the sign-in token.
   downloadFile: (path, params) => request(`${path}${query(params)}`, { method: 'GET', responseType: 'blob' }),
+  // A file with the name the server chose: { blob, filename }.
+  downloadNamed: (path, params) => request(`${path}${query(params)}`, { method: 'GET', responseType: 'file' }),
 };

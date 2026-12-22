@@ -89,10 +89,9 @@ describe('promote a student to administrator', () => {
     assert.equal(overview.body.counts.students, 2, 'Ben and Cara only');
     assert.equal(overview.body.counts.activeThisWeek, 1, 'only Ben played');
     const reports = await admin('GET', '/admin/reports');
-    assert.equal(reports.body.leaderboard.some((r) => /Ana/.test(r.name)), false);
-    assert.equal(reports.body.leaderboard[0].totalXP, 50);
-    assert.equal(reports.body.modules[0].completions, 2, 'Ana lesson completion is not counted');
-    const csv = await ctx.call('GET', '/admin/reports/export?type=leaderboard', { token: fx.tokens.admin });
+    assert.equal(reports.status, 200);
+    assert.equal(reports.body.gradebook.rows.some((r) => /Ana/.test(r.firstName)), false);
+    const csv = await ctx.call('GET', '/admin/reports/export?type=gradebook&format=csv', { token: fx.tokens.admin });
     assert.doesNotMatch(JSON.stringify(csv.body), /Ana/);
     const board = await ctx.call('GET', `/leaderboard?sectionId=${fx.sectionA._id}`, { token: fx.tokens.teachA });
     assert.doesNotMatch(JSON.stringify(board.body), /Ana/);

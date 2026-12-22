@@ -880,7 +880,11 @@ async function pageList(models) {
     { name: 'admin-sections', path: '/admin/sections', as: A, extraViewports: ['1366x768'] },
     { name: 'admin-sections-edit', path: '/admin/sections', as: A, action: 'section-edit', extraViewports: ['1366x768'] },
     { name: 'admin-performance', path: '/admin/performance', as: A, performance: true },
-    { name: 'admin-reports', path: '/admin/reports', as: A },
+    { name: 'admin-reports', path: '/admin/reports', as: A, extraViewports: ['1366x768'] },
+    { name: 'admin-reports-grades', path: '/admin/reports?tab=grades', as: A, extraViewports: ['1366x768'] },
+    { name: 'admin-reports-sections', path: '/admin/reports?tab=sections', as: A, extraViewports: ['1366x768'] },
+    { name: 'admin-reports-panel', path: '/admin/reports?tab=sections', as: A, action: 'reports-panel', extraViewports: ['1366x768'] },
+    { name: 'admin-reports-exports', path: '/admin/reports?tab=exports', as: A, extraViewports: ['1366x768'] },
     { name: 'admin-activity', path: '/admin/activity', as: A },
     { name: 'admin-settings', path: '/admin/settings', as: A },
   ];
@@ -936,6 +940,13 @@ async function act(tab, action) {
     if (what === 'picture') await editor("ed.chain().focus('start').insertPicture({ src: '/images/lessons/module-1/w02-fig1-world-population-top-20-countries.jpg', alt: 'A table of countries' }).run();");
     if (what === 'blocks') await editor("ed.chain().focus('start').insertNewBlock('objectives').run();");
     if (what === 'usage') await tab.evaluate(() => document.querySelector('.syllabus-usage__info')?.click());
+    await wait(500);
+  }
+  if (action === 'reports-panel') {
+    // Reports > Progress per section: a section row opens the side panel with its students.
+    await tab.waitForSelector('.rp-open', { timeout: 15000 }).catch(() => {});
+    await tab.evaluate(() => document.querySelector('.rp-open')?.click());
+    await tab.waitForSelector('.rp-panel', { timeout: 8000 }).catch(() => {});
     await wait(500);
   }
   if (action === 'section-edit') {

@@ -18,6 +18,7 @@ const TYPES = [
   { value: 'section', label: 'Sections' },
   { value: 'user', label: 'Accounts and roles' },
   { value: 'settings', label: 'System settings' },
+  { value: 'report', label: 'Exports' },
 ];
 
 /** "all" and the old "everything" both mean no filter; an unknown value also shows All. */
