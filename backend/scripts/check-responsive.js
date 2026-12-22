@@ -856,7 +856,7 @@ async function pageList(models) {
     { name: 'instructor-lesson-editor', path: `/instructor/course-content/${m1._id}/lessons/${l1._id}`, as: I, docEditor: true },
     // The administrator's pages, and their hidden login.
     { name: 'admin-login', path: '/admin/login' },
-    { name: 'admin-overview', path: '/admin', as: A },
+    { name: 'admin-overview', path: '/admin', as: A, extraViewports: ['1366x768'] },
     { name: 'course-content-admin', path: '/admin/course-content', as: A },
     { name: 'module-editor', path: `/admin/course-content/${m1._id}`, as: A },
     { name: 'lesson-editor', path: `/admin/course-content/${m1._id}/lessons/${l1._id}`, as: A, docEditor: true, extraViewports: ['1366x768'] },
@@ -872,7 +872,7 @@ async function pageList(models) {
     { name: 'lesson-editor-preview', path: `/admin/course-content/${m1._id}/lessons/${l1._id}`, as: A, stepBar: true, extraViewports: ['1366x768'] },
     { name: 'history-panel', path: `/admin/course-content/${m1._id}`, as: A, action: 'history' },
     { name: 'game-settings', path: '/admin/game-settings', as: A },
-    { name: 'admin-school-years', path: '/admin/school-years', as: A },
+    { name: 'admin-school-years', path: '/admin/school-years', as: A, extraViewports: ['1366x768'] },
     { name: 'admin-instructors', path: '/admin/instructors', as: A, extraViewports: ['1366x768'] },
     { name: 'admin-instructors-access', path: '/admin/instructors', as: A, action: 'manage-access', extraViewports: ['1366x768'] },
     { name: 'admin-students', path: '/admin/students', as: A, extraViewports: ['1366x768'] },

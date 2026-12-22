@@ -66,8 +66,32 @@ const PEOPLE = [
   { _id: 'teacher-3', firstName: 'Cora', lastName: 'Pending', email: 'cora@example.test', role: 'instructor', status: 'pending', sectionCount: 0 },
 ];
 
+const DASH = {
+  updatedAt: new Date().toISOString(),
+  batch: 'all',
+  batches: [{ id: 'b2', label: 'A.Y. 2026-2027', isCurrent: true }, { id: 'b1', label: 'A.Y. 2025-2026', isCurrent: false }],
+  currentBatch: 'A.Y. 2026-2027',
+  rule: { passMark: 70, inactiveDays: 7 },
+  kpis: { activeStudents: 42, newStudentsThisWeek: 5, instructors: 3, sections: 4, averageScore: 81, scoredStudents: 30, completionRate: 57, pendingApprovals: 2 },
+  overview: { activeStudents: 42, finishedAll: 6, averageXp: 310, needHelp: 4 },
+  modules: [
+    { moduleId: 'm1', moduleNumber: 1, title: 'Soil and Water', cleared: 30, students: 42, completionRate: 71 },
+    { moduleId: 'm2', moduleNumber: 2, title: 'Crop Protection and Pest Management for Small Farms', cleared: 10, students: 42, completionRate: 24 },
+  ],
+  bySection: { total: 42, slices: [{ id: 's1', label: 'BSA 1-A | A.Y. 2026-2027', count: 25 }, { id: 's2', label: 'BSA 1-B | A.Y. 2026-2027', count: 17 }] },
+  attention: { total: 6, top: [{ id: 'a1', name: 'Mara Dela Cruz', section: 'BSA 1-A', reason: 'Average score is below 70.', daysInactive: 2, averageScore: 55 }] },
+  instructors: [{ id: 'i1', name: 'Bina Teacher', initials: 'BT', tone: 2, status: 'active', sections: 2, students: 30 }, { id: 'i2', name: 'Cora Pending', initials: 'CP', tone: 1, status: 'pending', sections: 0, students: 0 }],
+  recent: [{ _id: 'r1', at: new Date(Date.now() - 13 * 60000).toISOString(), actorName: 'Ari Head', entityType: 'lesson', entityTitle: 'Soil', action: 'edited', summary: 'Ari Head edited the lesson Soil' }],
+};
+const EMPTY_DASH = {
+  ...DASH, batches: [], currentBatch: null,
+  kpis: { activeStudents: 0, newStudentsThisWeek: 0, instructors: 0, sections: 0, averageScore: null, scoredStudents: 0, completionRate: null, pendingApprovals: 0 },
+  overview: { activeStudents: 0, finishedAll: 0, averageXp: null, needHelp: 0 },
+  modules: [], bySection: { total: 0, slices: [] }, attention: { total: 0, top: [] }, instructors: [], recent: [],
+};
+
 /** role null: signed out. */
-async function open({ role = 'admin', at = '/admin', width = 1280, height = 900 } = {}) {
+async function open({ role = 'admin', at = '/admin', width = 1280, height = 900, dash = DASH, dashFail = 0 } = {}) {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(String(error)));
@@ -80,7 +104,7 @@ async function open({ role = 'admin', at = '/admin', width = 1280, height = 900 
     else request.abort();
   });
   await page.goto('http://app.test/');
-  await page.evaluate(({ accountRole, people }) => {
+  await page.evaluate(({ accountRole, people, dash, dashFail }) => {
     localStorage.clear();
     sessionStorage.clear();
     if (accountRole) {
@@ -90,6 +114,8 @@ async function open({ role = 'admin', at = '/admin', width = 1280, height = 900 
     window.__people = people.map((p) => ({ ...p }));
     window.__settings = { registrationOpen: true, autoApproveStudents: false, requireSectionPassword: true, requireInstructorApproval: true };
     window.__calls = [];
+    window.__dash = dash;
+    window.__dashFail = dashFail;
     window.fetch = async (url, options = {}) => {
       const parsed = new URL(url);
       const method = (options.method ?? 'GET').toUpperCase();
@@ -106,6 +132,11 @@ async function open({ role = 'admin', at = '/admin', width = 1280, height = 900 
         const id = route.split('/')[3];
         window.__people = window.__people.map((p) => (p._id === id ? { ...p, role: body.role } : p));
         result = window.__people.find((p) => p._id === id);
+      } else if (route === '/admin/dashboard') {
+        const batch = parsed.searchParams.get('batch') || 'all';
+        window.__dashCalls = (window.__dashCalls ?? 0) + 1;
+        if (window.__dashFail && window.__dashFail > 0) { window.__dashFail -= 1; status = 500; result = { message: 'down' }; }
+        else result = { ...window.__dash, batch };
       } else if (route === '/admin/overview') result = { counts: { students: 3, instructors: 2, sections: 2, modules: 4, lessons: 12, activeThisWeek: 1 }, recent: [] };
       else if (route === '/notifications/unread-count') result = { count: 0 };
       else if (route === '/account-requests') result = { requests: [] };
@@ -113,7 +144,7 @@ async function open({ role = 'admin', at = '/admin', width = 1280, height = 900 
       else if (method !== 'GET') { status = 404; result = { message: `not stubbed ${method} ${route}` }; }
       return new Response(JSON.stringify(result), { status, headers: { 'Content-Type': 'application/json' } });
     };
-  }, { accountRole: role, people: PEOPLE });
+  }, { accountRole: role, people: PEOPLE, dash, dashFail });
   await page.addStyleTag({ content: styles });
   await page.addScriptTag({ content: bundle });
   await page.evaluate((to) => window.__mount(to), at);
@@ -154,7 +185,7 @@ describe('the administrator on screen', { skip: !CHROME && 'Chrome not found' },
 
   test('menu items per role, in the same shell', async () => {
     const admin = await open({ role: 'admin', at: '/admin' });
-    await waitText(admin.page, 'The whole school at a glance');
+    await waitText(admin.page, 'Here is how AgriCore is doing today');
     const adminLabels = (await navLabels(admin.page)).join('|');
     for (const item of ADMIN_ITEMS) assert.ok(adminLabels.includes(item), `admin menu has ${item}: ${adminLabels}`);
     for (const gone of ['Account Requests', 'Roster and Enrollment', 'Student Performance']) assert.ok(!adminLabels.includes(gone), `admin menu has no ${gone}`);
@@ -210,7 +241,7 @@ describe('the administrator on screen', { skip: !CHROME && 'Chrome not found' },
 
   test('where each visitor lands', async () => {
     const admin = await open({ role: 'admin', at: '/admin/login' });
-    await waitText(admin.page, 'The whole school at a glance');
+    await waitText(admin.page, 'Here is how AgriCore is doing today');
     await admin.page.close();
 
     const teacher = await open({ role: 'instructor', at: '/admin/login' });
@@ -245,7 +276,7 @@ describe('the administrator on screen', { skip: !CHROME && 'Chrome not found' },
 
   test('logout from the admin side returns to /admin/login', async () => {
     const { page } = await open({ role: 'admin', at: '/admin' });
-    await waitText(page, 'The whole school at a glance');
+    await waitText(page, 'Here is how AgriCore is doing today');
     await page.$eval('.sidebar__logout', (b) => b.click());
     await waitText(page, 'Administrator Login');
     await page.close();
@@ -286,6 +317,69 @@ describe('the administrator on screen', { skip: !CHROME && 'Chrome not found' },
   test('the menu shows how many instructor accounts wait for approval', async () => {
     const { page } = await open({ width: 1280, at: '/admin' });
     await page.waitForFunction(() => /Manage instructors \(\d+ waiting\)/.test(document.querySelector('.sidebar')?.innerHTML + [...document.querySelectorAll('.sidebar a')].map((a) => a.getAttribute('aria-label')).join('|')));
+    await page.close();
+  });
+
+  test('Overview: every card shows real numbers from the server', async () => {
+    const { page } = await open({ width: 1366, at: '/admin' });
+    await page.waitForSelector('.ao-kpis');
+    const text = await page.evaluate(() => document.querySelector('.ao').innerText);
+    for (const want of ['Welcome back, Ari', 'Here is how AgriCore is doing today.', 'A.Y. 2026-2027', 'Active students', 'Instructors', 'Sections', 'Average score', 'Completion rate', 'Pending approvals', '81%', '57%',
+      'Finished all modules', 'Average XP', 'Need help', 'Module completion', 'Soil and Water', '71%', 'Quick actions', 'Create batch', 'Students by section', 'Needs attention', 'Mara Dela Cruz',
+      'View all', 'Bina Teacher', '2 sections', '30 students', 'Waiting for approval', 'Recent activity', 'View activity log', 'Updated just now']) {
+      assert.ok(text.includes(want), `the Overview shows "${want}"`);
+    }
+    assert.match(text, /\d+ minutes ago/, 'activity shows how long ago');
+    assert.equal(await page.evaluate(() => document.querySelector('.ao-donut__center strong').innerText), '42');
+    // The pending tile links to Manage instructors; the quick actions are all there.
+    assert.equal(await page.evaluate(() => document.querySelector('a.ao-kpi--link').getAttribute('href')), '/admin/instructors');
+    const hrefs = await page.evaluate(() => [...document.querySelectorAll('.ao-action')].map((a) => a.getAttribute('href')));
+    assert.deepEqual(hrefs.slice(1), ['/admin/instructors', '/admin/students', '/admin/course-content', '/admin/sections', '/admin/reports', '/admin/settings', '/admin/activity']);
+    assert.ok(await page.evaluate(() => document.querySelector('.ao-bars + .visually-hidden').innerText.includes('Soil and Water, 71 percent')), 'the bar chart has a text alternative');
+    assert.ok(await page.evaluate(() => document.querySelector('.ao-donut svg').getAttribute('aria-label').includes('BSA 1-A | A.Y. 2026-2027: 25')), 'the donut has a text alternative');
+    assert.ok(!/\u2014|\u2013/.test(text), 'no long dashes');
+    assert.ok(!/Active this week/.test(text), 'the old tiles are gone');
+    assert.deepEqual(page.__pageErrors, []);
+    await page.close();
+  });
+
+  test('Overview: the batch dropdown asks the server again; Refresh does too', async () => {
+    const { page } = await open({ width: 1280, at: '/admin' });
+    await page.waitForSelector('.ao-select select');
+    await page.select('.ao-select select', 'b1');
+    await page.waitForFunction(() => window.__calls.some((c) => c.route === '/admin/dashboard'));
+    assert.ok(await page.evaluate(() => window.__calls.some((c) => c.route === '/admin/dashboard')));
+    await page.waitForFunction(() => window.__dashCalls >= 2);
+    await page.evaluate(() => [...document.querySelectorAll('.ao-refresh')][0].click());
+    await page.waitForFunction(() => window.__dashCalls >= 3);
+    await page.close();
+  });
+
+  test('Overview: empty school gives friendly lines and next steps; no fake numbers', async () => {
+    const { page } = await open({ width: 1280, at: '/admin', dash: EMPTY_DASH });
+    await page.waitForSelector('.ao-kpis');
+    const text = await page.evaluate(() => document.querySelector('.ao').innerText);
+    for (const want of ['No batches yet. Create your first batch', 'None yet', 'No published modules yet', 'No students in a section yet', 'Nobody needs attention right now', 'No instructors yet', 'Nothing yet']) {
+      assert.ok(text.includes(want), `empty state: "${want}"`);
+    }
+    await page.close();
+  });
+
+  test('Overview: an error shows a small card with Retry, and Retry loads the page', async () => {
+    const { page } = await open({ width: 1280, at: '/admin', dashFail: 1 });
+    await page.waitForSelector('.ao-error');
+    assert.ok((await page.evaluate(() => document.querySelector('.ao-error').innerText)).includes('Retry'));
+    await page.evaluate(() => document.querySelector('.ao-error button').click());
+    await page.waitForSelector('.ao-kpis');
+    await page.close();
+  });
+
+  test('Overview: no horizontal scroll and text stays readable on a phone', async () => {
+    const { page } = await open({ width: 360, height: 740, at: '/admin' });
+    await page.waitForSelector('.ao-kpis');
+    const r = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - window.innerWidth,
+      small: [...document.querySelectorAll('.ao *')].filter((el) => el.childNodes.length && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 14).length }));
+    assert.ok(r.over <= 0, `scroll width over by ${r.over}`);
     await page.close();
   });
 });

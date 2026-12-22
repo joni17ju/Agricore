@@ -5,6 +5,7 @@ import { getSystemSettings } from '../utils/systemSettings.js';
 import { approveTeacherRequest } from '../utils/teacherRequest.js';
 import { permissionsOf, presetOf } from '../utils/permissions.js';
 import { emailResetCode } from './adminPeople.controller.js';
+import { buildAdminDashboard } from '../utils/adminDashboard.js';
 import { batchNamesOf, sectionLabelById } from '../utils/sectionLabel.js';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -32,6 +33,11 @@ export async function overview(req, res) {
     counts: { students, instructors, admins, sections, modules, lessons, activeThisWeek: active.length },
     recent: recent.map(activityRow),
   });
+}
+
+/** GET /api/admin/dashboard?batch=<id|all>: the numbers on the Overview page (read only). */
+export async function dashboard(req, res) {
+  res.json(await buildAdminDashboard({ batch: String(req.query.batch ?? 'all') }));
 }
 
 const activityRow = (a) => ({ _id: a._id, at: a.at, actorName: a.actorName, actorRole: a.actorRole, entityType: a.entityType, entityTitle: a.entityTitle, action: a.action, summary: a.summary });

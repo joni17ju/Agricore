@@ -37,3 +37,4 @@ export const REPORT_TYPES = Object.freeze(['sections', 'modules', 'leaderboard']
 
 /** Downloads one report as a CSV file (the request carries the sign-in token). */
 export const downloadReport = (type) => downloadCsv(`/admin/reports/export?type=${encodeURIComponent(type)}`, `agricore-${type}`);
+export const getDashboard = (batch = 'all') => api.get(`/admin/dashboard${batch && batch !== 'all' ? `?batch=${encodeURIComponent(batch)}` : ''}`);

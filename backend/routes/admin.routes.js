@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
 import {
-  activity, approveInstructor, assignInstructor, changeRole, exportReport, getSettings, listAllSections, listInstructors,
+  activity, approveInstructor, dashboard, assignInstructor, changeRole, exportReport, getSettings, listAllSections, listInstructors,
   overview, rejectInstructor, reports, resetAccess, saveSettings, setInstructorStatus,
 } from '../controllers/admin.controller.js';
 import {
@@ -13,6 +13,7 @@ const router = Router();
 /** Everything here is for the administrator (program head) only. */
 const admin = [requireAuth, requireAdmin];
 router.get('/admin/overview', ...admin, overview);
+router.get('/admin/dashboard', ...admin, dashboard);
 router.get('/admin/activity', ...admin, activity);
 router.get('/admin/instructors', ...admin, listInstructors);
 router.post('/admin/instructors/:id/approve', ...admin, approveInstructor);
