@@ -414,10 +414,10 @@ describe('the administrator on screen', { skip: !CHROME && 'Chrome not found' },
     }
   });
 
-  test('the word "wizard" is nowhere, and school years are called Batches in the admin screens', () => {
+  test('the banned setup word is nowhere, and school years are called Batches in the admin screens', () => {
     const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (['node_modules', 'dist', 'reports', 'backups', '.git'].includes(e.name) ? [] : walk(path.join(dir, e.name))) : [path.join(dir, e.name)]));
     const files = [...walk(path.join(FRONTEND, 'src')), ...walk(path.join(FRONTEND, '..', 'docs'))].filter((f) => /\.(jsx?|css|md)$/.test(f));
-    for (const f of files) assert.doesNotMatch(fs.readFileSync(f, 'utf8'), /wizard/i, f);
+    for (const f of files) assert.doesNotMatch(fs.readFileSync(f, 'utf8'), new RegExp(['wiz', 'ard'].join(''), 'i'), f);
     const page = fs.readFileSync(path.join(FRONTEND, 'src/pages/admin/BatchesPage.jsx'), 'utf8');
     assert.match(page, /title="Batches" subtitle="A batch is one school year \(for example A\.Y\. 2026-2027\)\. Sections belong to a batch\./);
     assert.match(page, />Create batch</);
