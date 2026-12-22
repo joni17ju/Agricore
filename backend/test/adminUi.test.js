@@ -136,7 +136,7 @@ async function open({ role = 'admin', at = '/admin', width = 1280, height = 900,
         const batch = parsed.searchParams.get('batch') || 'all';
         window.__dashCalls = (window.__dashCalls ?? 0) + 1;
         if (window.__dashFail && window.__dashFail > 0) { window.__dashFail -= 1; status = 500; result = { message: 'down' }; }
-        else result = { ...window.__dash, batch };
+        else result = { ...window.__dash, batch, updatedAt: new Date().toISOString() };
       } else if (route === '/admin/overview') result = { counts: { students: 3, instructors: 2, sections: 2, modules: 4, lessons: 12, activeThisWeek: 1 }, recent: [] };
       else if (route === '/notifications/unread-count') result = { count: 0 };
       else if (route === '/account-requests') result = { requests: [] };
