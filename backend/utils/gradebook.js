@@ -8,9 +8,8 @@
  * from instructorSections); the administrator gets every section. Never a password, hash, token
  * or section code.
  */
-import { Section, Term } from '../models/index.js';
+import { Term } from '../models/index.js';
 import { httpError } from './http.js';
-import { formatSectionLabel, withBatchName } from './sectionLabel.js';
 import { INACTIVE_DAYS, PASS_MARK, STATUS, plural } from './studentStatus.js';
 import { analyzeClass, average, countedStudents, filterRows, instructorSections, loadPublishedCourse, normalizeQuery, searchRows } from './classDashboard.js';
 import { moduleScore } from './studentPerformance.js';
@@ -157,12 +156,4 @@ export function sectionSummary(sections, grades) {
       totalXP: mine.reduce((sum, g) => sum + (g.xp ?? 0), 0),
     };
   }).sort((a, b) => a.section.localeCompare(b.section, 'en', { numeric: true }));
-}
-
-/** The plain label a file title uses for one section ("BSA 1-A | A.Y. 2026-2027"). */
-export const sectionTitle = (s) => formatSectionLabel({ sectionName: sectionDisplayName(s.sectionName), schoolYear: s.schoolYear });
-
-/** Sections with the batch name, for a list of ids (used by the single student report). */
-export async function sectionsWithBatch(ids) {
-  return withBatchName(await Section.find({ _id: { $in: ids } }).select('sectionName termId').lean());
 }

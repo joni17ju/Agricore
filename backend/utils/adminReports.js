@@ -6,6 +6,7 @@
 import { PASS_MARK, SCORE_BUCKETS, STATUS, scoreBucketOf } from './studentStatus.js';
 import { average, percent } from './classDashboard.js';
 import { scoreTrend } from './studentPerformance.js';
+import { formatSectionLabel } from './sectionLabel.js';
 import { REMARKS, buildGrades, sectionDisplayName, sectionSummary } from './gradebook.js';
 
 /** The status chip of a section row. */
@@ -38,7 +39,7 @@ export async function buildAdminReports(viewer, raw = {}, now = new Date()) {
     batches: terms.map((t) => ({ id: String(t._id), name: t.name, isCurrent: Boolean(t.isCurrent) })),
     sections: ownSections
       .filter((s) => !filters.batchId || termOf(s) === filters.batchId)
-      .map((s) => ({ id: String(s._id), name: sectionDisplayName(s.sectionName), batch: s.schoolYear ?? '' }))
+      .map((s) => ({ id: String(s._id), name: sectionDisplayName(s.sectionName), batch: s.schoolYear ?? '', label: formatSectionLabel({ sectionName: sectionDisplayName(s.sectionName), schoolYear: s.schoolYear }) }))
       .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true })),
     modules: course.modules.map((m) => ({ id: String(m._id), name: `Module ${m.moduleNumber}`, title: m.title })),
   };

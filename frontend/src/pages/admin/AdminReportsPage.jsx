@@ -77,7 +77,7 @@ export default function AdminReportsPage() {
 
   const fields = data && [
     { key: 'batch', label: 'Batch', icon: 'clock', items: [{ value: '', label: 'All batches' }, ...data.options.batches.map((b) => ({ value: b.id, label: b.isCurrent ? `${b.name} (current)` : b.name }))] },
-    { key: 'section', label: 'Section', icon: 'layers', items: [{ value: '', label: 'All sections' }, ...data.options.sections.map((s) => ({ value: s.id, label: s.batch && !state.batch ? `${s.name} | ${s.batch}` : s.name }))] },
+    { key: 'section', label: 'Section', icon: 'layers', items: [{ value: '', label: 'All sections' }, ...data.options.sections.map((s) => ({ value: s.id, label: state.batch ? s.name : s.label }))] },
     { key: 'module', label: 'Module', icon: 'book', items: [{ value: '', label: 'All modules' }, ...data.options.modules.map((m) => ({ value: m.id, label: `${m.name}: ${m.title}` }))] },
     { key: 'range', label: 'Time', icon: 'clock', items: RANGES },
   ];
