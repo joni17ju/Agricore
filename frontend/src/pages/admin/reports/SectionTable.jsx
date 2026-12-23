@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import BatchBadge from '../../../components/common/BatchBadge.jsx';
 import Icon from '../../../components/common/Icon.jsx';
-import Modal from '../../../components/common/Modal.jsx';
 import { PASS_MARK } from '../../../utils/studentStatus.js';
-import { RemarksChip, ScoreChip } from './GradesTable.jsx';
+import { ScoreChip } from './GradesTable.jsx';
+import SectionPanel from './SectionPanel.jsx';
 import { students } from './reportsText.js';
 
 const COLUMNS = [
@@ -28,31 +28,8 @@ function sorted(rows, sort, dir) {
   });
 }
 
-/** The students of one section, in a side panel. */
-function SectionPanel({ section, rows, onClose }) {
-  const mine = rows.filter((r) => r.sectionId === section?.id);
-  return (
-    <Modal isOpen={Boolean(section)} onClose={onClose} placement="drawer" title={section?.section ?? ''} description={section ? `${students(section.students)} | ${section.batch || 'No batch'}` : ''} className="rp-panel">
-      {mine.length === 0 ? <p className="cd-empty"><Icon name="users" size={20} /> No students in this section yet.</p> : (
-        <ul className="rp-panel__list">
-          {mine.map((r) => (
-            <li key={r.id} className="rp-panel__row">
-              <div className="rp-panel__who">
-                <strong>{r.lastName}, {r.firstName}</strong>
-                <span className="text-muted">{r.completion}% done | {(r.xp ?? 0).toLocaleString()} XP</span>
-              </div>
-              <ScoreChip value={r.overall} label="Overall average" />
-              <RemarksChip value={r.remarks} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </Modal>
-  );
-}
-
 /** The "Progress per section" tab: a sortable table with search and "Hide empty sections". */
-export default function SectionTable({ sections, gradeRows }) {
+export default function SectionTable({ sections, gradeRows, filters }) {
   const [q, setQ] = useState('');
   const [hideEmpty, setHideEmpty] = useState(true);
   const [sort, setSort] = useState('section');
@@ -124,7 +101,7 @@ export default function SectionTable({ sections, gradeRows }) {
           </table>
         </div>
       )}
-      <SectionPanel section={open} rows={gradeRows} onClose={() => setOpen(null)} />
+      <SectionPanel section={open} rows={gradeRows} filters={filters} onClose={() => setOpen(null)} />
     </section>
   );
 }

@@ -129,7 +129,7 @@ export default function AdminReportsPage() {
                   onExport={<Button variant="secondary" size="sm" className="btn-touch" icon="save" onClick={() => setState({ tab: 'exports' })}>Export</Button>}
                 />
               )}
-              {state.tab === 'sections' && <SectionTable sections={data.sections} gradeRows={data.gradebook.rows} />}
+              {state.tab === 'sections' && <SectionTable sections={data.sections} gradeRows={data.gradebook.rows} filters={filters} />}
               {state.tab === 'exports' && <ExportCenter filters={filters} count={data.kpis.students} scopeText={scopeText} />}
             </div>
           </div>

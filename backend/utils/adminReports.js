@@ -4,7 +4,7 @@
  * Performance agree. Only real students (role student) and published modules are counted.
  */
 import { PASS_MARK, SCORE_BUCKETS, STATUS, scoreBucketOf } from './studentStatus.js';
-import { average, percent } from './classDashboard.js';
+import { avatarColorOf, average, initialsOf, percent, withAvatars } from './classDashboard.js';
 import { scoreTrend } from './studentPerformance.js';
 import { formatSectionLabel } from './sectionLabel.js';
 import { REMARKS, buildGrades, sectionDisplayName, sectionSummary } from './gradebook.js';
@@ -43,6 +43,9 @@ export async function buildAdminReports(viewer, raw = {}, now = new Date()) {
       .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true })),
     modules: course.modules.map((m) => ({ id: String(m._id), name: `Module ${m.moduleNumber}`, title: m.title })),
   };
+  // Profile circles for the section panel: initials, a stable color, and the photo path when there is one.
+  const avatars = new Map((await withAvatars(rows)).map((r) => [String(r.student._id), r.avatar]));
+  const byId = new Map(rows.map((r) => [String(r.student._id), r.student]));
   return {
     refreshedAt: now.toISOString(),
     filters: { batch: filters.batchId, section: filters.sectionId, module: filters.moduleId, range: filters.range },
@@ -55,7 +58,7 @@ export async function buildAdminReports(viewer, raw = {}, now = new Date()) {
     gradebook: {
       modules: modules.map((m) => ({ id: String(m._id), label: `M${m.moduleNumber}`, title: m.title })),
       rows: grades.map((g) => ({
-        id: g.id, no: g.no, lastName: g.lastName, firstName: g.firstName, sectionId: g.sectionId, section: g.section, batch: g.batch,
+        id: g.id, no: g.no, lastName: g.lastName, firstName: g.firstName, email: g.email, initials: initialsOf(byId.get(g.id)), avatarColor: avatarColorOf(g.id), avatar: avatars.get(g.id) ?? null, sectionId: g.sectionId, section: g.section, batch: g.batch,
         scores: g.scores, missionsAverage: g.missionsAverage, overall: g.overall, xp: g.xp, completion: g.completion, remarks: g.remarks, lastActiveAt: g.lastActiveAt,
       })),
     },

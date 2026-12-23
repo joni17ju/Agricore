@@ -890,6 +890,7 @@ async function pageList(models) {
     { name: 'admin-reports-grades', path: '/admin/reports?tab=grades', as: A, extraViewports: ['1366x768'] },
     { name: 'admin-reports-sections', path: '/admin/reports?tab=sections', as: A, extraViewports: ['1366x768'] },
     { name: 'admin-reports-panel', path: '/admin/reports?tab=sections', as: A, action: 'reports-panel', extraViewports: ['1366x768'] },
+    { name: 'admin-reports-panel-filter', path: '/admin/reports?tab=sections', as: A, action: 'reports-panel-filter', extraViewports: ['1366x768'] },
     { name: 'admin-reports-exports', path: '/admin/reports?tab=exports', as: A, extraViewports: ['1366x768'] },
     { name: 'admin-activity', path: '/admin/activity', as: A },
     { name: 'admin-settings', path: '/admin/settings', as: A },
@@ -968,7 +969,16 @@ async function act(tab, action) {
     // Reports > Progress per section: a section row opens the side panel with its students.
     await tab.waitForSelector('.rp-open', { timeout: 15000 }).catch(() => {});
     await tab.evaluate(() => document.querySelector('.rp-open')?.click());
-    await tab.waitForSelector('.rp-panel', { timeout: 8000 }).catch(() => {});
+    await tab.waitForSelector('.sp-panel', { timeout: 8000 }).catch(() => {});
+    await wait(500);
+  }
+  if (action === 'reports-panel-filter') {
+    // The section panel with a search and a status chip chosen.
+    await tab.waitForSelector('.rp-open', { timeout: 15000 }).catch(() => {});
+    await tab.evaluate(() => document.querySelector('.rp-open')?.click());
+    await tab.waitForSelector('.sp-panel .sp-chip', { timeout: 8000 }).catch(() => {});
+    await tab.evaluate(() => [...document.querySelectorAll('.sp-chip')].find((b) => /Passed/.test(b.innerText))?.click());
+    await tab.type('.sp-search input', 'a').catch(() => {});
     await wait(500);
   }
   if (action === 'section-edit') {
