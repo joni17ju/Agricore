@@ -4,7 +4,6 @@ import Icon from '../../components/common/Icon.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { getDashboard } from '../../services/adminService.js';
-import { timeAgo } from '../../utils/timeAgo.js';
 import {
   InstructorList, KpiRow, NeedsAttention, OverviewCard, OverviewSkeleton, QuickActions, SectionDonut, Timeline, WelcomeBanner,
 } from './overview/OverviewCards.jsx';
@@ -38,7 +37,7 @@ export default function AdminOverviewPage() {
   }, []);
 
   useEffect(() => { load(batch); }, [batch, load]);
-  // Keep "Updated 2 minutes ago" true while the page stays open.
+  // Keep the Recent activity times ("13 minutes ago") true while the page stays open.
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 30000);
     return () => window.clearInterval(id);
@@ -47,7 +46,6 @@ export default function AdminOverviewPage() {
   const refresh = (
     <>
       <Button className="touch-44 ao-refresh" variant="secondary" size="sm" icon="refresh" onClick={() => load(batch)} isLoading={busy && Boolean(data)}>Refresh</Button>
-      {data && <span className="ao-updated" role="status">Updated {timeAgo(data.updatedAt, now)}</span>}
     </>
   );
 

@@ -326,13 +326,24 @@ describe('the administrator on screen', { skip: !CHROME && 'Chrome not found' },
     const text = await page.evaluate(() => document.querySelector('.ao').innerText);
     for (const want of ['Welcome back, Ari', 'Here is how AgriCore is doing today.', 'A.Y. 2026-2027', 'Active students', 'Instructors', 'Sections', 'Average score', 'Completion rate', 'Pending approvals', '81%', '57%',
       'Finished all modules', 'Average XP', 'Need help', 'Module completion', 'Soil and Water', '71%', 'Quick actions', 'Create batch', 'Students by section', 'Needs attention', 'Mara Dela Cruz',
-      'View all', 'Bina Teacher', '2 sections', '30 students', 'Waiting for approval', 'Recent activity', 'View activity log', 'Updated just now']) {
+      'View all', 'Bina Teacher', '2 sections', '30 students', 'Waiting for approval', 'Recent activity', 'View activity log']) {
       assert.ok(text.includes(want), `the Overview shows "${want}"`);
     }
     assert.match(text, /\d+ minutes ago/, 'activity shows how long ago');
     assert.equal(await page.evaluate(() => document.querySelector('.ao-donut__center strong').innerText), '42');
     // The pending tile links to Manage instructors; the quick actions are all there.
     assert.equal(await page.evaluate(() => document.querySelector('a.ao-kpi--link').getAttribute('href')), '/admin/instructors');
+    // The banner no longer says when it was updated; chips, dropdown and Refresh are one height.
+    const banner = await page.evaluate(() => document.querySelector('.ao-banner').innerText);
+    assert.ok(!/Updated/.test(banner), `no "Updated just now" in the banner: ${banner}`);
+    // Chips, dropdown and Refresh are one height (the page CSS is not loaded here, so read the rules).
+    const css = fs.readFileSync(path.join(FRONTEND, 'src/pages/admin/overview/adminOverview.css'), 'utf8');
+    assert.match(css, /\.ao-chip, \.ao-select \{ height: 44px; \}/);
+    assert.match(css, /\.ao-banner \.ao-refresh \{ height: 44px;/);
+    // The whole Pending tile is the link: no underline, an arrow in the corner.
+    assert.match(css, /\.ao-kpi--link, \.ao-kpi--link:hover, \.ao-kpi--link \* \{ text-decoration: none; \}/);
+    assert.ok(await page.evaluate(() => !!document.querySelector('a.ao-kpi--link .ao-kpi__go svg')), 'the Pending tile has an arrow icon');
+    assert.match(await page.evaluate(() => document.querySelector('a.ao-kpi--link .ao-badge').innerText), /^(\d+ waiting|All caught up)$/);
     const hrefs = await page.evaluate(() => [...document.querySelectorAll('.ao-action')].map((a) => a.getAttribute('href')));
     assert.deepEqual(hrefs.slice(1), ['/admin/instructors', '/admin/students', '/admin/course-content', '/admin/sections', '/admin/reports', '/admin/settings', '/admin/activity']);
     assert.ok(await page.evaluate(() => document.querySelector('.ao-bars + .visually-hidden').innerText.includes('Soil and Water, 71 percent')), 'the bar chart has a text alternative');

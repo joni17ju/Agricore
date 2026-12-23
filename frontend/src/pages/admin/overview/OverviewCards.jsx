@@ -67,10 +67,11 @@ export function KpiRow({ kpis }) {
       ))}
       <Link to="/admin/instructors" className={`ao-kpi ao-kpi--link ${pending ? 'ao-kpi--alert' : 'ao-kpi--rose'}`} aria-label={`Pending approvals: ${pending}. Open Manage instructors.`}>
         <span className="ao-kpi__icon" aria-hidden="true"><Icon name="user-plus" size={22} /></span>
+        <span className="ao-kpi__go" aria-hidden="true"><Icon name="arrow-right" size={18} /></span>
         <div className="ao-kpi__body">
           <strong className="ao-kpi__value">{pending}</strong>
           <span className="ao-kpi__label">Pending approvals</span>
-          <span className={`ao-badge ${pending ? 'ao-badge--alert' : ''}`}>{pending ? 'Instructors waiting' : 'All caught up'}</span>
+          <span className={`ao-badge ${pending ? 'ao-badge--alert' : ''}`}>{pending ? `${pending} waiting` : 'All caught up'}</span>
         </div>
       </Link>
     </section>
