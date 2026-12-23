@@ -878,7 +878,7 @@ async function pageList(models) {
     { name: 'lesson-editor-preview', path: `/admin/course-content/${m1._id}/lessons/${l1._id}`, as: A, stepBar: true, extraViewports: ['1366x768'] },
     { name: 'history-panel', path: `/admin/course-content/${m1._id}`, as: A, action: 'history' },
     { name: 'game-settings', path: '/admin/game-settings', as: A },
-    { name: 'admin-batches', path: '/admin/batches', as: A, extraViewports: ['1366x768'] },
+    { name: 'admin-batches', path: '/admin/batches', as: A, action: 'batches-list', extraViewports: ['1366x768'] },
     { name: 'admin-instructors', path: '/admin/instructors', as: A, extraViewports: ['1366x768'] },
     { name: 'admin-instructors-access', path: '/admin/instructors', as: A, action: 'manage-access', extraViewports: ['1366x768'] },
     { name: 'admin-students', path: '/admin/students', as: A, extraViewports: ['1366x768'] },
@@ -964,6 +964,15 @@ async function act(tab, action) {
     await tab.waitForSelector('#sd-report', { timeout: 15000 }).catch(() => {});
     await tab.evaluate(() => document.querySelector('#sd-report')?.scrollIntoView({ block: 'center' }));
     await wait(300);
+  }
+  if (action === 'batches-list') {
+    // Batches: the seed has none, so make one (in the throwaway database) to see a row with its buttons.
+    await tab.waitForSelector('.terms-start button[type="submit"]', { timeout: 15000 }).catch(() => {});
+    if (!(await tab.$('.terms-list__item'))) {
+      await tab.evaluate(() => document.querySelector('.terms-start button[type="submit"]')?.click());
+      await tab.waitForSelector('.terms-list__item', { timeout: 8000 }).catch(() => {});
+    }
+    await wait(600);
   }
   if (action === 'reports-panel') {
     // Reports > Progress per section: a section row opens the side panel with its students.

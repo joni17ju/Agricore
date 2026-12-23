@@ -30,7 +30,8 @@ export function Field({ label, hint, error, children, htmlFor, required }) {
  * A text input with its label, hint and error. Password fields get a show/hide
  * button; `revealed` and `onRevealedChange` control it from outside (so a
  * password and its confirm field show together), and `action` puts one more
- * button after the field (the section password's Generate).
+ * button after the field (the section password's Generate, or a form's one
+ * button, kept in the same row and at the same height as the field).
  */
 export function TextInput({ label, hint, error, required, className = '', type, 'aria-describedby': ownDescribedBy, revealed: shown, onRevealedChange, action = null, ...props }) {
   const id = useId();
@@ -69,7 +70,7 @@ export function TextInput({ label, hint, error, required, className = '', type, 
           </div>
           {action}
         </div>
-      ) : input}
+      ) : action ? <div className="field-row">{input}{action}</div> : input}
     </Field>
   );
 }

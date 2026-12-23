@@ -573,7 +573,7 @@
 .toast--error { background: var(--red-800); }
 .toast--info { background: var(--blue-800); }
 .toast span { flex: 1; }
-.toast__close { border: 0; background: transparent; color: rgba(var(--white-rgb), 0.7); display: grid; place-items: center; padding: 4px; border-radius: 6px; }
+.toast__close { border: 0; background: transparent; color: rgba(var(--white-rgb), 0.7); display: grid; place-items: center; width: 44px; height: 44px; flex: none; margin: -10px -10px -10px 0; padding: 0; border-radius: 8px; }
 .toast__close:hover { color: var(--white); background: rgba(var(--white-rgb), 0.12); }
 
 /* ───────── Misc ───────── */
@@ -819,6 +819,15 @@ body:has(.scroll-top.is-visible) .toast-region { bottom: calc(var(--space-4) + 4
 
 /* A password field with one more button after it (the section password's Generate). */
 .input-reveal__box { position: relative; }
+/* A field and its one button in a row, same height (48 px); on a phone the button goes below, full width. */
+.field-row { display: flex; align-items: stretch; gap: var(--space-2); min-width: 0; }
+.field-row > .input { flex: 1 1 auto; min-width: 0; min-height: 48px; }
+.field-row > .btn { flex: none; min-height: 48px; }
+@media (max-width: 560px) {
+  /* The hint stays right under the input; the button comes last, full width. */
+  .field:has(> .field-row) .field-row { display: contents; }
+  .field-row > .btn { order: 1; width: 100%; margin-top: var(--space-2); }
+}
 .input-reveal.has-action { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .input-reveal.has-action .input-reveal__box { flex: 1 1 180px; min-width: 0; }
 .input-generate {

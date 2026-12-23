@@ -145,17 +145,16 @@ function BatchRow({ year, onView, onRenamed, onMakeCurrent }) {
               {` · ${year.sections ?? 0} section${year.sections === 1 ? '' : 's'}`}
               {year.snapshot ? ` · ${year.snapshot.modules} module${year.snapshot.modules === 1 ? '' : 's'}, ${year.snapshot.lessons} lesson${year.snapshot.lessons === 1 ? '' : 's'} saved` : ''}
             </p>
+            {!year.snapshot && !upcoming && <p className="terms-list__note">{year.isCurrent ? 'The snapshot is saved when this batch ends.' : 'No snapshot.'}</p>}
           </>
         )}
       </div>
       {!editing && (
         <div className="terms-list__actions">
-          <Button className="touch-44" size="sm" variant="ghost" icon="edit" onClick={() => setEditing(true)} aria-label={`Rename ${year.name}`}>Rename</Button>
-          <Button className="touch-44" size="sm" variant="ghost" icon="users" onClick={() => setShowSections((v) => !v)} aria-expanded={showSections} aria-label={`Sections in ${year.name}`}>Sections</Button>
+          <Button className="touch-44" size="sm" variant="secondary" icon="edit" onClick={() => setEditing(true)} aria-label={`Rename ${year.name}`}>Rename</Button>
+          <Button className="touch-44" size="sm" variant="secondary" icon="users" onClick={() => setShowSections((v) => !v)} aria-expanded={showSections} aria-label={`Sections in ${year.name}`}>Sections</Button>
           {upcoming && <Button className="touch-44" size="sm" variant="secondary" icon="play" onClick={() => onMakeCurrent(year)}>Make current</Button>}
-          {year.snapshot
-            ? <Button className="touch-44" size="sm" variant="secondary" icon="eye" onClick={() => onView(year)}>View snapshot</Button>
-            : !upcoming && <span className="text-muted text-sm">{year.isCurrent ? 'The snapshot is saved when this batch ends.' : 'No snapshot.'}</span>}
+          {year.snapshot && <Button className="touch-44" size="sm" variant="secondary" icon="eye" onClick={() => onView(year)}>View snapshot</Button>}
         </div>
       )}
       {showSections && <div className="terms-list__sections"><BatchSections year={year} /></div>}
@@ -230,13 +229,27 @@ export default function BatchesPage() {
 
   return (
     <div className="page terms-page">
-      <PageHeader title="Batches" subtitle="A batch is one school year (for example A.Y. 2026-2027). Sections belong to a batch. Each batch keeps its sections and students, and a read only snapshot of the modules and lessons as they were when it ended. Modules are shared by every batch." />
+      <PageHeader title="Batches" subtitle="A batch is one school year (for example A.Y. 2026-2027). Sections belong to a batch." />
       <Card title="Create batch" icon="plus" id="create-batch">
-        <p className="text-muted">Create the batch ahead of time. Nothing changes until you make it current: then the current batch ends, its snapshot is saved, and new sections and registrations use the new batch. Students keep all their results.</p>
-        <form className="terms-start" onSubmit={create}>
-          <TextInput label="Batch name" value={name} onChange={(e) => setName(e.target.value)} maxLength={20} placeholder="A.Y. 2027-2028" hint={BATCH_HINT} error={name && !clean ? 'Use the form A.Y. 2027-2028.' : undefined} required />
-          <Button type="submit" className="touch-44" icon="plus" isLoading={creating} disabled={!clean}>Create batch</Button>
-        </form>
+        <div className="terms-create">
+          <div className="terms-create__intro">
+            <p className="text-muted">Make the next batch ahead of time. Nothing changes until you make it current.</p>
+            <details className="terms-more">
+              <summary>Learn more: how batches work</summary>
+              <ul>
+                <li>When you make a new batch current, the old batch ends and a read only snapshot of its modules and lessons is saved.</li>
+                <li>Each batch keeps its own sections and students. New sections and registrations use the current batch.</li>
+                <li>Modules are shared by every batch, and students keep all their results.</li>
+              </ul>
+            </details>
+          </div>
+          <form className="terms-start" onSubmit={create}>
+            <TextInput
+              label="Batch name" value={name} onChange={(e) => setName(e.target.value)} maxLength={20} placeholder="A.Y. 2027-2028" hint={BATCH_HINT} error={name && !clean ? 'Use the form A.Y. 2027-2028.' : undefined} required
+              action={<Button type="submit" icon="plus" isLoading={creating} disabled={!clean}>Create batch</Button>}
+            />
+          </form>
+        </div>
       </Card>
       <Card title="All batches" icon="clock">
         {years.length === 0 && <EmptyState icon="layers" title="No batches yet" message="Create your first batch above. Sections and students belong to a batch." />}

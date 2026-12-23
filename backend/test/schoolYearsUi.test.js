@@ -140,6 +140,13 @@ describe('school years on screen', { skip: !CHROME && 'Chrome is not installed' 
     assert.ok(!/\bterms?\b/i.test(body), `no "term" words: ${body.match(/.{0,30}\bterms?\b.{0,30}/i)?.[0]}`);
     assert.ok(!/semester/i.test(body));
     assert.equal(await page.$eval('input', (i) => i.value), 'A.Y. 2028-2029', 'the next batch after the latest one is filled in');
+    // The field and its button share one row; the snapshot note sits under the details; the long story is behind "Learn more".
+    assert.ok(await page.$('.terms-start .field-row > input + button[type="submit"]'), 'the input and Create batch share one row');
+    assert.ok(await page.$('.terms-start .field-row + .field__hint'), 'the hint sits under the row');
+    assert.equal(await text(page, '.terms-more summary'), 'Learn more: how batches work');
+    assert.equal(await page.$eval('.terms-more', (d) => d.open), false);
+    assert.ok(await page.$('.terms-list__main .terms-list__note'), 'the snapshot note is under the batch details');
+    assert.deepEqual(await page.$$eval('.terms-list__item:first-child .terms-list__actions > *', (els) => els.map((e) => e.tagName)).then((t) => [...new Set(t)]), ['BUTTON'], 'only buttons on the right');
     await page.click('.terms-start button[type="submit"]');
     await page.waitForFunction(() => window.__calls.some((c) => c.key === 'POST /api/terms'));
     assert.deepEqual(JSON.parse((await page.evaluate(() => window.__calls.find((c) => c.key === 'POST /api/terms'))).body), { name: 'A.Y. 2028-2029' });
