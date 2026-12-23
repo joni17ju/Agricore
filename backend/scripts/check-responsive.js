@@ -32,10 +32,10 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const BACKEND = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const FRONTEND = fs.realpathSync.native(path.resolve(BACKEND, '..', 'frontend'));
-const REPORTS = path.join(BACKEND, 'reports');
+export const FRONTEND = fs.realpathSync.native(path.resolve(BACKEND, '..', 'frontend'));
+export const REPORTS = path.join(BACKEND, 'reports');
 const BUILD = path.join(REPORTS, 'build');
-const CHROME = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => p && fs.existsSync(p));
+export const CHROME = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => p && fs.existsSync(p));
 
 export const VIEWPORTS = ['360x740', '390x844', '412x915', '768x1024', '820x1180', '1024x768', '1180x820'];
 
@@ -174,7 +174,7 @@ const CHECKS = String(function runChecks() {
 });
 
 /* ── The local app: in-memory database, seed, API and the built frontend. ── */
-async function startApp() {
+export async function startApp() {
   const require = createRequire(path.join(BACKEND, 'package.json'));
   const { MongoMemoryReplSet } = require('mongodb-memory-server');
   const mongo = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
@@ -238,7 +238,7 @@ async function startApp() {
 
 const freePort = () => new Promise((resolve) => { const s = http.createServer().listen(0, () => { const { port } = s.address(); s.close(() => resolve(port)); }); });
 
-async function buildFrontend(apiUrl) {
+export async function buildFrontend(apiUrl) {
   if (reuseBuild && fs.existsSync(path.join(BUILD, 'index.html'))) {
     // The API port changes each run: point the old build at the new one.
     for (const file of fs.readdirSync(path.join(BUILD, 'assets')).filter((f) => f.endsWith('.js'))) {
@@ -256,7 +256,7 @@ async function buildFrontend(apiUrl) {
   });
 }
 
-function serveBuild(port) {
+export function serveBuild(port) {
   const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4' };
   const server = http.createServer((req, res) => {
     const url = decodeURIComponent(req.url.split('?')[0]);
@@ -788,7 +788,7 @@ async function stepEditorPageList(models, draftLesson, path, as) {
   ];
 }
 
-async function pageList(models) {
+export async function pageList(models) {
   const { Lesson, Mission, Module, User } = models;
   const modules = await Module.find().sort({ moduleNumber: 1 }).lean();
   const lessons = await Lesson.find().sort({ lessonNumber: 1 }).lean();
@@ -900,9 +900,9 @@ async function pageList(models) {
   return { list: list.filter((p) => !onlyPages || onlyPages.some((o) => p.name.startsWith(o))), tokens };
 }
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function act(tab, action) {
+export async function act(tab, action) {
   if (action === 'student' || action === 'instructor') {
     await tab.waitForSelector('select', { timeout: 8000 });
     await tab.evaluate((value) => {
@@ -1165,7 +1165,10 @@ async function main() {
   if (failed.length) process.exitCode = 1;
 }
 
-main().catch((error) => {
-  console.error(`check:responsive failed to run: ${error.message}`);
-  process.exitCode = 2;
-}).finally(() => setTimeout(() => process.exit(process.exitCode ?? 0), 500));
+// Run only as a script: check-layout.js imports the app setup, page list and actions from here.
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(`check:responsive failed to run: ${error.message}`);
+    process.exitCode = 2;
+  }).finally(() => setTimeout(() => process.exit(process.exitCode ?? 0), 500));
+}

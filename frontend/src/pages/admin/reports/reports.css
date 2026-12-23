@@ -95,9 +95,11 @@
   .rp-page .cd-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rp-page .cd-kpis > *, .rp-page .cd-kpis > :nth-child(n + 4) { grid-column: auto; }
   .rp-page .cd-kpis > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-  /* Four tabs as a 2 by 2 grid: every tab is visible, nothing scrolls. */
-  .rp-tabs .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
-  .rp-tabs .tabs__tab { white-space: normal; text-align: center; }
+  /* Every tab visible, nothing scrolls, no label wraps: the three short tabs in one row, "Progress per section" in its own row under them. */
+  .rp-tabs .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
+  .rp-tabs .tabs__tab { padding-inline: 4px; }
+  .rp-tabs .tabs__tab .icon { display: none; }
+  .rp-tabs .tabs__tab:nth-child(3) { grid-column: 1 / -1; order: 1; }
   .rp-count { margin-left: 0; }
   .rp-select { flex: 1 1 100%; }
 }

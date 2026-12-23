@@ -15,7 +15,8 @@
 .doc-editor__bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  /* Top: the buttons line up with the title, not with the title plus the line under it. */
+  align-items: flex-start;
   gap: var(--space-2) var(--space-4);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border);
@@ -23,9 +24,9 @@
   background: var(--surface);
   min-width: 0;
 }
-.doc-editor__lead { display: flex; align-items: center; gap: var(--space-2); flex: 1 1 18rem; min-width: 0; }
+.doc-editor__lead { display: flex; align-items: flex-start; gap: var(--space-2); flex: 1 1 18rem; min-width: 0; }
 .doc-editor__back { flex: none; min-height: 44px; }
-.doc-editor__titles { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.doc-editor__titles { display: grid; gap: 4px; min-width: 0; flex: 1; }
 .doc-editor__meta { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--text-muted); font-size: 0.875rem; }
 .doc-editor__title {
   width: 100%;
@@ -46,11 +47,13 @@
 .doc-editor__title:focus { outline: none; border-color: var(--green-600); box-shadow: var(--focus-ring); }
 .doc-editor__title--read { display: flex; align-items: center; overflow-wrap: anywhere; }
 
-.doc-editor__actions { display: flex; align-items: center; gap: var(--space-2); flex: 0 1 auto; justify-content: flex-end; min-width: 0; }
+.doc-editor__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); flex: 0 1 auto; justify-content: flex-end; min-width: 0; }
 .doc-editor__status { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 0.875rem; white-space: nowrap; }
 .doc-editor__status.is-dirty { color: var(--warning-fg); font-weight: 600; }
 .doc-editor__buttons { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .doc-editor__buttons .btn { min-height: 44px; white-space: nowrap; }
+/* Buttons keep their size; the row wraps (or scrolls on a phone) instead of squeezing them on top of each other. */
+.doc-editor__buttons > * { flex: none; }
 
 /* Edit, Preview, Missions: one segmented switch. */
 .doc-editor__switch { display: inline-flex; padding: 0; gap: 2px; border-radius: var(--radius-full); background: var(--surface-muted); flex: none; }
@@ -114,6 +117,7 @@
 @media (max-width: 760px) {
   .doc-editor__bar { padding: var(--space-2); }
   .doc-editor__back-text { display: none; }
+  .doc-editor__back { gap: 0; width: 44px; padding: 0; }
   .doc-editor__actions { flex: 1 1 100%; flex-wrap: wrap; justify-content: space-between; }
   .doc-editor__status { flex: 1 1 100%; }
   .doc-editor__buttons { flex: 1 1 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding-bottom: 2px; }
@@ -131,7 +135,7 @@
 .syllabus-usage { position: relative; display: flex; align-items: center; gap: 2px; min-width: 0; color: var(--text-muted); font-size: var(--text-sm); }
 .syllabus-usage__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .syllabus-usage__info {
-  display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; margin-block: -12px;
+  display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; margin-block: -4px;
   border: 0; border-radius: var(--radius-full); background: transparent; color: var(--green-700); cursor: pointer;
 }
 .syllabus-usage__info:hover, .syllabus-usage__info[aria-expanded='true'] { background: var(--green-50, var(--surface-muted)); }

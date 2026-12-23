@@ -28,3 +28,42 @@ scoring or data changes.
 4. scripts/check-layout.js (npm run check:layout): button alignment, centering, groups, overflow,
    far away buttons and small primary buttons, on every page and role at five sizes. Fix shared
    styles first, then pages.
+
+## check:layout
+
+`npm run check:layout` (backend) opens every page of check:responsive (game screens left out)
+as a guest, student, instructor, read only instructor and administrator at 360x740, 412x915,
+768x1024, 1024x768 and 1366x768, and reports:
+
+| Check | What it looks for |
+| --- | --- |
+| row | A field and a control in the same row: centers more than 3 px apart, or heights more than 4 px apart. |
+| center | A button's icon and label more than 2 px off the middle; a label on two lines next to one line labels. |
+| group | Buttons side by side with unequal heights or gaps (and widths for icon only buttons). |
+| overflow | Text cut off or spilling out of a button or chip; controls on top of each other. |
+| distance | A form's one button more than 300 px from its field. |
+| size | Primary buttons and icon buttons under 44 px. |
+
+It only measures what is drawn: items cut away by a scroll box, inside a closed `<details>`,
+or on another layer (menus, sticky bars, fixed headers) are not compared. With a dialog open,
+only the dialog counts. test/checkLayout.test.js shows one known problem per check.
+
+First full run: 2257 findings. Most came from the checker itself (clipped or hidden items,
+items on different layers, controls compared across a whole toolbar) and were fixed there.
+What was left was fixed in the pages:
+
+- Lesson editor bar: Back and the action buttons line up with the title; the syllabus info
+  button no longer overlaps the title field; the phone Back button is a centered 44 px square;
+  Save draft, Publish and More keep their size and the row wraps instead of squeezing them.
+- Course Content syllabus buttons: equal columns that move to the next row before a label wraps.
+- Step editor: two fields side by side line up on their inputs when one label wraps.
+- Reports tabs on a phone: Overview, Grades and Exports in one row, "Progress per section" under
+  them, so no label wraps.
+- Toast Dismiss button: 44 px (it was 24 px).
+
+### Allow list (ALLOW in scripts/check-layout.js)
+
+| Selector | Problem | Why it is fine |
+| --- | --- | --- |
+| `.four-a-dot`, `.four-a-stepbar__step` | covers the next dot | The 4 A's step dots share 3 px of tap area on purpose (four-a-steps.css); Back and Next are the main way to move. |
+| `.rte__toolbar` | gaps differ | The text editor toolbar puts its buttons in groups, with a wider gap between groups. |
