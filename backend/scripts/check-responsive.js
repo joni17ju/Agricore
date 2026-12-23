@@ -1132,7 +1132,7 @@ async function main() {
     const sheets = path.join(REPORTS, 'sheets');
     fs.rmSync(sheets, { recursive: true, force: true });
     fs.mkdirSync(sheets, { recursive: true });
-    for (const vp of viewports) {
+    for (const vp of new Set(results.map((r) => r.viewport))) { // every size shot, the extra 1366 included
       const failing = results.filter((r) => r.viewport === vp && r.shot);
       if (!failing.length) continue;
       const [w] = vp.split('x').map(Number);

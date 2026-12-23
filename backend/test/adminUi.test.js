@@ -90,6 +90,32 @@ const EMPTY_DASH = {
   modules: [], bySection: { total: 0, slices: [] }, attention: { total: 0, top: [] }, instructors: [], recent: [],
 };
 
+const day = 86400000;
+const student = (id, firstName, lastName, overall, completion, remarks, daysAgo, color) => ({
+  id, no: 1, firstName, lastName, email: `${firstName.toLowerCase()}@example.test`, initials: `${firstName[0]}${lastName[0]}`, avatarColor: color, avatar: null,
+  sectionId: 's1', section: 'BSA 1-A', batch: 'A.Y. 2026-2027', scores: { m1: overall }, missionsAverage: overall, overall, xp: 100 + completion, completion, remarks,
+  lastActiveAt: daysAgo === null ? null : new Date(Date.now() - daysAgo * day).toISOString(),
+});
+const REPORTS = {
+  refreshedAt: new Date().toISOString(),
+  filters: { batch: '', section: '', module: '', range: '' },
+  options: { batches: [{ id: 'b2', name: 'A.Y. 2026-2027', isCurrent: true }], sections: [{ id: 's1', name: 'BSA 1-A', batch: 'A.Y. 2026-2027', label: 'BSA 1-A | A.Y. 2026-2027' }, { id: 's2', name: 'BSA 1-B', batch: 'A.Y. 2026-2027', label: 'BSA 1-B | A.Y. 2026-2027' }], modules: [{ id: 'm1', name: 'Module 1', title: 'Soil' }] },
+  kpis: { students: 3, averageScore: 70, completionRate: 50, passedAll: 1, needHelp: 1, passMark: 70 },
+  sections: [
+    { id: 's1', section: 'BSA 1-A', batch: 'A.Y. 2026-2027', students: 3, averageScore: 70, completion: 50, passed: 1, needsHelp: 1, totalXP: 450, status: 'ok' },
+    { id: 's2', section: 'BSA 1-B', batch: 'A.Y. 2026-2027', students: 0, averageScore: null, completion: null, passed: 0, needsHelp: 0, totalXP: 0, status: 'empty' },
+  ],
+  scoreBuckets: [], moduleCompletion: [], weekly: [],
+  gradebook: {
+    modules: [{ id: 'm1', label: 'M1', title: 'Soil' }],
+    rows: [
+      student('a00000000000000000000001', 'Lito', 'Bautista', 92, 100, 'Passed', 1, 0),
+      student('a00000000000000000000002', 'Mara', 'Dela Cruz', 55, 40, 'Needs help', 9, 3),
+      student('a00000000000000000000003', 'Ana', 'Reyes', 64, 10, 'In progress', null, 5),
+    ],
+  },
+};
+
 /** role null: signed out. */
 async function open({ role = 'admin', at = '/admin', width = 1280, height = 900, dash = DASH, dashFail = 0 } = {}) {
   const page = await browser.newPage();
@@ -104,7 +130,7 @@ async function open({ role = 'admin', at = '/admin', width = 1280, height = 900,
     else request.abort();
   });
   await page.goto('http://app.test/');
-  await page.evaluate(({ accountRole, people, dash, dashFail }) => {
+  await page.evaluate(({ accountRole, people, dash, dashFail, reports }) => {
     localStorage.clear();
     sessionStorage.clear();
     if (accountRole) {
@@ -115,6 +141,7 @@ async function open({ role = 'admin', at = '/admin', width = 1280, height = 900,
     window.__settings = { registrationOpen: true, autoApproveStudents: false, requireSectionPassword: true, requireInstructorApproval: true };
     window.__calls = [];
     window.__dash = dash;
+    window.__reports = reports;
     window.__dashFail = dashFail;
     window.fetch = async (url, options = {}) => {
       const parsed = new URL(url);
@@ -137,14 +164,15 @@ async function open({ role = 'admin', at = '/admin', width = 1280, height = 900,
         window.__dashCalls = (window.__dashCalls ?? 0) + 1;
         if (window.__dashFail && window.__dashFail > 0) { window.__dashFail -= 1; status = 500; result = { message: 'down' }; }
         else result = { ...window.__dash, batch, updatedAt: new Date().toISOString() };
-      } else if (route === '/admin/overview') result = { counts: { students: 3, instructors: 2, sections: 2, modules: 4, lessons: 12, activeThisWeek: 1 }, recent: [] };
+      } else if (route === '/admin/reports') result = window.__reports;
+      else if (route === '/admin/overview') result = { counts: { students: 3, instructors: 2, sections: 2, modules: 4, lessons: 12, activeThisWeek: 1 }, recent: [] };
       else if (route === '/notifications/unread-count') result = { count: 0 };
       else if (route === '/account-requests') result = { requests: [] };
       else if (route === '/health') result = { status: 'ok' };
       else if (method !== 'GET') { status = 404; result = { message: `not stubbed ${method} ${route}` }; }
       return new Response(JSON.stringify(result), { status, headers: { 'Content-Type': 'application/json' } });
     };
-  }, { accountRole: role, people: PEOPLE, dash, dashFail });
+  }, { accountRole: role, people: PEOPLE, dash, dashFail, reports: REPORTS });
   await page.addStyleTag({ content: styles });
   await page.addScriptTag({ content: bundle });
   await page.evaluate((to) => window.__mount(to), at);
@@ -271,6 +299,64 @@ describe('the administrator on screen', { skip: !CHROME && 'Chrome not found' },
       await page.waitForSelector('.sidebar');
       await page.waitForFunction(() => [...document.querySelectorAll('.sidebar a[aria-current="page"]')].some((a) => a.textContent.includes('Dashboard')), { timeout: 8000 });
       await page.close();
+    }
+  });
+
+  test('Reports, Progress per section: the student panel has profile circles, search, sort, filters, the drawer and an empty state', async () => {
+    for (const width of [1366, 360]) {
+      const { page, errors } = await open({ width, at: '/admin/reports?tab=sections' });
+      await page.waitForSelector('.rp-open');
+      await page.$eval('.rp-open[aria-label^="Open BSA 1-A"]', (b) => { b.focus(); b.click(); });
+      await page.waitForSelector('.sp-panel .sp-row');
+      const names = () => page.$$eval('.sp-row', (rows) => rows.map((r) => r.querySelector('.sp-row__name, strong')?.innerText.trim()));
+      // Profile circles: one per row with the roster's initials, and the stack in the header.
+      assert.deepEqual(await page.$$eval('.sp-row .avatar', (els) => els.map((e) => e.innerText.trim())), ['AR', 'LB', 'MD']);
+      assert.equal(await page.$$eval('.sp-stack .avatar', (els) => els.length), 3);
+      assert.deepEqual(await names(), ['Ana Reyes', 'Lito Bautista', 'Mara Dela Cruz'], 'sorted by name first');
+      const panel = await page.$eval('.sp-panel', (el) => el.innerText);
+      for (const want of ['BSA 1-A', 'Students', 'Average score', 'Completion', 'Download CSV', 'lito@example.test', '100% done', 'Never active', '1 day ago']) assert.ok(panel.includes(want), `the panel shows "${want}"`);
+      assert.ok(!/password|section code|join code/i.test(panel), 'no passwords or section codes');
+      assert.ok(!/[\u2013\u2014]/.test(panel), 'no long dashes');
+      // Score chips: green at or above 70, red below.
+      assert.deepEqual(await page.$$eval('.sp-row .rp-chip:first-child', (els) => els.map((e) => e.className.replace('rp-chip ', ''))), ['rp-chip--fail', 'rp-chip--pass', 'rp-chip--fail']);
+      // Sort by score: highest first.
+      await page.select('#sp-sort', 'score');
+      assert.deepEqual(await names(), ['Lito Bautista', 'Ana Reyes', 'Mara Dela Cruz']);
+      // Status chips filter; the search box narrows by name or email.
+      await clickText(page, 'Needs help 1', '.sp-panel');
+      assert.deepEqual(await names(), ['Mara Dela Cruz']);
+      await clickText(page, 'All 3', '.sp-panel');
+      await page.type('.sp-search input', 'lito');
+      assert.deepEqual(await names(), ['Lito Bautista']);
+      // A row opens the student drawer over the panel.
+      await page.$eval('.sp-row', (b) => { b.focus(); b.click(); });
+      await page.waitForFunction(() => document.querySelectorAll('[role="dialog"]').length === 2, { timeout: 8000 });
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => document.querySelectorAll('[role="dialog"]').length === 1, { timeout: 8000 });
+      await page.waitForFunction(() => document.activeElement?.classList.contains('sp-row'), { timeout: 4000 });
+      // Esc again closes the panel and gives focus back to the section row.
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('.sp-panel'), { timeout: 8000 });
+      assert.equal(await page.evaluate(() => document.activeElement?.className), 'rp-open');
+      // An empty section: the empty state.
+      await page.evaluate(() => [...document.querySelectorAll('input[type="checkbox"]')].find((c) => c.checked)?.click()); // show empty sections
+      await page.waitForSelector('.rp-open[aria-label^="Open BSA 1-B"]');
+      await page.$eval('.rp-open[aria-label^="Open BSA 1-B"]', (b) => b.click());
+      await waitText(page, 'No students in this section yet.');
+      assert.ok(await page.$('.sp-empty__art'), 'the empty state has a small picture');
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+  });
+
+  test('the section panel uses the same profile circle as the roster', () => {
+    const src = (file) => fs.readFileSync(path.join(FRONTEND, 'src', file), 'utf8');
+    assert.match(src('pages/admin/reports/SectionPanel.jsx'), /import StudentAvatar from '\.\.\/\.\.\/\.\.\/components\/common\/StudentAvatar\.jsx'/);
+    assert.match(src('components/common/StudentAvatar.jsx'), /import \{[^}]*\bAvatar\b[^}]*\} from '\.\/Display\.jsx'/);
+    assert.match(src('pages/instructor/RosterPage.jsx'), /\bAvatar\b/);
+    for (const file of ['pages/admin/reports/SectionPanel.jsx', 'pages/admin/BatchesPage.jsx', 'pages/admin/AdminOverviewPage.jsx', 'pages/admin/overview/OverviewCards.jsx']) {
+      assert.ok(!/[\u2013\u2014]/.test(src(file)), `no long dashes in ${file}`);
+      assert.ok(!new RegExp(['wiz', 'ard'].join(''), 'i').test(src(file)), `no banned step-by-step word in ${file}`);
     }
   });
 
