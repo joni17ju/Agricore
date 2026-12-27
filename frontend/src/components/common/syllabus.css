@@ -3,17 +3,22 @@
   padding: var(--space-4);
 }
 
+/* Row 1: the syllabus name, the selected curriculum and the status chip, centered on one line. */
 .course-syllabus__header {
   display: grid;
-  grid-template-columns: minmax(14rem, 2fr) minmax(0, 3fr);
+  /* The chip column has a fixed width, so the layout does not move when the chip text changes. */
+  grid-template-columns: minmax(14rem, 2fr) minmax(0, 3fr) 7rem;
+  grid-template-areas: "identity selection status";
   align-items: center;
   gap: var(--space-4);
 }
 
 .course-syllabus__identity {
+  grid-area: identity;
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  min-width: 0;
 }
 
 .course-syllabus__icon {
@@ -38,6 +43,19 @@
   font-size: var(--text-sm);
 }
 
+.course-syllabus__selection {
+  grid-area: selection;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.course-syllabus__status {
+  grid-area: status;
+  display: flex;
+  justify-content: flex-end;
+}
+
 .course-syllabus__caption {
   display: block;
   color: var(--text-muted);
@@ -45,22 +63,10 @@
   font-weight: 600;
 }
 
-.course-syllabus__summary {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 6rem;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 1.75rem;
-}
-
 .course-syllabus__title {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.course-syllabus__summary .pill {
-  justify-content: center;
 }
 
 .course-syllabus__meta {
@@ -89,9 +95,10 @@
   background: var(--green-50);
 }
 
+/* Row 2: the version select with New Version, and the three outline buttons beside (wide) or under it. */
 .course-syllabus__toolbar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 36rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
   align-items: end;
   gap: var(--space-3);
   margin-top: var(--space-3);
@@ -99,28 +106,40 @@
   border-top: 1px solid var(--border);
 }
 
-.course-syllabus__picker,
-.course-syllabus__actions {
+.course-syllabus__pick-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.course-syllabus__picker {
+  flex: 1 1 auto;
   min-width: 0;
 }
 
 .course-syllabus__picker .select__control {
-  height: 44px;
+  height: 48px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.course-syllabus__new {
+  flex: none;
+  height: 48px;
+}
+
 .course-syllabus__actions {
   display: grid;
-  /* Equal buttons; a button moves to the next row before its label wraps. */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
+  min-width: 0;
 }
 
 .course-syllabus__actions .btn {
   width: 100%;
-  height: 44px;
+  height: 48px;
   padding: 0 var(--space-2);
   border-radius: var(--radius-md);
   line-height: 1.2;
@@ -170,18 +189,34 @@
   margin-top: var(--space-2);
 }
 
-@container syllabus (max-width: 52rem) {
+/* Medium: the three buttons go under the select row, still three equal columns. */
+@container syllabus (max-width: 60rem) {
   .course-syllabus__toolbar {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@container syllabus (max-width: 35rem) {
+/* Narrow: the chip moves beside the name, the selection under them. */
+@container syllabus (max-width: 40rem) {
   .course-syllabus__header {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 7rem;
+    grid-template-areas: "identity status" "selection selection";
     gap: var(--space-3);
   }
+}
 
+/* Phones: the select, then New Version (the main action first), then one button per row. */
+@container syllabus (max-width: 34rem) {
+  .course-syllabus__pick-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .course-syllabus__new {
+    width: 100%;
+  }
+  .course-syllabus__actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .syllabus-manager,

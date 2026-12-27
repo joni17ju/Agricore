@@ -486,7 +486,7 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
           await page.select('.course-syllabus select', selection.id);
           const details = await page.$eval('.course-syllabus', (card) => {
             const width = card.getBoundingClientRect().width;
-            const controls = [...card.querySelectorAll('.course-syllabus__actions .btn, .course-syllabus__picker select')];
+            const controls = [...card.querySelectorAll('.course-syllabus__actions .btn, .course-syllabus__picker select, .course-syllabus__new')];
             const view = card.querySelector('.course-syllabus__view button');
             const bounds = (el) => {
               const { x, y, width, height } = el.getBoundingClientRect();
@@ -494,9 +494,12 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
             };
             return {
               layout: [bounds(card), ...controls.map(bounds)],
+              // The select and New Version share top and bottom edges; the three outline buttons share one row when there is room.
+              pickRow: (() => { const a = card.querySelector('.course-syllabus__picker select').getBoundingClientRect(); const b = card.querySelector('.course-syllabus__new').getBoundingClientRect(); return Math.abs(a.top - b.top) < 1 && Math.abs(a.bottom - b.bottom) < 1; })(),
+              actionTops: [...card.querySelectorAll('.course-syllabus__actions .btn')].map((b) => Math.round(b.getBoundingClientRect().top)),
               fits: card.scrollWidth <= Math.ceil(width),
               title: card.querySelector('.course-syllabus__title').title,
-              status: card.querySelector('.course-syllabus__selection .pill').innerText,
+              status: card.querySelector('.course-syllabus__status .pill').innerText,
               counts: card.querySelector('.course-syllabus__meta > span').innerText,
               action: view.innerText,
               disabled: view.disabled,
@@ -509,7 +512,11 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
           assert.equal(details.counts, selection.counts);
           assert.equal(details.action, selection.action);
           assert.equal(details.disabled, selection.name === 'shared');
-          assert.ok(details.layout.slice(1).every((control) => control[3] === 44), 'consistent control heights');
+          assert.ok(details.layout.slice(1).every((control) => control[3] === 48), 'every control is 48 px tall');
+          if (width >= 820) {
+            assert.ok(details.pickRow, `the select and New Version line up at ${width}px`);
+            assert.equal(new Set(details.actionTops).size, 1, `the three buttons share one row at ${width}px`);
+          } else assert.ok(new Set(details.actionTops).size === 1 || new Set(details.actionTops).size === 3, `one row or one per row at ${width}px, never one alone`);
           if (selection.name === 'published') assert.match(details.title, /Extended Academic Year$/);
           if (process.env.AGRICORE_SYLLABUS_SCREENSHOTS && width !== 320) {
             const card = await page.$('.course-syllabus');
@@ -673,7 +680,7 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
       await clickButton(page, 'Review & Publish');
       await waitText(page, 'Publishing locks this curriculum mapping.');
       await clickButton(page, 'Publish version');
-      await page.waitForFunction(() => document.querySelector('.course-syllabus__selection .pill').innerText === 'Published');
+      await page.waitForFunction(() => document.querySelector('.course-syllabus__status .pill').innerText === 'Published');
       await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
       await clickButton(page, 'Batch Assignments');
       await waitText(page, 'Assign v4.0');

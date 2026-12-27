@@ -55,10 +55,7 @@ function CourseSyllabusOverview({ structure, canEdit, catalog, version, curricul
           </div>
           <div className="course-syllabus__selection">
             <span className="course-syllabus__caption">Selected curriculum</span>
-            <div className="course-syllabus__summary">
-              <strong className="course-syllabus__title" title={selectedTitle} aria-live="polite">{selectedTitle}</strong>
-              <StatusPill tone={isDraft ? 'blue' : version?.status === 'current' ? 'green' : 'neutral'}>{modeLabel}</StatusPill>
-            </div>
+            <strong className="course-syllabus__title" title={selectedTitle} aria-live="polite">{selectedTitle}</strong>
             <div className="course-syllabus__meta">
               <span>{modules} {modules === 1 ? 'module' : 'modules'} · {lessons} {lessons === 1 ? 'lesson' : 'lessons'}</span>
               <button type="button" className="course-syllabus__info" aria-label="About this curriculum" aria-describedby={detailsId}>
@@ -69,14 +66,21 @@ function CourseSyllabusOverview({ structure, canEdit, catalog, version, curricul
               </span>
             </div>
           </div>
+          <span className="course-syllabus__status">
+            <StatusPill tone={isDraft ? 'blue' : version?.status === 'current' ? 'green' : 'neutral'}>{modeLabel}</StatusPill>
+          </span>
         </header>
         <div className="course-syllabus__toolbar">
-          <div className="course-syllabus__picker">
-            <SelectInput label="Curriculum version" value={version?._id ?? ''} onChange={(event) => onSelect(event.target.value)}
-              options={[
-                { value: '', label: 'Shared Course' },
-                ...versions.map((item) => ({ value: item._id, label: `${formatSyllabusVersion(item.versionNumber)} · ${item.title} · ${statusLabel[item.status]}` })),
-              ]} />
+          {/* The version select and New Version share one row, same top and bottom edges. */}
+          <div className="course-syllabus__pick-row">
+            <div className="course-syllabus__picker">
+              <SelectInput label="Curriculum version" value={version?._id ?? ''} onChange={(event) => onSelect(event.target.value)}
+                options={[
+                  { value: '', label: 'Shared Course' },
+                  ...versions.map((item) => ({ value: item._id, label: `${formatSyllabusVersion(item.versionNumber)} · ${item.title} · ${statusLabel[item.status]}` })),
+                ]} />
+            </div>
+            {canEdit && <Button className="course-syllabus__new" icon="plus" onClick={() => setDialog({ type: 'new' })}>New Version</Button>}
           </div>
           {canEdit && (
             <div className="course-syllabus__actions" role="group" aria-label="Syllabus actions">
@@ -90,7 +94,6 @@ function CourseSyllabusOverview({ structure, canEdit, catalog, version, curricul
               </div>
               <Button size="sm" variant="secondary" icon="clock" onClick={() => setDialog({ type: 'history' })}>Version History</Button>
               <Button size="sm" variant="secondary" icon="layers" onClick={() => setDialog({ type: 'assignments' })}>Batch Assignments</Button>
-              <Button size="sm" icon="plus" onClick={() => setDialog({ type: 'new' })}>New Version</Button>
             </div>
           )}
         </div>
