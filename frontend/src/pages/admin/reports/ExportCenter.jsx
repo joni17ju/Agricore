@@ -3,6 +3,8 @@ import { DownloadButtons, PrivacyNote, SHEETS_HELP, useDownload } from '../../..
 import { downloadAdminReport } from '../../../services/reportsService.js';
 import { students } from './reportsText.js';
 
+export const FORMATS_LINE = 'Excel is the formatted file for reading and printing. CSV is plain data for importing into other programs.';
+
 const CARDS = [
   { type: 'gradebook', icon: 'table', title: 'Gradebook', badge: 'Recommended', line: 'Every student with module scores, averages, XP, completion and remarks.' },
   { type: 'progress', icon: 'layers', title: 'Progress summary per section', line: 'One row per section: students, average score, completion, passed and needs help.' },
@@ -37,6 +39,7 @@ export default function ExportCenter({ filters, count, scopeText }) {
       <div className="rp-exports__grid">
         {CARDS.map((card) => <ExportCard key={card.type} card={card} filters={filters} />)}
       </div>
+      <p className="rp-exports__formats"><Icon name="info" size={16} /> {FORMATS_LINE}</p>
       <aside className="card card--padded rp-help">
         <Icon name="help" size={20} />
         <p>{SHEETS_HELP}</p>

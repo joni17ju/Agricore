@@ -29,7 +29,7 @@ export function StatusChip({ status, label }) {
 
 /** "Class Dashboard" header: subtitle, refreshed time, refresh and a small menu. */
 export function DashboardHeader({
-  refreshedAt, isRefreshing, onRefresh, onExport, onHelp, canExport, updatedText = null, children = null,
+  refreshedAt, isRefreshing, onRefresh, onExport, onHelp, canExport, updatedText = null, children = null, toolsClassName = '',
   title = 'Class Dashboard', subtitle = 'How your students are doing in Principles of Crop Protection I', helpLabel = 'How to read this dashboard',
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -55,7 +55,7 @@ export function DashboardHeader({
         <h1 className="page-header__title">{title}</h1>
         <p className="cd-header__subtitle">{subtitle}</p>
       </div>
-      <div className="cd-header__tools">
+      <div className={`cd-header__tools ${toolsClassName}`}>
         <span className="cd-header__time" aria-live="polite">{isRefreshing ? 'Refreshing…' : updatedText ?? (time && `Data refreshed at ${time}`)}</span>
         <Button variant="secondary" size="sm" className="btn-touch" icon="refresh" onClick={onRefresh} disabled={isRefreshing}>Refresh</Button>
         {children}

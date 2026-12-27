@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
-import { useToast } from '../../context/ToastContext.jsx';
 import Button from '../../components/common/Button.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import { ErrorState } from '../../components/common/Display.jsx';
@@ -11,7 +10,7 @@ import { ChartsSkeleton, DashboardHeader, DashboardSkeleton, FilterBar, KpiTiles
 import StudentTable from '../../components/instructor/dashboard/StudentTable.jsx';
 import StudentDetailDrawer, { useStudentDrawer } from '../../components/instructor/studentDetail/StudentDetailDrawer.jsx';
 import { PERFORMANCE_KEYS, performanceTiles, readFilters } from '../../components/instructor/performance/performanceText.js';
-import { downloadPerformanceCsv, getStudentPerformancePage } from '../../services/studentPerformanceService.js';
+import { getStudentPerformancePage } from '../../services/studentPerformanceService.js';
 import { detailContext } from '../../services/studentDetailService.js';
 import { downloadInstructorReport } from '../../services/reportsService.js';
 import { can } from '../../utils/contentPermission.js';
@@ -32,7 +31,6 @@ const DEFAULTS = { range: 'all', sort: 'status', dir: 'asc', page: 1 };
 export default function StudentPerformancePage() {
   useDocumentTitle('Student Performance');
   const { user } = useAuth();
-  const toast = useToast();
   const [params, setParams] = useSearchParams();
   const filters = readFilters(params);
   const filterKey = PERFORMANCE_KEYS.map((key) => filters[key]).join('|');
@@ -55,13 +53,6 @@ export default function StudentPerformancePage() {
   const applyTile = (changes) => { setFilters(changes); showTable(); };
   const applyLevel = (level) => { setFilters({ level }); if (level) showTable(); };
   const applyBucket = (bucket) => { setFilters({ bucket: filters.bucket === bucket ? '' : bucket }); showTable(); };
-  const exportCsv = async () => {
-    try {
-      await downloadPerformanceCsv(filters);
-    } catch (problem) {
-      toast?.error?.(problem.message ?? 'The CSV could not be made. Please try again.');
-    }
-  };
 
   const isValid = !data || Boolean(data.kpis && data.options && data.table && data.heatmap);
   if ((error && !data) || !isValid) return <ErrorState error={error ?? new Error('Student Performance could not be loaded. Please try again.')} onRetry={reload} />;
@@ -78,8 +69,7 @@ export default function StudentPerformancePage() {
         refreshedAt={data?.refreshedAt}
         isRefreshing={isLoading && Boolean(data)}
         onRefresh={reload}
-        onExport={exportCsv}
-        canExport={Boolean(data?.table.total)}
+        toolsClassName="cd-header__tools--pair"
       >
         {can(user, 'students.exportGrades')
           ? <ExportMenu count={data?.table.total ?? 0} disabled={!data?.table.total} onDownload={(format) => downloadInstructorReport({ type: 'gradebook', format, filters })} />
@@ -123,7 +113,6 @@ export default function StudentPerformancePage() {
                   statusCounts={data.statusCounts}
                   onChange={setFilters}
                   onOpen={drawer.open}
-                  onExport={exportCsv}
                   isBusy={isLoading}
                   note={data.level ? { text: `Showing students who have not passed ${data.level.label}.`, clearLabel: 'Show all students', onClear: () => setFilters({ level: '' }) } : null}
                 />

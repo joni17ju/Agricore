@@ -7,10 +7,14 @@
 .cd-page *, .cd-page *::before, .cd-page *::after { min-width: 0; }
 
 /* Header */
-.cd-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-4); }
+/* Title block left, actions right, centered on each other; the actions wrap as one group under the subtitle. */
+.cd-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-4); }
+.cd-header__text { min-width: 0; flex: 1 1 18rem; }
 .cd-header__subtitle { margin: var(--space-1) 0 0; color: var(--text-muted); font-size: 1rem; }
 .cd-header__tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.cd-header__time { color: var(--text-muted); font-size: var(--text-sm); }
+.cd-header__tools > .btn, .cd-header__tools .ex-info__btn { min-height: 44px; }
+.cd-header__tools > .rp-error { flex-basis: 100%; }
+.cd-header__time { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-muted); font-size: var(--text-sm); line-height: 1.3; }
 .cd-menu { position: relative; }
 .cd-menu__list {
   position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; display: flex; flex-direction: column;
@@ -215,6 +219,13 @@
   .cd-header { align-items: flex-start; }
   .cd-header__tools { width: 100%; }
   .cd-header__time { flex: 1 1 100%; }
+  /* Student Performance: Refresh and Download Excel side by side (info button after), the time under them. */
+  .cd-header__tools--pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; }
+  .cd-header__tools--pair > .btn { width: 100%; justify-content: center; gap: 6px; padding-inline: var(--space-2); }
+  /* Locked (no Download Excel): Refresh takes the whole row instead of sitting alone at half width. */
+  .cd-header__tools--pair:has(> .ex-locked) { grid-template-columns: minmax(0, 1fr); }
+  .cd-header__tools--pair > .cd-header__time { order: 1; grid-column: 1 / -1; justify-content: center; min-height: 0; }
+  .cd-header__tools--pair > .ex-locked, .cd-header__tools--pair > .rp-error { grid-column: 1 / -1; }
   .cd-filters__row { display: none; }
   .cd-filters__phone { display: flex; }
   .cd-grid { grid-template-columns: minmax(0, 1fr); }

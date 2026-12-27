@@ -1,41 +1,28 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Button from '../common/Button.jsx';
 import Icon from '../common/Icon.jsx';
-import Modal from '../common/Modal.jsx';
-import { DownloadError, PREPARING, PRIVACY_NOTE, SHEETS_HELP, useDownload } from './exportParts.jsx';
+import { useToast } from '../../context/ToastContext.jsx';
+import { DownloadError, PREPARING, PRIVACY_NOTE, useDownload } from './exportParts.jsx';
 
 export const LOCKED_HINT = 'Ask the program head for the permission to export grades.';
-const isPhone = () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(max-width: 560px)').matches);
+export const EXCEL_SHEETS_HELP = 'How to open in Google Sheets: download the Excel file, upload it to Google Drive and open it with Google Sheets.';
 
-/** A small locked line in place of the Export button. */
+const studentsText = (count) => `${count} ${count === 1 ? 'student' : 'students'}`;
+
+/** A small locked line in place of the Download Excel button. */
 export function ExportLocked({ className = '' }) {
   return <p className={`ex-locked ${className}`}><Icon name="lock" size={16} /> {LOCKED_HINT}</p>;
 }
 
-function MenuItems({ onPick, busy }) {
-  return (
-    <>
-      <button type="button" role="menuitem" className="ex-menu__item" onClick={() => onPick('xlsx')} disabled={Boolean(busy)}><Icon name="table" size={18} /> Download Excel (.xlsx)</button>
-      <button type="button" role="menuitem" className="ex-menu__item" onClick={() => onPick('csv')} disabled={Boolean(busy)}><Icon name="file" size={18} /> Download CSV</button>
-      <p className="ex-menu__help"><Icon name="help" size={14} /> {SHEETS_HELP}</p>
-      <p className="ex-menu__privacy"><Icon name="shield" size={14} /> {PRIVACY_NOTE}</p>
-    </>
-  );
-}
-
-/**
- * The "Export" split button: the main part downloads Excel, the arrow opens a menu with Excel,
- * CSV and how to open the file in Google Sheets (a bottom sheet on phones).
- */
-export default function ExportMenu({ count, onDownload, label = null, disabled = false }) {
-  const download = useDownload(onDownload);
-  const [open, setOpen] = useState(null);
+/** The 44 px info button with the Google Sheets help and the privacy line in a small popover. */
+export function ExportInfo() {
+  const [open, setOpen] = useState(false);
   const ref = useRef(null);
-  const menuId = useId();
+  const id = useId();
   useEffect(() => {
-    if (open !== 'menu') return undefined;
+    if (!open) return undefined;
     const close = (event) => {
-      if (event.type === 'keydown' ? event.key === 'Escape' : !ref.current?.contains(event.target)) setOpen(null);
+      if (event.type === 'keydown' ? event.key === 'Escape' : !ref.current?.contains(event.target)) setOpen(false);
     };
     document.addEventListener('pointerdown', close);
     document.addEventListener('keydown', close);
@@ -44,41 +31,40 @@ export default function ExportMenu({ count, onDownload, label = null, disabled =
       document.removeEventListener('keydown', close);
     };
   }, [open]);
-  const pick = (format) => { setOpen(null); download.start(format); };
-  const text = label ?? `Export ${count} ${count === 1 ? 'student' : 'students'}`;
-  const busy = download.busy;
-
   return (
-    <div className="ex" ref={ref}>
-      <div className="ex__split" role="group" aria-label={text}>
-        <Button size="sm" className="btn-touch ex__main" icon="save" isLoading={Boolean(busy)} disabled={disabled || Boolean(busy)} onClick={() => download.start('xlsx')} title={text}>
-          {busy ? PREPARING : 'Download Excel'}
-        </Button>
-        <Button
-          size="sm"
-          className="btn-touch ex__more"
-          aria-label="More export choices"
-          aria-haspopup={isPhone() ? 'dialog' : 'menu'}
-          aria-expanded={Boolean(open)}
-          aria-controls={open === 'menu' ? menuId : undefined}
-          disabled={disabled || Boolean(busy)}
-          onClick={() => setOpen((v) => (v ? null : isPhone() ? 'sheet' : 'menu'))}
-        >
-          <Icon name="chevron-down" size={18} />
-        </Button>
-      </div>
-      <span className="ex__count">{text}</span>
-      {open === 'menu' && (
-        <div className="ex-menu" id={menuId} role="menu" aria-label="Export choices">
-          <MenuItems onPick={pick} busy={busy} />
-        </div>
+    <span className="ex-info" ref={ref}>
+      <button type="button" className="ex-info__btn" aria-label="About the Excel file" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen((v) => !v)}>
+        <Icon name="info" size={20} />
+      </button>
+      {open && (
+        <span className="ex-info__pop" id={id} role="note">
+          <span className="ex-info__line"><Icon name="help" size={16} /> {EXCEL_SHEETS_HELP}</span>
+          <span className="ex-info__line ex-info__line--privacy"><Icon name="shield" size={16} /> {PRIVACY_NOTE}</span>
+        </span>
       )}
-      <Modal isOpen={open === 'sheet'} onClose={() => setOpen(null)} title="Export" description={text} className="ex-sheet">
-        <div className="ex-sheet__list" role="menu" aria-label="Export choices">
-          <MenuItems onPick={pick} busy={busy} />
-        </div>
-      </Modal>
-      <DownloadError error={download.error} onRetry={download.start} />
-    </div>
+    </span>
+  );
+}
+
+/**
+ * One primary "Download Excel" button (no CSV on this page). The number of students is in the
+ * tooltip and in the "Preparing" toast; the info button next to it explains Google Sheets.
+ */
+export default function ExportMenu({ count, onDownload, disabled = false }) {
+  const toast = useToast();
+  const download = useDownload(onDownload);
+  const busy = Boolean(download.busy);
+  const start = () => {
+    toast?.info?.(`Preparing ${studentsText(count)}...`);
+    download.start('xlsx');
+  };
+  return (
+    <>
+      <Button size="sm" className="btn-touch ex-excel" icon="save" isLoading={busy} disabled={disabled || busy} onClick={start} title={`Download Excel: ${studentsText(count)}`}>
+        {busy ? PREPARING : 'Download Excel'}
+      </Button>
+      <ExportInfo />
+      <DownloadError error={download.error} onRetry={() => start()} />
+    </>
   );
 }

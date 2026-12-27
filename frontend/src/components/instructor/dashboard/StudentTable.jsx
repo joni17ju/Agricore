@@ -82,7 +82,7 @@ export default function StudentTable({ table, filters, statusCounts, onChange, o
           <h2 className="cd-card__title" id="cd-table-title">{title}</h2>
           <p className="cd-card__subtitle">{subtitle}</p>
         </div>
-        <Button variant="secondary" size="sm" className="btn-touch" icon="file" onClick={onExport} disabled={!table.total}>Export CSV</Button>
+        {onExport && <Button variant="secondary" size="sm" className="btn-touch" icon="file" onClick={onExport} disabled={!table.total}>Export CSV</Button>}
       </header>
 
       <div className="cd-table__tools">

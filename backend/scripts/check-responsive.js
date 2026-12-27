@@ -950,11 +950,11 @@ export async function act(tab, action) {
     await wait(500);
   }
   if (action === 'export-menu') {
-    // Student Performance: the Export split button, then its arrow (a menu, or a bottom sheet on phones).
-    await tab.waitForSelector('.ex__more:not([disabled])', { timeout: 15000 }).catch(() => {});
-    await tab.evaluate(() => document.querySelector('.ex__more')?.click());
-    await tab.waitForSelector('.ex-menu, .ex-sheet', { timeout: 8000 }).catch(() => {});
-    await wait(400);
+    // Student Performance: the info button next to Download Excel opens its popover.
+    await tab.waitForSelector('.ex-info__btn', { timeout: 15000 }).catch(() => {});
+    await tab.evaluate(() => document.querySelector('.ex-info__btn')?.click());
+    await tab.waitForSelector('.ex-info__pop', { timeout: 8000 }).catch(() => {});
+    await wait(300);
   }
   if (action === 'export-locked') {
     await tab.waitForSelector('.ex-locked', { timeout: 15000 }).catch(() => {});

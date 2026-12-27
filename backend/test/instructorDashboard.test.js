@@ -477,6 +477,8 @@ describe('the Class Dashboard on screen', { skip: !CHROME && 'Chrome not found' 
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.cd-table--wide')).display), 'none');
     assert.ok((await page.$$('.cd-cards li')).length >= 1);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth && window.innerWidth === 360), true, 'no sideways scroll, no zoom out');
+    // The charts load in their own chunk: wait for the last one before measuring the order.
+    await page.waitForSelector('[data-chart="cd-activity"]', { timeout: 10000 });
     const order = await page.evaluate(() => ['.cd-attention', '.cd-filters', '.cd-kpis', '[data-chart="cd-status"]', '[data-chart="cd-scores"]', '[data-chart="cd-modules"]', '[data-chart="cd-reteach"]', '[data-chart="cd-radar"]', '[data-chart="cd-activity"]', '.cd-cards'].map((s) => (document.querySelector(s)?.getBoundingClientRect().top ?? -9999) + window.scrollY));
     assert.ok(order.every((top, i) => top >= 0 && (i === 0 || top > order[i - 1])), `phone order ${order.join(', ')}`);
     assert.deepEqual(errors, []);
