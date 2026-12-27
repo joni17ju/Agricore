@@ -12,11 +12,16 @@
  * page actions (open panels, filters). Game pages are left out: their screens
  * are drawn on purpose and check:responsive measures them.
  *
- * Six checks per page and size:
+ * Checks per page and size:
  *   row       a field and the controls on its row: centers within 3 px, heights within 4 px
  *   center    a button's icon and label centered within 2 px; a label that wraps while its neighbors don't
  *   group     buttons side by side: equal heights and gaps (and widths for icon buttons)
- *   overflow  text clipped or spilling out of a button or chip; controls on top of each other
+ *   overflow  text clipped or spilling out of a button or chip; controls on top of each other;
+ *             a button, popover, menu or tooltip that sticks out of the screen
+ *   header    a page or card header whose title block and actions sit on one line but are not
+ *             centered on each other (more than 6 px)
+ *   status    short text beside buttons ("Data refreshed", counts) more than 3 px off their center
+ *   alone     a button alone on a row while the buttons of its group sit two or more to a row
  *   distance  a form's one button more than 300 px from its field
  *   size      primary buttons and icon buttons under 44 px
  *
@@ -284,6 +289,67 @@ export const LAYOUT = String(function layoutChecks() {
       const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
       const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
       if (w > 2 && h > 2) add('overflow', solid[j], `covers ${nameOf(solid[i])} (${px(w)}x${px(h)}px)`);
+    }
+  }
+
+  // 4b off screen: buttons, popovers, menus and tooltips that stick out of the window (not inside a scroll box).
+  const floating = [...scope.querySelectorAll('[role="menu"], [role="listbox"], [role="tooltip"], [role="note"], [class*="popover"], [class*="__pop"], [class*="menu__list"], .ex-menu')]
+    .filter((el) => { const r = el.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(el).visibility !== 'hidden' && getComputedStyle(el).display !== 'none'; });
+  for (const el of [...buttons, ...floating]) {
+    const r = el.getBoundingClientRect();
+    const v = visibleRect(el);
+    const clipped = v.width < r.width - 1; // inside a sideways scroll box on purpose
+    if (!clipped && (r.left < -1 || r.right > W + 1)) add('overflow', el, `sticks out of the screen (${px(r.left)} to ${px(r.right)}px of ${W}px)`);
+  }
+
+  // 5 header: a title block and an action group on one line, centered on each other.
+  const headers = [...scope.querySelectorAll('header, .page-header, [class*="__head"], [class*="-head"]')].filter((h) => shown(h) && !h.closest('[class*="editor"], .rte'));
+  for (const h of headers) {
+    const kids = [...h.children].filter((k) => drawn(k) && !placed(k));
+    const title = kids.find((k) => k.matches('h1, h2, h3') || k.querySelector('h1, h2, h3'));
+    const actions = kids.find((k) => k !== title && (k.matches(BUTTON) || [...k.querySelectorAll(BUTTON)].some((b) => buttons.includes(b))));
+    if (!title || !actions) continue;
+    // A dialog or panel header with only a close (icon) button keeps it in the top corner on purpose.
+    const actionButtons = actions.matches(BUTTON) ? [actions] : [...actions.querySelectorAll(BUTTON)].filter((b) => buttons.includes(b));
+    if (actionButtons.every((b) => textLines(b) === 0)) continue;
+    const tr = rect(title);
+    const ar = rect(actions);
+    if (ar.left < tr.right - 1 || ar.top >= tr.bottom - 1 || tr.top >= ar.bottom - 1) continue; // wrapped under or not side by side
+    const dy = midY(ar) - midY(tr);
+    if (Math.abs(dy) > 6) add('header', h, `title and actions ${px(Math.abs(dy))}px off center`);
+  }
+
+  // 6 status: short text beside buttons in the same row, centered with them.
+  const rowsWithButtons = new Set(buttons.map((b) => b.parentElement).filter((p) => p && isRowBox(p)));
+  for (const p of rowsWithButtons) {
+    const kids = [...p.children].filter((k) => drawn(k) && !placed(k));
+    // Buttons with a label (not a close X), and one line of short text that is not a title or a picture.
+    const btns = kids.filter((k) => buttons.includes(k) && textLines(k) > 0);
+    const texts = kids.filter((k) => !k.matches(`${BUTTON}, [class*="avatar"]`) && !k.querySelector(`${BUTTON}, ${FIELD}, svg, img, h1, h2, h3`) && (k.innerText || '').trim() && (k.innerText || '').trim().length <= 60 && textLines(k) === 1);
+    for (const t of texts) {
+      const tr = rect(t);
+      const b = btns.find((x) => sameLine(rect(x), tr));
+      if (!b) continue;
+      const dy = midY(tr) - midY(rect(b));
+      if (Math.abs(dy) > 3) add('status', t, `${px(Math.abs(dy))}px off the center of ${nameOf(b)}`);
+    }
+  }
+
+  // 7 alone: an action button by itself on a row while its group sits two or more to a row.
+  // Filter chips and toggles (aria-pressed, tabs, chips) wrap freely like words and are left out.
+  const isToggle = (b) => b.hasAttribute('aria-pressed') || b.matches('[role="tab"], [role="radio"], [class*="chip"], [class*="-key"]');
+  for (const p of parents) {
+    const kids = [...p.children].filter((k) => buttons.includes(k) && !placed(k) && !isToggle(k));
+    if (kids.length < 3) continue;
+    const lines = [];
+    for (const k of kids) {
+      const line = lines.find((l) => sameLine(rect(l[0]), rect(k)));
+      if (line) line.push(k); else lines.push([k]);
+    }
+    if (lines.length < 2 || !lines.some((l) => l.length >= 2)) continue;
+    const pr = rect(p);
+    for (const line of lines) {
+      if (line.length === 1 && rect(line[0]).width < pr.width * 0.75) add('alone', line[0], `alone on its row while the others sit ${Math.max(...lines.map((l) => l.length))} to a row`);
     }
   }
 

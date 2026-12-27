@@ -70,6 +70,26 @@ describe('check:layout', { skip: !CHROME && 'Chrome was not found' }, () => {
     assert.deepEqual(checks(found), ['distance']);
   });
 
+  test('a header with its title and actions off center is a header problem', async () => {
+    const found = await run('<header style="display:flex;align-items:flex-start;justify-content:space-between;width:900px"><div><h1 style="margin:0">Title</h1><p style="margin:0">A longer subtitle line under it</p><p style="margin:0">and one more</p></div><div class="row" style="margin:0"><button>Refresh</button></div></header>');
+    assert.deepEqual(checks(found), ['header']);
+  });
+
+  test('status text beside buttons and off their center is a status problem', async () => {
+    const found = await run('<div class="row" style="align-items:flex-start"><span>Data refreshed at 12:08 PM</span><button>Refresh</button></div>');
+    assert.deepEqual(checks(found), ['status']);
+  });
+
+  test('a button alone on a second row is an alone problem', async () => {
+    const found = await run('<div style="display:flex;flex-wrap:wrap;gap:8px;width:300px"><button style="width:140px">One</button><button style="width:140px">Two</button><button style="width:140px">Three</button></div>');
+    assert.deepEqual(checks(found), ['alone']);
+  });
+
+  test('a popover that opens off the screen is an overflow problem', async () => {
+    const found = await run('<div style="position:relative;margin-left:20px"><div role="note" style="position:absolute;left:-200px;width:240px;height:60px;background:#eee">Help</div></div>', 360);
+    assert.ok(found.some((f) => f.check === 'overflow' && /sticks out/.test(f.problem)));
+  });
+
   test('a small primary button or icon button is a size problem', async () => {
     const found = await run('<button class="btn btn--primary" style="height:36px">Save</button> <button class="icon-btn" aria-label="Close" style="width:32px;height:32px"></button>');
     assert.equal(found.filter((f) => f.check === 'size').length, 2);

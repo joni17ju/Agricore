@@ -52,3 +52,26 @@ they are, with the same API and field names.
    buttons; fix shared styles, then pages.
 5. Course Content tabs: Modules, Lessons, Missions, Points and rules. Game settings leaves the
    sidebar and its old address opens Course Content, Missions.
+
+## check:layout, new checks (Unit 5)
+
+Added to scripts/check-layout.js (see docs/layout-polish.md for the first six):
+
+| Check | What it looks for |
+| --- | --- |
+| header | A page or card header whose title block and actions sit on one line but are more than 6 px off center. Headers whose only action is a close (icon) button are skipped: dialogs and drawers keep the X in the top corner on purpose. |
+| status | One line of short text beside labelled buttons ("Data refreshed at", counts) more than 3 px off their center. Avatars, titles and close buttons are not status text. |
+| alone | An action button alone on a row while its group sits two or more to a row (and it is not full width). Filter chips and toggles (aria-pressed, tabs, chips) wrap like words and are left out. |
+| overflow (more) | A button, popover, menu, tooltip or note that sticks out of the window (not inside a sideways scroll box). |
+
+First run: 108 findings (admin 62, instructor 42, read only instructor 4). 95 were the checker
+reaching too far (dialog close buttons, avatars, filter chips) and were narrowed in the checker
+as described above. 13 were real (admin 6, instructor 7) and were fixed:
+
+- Shared `.page-header`: title and actions centered (was bottom aligned): module pages.
+- Shared `.cd-card__head`: card title and its button centered: Class Dashboard cards.
+- Batches on a phone: an odd last row button takes the whole row ("Make current").
+- Class Dashboard quick actions on a phone: two equal buttons to a row, an odd last one full width.
+
+Second full run (80 pages, 5 sizes, all roles, the new Course Content tabs included): 0 problems.
+The allow list did not change.

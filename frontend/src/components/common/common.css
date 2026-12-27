@@ -296,7 +296,8 @@
 }
 
 /* ───────── Page header ───────── */
-.page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+/* Title block left, actions right, centered on each other; the actions wrap under the title when there is no room. */
+.page-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
 .page-header__main { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
 .page-header__back {
   display: grid;

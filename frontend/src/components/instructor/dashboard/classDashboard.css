@@ -45,6 +45,12 @@
 
 /* Quick actions and help */
 .cd-quick { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+/* Phones: two equal quick actions to a row; an odd last one takes the whole row. */
+@media (max-width: 640px) {
+  .cd-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cd-quick > .btn { width: 100%; justify-content: center; }
+  .cd-quick > .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 .cd-quick__count { display: inline-grid; place-items: center; min-width: 24px; height: 24px; margin-left: 6px; padding: 0 6px; border-radius: var(--radius-full); background: var(--green-700); color: var(--on-solid); font-size: 0.875rem; font-weight: 700; }
 .cd-help { padding: var(--space-4); border: 1px solid var(--green-200); border-radius: var(--radius-lg); background: var(--green-50); }
 .cd-help:focus { outline: 2px solid var(--green-700); outline-offset: 2px; }
@@ -91,7 +97,7 @@
 .cd-card { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; }
 .cd-card--wide { grid-column: span 2; }
 .cd-grid > [data-chart="cd-activity"] { grid-column: 1 / -1; }
-.cd-card__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
+.cd-card__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .cd-card__title { display: flex; align-items: center; gap: 2px; margin: 0; font-size: 1.05rem; }
 .cd-card__subtitle { margin: 2px 0 0; color: var(--text-muted); font-size: var(--text-sm); }
 .cd-card__body { flex: 1; }
