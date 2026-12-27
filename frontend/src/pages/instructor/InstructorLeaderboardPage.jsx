@@ -81,8 +81,8 @@ export default function InstructorLeaderboardPage() {
       {!board.error && !shown && <SkeletonBlock variant="list" rows={6} label="Loading rankings" />}
       {shown && (
         <Card key={`${sectionId}-${period}-${selectedModuleId}`} className="anim-fade-in">
-          <Podium rows={shown.rows} />
-          <LeaderboardTable rows={shown.rows} showMovement={period === LEADERBOARD_PERIODS.OVERALL} />
+          <Podium rows={shown.rows} short={false} />
+          <LeaderboardTable rows={shown.rows} short={false} showMovement={period === LEADERBOARD_PERIODS.OVERALL} />
         </Card>
       )}
     </div>

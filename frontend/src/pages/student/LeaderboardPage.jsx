@@ -48,7 +48,7 @@ export default function LeaderboardPage() {
   const moduleError = isModuleBoard && modules.error;
 
   return (
-    <div className="page">
+    <div className="page lb-page">
       <PageHeader
         title="Leaderboard"
         subtitle={data ? `${formatSectionLabel(data.section)} · rankings are visible only within your section` : 'Section rankings'}
@@ -83,11 +83,11 @@ export default function LeaderboardPage() {
               </>
             )}
           </Card>
-          <div className="stack">
+          <div className="lb-side">
             {me && (
               <Card title="Your Rank" icon="medal" className="rank-card anim-fade-up">
                 <div key={`${period}-${me.rank}`} className="rank-card__rank">#{me.rank}</div>
-                <p className="text-muted">of {data.totalStudents} students</p>
+                <p className="text-muted">of {data.totalStudents} {data.totalStudents === 1 ? 'student' : 'students'}</p>
                 <div className="rank-card__gap">
                   {me.rank === 1
                     ? 'You are leading your section. Keep it up!'

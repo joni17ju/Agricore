@@ -1,104 +1,205 @@
 .leaderboard-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--space-5); align-items: start; }
 @media (max-width: 980px) { .leaderboard-layout { grid-template-columns: 1fr; } }
 
-/* Podium stage: a calm, still banner for the top three. A pale green to
-   cream background with one faint warm glow behind first place. Nothing in
-   it moves, so the page stays idle. */
-.podium-stage {
+/* The student Leaderboard page: a warm cream to light green background with a faint leaf pattern. */
+.lb-page {
+  --lb-leaf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'%3E%3Cg fill='none' stroke='%2314713c' stroke-opacity='0.06' stroke-width='1.4'%3E%3Cpath d='M14 40c10-16 26-18 32-16-4 14-18 24-32 16z'/%3E%3Cpath d='M14 40c10-6 20-10 32-16'/%3E%3Cpath d='M58 80c4-12 14-16 20-16-2 10-10 18-20 16z'/%3E%3C/g%3E%3C/svg%3E");
   position: relative;
-  margin-bottom: var(--space-5);
-  padding: var(--space-6) var(--space-4) var(--space-4);
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-  background: linear-gradient(180deg, #eef8ec 0%, #f6f8ec 55%, #fbf7ea 100%);
-  border: 1px solid var(--green-100);
+  isolation: isolate;
+  /* The background reaches past the page padding; never past the screen. */
+  overflow-x: clip;
 }
-/* One soft warm circle behind the winner, fading out with no edge. */
-.podium-stage__glow {
+.lb-page::before {
+  content: '';
   position: absolute;
-  left: 50%;
-  top: 4%;
-  width: min(420px, 90%);
-  aspect-ratio: 1;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 226, 140, 0.34) 0%, rgba(255, 226, 140, 0.14) 38%, rgba(255, 226, 140, 0) 70%);
+  inset: calc(var(--space-6) * -1) calc(var(--space-6) * -1) 0;
+  z-index: -1;
+  background: var(--lb-leaf), linear-gradient(180deg, #fbf6e9 0%, #f3f6e6 45%, #eaf5e6 100%);
   pointer-events: none;
 }
 
-/* The blocks stand on one flat base line. */
-.podium { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: var(--space-3); max-width: 520px; margin: 0 auto; padding-top: var(--space-5); border-bottom: 3px solid var(--green-200); }
+/* Cards on this page: white, rounded, soft shadow. */
+.lb-page .card { background: var(--surface); border-color: rgba(20, 113, 60, 0.12); box-shadow: 0 6px 20px rgba(20, 60, 30, 0.06); }
+
+/* ── The hero panel behind the podium: deep green to a warm gold glow at the top centre ── */
+.podium-stage {
+  position: relative;
+  margin-bottom: var(--space-5);
+  padding: var(--space-5) var(--space-4) 0;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 0%, rgba(255, 214, 102, 0.55) 0%, rgba(255, 214, 102, 0.18) 45%, rgba(255, 214, 102, 0) 75%),
+    linear-gradient(180deg, #0f5a33 0%, #0b4527 60%, #083a20 100%);
+  color: var(--white);
+}
+/* Soft, still light rays from the top centre. */
+.podium-stage__rays {
+  position: absolute;
+  left: 50%;
+  top: -40%;
+  width: 160%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 236, 170, 0.09) 0deg 7deg, rgba(255, 236, 170, 0) 7deg 18deg);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0%, transparent 55%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 0%, transparent 55%);
+  pointer-events: none;
+}
+.podium-stage__glow {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  width: min(380px, 80%);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 140, 0.4) 0%, rgba(255, 226, 140, 0.12) 40%, rgba(255, 226, 140, 0) 70%);
+  pointer-events: none;
+}
+.lb-sparkles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* A gentle shimmer on the sparkles, only when motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  .lb-sparkle { animation: lb-twinkle 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .lb-sparkle:nth-child(odd) { animation-delay: 1.2s; }
+  .lb-sparkle:nth-child(3n) { animation-delay: 2.1s; }
+}
+@keyframes lb-twinkle { 0%, 100% { opacity: 0.35; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .lb-sparkle { animation: none; } }
+
+/* ── The podium: three 3D steps on one ground line, arranged 2, 1, 3 ── */
+.podium { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: var(--space-2); max-width: 560px; margin: 0 auto; }
 .podium__slot { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; text-align: center; }
+.podium__trophy { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 0; margin-bottom: -2px; }
+.podium__crown { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.lb-crown { margin-bottom: -6px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3)); }
+.lb-laurel { flex: none; margin-bottom: 4px; opacity: 0.95; }
+.trophy-emblem { position: relative; z-index: 2; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35)); }
 
-/* ── Trophy: the centrepiece above first place ── */
-.podium__trophy { position: relative; display: grid; place-items: center; margin-bottom: 2px; }
-.trophy-emblem { position: relative; z-index: 2; filter: drop-shadow(0 4px 6px rgba(160, 108, 0, 0.25)); }
+.podium__person { position: relative; display: grid; place-items: center; padding-bottom: 10px; }
+.podium__avatar { border: 3px solid var(--white); }
+.podium__slot--1 .podium__avatar { box-shadow: 0 0 0 4px var(--tier-1-ring), 0 0 22px rgba(var(--tier-1-glow), 0.65); }
+.podium__slot--2 .podium__avatar { box-shadow: 0 0 0 4px var(--tier-2-ring), 0 4px 12px rgba(0, 0, 0, 0.25); }
+.podium__slot--3 .podium__avatar { box-shadow: 0 0 0 4px var(--tier-3-ring), 0 4px 12px rgba(0, 0, 0, 0.25); }
+.podium__medal { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
+.podium__placeholder { display: grid; place-items: center; width: 54px; height: 54px; margin-bottom: 10px; border: 2px dashed rgba(255, 255, 255, 0.45); border-radius: 50%; color: rgba(255, 255, 255, 0.7); }
+.podium__name { display: block; max-width: 100%; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--white); font-size: var(--text-sm); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+.podium__name--empty { color: rgba(255, 255, 255, 0.78); font-weight: 600; }
+.podium__xp { color: #ffe9a8; font-size: 0.875rem; font-weight: 700; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+.podium__slot.is-me .podium__name { color: #b9f6c9; }
 
-.podium__avatar { border: 3px solid var(--white); box-shadow: var(--shadow-md); }
-.podium__slot--1 .podium__avatar { box-shadow: 0 0 0 3px var(--tier-1-ring), 0 0 18px rgba(var(--tier-1-glow), 0.55), var(--shadow-md); }
-.podium__slot--2 .podium__avatar { box-shadow: 0 0 0 3px var(--tier-2-ring), var(--shadow-md); }
-.podium__slot--3 .podium__avatar { box-shadow: 0 0 0 3px var(--tier-3-ring), var(--shadow-md); }
-/* Long names end with an ellipsis and never overlap the next slot. */
-.podium__name { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: var(--text-sm); color: var(--text); white-space: nowrap; }
-.podium__xp { font-size: var(--text-xs); color: var(--text-muted); font-weight: 600; }
-.podium__block {
+/* Each step: a lighter top face, a gradient front face, the rank engraved in it. */
+.podium__step {
   position: relative;
   width: 100%;
   display: grid;
   place-items: center;
-  margin-top: var(--space-2);
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
-  color: var(--white);
-  font-size: var(--text-2xl);
-  font-weight: 800;
-  text-shadow: 0 2px 3px rgba(90, 60, 0, 0.35);
-  overflow: hidden;
+  margin-top: 16px;
+  border-radius: 4px 4px 0 0;
+  box-shadow: inset 0 -10px 18px rgba(0, 0, 0, 0.18), inset 0 2px 0 rgba(255, 255, 255, 0.5);
 }
-/* Glossy top edge on every block. */
-.podium__block::before {
+.podium__step::before {
+  /* The top face, seen a little from above. */
   content: '';
   position: absolute;
-  inset: 0 0 auto 0;
-  height: 42%;
-  background: linear-gradient(180deg, rgba(var(--white-rgb), 0.4), transparent);
+  left: 6px;
+  right: 6px;
+  top: -12px;
+  height: 12px;
+  border-radius: 6px 6px 0 0;
+  transform: perspective(60px) rotateX(35deg);
+  transform-origin: bottom;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.45));
+  mix-blend-mode: soft-light;
 }
-.podium__slot--1 .podium__block {
-  height: 110px;
-  background: var(--tier-1-bg);
-  box-shadow: 0 -4px 18px rgba(var(--tier-1-glow), 0.3);
+.podium__num {
+  font-size: 2.25rem;
+  font-weight: 900;
+  line-height: 1;
+  color: rgba(0, 0, 0, 0.28);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55), 0 -1px 0 rgba(0, 0, 0, 0.25);
 }
-.podium__slot--2 .podium__block { height: 80px; background: var(--tier-2-bg); }
-.podium__slot--3 .podium__block { height: 60px; background: var(--tier-3-bg); }
-.podium__slot.is-me .podium__name { color: var(--green-700); }
+.podium__slot--1 .podium__step { height: 118px; background: var(--tier-1-bg); }
+.podium__slot--1 .podium__step::before { background: linear-gradient(180deg, #fff6c9, #f7d35c); mix-blend-mode: normal; }
+.podium__slot--2 .podium__step { height: 86px; background: var(--tier-2-bg); }
+.podium__slot--2 .podium__step::before { background: linear-gradient(180deg, #ffffff, #d6dde4); mix-blend-mode: normal; }
+.podium__slot--3 .podium__step { height: 64px; background: var(--tier-3-bg); }
+.podium__slot--3 .podium__step::before { background: linear-gradient(180deg, #ffe7cf, #e6ad7b); mix-blend-mode: normal; }
+.podium__slot.is-empty .podium__step { background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.1)); box-shadow: none; }
+.podium__slot.is-empty .podium__step::before { background: rgba(255, 255, 255, 0.28); }
+.podium__slot.is-empty .podium__num { color: rgba(255, 255, 255, 0.5); text-shadow: none; }
+/* The ground the steps stand on, with a soft shadow. */
+.podium-stage__ground { position: relative; z-index: 1; display: block; height: 14px; margin: 0 calc(var(--space-4) * -1); background: linear-gradient(180deg, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0)); }
 
-.leaderboard-table { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.leaderboard-table__head, .leaderboard-table__row { display: grid; grid-template-columns: 76px minmax(0, 1fr) 80px 80px 90px; align-items: center; gap: var(--space-3); padding: 10px 14px; }
-.leaderboard-table__head { font-size: var(--text-xs); font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-.leaderboard-table__row { border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); font-size: var(--text-sm); transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) ease; }
-.leaderboard-table__row:hover { transform: translateX(3px); box-shadow: var(--shadow-sm); }
-/* Your own row keeps a soft, still outline so it is easy to find. */
-.leaderboard-table__row.is-me {
-  background: var(--green-50);
-  border-color: var(--green-400);
-  box-shadow: 0 0 0 3px rgba(var(--green-500-rgb), 0.16);
-  animation: fade-up var(--duration-slow) var(--ease-out) both, row-flash 2s ease 400ms;
+/* ── The ranked list: one white card per student ── */
+.leaderboard-table { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.leaderboard-table__row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 64px 56px minmax(96px, 140px);
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 60px;
+  padding: 10px 14px;
+  border: 1px solid rgba(20, 113, 60, 0.1);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 2px 8px rgba(20, 60, 30, 0.05);
+  font-size: var(--text-sm);
+  transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) ease;
 }
+.leaderboard-table__row:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(20, 60, 30, 0.1); }
+.leaderboard-table__row:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+/* Your own row: a green ring, easy to find. */
+.leaderboard-table__row.is-me { background: var(--green-50); border-color: var(--green-500); box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25); }
 .leaderboard-table__rank { display: flex; align-items: center; gap: var(--space-2); }
-.leaderboard-table__you { color: var(--green-700); font-weight: 600; }
+.rank-badge { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 6px; border-radius: 50%; font-weight: 800; font-variant-numeric: tabular-nums; }
+.rank-badge--1 { background: var(--tier-1-bg); color: #5c4100; box-shadow: 0 0 0 2px var(--tier-1-ring); }
+.rank-badge--2 { background: var(--tier-2-bg); color: #2f3b46; box-shadow: 0 0 0 2px var(--tier-2-ring); }
+.rank-badge--3 { background: var(--tier-3-bg); color: #4a2a0f; box-shadow: 0 0 0 2px var(--tier-3-ring); }
+.rank-badge--n { background: var(--surface-muted, #f3f4f1); color: var(--text-body); }
+.cell-user { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.cell-user__text { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.cell-user__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-you { flex: none; padding: 1px 8px; border-radius: var(--radius-full); background: var(--green-700); color: var(--white); font-size: 0.875rem; font-weight: 700; }
+.lb-level { justify-self: start; padding: 2px 10px; border-radius: var(--radius-full); background: var(--green-50); color: var(--green-800); font-weight: 700; white-space: nowrap; }
 .leaderboard-table__badges { display: inline-flex; align-items: center; gap: 4px; color: var(--text-muted); }
-.leaderboard-table__xp { text-align: right; color: var(--green-800); }
-.rank-change { display: inline-flex; align-items: center; gap: 1px; font-size: var(--text-xs); font-weight: 700; }
+.leaderboard-table__xpcell { display: grid; gap: 4px; justify-items: end; min-width: 0; }
+.leaderboard-table__xp { color: var(--green-800); white-space: nowrap; }
+.lb-xpbar { width: 100%; height: 5px; border-radius: var(--radius-full); background: var(--gray-200, #e5e7eb); overflow: hidden; }
+.lb-xpbar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--green-600), var(--green-500)); }
+
+/* "Your position": stays at the bottom of the screen while your row is off screen. */
+.lb-mybar { position: sticky; bottom: var(--space-3); z-index: 5; display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-3); padding: var(--space-2) var(--space-3); border: 1px solid var(--green-500); border-radius: var(--radius-lg); background: var(--green-50); box-shadow: 0 8px 24px rgba(20, 60, 30, 0.16); }
+.lb-mybar__text { flex: 1; min-width: 0; color: var(--text); font-size: var(--text-sm); }
+.lb-mybar__go { min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--green-600); border-radius: var(--radius-md); background: var(--surface); color: var(--green-800); font-weight: 700; cursor: pointer; }
+
+.rank-change { display: inline-flex; align-items: center; gap: 1px; font-size: 0.875rem; font-weight: 700; }
 .rank-change--up { color: var(--green-700); animation: float-in-up 700ms var(--ease-out) both; }
-.rank-change--down { color: var(--red-500); }
+.rank-change--down { color: var(--red-600, #dc2626); }
 @keyframes float-in-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Phones: rank, name and XP; level and badges move under the name. */
 @media (max-width: 640px) {
-  .leaderboard-table__head, .leaderboard-table__row { grid-template-columns: 64px minmax(0, 1fr) 70px; padding: 10px; }
-  .leaderboard-table .hide-sm { display: none; }
+  .leaderboard-table__row { grid-template-columns: 48px minmax(0, 1fr) 92px; grid-template-areas: 'rank user xp' 'rank meta xp'; row-gap: 2px; padding: 10px; }
+  .leaderboard-table__rank { grid-area: rank; }
+  .cell-user { grid-area: user; }
+  .lb-level { grid-area: meta; justify-self: start; }
+  .leaderboard-table__badges { display: none; }
+  .leaderboard-table__xpcell { grid-area: xp; }
+  .podium__num { font-size: 1.75rem; }
+  .lb-laurel { width: 30px; height: 45px; }
 }
 
+/* Side cards: Your Rank and How ranking works. */
 .rank-card { text-align: center; }
 .rank-card__rank { font-size: 3.5rem; font-weight: 800; color: var(--green-700); line-height: 1; animation: pop 600ms var(--ease-spring) both; }
 .rank-card__gap { margin-top: var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-muted); font-size: var(--text-sm); }
-
-/* Long names end with an ellipsis instead of running over the XP. */
-.leaderboard-table .cell-user strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.lb-side { display: grid; gap: var(--space-4); align-content: start; }
+/* The trophy, crown and laurels keep their size, centred over first place. */
+.podium__trophy { width: max-content; }
+.podium__trophy > *, .podium__crown > * { flex: none; }
+@media (max-width: 640px) {
+  /* The name gets the room; the You chip goes under it. */
+  .cell-user__text { flex-wrap: wrap; row-gap: 2px; }
+  .cell-user .avatar { display: none; }
+}
