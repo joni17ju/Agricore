@@ -11,6 +11,7 @@ import { StatusPill } from '../common/Display.jsx';
 import Icon from '../common/Icon.jsx';
 import { ProgressBar, ProgressRing } from '../common/Progress.jsx';
 import { UpdatedOn } from '../instructor/EditorLine.jsx';
+import { CoverCreditButton } from './CoverCredits.jsx';
 import { summarizeHtml } from '../common/SafeHtml.jsx';
 
 const GAME_ICONS = {
@@ -148,10 +149,16 @@ export function ModuleMapCard({ entry, index, playUnlock }) {
   );
 
   const className = `module-card module-card--${state} anim-fade-up ${playUnlock ? 'is-unlocking' : ''}`;
-  return isLocked ? (
-    <div className={className} style={{ '--i': index }} aria-disabled="true">{body}</div>
-  ) : (
-    <Link to={`/student/modules/${module._id}`} className={className} style={{ '--i': index }}>{body}</Link>
+  // The Photo credit button sits over the cover, beside the card link (a button cannot be inside a link).
+  return (
+    <div className="module-card-holder" style={{ '--i': index }}>
+      {isLocked ? (
+        <div className={className} style={{ '--i': index }} aria-disabled="true">{body}</div>
+      ) : (
+        <Link to={`/student/modules/${module._id}`} className={className} style={{ '--i': index }}>{body}</Link>
+      )}
+      <span className="module-card-holder__cover"><CoverCreditButton module={module} /></span>
+    </div>
   );
 }
 

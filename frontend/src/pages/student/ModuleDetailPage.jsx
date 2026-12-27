@@ -12,7 +12,7 @@ import { EmptyState, ErrorState, LoadingState, PageHeader } from '../../componen
 import Icon from '../../components/common/Icon.jsx';
 import { ProgressBar } from '../../components/common/Progress.jsx';
 import { StatePill, TopicCard, gameIcon, moduleCoverSrc, moduleDescription } from '../../components/student/CourseMap.jsx';
-import { CoverCredit } from '../../components/student/CoverCredits.jsx';
+import { CoverCreditButton } from '../../components/student/CoverCredits.jsx';
 
 export default function ModuleDetailPage() {
   const { moduleId } = useParams();
@@ -50,14 +50,13 @@ export default function ModuleDetailPage() {
           </div>
           <StatePill state={entry.state} />
         </div>
+        <CoverCreditButton module={module} className="module-hero__credit" />
         <ProgressBar value={entry.progressPercent} size="md" />
         <p>
           <Icon name={gameIcon(module.gameType)} size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /> {GAME_TYPE_INFO[module.gameType].label} game ·{' '}
           {moduleDescription(module)}
         </p>
       </section>
-
-      <CoverCredit module={module} />
 
       {/* A module an instructor has created but not filled in yet. */}
       {entry.lessons.length === 0 && (

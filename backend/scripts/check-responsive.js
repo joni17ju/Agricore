@@ -832,8 +832,11 @@ export async function pageList(models) {
     { name: 'register-student', path: '/register', action: 'student' },
     { name: 'register-instructor', path: '/register', action: 'instructor' },
     { name: 'student-dashboard', path: '/student', as: S, studentDashboard: true, extraViewports: ['1366x768'] },
-    { name: 'modules', path: '/student/modules', as: S },
-    { name: 'module', path: `/student/modules/${m1._id}`, as: S },
+    { name: 'modules', path: '/student/modules', as: S, extraViewports: ['1366x768'] },
+    { name: 'modules-credit', path: '/student/modules', as: S, action: 'cover-credit', extraViewports: ['1366x768'] },
+    { name: 'module', path: `/student/modules/${m1._id}`, as: S, extraViewports: ['1366x768'] },
+    { name: 'module-credit', path: `/student/modules/${m1._id}`, as: S, action: 'cover-credit', extraViewports: ['1366x768'] },
+    { name: 'credits', path: '/student/credits', as: S, extraViewports: ['1366x768'] },
     { name: 'lesson-top', path: `/student/lessons/${l1._id}`, as: S, stepBar: true, extraViewports: ['1366x768'] },
     ...['activity', 'analysis', 'abstraction', 'application'].map((key) => ({ name: `lesson-${key}`, path: `/student/lessons/${l1._id}#${key}`, as: S, scrollTo: `#${key}` })),
     { name: 'lesson-watch', path: watchLesson ? `/student/lessons/${watchLesson._id}` : null, as: S, watch: true, extraViewports: ['1366x768'] },
@@ -845,7 +848,7 @@ export async function pageList(models) {
     { name: 'plant-clinic-card', path: clinicL1 ? `/student/missions/${clinicL1._id}/play` : null, as: S, game: true, clinic: true },
     // A Bug Lab specimen: Show me, a found part, and the question that opens by itself.
     { name: 'bug-lab-question', path: pestL1 ? `/student/missions/${pestL1._id}/play` : null, as: S, game: true, bugLab: true },
-    { name: 'leaderboard', path: '/student/leaderboard', as: S },
+    { name: 'leaderboard', path: '/student/leaderboard', as: S, extraViewports: ['1366x768'] },
     { name: 'profile', path: '/student/profile', as: S },
     { name: 'notifications', path: '/student/notifications', as: S },
     { name: 'instructor-dashboard', path: '/instructor', as: I, dashboard: true, extraViewports: ['1366x768'] },
@@ -971,6 +974,13 @@ export async function act(tab, action) {
     // The student panel: scroll to "Download student report".
     await tab.waitForSelector('#sd-report', { timeout: 15000 }).catch(() => {});
     await tab.evaluate(() => document.querySelector('#sd-report')?.scrollIntoView({ block: 'center' }));
+    await wait(300);
+  }
+  if (action === 'cover-credit') {
+    // A module cover's small Photo credit button opens its popover.
+    await tab.waitForSelector('.cover-credit__btn', { timeout: 15000 }).catch(() => {});
+    await tab.evaluate(() => document.querySelector('.cover-credit__btn')?.click());
+    await tab.waitForSelector('.cover-credit__pop', { timeout: 8000 }).catch(() => {});
     await wait(300);
   }
   if (action === 'mission-settings') {

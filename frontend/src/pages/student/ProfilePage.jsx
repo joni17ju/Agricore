@@ -134,6 +134,10 @@ export default function ProfilePage() {
           )}
         </Card>
       </div>
+      <p className="profile-credits">
+        <Link to="/student/credits" className="profile-credits__link"><Icon name="camera" size={16} /> Photo credits</Link>
+        <span className="text-muted text-sm">Who took the photos in AgriCore, and their licenses.</span>
+      </p>
     </div>
   );
 }
