@@ -24,6 +24,7 @@ import { createElement } from 'react';
 import { colorStyleToObject } from '../../../utils/cssColor.js';
 import { ALLOWED_TAGS, LESSON_LIST_STYLES, ownRule, sanitizeRichHtml } from '../../../utils/richText.js';
 import Callout from '../Callout.jsx';
+import PhotoInfo from '../PhotoInfo.jsx';
 import VideoEmbed from '../VideoEmbed.jsx';
 
 /** Box kinds and their labels. */
@@ -279,13 +280,7 @@ function renderFigure(node, key, context) {
         </button>
       ) : image}
       {captionNode}
-      {(credit || href) && (
-        <p className="lesson-figure__credit">
-          {credit}
-          {credit && href && ' · '}
-          {href && <a href={href} target="_blank" rel="noopener noreferrer nofollow">Source</a>}
-        </p>
-      )}
+      {(credit || href) && <PhotoInfo text={credit || 'Picture source'} source={href} className="lesson-figure__info" />}
     </figure>
   );
 }

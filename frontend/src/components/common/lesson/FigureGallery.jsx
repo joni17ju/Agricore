@@ -1,15 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../Icon.jsx';
+import PhotoInfo from '../PhotoInfo.jsx';
 
-/** The small photo credit line under a figure (CC BY and CC BY-SA ask for it). */
+/** The small (i) button of a figure whose license asks for a credit (it opens the credit). */
 export function FigureCredit({ item }) {
   if (!item.credit) return null;
-  return (
-    <p className="lesson-figcard__credit">
-      {item.creditUrl ? <a href={item.creditUrl} target="_blank" rel="noopener noreferrer">{item.credit}</a> : item.credit}
-    </p>
-  );
+  return <PhotoInfo text={item.credit} source={item.creditUrl} className="lesson-figcard__info" label={`About this picture${item.title ? `: ${item.title}` : ''}`} />;
 }
 
 /**

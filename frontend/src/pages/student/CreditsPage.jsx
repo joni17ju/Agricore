@@ -3,14 +3,24 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import Card from '../../components/common/Card.jsx';
 import { LoadingState, PageHeader } from '../../components/common/Display.jsx';
 import { loadCoverCredits, viaCommons } from '../../components/student/CoverCredits.jsx';
+import { needsCredit } from '../../utils/photoCredit.js';
 import { api } from '../../services/apiClient.js';
 import { LEADERBOARD_ART } from '../../components/leaderboard/leaderboardArt.js';
 import '../../components/student/credits.css';
 
 const getJson = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
-/** Every credit file, read as it is (nothing here changes the credits data). */
+/**
+ * Every credit file, read as it is (nothing here changes the credits data).
+ * Only photos whose license asks for a credit are listed; CC0 and public
+ * domain photos, and groups left empty, are left out.
+ */
 export async function loadAllCredits() {
+  const groups = await loadEveryCredit();
+  return groups.map((g) => ({ ...g, items: g.items.filter((item) => needsCredit(item.licence)) })).filter((g) => g.items.length > 0);
+}
+
+async function loadEveryCredit() {
   const [covers, figures, bugs, weeds, clinic] = await Promise.all([
     loadCoverCredits(),
     getJson('/images/lessons/credits.json'),
@@ -42,7 +52,7 @@ export async function loadAllCredits() {
     {
       key: 'clinic',
       title: 'Plant Clinic leaf photos (Module 2)',
-      help: 'Listed without the plant or problem they show, so no game answer is given away. Each photo also shows its credit with your results after a level.',
+      help: 'Listed without the plant or problem they show, so no game answer is given away. After a level, each photo in your results also has a small (i) button with its credit.',
       items: (clinic?.photos ?? []).map((p) => ({ id: p.source, what: null, author: p.author, licence: p.license, licenceUrl: p.licenseUrl, source: p.source })),
     },
     {
@@ -68,7 +78,7 @@ function CreditItem({ item }) {
   );
 }
 
-/** Photo credits: every photo and picture on the student side with its author and licence. */
+/** Photo credits: the photos on the student side whose license asks for a credit (opened from the Profile page). */
 export default function CreditsPage() {
   useDocumentTitle('Photo credits');
   const [groups, setGroups] = useState(null);
@@ -79,7 +89,7 @@ export default function CreditsPage() {
   }, []);
   return (
     <div className="page credits">
-      <PageHeader title="Photo credits" subtitle="The photos in AgriCore are shared by their authors under free licenses. Thank you to every photographer." />
+      <PageHeader title="Photo credits" subtitle="These photos are shared by their authors under licenses that ask for a credit. Thank you to every photographer." />
       {!groups && <LoadingState label="Loading the credits…" />}
       {groups?.map((group) => (
         <Card key={group.key} title={group.title} icon="camera" className="credits__group" data-credits={group.key}>

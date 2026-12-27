@@ -1,4 +1,5 @@
 import Icon from '../../common/Icon.jsx';
+import PhotoInfo from '../../common/PhotoInfo.jsx';
 import WeedSpecimen from '../../illustrations/WeedSpecimen.jsx';
 import './labelling.css';
 
@@ -45,7 +46,7 @@ export default function LabellingReview({ breakdown }) {
                 </li>
               ))}
             </ol>
-            {r.credit && <p className="lab-review__meta">Photo: {r.credit}{r.license ? ` · ${r.license}` : ''}</p>}
+            {(r.credit || r.license) && <PhotoInfo author={r.credit} licence={r.license} className="lab-review__info" />}
           </div>
         </article>
       ))}

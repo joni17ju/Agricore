@@ -17,6 +17,15 @@ KEEP CREDIT means the license (CC BY, CC BY-SA) asks for attribution, so the pho
 
 Not outside photos, no credit needed: the lesson diagrams drawn for AgriCore (frontend/public/images/lessons/module-1 to module-5), the AgriCore and partner logos, and the leaderboard artwork.
 
+## How students see credits (since 2026-12-28)
+
+- No credit lines on the normal screens. The sidebar and the mobile menu have no Photo credits item.
+- Module covers are all CC0, so they show no credit and no button.
+- A photo whose license asks for a credit (CC BY, CC BY-SA) has a small round (i) button on it (frontend/src/components/common/PhotoInfo.jsx). It opens a small box with the author, the license (linked) and the source page. This is used on lesson figures and question pictures, Bug Lab photos (game, Pest Dex, review), weed labelling photos (game and review) and Plant Clinic photos (results after a level only, because a file title can name the answer).
+- A small muted "Photo credits" link at the very bottom of the Profile page opens /student/credits, which lists only the photos that need a credit.
+- If every photo becomes CC0, public domain or our own, the (i) buttons hide by themselves; then remove the Profile link and the /student/credits route.
+- Not changed: the public landing page (not the student side) keeps its "Photo:" line, and the inspection game (Modules 1 and 2 scenario photos) shows a "Photo:" line only when an instructor typed a credit into a level.
+
 ## Replacements (2026-12-28)
 
 The three module covers that needed a credit were replaced with photos that need none. Students no longer see a credit for any module cover.

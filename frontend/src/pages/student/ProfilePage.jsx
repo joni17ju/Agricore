@@ -134,9 +134,9 @@ export default function ProfilePage() {
           )}
         </Card>
       </div>
+      {/* Some photos (Bug Lab, weeds, Plant Clinic, two lesson figures) still need a credit by their license. */}
       <p className="profile-credits">
-        <Link to="/student/credits" className="profile-credits__link"><Icon name="camera" size={16} /> Photo credits</Link>
-        <span className="text-muted text-sm">Who took the photos in AgriCore, and their licenses.</span>
+        <Link to="/student/credits" className="profile-credits__link">Photo credits</Link>
       </p>
     </div>
   );

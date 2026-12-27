@@ -70,28 +70,6 @@ function ConfirmDialog({ title, text, confirmLabel, cancelLabel = 'Review', onCa
   );
 }
 
-/**
- * Who took the leaf photos. Each photo's full credit (author, licence, file
- * page) is shown with the results, because the file titles name the disease.
- */
-function CreditsDialog({ onClose }) {
-  const ref = useRef(null);
-  useDialog(ref, true, onClose);
-  return (
-    <>
-      <div className="pc-backdrop is-confirm" onClick={onClose} aria-hidden="true" />
-      <div ref={ref} className="pc-confirm" role="dialog" aria-modal="true" aria-labelledby="pc-credits-title" data-photo-credits>
-        <h3 id="pc-credits-title">Photo credits</h3>
-        <p>The leaf photos are real photos shared by people on Wikimedia Commons and iNaturalist under free licences (public domain, CC0, CC BY and CC BY-SA). Thank you to every photographer.</p>
-        <p>The name of each photographer and the licence of each photo show with your results, after you finish the level. We show them then because a photo's title can give away the answer.</p>
-        <div className="pc-confirm__row">
-          <button type="button" className="pc-confirm__btn" onClick={onClose} data-autofocus>Close</button>
-        </div>
-      </div>
-    </>
-  );
-}
-
 /** A sheet (tablets and phones): slides up from the bottom, or in from the right on a phone held sideways. */
 function ClinicSheet({ side, title, label, onClose, children }) {
   const ref = useRef(null);
@@ -172,7 +150,7 @@ function RequestsPopover({ anchor, onClose, children }) {
 }
 
 /** The top bar's "More" menu (narrower screens): Hint, the tutorial and sound. */
-function TopMenu({ onCredits, open, setOpen, hint, hintDisabled, hintsLeft, penalty, onTutorial, sound }) {
+function TopMenu({ open, setOpen, hint, hintDisabled, hintsLeft, penalty, onTutorial, sound }) {
   const ref = useRef(null);
   useEffect(() => {
     if (!open) return undefined;
@@ -205,9 +183,6 @@ function TopMenu({ onCredits, open, setOpen, hint, hintDisabled, hintsLeft, pena
           </button>
           <button type="button" role="menuitem" className="pc-more__item" onClick={pick(onTutorial)} data-tour="help">
             <Icon name="help" size={18} /> How to play (tutorial)
-          </button>
-          <button type="button" role="menuitem" className="pc-more__item" onClick={pick(onCredits)}>
-            <Icon name="camera" size={18} /> Photo credits
           </button>
           {sound.enabled && (
             <button type="button" role="menuitemcheckbox" aria-checked={!sound.muted} className="pc-more__item" onClick={() => sound.setMuted(!sound.muted)}>
@@ -271,7 +246,6 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
   const [menuOpen, setMenuOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [tour, setTour] = useState(null);
-  const [creditsOpen, setCreditsOpen] = useState(false);
   const [confirm, setConfirm] = useState(null); // { kind: 'page', plantId } | { kind: 'finish' }
   const [sending, setSending] = useState(false);
   const [finishing, setFinishing] = useState(false);
@@ -955,7 +929,6 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
         </RequestsPopover>
       )}
 
-      {creditsOpen && <CreditsDialog onClose={() => setCreditsOpen(false)} />}
       {confirm?.kind === 'page' && (
         <ConfirmDialog
           title="Submit this diagnosis?"
@@ -1036,7 +1009,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
             <span className="pc-progress" aria-label={`${answeredCount} of ${data.requests.length} diagnosed`}><span className="pc-leafrow" aria-hidden="true">{data.requests.map((q, i) => <Icon key={q.id} name="leaf" size={16} className={i < answeredCount ? 'is-done' : ''} />)}</span><span className="pc-progress__n"> {answeredCount}/{data.requests.length}</span><span className="pc-progress__word"> diagnosed</span></span>
           )}
           {menu ? (
-            <TopMenu onCredits={() => setCreditsOpen(true)} open={menuOpen} setOpen={setMenuOpen} hint={askHint} hintDisabled={busy || hintsLeft <= 0 || Boolean(tour)} hintsLeft={hintsLeft} penalty={data.hintPenalty} onTutorial={() => (tour ? null : startTour('full'))} sound={sound} />
+            <TopMenu open={menuOpen} setOpen={setMenuOpen} hint={askHint} hintDisabled={busy || hintsLeft <= 0 || Boolean(tour)} hintsLeft={hintsLeft} penalty={data.hintPenalty} onTutorial={() => (tour ? null : startTour('full'))} sound={sound} />
           ) : (
             <>
               <button type="button" className="pc-topbtn" onClick={askHint} disabled={busy || hintsLeft <= 0 || Boolean(tour)} data-tour="tool-hint" aria-label={`Hint: highlights a plant worth examining (${hintsLeft} left, ${data.hintPenalty} points each)`} title="Hint">
@@ -1045,9 +1018,6 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
               </button>
               <button type="button" className="pc-topbtn" onClick={() => (tour ? null : startTour('full'))} aria-label="Tutorial: how to play the Plant Clinic" title="Replay the tutorial" data-tour="help">
                 <Icon name="help" size={20} />
-              </button>
-              <button type="button" className="pc-topbtn" onClick={() => setCreditsOpen(true)} aria-label="Photo credits: who took the leaf photos" title="Photo credits">
-                <Icon name="camera" size={20} />
               </button>
             </>
           )}

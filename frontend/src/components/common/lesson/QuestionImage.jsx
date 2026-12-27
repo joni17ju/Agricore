@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Icon from '../Icon.jsx';
+import PhotoInfo from '../PhotoInfo.jsx';
 import FigureDialog from './FigureDialog.jsx';
 import { API_BASE_URL } from '../../../services/apiClient.js';
 import './question-image.css';
@@ -66,12 +67,12 @@ export default function QuestionImage({ image, assets, size = 'question', zoom =
       <span className="qi__frame" style={ratio ? { aspectRatio: ratio } : undefined}>
         {img}
         {zoom && !broken && (
-          <button type="button" className="qi__zoom" aria-label={`Make the picture bigger: ${alt}`} onClick={(event) => { event.stopPropagation(); setOpen({ src: sources.src, alt, caption: image.credit, opener: event.currentTarget }); }}>
+          <button type="button" className="qi__zoom" aria-label={`Make the picture bigger: ${alt}`} onClick={(event) => { event.stopPropagation(); setOpen({ src: sources.src, alt, caption: image.caption, opener: event.currentTarget }); }}>
             <Icon name="expand" size={18} />
           </button>
         )}
+        {image.credit && !small && <PhotoInfo text={image.credit} className="photo-info--on" />}
       </span>
-      {image.credit && !small && <figcaption className="qi__credit">{image.credit}</figcaption>}
       {open && <FigureDialog figure={open} onClose={() => setOpen(null)} />}
     </figure>
   );

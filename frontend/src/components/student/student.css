@@ -406,30 +406,15 @@ a.module-card:hover .module-card__chevron { transform: translateX(4px); }
 }
 .module-hero--cover h1, .module-hero--cover p { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
 
-/* Photo credits for the module covers: small print under the grid or the page header. */
-/* Module card holder: the card link and, over its cover, the Photo credit button. */
+/* Module card holder: the card link and, over its cover, the (i) button when a cover needs a credit. */
 .module-card-holder { position: relative; display: flex; flex-direction: column; min-width: 0; }
 .module-card-holder > .module-card { flex: 1; }
 .module-card-holder__cover { position: absolute; inset: 0 0 auto 0; aspect-ratio: 16 / 9; pointer-events: none; z-index: 2; }
 .module-card-holder__cover .cover-credit { position: absolute; right: 4px; bottom: 4px; pointer-events: auto; }
 
-/* Photo credit: a small circle in a 44 px tap area, and its popover. */
-.cover-credit { position: relative; display: inline-flex; }
-.cover-credit__btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
-.cover-credit__dot { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(8, 44, 26, 0.62); color: var(--white); box-shadow: 0 0 0 1px rgba(var(--white-rgb), 0.55); }
-.cover-credit__btn:hover .cover-credit__dot, .cover-credit__btn[aria-expanded='true'] .cover-credit__dot { background: rgba(8, 44, 26, 0.85); }
-.cover-credit__btn:focus-visible { outline: none; }
-.cover-credit__btn:focus-visible .cover-credit__dot { box-shadow: 0 0 0 3px var(--green-300, #86efac); }
-.cover-credit__pop { position: absolute; right: 0; bottom: calc(100% + 4px); z-index: 30; display: grid; gap: 4px; width: min(280px, calc(100vw - 32px)); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-lg); color: var(--text-body); font-size: var(--text-sm); line-height: 1.45; text-align: left; overflow-wrap: anywhere; }
-.cover-credit__title { color: var(--text); }
-.cover-credit__line { display: block; }
-.cover-credit__key { font-weight: 600; }
-.cover-credit__pop a { display: inline-flex; align-items: center; min-height: 44px; color: var(--green-800); text-decoration: underline; text-underline-offset: 2px; }
-.cover-credit__pop { gap: 0; }
 /* On the module banner: bottom right corner; the popover opens upward. */
 .module-hero--cover { position: relative; }
 .module-hero__credit { position: absolute; right: 6px; bottom: 6px; }
-.module-hero__credit .cover-credit__pop { text-shadow: none; }
 .module-hero__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
 
 .topic-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
@@ -650,10 +635,9 @@ a.level-stop:focus-visible { outline: 3px solid var(--gold-500, #f3c84b); outlin
 .reading-lock.is-compact { padding: var(--space-2) var(--space-3); }
 .reading-unlocked { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--success-soft, #e6f4ea); color: var(--success, #1e6b3a); font-weight: 600; }
 /* Profile: the link to the Photo credits page. */
-.profile-credits { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: var(--space-2) 0 0; }
-.profile-credits__link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--green-800); font-weight: 600; }
+.profile-credits { display: flex; justify-content: center; margin: var(--space-6) 0 0; }
+.profile-credits__link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-2); color: var(--text-muted); font-size: var(--text-sm); font-weight: 400; text-decoration: underline; text-underline-offset: 2px; }
 /* On a card the credit opens downward over the card (the top bar could hide it above). */
-.module-card-holder__cover .cover-credit__pop { bottom: auto; top: calc(100% + 4px); }
 /* Room for the banner's credit button at the end of the last line. */
 .module-hero--cover > p:last-of-type { padding-right: 44px; }
 

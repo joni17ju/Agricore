@@ -14,6 +14,8 @@
  *   MicroscopeView    what the microscope shows (microbes, not plants)
  */
 import { memo, useEffect, useId, useState } from 'react';
+import PhotoInfo from '../../common/PhotoInfo.jsx';
+import { needsCredit } from '../../../utils/photoCredit.js';
 
 export const INK = '#2f3a2a';
 const range = (n) => Array.from({ length: n }, (_, i) => i);
@@ -207,19 +209,21 @@ export function ViewPhoto({ photo, alt }) {
   );
 }
 
-const VIEW_NAME = { plant: 'Plant', leaf: 'Leaf', stem: 'Stem and roots', thumb: 'Journal photo' };
-/** Who took the real photos of a plant (shown only after the level). */
+const VIEW_NAME = { plant: 'Plant', leaf: 'Leaf', stem: 'Stem and roots', thumb: 'Journal' };
+/**
+ * A small (i) button for each real photo of a plant whose license asks for a
+ * credit (shown only after the level, because a file title can name the
+ * answer). Photos that need no credit get none.
+ */
 export function PhotoCredits({ credits, className = '' }) {
-  if (!credits?.length) return null;
+  const list = (credits ?? []).filter((c) => needsCredit(c.licence));
+  if (!list.length) return null;
   return (
     <p className={`pc-credits ${className}`}>
-      <strong>Photos:</strong>{' '}
-      {credits.map((c, i) => (
-        <span key={i}>
-          {i > 0 ? '; ' : ''}
-          {VIEW_NAME[c.view] ?? 'Photo'} by {c.author || 'unknown'},{' '}
-          {c.licenceUrl ? <a href={c.licenceUrl} target="_blank" rel="noreferrer">{c.licence}</a> : c.licence}
-          {c.source ? <>, <a href={c.source} target="_blank" rel="noreferrer">source</a></> : null}
+      {list.map((c, i) => (
+        <span key={i} className="pc-credits__item">
+          <PhotoInfo author={c.author || 'unknown'} licence={c.licence} licenceUrl={c.licenceUrl} source={c.source} label={`About the ${(VIEW_NAME[c.view] ?? 'plant').toLowerCase()} photo`} />
+          <span aria-hidden="true">{VIEW_NAME[c.view] ?? 'Photo'} photo</span>
         </span>
       ))}
     </p>

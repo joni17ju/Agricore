@@ -3,7 +3,7 @@ import { PageHeader } from '../../components/common/Display.jsx';
 import PestDex from '../../components/missions/pest/PestDex.jsx';
 import '../../components/missions/pest/pest.css';
 
-/** The student's Pest Dex (Module 3), outside the game: every card they have discovered, and the photo credits. */
+/** The student's Pest Dex (Module 3), outside the game: every card they have discovered (a photo that needs a credit has a small (i) button). */
 export default function PestDexPage() {
   useDocumentTitle('Pest Dex');
   return (

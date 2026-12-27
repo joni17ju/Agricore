@@ -25,7 +25,6 @@ const NAV_GROUPS = [
     label: 'Account',
     items: [
       { to: '/student/profile', label: 'Profile', icon: 'user' },
-      { to: '/student/credits', label: 'Photo credits', icon: 'camera' },
     ],
   },
 ];

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import Icon from '../../common/Icon.jsx';
+import PhotoInfo from '../../common/PhotoInfo.jsx';
 import { scrollParent, spreadAlong, useCompactLayout, useShortLandscape } from './labelHooks.js';
 import PhotoZoom from './PhotoZoom.jsx';
 
@@ -398,7 +399,11 @@ export default function LabelBoard({
           <Icon name="zoom-in" size={18} /><span className="lab-photo__zoom-text">Zoom</span>
         </button>
       )}
-      {credit && <span className="lab-photo__credit" style={geo?.img ? { right: 'auto', bottom: 'auto', left: geo.img.right - 4, top: geo.img.bottom - 4, width: 'max-content', maxWidth: Math.max(80, geo.img.width - 8) } : undefined}>{credit}</span>}
+      {credit && (
+        <span className="lab-photo__info" style={geo?.img ? { right: 'auto', bottom: 'auto', left: geo.img.right - 2, top: geo.img.bottom - 2 } : undefined}>
+          <PhotoInfo author={credit.author} licence={credit.licence} />
+        </span>
+      )}
       {compact && geo && (
         <div className="lab-markers" aria-hidden="true">
           {boxes.map((box) => (
@@ -483,7 +488,7 @@ export default function LabelBoard({
       </div>
 
       {zoomed && (
-        <PhotoZoom src={src} alt={alt} width={picture?.width} height={picture?.height} credit={credit} pins={boxes.map((b) => ({ id: b.id, x: b.x, y: b.y, n: numberOf[b.id] }))} onClose={() => setZoomed(false)} />
+        <PhotoZoom src={src} alt={alt} width={picture?.width} height={picture?.height} pins={boxes.map((b) => ({ id: b.id, x: b.x, y: b.y, n: numberOf[b.id] }))} onClose={() => setZoomed(false)} />
       )}
 
       {drag && (

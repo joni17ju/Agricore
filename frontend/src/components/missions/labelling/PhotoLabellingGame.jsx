@@ -400,7 +400,7 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
             picture={art
               ? { node: <WeedSpecimen imageKey={art} />, aspect: 1, alt: `${round.title} specimen drawing` }
               : round.width && round.height ? { src: round.image, width: round.width, height: round.height, aspect: round.width / round.height, alt: round.title } : null}
-            credit={round.credit || round.license ? `Photo: ${round.credit ?? ''}${round.license ? ` · ${round.license}` : ''}` : null}
+            credit={round.credit || round.license ? { author: round.credit, licence: round.license } : null}
             controls={controls}
             tools={<IconStrip sound={sound} full={full} />}
             trayContent={trayContent}

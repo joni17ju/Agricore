@@ -18,7 +18,7 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
  * The round X (or Escape) closes it in one tap. It opens over the stage and
  * does not change the board, so the cards, tries and timer stay as they are.
  */
-export default function PhotoZoom({ src, alt, width, height, pins, credit, onClose }) {
+export default function PhotoZoom({ src, alt, width, height, pins, onClose }) {
   const viewRef = useRef(null);
   const closeRef = useRef(null);
   const [view, setView] = useState({ s: 1, x: 0, y: 0 });
@@ -183,7 +183,7 @@ export default function PhotoZoom({ src, alt, width, height, pins, credit, onClo
           </div>
         </div>
       </div>
-      <p className="lab-zoom__help">Tap a number to zoom to that part. Pinch, scroll or use the zoom buttons to look closer. Drag to move around. {credit}</p>
+      <p className="lab-zoom__help">Tap a number to zoom to that part. Pinch, scroll or use the zoom buttons to look closer. Drag to move around.</p>
     </div>
   );
 }

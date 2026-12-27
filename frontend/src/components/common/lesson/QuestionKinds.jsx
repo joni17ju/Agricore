@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Icon from '../Icon.jsx';
+import PhotoInfo from '../PhotoInfo.jsx';
 import { playLessonSound } from './lessonSound.js';
 import QuestionImage from './QuestionImage.jsx';
 
@@ -33,7 +34,7 @@ export function QuestionPicture({ picture, assets, onZoom }) {
       {(asset.caption || asset.credit) && (
         <figcaption>
           {asset.caption && <span>{asset.caption}</span>}
-          {asset.credit && <span className="qk-picture__credit">{asset.credit}</span>}
+          {asset.credit && <PhotoInfo text={asset.credit} className="qk-picture__info" />}
         </figcaption>
       )}
     </figure>
@@ -228,7 +229,7 @@ export function SpotIt({ question, assets, value, disabled, result, onChange }) 
       {(asset.caption || asset.credit) && (
         <figcaption>
           {asset.caption && <span>{asset.caption}</span>}
-          {asset.credit && <span className="qk-picture__credit">{asset.credit}</span>}
+          {asset.credit && <PhotoInfo text={asset.credit} className="qk-picture__info" />}
         </figcaption>
       )}
       <p className="qk-help" aria-live="polite">{point ? 'Your mark is on the photo. Tap again to move it, then Check.' : 'Tap the place on the photo.'}</p>

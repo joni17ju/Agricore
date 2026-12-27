@@ -1,5 +1,5 @@
 import Icon from '../../common/Icon.jsx';
-import SpecimenPhoto, { creditText } from './SpecimenPhoto.jsx';
+import SpecimenPhoto from './SpecimenPhoto.jsx';
 import './pest.css';
 
 const Mark = ({ ok }) => <Icon name={ok ? 'check-circle' : 'x-circle'} size={16} className={ok ? 'pidr-ok' : 'pidr-miss'} />;
@@ -31,8 +31,7 @@ export default function PestReview({ breakdown }) {
       <ol className="pidr-list">
         {review.map((r, i) => (
           <li key={r.id} className={`pidr-item ${r.correct ? 'is-right' : ''}`}>
-            <SpecimenPhoto specimen={r} thumb alt={r.dex?.common ?? `Specimen ${i + 1}`} />
-            {r.photo?.credit && <small className="pid-credit">Photo: {creditText(r.photo.credit)}</small>}
+            <SpecimenPhoto specimen={r} thumb credit alt={r.dex?.common ?? `Specimen ${i + 1}`} />
             <h3>{i + 1}. {r.dex?.common}{r.dex?.scientific ? <> <em>({r.dex.scientific})</em></> : null}</h3>
             <table className="pidr-table">
               <tbody>

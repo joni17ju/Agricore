@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Icon from '../../common/Icon.jsx';
 import ImageInspector, { InspectorSpot } from '../../common/ImageInspector.jsx';
 import { SpecimenIllustration } from './pestArt.jsx';
-import { PHOTO_BASE } from './SpecimenPhoto.jsx';
+import { PHOTO_BASE, SpecimenCredit } from './SpecimenPhoto.jsx';
 import { NUDGE_MS, nextSpot, spotAt } from './lensSpots.js';
 
 export const MIN_ZOOM = 1;
@@ -114,7 +114,7 @@ export default function LensStage({ specimen, found, onReveal, busy, sound, calm
         })}
       </ImageInspector>
       <p id="pid-lens-status" className={`pid-lens-status ${next ? '' : 'is-found'}`} aria-live="polite" data-progress>{status}</p>
-      {photo?.credit && <p className="pid-credit">Photo: {photo.credit.author} · {photo.credit.licence}{photo.credit.page && <> · <a href={photo.credit.page} target="_blank" rel="noreferrer noopener">source</a></>}</p>}
+      {photo?.credit && <SpecimenCredit credit={photo.credit} className="pid-lens-info" />}
     </div>
   );
 }

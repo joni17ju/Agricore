@@ -87,7 +87,7 @@ export const moduleDescription = (module) => module.description || GAME_TYPE_INF
 const SHIPPED_COVER = /^\/images\/modules\/module-\d+-cover\.(jpg|webp)$/;
 
 /**
- * Cover photo of a module card (photos in frontend/public/images/modules,
+ * The cover image of a module card (photos in frontend/public/images/modules,
  * credits in credits.json there). A soft dark shade at the top and bottom
  * keeps the white pill and the number circle readable. If the photo cannot
  * load, a green gradient with the module's game icon takes its place; the
@@ -175,7 +175,7 @@ export function ModuleMapCard({ entry, index, playUnlock }) {
   );
 
   const className = `module-card module-card--${state} anim-fade-up ${playUnlock ? 'is-unlocking' : ''}`;
-  // The Photo credit button sits over the cover, beside the card link (a button cannot be inside a link).
+  // The (i) button (only for a cover that needs a credit) sits over the cover, beside the card link (a button cannot be inside a link).
   return (
     <div className="module-card-holder" style={{ '--i': index }}>
       {isLocked ? (

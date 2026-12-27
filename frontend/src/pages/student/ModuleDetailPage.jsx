@@ -41,7 +41,7 @@ export default function ModuleDetailPage() {
     <div className="page">
       <PageHeader title="Course Modules" backTo="/student/modules" backLabel="Back to modules" />
 
-      {/* The module's cover photo behind a dark wash, so the white text stays readable; the green gradient shows if it cannot load. */}
+      {/* The module's cover image behind a dark wash, so the white text stays readable; the green gradient shows if it cannot load. */}
       <section className="module-hero module-hero--cover anim-fade-up" style={{ '--module-cover': `url("${moduleCoverSrc(module)}")` }}>
         <div className="module-hero__row">
           <div>

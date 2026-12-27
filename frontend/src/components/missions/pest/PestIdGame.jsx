@@ -12,7 +12,7 @@ import GreenField from './GreenField.jsx';
 import { FieldCard, KeyPanel } from './LabPanels.jsx';
 import { groupOf, keyTitle, slotsOf } from './labText.js';
 import LensStage from './LensStage.jsx';
-import PestDex, { PhotoCredits } from './PestDex.jsx';
+import PestDex from './PestDex.jsx';
 import SpecimenPhoto from './SpecimenPhoto.jsx';
 import { ClockPill, StartPanel, TimeUpBanner } from './LabClock.jsx';
 import { useLabClock } from './useLabClock.js';
@@ -168,7 +168,7 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
   const [pop, setPop] = useState(null);
   const [sheet, setSheet] = useState(null); // 'card' | 'key' | 'defend' | null
   const [openSec, setOpenSec] = useState({ card: true, key: true, defend: true });
-  const [overlay, setOverlay] = useState(null); // 'dex' | 'credits'
+  const [overlay, setOverlay] = useState(null); // 'dex'
   const [toast, setToast] = useState(null);
   const [submitted, setSubmitted] = useState(false);
   const [tour, setTour] = useState(null);
@@ -633,15 +633,6 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
       {overlay === 'dex' && (
         <Overlay label="Pest Dex" onClose={() => setOverlay(null)} className="is-dex">
           <PestDex found={found} onClose={() => setOverlay(null)} />
-        </Overlay>
-      )}
-      {overlay === 'credits' && (
-        <Overlay label="Photo credits" onClose={() => setOverlay(null)}>
-          <header className="pid-overlay__head">
-            <h2>Photo credits</h2>
-            <button type="button" className="pid-iconbtn" onClick={() => setOverlay(null)} aria-label="Close the photo credits" data-autofocus><Icon name="x" size={18} /></button>
-          </header>
-          <PhotoCredits />
         </Overlay>
       )}
 
