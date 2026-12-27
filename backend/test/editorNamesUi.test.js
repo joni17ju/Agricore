@@ -1,7 +1,7 @@
 /**
  * "Created by" and "Last edited by" on the instructor side, in a real browser:
  * the editor header line, the lesson list rows, the Manage modules cards and
- * "Last changed by" on the Game settings page. Long names shorten with an
+ * "Last changed by" on the level settings (Course Content, Missions). Long names shorten with an
  * ellipsis (full name in the title), nothing overflows at 360 or 1366 px, and
  * only names are shown.
  */
@@ -28,7 +28,7 @@ import { ToastProvider } from '../../../src/context/ToastContext.jsx';
 import { EditorLineFull } from '../../../src/components/instructor/EditorLine.jsx';
 import ReorderableLessonList from '../../../src/components/instructor/ReorderableLessonList.jsx';
 import InstructorModuleCard from '../../../src/components/instructor/InstructorModuleCard.jsx';
-import GameSettingsPage from '../../../src/pages/instructor/GameSettingsPage.jsx';
+import { MissionsTab } from '../../../src/components/instructor/CourseContentTabs.jsx';
 
 window.__mount = (data) => createRoot(document.getElementById('root')).render(
   <MemoryRouter>
@@ -36,7 +36,7 @@ window.__mount = (data) => createRoot(document.getElementById('root')).render(
       <div className="workspace-header" id="header"><h2>{data.lesson.title}</h2><EditorLineFull item={data.lesson} /></div>
       <div id="list"><ReorderableLessonList module={data.module} lessons={[{ lesson: data.lesson, missions: [] }]} onReorder={() => {}} readOnly /></div>
       <div id="card" style={{ maxWidth: 340 }}><InstructorModuleCard module={data.module} lessonCount={1} missionCount={1} mediaCount={0} index={0} /></div>
-      <div id="settings"><GameSettingsPage /></div>
+      <div id="settings"><MissionsTab canEdit structure={[{ module: data.module, lessons: [{ lesson: data.lesson, missions: [{ _id: 'x1', levelNumber: 1, scenarioData: { title: 'Spray time' } }] }] }]} /></div>
     </ToastProvider>
   </MemoryRouter>,
 );
@@ -100,8 +100,6 @@ async function open(width) {
   await page.addStyleTag({ content: styles });
   await page.addScriptTag({ content: bundle });
   await page.evaluate((data) => window.__mount(data), { module, lesson });
-  await page.waitForSelector('.gs-module');
-  await page.click('.gs-module');
   await page.waitForSelector('.gs-last-change');
   return { page, errors };
 }

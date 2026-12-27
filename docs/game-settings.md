@@ -56,9 +56,11 @@ Students never.
 Every change is in the Activity log (section, module, level, setting, old and new value,
 who).
 
-## The page
+## Where to change them
 
-Instructor menu, "Game settings": pick a section, then a module, then a level. Each
+Course Content, Missions (administrator). "Game settings" left the sidebar on 2026-12-27
+and its old address `/admin/game-settings` opens this tab. Pick a section under "Level
+settings for section", then press Settings on a level. Each
 setting shows its label, help text, range and default, with "Reset to default". The page
 says: "Changes apply to new games only. Games already started and past results do not
 change." Saving shows what changed. Students see the effective pass mark, clock and tries

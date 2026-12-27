@@ -13,7 +13,7 @@ const TYPES = [
   { value: 'module', label: 'Modules' },
   { value: 'lesson', label: 'Lessons' },
   { value: 'mission', label: 'Missions' },
-  { value: 'gameSettings', label: 'Game settings' },
+  { value: 'gameSettings', label: 'Level settings' },
   { value: 'term', label: 'Batches' },
   { value: 'section', label: 'Sections' },
   { value: 'user', label: 'Accounts and roles' },

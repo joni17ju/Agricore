@@ -877,7 +877,10 @@ export async function pageList(models) {
     // The student preview inside the editor: the step bar must stay inside its panel.
     { name: 'lesson-editor-preview', path: `/admin/course-content/${m1._id}/lessons/${l1._id}`, as: A, stepBar: true, extraViewports: ['1366x768'] },
     { name: 'history-panel', path: `/admin/course-content/${m1._id}`, as: A, action: 'history' },
-    { name: 'game-settings', path: '/admin/game-settings', as: A },
+    // Game settings moved into Course Content: Missions (with a level's settings open) and Points and rules.
+    { name: 'course-content-missions', path: '/admin/course-content?tab=missions', as: A, action: 'mission-settings', extraViewports: ['1366x768'] },
+    { name: 'course-content-rules', path: '/admin/course-content?tab=rules', as: A, extraViewports: ['1366x768'] },
+    { name: 'course-content-rules-instructor', path: '/instructor/course-content?tab=rules', as: I, extraViewports: ['1366x768'] },
     { name: 'admin-batches', path: '/admin/batches', as: A, action: 'batches-list', extraViewports: ['1366x768'] },
     { name: 'admin-instructors', path: '/admin/instructors', as: A, extraViewports: ['1366x768'] },
     { name: 'admin-instructors-access', path: '/admin/instructors', as: A, action: 'manage-access', extraViewports: ['1366x768'] },
@@ -963,6 +966,13 @@ export async function act(tab, action) {
     // The student panel: scroll to "Download student report".
     await tab.waitForSelector('#sd-report', { timeout: 15000 }).catch(() => {});
     await tab.evaluate(() => document.querySelector('#sd-report')?.scrollIntoView({ block: 'center' }));
+    await wait(300);
+  }
+  if (action === 'mission-settings') {
+    // Course Content, Missions: open the first level's settings for the first section.
+    await tab.waitForSelector('.cc-mission__actions [aria-expanded]', { timeout: 15000 }).catch(() => {});
+    await tab.evaluate(() => document.querySelector('.cc-mission__actions [aria-expanded]')?.click());
+    await tab.waitForSelector('.gs-form', { timeout: 8000 }).catch(() => {});
     await wait(300);
   }
   if (action === 'batches-list') {

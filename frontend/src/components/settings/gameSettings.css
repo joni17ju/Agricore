@@ -1,4 +1,4 @@
-/* Game settings page (pages/instructor/GameSettingsPage.jsx). */
+/* Level settings (components/settings/LevelSettingsForm.jsx) and the Course Content Missions and Points and rules tabs. */
 .gs-page { display: grid; gap: var(--space-4); }
 .gs-section-pick { max-width: 420px; }
 .gs-layout { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: var(--space-4); align-items: start; }
@@ -38,3 +38,31 @@
 @media (prefers-reduced-motion: reduce) { .gs-switch__track, .gs-switch__thumb { transition: none; } }
 .gs-note { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--info-border); background: var(--info-bg); border-radius: var(--radius-md); }
 .gs-last-change { padding: 2px var(--space-3) 0; }
+
+/* Course Content, Missions and Points and rules tabs. */
+.cc-tab__help { margin: calc(var(--space-2) * -1) 0 var(--space-3); color: var(--text-muted); }
+.cc-missions__settings { display: grid; gap: var(--space-3); margin-bottom: var(--space-3); }
+.cc-missions__section { max-width: 420px; }
+.cc-missions__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.cc-mission { border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); min-width: 0; }
+.cc-mission__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-width: 0; }
+.cc-mission__text { display: grid; gap: 2px; flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
+.cc-mission__pills { display: flex; gap: var(--space-1); }
+.cc-mission__actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(6.5rem, 1fr); gap: var(--space-2); }
+.cc-mission__actions > .btn { width: 100%; min-height: 44px; justify-content: center; }
+.cc-rules__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-3); margin: 0; }
+.cc-rule { display: grid; gap: var(--space-1); align-content: start; padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+.cc-rule__title { font-weight: 600; }
+.cc-rule__value { margin: 0; font-size: 1.125rem; font-weight: 700; color: var(--green-800); }
+.cc-rule__what { margin: 0; color: var(--text-body); font-size: var(--text-sm); line-height: 1.45; }
+.cc-rule__label { font-weight: 600; }
+@media (max-width: 560px) {
+  .cc-mission__actions { flex: 1 1 100%; grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cc-mission__actions > .btn:only-child { grid-column: 1 / -1; }
+}
+.gs-note svg { flex: none; margin-top: 2px; }
+/* Phones: the four Course Content tabs as a 2 by 2 grid, so every tab (and the open one) is visible. */
+@media (max-width: 560px) {
+  .tabs[aria-label="Course Content sections"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; overflow: visible; }
+  .tabs[aria-label="Course Content sections"] .tabs__tab { justify-content: center; min-height: 44px; padding-inline: var(--space-2); }
+}

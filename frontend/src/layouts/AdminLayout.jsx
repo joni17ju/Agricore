@@ -16,7 +16,6 @@ export const buildAdminNav = (pendingCount = 0) => [
     label: 'Course',
     items: [
       { to: '/admin/course-content', label: 'Course Content', icon: 'folder' },
-      { to: '/admin/game-settings', label: 'Game settings', icon: 'settings' },
     ],
   },
   {

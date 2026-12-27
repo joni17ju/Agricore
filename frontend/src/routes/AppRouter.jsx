@@ -49,7 +49,6 @@ const LabellingCalibratePage = lazy(() => import('../pages/LabellingCalibratePag
 const PestLabCalibratePage = lazy(() => import('../pages/PestLabCalibratePage.jsx'));
 const RosterPage = lazy(() => import('../pages/instructor/RosterPage.jsx'));
 const AccountRequestsPage = lazy(() => import('../pages/instructor/AccountRequestsPage.jsx'));
-const GameSettingsPage = lazy(() => import('../pages/instructor/GameSettingsPage.jsx'));
 const BatchesPage = lazy(() => import('../pages/admin/BatchesPage.jsx'));
 const AdminLayout = lazy(() => import('../layouts/AdminLayout.jsx'));
 const AdminOverviewPage = lazy(() => import('../pages/admin/AdminOverviewPage.jsx'));
@@ -150,7 +149,8 @@ export default function AppRouter() {
               <Route path="course-content/:moduleId/lessons/:lessonId" element={<LessonEditorPage />} />
               {/* Old addresses keep working. */}
               <Route path="modules/*" element={<OldContentRedirect />} />
-              <Route path="game-settings" element={<GameSettingsPage />} />
+              {/* Game settings moved into Course Content: the level settings are in Missions. */}
+              <Route path="game-settings" element={<Navigate to="/admin/course-content?tab=missions" replace />} />
               <Route path="batches" element={<BatchesPage />} />
               <Route path="school-years" element={<Navigate to="/admin/batches" replace />} />
               <Route path="syllabus" element={<Navigate to="/admin/course-content" replace />} />

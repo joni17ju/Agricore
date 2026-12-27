@@ -12,7 +12,7 @@ const KINDS = [
   { value: 'all', label: 'All' },
   { value: 'module', label: 'Module' },
   { value: 'lessons', label: 'Lessons' },
-  { value: 'settings', label: 'Game settings' },
+  { value: 'settings', label: 'Level settings' },
 ];
 const TYPE_LABEL = { created: 'Created', edited: 'Edited', restored: 'Restored', archived: 'Archived', unarchived: 'Brought back', original: 'Original', settings: 'Setting changed' };
 const ALL = { kind: 'all', lessonId: '', actorId: '' };

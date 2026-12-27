@@ -134,7 +134,7 @@ export default function ModulesOverviewPage() {
   const selectedId = params.get('syllabus');
   const setSelectedId = (id) => setParams(syllabusSearch(id), { replace: true });
   const requestedTab = params.get('tab');
-  const tab = requestedTab === 'rules' && !canEdit ? 'modules' : (['lessons', 'missions', 'rules'].includes(requestedTab) ? requestedTab : 'modules');
+  const tab = ['lessons', 'missions', 'rules'].includes(requestedTab) ? requestedTab : 'modules';
   const setTab = (next) => setParams(next === 'modules' ? {} : { tab: next }, { replace: true });
   const [historyOf, setHistoryOf] = useState(null);
 
@@ -174,11 +174,11 @@ export default function ModulesOverviewPage() {
         title="Course Content"
         subtitle="Modules, lessons and missions. Browse the shared course or the curriculum mapped to a syllabus version."
       />
-      <CourseContentTabBar value={tab} onChange={setTab} adminRole={canEdit}
+      <CourseContentTabBar value={tab} onChange={setTab}
         counts={{ modules: structure.length, lessons: structure.reduce((n, e) => n + e.lessons.length, 0), missions: structure.reduce((n, e) => n + e.lessons.reduce((m, l) => m + l.missions.length, 0), 0) }} />
       {tab === 'lessons' && <LessonsTab structure={structure} />}
-      {tab === 'missions' && <MissionsTab structure={structure} />}
-      {tab === 'rules' && canEdit && <RulesTab />}
+      {tab === 'missions' && <MissionsTab structure={structure} canEdit={canEdit} />}
+      {tab === 'rules' && <RulesTab canEdit={canEdit} />}
       {tab === 'modules' && <>
       <CourseSyllabusOverview structure={structure} canEdit={canEdit} catalog={catalog}
         version={version} curriculum={curriculum} onSelect={setSelectedId} onVersionChange={updateVersion} />

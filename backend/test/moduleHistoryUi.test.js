@@ -149,7 +149,7 @@ describe('a module History button and drawer', { skip: !CHROME && 'Chrome is not
       assert.match(first.entries[1], /changed the pass mark of Level 2 to 80 for BSA 1-A Setting changed/);
       assert.match(first.entries[2], /System saved the original module .+ Original/);
       assert.equal(first.days.at(-1) === 'Today' || first.days.at(-1) === 'Yesterday', false, 'older entries show their date');
-      assert.deepEqual(first.pressed, ['All:true', 'Module:false', 'Lessons:false', 'Game settings:false']);
+      assert.deepEqual(first.pressed, ['All:true', 'Module:false', 'Lessons:false', 'Level settings:false']);
       assert.equal(first.live, '3 changes');
       assert.equal(first.avatar, 'MV');
       assert.match(first.when, /^[A-Z][a-z]{2} \d{1,2}, \d{4}, \d{1,2}:\d{2} [AP]M$/);
