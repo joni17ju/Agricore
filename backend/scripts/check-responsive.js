@@ -133,7 +133,7 @@ const CHECKS = String(function runChecks() {
     const s = getComputedStyle(el);
     if (s.position !== 'fixed' && s.position !== 'sticky') return false;
     const r = el.getBoundingClientRect();
-    return r.top < H * 0.3 && r.bottom > 0 && r.height < H * 0.9 && r.width > W * 0.5 && !el.closest('[role="dialog"], [aria-modal="true"], [role="menu"]'); // an open menu is not a header
+    return r.top < H * 0.3 && r.bottom > 0 && r.height < H * 0.9 && r.width > W * 0.5 && !el.closest('[role="dialog"], [aria-modal="true"], [role="menu"], .photo-info__pop'); // an open menu or photo info box is not a header
   });
   const outer = tops.filter((el) => !tops.some((o) => o !== el && o.contains(el)));
   const used = outer.reduce((sum, el) => { const r = el.getBoundingClientRect(); return sum + Math.max(0, Math.min(r.bottom, H) - Math.max(r.top, 0)); }, 0);
@@ -800,6 +800,8 @@ export async function pageList(models) {
   const watchLesson = lessons.find((l) => String(l.moduleId) === String(modules.find((m) => m.moduleNumber === 2)?._id) && l.lessonNumber === 4);
   // The Module 1 lesson with the Yield loss and Post-harvest losses match card.
   const matchLesson = lessons.find((l) => String(l.moduleId) === String(m1._id) && l.lessonNumber === 4);
+  // A lesson with a figure whose license asks for a credit (its small (i) button).
+  const creditLesson = lessons.find((l) => (l.mediaAssets ?? []).some((a) => /CC BY/.test(a.credit ?? '') && /\.(jpe?g|png|webp)$/i.test(a.url ?? '')));
   const l1 = lessons.find((l) => String(l.moduleId) === String(m1._id) && l.contentFormat === 'four-a') ?? lessons.find((l) => String(l.moduleId) === String(m1._id));
   // A second 4 A's lesson with an open draft, so the editor shows its writing page (in-memory database only).
   const draftLesson = lessons.find((l) => String(l.moduleId) === String(m1._id) && l.contentFormat === 'four-a' && String(l._id) !== String(l1._id));
@@ -833,14 +835,13 @@ export async function pageList(models) {
     { name: 'register-instructor', path: '/register', action: 'instructor' },
     { name: 'student-dashboard', path: '/student', as: S, studentDashboard: true, extraViewports: ['1366x768'] },
     { name: 'modules', path: '/student/modules', as: S, extraViewports: ['1366x768'] },
-    { name: 'modules-credit', path: '/student/modules', as: S, action: 'cover-credit', extraViewports: ['1366x768'] },
     { name: 'module', path: `/student/modules/${m1._id}`, as: S, extraViewports: ['1366x768'] },
-    { name: 'module-credit', path: `/student/modules/${m1._id}`, as: S, action: 'cover-credit', extraViewports: ['1366x768'] },
     { name: 'credits', path: '/student/credits', as: S, extraViewports: ['1366x768'] },
     { name: 'lesson-top', path: `/student/lessons/${l1._id}`, as: S, stepBar: true, extraViewports: ['1366x768'] },
     ...['activity', 'analysis', 'abstraction', 'application'].map((key) => ({ name: `lesson-${key}`, path: `/student/lessons/${l1._id}#${key}`, as: S, scrollTo: `#${key}` })),
     // The practice panel on question 2: Back beside Check inside the card.
     { name: 'lesson-practice-q2', path: `/student/lessons/${l1._id}#application`, as: S, action: 'pager-q2', scrollTo: '#application .is-current .four-a-card__actions', extraViewports: ['1366x768'] },
+    { name: 'lesson-photo-info', path: creditLesson ? `/student/lessons/${creditLesson._id}#abstraction` : null, as: S, action: 'photo-info', extraViewports: ['1366x768'] },
     { name: 'lesson-watch', path: watchLesson ? `/student/lessons/${watchLesson._id}` : null, as: S, watch: true, extraViewports: ['1366x768'] },
     { name: 'lesson-match', path: matchLesson ? `/student/lessons/${matchLesson._id}#activity` : null, as: S, scrollTo: '#activity', match: true, spacing: true, stepBar: true, extraViewports: ['1366x768'] },
     { name: 'module-mission', path: `/student/modules/${m1._id}/mission`, as: S },
@@ -995,11 +996,14 @@ export async function act(tab, action) {
     });
     await wait(500);
   }
-  if (action === 'cover-credit') {
-    // A module cover's small Photo credit button opens its popover.
-    await tab.waitForSelector('.cover-credit__btn', { timeout: 15000 }).catch(() => {});
-    await tab.evaluate(() => document.querySelector('.cover-credit__btn')?.click());
-    await tab.waitForSelector('.cover-credit__pop', { timeout: 8000 }).catch(() => {});
+  if (action === 'photo-info') {
+    // The (i) button of a photo that needs a credit opens its small box.
+    await tab.waitForSelector('.photo-info__btn', { timeout: 15000 }).catch(() => {});
+    // The first one that is shown (a closed lesson step keeps its own copy hidden).
+    await tab.evaluate(() => [...document.querySelectorAll('.photo-info__btn')].find((b) => b.getClientRects().length > 0)?.scrollIntoView({ block: 'center' }));
+    await wait(400);
+    await tab.evaluate(() => [...document.querySelectorAll('.photo-info__btn')].find((b) => b.getClientRects().length > 0)?.click());
+    await tab.waitForSelector('.photo-info__pop', { timeout: 8000 }).catch(() => {});
     await wait(300);
   }
   if (action === 'mission-settings') {
