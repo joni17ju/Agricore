@@ -12,6 +12,7 @@ import Icon from '../common/Icon.jsx';
 import { ProgressBar, ProgressRing } from '../common/Progress.jsx';
 import { UpdatedOn } from '../instructor/EditorLine.jsx';
 import { CoverCreditButton } from './CoverCredits.jsx';
+import { FOUR_A_STEPS, topicSteps } from '../../utils/topicSteps.js';
 import { summarizeHtml } from '../common/SafeHtml.jsx';
 
 const GAME_ICONS = {
@@ -165,26 +166,40 @@ export function ModuleMapCard({ entry, index, playUnlock }) {
 export function TopicCard({ entry, index, playUnlock }) {
   const { lesson, state } = entry;
   const isLocked = state === LESSON_STATE.LOCKED;
+  const isFourA = lesson.contentFormat === 'four-a';
+  const steps = topicSteps(entry);
 
   // Topics are read; the module's one mission (below the topics) unlocks when every topic is finished.
   let status;
   if (state === LESSON_STATE.COMPLETED) status = <span className="topic-card__status is-cleared"><Icon name="check-circle" size={16} /> Topic finished</span>;
   else if (isLocked) status = <span className="topic-card__status is-locked"><Icon name="lock" size={16} /> Locked. Finish the previous topic first</span>;
-  else if (state === LESSON_STATE.IN_PROGRESS) status = <span className="topic-card__status is-progress"><Icon name="clock" size={16} /> Reading</span>;
-  else status = <span className="topic-card__status is-ready"><Icon name="book" size={16} /> Ready to read</span>;
+  else if (state === LESSON_STATE.IN_PROGRESS || steps.count > 0) status = <span className="topic-card__status is-progress"><Icon name="clock" size={16} /> In progress</span>;
+  else status = <span className="topic-card__status is-ready"><Icon name="book" size={16} /> Not started</span>;
 
   return (
     <article className={`topic-card topic-card--${state} anim-fade-up ${playUnlock ? 'is-unlocking' : ''}`} style={{ '--i': index }}>
       <UnlockBurst play={playUnlock} />
       <div className="topic-card__head">
-        <h3>Topic {lesson.lessonNumber}: {lesson.title}</h3>
-        {lesson.contentFormat === 'four-a' && !isLocked && (
-          <ProgressRing value={((entry.fourA?.steps ?? 0) / 4) * 100} size={52} stroke={6} label={`${entry.fourA?.steps ?? 0} of 4 lesson steps done`}>
-            <span className="topic-card__ring">{entry.fourA?.steps ?? 0}/4</span>
+        <div className="topic-card__text">
+          <h3>Topic {lesson.lessonNumber}: {lesson.title}</h3>
+          <p className="topic-card__summary">{summarizeHtml(lesson.contentBody)}</p>
+        </div>
+        {isFourA && !isLocked && (
+          <ProgressRing value={(steps.count / 4) * 100} size={52} stroke={6} label={`${steps.count} of 4 lesson steps done`}>
+            <span className="topic-card__ring">{steps.count}/4</span>
           </ProgressRing>
         )}
       </div>
-      <p className="topic-card__summary">{summarizeHtml(lesson.contentBody)}</p>
+      {isFourA && !isLocked && (
+        <ol className="topic-steps" aria-label="Lesson steps">
+          {FOUR_A_STEPS.map((step) => (
+            <li key={step.key} className={`topic-steps__step ${steps.done.has(step.key) ? 'is-done' : ''}`}>
+              <span className="topic-steps__bar" aria-hidden="true" />
+              <span className="topic-steps__label">{step.label}<span className="visually-hidden">{steps.done.has(step.key) ? ', done' : ', not done yet'}</span></span>
+            </li>
+          ))}
+        </ol>
+      )}
 
       <div className="topic-card__footer">
         {status}

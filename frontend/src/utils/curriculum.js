@@ -109,7 +109,10 @@ export function buildStudentCurriculum({ modules, lessons, missions, attempts, p
   const attemptedMissionIds = new Set(attempts.map((a) => a.missionId));
   const progressByLesson = new Map(progress.map((record) => [record.lessonId, record.status]));
   // 4 A's steps finished per lesson (activity, analysis, abstraction, application), for the module page rings.
-  const fourAByLesson = new Map(progress.map((record) => [record.lessonId, { steps: (record.fourAStages ?? []).filter((step) => step !== 'bonus').length, xp: record.fourAXp ?? 0 }]));
+  const fourAByLesson = new Map(progress.map((record) => {
+    const stages = (record.fourAStages ?? []).filter((step) => step !== 'bonus');
+    return [record.lessonId, { steps: stages.length, stages, xp: record.fourAXp ?? 0 }];
+  }));
 
   const describeMission = (mission) => ({
     mission,

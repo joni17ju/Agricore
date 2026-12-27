@@ -46,12 +46,19 @@ export default function ModuleDetailPage() {
         <div className="module-hero__row">
           <div>
             <h1>Module {module.moduleNumber}: {module.title}</h1>
-            <p>({entry.completedLessons} of {entry.totalLessons} topics cleared)</p>
           </div>
           <StatePill state={entry.state} />
         </div>
+        {/* A green bar on a light track that shows on the photo, with the count and the percent. */}
+        <ProgressBar
+          value={entry.progressPercent}
+          size="lg"
+          tone="green"
+          className="module-hero__progress"
+          label={`${entry.completedLessons} of ${entry.totalLessons} topics cleared`}
+          showValue
+        />
         <CoverCreditButton module={module} className="module-hero__credit" />
-        <ProgressBar value={entry.progressPercent} size="md" />
         <p>
           <Icon name={gameIcon(module.gameType)} size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /> {GAME_TYPE_INFO[module.gameType].label} game ·{' '}
           {moduleDescription(module)}
