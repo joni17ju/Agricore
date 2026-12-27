@@ -16,7 +16,12 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const COVER_DIR = path.resolve(HERE, '../../../frontend/public/images/modules');
 export const COVER_URL_DIR = '/images/modules';
 
-export const coverPath = (n) => `${COVER_URL_DIR}/module-${n}-cover.jpg`;
+// Modules 1, 4 and 5 got new CC0 covers saved as WebP on 2026-12-28; 2 and 3 keep their JPEGs.
+export const COVER_EXT = Object.freeze({ 1: 'webp', 2: 'jpg', 3: 'jpg', 4: 'webp', 5: 'webp' });
+export const coverPath = (n) => `${COVER_URL_DIR}/module-${n}-cover.${COVER_EXT[n] ?? 'jpg'}`;
+
+/** Licences that need no credit: CC0 and public domain. */
+export const NO_ATTRIBUTION_LICENCE = /^(CC0( 1\.0)?|Public domain|PD)$/i;
 
 /** What each module should hold. `description: undefined` leaves the field alone. */
 export const MODULE_COVERS = Object.freeze([
@@ -95,8 +100,25 @@ export function planCoverRestore(modules, backup) {
   });
 }
 
+/** Width and height of a WebP (VP8, VP8L or VP8X), else null. */
+export function webpSize(buf) {
+  if (buf.length < 30 || buf.toString('ascii', 0, 4) !== 'RIFF' || buf.toString('ascii', 8, 12) !== 'WEBP') return null;
+  const kind = buf.toString('ascii', 12, 16);
+  if (kind === 'VP8 ') return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
+  if (kind === 'VP8L') {
+    const b = buf.readUInt32LE(21);
+    return { width: (b & 0x3fff) + 1, height: ((b >> 14) & 0x3fff) + 1 };
+  }
+  if (kind === 'VP8X') return { width: buf.readUIntLE(24, 3) + 1, height: buf.readUIntLE(27, 3) + 1 };
+  return null;
+}
+
+/** Width and height of a JPEG or WebP file. */
+export const imageSize = (buf) => jpegSize(buf) ?? webpSize(buf);
+
 /** Width and height of a baseline or progressive JPEG, read from its SOF marker. */
 export function jpegSize(buf) {
+  if (buf.length < 4) return null;
   if (buf[0] !== 0xff || buf[1] !== 0xd8) return null;
   let i = 2;
   while (i < buf.length) {
@@ -130,9 +152,9 @@ export function checkCovers({ dir = COVER_DIR, credits, stored = null, wanted = 
       continue;
     }
     const buf = fs.readFileSync(file);
-    const size = jpegSize(buf);
+    const size = imageSize(buf);
     if (buf.length > MAX_COVER_BYTES) problems.push(`Module ${w.moduleNumber}: ${name} is ${Math.round(buf.length / 1024)} KB (over 300 KB)`);
-    if (!size) problems.push(`Module ${w.moduleNumber}: ${name} is not a readable JPEG`);
+    if (!size) problems.push(`Module ${w.moduleNumber}: ${name} is not a readable JPEG or WebP`);
     else if (size.width < MIN_COVER_WIDTH) problems.push(`Module ${w.moduleNumber}: ${name} is only ${size.width} px wide`);
     const credit = credits.find((c) => c.file === name);
     if (!credit) problems.push(`Module ${w.moduleNumber}: no entry for ${name} in credits.json`);
@@ -140,6 +162,7 @@ export function checkCovers({ dir = COVER_DIR, credits, stored = null, wanted = 
       if (!ALLOWED_LICENCE.test(credit.licence ?? '')) problems.push(`Module ${w.moduleNumber}: licence "${credit.licence}" is not allowed`);
       for (const field of ['author', 'source', 'licenceUrl', 'original']) if (!credit[field]) problems.push(`Module ${w.moduleNumber}: credit has no ${field}`);
       if (credit.module !== w.moduleNumber) problems.push(`Module ${w.moduleNumber}: credit says module ${credit.module}`);
+      if (NO_ATTRIBUTION_LICENCE.test(credit.licence ?? '') !== (credit.attributionRequired === false)) problems.push(`Module ${w.moduleNumber}: attributionRequired does not match licence "${credit.licence}"`);
       if (credit.sm && !fs.existsSync(path.join(dir, credit.sm))) problems.push(`Module ${w.moduleNumber}: ${credit.sm} is missing`);
     }
     if (stored) {

@@ -7,7 +7,7 @@
  * Keep in step with backend/scripts/lib/moduleCovers.js.
  */
 const modules = [
-  { _id: 'mod_1', moduleNumber: 1, title: 'Introduction to Crop Protection', gameType: 'decision-making', coverImage: '/images/modules/module-1-cover.jpg' },
+  { _id: 'mod_1', moduleNumber: 1, title: 'Introduction to Crop Protection', gameType: 'decision-making', coverImage: '/images/modules/module-1-cover.webp' },
   {
     _id: 'mod_2',
     moduleNumber: 2,
@@ -24,8 +24,8 @@ const modules = [
     coverImage: '/images/modules/module-3-cover.jpg',
     description: "Find the pest's body parts with the hand lens, use the key to name it, and beat the clock for bonus XP.",
   },
-  { _id: 'mod_4', moduleNumber: 4, title: 'Weed Science', gameType: 'drag-and-drop', coverImage: '/images/modules/module-4-cover.jpg' },
-  { _id: 'mod_5', moduleNumber: 5, title: 'Integrated Pest Management', gameType: 'strategy-management', coverImage: '/images/modules/module-5-cover.jpg' },
+  { _id: 'mod_4', moduleNumber: 4, title: 'Weed Science', gameType: 'drag-and-drop', coverImage: '/images/modules/module-4-cover.webp' },
+  { _id: 'mod_5', moduleNumber: 5, title: 'Integrated Pest Management', gameType: 'strategy-management', coverImage: '/images/modules/module-5-cover.webp' },
 ];
 
 export default modules;

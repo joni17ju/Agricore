@@ -52,14 +52,39 @@ export function UnlockBurst({ play }) {
   );
 }
 
+// Modules 1, 4 and 5 got new CC0 covers (WebP) on 2026-12-28. A module that
+// still stores the old JPEG path is shown the new file, never the old photo.
+const COVER_FILE = { 1: 'module-1-cover.webp', 2: 'module-2-cover.jpg', 3: 'module-3-cover.jpg', 4: 'module-4-cover.webp', 5: 'module-5-cover.webp' };
+const RETIRED_COVER = /^\/images\/modules\/module-([145])-cover\.jpg$/;
+
 /** The module's cover: an uploaded or installed one, else the file shipped for its number. */
-export const moduleCoverSrc = (module) => module.coverImage || `/images/modules/module-${module.moduleNumber}-cover.jpg`;
+export const moduleCoverSrc = (module) => {
+  const stored = module.coverImage;
+  if (stored) return stored.replace(RETIRED_COVER, (_, n) => `/images/modules/${COVER_FILE[n]}`);
+  return `/images/modules/${COVER_FILE[module.moduleNumber] ?? `module-${module.moduleNumber}-cover.jpg`}`;
+};
+
+// What each shipped cover shows, for screen readers.
+const COVER_ALT = {
+  1: 'Green rice terraces in Bali, Indonesia',
+  2: 'Banana leaf with black leaf streak spots',
+  3: 'Green stink bug nymph on a leaf',
+  4: 'A large weed growing between young crop plants in a farm field',
+  5: 'A lady beetle next to a colony of aphids on a green shoot',
+};
+
+/** Alt text of a module's cover: what the shipped photo shows, else the module title. */
+export const moduleCoverAlt = (module) => {
+  const shipped = /^\/images\/modules\/module-\d+-cover\.(jpg|webp)$/.test(moduleCoverSrc(module));
+  const what = shipped ? COVER_ALT[module.moduleNumber] : null;
+  return what ? `${module.title}: ${what}` : `${module.title} cover image`;
+};
 
 /** The line under a module's title: its own description, else its game's. */
 export const moduleDescription = (module) => module.description || GAME_TYPE_INFO[module.gameType]?.shortDescription || '';
 
 // Shipped covers come in 1600 px and a 640 px copy (-sm) for phones.
-const SHIPPED_COVER = /^\/images\/modules\/module-\d+-cover\.jpg$/;
+const SHIPPED_COVER = /^\/images\/modules\/module-\d+-cover\.(jpg|webp)$/;
 
 /**
  * Cover photo of a module card (photos in frontend/public/images/modules,
@@ -74,7 +99,7 @@ export function ModuleCover({ module, isLocked = false, eager = false }) {
   // Remembering which source failed means a new cover is tried again.
   const [failed, setFailed] = useState(null);
   const hasImage = failed !== source;
-  const srcSet = SHIPPED_COVER.test(source) ? `${source.replace(/\.jpg$/, '-sm.jpg')} 640w, ${source} 1600w` : undefined;
+  const srcSet = SHIPPED_COVER.test(source) ? `${source.replace(/\.(jpg|webp)$/, '-sm.$1')} 640w, ${source} 1600w` : undefined;
 
   return (
     <>
@@ -85,7 +110,7 @@ export function ModuleCover({ module, isLocked = false, eager = false }) {
             src={source}
             srcSet={srcSet}
             sizes={srcSet ? '(max-width: 680px) 100vw, (max-width: 1080px) 50vw, 33vw' : undefined}
-            alt={`Cover photo: ${module.title}`}
+            alt={moduleCoverAlt(module)}
             width="1600"
             height="900"
             loading={eager ? 'eager' : 'lazy'}

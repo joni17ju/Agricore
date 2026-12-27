@@ -17,6 +17,24 @@ KEEP CREDIT means the license (CC BY, CC BY-SA) asks for attribution, so the pho
 
 Not outside photos, no credit needed: the lesson diagrams drawn for AgriCore (frontend/public/images/lessons/module-1 to module-5), the AgriCore and partner logos, and the leaderboard artwork.
 
+## Replacements (2026-12-28)
+
+The three module covers that needed a credit were replaced with photos that need none. Students no longer see a credit for any module cover.
+
+| Module | Old photo (license) | New file | New photo (name or id) | Author | Source | License |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 Introduction to Crop Protection | Øyvind Holmstad (CC BY-SA 4.0) | modules/module-1-cover.webp and module-1-cover-sm.webp | File:Rice field in Bali 3.jpg | Lasthib | https://commons.wikimedia.org/wiki/File:Rice_field_in_Bali_3.jpg | CC0 1.0, attribution not required |
+| 4 Weed Science | Josef Schlaghecken (CC BY 4.0) | modules/module-4-cover.webp and module-4-cover-sm.webp | File:Large green weed growing next to a small avocado plant in an organic farm in Peru.jpg | Juliale8 | https://commons.wikimedia.org/wiki/File:Large_green_weed_growing_next_to_a_small_avocado_plant_in_an_organic_farm_in_Peru.jpg | CC0 1.0, attribution not required |
+| 5 Integrated Pest Management | Hedwig Storch (CC BY-SA 3.0) | modules/module-5-cover.webp and module-5-cover-sm.webp | File:Ladybug eating aphids. (49485764276).jpg | David S. Ferry III (Flickr) | https://commons.wikimedia.org/wiki/File:Ladybug_eating_aphids._(49485764276).jpg | CC0 1.0, attribution not required |
+
+New covers are 1600 x 900 WebP (with a 640 x 360 copy), under 300 KB, cropped to 16:9 like the old ones. Alt text: CourseMap.jsx (moduleCoverAlt). The old JPEG files were deleted from frontend/public, so they are no longer in the student bundle.
+
+Not replaced (the instructor decides):
+
+- lessons/2/5-disease-triangle.jpg (Disease triangle, Johannes Rössel, CC BY-SA 3.0). AgriCore has its own drawn triangle (lessons/module-2/w03-fig1-disease-triangle.png) that could replace it, but the figure and its credit are stored in the live lesson, so a swap changes lesson data. Credit kept.
+- lessons/2/1-symptoms-and-signs.jpg (Cercospora leaf spot, Ayman Esh, CC BY-SA 4.0). No free photo was found that surely shows the same disease. Credit kept.
+- Bug Lab (36 photos), weed labelling (17 photos) and Plant Clinic (122 photos) with CC BY or CC BY-SA licenses. Each shows one exact species or disease; a swap could show the wrong one, so they keep their credits.
+
 ## Audit (2026-12-28, before the changes)
 
 | Group | Photos | Attribution required | No attribution needed |
@@ -279,3 +297,13 @@ Not outside photos, no credit needed: the lesson diagrams drawn for AgriCore (fr
 | inspection/module-2/c/dd49db68.webp | Plant Clinic thumb: L1 Tomato | Ljiljana Sundać | https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
 | inspection/module-2/c/f379d530.webp | Plant Clinic thumb: L3 Mango A | SYFTV1 | https://commons.wikimedia.org/wiki/File:Mango_sprout.jpg | CC0 1.0 | no | NO CREDIT NEEDED |
 
+
+## Credit history
+
+Old credit records of photos that are no longer used. Kept as a record; not shown to students.
+
+| File | Used until | Where it was used | Author | Source | License | License link | Original file |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| modules/module-1-cover.jpg and module-1-cover-sm.jpg | 2026-12-28 | Module 1 cover | Øyvind Holmstad | https://commons.wikimedia.org/wiki/File:A_farmer_woman_in_the_middle_of_her_rice_fields_in_Bohol_-_Philippines.jpg | CC BY-SA 4.0 | https://creativecommons.org/licenses/by-sa/4.0/ | https://upload.wikimedia.org/wikipedia/commons/8/8f/A_farmer_woman_in_the_middle_of_her_rice_fields_in_Bohol_-_Philippines.jpg |
+| modules/module-4-cover.jpg and module-4-cover-sm.jpg | 2026-12-28 | Module 4 cover | Josef Schlaghecken | https://commons.wikimedia.org/wiki/File:Erdmandelgras_(Cyperus_esculentus)_in_M%C3%B6hren,_Josef_Schlaghecken.jpg | CC BY 4.0 | https://creativecommons.org/licenses/by/4.0/ | https://upload.wikimedia.org/wikipedia/commons/1/1f/Erdmandelgras_%28Cyperus_esculentus%29_in_M%C3%B6hren%2C_Josef_Schlaghecken.jpg |
+| modules/module-5-cover.jpg and module-5-cover-sm.jpg | 2026-12-28 | Module 5 cover | Hedwig Storch | https://commons.wikimedia.org/wiki/File:Marienk%C3%A4fer_%2B_Blattlaus-3504.jpg | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0/ | https://upload.wikimedia.org/wikipedia/commons/4/44/Marienk%C3%A4fer_%2B_Blattlaus-3504.jpg |

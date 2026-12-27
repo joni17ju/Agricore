@@ -1,18 +1,38 @@
 {
-  "note": "Cover photos of the five course modules (see docs/module-covers.md). Each is cropped to 16:9 and resized to 1600 px wide, with a 640 px copy (-sm).",
+  "note": "Cover photos of the five course modules (see docs/module-covers.md). Each is cropped to 16:9 and resized to 1600 px wide, with a 640 px copy (-sm). Every cover is CC0, so no credit is shown to students; the old covers and their credits are kept under history and in docs/credits.md.",
   "covers": [
     {
-      "file": "module-1-cover.jpg",
-      "sm": "module-1-cover-sm.jpg",
+      "file": "module-1-cover.webp",
+      "sm": "module-1-cover-sm.webp",
       "module": 1,
       "title": "Introduction to Crop Protection",
-      "photo": "A farmer in the middle of her green rice fields in Bohol, Philippines",
-      "author": "Øyvind Holmstad",
-      "source": "https://commons.wikimedia.org/wiki/File:A_farmer_woman_in_the_middle_of_her_rice_fields_in_Bohol_-_Philippines.jpg",
-      "licence": "CC BY-SA 4.0",
-      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "original": "https://upload.wikimedia.org/wikipedia/commons/8/8f/A_farmer_woman_in_the_middle_of_her_rice_fields_in_Bohol_-_Philippines.jpg",
-      "changes": "Cropped to 16:9 and resized"
+      "photo": "Green rice terraces in Bali, Indonesia, with hills and trees behind",
+      "author": "Lasthib",
+      "source": "https://commons.wikimedia.org/wiki/File:Rice_field_in_Bali_3.jpg",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Rice_field_in_Bali_3.jpg",
+      "changes": "Cropped to 16:9, resized and saved as WebP",
+      "attributionRequired": false,
+      "attribution": "Attribution not required (CC0). Credit kept here for history only.",
+      "replaced": "2026-12-28",
+      "history": [
+        {
+          "file": "module-1-cover.jpg",
+          "sm": "module-1-cover-sm.jpg",
+          "module": 1,
+          "title": "Introduction to Crop Protection",
+          "photo": "A farmer in the middle of her green rice fields in Bohol, Philippines",
+          "author": "Øyvind Holmstad",
+          "source": "https://commons.wikimedia.org/wiki/File:A_farmer_woman_in_the_middle_of_her_rice_fields_in_Bohol_-_Philippines.jpg",
+          "licence": "CC BY-SA 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "original": "https://upload.wikimedia.org/wikipedia/commons/8/8f/A_farmer_woman_in_the_middle_of_her_rice_fields_in_Bohol_-_Philippines.jpg",
+          "changes": "Cropped to 16:9 and resized",
+          "attributionRequired": true,
+          "usedUntil": "2026-12-28"
+        }
+      ]
     },
     {
       "file": "module-2-cover.jpg",
@@ -25,7 +45,9 @@
       "licence": "CC0 1.0",
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "original": "https://upload.wikimedia.org/wikipedia/commons/2/21/Banana-_Black_leaf_streak_%28Black_sigatoka%29_-_27812169681.jpg",
-      "changes": "Cropped to 16:9 and resized"
+      "changes": "Cropped to 16:9 and resized",
+      "attributionRequired": false,
+      "attribution": "Attribution not required (CC0). Credit kept here for history only."
     },
     {
       "file": "module-3-cover.jpg",
@@ -38,33 +60,75 @@
       "licence": "CC0 1.0",
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "original": "https://upload.wikimedia.org/wikipedia/commons/d/da/Green_vegetable_bug.%28Nezara_viridula%29_%2813121625294%29.jpg",
-      "changes": "Cropped to 16:9 and resized"
+      "changes": "Cropped to 16:9 and resized",
+      "attributionRequired": false,
+      "attribution": "Attribution not required (CC0). Credit kept here for history only."
     },
     {
-      "file": "module-4-cover.jpg",
-      "sm": "module-4-cover-sm.jpg",
+      "file": "module-4-cover.webp",
+      "sm": "module-4-cover-sm.webp",
       "module": 4,
       "title": "Weed Science",
-      "photo": "Yellow nutsedge (Cyperus esculentus) weeds growing in the rows of a carrot field",
-      "author": "Josef Schlaghecken",
-      "source": "https://commons.wikimedia.org/wiki/File:Erdmandelgras_(Cyperus_esculentus)_in_M%C3%B6hren,_Josef_Schlaghecken.jpg",
-      "licence": "CC BY 4.0",
-      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "original": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Erdmandelgras_%28Cyperus_esculentus%29_in_M%C3%B6hren%2C_Josef_Schlaghecken.jpg",
-      "changes": "Cropped to 16:9, resized and lightly softened to keep the file small"
+      "photo": "A large weed growing between young crop plants in the rows of a farm field in Peru",
+      "author": "Juliale8",
+      "source": "https://commons.wikimedia.org/wiki/File:Large_green_weed_growing_next_to_a_small_avocado_plant_in_an_organic_farm_in_Peru.jpg",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Large_green_weed_growing_next_to_a_small_avocado_plant_in_an_organic_farm_in_Peru.jpg",
+      "changes": "Cropped to 16:9, resized, lightly softened and saved as WebP",
+      "attributionRequired": false,
+      "attribution": "Attribution not required (CC0). Credit kept here for history only.",
+      "replaced": "2026-12-28",
+      "history": [
+        {
+          "file": "module-4-cover.jpg",
+          "sm": "module-4-cover-sm.jpg",
+          "module": 4,
+          "title": "Weed Science",
+          "photo": "Yellow nutsedge (Cyperus esculentus) weeds growing in the rows of a carrot field",
+          "author": "Josef Schlaghecken",
+          "source": "https://commons.wikimedia.org/wiki/File:Erdmandelgras_(Cyperus_esculentus)_in_M%C3%B6hren,_Josef_Schlaghecken.jpg",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "original": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Erdmandelgras_%28Cyperus_esculentus%29_in_M%C3%B6hren%2C_Josef_Schlaghecken.jpg",
+          "changes": "Cropped to 16:9, resized and lightly softened to keep the file small",
+          "attributionRequired": true,
+          "usedUntil": "2026-12-28"
+        }
+      ]
     },
     {
-      "file": "module-5-cover.jpg",
-      "sm": "module-5-cover-sm.jpg",
+      "file": "module-5-cover.webp",
+      "sm": "module-5-cover-sm.webp",
       "module": 5,
       "title": "Integrated Pest Management",
-      "photo": "A ladybird beetle, a natural enemy, moving towards a colony of aphids",
-      "author": "Hedwig Storch",
-      "source": "https://commons.wikimedia.org/wiki/File:Marienk%C3%A4fer_%2B_Blattlaus-3504.jpg",
-      "licence": "CC BY-SA 3.0",
-      "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-      "original": "https://upload.wikimedia.org/wikipedia/commons/4/44/Marienk%C3%A4fer_%2B_Blattlaus-3504.jpg",
-      "changes": "Cropped to 16:9 and resized"
+      "photo": "A lady beetle, a natural enemy, next to a colony of aphids on a green shoot",
+      "author": "David S. Ferry III (Flickr)",
+      "source": "https://commons.wikimedia.org/wiki/File:Ladybug_eating_aphids._(49485764276).jpg",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Ladybug_eating_aphids._(49485764276).jpg",
+      "changes": "Cropped to 16:9, resized and saved as WebP",
+      "attributionRequired": false,
+      "attribution": "Attribution not required (CC0). Credit kept here for history only.",
+      "replaced": "2026-12-28",
+      "history": [
+        {
+          "file": "module-5-cover.jpg",
+          "sm": "module-5-cover-sm.jpg",
+          "module": 5,
+          "title": "Integrated Pest Management",
+          "photo": "A ladybird beetle, a natural enemy, moving towards a colony of aphids",
+          "author": "Hedwig Storch",
+          "source": "https://commons.wikimedia.org/wiki/File:Marienk%C3%A4fer_%2B_Blattlaus-3504.jpg",
+          "licence": "CC BY-SA 3.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "original": "https://upload.wikimedia.org/wikipedia/commons/4/44/Marienk%C3%A4fer_%2B_Blattlaus-3504.jpg",
+          "changes": "Cropped to 16:9 and resized",
+          "attributionRequired": true,
+          "usedUntil": "2026-12-28"
+        }
+      ]
     }
   ]
 }
