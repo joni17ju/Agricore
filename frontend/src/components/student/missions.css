@@ -81,5 +81,6 @@
 }
 /* The head wraps: on a phone the Hide levels button goes under the title, full width. */
 .mcard__head { flex-wrap: wrap; }
+.mcard__head:has(.mcard__toggle) { align-items: center; }
 .mcard__text { flex: 1 1 14rem; }
 @media (max-width: 560px) { .mcard__head .mcard__toggle { width: 100%; } }

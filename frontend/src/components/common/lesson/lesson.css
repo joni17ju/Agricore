@@ -69,10 +69,11 @@
 /*
  * Section headings show no number (On this page numbers only the 4 A's, so the two agree).
  * A display rule only: the stored lesson content is not changed. The counters still run for
- * figure numbers and anchors.
+ * figure numbers and anchors. The editor surface (.rte__content) keeps its numbers so the
+ * Numbered section block still shows its order to the instructor.
  */
-.lesson-prose h2::before,
-.lesson-prose h3::before { content: none !important; }
+.lesson-prose:not(.rte__content) h2::before,
+.lesson-prose:not(.rte__content) h3::before { content: none !important; }
 .lesson-prose h2::before {
   content: counter(lesson-section);
   display: inline-block;

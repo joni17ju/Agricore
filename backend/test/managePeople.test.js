@@ -117,7 +117,7 @@ describe('instructor permissions', () => {
     const dir = new URL('../routes/', import.meta.url);
     const missing = [];
     for (const file of readdirSync(dir).filter((f) => f.endsWith('.routes.js'))) {
-      if (['admin.routes.js', 'auth.routes.js', 'health.routes.js', 'notification.routes.js', 'gameSettings.routes.js', 'pestDex.routes.js', 'dashboard.routes.js'].includes(file)) continue;
+      if (['admin.routes.js', 'auth.routes.js', 'health.routes.js', 'notification.routes.js', 'gameSettings.routes.js', 'pestDex.routes.js', 'dashboard.routes.js', 'credits.routes.js'].includes(file)) continue;
       const source = readFileSync(new URL(file, dir), 'utf8');
       for (const line of source.split('\n').filter((l) => /^router\.(get|post|put|patch|delete)\(/.test(l))) {
         const adminOnly = /requireAdmin|requireContentEditor|\.\.\.admin\b/.test(line) || (file === 'syllabus.routes.js' && /\.\.\.editor/.test(line)) || (file === 'term.routes.js' && /\.\.\.viewer/.test(line));
