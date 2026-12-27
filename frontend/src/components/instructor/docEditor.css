@@ -15,8 +15,8 @@
 .doc-editor__bar {
   display: flex;
   flex-wrap: wrap;
-  /* Top: the buttons line up with the title, not with the title plus the line under it. */
-  align-items: flex-start;
+  /* The buttons sit in the middle of the left block (back, label, title, Used in). */
+  align-items: center;
   gap: var(--space-2) var(--space-4);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border);
@@ -25,9 +25,12 @@
   min-width: 0;
 }
 .doc-editor__lead { display: flex; align-items: flex-start; gap: var(--space-2); flex: 1 1 18rem; min-width: 0; }
-.doc-editor__back { flex: none; min-height: 44px; }
-.doc-editor__titles { display: grid; gap: 4px; min-width: 0; flex: 1; }
-.doc-editor__meta { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--text-muted); font-size: 0.875rem; }
+.doc-editor__back { flex: none; min-height: 44px; margin-top: 30px; } /* level with the title row, under the label row */
+.doc-editor__titles { position: relative; display: grid; grid-template-columns: minmax(0, 40rem) auto; justify-content: start; align-items: center; gap: 2px 0; min-width: 0; flex: 1; }
+.doc-editor__titles > .doc-editor__meta { grid-column: 1 / -1; grid-row: 1; }
+.doc-editor__titles > .doc-editor__title { grid-column: 1; grid-row: 2; }
+/* The label row and the "Used in" row get the same height, so the title sits in the middle of the block. */
+.doc-editor__meta { justify-self: start; min-height: 28px; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--text-muted); font-size: 0.875rem; }
 .doc-editor__title {
   width: 100%;
   min-width: 0;
@@ -47,8 +50,12 @@
 .doc-editor__title:focus { outline: none; border-color: var(--green-600); box-shadow: var(--focus-ring); }
 .doc-editor__title--read { display: flex; align-items: center; overflow-wrap: anywhere; }
 
-.doc-editor__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); flex: 0 1 auto; justify-content: flex-end; min-width: 0; }
-.doc-editor__status { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 0.875rem; white-space: nowrap; }
+.doc-editor__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); flex: 0 1 auto; justify-content: flex-end; min-width: 0; margin-left: auto; }
+/* Too narrow for one row: the buttons wrap under the title, aligned left. */
+@media (max-width: 1499px) {
+  .doc-editor__actions { flex: 1 1 100%; justify-content: flex-start; margin-left: 0; }
+}
+.doc-editor__status { display: inline-flex; align-items: center; align-self: center; min-height: 44px; gap: 6px; color: var(--text-muted); font-size: 0.875rem; white-space: nowrap; }
 .doc-editor__status.is-dirty { color: var(--warning-fg); font-weight: 600; }
 .doc-editor__buttons { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .doc-editor__buttons .btn { min-height: 44px; white-space: nowrap; }
@@ -119,10 +126,13 @@
   .doc-editor__back-text { display: none; }
   .doc-editor__back { gap: 0; width: 44px; padding: 0; }
   .doc-editor__actions { flex: 1 1 100%; flex-wrap: wrap; justify-content: space-between; }
-  .doc-editor__status { flex: 1 1 100%; }
-  .doc-editor__buttons { flex: 1 1 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding-bottom: 2px; }
-  .doc-editor__buttons::-webkit-scrollbar { display: none; }
-  .doc-editor__buttons > * { flex: none; }
+  .doc-editor__status { flex: 1 1 100%; min-height: 28px; }
+  /* Phones: the view switch takes a full row, then Save and Publish share the next one with More. */
+  .doc-editor__buttons { flex: 1 1 0; flex-wrap: wrap; }
+  .doc-editor__buttons > * { flex: 1 1 auto; }
+  .doc-editor__switch { flex: 1 1 100%; }
+  .doc-editor__switch button { flex: 1 1 0; justify-content: center; padding: 0 8px; }
+  .doc-editor__switch button .icon, .doc-editor__switch button svg { display: none; }
   .doc-page { padding: var(--space-4); border-radius: var(--radius-sm); }
   .doc-page .rte__surface { min-height: 40vh; }
 }
@@ -132,16 +142,20 @@
 .doc-settings .theme-ribbon__arrow { min-width: 44px; min-height: 44px; }
 
 /* Admin only: one small line under the title with the syllabus versions, and its popover. */
-.syllabus-usage { position: relative; display: flex; align-items: center; gap: 2px; min-width: 0; color: var(--text-muted); font-size: var(--text-sm); }
-.syllabus-usage__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Admin: the "Used in" text sits right under the title; the 44px info button sits at the end of the title row, so nothing overlaps. */
+.syllabus-usage { display: contents; color: var(--text-muted); font-size: var(--text-sm); }
+.doc-editor__titles .syllabus-usage__text { grid-column: 1; grid-row: 3; display: flex; align-items: center; min-height: 28px; padding-inline: 8px; color: var(--text-muted); font-size: var(--text-sm); }
+.doc-editor__titles .syllabus-usage__info { grid-column: 2; grid-row: 2; }
+/* The line wraps to two lines instead of being cut off with dots. */
+.syllabus-usage__text { min-width: 0; overflow-wrap: anywhere; line-height: 1.35; text-overflow: clip; white-space: normal; }
 .syllabus-usage__info {
-  display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; margin-block: -4px;
+  display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px;
   border: 0; border-radius: var(--radius-full); background: transparent; color: var(--green-700); cursor: pointer;
 }
 .syllabus-usage__info:hover, .syllabus-usage__info[aria-expanded='true'] { background: var(--green-50, var(--surface-muted)); }
 .syllabus-usage__info:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .syllabus-usage__popover {
-  position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; display: grid; gap: var(--space-2);
+  position: absolute; z-index: 40; top: 100%; left: 0; grid-area: 1 / 1 / -1 / -1; display: grid; gap: var(--space-2);
   width: min(380px, calc(100vw - 32px)); padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-lg);
   color: var(--text); font-size: var(--text-sm); line-height: 1.45; overflow-wrap: anywhere;
@@ -149,7 +163,7 @@
 /* Phones: the popover spans the editor bar instead of starting at the line, so it never runs off the screen. */
 @media (max-width: 640px) {
   .doc-editor__bar { position: relative; }
-  .syllabus-usage { position: static; }
+  .doc-editor__titles { position: static; }
   .syllabus-usage__popover { top: calc(100% - var(--space-1)); left: var(--space-2); right: var(--space-2); width: auto; }
 }
 .syllabus-usage__popover p { margin: 0; }

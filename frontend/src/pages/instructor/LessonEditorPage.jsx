@@ -1,3 +1,4 @@
+import { showVersionBar, VERSION_BAR_TEXT } from '../../utils/versionBar.js';
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -569,10 +570,10 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
       </header>
 
       <div className="doc-editor__line"><EditorLineFull item={lesson} /></div>
-      {canEdit && draftOpen && tab === 'content' && lesson.isPublished !== false && studentCount > 0 && !barHidden && (
+      {showVersionBar({ canEdit, draftOpen, tab, isPublished: lesson.isPublished, studentCount, hidden: barHidden }) && (
         <div className="doc-editor__version-bar" role="status">
           <Icon name="info" size={16} />
-          <span>Saving creates a new version. Student progress is kept.</span>
+          <span>{VERSION_BAR_TEXT}</span>
           <button type="button" className="doc-editor__version-bar-close" aria-label="Hide this note" title="Hide this note" onClick={hideBar}><Icon name="x" size={16} /></button>
         </div>
       )}

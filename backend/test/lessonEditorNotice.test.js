@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { CHROME, FRONTEND, openPage } from './browserPage.js';
+import { showVersionBar, VERSION_BAR_TEXT } from '../../frontend/src/utils/versionBar.js';
 import { seedFixture, startTestServer } from './helpers.js';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -40,6 +41,8 @@ describe('the "Used in" line', { skip: !CHROME && 'Chrome not found' }, () => {
     assert.equal(await tab.$('.syllabus-usage__popover'), null, 'closed at first');
     const wide = await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
     assert.ok(wide, 'no sideways scroll');
+    const cut = await tab.$eval('.syllabus-usage__text', (n) => { const c = getComputedStyle(n); return [c.textOverflow, c.whiteSpace, n.scrollWidth <= n.clientWidth]; });
+    assert.deepEqual(cut, ['clip', 'normal', true], 'the line wraps; it is never cut off with dots');
   });
 
   test('the popover lists every version and batch, links to a draft, and closes with Esc and outside taps', async () => {
@@ -86,9 +89,31 @@ describe('the lesson editor page', () => {
     assert.match(page, /doc-editor__title--read">\{title\}<\/h1>\}\r?\n\s*\{usage\}/);
   });
   test('the yellow bar shows only while editing a published lesson with students, and hides for the session', () => {
-    assert.match(page, /canEdit && draftOpen && tab === 'content' && lesson\.isPublished !== false && studentCount > 0 && !barHidden/);
-    assert.match(page, /Saving creates a new version\. Student progress is kept\./);
+    assert.match(page, /showVersionBar\(\{ canEdit, draftOpen, tab, isPublished: lesson\.isPublished, studentCount, hidden: barHidden \}\)/);
+    assert.match(page, /\{VERSION_BAR_TEXT\}/);
     assert.match(page, /sessionStorage\.setItem\(barKey, '1'\)/);
+  });
+});
+
+describe('the yellow "This lesson is live" bar', () => {
+  const base = { canEdit: true, draftOpen: true, tab: 'content', isPublished: true, studentCount: 3, hidden: false };
+  test('the text is the new sentence', () => {
+    assert.equal(VERSION_BAR_TEXT, 'This lesson is live. Saving makes a new version. Students keep their scores and progress.');
+  });
+  test('a Draft never shows it, even with student progress', () => {
+    assert.equal(showVersionBar({ ...base, isPublished: false }), false);
+    assert.equal(showVersionBar({ ...base, isPublished: false, studentCount: 0 }), false);
+  });
+  test('a Published lesson no student has used never shows it', () => {
+    assert.equal(showVersionBar({ ...base, studentCount: 0 }), false);
+  });
+  test('a Published lesson with students shows it, until it is closed', () => {
+    assert.equal(showVersionBar(base), true);
+    assert.equal(showVersionBar({ ...base, hidden: true }), false);
+  });
+  test('only the people who can edit see it, and only on the Edit tab', () => {
+    assert.equal(showVersionBar({ ...base, canEdit: false }), false);
+    assert.equal(showVersionBar({ ...base, tab: 'preview' }), false);
   });
 });
 
