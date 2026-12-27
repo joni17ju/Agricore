@@ -38,7 +38,7 @@ const fourAs = {
   activity: { contentBody: '<p>Warm up.</p>', questions: [card('x1')] },
   // Activity has one question (no dots); Analysis and Application are paged.
   analysis: { contentBody: '<p>Look closely.</p>', questions: [card('n1'), card('n2')] },
-  abstraction: { contentBody: '<h2>Main idea</h2>' + text('crop', 8) + '<h2>More</h2>' + text('pest', 8), questions: [] },
+  abstraction: { contentBody: '<h2>Main idea</h2>' + text('crop', 8) + '<h2>More</h2>' + text('pest', 8) + '<h2>References</h2><ul><li>A book.</li></ul>', questions: [] },
   application: { contentBody: '<p>Use it.</p>', questions: [card('p1'), card('p2')] },
 };
 window.reads = 0;
@@ -267,6 +267,28 @@ describe('4 A\'s lesson on one page', { skip: !CHROME }, () => {
       assert.deepEqual(row, { sameRow: true, heights: [48, 48], backLeft: true, insideCard: true, oldRow: false }, `at ${width}px`);
       await tab.close();
     }
+  });
+
+  test('On this page: numbers only for the 4 A\'s (a check when done), dots under them, a book for References; no numbers on body headings', async () => {
+    const tab = await open(1366);
+    const toc = await tab.evaluate(() => {
+      const rail = document.querySelector('.lesson-toc--rail');
+      return {
+        steps: [...rail.querySelectorAll('li.is-step')].map((li) => li.querySelector('.lesson-toc__step').textContent.trim() || 'check'),
+        stepDone: [...rail.querySelectorAll('li.is-step .lesson-toc__step')].map((el) => el.classList.contains('is-done')),
+        subs: [...rail.querySelectorAll('li.is-sub')].map((li) => ({ text: li.innerText.trim(), dot: Boolean(li.querySelector('.lesson-toc__dot')), book: Boolean(li.querySelector('.lesson-toc__icon svg')) })),
+        numbered: /\d+\.\d*/.test(rail.innerText),
+        bodyBefore: getComputedStyle(document.querySelector('#abstraction h2'), '::before').content,
+        title: rail.querySelector('li.is-sub a').getAttribute('title'),
+      };
+    });
+    assert.deepEqual(toc.steps, ['check', '2', '3', '4'], 'Activity is done (a check); the others show their number');
+    assert.deepEqual(toc.stepDone, [true, false, false, false]);
+    assert.deepEqual(toc.subs, [{ text: 'Main idea', dot: true, book: false }, { text: 'More', dot: true, book: false }, { text: 'References', dot: false, book: true }]);
+    assert.equal(toc.numbered, false, 'no "3." or "3.1" anywhere');
+    assert.equal(toc.bodyBefore, 'none', 'body headings carry no number');
+    assert.equal(toc.title, 'Main idea', 'the full title is on hover');
+    await tab.close();
   });
 
   test('the last question continues to the next section, or to the topic links', async () => {

@@ -81,7 +81,8 @@ export default function LessonDocument({
     const stageOutline = prepared.outline.map((item, index) => {
       const id = `${stage.key}-${index + 1}`;
       if (headings[index]) headings[index].id = id;
-      return { ...item, id, number: `${stageIndex + 1}.${item.number}` };
+      // Sub items have no number; References (an unnumbered heading) gets a book icon.
+      return { ...item, id, number: '', refs: item.number === '' };
     });
     return { ...stage, id: `four-a-${stage.key}`, prepared, outline: stageOutline };
   }), [fourAs]);
@@ -89,12 +90,14 @@ export default function LessonDocument({
   const isCardFormat = Boolean(fourAs) && ['activity', 'analysis', 'application'].some((key) => Array.isArray(fourAs[key]?.questions));
   const stageOutline = useMemo(() => (fourAs
     ? stages.flatMap((stage, index) => [
-        { id: isCardFormat ? stage.key : stage.id, number: String(index + 1), title: stage.label },
+        { id: isCardFormat ? stage.key : stage.id, number: String(index + 1), title: stage.label, step: stage.key },
         // In the card format the lesson's own headings sit nested under their step.
         ...stage.outline.map((item) => ({ ...item, sub: true })),
       ])
-    : outline), [fourAs, stages, isCardFormat, outline]);
+    : outline.map((item) => ({ ...item, number: '', refs: item.number === '' && /reference/i.test(item.title) }))), [fourAs, stages, isCardFormat, outline]);
   const active = useActiveSection(stageOutline.map((item) => item.id));
+  // The 4 A's the student has finished, for the green checks in On this page (kept up to date by FourASteps).
+  const [stepsDone, setStepsDone] = useState(() => new Set(fourAProgress?.stages ?? []));
   const hasToc = fourAs ? true : outline.length > 1;
   const renderStageHtml = useCallback((stageHtml, stageKey) => {
     const prepared = stages.find((stage) => stage.key === stageKey)?.prepared ?? prepareLessonContent(stageHtml);
@@ -130,7 +133,7 @@ export default function LessonDocument({
       <div className={hasToc ? 'lesson-doc__grid has-toc' : 'lesson-doc__grid'}>
         {hasToc && (
           <div className="lesson-doc__toc">
-            <LessonTocRail outline={stageOutline} active={active} />
+            <LessonTocRail outline={stageOutline} active={active} done={stepsDone} />
           </div>
         )}
 
@@ -145,7 +148,7 @@ export default function LessonDocument({
                 <Title id="lesson-title" className="lesson-head__title">{title}</Title>
               </header>
 
-              {hasToc && <LessonTocDropdown outline={stageOutline} active={active} />}
+              {hasToc && <LessonTocDropdown outline={stageOutline} active={active} done={stepsDone} />}
 
               {isCardFormat ? (
                 <FourASteps
@@ -160,6 +163,7 @@ export default function LessonDocument({
                   assets={assets}
                   onZoom={setZoomed}
                   onStageChange={onStageChange}
+                  onDoneChange={setStepsDone}
                 />
               ) : fourAs ? (
                 <div className="four-a-stages lesson-prose">

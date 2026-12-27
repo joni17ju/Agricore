@@ -49,6 +49,9 @@
     max-height: calc(100dvh - var(--topbar-total) - 2 * var(--space-5));
     overflow-y: auto;
     overscroll-behavior: contain;
+    /* A thin scrollbar with its own room, so it never covers the list. */
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
   }
   .lesson-toc--drop { display: none; }
 }
@@ -111,8 +114,8 @@
 .lesson-toc__list li.is-sub { padding-left: 0.9rem; }
 .lesson-toc__link {
   display: grid;
-  grid-template-columns: 1.6em 1fr;
-  gap: 0.1rem;
+  grid-template-columns: 1.6rem 1fr;
+  gap: 0.35rem;
   align-items: center;
   min-height: 44px;
   padding: 0.35rem 0 0.35rem 0.7rem;
@@ -124,8 +127,17 @@
 }
 .lesson-toc__link:hover { color: var(--forest-deep); border-left-color: var(--ink-muted); }
 .lesson-toc__link.is-current { color: var(--forest-deep); font-weight: 600; border-left-color: var(--forest); }
-.lesson-toc__num { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
-.lesson-toc__link:not(:has(.lesson-toc__num)) { grid-template-columns: 1fr; }
+/* The 4 A's: a small number circle, a green check once done. */
+.lesson-toc__step { display: grid; place-items: center; width: 1.375rem; height: 1.375rem; border: 1.5px solid var(--paper-rule); border-radius: 50%; color: var(--ink-muted); font-size: 0.75rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.lesson-toc__step.is-done { border-color: var(--forest); background: var(--forest); color: #fff; }
+.lesson-toc__link.is-current .lesson-toc__step:not(.is-done) { border-color: var(--forest); color: var(--forest-deep); }
+/* Headings under a step: a dot, no number. References: a small book. */
+.lesson-toc__dot { justify-self: center; width: 5px; height: 5px; border-radius: 50%; background: var(--ink-muted); opacity: 0.6; }
+.lesson-toc__link.is-current .lesson-toc__dot { background: var(--forest); opacity: 1; }
+.lesson-toc__icon { display: grid; place-items: center; color: var(--ink-muted); }
+/* Two lines at most; the full title is in the tooltip. */
+.lesson-toc__text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-width: 0; }
+.lesson-toc__list li.is-step .lesson-toc__link { font-weight: 600; color: var(--ink); }
 
 .lesson-toc--drop { margin: -0.75rem 0 1.75rem; border-bottom: 1px solid var(--paper-rule); }
 .lesson-toc__summary {

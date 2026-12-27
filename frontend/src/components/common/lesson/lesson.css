@@ -66,6 +66,13 @@
   font-size: 1.2em;
   counter-increment: lesson-subsection;
 }
+/*
+ * Section headings show no number (On this page numbers only the 4 A's, so the two agree).
+ * A display rule only: the stored lesson content is not changed. The counters still run for
+ * figure numbers and anchors.
+ */
+.lesson-prose h2::before,
+.lesson-prose h3::before { content: none !important; }
 .lesson-prose h2::before {
   content: counter(lesson-section);
   display: inline-block;

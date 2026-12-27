@@ -379,8 +379,10 @@ function Cheers({ queue, onShown }) {
   );
 }
 
-export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, onThinkDone = null, renderHtml, play = null, finalMission = null, assets = {}, onZoom = null, onStageChange = null }) {
+export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, onThinkDone = null, renderHtml, play = null, finalMission = null, assets = {}, onZoom = null, onStageChange = null, onDoneChange = null }) {
   const [done, setDone] = useState(() => new Set(progress?.stages ?? []));
+  // Tell the page which steps are done (the On this page list shows a green check).
+  useEffect(() => { onDoneChange?.(new Set(done)); }, [done, onDoneChange]);
   const [correct, setCorrect] = useState(() => new Set(progress?.correct ?? []));
   const [xp, setXp] = useState(progress?.xp ?? 0);
   const [cheers, setCheers] = useState([]);
