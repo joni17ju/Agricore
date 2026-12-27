@@ -54,7 +54,7 @@ describe('visual and game question cards', { skip: !CHROME }, () => {
     await tapText(tab, current(section), 'Check');
     await tab.waitForSelector(`${current(section)} .four-a-feedback`);
   };
-  const next = (tab, section) => tapText(tab, `#${section} .four-a-pager__nav`, 'Next');
+  const next = (tab, section) => tapText(tab, `${current(section)} .four-a-card__actions`, 'Next');
 
   test('every kind works with taps only and sends only the answer', async () => {
     const tab = await page.tab({ width: 360 });

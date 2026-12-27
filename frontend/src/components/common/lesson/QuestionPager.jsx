@@ -14,7 +14,9 @@ const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.
  *
  * @param {Array<{id: string}>} questions
  * @param {(question) => boolean} isCorrect     answered correctly
- * @param {(question, onAnswered) => node} renderCard  calls onAnswered after a check
+ * @param {(question, onAnswered, nav) => node} renderCard  calls onAnswered after a check; nav holds
+ *   the card's Back button (not on question 1) and its Next or Continue button (once answered),
+ *   which the card shows in its own action row beside Check
  * @param {string} continueLabel                button after the last question
  * @param {() => void} onContinue
  */
@@ -96,11 +98,23 @@ export default function QuestionPager({ questions, isCorrect, renderCard, contin
         onPointerUp={onPointerUp}
         onPointerCancel={() => { start.current = null; }}
       >
-        {questions.map((item, position) => (
-          <div key={item.id} className={`four-a-pager__slide${position === current ? ' is-current' : ''}`}>
-            {renderCard(item, () => setAnswered((previous) => new Set(previous).add(item.id)))}
-          </div>
-        ))}
+        {questions.map((item, position) => {
+          const here = position === current;
+          // Back and Next live in the card's action row, beside Check (only the current card shows them).
+          const nav = here ? {
+            back: position > 0 ? <Button size="lg" variant="secondary" icon="arrow-left" className="four-a-card__back" onClick={() => go(position - 1)}>Back</Button> : null,
+            next: canGoOn ? (
+              <Button size="lg" iconRight="arrow-right" className="four-a-pager__next" onClick={() => (isLast ? onContinue() : go(position + 1))}>
+                {isLast ? continueLabel : 'Next'}
+              </Button>
+            ) : null,
+          } : { back: null, next: null };
+          return (
+            <div key={item.id} className={`four-a-pager__slide${here ? ' is-current' : ''}`}>
+              {renderCard(item, () => setAnswered((previous) => new Set(previous).add(item.id)), nav)}
+            </div>
+          );
+        })}
       </div>
 
       {many && (
@@ -127,16 +141,6 @@ export default function QuestionPager({ questions, isCorrect, renderCard, contin
         </div>
       )}
 
-      {(current > 0 || canGoOn) && (
-      <div className="four-a-pager__nav">
-        {current > 0 && <Button size="lg" variant="secondary" icon="arrow-left" onClick={() => go(current - 1)}>Back</Button>}
-        {canGoOn && (
-          <Button size="lg" iconRight="arrow-right" className="four-a-pager__next" onClick={() => (isLast ? onContinue() : go(current + 1))}>
-            {isLast ? continueLabel : 'Next'}
-          </Button>
-        )}
-      </div>
-      )}
     </div>
   );
 }

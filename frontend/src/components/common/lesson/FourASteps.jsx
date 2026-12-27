@@ -72,7 +72,7 @@ function scrollToTopicLinks() {
  * words, counted tries, a blank in the sentence and each choice's feedback.
  * Without it the card is exactly as before.
  */
-export function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onAnswered, assets, onZoom, game = null }) {
+export function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onAnswered, assets, onZoom, game = null, nav = null }) {
   const [response, setResponse] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const settings = game?.settings ?? null;
@@ -180,9 +180,14 @@ export function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onA
         </div>
       )}
 
+      {/* One row: Back on the left; Check (or Try again, then Next or Continue) on the right. */}
       <div className="four-a-card__actions">
-        {!result && <Button size="lg" icon="check" className={isMatch && !response ? 'four-a-check is-waiting' : 'four-a-check'} onClick={check} disabled={!response} isLoading={busy}>{checkLabel}</Button>}
-        {result && !solved && !(isMatch && result.pairResults) && <Button size="lg" variant="secondary" icon="refresh" onClick={retry}>Try again</Button>}
+        {nav?.back}
+        <span className="four-a-card__go">
+          {!result && !(alreadyCorrect && nav?.next) && <Button size="lg" icon="check" className={isMatch && !response ? 'four-a-check is-waiting' : 'four-a-check'} onClick={check} disabled={!response} isLoading={busy}>{checkLabel}</Button>}
+          {result && !solved && !(isMatch && result.pairResults) && <Button size="lg" variant="secondary" icon="refresh" onClick={retry}>Try again</Button>}
+          {nav?.next}
+        </span>
       </div>
     </article>
   );
@@ -475,8 +480,9 @@ export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, onTh
                 isCorrect={(question) => correct.has(`${key}:${question.id}`)}
                 continueLabel={nextStage(key) ? `Continue to ${nextStage(key).label}` : 'Finish lesson'}
                 onContinue={() => (nextStage(key) ? scrollToSection(nextStage(key).key, true) : scrollToTopicLinks())}
-                renderCard={(question, onAnswered) => (
+                renderCard={(question, onAnswered, nav) => (
                   <QuestionCard
+                    nav={nav}
                     stageKey={key}
                     question={question}
                     alreadyCorrect={correct.has(`${key}:${question.id}`)}

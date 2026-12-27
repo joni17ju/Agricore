@@ -208,13 +208,15 @@ describe('4 A\'s lesson on one page', { skip: !CHROME }, () => {
         toDots: r(pager.querySelector('.four-a-pager__dots-area')).top - r(card).bottom,
         pad: parseFloat(getComputedStyle(card).paddingBottom),
         nav: Boolean(pager.querySelector('.four-a-pager__nav')),
+        back: Boolean(card.querySelector('.four-a-card__back')),
       };
     });
     assert.ok(m.stack <= m.card + 6, `stack ${m.stack}px for a ${m.card}px card`);
     assert.deepEqual(m.hidden, ['none']);
     assert.ok(m.toDots <= 20, `card to dots ${m.toDots}px`);
     assert.ok(m.pad <= 24);
-    assert.equal(m.nav, false, 'no empty button row before an answer');
+    assert.equal(m.nav, false, 'no separate button row under the dots');
+    assert.equal(m.back, false, 'no Back on question 1');
     await tab.close();
   });
 
@@ -250,11 +252,28 @@ describe('4 A\'s lesson on one page', { skip: !CHROME }, () => {
     await tab.close();
   });
 
+  test('Back sits inside the card on the same row as Check (none on question 1), 48 px high, at 360 and 1366 px', async () => {
+    for (const width of [360, 1366]) {
+      const tab = await open(width);
+      assert.equal(await tab.$('#application .is-current .four-a-card__back'), null, 'no Back on question 1');
+      await tab.click('#application .four-a-dot[aria-label^="Question 2"]');
+      await tab.waitForSelector('#application .is-current .four-a-card__back');
+      const row = await tab.evaluate(() => {
+        const card = document.querySelector('#application .is-current .four-a-card');
+        const back = card.querySelector('.four-a-card__back').getBoundingClientRect();
+        const check = card.querySelector('.four-a-check').getBoundingClientRect();
+        return { sameRow: Math.abs((back.top + back.height / 2) - (check.top + check.height / 2)) <= 1, heights: [Math.round(back.height), Math.round(check.height)], backLeft: back.left < check.left, insideCard: card.contains(document.querySelector('#application .is-current .four-a-card__back')), oldRow: Boolean(document.querySelector('#application .four-a-pager__nav')) };
+      });
+      assert.deepEqual(row, { sameRow: true, heights: [48, 48], backLeft: true, insideCard: true, oldRow: false }, `at ${width}px`);
+      await tab.close();
+    }
+  });
+
   test('the last question continues to the next section, or to the topic links', async () => {
     const tab = await open(360);
     const answerHere = async (id) => {
       await tab.click(`#${id} .is-current .four-a-option:nth-child(1)`);
-      await tab.click(`#${id} .is-current .four-a-card__actions button`);
+      await tab.click(`#${id} .is-current .four-a-card__actions .four-a-check`);
       await tab.waitForSelector(`#${id} .four-a-pager__next`);
     };
     const label = (id) => tab.$eval(`#${id} .four-a-pager__next`, (el) => el.textContent.trim());

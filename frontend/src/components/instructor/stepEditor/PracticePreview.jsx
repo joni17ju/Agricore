@@ -51,8 +51,8 @@ export default function PracticePreview({ stageKey, stage, mediaAssets = [], dev
                 isCorrect={() => false}
                 continueLabel="Next section"
                 onContinue={() => {}}
-                renderCard={(question, onAnswered) => (
-                  <QuestionCard stageKey={stageKey} question={question} alreadyCorrect={false} onAnswer={answer} onAnswered={onAnswered} assets={assets} game={game} />
+                renderCard={(question, onAnswered, nav) => (
+                  <QuestionCard nav={nav} stageKey={stageKey} question={question} alreadyCorrect={false} onAnswer={answer} onAnswered={onAnswered} assets={assets} game={game} />
                 )}
               />
             ) : <p className="game-preview__empty">Write a question to see it here.</p>}

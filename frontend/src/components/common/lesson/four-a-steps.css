@@ -333,14 +333,6 @@
   box-shadow: 0 0 0 2px var(--surface, #fff), 0 0 0 3.5px var(--green-700, #0f7a3a);
 }
 
-/* Only drawn when it has a button, so no empty row sits under the dots. */
-.four-a-pager__nav {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.four-a-pager__next { margin-left: auto; }
 
 .four-a-pager:focus-visible,
 .four-a-dot:focus-visible { outline: 3px solid var(--green-500, #22b35e); outline-offset: -2px; border-radius: 8px; }
@@ -457,10 +449,13 @@
 
 .four-a-card__actions {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  align-items: center;
   gap: 0.75rem;
 }
+/* Back on the left, Check (or Try again and Next) on the right, all 48 px high. */
+.four-a-card__go { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; margin-left: auto; min-width: 0; }
+.four-a-card__actions .btn { min-height: 48px; height: 48px; }
+.four-a-card__back { flex: none; }
 
 /* Missions on the Application step */
 .four-a-missions {
@@ -590,8 +585,10 @@
 
 @media (max-width: 420px) {
   .four-a-card { padding: 1rem; }
-  .four-a-card__actions .btn { width: 100%; }
-  .four-a-pager__next { flex: 1; }
+  /* Phones: still one row; Back narrower, the right side wider. */
+  .four-a-card__go { flex: 1; }
+  .four-a-card__go .btn { flex: 1; }
+  .four-a-card__back { padding-inline: var(--space-3); }
   .four-a-stepbar__label { font-size: 0.875rem; }
 }
 

@@ -839,6 +839,8 @@ export async function pageList(models) {
     { name: 'credits', path: '/student/credits', as: S, extraViewports: ['1366x768'] },
     { name: 'lesson-top', path: `/student/lessons/${l1._id}`, as: S, stepBar: true, extraViewports: ['1366x768'] },
     ...['activity', 'analysis', 'abstraction', 'application'].map((key) => ({ name: `lesson-${key}`, path: `/student/lessons/${l1._id}#${key}`, as: S, scrollTo: `#${key}` })),
+    // The practice panel on question 2: Back beside Check inside the card.
+    { name: 'lesson-practice-q2', path: `/student/lessons/${l1._id}#application`, as: S, action: 'pager-q2', scrollTo: '#application .is-current .four-a-card__actions', extraViewports: ['1366x768'] },
     { name: 'lesson-watch', path: watchLesson ? `/student/lessons/${watchLesson._id}` : null, as: S, watch: true, extraViewports: ['1366x768'] },
     { name: 'lesson-match', path: matchLesson ? `/student/lessons/${matchLesson._id}#activity` : null, as: S, scrollTo: '#activity', match: true, spacing: true, stepBar: true, extraViewports: ['1366x768'] },
     { name: 'module-mission', path: `/student/modules/${m1._id}/mission`, as: S },
@@ -975,6 +977,14 @@ export async function act(tab, action) {
     await tab.waitForSelector('#sd-report', { timeout: 15000 }).catch(() => {});
     await tab.evaluate(() => document.querySelector('#sd-report')?.scrollIntoView({ block: 'center' }));
     await wait(300);
+  }
+  if (action === 'pager-q2') {
+    await tab.waitForSelector('#application .four-a-dot', { timeout: 15000 }).catch(() => {});
+    await tab.evaluate(() => {
+      document.querySelector('#application .four-a-dot[aria-label^="Question 2"]')?.click();
+      document.querySelector('#application .four-a-pager')?.scrollIntoView({ block: 'center' });
+    });
+    await wait(500);
   }
   if (action === 'cover-credit') {
     // A module cover's small Photo credit button opens its popover.
