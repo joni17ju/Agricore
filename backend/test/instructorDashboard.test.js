@@ -225,7 +225,7 @@ function perfPayload() {
   };
 }
 
-async function open({ width = 1366, at = '/instructor', empty = false } = {}) {
+async function open({ width = 1366, at = '/instructor', empty = false, perms = null } = {}) {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(String(error)));
@@ -236,7 +236,7 @@ async function open({ width = 1366, at = '/instructor', empty = false } = {}) {
     else request.abort();
   });
   await page.goto('http://app.test/');
-  await page.evaluate(({ src, detailSrc, perf, isEmpty }) => {
+  await page.evaluate(({ src, detailSrc, perf, isEmpty, permissions }) => {
     localStorage.clear();
     sessionStorage.clear();
     const payloadOf = new Function(`return ${src}`)();
@@ -244,7 +244,7 @@ async function open({ width = 1366, at = '/instructor', empty = false } = {}) {
     window.__reminders = 0;
     const token = btoa(JSON.stringify({ sub: 'teach-1', role: 'instructor' })).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
     localStorage.setItem('agricore.token', `x.${token}.x`);
-    const me = { _id: 'teach-1', role: 'instructor', status: 'active', firstName: 'Tess', lastName: 'Teacher', email: 't@x.test', assignedSectionIds: ['s1', 's2'] };
+    const me = { _id: 'teach-1', role: 'instructor', status: 'active', firstName: 'Tess', lastName: 'Teacher', email: 't@x.test', assignedSectionIds: ['s1', 's2'], ...(permissions ? { permissions } : {}) };
     window.__calls = [];
     window.fetch = async (url, options = {}) => {
       const parsed = new URL(url);
@@ -274,7 +274,7 @@ async function open({ width = 1366, at = '/instructor', empty = false } = {}) {
       else if (route === '/health') result = { status: 'ok' };
       return new Response(JSON.stringify(result), { status: 200, headers: { 'Content-Type': 'application/json' } });
     };
-  }, { src: payload.toString(), detailSrc: detailStub.toString(), perf: perfPayload(), isEmpty: empty });
+  }, { src: payload.toString(), detailSrc: detailStub.toString(), perf: perfPayload(), isEmpty: empty, permissions: perms });
   await page.addStyleTag({ content: styles });
   await page.addScriptTag({ content: bundle });
   await page.evaluate((to) => window.__mount(to), at);
@@ -483,5 +483,67 @@ describe('the Class Dashboard on screen', { skip: !CHROME && 'Chrome not found' 
     assert.ok(order.every((top, i) => top >= 0 && (i === 0 || top > order[i - 1])), `phone order ${order.join(', ')}`);
     assert.deepEqual(errors, []);
     await page.close();
+  });
+});
+
+describe('Student Performance header and export', { skip: !CHROME && 'Chrome not found' }, () => {
+  test('one Download Excel button, no CSV, no "Export N students", an info popover, centered with the title', async () => {
+    for (const width of [1366, 360]) {
+      const { page, errors } = await open({ width, at: '/instructor/performance' });
+      await page.waitForSelector('.ex-excel');
+      const head = await page.evaluate(() => {
+        const header = document.querySelector('.cd-header');
+        const tools = header.querySelector('.cd-header__tools');
+        const r = (el) => el.getBoundingClientRect();
+        const mid = (el) => r(el).top + r(el).height / 2;
+        return {
+          buttons: [...tools.querySelectorAll('button, a.btn')].map((b) => b.getAttribute('aria-label') || b.innerText.trim()),
+          text: header.innerText,
+          page: document.body.innerText,
+          tooltip: document.querySelector('.ex-excel').getAttribute('title'),
+          heights: [...tools.querySelectorAll('.btn, .ex-info__btn')].map((b) => Math.round(r(b).height)),
+          offCenter: Math.abs(mid(header.querySelector('.cd-header__text')) - mid(tools)),
+          wrapped: r(tools).top >= r(header.querySelector('.cd-header__text')).bottom - 1,
+          time: Math.abs(mid(tools.querySelector('.cd-header__time')) - mid(tools.querySelector('.btn'))),
+        };
+      });
+      assert.deepEqual(head.buttons, ['Refresh', 'Download Excel', 'About the Excel file'], `${width}: Refresh, Download Excel and the info button only`);
+      assert.ok(!/Export CSV|Download CSV/.test(head.page), 'no CSV on this page');
+      assert.ok(!/Export \d+ students?/.test(head.page), 'no "Export N students" text');
+      assert.match(head.tooltip, /^Download Excel: \d+ students?$/);
+      assert.ok(head.heights.every((h) => h === 44), `every header control is 44 px: ${head.heights}`);
+      if (width >= 1024) {
+        assert.ok(!head.wrapped && head.offCenter <= 6, `title and actions centered (${head.offCenter}px)`);
+        assert.ok(head.time <= 3, 'the refreshed time is centered with the buttons');
+      }
+      await page.click('.ex-info__btn');
+      await page.waitForSelector('.ex-info__pop');
+      const pop = await page.$eval('.ex-info__pop', (el) => ({ text: el.innerText, left: el.getBoundingClientRect().left, right: el.getBoundingClientRect().right }));
+      assert.match(pop.text, /How to open in Google Sheets: download the Excel file, upload it to Google Drive and open it with Google Sheets\./);
+      assert.match(pop.text, /This file has student information\. Keep it private\./);
+      // Its place on the screen is checked by check:layout (student-performance-export, all five sizes) with the real styles.
+      assert.ok(!/[–—]/.test(pop.text + head.text), 'no long dashes');
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+  });
+
+  test('without the export permission the locked hint shows instead', async () => {
+    const { page } = await open({ at: '/instructor/performance', perms: ['students.view', 'reports.dashboard'] });
+    await page.waitForSelector('.ex-locked');
+    assert.equal(await page.$('.ex-excel'), null);
+    assert.match(await page.$eval('.ex-locked', (el) => el.innerText), /Ask the program head for the permission to export grades\./);
+    await page.close();
+  });
+
+  test('the More menu only shows when it has something in it', async () => {
+    const { page } = await open({ at: '/instructor/performance' });
+    await page.waitForSelector('.ex-excel');
+    assert.equal(await page.$('.cd-header .cd-menu'), null, 'Student Performance: no empty More menu');
+    await page.close();
+    const dash = await open({ at: '/instructor' });
+    await dash.page.waitForSelector('.cd-header');
+    assert.ok(await dash.page.$('.cd-header .cd-menu'), 'the Class Dashboard keeps its More menu (it has items)');
+    await dash.page.close();
   });
 });
