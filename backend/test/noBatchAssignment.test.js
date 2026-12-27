@@ -46,7 +46,7 @@ describe('sections always use the current school year', () => {
 });
 
 describe('admin screens have no batch picker or move control', () => {
-  test('the section form, All sections and the rosters offer no school year picker', () => {
+  test('the section form, Manage sections and the rosters offer no school year picker', () => {
     for (const path of [
       'frontend/src/components/instructor/ManagementModals.jsx',
       'frontend/src/pages/instructor/SectionsPage.jsx',

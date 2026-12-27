@@ -37,7 +37,7 @@ const sectionSchema = new Schema(
      */
     requireSectionPassword: { type: Boolean, default: true },
     /*
-     * Set by the administrator (All sections > Edit section > Closed): no new
+     * Set by the administrator (Manage sections > Edit section > Closed): no new
      * student can join, whatever the password. Missing means open.
      */
     closedAt: { type: Date, default: undefined },

@@ -127,7 +127,7 @@ const ACTIONS = (batchesPath) => [
   ['Manage instructors', 'user-check', '/admin/instructors'],
   ['Manage students', 'id', '/admin/students'],
   ['Course Content', 'folder', '/admin/course-content'],
-  ['All sections', 'users', '/admin/sections'],
+  ['Manage sections', 'users', '/admin/sections'],
   ['Reports', 'chart', '/admin/reports'],
   ['System settings', 'settings', '/admin/settings'],
   ['Activity log', 'clock', '/admin/activity'],
@@ -160,7 +160,7 @@ export function SectionDonut({ data }) {
     <section className="card card--padded ao-card" aria-labelledby="ao-donut-t">
       <h2 className="ao-card__title" id="ao-donut-t"><Icon name="layers" size={18} /> Students by section</h2>
       {total === 0 ? (
-        <Empty action={<Link className="ao-link" to="/admin/sections">Open All sections</Link>}>No students in a section yet. Students show here once they join one.</Empty>
+        <Empty action={<Link className="ao-link" to="/admin/sections">Open Manage sections</Link>}>No students in a section yet. Students show here once they join one.</Empty>
       ) : (
         <div className="ao-donut">
           <div className="ao-donut__chart">

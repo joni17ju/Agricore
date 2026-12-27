@@ -1,5 +1,5 @@
 /**
- * All sections: read only cards and the Edit section dialog (name, Open or
+ * Manage sections: read only cards and the Edit section dialog (name, Open or
  * Closed, instructor with a confirmation), every change logged, delete only
  * for an empty section, and a closed section takes no new students.
  */
@@ -66,7 +66,7 @@ describe('Edit section (server)', () => {
   });
 });
 
-describe('All sections cards (page)', () => {
+describe('Manage sections cards (page)', () => {
   const page = read('frontend/src/pages/instructor/SectionsPage.jsx');
   const dialog = read('frontend/src/components/admin/EditSectionDialog.jsx');
   test('no instructor dropdown and no Assigned row; the instructor is read only', () => {

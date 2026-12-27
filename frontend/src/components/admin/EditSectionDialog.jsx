@@ -10,7 +10,7 @@ import './manage.css';
 const profName = (u) => (u ? `Prof. ${u.firstName} ${u.lastName}` : '');
 
 /**
- * Edit section (All sections, administrator): the name, Open or Closed, and
+ * Edit section (Manage sections, administrator): the name, Open or Closed, and
  * the instructor. Saving shows what will change and asks once more
  * ("Assign Prof. X to BSA 1-D?"), then a toast. The server logs each change.
  * The school year is not chosen here: a section stays in its own year.

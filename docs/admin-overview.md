@@ -22,6 +22,6 @@
 - Batch filter: a batch is a school year (stored as a term). "All batches" is the default.
 
 ## Batches (was School years)
-- Menu: Manage group, order Manage instructors, Manage students, Batches, All sections. Route `/admin/batches`; `/admin/school-years` and `/admin/terms` redirect to it.
+- Menu: Manage group, order Manage instructors, Manage students, Batches, Manage sections (named All sections until 2026-12-27). Route `/admin/batches`; `/admin/school-years` and `/admin/terms` redirect to it.
 - Page: `pages/admin/BatchesPage.jsx`. Only labels changed. Database names (`terms`, `termId`) and API paths are the same.
 - Format of a batch name stays "A.Y. 2026-2027".

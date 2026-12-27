@@ -21,7 +21,7 @@ Controls that move sections or students between batches: none found.
 
 Where the batch label is only displayed (kept):
 
-- `BatchBadge` (`frontend/src/components/common/BatchBadge.jsx`): section cards on All sections and My sections, roster rows, account requests, Batches section lists.
+- `BatchBadge` (`frontend/src/components/common/BatchBadge.jsx`): section cards on Manage sections and My sections, roster rows, account requests, Batches section lists.
 - `BatchLine` on the student dashboard and profile; `GET /api/users/me/batch`.
 - `SchoolYearFilter` (roster filter) in `InstructorWidgets.jsx`.
 - Registration form section list shows the batch of each section.
@@ -58,11 +58,11 @@ Where the batch label is only displayed (kept):
 
 ## 5. People menu and Manage instructors
 
-- `frontend/src/layouts/AdminLayout.jsx`: group "People" with Manage instructors (pending badge) and All sections.
+- `frontend/src/layouts/AdminLayout.jsx`: group "People" with Manage instructors (pending badge) and Manage sections.
 - `ManageInstructorsPage.jsx`: one table of instructors and admins; Approve, Reject, Make administrator or instructor, Deactivate or Activate, Reset access (shows a temporary password once).
 - No Manage students page for the admin.
 
-## 6. All sections cards
+## 6. Manage sections cards
 
 - `SectionsPage.jsx` in admin view: a card per section with `BatchBadge`, counts, the instructor name or "No instructor assigned", an instructor `<select>` that saves on change (`PUT /api/admin/sections/:id/instructor`), and an "Assigned" or "Unassigned" pill. Add section through `SectionFormModal`.
 - Section has no Open or Closed field. "Open" in the API means a section password is set (`joinPasswordSetAt`).
@@ -74,4 +74,4 @@ Where the batch label is only displayed (kept):
 - Part 4 (lesson editor): one writing page with a slim bar (Back, title, save status, Edit, Preview, Missions, Save draft, Publish, three dots menu). No "What did you change?" panel: each version gets an automatic summary such as "Edited Activity and Abstraction".
 - Part 5 (games): Activity, Analysis and Application each pick a game (see `backend/utils/fourAGames.js`). Content and Settings tabs on the left, a live preview on the right. Stored as an optional `game` field on the section; keys stay on the server, and staff see them as `answer`.
 - Part 6 (Manage): the menu group is "Manage". Instructor permissions live in `backend/utils/permissions.js` (13 keys in Course content, Students and Reports; presets Standard instructor, Course editor, Read only). Every instructor route checks one with `requirePermission(key)`; GET /api/sections (names only) stays open because the Profile page needs it. Existing instructors got the standard set (everything they could do before) through `scripts/set-instructor-permissions.js`. Reset access sends the Forgot password code email; no password is shown. Manage students is admin only; remove is a soft delete (`removedAt`).
-- Part 7 (All sections): read only cards; the pencil opens Edit section (name, Open or Closed, instructor, then a confirmation). Closed is a new optional field `Section.closedAt`: the section takes no new students.
+- Part 7 (Manage sections): read only cards; the pencil opens Edit section (name, Open or Closed, instructor, then a confirmation). Closed is a new optional field `Section.closedAt`: the section takes no new students.

@@ -991,7 +991,7 @@ export async function act(tab, action) {
     await wait(500);
   }
   if (action === 'section-edit') {
-    // All sections: the pencil opens the Edit section dialog.
+    // Manage sections: the pencil opens the Edit section dialog.
     await tab.waitForSelector('[aria-label^="Edit section"]', { timeout: 15000 }).catch(() => {});
     await tab.evaluate(() => document.querySelector('[aria-label^="Edit section"]')?.click());
     await wait(600);

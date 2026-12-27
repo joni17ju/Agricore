@@ -25,9 +25,9 @@ window.__mount = (at) => createRoot(document.getElementById('root')).render(
 );
 `;
 
-const ADMIN_ITEMS = ['Overview', 'Course Content', 'Game settings', 'Manage instructors', 'Manage students', 'Batches', 'All sections', 'Reports', 'Activity log', 'System settings', 'Profile'];
+const ADMIN_ITEMS = ['Overview', 'Course Content', 'Game settings', 'Manage instructors', 'Manage students', 'Batches', 'Manage sections', 'Reports', 'Activity log', 'System settings', 'Profile'];
 const INSTRUCTOR_ITEMS = ['Dashboard', 'Course Content', 'Roster and Enrollment', 'Account Requests', 'My sections', 'Student Performance', 'Leaderboard', 'Profile'];
-const MOVED = ['Batches', 'School years', 'School Years', 'Game settings', 'Course access', 'Manage instructors', 'System settings', 'Reports', 'Activity log', 'All sections', 'Administrator'];
+const MOVED = ['Batches', 'School years', 'School Years', 'Game settings', 'Course access', 'Manage instructors', 'System settings', 'Reports', 'Activity log', 'All sections', 'Manage sections', 'Administrator'];
 
 let browser;
 let bundle;
@@ -485,13 +485,13 @@ describe('the administrator on screen', { skip: !CHROME && 'Chrome not found' },
     const group = (name) => layout.split(`label: '${name}',`)[1].split(/\n  \},/)[0];
     const labelsOf = (block) => [...block.matchAll(/label: '([^']+)'/g)].map((m) => m[1]);
     assert.deepEqual(labelsOf(group('Course')), ['Course Content', 'Game settings'], 'Course group');
-    assert.deepEqual(labelsOf(group('Manage')), ['Manage instructors', 'Manage students', 'Batches', 'All sections'], 'Manage group');
+    assert.deepEqual(labelsOf(group('Manage')), ['Manage instructors', 'Manage students', 'Batches', 'Manage sections'], 'Manage group');
     assert.ok(!/School years/.test(layout));
     const { page, errors } = await open({ at: '/admin/school-years' });
     await page.waitForFunction(() => [...document.querySelectorAll('.sidebar a[aria-current="page"]')].some((a) => a.textContent.includes('Batches')), { timeout: 8000 });
     const labels = (await navLabels(page)).map((l) => l.replace(/^(Manage instructors).*$/, '$1'));
-    const order = labels.filter((l) => ['Course Content', 'Game settings', 'Manage instructors', 'Manage students', 'Batches', 'All sections'].includes(l));
-    assert.deepEqual(order, ['Course Content', 'Game settings', 'Manage instructors', 'Manage students', 'Batches', 'All sections']);
+    const order = labels.filter((l) => ['Course Content', 'Game settings', 'Manage instructors', 'Manage students', 'Batches', 'Manage sections'].includes(l));
+    assert.deepEqual(order, ['Course Content', 'Game settings', 'Manage instructors', 'Manage students', 'Batches', 'Manage sections']);
     assert.ok(!labels.includes('School years'));
     assert.deepEqual(errors, []);
     await page.close();

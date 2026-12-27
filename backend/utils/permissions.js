@@ -52,7 +52,7 @@ export const ADMIN_ONLY = Object.freeze([
   'Batches',
   'Manage instructors and students',
   'System settings',
-  'All sections',
+  'Manage sections',
   'Change roles',
 ]);
 

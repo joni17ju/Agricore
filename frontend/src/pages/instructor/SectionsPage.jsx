@@ -162,10 +162,10 @@ function MySections({ mine, unassigned, onChangePassword, onClaim, onToggleAuto,
 /** The school year a section belongs to (a quiet chip; the current one in green). */
 
 export default function SectionsPage() {
-  useDocumentTitle('Sections');
   const toast = useToast();
   // The administrator sees every section and manages them; an instructor sees only their own.
   const adminView = useAuth().user?.role === ROLES.ADMIN;
+  useDocumentTitle(adminView ? 'Manage sections' : 'Sections');
   const [params, setParams] = useSearchParams();
   const sections = useAsync(listSectionsWithDetails, []);
   const mine = useAsync(adminView ? () => Promise.resolve([]) : listMySections, []);
@@ -227,7 +227,7 @@ export default function SectionsPage() {
   return (
     <div className="page">
       <PageHeader
-        title={adminView ? 'All sections' : 'My sections'}
+        title={adminView ? 'Manage sections' : 'My sections'}
         subtitle={adminView ? 'Every section: create, rename, give a section to an instructor, or remove an empty one.' : 'Your sections and their section passwords.'}
         actions={adminView ? <Button icon="plus" onClick={() => setModal({ type: 'create' })}>Create section</Button> : undefined}
       />
