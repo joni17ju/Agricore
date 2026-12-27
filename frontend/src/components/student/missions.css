@@ -1,0 +1,85 @@
+/* Missions page: summary, Next up, and one card per mission with its level path. */
+.missions { display: grid; gap: var(--space-4); }
+.missions__top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--space-4); align-items: stretch; }
+.missions__list { display: grid; gap: var(--space-3); }
+
+.msum, .mnext, .mcard { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); }
+.msum { display: grid; align-content: center; gap: var(--space-3); padding: var(--space-4) var(--space-5); }
+.msum__line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; color: var(--text-body); }
+.msum__line strong { color: var(--green-800); }
+.msum__sep { color: var(--border-strong, var(--text-subtle)); }
+.msum .progress__meta { display: none; }
+
+.mnext { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-5); background: linear-gradient(120deg, var(--green-50), var(--surface)); border-color: var(--green-200); }
+.mnext__icon { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--green-700); color: var(--white); }
+.mnext__text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.mnext__kicker { color: var(--green-800); font-size: 0.875rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.mnext__what { color: var(--text); font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; }
+.mnext__play { flex: none; min-width: 8rem; }
+
+/* A mission card. */
+.mcard { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-5); min-width: 0; }
+.mcard__head { display: flex; align-items: flex-start; gap: var(--space-3); min-width: 0; }
+.mcard__icon { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: var(--radius-md); background: var(--green-50); color: var(--green-700); }
+.mcard__icon.is-cleared { background: var(--green-700); color: var(--white); }
+.mcard__icon.is-locked { background: var(--gray-100, #f1f2f0); color: var(--text-subtle); }
+.mcard__text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.mcard__label { color: var(--green-800); font-size: 0.875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.mcard__title { margin: 0; font-size: var(--text-lg); line-height: 1.3; overflow-wrap: anywhere; }
+.mcard__desc { color: var(--text-muted); font-size: var(--text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mcard__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
+.mcard__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.mchip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 var(--space-3); border-radius: var(--radius-full); background: var(--green-50); color: var(--green-800); font-size: 0.875rem; font-weight: 600; }
+.mchip--gold { background: var(--gold-100, #fff4d6); color: var(--gold-800, #7a5200); }
+.mcard__action, .mcard__go, .mcard__toggle { min-height: 44px; }
+.mcard__lock { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.mcard__reason { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: var(--text-sm); }
+
+/* Locked: gray. */
+.mcard--locked { background: var(--surface-sunken, #f6f6f3); box-shadow: none; }
+.mcard--locked .mcard__title, .mcard--locked .mcard__label { color: var(--text-subtle); }
+
+/* Cleared and folded: one short row. */
+.mcard--row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-4); }
+.mcard--row .mcard__icon { width: 40px; height: 40px; }
+.mcard__rowtext { display: grid; flex: 1 1 14rem; min-width: 0; }
+.mcard--row .mcard__title { font-size: 1rem; }
+.mcard__cleared { display: inline-flex; align-items: center; gap: 6px; color: var(--green-700); font-size: var(--text-sm); font-weight: 700; }
+
+/* The level path: nodes joined by a line, names under them (14 px). It scrolls in its own row when long. */
+.mpath-scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: 2px; }
+.mpath { display: flex; margin: 0; padding: 4px 0 0; list-style: none; min-width: max-content; }
+.mpath__level { position: relative; display: grid; justify-items: center; gap: 6px; flex: 1 0 6.5rem; max-width: 9rem; padding: 0 4px; text-align: center; }
+.mpath__level::before { content: ''; position: absolute; top: 19px; left: -50%; width: 100%; height: 3px; background: var(--gray-200, #e5e7eb); z-index: 0; }
+.mpath__level:first-child::before { display: none; }
+.mpath__level.is-done::before, .mpath__level.is-current::before { background: var(--green-500); }
+.mpath__node { position: relative; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--gray-300, #d1d5db); background: var(--surface); color: var(--text-muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.mpath__level.is-done .mpath__node { border-color: var(--green-600); background: var(--green-600); color: var(--white); }
+.mpath__level.is-current .mpath__node { border-color: var(--green-700); color: var(--green-800); box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25); animation: mpath-pulse 2.4s ease-in-out infinite; }
+.mpath__level.is-locked .mpath__node { background: var(--gray-100, #f1f2f0); color: var(--text-subtle); }
+.mpath__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; color: var(--text-body); font-size: 0.875rem; line-height: 1.3; }
+.mpath__level.is-current .mpath__name { color: var(--green-800); font-weight: 700; }
+.mpath__level.is-locked .mpath__name { color: var(--text-subtle); }
+@keyframes mpath-pulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25); } 50% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0.12); } }
+@media (prefers-reduced-motion: reduce) { .mpath__level.is-current .mpath__node { animation: none; } }
+
+@media (max-width: 860px) {
+  .missions__top { grid-template-columns: minmax(0, 1fr); }
+}
+/* Phones: buttons full width; Next up stacks. */
+@media (max-width: 560px) {
+  .mnext { flex-wrap: wrap; }
+  .mnext__play { width: 100%; }
+  .mcard { padding: var(--space-4); }
+  .mcard__foot > .btn, .mcard__lock, .mcard__lock .btn, .mcard--row .mcard__toggle { width: 100%; }
+  .mcard__desc { white-space: normal; }
+}
+/* Phones: the two counts on their own lines, no dangling separator. */
+@media (max-width: 560px) {
+  .msum__line { display: grid; gap: 2px; }
+  .msum__sep { display: none; }
+}
+/* The head wraps: on a phone the Hide levels button goes under the title, full width. */
+.mcard__head { flex-wrap: wrap; }
+.mcard__text { flex: 1 1 14rem; }
+@media (max-width: 560px) { .mcard__head .mcard__toggle { width: 100%; } }

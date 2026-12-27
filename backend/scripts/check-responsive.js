@@ -850,6 +850,8 @@ export async function pageList(models) {
     { name: 'plant-clinic-card', path: clinicL1 ? `/student/missions/${clinicL1._id}/play` : null, as: S, game: true, clinic: true },
     // A Bug Lab specimen: Show me, a found part, and the question that opens by itself.
     { name: 'bug-lab-question', path: pestL1 ? `/student/missions/${pestL1._id}/play` : null, as: S, game: true, bugLab: true },
+    { name: 'missions', path: '/student/missions', as: S, extraViewports: ['1366x768'] },
+    { name: 'missions-levels', path: '/student/missions', as: S, action: 'show-levels', extraViewports: ['1366x768'] },
     { name: 'leaderboard', path: '/student/leaderboard', as: S, extraViewports: ['1366x768'] },
     { name: 'profile', path: '/student/profile', as: S },
     { name: 'notifications', path: '/student/notifications', as: S },
@@ -976,6 +978,13 @@ export async function act(tab, action) {
     // The student panel: scroll to "Download student report".
     await tab.waitForSelector('#sd-report', { timeout: 15000 }).catch(() => {});
     await tab.evaluate(() => document.querySelector('#sd-report')?.scrollIntoView({ block: 'center' }));
+    await wait(300);
+  }
+  if (action === 'show-levels') {
+    // Missions: open the first folded (cleared) mission to show its level path.
+    await tab.waitForSelector('.mcard__toggle', { timeout: 15000 }).catch(() => {});
+    await tab.evaluate(() => document.querySelector('.mcard__toggle')?.click());
+    await tab.waitForSelector('.mpath', { timeout: 8000 }).catch(() => {});
     await wait(300);
   }
   if (action === 'pager-q2') {
