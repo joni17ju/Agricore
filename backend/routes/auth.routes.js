@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { adminLogin, changePassword, login, me, register } from '../controllers/auth.controller.js';
 import { requestPasswordReset, resetPassword, verifyResetCode } from '../controllers/passwordReset.controller.js';
 import { resendVerification, verifyEmail } from '../controllers/emailVerification.controller.js';
+import { acceptInvite } from '../controllers/instructorAccount.controller.js';
 import { requireAuth } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 
@@ -22,6 +23,8 @@ router.post('/auth/resend-verification', resendLimit, resendVerification);
 router.post('/auth/forgot-password', requestPasswordReset);
 router.post('/auth/verify-reset-code', verifyResetCode);
 router.post('/auth/reset-password', resetPassword);
+const inviteLimit = rateLimit({ name: 'accept-invite', windowMs: 15 * 60 * 1000, max: 30, message: 'Too many tries. Please wait a few minutes and try again.' });
+router.post('/auth/invite/accept', inviteLimit, acceptInvite);
 router.get('/auth/me', requireAuth, me);
 router.patch('/auth/change-password', requireAuth, changePassword);
 export default router;

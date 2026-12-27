@@ -8,6 +8,8 @@ import {
   approveStudent, bulkStudents, listStudents, moveStudent, permissionCatalog, rejectStudent, removeStudent, resetStudentAccess,
   setInstructorPermissions, setStudentStatus,
 } from '../controllers/adminPeople.controller.js';
+import { createInstructor, resendInvite } from '../controllers/instructorAccount.controller.js';
+import { rateLimit } from '../middleware/rateLimit.js';
 import { adminReportExport, adminReports } from '../controllers/reports.controller.js';
 
 const router = Router();
@@ -17,6 +19,9 @@ router.get('/admin/overview', ...admin, overview);
 router.get('/admin/dashboard', ...admin, dashboard);
 router.get('/admin/activity', ...admin, activity);
 router.get('/admin/instructors', ...admin, listInstructors);
+const createLimit = rateLimit({ name: 'create-instructor', windowMs: 15 * 60 * 1000, max: 20, message: 'Too many accounts made in a short time. Please wait a few minutes.' });
+router.post('/admin/instructors', ...admin, createLimit, createInstructor);
+router.post('/admin/instructors/:id/resend-invite', ...admin, createLimit, resendInvite);
 router.post('/admin/instructors/:id/approve', ...admin, approveInstructor);
 router.delete('/admin/instructors/:id', ...admin, rejectInstructor);
 router.patch('/admin/instructors/:id/status', ...admin, setInstructorStatus);

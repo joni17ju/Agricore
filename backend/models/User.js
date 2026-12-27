@@ -10,6 +10,7 @@ const { Schema } = mongoose;
 function stripTeacherSecret(ret) {
   if (ret?.teacherRequest) delete ret.teacherRequest.joinPasswordHash;
   if (ret) delete ret.emailVerification;
+  if (ret) delete ret.invite;
   // Staff answers carry what the account may do (all keys for an admin), so the app can hide the rest.
   if (ret && (ret.role === 'instructor' || ret.role === 'admin')) ret.permissions = permissionsOf(ret);
   return ret;
@@ -107,6 +108,24 @@ const userSchema = new Schema(
      * right they had. Ignored for admins (they have everything) and students.
      */
     permissions: { type: [String], default: undefined },
+    /*
+     * An admin-made instructor account waiting for its owner to set a password:
+     * only the SHA-256 hash of a random single-use token, never the token or
+     * the link. Cleared when the password is set. Never read unless asked for
+     * by name, and removed from every JSON answer.
+     */
+    invite: {
+      type: new Schema(
+        {
+          tokenHash: { type: String, default: null },
+          expiresAt: { type: Date, default: null },
+          sentAt: { type: Date, default: null },
+        },
+        { _id: false },
+      ),
+      default: undefined,
+      select: false,
+    },
     /* A student removed by the administrator: hidden everywhere, records kept. */
     removedAt: { type: Date, default: undefined },
     /*

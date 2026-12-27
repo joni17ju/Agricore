@@ -54,7 +54,7 @@ export async function activity(req, res) {
 
 /* ---------- Instructors and admins ---------- */
 
-const accountRow = (u, sectionCount = 0) => ({
+export const accountRow = (u, sectionCount = 0) => ({
   _id: u._id,
   firstName: u.firstName,
   lastName: u.lastName,
