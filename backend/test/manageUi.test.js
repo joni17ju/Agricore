@@ -28,8 +28,10 @@ describe('Manage instructors', () => {
     assert.match(page, /label="Status"/);
     assert.match(page, /<Pager /);
   });
-  test('reset access sends an email; no temporary password is shown', () => {
-    assert.doesNotMatch(page, /temporaryPassword|Temporary password|Copy this now/);
+  test('reset access sends an email; no temporary password is shown (only a new Add instructor account shows one, once)', () => {
+    // The one use of a temporary password on this page is the answer of Add instructor.
+    const withoutAdd = page.replace(/if \(result\.temporaryPassword\) setSecretResult\(result\);/, '');
+    assert.doesNotMatch(withoutAdd, /temporaryPassword|Temporary password|Copy this now/);
     assert.match(page, /Send reset email/);
   });
   test('row actions: Manage access, Approve or Reject, Deactivate or Activate', () => {

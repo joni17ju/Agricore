@@ -62,6 +62,8 @@ export const accountRow = (u, sectionCount = 0) => ({
   role: u.role,
   status: u.status,
   emailVerified: u.emailVerified !== false,
+  // Made by the admin and the owner has not set a password yet: an invite can be sent again.
+  awaitingPassword: u.role === 'instructor' && u.mustChangePassword === true,
   sectionCount,
   createdAt: u.createdAt ?? null,
   avatarUrl: u.avatarUrl ?? null,

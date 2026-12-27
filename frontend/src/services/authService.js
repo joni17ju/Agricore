@@ -242,3 +242,6 @@ export async function resetPassword({ resetToken, newPassword, confirmPassword, 
   await api.post('/auth/reset-password', { resetToken, newPassword, ...(portal ? { portal } : {}) });
   return { updated: true };
 }
+
+/** The page behind the invite email: the link's token and the password the instructor chose. */
+export const acceptInvite = (token, newPassword) => api.post('/auth/invite/accept', { token, newPassword });

@@ -9,6 +9,9 @@ export const approveInstructor = (id) => api.post(`/admin/instructors/${id}/appr
 export const rejectInstructor = (id) => api.del(`/admin/instructors/${id}`);
 export const setInstructorStatus = (id, status) => api.patch(`/admin/instructors/${id}/status`, { status });
 export const resetInstructorAccess = (id) => api.post(`/admin/instructors/${id}/reset-access`, {});
+/** Makes an instructor account. The role is always instructor on the server. May return a temporaryPassword, shown once. */
+export const createInstructorAccount = ({ fullName, email, preset, sendInvite }) => api.post('/admin/instructors', { fullName, email, preset, sendInvite });
+export const resendInstructorInvite = (id) => api.post(`/admin/instructors/${id}/resend-invite`, {});
 export const getPermissionCatalog = () => api.get('/admin/permissions');
 export const saveInstructorPermissions = (id, permissions) => api.put(`/admin/instructors/${id}/permissions`, { permissions });
 export const changeAccountRole = (id, role) => api.patch(`/admin/users/${id}/role`, { role });

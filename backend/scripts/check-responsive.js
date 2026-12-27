@@ -883,6 +883,11 @@ export async function pageList(models) {
     { name: 'course-content-rules-instructor', path: '/instructor/course-content?tab=rules', as: I, extraViewports: ['1366x768'] },
     { name: 'admin-batches', path: '/admin/batches', as: A, action: 'batches-list', extraViewports: ['1366x768'] },
     { name: 'admin-instructors', path: '/admin/instructors', as: A, extraViewports: ['1366x768'] },
+    // Add instructor: the form, the form with errors, and the one-time temporary password result.
+    { name: 'admin-add-instructor', path: '/admin/instructors', as: A, action: 'add-instructor', extraViewports: ['1366x768'] },
+    { name: 'admin-add-instructor-errors', path: '/admin/instructors', as: A, action: 'add-instructor-errors', extraViewports: ['1366x768'] },
+    { name: 'admin-add-instructor-result', path: '/admin/instructors', as: A, action: 'add-instructor-result', extraViewports: ['1366x768'] },
+    { name: 'set-password', path: '/set-password?token=check', extraViewports: ['1366x768'] },
     { name: 'admin-instructors-access', path: '/admin/instructors', as: A, action: 'manage-access', extraViewports: ['1366x768'] },
     { name: 'admin-students', path: '/admin/students', as: A, extraViewports: ['1366x768'] },
     { name: 'admin-students-move', path: '/admin/students', as: A, action: 'student-move', extraViewports: ['1366x768'] },
@@ -1005,6 +1010,28 @@ export async function act(tab, action) {
     await tab.waitForSelector('[aria-label^="Edit section"]', { timeout: 15000 }).catch(() => {});
     await tab.evaluate(() => document.querySelector('[aria-label^="Edit section"]')?.click());
     await wait(600);
+  }
+  if (action && action.startsWith('add-instructor')) {
+    await tab.waitForSelector('.manage-row', { timeout: 15000 }).catch(() => {});
+    await tab.evaluate(() => [...document.querySelectorAll('.page-header button')].find((b) => /Add instructor/.test(b.innerText))?.click());
+    await tab.waitForSelector('#add-instructor-form', { timeout: 8000 }).catch(() => {});
+    await wait(400);
+    const type = async (label, text) => {
+      const handle = await tab.evaluateHandle((l) => [...document.querySelectorAll('#add-instructor-form label')].find((n) => n.innerText.toLowerCase().startsWith(l.toLowerCase()))?.control, label);
+      await handle.asElement()?.type(text);
+    };
+    if (action === 'add-instructor-errors') {
+      await tab.evaluate(() => document.querySelector('button[form="add-instructor-form"]')?.click());
+      await wait(400);
+    }
+    if (action === 'add-instructor-result') {
+      await type('Full name', 'Check Person');
+      await type('Email', `check${Date.now()}@school.test`);
+      await tab.evaluate(() => document.querySelector('#add-instructor-form input[role="switch"]')?.click());
+      await tab.evaluate(() => document.querySelector('button[form="add-instructor-form"]')?.click());
+      await tab.waitForSelector('.add-instructor__secret', { timeout: 10000 }).catch(() => {});
+      await wait(400);
+    }
   }
   if (action === 'manage-access') {
     // Manage instructors > Manage access: the drawer with presets and permission groups.

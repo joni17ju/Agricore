@@ -4,6 +4,7 @@ import MoreMenu from '../../components/common/MoreMenu.jsx';
 import { ConfirmDialog } from '../../components/common/Modal.jsx';
 import { Avatar, EmptyState, ErrorState, LoadingState, PageHeader, StatusPill } from '../../components/common/Display.jsx';
 import { SearchInput, SelectInput } from '../../components/common/Form.jsx';
+import AddInstructorDialog, { TemporaryPasswordDialog } from '../../components/admin/AddInstructorDialog.jsx';
 import ManageAccessDrawer from '../../components/admin/ManageAccessDrawer.jsx';
 import Pager from '../../components/admin/Pager.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -15,6 +16,7 @@ import {
   getPermissionCatalog,
   listInstructorAccounts,
   rejectInstructor,
+  resendInstructorInvite,
   resetInstructorAccess,
   setInstructorStatus,
 } from '../../services/adminService.js';
@@ -43,6 +45,9 @@ export default function ManageInstructorsPage() {
   const [busyId, setBusyId] = useState(null);
   const [confirm, setConfirm] = useState(null);
   const [accessFor, setAccessFor] = useState(null);
+  const [adding, setAdding] = useState(false);
+  // The answer of a new account made with a temporary password. Kept only while its dialog is open.
+  const [secretResult, setSecretResult] = useState(null);
   const [search, setSearch] = useState('');
   const [role, setRole] = useState('');
   const [status, setStatus] = useState('');
@@ -109,11 +114,19 @@ export default function ManageInstructorsPage() {
     return undefined;
   };
 
+  const created = async (result) => {
+    setAdding(false);
+    if (result.temporaryPassword) setSecretResult(result);
+    else toast.success(`Invite sent to ${result.account.email}`);
+    await load();
+  };
+
   const dialog = confirm ? CONFIRMS[confirm.kind](confirm.person) : null;
 
   return (
     <div className="page manage-page">
-      <PageHeader title="Manage instructors" subtitle="Approve new instructors, choose what each one can do, and keep accounts safe." />
+      <PageHeader title="Manage instructors" subtitle="Approve new instructors, choose what each one can do, and keep accounts safe."
+        actions={<Button icon="user-plus" className="touch-44" onClick={() => setAdding(true)}>Add instructor</Button>} />
       {loadError && <p className="form-error" role="alert">{loadError.message}</p>}
 
       <div className="manage-toolbar">
@@ -162,6 +175,7 @@ export default function ManageInstructorsPage() {
                       <MoreMenu
                         label={`More for ${p.firstName} ${p.lastName}`}
                         items={[
+                          { label: 'Resend invite', icon: 'mail', hidden: isAdmin || !p.awaitingPassword, disabled: busy, onClick: () => act(p, () => resendInstructorInvite(p._id), (r) => `Invite sent to ${r?.email ?? p.email}`) },
                           { label: 'Reset access (email)', icon: 'mail', hidden: isAdmin, disabled: busy, onClick: () => setConfirm({ kind: 'reset', person: p }) },
                           { label: 'Make administrator', icon: 'shield', hidden: isAdmin, disabled: busy || p.status !== 'active', onClick: () => setConfirm({ kind: 'promote', person: p }) },
                           { label: 'Make instructor', icon: 'user', hidden: !isAdmin, disabled: busy, danger: true, onClick: () => setConfirm({ kind: 'demote', person: p }) },
@@ -185,6 +199,9 @@ export default function ManageInstructorsPage() {
           onSaved={async () => { setAccessFor(null); await load(); }}
         />
       )}
+
+      <AddInstructorDialog isOpen={adding} onClose={() => setAdding(false)} onCreated={created} presets={catalog?.presets ?? []} />
+      <TemporaryPasswordDialog result={secretResult} onDone={() => setSecretResult(null)} />
 
       <ConfirmDialog
         isOpen={Boolean(confirm)}

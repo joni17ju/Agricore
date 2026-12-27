@@ -57,6 +57,7 @@ const ManageStudentsPage = lazy(() => import('../pages/admin/ManageStudentsPage.
 const AdminReportsPage = lazy(() => import('../pages/admin/AdminReportsPage.jsx'));
 const AdminActivityPage = lazy(() => import('../pages/admin/AdminActivityPage.jsx'));
 const AdminSettingsPage = lazy(() => import('../pages/admin/AdminSettingsPage.jsx'));
+const SetPasswordPage = lazy(() => import('../pages/auth/SetPasswordPage.jsx'));
 const SectionsPage = lazy(() => import('../pages/instructor/SectionsPage.jsx'));
 const StudentPerformancePage = lazy(() => import('../pages/instructor/StudentPerformancePage.jsx'));
 const InstructorLeaderboardPage = lazy(() => import('../pages/instructor/InstructorLeaderboardPage.jsx'));
@@ -82,6 +83,8 @@ export default function AppRouter() {
               it stays readable when signed in, and its navbar links to the
               dashboard instead of offering a login button. */}
           <Route path="/" element={<LandingPage />} />
+          {/* The link in the invite email an administrator sends to a new instructor. */}
+          <Route path="/set-password" element={<SetPasswordPage />} />
           <Route path="/terms" element={<LegalPage doc="terms" />} />
           <Route path="/privacy" element={<LegalPage doc="privacy" />} />
 
