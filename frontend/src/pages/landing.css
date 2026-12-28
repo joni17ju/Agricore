@@ -1309,3 +1309,22 @@ html:has(.landing) {
 }
 .workspace-note { padding: var(--space-3) var(--space-4) 0; }
 .workspace-note .content-managed-note { margin-bottom: 0; }
+
+/* A count that is still loading: a soft bar the size of the number. */
+.landing-stat__bar {
+  display: inline-block;
+  width: 2.4ch;
+  height: 0.9em;
+  border-radius: var(--radius-sm, 6px);
+  background: rgba(var(--white-rgb), 0.22);
+  animation: landing-stat-pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes landing-stat-pulse {
+  from { opacity: 0.5; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-stat__bar { animation: none; }
+}

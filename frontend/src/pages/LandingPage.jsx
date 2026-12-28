@@ -13,6 +13,7 @@ import { useActiveSection } from '../hooks/useActiveSection.js';
 import { useCountUp } from '../hooks/useCountUp.js';
 import { useInView } from '../hooks/useInView.js';
 import { usePageVisible } from '../hooks/usePageVisible.js';
+import { getPublicStats } from '../services/publicStatsService.js';
 
 /**
  * Public landing page at "/".
@@ -82,6 +83,35 @@ function Section({ id, className = '', children }) {
  * A headline number that counts up the first time its section is seen.
  * The moving digits are hidden from assistive tech, which gets the final value.
  */
+/** A grey bar in place of a count that is still loading. */
+function LandingStatSkeleton({ label }) {
+  return (
+    <div className="landing-stat landing-stat--loading" aria-hidden="true">
+      <strong><span className="landing-stat__bar" /></strong>
+      <span>{label}</span>
+    </div>
+  );
+}
+
+/** The counts from the server; null while loading, and a stat whose count is missing is hidden. */
+const STAT_LABELS = [
+  ['modules', 'modules'],
+  ['missionLevels', 'mission levels'],
+  ['badges', 'badges'],
+];
+
+function useLandingStats() {
+  const [stats, setStats] = useState(null);
+  useEffect(() => {
+    let live = true;
+    getPublicStats()
+      .then((data) => { if (live) setStats(data); })
+      .catch(() => { if (live) setStats({ modules: null, missionLevels: null, badges: null }); });
+    return () => { live = false; };
+  }, []);
+  return stats;
+}
+
 function LandingStat({ value, label, isActive }) {
   const shown = useCountUp(isActive ? value : 0, { duration: 1400 });
   return (
@@ -188,6 +218,7 @@ function DeviceMockup() {
 export default function LandingPage() {
   const { user } = useAuth();
   useDocumentTitle('AgriCore: Learn it. Play it. Master it.');
+  const stats = useLandingStats();
   /*
    * Which auth view is showing, or null for none. Plain state rather than the
    * URL: /login and /register are real pages of their own, so there is nothing
@@ -236,20 +267,20 @@ export default function LandingPage() {
           <div className="landing-about__card">
             <span className="landing-about__glow" aria-hidden="true" />
             <div className="landing-about__text">
-              <h2 className="anim-fade-up" style={{ '--i': 0 }}>Study smarter. Play sharper.</h2>
+              <h2 className="anim-fade-up" style={{ '--i': 0 }}>Learn at your own pace.</h2>
               <p className="anim-fade-up" style={{ '--i': 1 }}>
-                AgriCore turns Principles of Crop Protection I into a game you actually want to play. Missions, XP,
-                and progress you can watch grow, all based on what you learn in the course.
+                Lessons, missions and badges that help you understand Principles of Crop Protection I.
               </p>
             </div>
-            <div className="landing-about__stats anim-fade-up" style={{ '--i': 2 }}>
-              <LandingStat value={5} label="course modules" isActive={isInView} />
-              <div className="landing-stat">
-                <strong>XP</strong>
-                <span>for every attempt</span>
+            {(!stats || STAT_LABELS.some(([key]) => stats[key] !== null)) && (
+              <div className="landing-about__stats anim-fade-up" style={{ '--i': 2 }} aria-busy={!stats}>
+                {STAT_LABELS.map(([key, label]) => {
+                  if (!stats) return <LandingStatSkeleton key={key} label={label} />;
+                  if (stats[key] === null) return null;
+                  return <LandingStat key={key} value={stats[key]} label={label} isActive={isInView} />;
+                })}
               </div>
-              <LandingStat value={10} label="badges to earn" isActive={isInView} />
-            </div>
+            )}
           </div>
           )}
         </Section>

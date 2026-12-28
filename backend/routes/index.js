@@ -10,6 +10,7 @@ import studentDetailRoutes from './studentDetail.routes.js';
 import studentPerformanceRoutes from './studentPerformance.routes.js';
 import dashboardRoutes from './dashboard.routes.js';
 import healthRoutes from './health.routes.js';
+import publicStatsRoutes from './publicStats.routes.js';
 import leaderboardRoutes from './leaderboard.routes.js';
 import lessonRoutes from './lesson.routes.js';
 import missionRoutes from './mission.routes.js';
@@ -25,6 +26,7 @@ import adminRoutes from './admin.routes.js';
 
 const router = Router();
 router.use(healthRoutes);
+router.use(publicStatsRoutes);
 router.use(authRoutes);
 router.use(userRoutes);
 router.use(accountRequestRoutes);
