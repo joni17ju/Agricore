@@ -1,0 +1,128 @@
+# Missions, dashboard and Plant Clinic fixes (2026-12-28)
+
+For the instructor and developers. It records what was checked and changed, and the
+"source list": the symptoms, signs and diseases the Module 2 lessons teach. The
+Plant Clinic may use only terms from this list.
+
+## Where things live
+
+| Part | Files |
+| --- | --- |
+| Student dashboard cards (Next Mission, Achievements, Leaderboard, Active Objectives, Weekly Activity) | frontend/src/components/student/DashboardWidgets.jsx, frontend/src/pages/student/StudentDashboard.jsx, frontend/src/components/student/student.css |
+| Missions page and unlock rule | frontend/src/pages/student/MissionsPage.jsx, ModuleMissionPage.jsx, backend/utils/missionGate.js (server gate), backend/utils/studentCurriculum.js, check: `npm run check:mission-gate` |
+| Plant Clinic content (plants, requests, symptom and disease options, answer keys, photos) | backend/content/plant-clinic/module-2.json (installed into the database by backend/scripts/install-plant-clinic.js); photos in frontend/public/images/inspection/module-2/c/ with credits in backend/content/plant-clinic/plantClinicCredits.json |
+| Plant Clinic scoring (server side, same copy in the app) | backend/utils/plantClinic.js, frontend/src/utils/plantClinic.js |
+| Plant Clinic screens (shelf, requests, examination table, field notes, diagnose form, results) | frontend/src/components/missions/clinic/ (PlantClinicGame.jsx, Book.jsx, Notifications.jsx, clinicArt.jsx, ClinicResultPanel.jsx, ClinicReview.jsx, clinic.css) |
+| Module 2 lesson text | backend/content/four-as/module-2.js (4 A's lessons) and frontend/src/data/lessonContent/module2.js (seed copy) |
+
+## Source list (from the Module 2 lessons)
+
+Lesson numbers: L1 Plant Pathology, L2 Concepts of Plant Diseases, L3 Causes of Plant Diseases,
+L4 Disease Cycle, L5 Disease Epidemiology, L6 Variability of Plant Pathogens.
+
+### Symptoms (what changes in the plant)
+
+| Term (lesson wording) | Lesson and section |
+| --- | --- |
+| Leaf spots, blights, cankers, rots, scabs (necrosis, tissue death) | L2, Symptom types: Necrosis |
+| Wilting: plant droops although soil is moist | L2, Symptom types: Wilting |
+| Yellowing (chlorosis), mosaic or mottled leaves, reddening | L2, Symptom types: Discolouration |
+| Stunting, small leaves, rosetting | L2, Symptom types: Under-growth (hypoplasia) |
+| Galls, witches' broom, excessive tillering or branching | L2, Symptom types: Over-growth (hyperplasia) |
+| Mottled, curled or stunted growth (viruses) | L3, Biotic causes: Viruses |
+
+### Signs (what you see of the pathogen)
+
+| Term (lesson wording) | Lesson and section |
+| --- | --- |
+| Mycelium / fungal growth: cottony, felty or powdery growth | L2, Signs |
+| Spore masses and fruiting bodies: pustules, black dots, powdery or sooty coatings | L2, Signs |
+| Sclerotia: hard resting bodies of fungi | L2, Signs |
+| Bacterial ooze: sticky or milky liquid | L2, Signs |
+
+### Diseases and problems named in the lessons
+
+| Disease or problem | Biotic or abiotic | Lesson and section |
+| --- | --- | --- |
+| Rice blast | biotic (fungus) | L2 Symptom types (necrosis example); L5 Measuring disease |
+| Late blight (Phytophthora infestans) | biotic (oomycete) | L2 A pathogen is not the same as a disease |
+| Bacterial wilt | biotic (bacterium) | L2 Symptom types (wilting example) |
+| Fusarium wilt of banana (Tropical Race 4) | biotic (fungus) | L2 Symptom types; L6 Example from the Philippines |
+| Bacterial blight of rice (Xanthomonas oryzae pv. oryzae) | biotic (bacterium) | L6 Variability; L3 quiz option "Bacterial blight" |
+| Tungro of rice | biotic (virus) | L2 Symptom types (discolouration example) |
+| Crown gall, root-knot galls (root-knot nematode) | biotic | L2 Symptom types (over-growth examples); L3 Nematodes |
+| Sheath blight of rice | biotic (fungus) | L2 Signs (sclerotia example) |
+| Rusts, mildews, leaf spots, rots, wilts (disease groups caused by fungi) | biotic (fungus) | L3 Biotic causes: Fungi |
+| Cercospora leaf spot | biotic (fungus) | L1 lesson figure "Symptoms and signs" |
+| Zinc deficiency (and other nutrient problems) | abiotic | L3 Abiotic causes |
+| Drought, flooding, poor drainage, waterlogging | abiotic | L3 Abiotic causes; L1 Telling a healthy plant from a diseased plant |
+| Extreme heat, frost | abiotic | L3 Abiotic causes |
+| Herbicide damage, spray drift, chemical injury | abiotic | L3 Abiotic causes; L1 |
+
+### Causal agent groups
+
+Biotic: fungi, oomycetes (water molds), bacteria, viruses, nematodes, phytoplasmas,
+parasitic plants (L3). Insects and herbivores are also listed as living causes of damage.
+Abiotic: drought, poor drainage, nutrient or pH imbalance, frost, extreme heat,
+chemical injury, physical damage (L3).
+
+## Plant Clinic lists compared with the source list (before the changes)
+
+### Symptom and sign choices (15, the same in every level)
+
+| Id | Current label | Result |
+| --- | --- | --- |
+| leaf-spots | Leaf spots or lesions (dead tissue) | IN LESSONS (L2 necrosis) |
+| blight | Blight (large areas die quickly) | IN LESSONS (L2 necrosis) |
+| canker | Raised, corky spots (cankers) | IN LESSONS (L2 necrosis); the "raised, corky" wording is not taught |
+| wilting | Wilting (droops although the soil is moist) | IN LESSONS (L2) |
+| chlorosis | Yellowing (chlorosis) | IN LESSONS (L2) |
+| mosaic | Mosaic or mottled leaves | IN LESSONS (L2) |
+| leaf-curl | Curled or twisted leaves | IN LESSONS (L3, "curled growth"); "twisted" is not taught |
+| stunting | Stunting (small, short plant) | IN LESSONS (L2) |
+| galls | Galls or swellings | IN LESSONS (L2) |
+| powdery | Powdery coating (a sign) | IN LESSONS (L2 signs) |
+| pustules | Pustules of spores (a sign) | IN LESSONS (L2 signs) |
+| fuzz | Fuzzy or cottony growth (a sign) | IN LESSONS (L2 signs, mycelium) |
+| ooze | Bacterial ooze (a sign) | IN LESSONS (L2 signs) |
+| sclerotia | Hard resting bodies (sclerotia, a sign) | IN LESSONS (L2 signs) |
+| vascular | Brown streaks inside the stem | NOT IN LESSONS |
+
+### Disease choices (19 across the levels)
+
+| Id | Current name | Result |
+| --- | --- | --- |
+| peanut-leaf-spot | Cercospora leaf spot of peanut | IN LESSONS (leaf spots; Cercospora leaf spot lesson figure) |
+| bean-rust | Bean rust | IN LESSONS (rusts, L3; "pustules of rust" in L2 practice) |
+| corn-rust | Corn rust | IN LESSONS (rusts, L3) |
+| powdery-mildew | Powdery mildew | IN LESSONS (mildews, L3; powdery coating, L2) |
+| rice-blast | Rice blast | IN LESSONS (L2, L5) |
+| late-blight | Late blight | IN LESSONS (L2) |
+| bacterial-wilt | Bacterial wilt | IN LESSONS (L2) |
+| fusarium-wilt | Fusarium wilt of banana (Panama disease) | IN LESSONS (L2, L6); "Panama disease" is not taught |
+| bacterial-leaf-blight | Bacterial leaf blight of rice | IN LESSONS (L6, Xanthomonas oryzae pv. oryzae) |
+| root-knot | Root-knot nematode | IN LESSONS (L2, L3) |
+| zinc-deficiency | Zinc deficiency | IN LESSONS (L3, abiotic) |
+| water-stress | Water stress (drought) | IN LESSONS (L3 drought, abiotic) |
+| sunscald | Sunscald (sun and heat injury) | Term NOT IN LESSONS; the lessons say "extreme heat" (abiotic) |
+| nitrogen-deficiency | Nitrogen deficiency | NOT IN LESSONS (only "nutrient shortage" in general) |
+| mosaic-virus | Mosaic virus | NOT IN LESSONS (mosaic is a symptom; no disease of that name is taught) |
+| rice-brown-spot | Rice brown spot | NOT IN LESSONS |
+| anthracnose | Mango anthracnose | NOT IN LESSONS |
+| sigatoka | Banana leaf spot (Sigatoka) | NOT IN LESSONS |
+| citrus-canker | Citrus canker | NOT IN LESSONS (cankers are taught only as a symptom) |
+
+### Likely cause choices (6)
+
+Fungus, Oomycete (water mould), Bacterium, Virus, Nematode, Abiotic: all IN LESSONS (L3).
+The task removes this question from the form; the cause is shown in the feedback instead.
+
+### Shelf and requests (before)
+
+| Level | Plants | Requests | Problem |
+| --- | --- | --- | --- |
+| 1 | 6 (2 peanut, 2 bean, tomato, pepper) | 2 | near identical pairs on the shelf |
+| 2 | 8 (4 tomato, eggplant, 2 pepper, rice) | 3 | four tomatoes; a mosaic virus plant (not taught) |
+| 3 | 8 (3 cucumber, 2 rice, 2 mango, pepper) | 3 | rice brown spot and mango anthracnose not taught |
+| 4 | 8 (2 tomato, pepper, 2 rice, 2 corn, eggplant) | 3 | sunscald term not taught |
+| 5 | 10 (4 banana, 3 rice, calamansi, corn, mango) | 4 | Sigatoka and citrus canker not taught |
