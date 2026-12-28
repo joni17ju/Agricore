@@ -14,7 +14,9 @@ export default function WatchCard({ item }) {
   if (media.kind !== 'video-link' && media.kind !== 'video-file') return null;
 
   const title = item.title || 'Lesson video';
-  const source = item.creditUrl || (media.kind === 'video-link' ? item.url : '');
+  // A hosted file keeps its licence link. A YouTube or Vimeo video plays here, so the
+  // lesson never links out to the video site.
+  const source = media.kind === 'video-file' ? item.creditUrl : '';
   const titleId = `watch-${item.assetId}`;
 
   return (
@@ -24,7 +26,7 @@ export default function WatchCard({ item }) {
       {item.caption && <p className="watch-card__caption">{item.caption}</p>}
 
       {media.kind === 'video-file' && <HostedPlayer src={item.url} title={title} source={item.creditUrl} />}
-      {media.kind === 'video-link' && media.video.provider === 'youtube' && <YouTubePlayer videoId={media.video.id} title={title} source={source} />}
+      {media.kind === 'video-link' && media.video.provider === 'youtube' && <YouTubePlayer videoId={media.video.id} title={title} />}
       {media.kind === 'video-link' && media.video.provider === 'vimeo' && <VimeoPlayer videoId={media.video.id} title={title} />}
 
       {item.description && <p className="watch-card__description"><strong>What you will see:</strong> {item.description}</p>}

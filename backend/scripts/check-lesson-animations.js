@@ -23,7 +23,7 @@ const OPEN_LICENCES = ['CC0', 'Public domain', 'CC BY', 'CC BY-SA'];
 const MAX_BYTES = 2.5 * 1024 * 1024;
 const MAX_TOTAL = 40 * 1024 * 1024;
 let hostedTotal = 0;
-const FRAME_HOSTS = ["'self'", 'blob:', 'https://www.youtube-nocookie.com', 'https://player.vimeo.com'];
+const FRAME_HOSTS = ["'self'", 'blob:', 'https://www.youtube-nocookie.com', 'https://www.youtube.com', 'https://player.vimeo.com'];
 const problems = [];
 const fail = (message) => problems.push(message);
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -98,15 +98,16 @@ for (const option of ['title=0', 'byline=0', 'portrait=0']) if (!vimeo.includes(
 if (!hosted.includes('preload="none"') || /<video[^>]*\scontrols[\s>=]/.test(hosted)) fail('HostedPlayer: nothing loads before Play and only our controls show');
 if (!/onEnded=\{ended\}/.test(hosted) || !/finish/.test(vimeo) || !/ENDED/.test(player)) fail('every player must return to the poster at the end');
 if (!/if \(!started\) return undefined;[\s\S]*loadYouTubeApi\(\)/.test(player)) fail('YouTubePlayer: the player must load only after a tap');
-if (/ytimg/.test(card + player + api)) fail('nothing may load from YouTube before a tap');
+// Before a tap only the still picture (an image from i.ytimg.com) may load: no YouTube script or frame.
+if (/youtube\.com\/iframe_api|<iframe/.test(card + player) || /ytimg/.test(card + api)) fail('no YouTube script or frame may load before a tap');
 for (const setting of ['controls: 0', 'rel: 0', 'iv_load_policy: 3', 'disablekb: 1', 'playsinline: 1', 'fs: 0', 'enablejsapi: 1']) if (!api.includes(setting)) fail(`youtubeApi: "${setting}" is missing`);
-if (!api.includes("'https://www.youtube-nocookie.com'")) fail('YouTube must use the privacy enhanced domain');
+if (!/VIDEO_HOSTS = Object\.freeze\(\['https:\/\/www\.youtube-nocookie\.com', 'https:\/\/www\.youtube\.com'\]\)/.test(read('frontend/src/utils/videoLoad.js'))) fail('YouTube must try the privacy enhanced domain first, then the normal embed');
 if (!player.includes('origin: window.location.origin')) fail('YouTubePlayer: origin must be this site');
 for (const needed of ['Replay', 'Mute', 'Captions', 'type="range"', 'Pause']) if (!controls.includes(needed)) fail(`PlayerControls: "${needed}" is missing`);
 for (const [name, text] of [['YouTubePlayer', player], ['VimeoPlayer', vimeo], ['HostedPlayer', hosted]]) if (!text.includes('<PlayerFrame')) fail(`${name}: must use the shared frame and controls`);
 const frameText = fs.readFileSync(path.join(import.meta.dirname, '../../frontend/src/components/common/lesson/PlayerFrame.jsx'), 'utf8');
 if (!frameText.includes('<PlayerControls')) fail('PlayerFrame: must use the shared controls');
-if (!player.includes('Tap to load the video')) fail('YouTubePlayer: the click to load card is missing');
+if (!player.includes('watch-card__poster-title') || !player.includes('VIDEO_FAILED_TEXT')) fail('YouTubePlayer: the poster with the title, or the friendly error card, is missing');
 for (const needed of ['What you will see:', 'Open the source', '{item.credit}']) if (!card.includes(needed)) fail(`WatchCard: "${needed}" is missing`);
 if (!style.includes('min-height: 48px') || !/width: 44px;\s*height: 44px;/.test(style)) fail('WatchCard: the bar must be 48 px high with 44 px buttons');
 for (const rule of style.match(/[^{}]*iframe[^{}]*\{[^}]*\}/g) ?? []) {

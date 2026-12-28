@@ -21,7 +21,7 @@ export function loadYouTubeApi() {
   return pending;
 }
 
-/** Player settings: our own controls, and the privacy enhanced player. */
+/** Player settings: our own controls. The addresses tried are in utils/videoLoad.js. */
 export const YOUTUBE_PLAYER_VARS = Object.freeze({
   autoplay: 1,
   controls: 0,
@@ -32,4 +32,3 @@ export const YOUTUBE_PLAYER_VARS = Object.freeze({
   fs: 0,
   enablejsapi: 1,
 });
-export const YOUTUBE_HOST = 'https://www.youtube-nocookie.com';

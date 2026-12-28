@@ -1,5 +1,7 @@
 import { VIDEO_PROVIDERS, isValidVideoId, videoPlayerUrl } from '../../utils/richText.js';
 import Icon from './Icon.jsx';
+import YouTubePlayer from './lesson/YouTubePlayer.jsx';
+import './lesson/watch-card.css';
 
 const PROVIDER_LABELS = {
   [VIDEO_PROVIDERS.YOUTUBE]: 'YouTube',
@@ -23,6 +25,16 @@ export default function VideoEmbed({ provider, videoId, title = 'Lesson video' }
         <Icon name="alert" size={18} />
         <span>This video link could not be read.</span>
       </div>
+    );
+  }
+
+  // YouTube plays in our safe player: a poster first, a second address if the
+  // first fails, and a friendly card instead of a browser error page.
+  if (provider === VIDEO_PROVIDERS.YOUTUBE) {
+    return (
+      <figure className="video-embed video-embed--player">
+        <YouTubePlayer videoId={videoId} title={title} />
+      </figure>
     );
   }
 
