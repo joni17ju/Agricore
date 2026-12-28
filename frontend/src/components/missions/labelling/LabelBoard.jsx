@@ -1,10 +1,14 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from '../../common/Icon.jsx';
 import PhotoInfo from '../../common/PhotoInfo.jsx';
 import { scrollParent, spreadAlong, useCompactLayout, useShortLandscape } from './labelHooks.js';
 import PhotoZoom from './PhotoZoom.jsx';
 
 const EDGE_GAP = 22;
+/** The longest gap between a side box and the picture: the lines stay short on wide screens. */
+const SIDE_GAP = 72;
+/** Boxes that fit one above the other on a phone held sideways. */
+const SHORT_SIDE_MAX = 3;
 const prefersCalm = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** The rectangle the picture really fills inside its frame (object-fit: contain, or an SVG's "meet"). */
@@ -44,7 +48,8 @@ function useSlide(containerRef, ids) {
  * lined up with the part it labels and joined to it by a thin arrow; below,
  * the green tray of word cards, the Check controls (bottom left) and the icon
  * strip (bottom right). On portrait phones: numbered dots on the picture, the
- * numbered boxes stacked under it, and the tray fixed at the bottom.
+ * numbered boxes in a grid under it, and the tray at the bottom: the picture
+ * takes the height that is left, so everything fits one screen.
  *
  * Placing a card works with mouse, touch, pen and keyboard (pointer events):
  *   - drag a card from the tray (or a box) onto a box: the box lights up, the
@@ -60,7 +65,6 @@ export default function LabelBoard({
 }) {
   const compact = useCompactLayout();
   const short = useShortLandscape();
-  const markerId = useId().replace(/:/g, '');
   const boardRef = useRef(null);
   const frameRef = useRef(null);
   const imgRef = useRef(null);
@@ -90,6 +94,16 @@ export default function LabelBoard({
   for (const b of boxes) {
     const side = short && (b.side === 'top' || b.side === 'bottom') ? (b.x < 50 ? 'left' : 'right') : b.side;
     (sides[side] ?? sides.right).push(b);
+  }
+  // A short screen holds three boxes a side: the extra ones move across, nearest to the other side first.
+  if (short) {
+    for (const [from, to, dir] of [['left', 'right', -1], ['right', 'left', 1]]) {
+      while (sides[from].length > SHORT_SIDE_MAX && sides[to].length < SHORT_SIDE_MAX) {
+        const nearest = [...sides[from]].sort((m, n) => dir * (m.x - n.x))[0];
+        sides[from] = sides[from].filter((x) => x !== nearest);
+        sides[to].push(nearest);
+      }
+    }
   }
   const src = picture?.node ? null : (picture?.src ?? round.image);
   const alt = picture?.alt ?? round.title;
@@ -128,8 +142,10 @@ export default function LabelBoard({
           const { px, py } = pts[it.id];
           // Boxes above or below sit just off the picture's own edge (not the frame's), so their arrows stay short.
           const yTop = side === 'top' ? Math.max(c.top - b.top, imgTop - EDGE_GAP - it.thick) : imgBottom + EDGE_GAP;
-          pos[it.id] = vertical ? start : { x: start, y: Math.round(yTop - (c.top - b.top)) };
-          const ex = side === 'left' ? c.left - b.left + it.thick : side === 'right' ? c.left - b.left + (c.width - it.thick) : c.left - b.left + start + it.len / 2;
+          // On wide screens the side boxes move in towards the picture.
+          const shift = side === 'left' ? Math.max(0, r.left - c.right - SIDE_GAP) : side === 'right' ? Math.min(0, r.left + r.width + SIDE_GAP - c.left) : 0;
+          pos[it.id] = vertical ? { y: start, shift: Math.round(shift) } : { x: start, y: Math.round(yTop - (c.top - b.top)) };
+          const ex = side === 'left' ? c.left - b.left + shift + it.thick : side === 'right' ? c.left - b.left + shift + (c.width - it.thick) : c.left - b.left + start + it.len / 2;
           const ey = vertical ? c.top - b.top + start + it.len / 2 : side === 'top' ? yTop + it.thick : yTop;
           lines.push({ id: it.id, ex: Math.round(ex), ey: Math.round(ey), px: Math.round(px), py: Math.round(py) });
         }
@@ -339,7 +355,7 @@ export default function LabelBoard({
     const answer = reveal?.[box.id];
     const state = mark === true ? 'is-right' : mark === false ? 'is-wrong' : '';
     const top = geo?.pos?.[box.id];
-    const style = compact || top === undefined ? undefined : typeof top === 'number' ? { top } : { left: top.x, top: top.y };
+    const style = compact || top === undefined ? undefined : top.shift === undefined ? { left: top.x, top: top.y } : { top: top.y, left: top.shift, right: -top.shift };
     return (
       <div
         key={box.id}
@@ -384,21 +400,15 @@ export default function LabelBoard({
     if (imgRef.current?.complete && imgRef.current.naturalWidth) setLoaded(true);
   }, [src]);
   const lineClass = (id) => `lab-arrow ${marks?.[id] === true ? 'is-right' : marks?.[id] === false ? 'is-wrong' : ''} ${hover === id ? 'is-hover' : ''}`;
-  const markerFor = (id) => `url(#${markerId}-${marks?.[id] === true ? 'right' : marks?.[id] === false ? 'wrong' : hover === id ? 'hover' : 'ink'})`;
 
   const photo = (
-    <div className={`lab-photo ${src && !loaded ? 'is-loading' : ''}`} ref={frameRef} style={compact && aspect ? { aspectRatio: String(aspect) } : undefined}>
+    <div className={`lab-photo ${src && !loaded ? 'is-loading' : ''}`} ref={frameRef}>
       {src ? (
         <img ref={imgRef} src={src} alt={alt} width={picture?.width} height={picture?.height} onLoad={onImgLoad} onError={() => setLoaded(true)} draggable={false} />
       ) : (
         <div className="lab-photo__art" role="img" aria-label={alt}>{picture?.node}</div>
       )}
       {src && !loaded && <span className="lab-photo__wait" role="status">Loading photo...</span>}
-      {src && loaded && (
-        <button type="button" className="lab-photo__zoom" onClick={() => { setZoomed(true); sound.click?.(); }} style={geo?.img ? { right: 'auto', left: geo.img.right - 6, top: geo.img.top + 6 } : undefined} aria-label="Zoom in on the photo">
-          <Icon name="zoom-in" size={18} /><span className="lab-photo__zoom-text">Zoom</span>
-        </button>
-      )}
       {credit && (
         <span className="lab-photo__info" style={geo?.img ? { right: 'auto', bottom: 'auto', left: geo.img.right - 2, top: geo.img.bottom - 2 } : undefined}>
           <PhotoInfo author={credit.author} licence={credit.licence} />
@@ -419,6 +429,7 @@ export default function LabelBoard({
 
   return (
     <div
+      data-boxes={boxes.length}
       className={`lab-board ${final ? 'is-final' : ''} ${compact ? 'is-compact' : ''} ${hasTop ? 'has-top' : ''} ${hasBottom ? 'has-bottom' : ''}`}
       ref={boardRef}
       style={geo?.need ? { '--lab-need': `${geo.need}px` } : undefined}
@@ -441,17 +452,11 @@ export default function LabelBoard({
 
       {!compact && geo && (
         <svg className="lab-arrows" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w} ${geo.h}`} aria-hidden="true">
-          <defs>
-            {[['ink', '#1f2a22'], ['hover', '#1f7a3f'], ['right', '#2e8b3e'], ['wrong', '#c0392b']].map(([name, color]) => (
-              <marker key={name} id={`${markerId}-${name}`} viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
-                <path d="M0 0.8 L10 5 L0 9.2 Z" fill={color} />
-              </marker>
-            ))}
-          </defs>
           {geo.lines.map((l) => (
             <g key={l.id} className={lineClass(l.id)} data-arrow={l.id}>
               <line className="lab-arrow__halo" x1={l.ex} y1={l.ey} x2={l.px} y2={l.py} />
-              <line className="lab-arrow__line" x1={l.ex} y1={l.ey} x2={l.px} y2={l.py} markerEnd={markerFor(l.id)} />
+              <line className="lab-arrow__line" x1={l.ex} y1={l.ey} x2={l.px} y2={l.py} />
+              <circle className="lab-arrow__dot" cx={l.px} cy={l.py} r="5.5" />
             </g>
           ))}
         </svg>
@@ -460,7 +465,15 @@ export default function LabelBoard({
       {overlay}
 
       <div className="lab-foot" ref={footRef}>
-        <div className="lab-foot__left">{controls}</div>
+        <div className="lab-foot__left">
+          {controls}
+          {/* Beside Check, not on the photo: it never covers a part. */}
+          {src && loaded && !final && (
+            <button type="button" className="lab-photo__zoom" onClick={() => { setZoomed(true); sound.click?.(); }} aria-label="Zoom in on the photo">
+              <Icon name="zoom-in" size={18} /><span className="lab-photo__zoom-text">Zoom</span>
+            </button>
+          )}
+        </div>
         <div className={`lab-tray ${hover === 'tray' ? 'is-hover' : ''} ${trayContent ? 'is-custom' : ''}`} data-drop={trayContent ? undefined : 'tray'} onClick={onTrayClick} role="group" aria-label="Word cards">
           {trayContent ?? (
             <>

@@ -5,7 +5,7 @@ import Icon from '../../common/Icon.jsx';
 import WeedSpecimen from '../../illustrations/WeedSpecimen.jsx';
 import { useMissionSound } from '../sound/MissionSound.jsx';
 import LabelBoard from './LabelBoard.jsx';
-import { CartoonBackdrop, Celebration, IconStrip, StageDialog, StarRow } from './LabelScreens.jsx';
+import { CartoonBackdrop, Celebration, IconStrip, RoundIntro, StageDialog, StarRow } from './LabelScreens.jsx';
 import LevelActions from './LevelActions.jsx';
 import { useFitHeight, useFullscreen } from './labelHooks.js';
 import './labelling.css';
@@ -377,11 +377,11 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
         <section className="lab-play" aria-labelledby="lab-round-title">
           <header className="lab-top">
             <h3 id="lab-round-title" className="lab-top__title">{round.title}{round.subtitle ? <em> ({round.subtitle})</em> : null}</h3>
-            {round.intro && <p className="lab-top__intro">{round.intro}</p>}
             <div className="lab-top__chips">
               {!finished && <span className={`lab-chip ${rs.triesLeft === 1 ? 'is-low' : ''}`}>{rs.triesLeft} {rs.triesLeft === 1 ? 'try' : 'tries'} left</span>}
               <span className="lab-chip lab-chip--count" aria-label={rounds.length > 1 ? `Photo ${index + 1} of ${rounds.length}` : `Level ${mission.levelNumber}`}>{counter}</span>
             </div>
+            {round.intro && <RoundIntro key={round.id} text={round.intro} />}
           </header>
 
           <LabelBoard

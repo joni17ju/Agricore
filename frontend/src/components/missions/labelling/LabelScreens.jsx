@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useId, useState } from 'react';
 import Icon from '../../common/Icon.jsx';
 import { SpeakerIcon } from '../sound/MissionSound.jsx';
+import { useCompactLayout, useShortLandscape } from './labelHooks.js';
 
 /**
  * Shared pieces of the labelling activities (the photo labelling engine and
@@ -82,6 +83,32 @@ export function Celebration({ text = 'Well done!' }) {
         <strong>{text}</strong>
       </div>
     </div>
+  );
+}
+
+/**
+ * The level description, always readable in full: a card under the title on
+ * laptops and tablets; on phones a "Read more" button that opens the same card
+ * over the stage, so the picture keeps its place. Escape or "Show less" closes it.
+ */
+export function RoundIntro({ text }) {
+  const compact = useCompactLayout();
+  const short = useShortLandscape();
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const folded = compact || short;
+  useEffect(() => {
+    if (!open) return undefined;
+    const esc = (e) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [open]);
+  if (!folded) return <p className="lab-top__intro"><Icon name="info" size={16} /> <span>{text}</span></p>;
+  return (
+    <>
+      <button type="button" className="lab-top__more" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>{open ? 'Show less' : 'Read more'}</button>
+      {open && <p id={id} className="lab-top__intro is-over"><Icon name="info" size={18} /> <span>{text}</span></p>}
+    </>
   );
 }
 
