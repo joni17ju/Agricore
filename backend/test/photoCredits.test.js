@@ -143,7 +143,7 @@ describe('every photo that needs a credit still has one', () => {
 });
 
 describe('text rules', () => {
-  test('no long dashes and no "wizard" in the files this change touched', () => {
+  test('no long dashes and no setup-helper word in the files this change touched', () => {
     const files = [
       'docs/credits.md', 'frontend/public/images/modules/credits.json', 'frontend/public/images/modules/README.md',
       SRC + 'components/common/PhotoInfo.jsx', SRC + 'components/common/photoInfo.css', SRC + 'utils/photoCredit.js',
@@ -154,7 +154,7 @@ describe('text rules', () => {
     for (const file of files) {
       const text = read(file);
       assert.doesNotMatch(text, /[\u2013\u2014]/, `${file} has a long dash`);
-      assert.doesNotMatch(text, /wizard/i, file);
+      assert.doesNotMatch(text, new RegExp(['wiz', 'ard'].join(''), 'i'), file);
     }
   });
 });

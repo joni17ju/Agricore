@@ -759,7 +759,7 @@ async function checkClinicCard(tab, width, height) {
  * with pencil ticks, 4 to 5 diseases or problems, and no "Likely cause". The
  * general rules run again on the filled page (it is the screenshot).
  */
-async function checkClinicForm(tab, width, height) {
+export async function checkClinicForm(tab, width, height) {
   const out = [];
   const clickText = (re) => tab.evaluate((src) => { const b = [...document.querySelectorAll('button')].find((x) => new RegExp(src, 'i').test(x.innerText.trim())); b?.click(); return Boolean(b); }, re.source);
   await clickText(/^skip tutorial$/);
@@ -811,6 +811,61 @@ async function checkClinicForm(tab, width, height) {
   }
   if (form.cause) out.push({ check: 'clinic-form', detail: 'Likely cause is still on screen' });
   for (const f of await tab.evaluate(`(${CHECKS})()`)) out.push({ check: f.check, detail: `[form] ${f.detail}` });
+  return out;
+}
+
+/**
+ * Plant Clinic, a level played to the end (Module 2): one page per client
+ * (a clue, Sick, a symptom, a disease, the client, Submit), then the results.
+ * The general rules run on the results; with review, on the journal review
+ * that shows the cause in simple words.
+ */
+export async function checkClinicDone(tab, width, height, { age, review = false } = {}) {
+  const out = [];
+  const clickText = (re, root = 'button') => tab.evaluate((src, sel) => { const b = [...document.querySelectorAll(sel)].find((x) => new RegExp(src, 'i').test(x.innerText.trim()) && x.getBoundingClientRect().width > 0 && !x.disabled); b?.click(); return Boolean(b); }, re.source, root);
+  await clickText(/^skip tutorial$/);
+  await wait(500);
+  const total = await tab.evaluate(() => Number(/\/(\d+)/.exec(document.querySelector('.pc-progress__n')?.textContent ?? '')?.[1] ?? 0));
+  for (let k = 0; k < total; k += 1) {
+    await tab.keyboard.press('Escape');
+    await wait(300);
+    await tab.evaluate((i) => [...document.querySelectorAll('.pc-shelfplant:not([data-tour])')][i]?.click(), k);
+    await wait(500);
+    await tab.evaluate(() => document.querySelector('[data-tour="tool-scope"]')?.click());
+    await tab.waitForSelector('.ii__view .ii__img', { timeout: 8000 }).catch(() => null);
+    await wait(400);
+    await clickText(/^Add to journal/);
+    await wait(1300);
+    await tab.evaluate(() => { const b = document.querySelector('.pc-dockbtn[data-journal-target], .pc-book-closed, [data-tour="book"]'); if (b && !document.querySelector('.pc-page--right')) b.click(); });
+    await wait(700);
+    await tab.evaluate(() => document.querySelector('.pc-page--right input[value="sick"]')?.click());
+    await wait(300);
+    await tab.evaluate(() => document.querySelector('.pc-check__input')?.click());
+    const sel = '.pc-page--right .pc-select select';
+    const value = await tab.evaluate((s) => document.querySelector(s)?.options[1]?.value ?? '', sel);
+    if (value) await tab.select(sel, value);
+    await tab.evaluate(() => [...document.querySelectorAll('.pc-page--right .pc-reqopt input')].slice(1).find((i) => !i.disabled)?.click());
+    await wait(300);
+    await clickText(/^Submit diagnosis/);
+    await wait(500);
+    await tab.evaluate(() => document.querySelector('[data-confirm]')?.click());
+    await wait(1500);
+  }
+  if (age) await age();
+  await tab.waitForSelector('[data-result-panel]', { timeout: 12000 }).catch(() => null);
+  await wait(800);
+  if (!(await tab.$('[data-result-panel]'))) return [{ check: 'clinic-done', detail: 'the level did not finish (no results)' }];
+  if (review) {
+    // A diagnosis card opens its details: the cause in simple words and what to look for.
+    await tab.evaluate(() => [...document.querySelectorAll('[data-result-panel] button')].find((b) => /open details/.test(b.getAttribute('aria-label') ?? ''))?.click());
+    await wait(1000);
+    const line = await tab.evaluate(() => [...document.querySelectorAll('.pc-causeline, .pcr-causeline')].map((p) => p.textContent));
+    if (!line.some((t) => / is caused by | is an abiotic problem/.test(t))) out.push({ check: 'clinic-done', detail: 'the review does not show the cause in simple words' });
+    await tab.evaluate(() => [...document.querySelectorAll('.pc-causeline, .pcr-causeline')].find((p) => p.getBoundingClientRect().width > 0)?.scrollIntoView({ block: 'center' }));
+    await wait(400);
+  }
+  if (await tab.evaluate(() => /Likely cause/i.test(document.body.innerText))) out.push({ check: 'clinic-done', detail: 'Likely cause is on the results' });
+  for (const f of await tab.evaluate(`(${CHECKS})()`)) out.push({ check: f.check, detail: `[${review ? 'review' : 'results'}] ${f.detail}` });
   return out;
 }
 
@@ -962,7 +1017,10 @@ export async function pageList(models) {
     // Module 2 mission screens: the shelf (on start), the zoom view, the journal and Stem and Roots (checkClinicCard).
     { name: 'plant-clinic-card', path: clinicL1 ? `/student/missions/${clinicL1._id}/play` : null, as: S, game: true, clinic: true },
     // Each Plant Clinic level: the shelf, the pinned request and the filled diagnosis page (checkClinicForm).
-    ...[1, 2, 3, 4, 5].map((n) => ({ name: `plant-clinic-form-${n}`, path: clinicLevels[n - 1] ? `/student/missions/${clinicLevels[n - 1]._id}/play` : null, as: S, game: true, clinicForm: true })),
+    ...[1, 2, 3, 4, 5].map((n) => ({ name: `plant-clinic-form-${n}`, path: clinicLevels[n - 1] ? `/student/missions/${clinicLevels[n - 1]._id}/play` : null, as: S, game: true, clinicForm: true, layoutPrep: true })),
+    // Each level played to the end: the results, and for levels 1 and 4 the journal review with the cause line.
+    ...[1, 2, 3, 4, 5].map((n) => ({ name: `plant-clinic-done-${n}`, path: clinicLevels[n - 1] ? `/student/missions/${clinicLevels[n - 1]._id}/play` : null, as: S, game: true, clinicDone: { age: () => models.MissionSession.updateMany({}, { $set: { startedAt: new Date(Date.now() - 600000) } }) } })),
+    ...[1, 4].map((n) => ({ name: `plant-clinic-review-${n}`, path: clinicLevels[n - 1] ? `/student/missions/${clinicLevels[n - 1]._id}/play` : null, as: S, game: true, clinicDone: { review: true, age: () => models.MissionSession.updateMany({}, { $set: { startedAt: new Date(Date.now() - 600000) } }) } })),
     // A Bug Lab specimen: Show me, a found part, and the question that opens by itself.
     { name: 'bug-lab-question', path: pestL1 ? `/student/missions/${pestL1._id}/play` : null, as: S, game: true, bugLab: true },
     { name: 'missions', path: '/student/missions', as: S, extraViewports: ['1366x768'] },
@@ -1339,6 +1397,7 @@ async function main() {
             if (!fits && width <= 412 && height > width) findings.push({ check: 'game-fit', detail: `the game scrolls (${await tab.evaluate(() => document.documentElement.scrollHeight)}px in ${height}px)` });
             if (page.clinic) findings.push(...(await checkClinicCard(tab, width, height)));
             if (page.clinicForm) findings.push(...(await checkClinicForm(tab, width, height)));
+            if (page.clinicDone) findings.push(...(await checkClinicDone(tab, width, height, page.clinicDone)));
             if (page.bugLab) findings.push(...(await checkBugLab(tab, width, height)));
           }
           if (page.dashboard) findings.push(...(await checkDashboard(tab, width)));

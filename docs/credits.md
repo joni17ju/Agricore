@@ -42,7 +42,7 @@ Not replaced (the instructor decides):
 
 - lessons/2/5-disease-triangle.jpg (Disease triangle, Johannes Rössel, CC BY-SA 3.0). AgriCore has its own drawn triangle (lessons/module-2/w03-fig1-disease-triangle.png) that could replace it, but the figure and its credit are stored in the live lesson, so a swap changes lesson data. Credit kept.
 - lessons/2/1-symptoms-and-signs.jpg (Cercospora leaf spot, Ayman Esh, CC BY-SA 4.0). No free photo was found that surely shows the same disease. Credit kept.
-- Bug Lab (36 photos), weed labelling (17 photos) and Plant Clinic (122 photos) with CC BY or CC BY-SA licenses. Each shows one exact species or disease; a swap could show the wrong one, so they keep their credits.
+- Bug Lab (36 photos), weed labelling (17 photos) and Plant Clinic (63 photos) with CC BY or CC BY-SA licenses. Each shows one exact species or disease; a swap could show the wrong one, so they keep their credits.
 
 ## Audit (2026-12-28, before the changes)
 
@@ -52,7 +52,7 @@ Not replaced (the instructor decides):
 | Lesson figures | 2 | 2 | 0 |
 | Bug Lab (Module 3) | 40 | 36 | 4 |
 | Weed labelling (Module 4) | 20 | 17 | 3 |
-| Plant Clinic (Module 2) | 160 | 122 | 38 |
+| Plant Clinic (Module 2) | 80 | 63 | 17 |
 
 ### Module covers
 
@@ -145,166 +145,86 @@ Not replaced (the instructor decides):
 
 | File | Where it is used | Author | Source | License | Attribution required | Decision |
 | --- | --- | --- | --- | --- | --- | --- |
-| inspection/module-2/c/02593f1a.webp | Plant Clinic leaf: L4 Tomato B | zebedeugalinha, some rights reserved (CC BY) | https://www.inaturalist.org/photos/476534311 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/0bf69437.webp | Plant Clinic leaf: L5 Banana D (Cavendish) | Ton Rulkens from Mozambique | https://commons.wikimedia.org/wiki/File:Banana_Leaf_Detail_(4534814136).jpg | CC BY-SA 2.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/1d17f7b7.webp | Plant Clinic leaf: L5 Rice B | Вячеслав Юсупов, some rights reserved (CC BY) | https://www.inaturalist.org/photos/334082074 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/1e349752.webp | Plant Clinic leaf: L4 Corn B | zebedeugalinha | https://www.inaturalist.org/observations/281732961 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/203dd16a.webp | Plant Clinic leaf: L2 Pepper B | Dacnoh | https://commons.wikimedia.org/wiki/File:Capsicum_annuum_clorosis.jpg | CC BY-SA 3.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/24810690.webp | Plant Clinic leaf: L2 Tomato A | Clemson University, USDA Cooperative Extension Slide Series | https://commons.wikimedia.org/wiki/File:Ralstonis_wilt_symptom.jpg | Public domain | no | NO CREDIT NEEDED |
-| inspection/module-2/c/28403620.webp | Plant Clinic leaf: L3 Cucumber B | Schlaghecken Josef | https://commons.wikimedia.org/wiki/File:Zucchini_Echter-Mehltau_Schlaghecken.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/2f7abd35.webp | Plant Clinic leaf: L2 Tomato B | Henry Heatly from Chicago, United States of America | https://commons.wikimedia.org/wiki/File:Mr._Stripey_Heirloom_Tomato_leaf.jpg | CC BY-SA 2.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/301fe3f3.webp | Plant Clinic leaf: L5 Mango | Forest &amp; Kim Starr | https://commons.wikimedia.org/wiki/File:Starr_080117-2182_Mangifera_indica.jpg | CC BY 3.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/30509d88.webp | Plant Clinic leaf: L3 Rice A | William M. Brown Jr., Bugwood.org | https://commons.wikimedia.org/wiki/File:Helminthosporium_oryzae_at_Oryza_sativa_(01).jpg | CC BY 3.0 US | yes | KEEP CREDIT |
-| inspection/module-2/c/32116fea.webp | Plant Clinic leaf: L2 Rice B | iNaturalist user | https://www.inaturalist.org/observations/176560165 | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/3d249f9d.webp | Plant Clinic leaf: L4 Pepper A | Schlaghecken Josef | https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/4c44e443.webp | Plant Clinic leaf: L1 Bean B | Jan Sheppard | https://www.inaturalist.org/observations/181404426 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/51f4133b.webp | Plant Clinic leaf: L1 Pepper | Gianni Del Bufalo bygdb | https://www.inaturalist.org/observations/15677634 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/564737fa.webp | Plant Clinic leaf: L2 Pepper A | USDAgov | https://commons.wikimedia.org/wiki/File:Pepper_infected_with_the_tomato_chlorotic_spot_virus_(TCSV)_used_by_U_S_Department_of_Agriculture_(USDA)_Agricultural_Research_Service_(ARS)_scientists_from_the_U_S_Horticultural_Research_Laboratory,_in_Fort_(20210225-ARS-LSC-1552).jpg | Public domain | no | NO CREDIT NEEDED |
-| inspection/module-2/c/57e951f2.webp | Plant Clinic leaf: L2 Eggplant | Forest and Kim Starr | https://commons.wikimedia.org/wiki/File:Starr-090801-3514-Solanum_melongena-leaf-Olinda-Maui_(24877575671).jpg | CC BY 3.0 US | yes | KEEP CREDIT |
-| inspection/module-2/c/5bc90e0e.webp | Plant Clinic leaf: L5 Rice C ("blast-resistant") | Donald Groth, Louisiana State University AgCenter, Bugwood.org | https://commons.wikimedia.org/wiki/File:Rice_blast_symptoms.jpg | Public domain | no | NO CREDIT NEEDED |
-| inspection/module-2/c/6433ad5c.webp | Plant Clinic leaf: L2 Tomato C | Clemson University, USDA Cooperative Extension Slide Series | https://commons.wikimedia.org/wiki/File:Ralstonis_wilt_symptom.jpg | Public domain | no | NO CREDIT NEEDED |
-| inspection/module-2/c/6dbf9cf6.webp | Plant Clinic leaf: L1 Tomato | Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you want to use this picture out of the Wik | https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/72591076.webp | Plant Clinic leaf: L3 Cucumber A | Rasbak | https://commons.wikimedia.org/wiki/File:Sphaerotheca_fusca_on_Cucumber_leaves.jpg | CC BY-SA 3.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/75aa3172.webp | Plant Clinic leaf: L1 Bean A | Vladimir Atachkin | https://www.inaturalist.org/observations/231602402 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/773b4a71.webp | Plant Clinic leaf: L4 Corn A | Senna Bryce Robeson | https://www.inaturalist.org/observations/180535915 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/81f7f738.webp | Plant Clinic leaf: L2 Tomato D | Goldlocki | https://commons.wikimedia.org/wiki/File:Tomate_Blatt_Kalimangel.jpg | CC BY-SA 3.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/941aba34.webp | Plant Clinic leaf: L4 Tomato A | Scot Nelson from Honolulu, Hawaii, USA | https://commons.wikimedia.org/wiki/File:Tomato_late_blight_leaf_sporulating_lesions_1_(5816170621).jpg | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/995fd2e7.webp | Plant Clinic leaf: L3 Rice B | Joseph McPhail, some rights reserved (CC BY) | https://www.inaturalist.org/photos/234094096 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/9d0845d4.webp | Plant Clinic leaf: L5 Calamansi | vinicius_s_domingues | https://www.inaturalist.org/observations/330055544 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/a14ee6fc.webp | Plant Clinic leaf: L4 Rice B | Aditya Rao, some rights reserved (CC BY) | https://www.inaturalist.org/photos/492154473 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/a813cffa.webp | Plant Clinic leaf: L1 Peanut B | Ira Gershenhorn | https://www.inaturalist.org/observations/14531248 | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/ab2b01a2.webp | Plant Clinic leaf: L5 Rice A ("resistant") | Donald Groth, Louisiana State University AgCenter, Bugwood.org | https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg | CC BY 3.0 US | yes | KEEP CREDIT |
-| inspection/module-2/c/b2dfe41d.webp | Plant Clinic leaf: L5 Banana B (Cavendish) | Pkraemer | https://commons.wikimedia.org/wiki/File:Leaf_of_a_banana_tree.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/b3ccb56a.webp | Plant Clinic leaf: L3 Pepper | Forest and Kim Starr | https://commons.wikimedia.org/wiki/File:Starr-070906-8923-Capsicum_annuum-flowers_and_leaves-Kula_Ace_Hardware_and_Nursery-Maui_(24798902751).jpg | CC BY 3.0 US | yes | KEEP CREDIT |
-| inspection/module-2/c/bb34a99d.webp | Plant Clinic leaf: L3 Cucumber C | Mjeltsch | https://commons.wikimedia.org/wiki/File:Cucumber_leave.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/bdad5ba9.webp | Plant Clinic leaf: L5 Banana A (Cavendish) | Plant pests and diseases | https://commons.wikimedia.org/wiki/File:Banana_(Variety-_Koa_e_Kea)-_Fusarium_wilt_(Panama_disease)_-_40318106271.jpg | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/c2cc7e7b.webp | Plant Clinic leaf: L1 Peanut A | Crap Fou | https://www.inaturalist.org/observations/230990642 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/cc44fd5b.webp | Plant Clinic leaf: L5 Banana C (Lakatan) | Plant pests and diseases | https://commons.wikimedia.org/wiki/File:Banana-_Black_leaf_streak_(black_Sigatoka).jpg | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/d41e3146.webp | Plant Clinic leaf: L4 Eggplant | Joydeep | https://commons.wikimedia.org/wiki/File:Solanum_melongena_leaf_03_09_2012.jpg | CC BY-SA 3.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/edffd5f2.webp | Plant Clinic leaf: L3 Mango A | Swarochi Tathagath | https://www.inaturalist.org/observations/137280243 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/f638e1e1.webp | Plant Clinic leaf: L3 Mango B | Elayabharathi Saravanan | https://commons.wikimedia.org/wiki/File:Mango_leaf_2.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/fc59a4d4.webp | Plant Clinic leaf: L5 Corn | Forest and Kim Starr | https://commons.wikimedia.org/wiki/File:Starr-080914-9918-Zea_mays-leaf-Makawao-Maui_(24899276416).jpg | CC BY 3.0 US | yes | KEEP CREDIT |
-| inspection/module-2/c/fd3f819e.webp | Plant Clinic leaf: L4 Rice A | Donald Groth, Louisiana State University AgCenter, Bugwood.org | https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg | CC BY 3.0 US | yes | KEEP CREDIT |
-| inspection/module-2/c/0703984f.webp | Plant Clinic plant: L2 Tomato C | Retired electrician | https://commons.wikimedia.org/wiki/File:Moscow,_last_tomato_in_October_02.jpg | CC0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/0716ae78.webp | Plant Clinic plant: L5 Rice B | Meng-Chi Hung | https://www.inaturalist.org/observations/409379832 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/07cbe9b7.webp | Plant Clinic plant: L3 Cucumber A | Philafrenzy | https://commons.wikimedia.org/wiki/File:Dar_cucumber_seedling.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/0c7a39be.webp | Plant Clinic plant: L1 Tomato | Ljiljana Sundać | https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/0f996acf.webp | Plant Clinic plant: L2 Rice B | 余世文 | https://www.inaturalist.org/observations/275434427 | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/12a1a347.webp | Plant Clinic plant: L4 Pepper A | Schlaghecken Josef | https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/1786c4ec.webp | Plant Clinic plant: L2 Pepper B | DenesFeri | https://commons.wikimedia.org/wiki/File:Solanales_-_Capsicum_annuum_-_12.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/17b59ec7.webp | Plant Clinic plant: L5 Rice C ("blast-resistant") | Namanegara | https://commons.wikimedia.org/wiki/File:Umur_padi_25_hari.jpg | CC BY-SA 3.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/1ab20bfa.webp | Plant Clinic plant: L1 Pepper | Jeff Kwapil | https://commons.wikimedia.org/wiki/File:Hungarian_wax_pepper_plant.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/1bc9bf33.webp | Plant Clinic plant: L5 Banana A (Cavendish) | Banana patrol (Wikimedia Commons user) | https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG | CC BY-SA 3.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/30dde791.webp | Plant Clinic plant: L2 Tomato A | zebedeugalinha | https://www.inaturalist.org/observations/338947286 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/43e63659.webp | Plant Clinic plant: L2 Eggplant | Tiia Monto | https://commons.wikimedia.org/wiki/File:Solanum_melongena.png | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/4a0287d1.webp | Plant Clinic plant: L1 Peanut B | iNaturalist user | https://www.inaturalist.org/observations/295476364 | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/4a6e3417.webp | Plant Clinic plant: L3 Rice B | Ong Jyh Seng | https://www.inaturalist.org/observations/193562366 | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/562f1fd9.webp | Plant Clinic plant: L3 Mango A | SYFTV1 | https://commons.wikimedia.org/wiki/File:Mango_sprout.jpg | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/59d67435.webp | Plant Clinic plant: L4 Tomato A | Jennifer C. | https://commons.wikimedia.org/wiki/File:Tomato_Plants_(5223648183).jpg | CC BY 2.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/5dca1c3f.webp | Plant Clinic plant: L2 Pepper A | USDAgov | https://commons.wikimedia.org/wiki/File:Pepper_infected_with_the_tomato_chlorotic_spot_virus_(TCSV)_used_by_U_S_Department_of_Agriculture_(USDA)_Agricultural_Research_Service_(ARS)_scientists_from_the_U_S_Horticultural_Research_Laboratory,_in_Fort_(20210225-ARS-LSC-1552).jpg | Public domain | no | NO CREDIT NEEDED |
-| inspection/module-2/c/653b4b1c.webp | Plant Clinic plant: L5 Calamansi | H. Zell | https://commons.wikimedia.org/wiki/File:Citrofortunella_mitis_001.JPG | CC BY-SA 3.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/6769e188.webp | Plant Clinic plant: L2 Tomato B | George Chernilevsky | https://commons.wikimedia.org/wiki/File:Tomato_plant_2026_G2.jpg | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/70931fe8.webp | Plant Clinic plant: L2 Tomato D | iNaturalist user | https://www.inaturalist.org/observations/8750506 | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/72a2c8bd.webp | Plant Clinic plant: L4 Eggplant | Matt Brown | https://commons.wikimedia.org/wiki/File:Street_aubergines_in_a_Dulux_pot,_17_Grafton_Crescent_2026-08-21.jpg | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/73e9e4b4.webp | Plant Clinic plant: L5 Banana D (Cavendish) | Forest and Kim Starr | https://commons.wikimedia.org/wiki/File:Starr-130507-4409-Musa_acuminata-Cv_Rose_young_plant_starting_to_flower-Hawea_Pl_Olinda-Maui_(25117413551).jpg | CC BY 3.0 US | yes | KEEP CREDIT |
-| inspection/module-2/c/76194ff4.webp | Plant Clinic plant: L4 Corn B | iNaturalist user | https://www.inaturalist.org/observations/244183303 | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/78785c88.webp | Plant Clinic plant: L3 Mango B | Thamizhpparithi Maari | https://commons.wikimedia.org/wiki/File:A_depiction_of_Mango_sapling.JPG | CC BY-SA 3.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/7b4f16d0.webp | Plant Clinic plant: L3 Rice A | Antoine Thivolle | https://www.inaturalist.org/observations/402664769 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/83877475.webp | Plant Clinic plant: L5 Corn | Ay treasure | https://commons.wikimedia.org/wiki/File:Maize_plant_with_fruit.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/89216fc4.webp | Plant Clinic plant: L1 Peanut A | Ibn Dagara | https://commons.wikimedia.org/wiki/File:Groundnuts_farm.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/977dcf5f.webp | Plant Clinic plant: L1 Bean A | Swarochi Tathagath | https://www.inaturalist.org/observations/51769729 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/98d28536.webp | Plant Clinic plant: L4 Rice A | no rights reserved | https://www.inaturalist.org/observations/241861087 | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/9cf5634e.webp | Plant Clinic plant: L1 Bean B | Rodrigo Padula | https://commons.wikimedia.org/wiki/File:P%C3%A9s_de_Feij%C3%A3o_Vermelho_-_Phaseolus_Vulgaris_-_S%C3%ADtio_Caramon%C3%A3.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/aebe7897.webp | Plant Clinic plant: L5 Banana C (Lakatan) | Denis kasozi | https://commons.wikimedia.org/wiki/File:Young_banana_plant_1.jpg | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/b85ef897.webp | Plant Clinic plant: L3 Cucumber B | Philafrenzy | https://commons.wikimedia.org/wiki/File:Dar_cucumber_plant.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/d535727a.webp | Plant Clinic plant: L4 Corn A | swords | https://www.inaturalist.org/observations/334914399 | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/d7146e8b.webp | Plant Clinic plant: L3 Cucumber C | Jaime González | https://www.inaturalist.org/observations/43462093 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/d879599b.webp | Plant Clinic plant: L3 Pepper | Forest and Kim Starr | https://commons.wikimedia.org/wiki/File:Starr-081031-0373-Capsicum_annuum-bell_pepper_small_plants-Makawao-Maui_(24631172550).jpg | CC BY 3.0 US | yes | KEEP CREDIT |
-| inspection/module-2/c/e2ae5b60.webp | Plant Clinic plant: L4 Rice B | Myrmux | https://commons.wikimedia.org/wiki/File:Nahaufnahme_von_frisch_gepflanzten_Reissetzlingen_im_Nassreisanbau.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/e3ec4bdf.webp | Plant Clinic plant: L5 Banana B (Cavendish) | Thamizhpparithi Maari | https://commons.wikimedia.org/wiki/File:Young_Banana_plant_of_Kallidaikurichi.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/ebf1f773.webp | Plant Clinic plant: L5 Rice A ("resistant") | Christoph Moning | https://www.inaturalist.org/observations/391099616 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/f1f6631f.webp | Plant Clinic plant: L5 Mango | Tangopaso | https://commons.wikimedia.org/wiki/File:Mango_indica_seedling_D150722.jpg | Public domain | no | NO CREDIT NEEDED |
-| inspection/module-2/c/f63ac32e.webp | Plant Clinic plant: L4 Tomato B | Lee Haywood from Wollaton, Nottingham, England | https://commons.wikimedia.org/wiki/File:Tomato_plant_(7244008864).jpg | CC BY-SA 2.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/05ed9eb6.webp | Plant Clinic stem: L4 Rice A | chiuluan | https://www.inaturalist.org/observations/99185905 | CC BY 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/05ed9eb6.webp | Plant Clinic stem: L4 Rice | chiuluan | https://www.inaturalist.org/observations/99185905 | CC BY 4.0 | yes | KEEP CREDIT |
 | inspection/module-2/c/09780c8c.webp | Plant Clinic stem: L1 Pepper | Roman A. Lagazyuk (Роман А. Лагазюк) | https://www.inaturalist.org/observations/205834813 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/1a8004eb.webp | Plant Clinic stem: L4 Corn B | Schlaghecken Josef | https://commons.wikimedia.org/wiki/File:Zuckemais_Keimling_mit_27_cm_Wurzel--Josef_Schlaghecken.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/1c78e9d5.webp | Plant Clinic stem: L1 Peanut B | Alabama Extension | https://commons.wikimedia.org/wiki/File:Peanut_Plant_Harvest.jpg | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/2049a69c.webp | Plant Clinic stem: L4 Pepper A | Joanbanjo | https://commons.wikimedia.org/wiki/File:Pebrera_(Capsicum_annuum_'Nyora_grossa'),_jard%C3%AD_bot%C3%A0nic_de_Val%C3%A8ncia.JPG | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/27bc1605.webp | Plant Clinic stem: L5 Rice B | Giovanna Roque de Castro | https://www.inaturalist.org/observations/350624160 | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/28e31a62.webp | Plant Clinic stem: L2 Tomato B | Giuliano | https://www.inaturalist.org/observations/15354137 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/2989bd11.webp | Plant Clinic stem: L5 Calamansi | iNaturalist user | https://www.inaturalist.org/observations/28077846 | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/2a3002f6.webp | Plant Clinic stem: L4 Tomato B | The Great Walter | https://www.inaturalist.org/observations/397012291 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/2c8e318e.webp | Plant Clinic stem: L5 Banana D (Cavendish) | Roman A. Lagazyuk (Роман А. Лагазюк) | https://www.inaturalist.org/observations/196975383 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/31d9a34d.webp | Plant Clinic stem: L3 Mango A | iNaturalist user | https://www.inaturalist.org/observations/191165009 | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/41edbd30.webp | Plant Clinic stem: L3 Rice A | Debdas Gain | https://commons.wikimedia.org/wiki/File:Oryza_sativa_(Asian_rice)-_Plants.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/4373c99a.webp | Plant Clinic stem: L3 Pepper | Forest &amp; Kim Starr | https://commons.wikimedia.org/wiki/File:Starr_080103-1270_Capsicum_annuum.jpg | CC BY 3.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/44fa4779.webp | Plant Clinic stem: L3 Rice B | Debdas Gain | https://commons.wikimedia.org/wiki/File:Oryza_sativa_(Asian_rice)-_Root.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/4f9bee9d.webp | Plant Clinic stem: L3 Mango B | Tangopaso | https://commons.wikimedia.org/wiki/File:Mango_indica_seedling_D150724.jpg | Public domain | no | NO CREDIT NEEDED |
-| inspection/module-2/c/55720a78.webp | Plant Clinic stem: L2 Rice B | Desmanthus4food | https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG | CC BY-SA 3.0 US | yes | KEEP CREDIT |
-| inspection/module-2/c/5700a388.webp | Plant Clinic stem: L5 Rice A ("resistant") | WATANABE Hitoshi 渡辺仁 | https://www.inaturalist.org/observations/188102952 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/5e55bbec.webp | Plant Clinic stem: L5 Banana A (Cavendish) | Scot Nelson | https://commons.wikimedia.org/wiki/File:Banana_(variety-_Koa_e%27_Kea)-_Fusarium_wilt_(Panama_disease).jpg | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/63f6ca64.webp | Plant Clinic stem: L1 Bean B | Bjankuloski06 | https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B8%D0%BA%D1%83%D0%BB%D0%B5%D1%86_%D0%BD%D0%B0_%D0%B6%D0%BE%D0%BB%D1%82_%D0%B3%D1%80%D0%B0%D0%B2.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/6f182577.webp | Plant Clinic stem: L2 Pepper B | Sue Carnahan | https://www.inaturalist.org/observations/259700242 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/71442cc6.webp | Plant Clinic stem: L4 Eggplant | Jagdish Singh Negi | https://www.inaturalist.org/observations/229415124 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/780ef789.webp | Plant Clinic stem: L4 Rice B | no rights reserved | https://www.inaturalist.org/observations/111305342 | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/875f719e.webp | Plant Clinic stem: L5 Corn | Alandmanson | https://commons.wikimedia.org/wiki/File:Aluminium_toxocity_maize_roots_2017_01_05_6274.jpg | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/898c569f.webp | Plant Clinic stem: L4 Tomato A | no rights reserved | https://www.inaturalist.org/observations/57905386 | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/928e6a4c.webp | Plant Clinic stem: L4 Corn A | Tom Norton | https://www.inaturalist.org/observations/396257291 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/96491150.webp | Plant Clinic stem: L2 Pepper A | Forest &amp; Kim Starr | https://commons.wikimedia.org/wiki/File:Starr_080103-1262_Capsicum_annuum.jpg | CC BY 3.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/9723664d.webp | Plant Clinic stem: L3 Cucumber B | Viktor Strenada | https://www.inaturalist.org/observations/304212514 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/9916888c.webp | Plant Clinic stem: L1 Peanut A | Deodandem | https://commons.wikimedia.org/wiki/File:Peanut_Nodules_2.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/a80a4246.webp | Plant Clinic stem: L3 Cucumber A | Paulo Nogueira | https://www.inaturalist.org/observations/337122919 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/a860223c.webp | Plant Clinic stem: L5 Banana C (Lakatan) | Cheongweei Gan | https://www.inaturalist.org/observations/98980299 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/ad8160da.webp | Plant Clinic stem: L5 Banana B (Cavendish) | Ph scale 56 | https://commons.wikimedia.org/wiki/File:Banana_sucker.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/b4a77475.webp | Plant Clinic stem: L2 Eggplant | no rights reserved | https://www.inaturalist.org/observations/54941092 | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/b82f169e.webp | Plant Clinic stem: L2 Tomato A | Clemson University, USDA Cooperative Extension Slide Series, Bugwood.org | https://commons.wikimedia.org/wiki/File:Ralstonia_solanacearum_symptoms.jpg | Public domain | no | NO CREDIT NEEDED |
-| inspection/module-2/c/bff8af22.webp | Plant Clinic stem: L5 Mango | Biswarup Ganguly | https://commons.wikimedia.org/wiki/File:Mango_Plant_6509.JPG | CC BY 3.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/c57d8509.webp | Plant Clinic stem: L2 Tomato C | The Great Walter | https://www.inaturalist.org/observations/397012291 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/dab69b5c.webp | Plant Clinic stem: L1 Tomato | AgroFidanishtjaHavolli | https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling_roots.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/dae27625.webp | Plant Clinic stem: L3 Cucumber C | Swarochi Tathagath | https://www.inaturalist.org/observations/56814199 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/dd3fe63c.webp | Plant Clinic stem: L1 Bean A | B. Domangue | https://commons.wikimedia.org/wiki/File:Navy_Bean_Seed_to_Seedling_Germination.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/f6281ef4.webp | Plant Clinic stem: L2 Tomato D | division, CSIRO | https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_6949_Roots_of_tomato_plant_affected_with_rootknot_nematodes.jpg | CC BY 3.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/f7433696.webp | Plant Clinic stem: L5 Rice C ("blast-resistant") | Gannu03 | https://www.inaturalist.org/observations/201915776 | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/1af6ee23.webp | Plant Clinic thumb: L2 Tomato A | zebedeugalinha | https://www.inaturalist.org/observations/338947286 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/1afb2e14.webp | Plant Clinic thumb: L4 Corn B | iNaturalist user | https://www.inaturalist.org/observations/244183303 | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/1d8db67b.webp | Plant Clinic thumb: L5 Rice C ("blast-resistant") | Namanegara | https://commons.wikimedia.org/wiki/File:Umur_padi_25_hari.jpg | CC BY-SA 3.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/1e1e4bde.webp | Plant Clinic thumb: L4 Tomato A | Jennifer C. | https://commons.wikimedia.org/wiki/File:Tomato_Plants_(5223648183).jpg | CC BY 2.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/23369d91.webp | Plant Clinic thumb: L4 Corn A | swords | https://www.inaturalist.org/observations/334914399 | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/23678127.webp | Plant Clinic thumb: L5 Banana B (Cavendish) | Thamizhpparithi Maari | https://commons.wikimedia.org/wiki/File:Young_Banana_plant_of_Kallidaikurichi.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/29236b0d.webp | Plant Clinic thumb: L1 Bean A | Swarochi Tathagath | https://www.inaturalist.org/observations/51769729 | CC BY 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/0c7a39be.webp | Plant Clinic plant: L1 Tomato | Ljiljana Sundać | https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/0f996acf.webp | Plant Clinic plant: L2 Rice | 余世文 | https://www.inaturalist.org/observations/275434427 | CC0 1.0 | no | NO CREDIT NEEDED |
+| inspection/module-2/c/12a1a347.webp | Plant Clinic plant: L4 Pepper | Schlaghecken Josef | https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/1786c4ec.webp | Plant Clinic plant: L2 Pepper | DenesFeri | https://commons.wikimedia.org/wiki/File:Solanales_-_Capsicum_annuum_-_12.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/1ab20bfa.webp | Plant Clinic plant: L1 Pepper | Jeff Kwapil | https://commons.wikimedia.org/wiki/File:Hungarian_wax_pepper_plant.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/1af6ee23.webp | Plant Clinic thumb: L2 Tomato | zebedeugalinha | https://www.inaturalist.org/observations/338947286 | CC BY 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/1bc9bf33.webp | Plant Clinic plant: L5 Banana | Banana patrol (Wikimedia Commons user) | https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG | CC BY-SA 3.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/1e1e4bde.webp | Plant Clinic thumb: L4 Tomato | Jennifer C. | https://commons.wikimedia.org/wiki/File:Tomato_Plants_(5223648183).jpg | CC BY 2.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/203dd16a.webp | Plant Clinic leaf: L2 Pepper | Dacnoh | https://commons.wikimedia.org/wiki/File:Capsicum_annuum_clorosis.jpg | CC BY-SA 3.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/2049a69c.webp | Plant Clinic stem: L4 Pepper | Joanbanjo | https://commons.wikimedia.org/wiki/File:Pebrera_(Capsicum_annuum_'Nyora_grossa'),_jard%C3%AD_bot%C3%A0nic_de_Val%C3%A8ncia.JPG | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/23369d91.webp | Plant Clinic thumb: L3 Corn | swords | https://www.inaturalist.org/observations/334914399 | CC0 1.0 | no | NO CREDIT NEEDED |
+| inspection/module-2/c/24810690.webp | Plant Clinic leaf: L2 Tomato | Clemson University, USDA Cooperative Extension Slide Series | https://commons.wikimedia.org/wiki/File:Ralstonis_wilt_symptom.jpg | Public domain | no | NO CREDIT NEEDED |
+| inspection/module-2/c/28403620.webp | Plant Clinic leaf: L3 Cucumber | Schlaghecken Josef | https://commons.wikimedia.org/wiki/File:Zucchini_Echter-Mehltau_Schlaghecken.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
 | inspection/module-2/c/298d73d5.webp | Plant Clinic thumb: L1 Pepper | Jeff Kwapil | https://commons.wikimedia.org/wiki/File:Hungarian_wax_pepper_plant.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/37204b4a.webp | Plant Clinic thumb: L4 Pepper A | Schlaghecken Josef | https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/301fe3f3.webp | Plant Clinic leaf: L5 Mango | Forest &amp; Kim Starr | https://commons.wikimedia.org/wiki/File:Starr_080117-2182_Mangifera_indica.jpg | CC BY 3.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/30dde791.webp | Plant Clinic plant: L2 Tomato | zebedeugalinha | https://www.inaturalist.org/observations/338947286 | CC BY 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/32116fea.webp | Plant Clinic leaf: L2 Rice | iNaturalist user | https://www.inaturalist.org/observations/176560165 | CC0 1.0 | no | NO CREDIT NEEDED |
+| inspection/module-2/c/37204b4a.webp | Plant Clinic thumb: L4 Pepper | Schlaghecken Josef | https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
 | inspection/module-2/c/3ae49161.webp | Plant Clinic thumb: L5 Mango | Tangopaso | https://commons.wikimedia.org/wiki/File:Mango_indica_seedling_D150722.jpg | Public domain | no | NO CREDIT NEEDED |
-| inspection/module-2/c/3b7db3e1.webp | Plant Clinic thumb: L3 Mango B | Thamizhpparithi Maari | https://commons.wikimedia.org/wiki/File:A_depiction_of_Mango_sapling.JPG | CC BY-SA 3.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/423921dd.webp | Plant Clinic thumb: L2 Pepper B | DenesFeri | https://commons.wikimedia.org/wiki/File:Solanales_-_Capsicum_annuum_-_12.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/452eefd5.webp | Plant Clinic thumb: L1 Peanut B | iNaturalist user | https://www.inaturalist.org/observations/295476364 | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/4c045c14.webp | Plant Clinic thumb: L2 Tomato C | Retired electrician | https://commons.wikimedia.org/wiki/File:Moscow,_last_tomato_in_October_02.jpg | CC0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/574c89bc.webp | Plant Clinic thumb: L3 Rice A | Antoine Thivolle | https://www.inaturalist.org/observations/402664769 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/59bdb391.webp | Plant Clinic thumb: L5 Banana C (Lakatan) | Denis kasozi | https://commons.wikimedia.org/wiki/File:Young_banana_plant_1.jpg | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/5f9fecea.webp | Plant Clinic thumb: L5 Calamansi | H. Zell | https://commons.wikimedia.org/wiki/File:Citrofortunella_mitis_001.JPG | CC BY-SA 3.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/6111724f.webp | Plant Clinic thumb: L5 Banana D (Cavendish) | Forest and Kim Starr | https://commons.wikimedia.org/wiki/File:Starr-130507-4409-Musa_acuminata-Cv_Rose_young_plant_starting_to_flower-Hawea_Pl_Olinda-Maui_(25117413551).jpg | CC BY 3.0 US | yes | KEEP CREDIT |
-| inspection/module-2/c/61431ac9.webp | Plant Clinic thumb: L1 Bean B | Rodrigo Padula | https://commons.wikimedia.org/wiki/File:P%C3%A9s_de_Feij%C3%A3o_Vermelho_-_Phaseolus_Vulgaris_-_S%C3%ADtio_Caramon%C3%A3.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/6497248d.webp | Plant Clinic thumb: L4 Tomato B | Lee Haywood from Wollaton, Nottingham, England | https://commons.wikimedia.org/wiki/File:Tomato_plant_(7244008864).jpg | CC BY-SA 2.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/67bcc0ed.webp | Plant Clinic thumb: L3 Cucumber A | Philafrenzy | https://commons.wikimedia.org/wiki/File:Dar_cucumber_seedling.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/6ad4ee27.webp | Plant Clinic thumb: L2 Tomato D | iNaturalist user | https://www.inaturalist.org/observations/8750506 | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/6d847544.webp | Plant Clinic thumb: L3 Rice B | Ong Jyh Seng | https://www.inaturalist.org/observations/193562366 | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/3b7db3e1.webp | Plant Clinic thumb: L3 Mango | Thamizhpparithi Maari | https://commons.wikimedia.org/wiki/File:A_depiction_of_Mango_sapling.JPG | CC BY-SA 3.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/3d249f9d.webp | Plant Clinic leaf: L4 Pepper | Schlaghecken Josef | https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/423921dd.webp | Plant Clinic thumb: L2 Pepper | DenesFeri | https://commons.wikimedia.org/wiki/File:Solanales_-_Capsicum_annuum_-_12.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/43e63659.webp | Plant Clinic plant: L2 Eggplant | Tiia Monto | https://commons.wikimedia.org/wiki/File:Solanum_melongena.png | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/44fa4779.webp | Plant Clinic stem: L3 Rice | Debdas Gain | https://commons.wikimedia.org/wiki/File:Oryza_sativa_(Asian_rice)-_Root.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/4a6e3417.webp | Plant Clinic plant: L3 Rice | Ong Jyh Seng | https://www.inaturalist.org/observations/193562366 | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/4c44e443.webp | Plant Clinic leaf: L1 String bean | Jan Sheppard | https://www.inaturalist.org/observations/181404426 | CC BY 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/4f9bee9d.webp | Plant Clinic stem: L3 Mango | Tangopaso | https://commons.wikimedia.org/wiki/File:Mango_indica_seedling_D150724.jpg | Public domain | no | NO CREDIT NEEDED |
+| inspection/module-2/c/51f4133b.webp | Plant Clinic leaf: L1 Pepper | Gianni Del Bufalo bygdb | https://www.inaturalist.org/observations/15677634 | CC BY 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/55720a78.webp | Plant Clinic stem: L2 Rice | Desmanthus4food | https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG | CC BY-SA 3.0 US | yes | KEEP CREDIT |
+| inspection/module-2/c/5700a388.webp | Plant Clinic stem: L5 Rice | WATANABE Hitoshi 渡辺仁 | https://www.inaturalist.org/observations/188102952 | CC BY 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/57e951f2.webp | Plant Clinic leaf: L2 Eggplant | Forest and Kim Starr | https://commons.wikimedia.org/wiki/File:Starr-090801-3514-Solanum_melongena-leaf-Olinda-Maui_(24877575671).jpg | CC BY 3.0 US | yes | KEEP CREDIT |
+| inspection/module-2/c/59d67435.webp | Plant Clinic plant: L4 Tomato | Jennifer C. | https://commons.wikimedia.org/wiki/File:Tomato_Plants_(5223648183).jpg | CC BY 2.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/5e55bbec.webp | Plant Clinic stem: L5 Banana | Scot Nelson | https://commons.wikimedia.org/wiki/File:Banana_(variety-_Koa_e%27_Kea)-_Fusarium_wilt_(Panama_disease).jpg | CC0 1.0 | no | NO CREDIT NEEDED |
+| inspection/module-2/c/61431ac9.webp | Plant Clinic thumb: L1 String bean | Rodrigo Padula | https://commons.wikimedia.org/wiki/File:P%C3%A9s_de_Feij%C3%A3o_Vermelho_-_Phaseolus_Vulgaris_-_S%C3%ADtio_Caramon%C3%A3.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/63f6ca64.webp | Plant Clinic stem: L1 String bean | Bjankuloski06 | https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B8%D0%BA%D1%83%D0%BB%D0%B5%D1%86_%D0%BD%D0%B0_%D0%B6%D0%BE%D0%BB%D1%82_%D0%B3%D1%80%D0%B0%D0%B2.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/6d847544.webp | Plant Clinic thumb: L3 Rice | Ong Jyh Seng | https://www.inaturalist.org/observations/193562366 | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/6dbf9cf6.webp | Plant Clinic leaf: L1 Tomato | Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you want to use this picture out of the Wik | https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG | CC BY-SA 4.0 | yes | KEEP CREDIT |
 | inspection/module-2/c/6e34c467.webp | Plant Clinic thumb: L2 Eggplant | Tiia Monto | https://commons.wikimedia.org/wiki/File:Solanum_melongena.png | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/7426f137.webp | Plant Clinic thumb: L5 Rice B | Meng-Chi Hung | https://www.inaturalist.org/observations/409379832 | CC BY 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/6f182577.webp | Plant Clinic stem: L2 Pepper | Sue Carnahan | https://www.inaturalist.org/observations/259700242 | CC BY 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/71442cc6.webp | Plant Clinic stem: L4 Eggplant | Jagdish Singh Negi | https://www.inaturalist.org/observations/229415124 | CC BY 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/72a2c8bd.webp | Plant Clinic plant: L4 Eggplant | Matt Brown | https://commons.wikimedia.org/wiki/File:Street_aubergines_in_a_Dulux_pot,_17_Grafton_Crescent_2026-08-21.jpg | CC BY 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/773b4a71.webp | Plant Clinic leaf: L3 Corn | Senna Bryce Robeson | https://www.inaturalist.org/observations/180535915 | CC BY 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/78785c88.webp | Plant Clinic plant: L3 Mango | Thamizhpparithi Maari | https://commons.wikimedia.org/wiki/File:A_depiction_of_Mango_sapling.JPG | CC BY-SA 3.0 | yes | KEEP CREDIT |
 | inspection/module-2/c/7a567e0c.webp | Plant Clinic thumb: L4 Eggplant | Matt Brown | https://commons.wikimedia.org/wiki/File:Street_aubergines_in_a_Dulux_pot,_17_Grafton_Crescent_2026-08-21.jpg | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/80fb7d84.webp | Plant Clinic thumb: L3 Cucumber B | Philafrenzy | https://commons.wikimedia.org/wiki/File:Dar_cucumber_plant.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/86562b56.webp | Plant Clinic thumb: L1 Peanut A | Ibn Dagara | https://commons.wikimedia.org/wiki/File:Groundnuts_farm.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/9e1efdf1.webp | Plant Clinic thumb: L2 Pepper A | USDAgov | https://commons.wikimedia.org/wiki/File:Pepper_infected_with_the_tomato_chlorotic_spot_virus_(TCSV)_used_by_U_S_Department_of_Agriculture_(USDA)_Agricultural_Research_Service_(ARS)_scientists_from_the_U_S_Horticultural_Research_Laboratory,_in_Fort_(20210225-ARS-LSC-1552).jpg | Public domain | no | NO CREDIT NEEDED |
-| inspection/module-2/c/9f4eab77.webp | Plant Clinic thumb: L2 Tomato B | George Chernilevsky | https://commons.wikimedia.org/wiki/File:Tomato_plant_2026_G2.jpg | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/9ffc8efa.webp | Plant Clinic thumb: L5 Rice A ("resistant") | Christoph Moning | https://www.inaturalist.org/observations/391099616 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/a0f9a67b.webp | Plant Clinic thumb: L3 Cucumber C | Jaime González | https://www.inaturalist.org/observations/43462093 | CC BY 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/a6a4a713.webp | Plant Clinic thumb: L4 Rice B | Myrmux | https://commons.wikimedia.org/wiki/File:Nahaufnahme_von_frisch_gepflanzten_Reissetzlingen_im_Nassreisanbau.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/b810b4d5.webp | Plant Clinic thumb: L5 Banana A (Cavendish) | Banana patrol (Wikimedia Commons user) | https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG | CC BY-SA 3.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/ca580511.webp | Plant Clinic thumb: L2 Rice B | 余世文 | https://www.inaturalist.org/observations/275434427 | CC0 1.0 | no | NO CREDIT NEEDED |
-| inspection/module-2/c/cd0f4a5d.webp | Plant Clinic thumb: L4 Rice A | no rights reserved | https://www.inaturalist.org/observations/241861087 | CC0 1.0 | no | NO CREDIT NEEDED |
+| inspection/module-2/c/80fb7d84.webp | Plant Clinic thumb: L3 Cucumber | Philafrenzy | https://commons.wikimedia.org/wiki/File:Dar_cucumber_plant.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/83877475.webp | Plant Clinic plant: L5 Corn | Ay treasure | https://commons.wikimedia.org/wiki/File:Maize_plant_with_fruit.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/86562b56.webp | Plant Clinic thumb: L1 Peanut | Ibn Dagara | https://commons.wikimedia.org/wiki/File:Groundnuts_farm.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/875f719e.webp | Plant Clinic stem: L5 Corn | Alandmanson | https://commons.wikimedia.org/wiki/File:Aluminium_toxocity_maize_roots_2017_01_05_6274.jpg | CC BY 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/89216fc4.webp | Plant Clinic plant: L1 Peanut | Ibn Dagara | https://commons.wikimedia.org/wiki/File:Groundnuts_farm.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/898c569f.webp | Plant Clinic stem: L4 Tomato | no rights reserved | https://www.inaturalist.org/observations/57905386 | CC0 1.0 | no | NO CREDIT NEEDED |
+| inspection/module-2/c/928e6a4c.webp | Plant Clinic stem: L3 Corn | Tom Norton | https://www.inaturalist.org/observations/396257291 | CC BY 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/941aba34.webp | Plant Clinic leaf: L4 Tomato | Scot Nelson from Honolulu, Hawaii, USA | https://commons.wikimedia.org/wiki/File:Tomato_late_blight_leaf_sporulating_lesions_1_(5816170621).jpg | CC0 1.0 | no | NO CREDIT NEEDED |
+| inspection/module-2/c/9723664d.webp | Plant Clinic stem: L3 Cucumber | Viktor Strenada | https://www.inaturalist.org/observations/304212514 | CC BY 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/98d28536.webp | Plant Clinic plant: L4 Rice | no rights reserved | https://www.inaturalist.org/observations/241861087 | CC0 1.0 | no | NO CREDIT NEEDED |
+| inspection/module-2/c/9916888c.webp | Plant Clinic stem: L1 Peanut | Deodandem | https://commons.wikimedia.org/wiki/File:Peanut_Nodules_2.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/995fd2e7.webp | Plant Clinic leaf: L3 Rice | Joseph McPhail, some rights reserved (CC BY) | https://www.inaturalist.org/photos/234094096 | CC BY 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/9cf5634e.webp | Plant Clinic plant: L1 String bean | Rodrigo Padula | https://commons.wikimedia.org/wiki/File:P%C3%A9s_de_Feij%C3%A3o_Vermelho_-_Phaseolus_Vulgaris_-_S%C3%ADtio_Caramon%C3%A3.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/9ffc8efa.webp | Plant Clinic thumb: L5 Rice | Christoph Moning | https://www.inaturalist.org/observations/391099616 | CC BY 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/ab2b01a2.webp | Plant Clinic leaf: L5 Rice | Donald Groth, Louisiana State University AgCenter, Bugwood.org | https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg | CC BY 3.0 US | yes | KEEP CREDIT |
+| inspection/module-2/c/b4a77475.webp | Plant Clinic stem: L2 Eggplant | no rights reserved | https://www.inaturalist.org/observations/54941092 | CC0 1.0 | no | NO CREDIT NEEDED |
+| inspection/module-2/c/b810b4d5.webp | Plant Clinic thumb: L5 Banana | Banana patrol (Wikimedia Commons user) | https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG | CC BY-SA 3.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/b82f169e.webp | Plant Clinic stem: L2 Tomato | Clemson University, USDA Cooperative Extension Slide Series, Bugwood.org | https://commons.wikimedia.org/wiki/File:Ralstonia_solanacearum_symptoms.jpg | Public domain | no | NO CREDIT NEEDED |
+| inspection/module-2/c/b85ef897.webp | Plant Clinic plant: L3 Cucumber | Philafrenzy | https://commons.wikimedia.org/wiki/File:Dar_cucumber_plant.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/bdad5ba9.webp | Plant Clinic leaf: L5 Banana | Plant pests and diseases | https://commons.wikimedia.org/wiki/File:Banana_(Variety-_Koa_e_Kea)-_Fusarium_wilt_(Panama_disease)_-_40318106271.jpg | CC0 1.0 | no | NO CREDIT NEEDED |
+| inspection/module-2/c/bff8af22.webp | Plant Clinic stem: L5 Mango | Biswarup Ganguly | https://commons.wikimedia.org/wiki/File:Mango_Plant_6509.JPG | CC BY 3.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/c2cc7e7b.webp | Plant Clinic leaf: L1 Peanut | Crap Fou | https://www.inaturalist.org/observations/230990642 | CC BY 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/ca580511.webp | Plant Clinic thumb: L2 Rice | 余世文 | https://www.inaturalist.org/observations/275434427 | CC0 1.0 | no | NO CREDIT NEEDED |
+| inspection/module-2/c/cd0f4a5d.webp | Plant Clinic thumb: L4 Rice | no rights reserved | https://www.inaturalist.org/observations/241861087 | CC0 1.0 | no | NO CREDIT NEEDED |
+| inspection/module-2/c/d41e3146.webp | Plant Clinic leaf: L4 Eggplant | Joydeep | https://commons.wikimedia.org/wiki/File:Solanum_melongena_leaf_03_09_2012.jpg | CC BY-SA 3.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/d535727a.webp | Plant Clinic plant: L3 Corn | swords | https://www.inaturalist.org/observations/334914399 | CC0 1.0 | no | NO CREDIT NEEDED |
 | inspection/module-2/c/d9f18e37.webp | Plant Clinic thumb: L5 Corn | Ay treasure | https://commons.wikimedia.org/wiki/File:Maize_plant_with_fruit.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/dac0112e.webp | Plant Clinic thumb: L3 Pepper | Forest and Kim Starr | https://commons.wikimedia.org/wiki/File:Starr-081031-0373-Capsicum_annuum-bell_pepper_small_plants-Makawao-Maui_(24631172550).jpg | CC BY 3.0 US | yes | KEEP CREDIT |
+| inspection/module-2/c/dab69b5c.webp | Plant Clinic stem: L1 Tomato | AgroFidanishtjaHavolli | https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling_roots.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
 | inspection/module-2/c/dd49db68.webp | Plant Clinic thumb: L1 Tomato | Ljiljana Sundać | https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
-| inspection/module-2/c/f379d530.webp | Plant Clinic thumb: L3 Mango A | SYFTV1 | https://commons.wikimedia.org/wiki/File:Mango_sprout.jpg | CC0 1.0 | no | NO CREDIT NEEDED |
+| inspection/module-2/c/ebf1f773.webp | Plant Clinic plant: L5 Rice | Christoph Moning | https://www.inaturalist.org/observations/391099616 | CC BY 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/f1f6631f.webp | Plant Clinic plant: L5 Mango | Tangopaso | https://commons.wikimedia.org/wiki/File:Mango_indica_seedling_D150722.jpg | Public domain | no | NO CREDIT NEEDED |
+| inspection/module-2/c/f638e1e1.webp | Plant Clinic leaf: L3 Mango | Elayabharathi Saravanan | https://commons.wikimedia.org/wiki/File:Mango_leaf_2.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| inspection/module-2/c/fc59a4d4.webp | Plant Clinic leaf: L5 Corn | Forest and Kim Starr | https://commons.wikimedia.org/wiki/File:Starr-080914-9918-Zea_mays-leaf-Makawao-Maui_(24899276416).jpg | CC BY 3.0 US | yes | KEEP CREDIT |
+| inspection/module-2/c/fd3f819e.webp | Plant Clinic leaf: L4 Rice | Donald Groth, Louisiana State University AgCenter, Bugwood.org | https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg | CC BY 3.0 US | yes | KEEP CREDIT |
 
 
 ## Credit history

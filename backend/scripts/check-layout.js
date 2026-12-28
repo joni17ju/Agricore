@@ -33,7 +33,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { CHROME, FRONTEND, REPORTS, act, buildFrontend, pageList, serveBuild, startApp, wait } from './check-responsive.js';
+import { CHROME, FRONTEND, REPORTS, act, buildFrontend, checkClinicForm, pageList, serveBuild, startApp, wait } from './check-responsive.js';
 
 export const LAYOUT_VIEWPORTS = ['360x740', '412x915', '768x1024', '1024x768', '1366x768'];
 
@@ -376,7 +376,8 @@ async function main() {
   const web = await serveBuild(app.web);
   const origin = `http://127.0.0.1:${app.web}`;
   const { list, tokens } = await pageList(app.models);
-  const pages = list.filter((p) => p.path && !p.game);
+  // Game screens only where they opt in (the Plant Clinic levels: shelf, request and the filled diagnosis page).
+  const pages = list.filter((p) => p.path && (!p.game || p.layoutPrep));
   const puppeteer = createRequire(path.join(FRONTEND, 'package.json'))('puppeteer-core');
   const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--hide-scrollbars'] });
   const rows = [];
@@ -399,6 +400,11 @@ async function main() {
           await tab.waitForNetworkIdle({ idleTime: 500, timeout: 6000 }).catch(() => {});
           await wait(400);
           if (page.action) await act(tab, page.action);
+          if (page.layoutPrep) {
+            await tab.evaluate(() => [...document.querySelectorAll('button')].find((b) => /^(start|let's go!?|play|open the clinic)$/i.test(b.innerText.trim()))?.click());
+            await wait(1500);
+            await checkClinicForm(tab, width, height);
+          }
           // Toasts come and go; they are not part of the page layout.
           await tab.evaluate(() => document.querySelectorAll('.toast-region').forEach((t) => { t.style.display = 'none'; }));
           const found = await tab.evaluate(`(${LAYOUT})()`);

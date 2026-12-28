@@ -153,6 +153,7 @@ function DetailView({ r, plant, page, client, pts, xp, xpTotal, index, count, on
           </section>
         )}
 
+        {r.correct?.causeLine && <p className="pc-causeline"><strong>{r.correct.causeLine}</strong>{r.correct.lookFor ? <> {r.correct.lookFor}</> : null}</p>}
         <section className="pcp-block">
           <h4>{wrong.length ? 'What to fix' : 'Your answers'}</h4>
           {wrong.length ? (

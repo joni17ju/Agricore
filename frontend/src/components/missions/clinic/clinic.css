@@ -516,7 +516,7 @@
 .pc-page--summary { grid-column: 1 / -1; }
 .pc-summary { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .pc-summary li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: 36px; font-size: 0.88rem; }
-.pc-linkbtn { min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: #1f5a2c; font-weight: 800; text-decoration: underline; cursor: pointer; text-align: left; overflow-wrap: anywhere; }
+.pc-linkbtn { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: #1f5a2c; font-weight: 800; text-decoration: underline; cursor: pointer; text-align: left; overflow-wrap: anywhere; }
 .pc-thumb { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; }
 .pc-thumb__leaf { width: 72px; height: 72px; overflow: hidden; border: 2px solid #2f3a2a; border-radius: 50%; background: #e9fbf2; flex: none; }
 .pc-thumb figcaption { min-width: 0; font-size: 0.875rem; font-weight: 700; }
@@ -532,6 +532,9 @@ button.pc-book__todo { min-height: 44px; }
 .pc-book__todo.is-open .pc-book__todo-text { white-space: normal; overflow-wrap: anywhere; }
 .pc-book__nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .pc-book__nav .pc-iconbtn { background: #fffaf0; }
+/* The page arrows match the Submit button height, so the footer row lines up. */
+.pc-book__nav > .pc-iconbtn { min-width: 48px; min-height: 48px; }
+.pc[data-layout="landscape"] .pc-book__nav > .pc-iconbtn { min-width: 44px; min-height: 44px; }
 .pc-submit { flex: 1 1 170px; display: inline-flex; justify-content: center; align-items: center; gap: 6px; min-width: 0; min-height: 48px; padding: 6px 14px; border: 3px solid var(--pc-ink); border-radius: 14px; background: linear-gradient(180deg, #45c06f, var(--pc-green)); color: #fff; font-weight: 900; font-size: 1rem; cursor: pointer; box-shadow: 0 4px 0 #0e3d1f; }
 .pc-submit:disabled { background: #c9d4c4; color: #5d6b55; box-shadow: none; cursor: not-allowed; }
 

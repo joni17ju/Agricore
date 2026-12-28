@@ -187,4 +187,12 @@ DOTENV_CONFIG_PATH=<path to the real backend/.env> node scripts/update-plant-cli
 
 - It stops unless the host is cluster0.yr9hbuy.mongodb.net and the database agricore_db, and prints only those two names.
 - Each level keeps its mission, so attempts, progress and XP stay. A student with a level open at that moment gets the "Restart level" message.
-- No new photos: every photo used is one of the credited Plant Clinic photos (docs/credits.md unchanged).
+- No new photos: every photo used is one of the credited Plant Clinic photos (the docs/credits.md table was rebuilt in Unit 7).
+
+## Unit 7: checks, visual review and tests (done)
+
+- check:responsive now opens the Plant Clinic: the case form of levels 1 to 5 (`plant-clinic-form-1..5`: grouped Symptoms and Signs, pencil ticks, no Likely cause), the result panel after a full level (`plant-clinic-done-1..5`) and the review with the cause sentence (`plant-clinic-review-1`, `-4`). check:layout runs the same form pages at 5 sizes.
+- Visual review at 360 and 1366 px (contact sheets, not committed). Fixed: the book page arrows are now 48 px tap targets (44 px on a phone held sideways), the small link buttons are at least 44 px wide, and the cause sentence also shows in the result panel details.
+- docs/credits.md: the Plant Clinic table was rebuilt from plantClinicCredits.json. The shelves now use 80 photos (63 need a credit line, 17 are public domain). No new photos were added.
+- For the instructor: the mango photos in levels 3 and 5 are small and a bit grey; "Extreme heat injury" is the lesson name used in place of "Sunscald".
+- Bundle size compared with 2985cd4: JS +5.5 KB, CSS +5.8 KB.
