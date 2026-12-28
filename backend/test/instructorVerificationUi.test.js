@@ -697,3 +697,76 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
     }
   });
 });
+
+describe('instructor sign up messages', { skip: !CHROME && 'Chrome not found' }, () => {
+  const answers = [];
+  const routes = [
+    ['GET', '/sections/options', () => ({ status: 200, body: [] })],
+    ['POST', '/auth/register', (body) => (body.email === 'taken@gmail.com'
+      ? { status: 409, body: { message: 'An account with this email already exists. Try logging in or use Forgot password.', code: 'email_taken' } }
+      : body.email === 'many@gmail.com'
+        ? { status: 429, body: { message: 'slow down', code: 'rate_limited' } }
+        : { status: 502, body: { message: 'The email could not be sent. Please try again shortly.' } })],
+  ];
+
+  test('each problem under its own field, focus on the first, cleared once fixed; server answers in plain words', async () => {
+    const { page, errors } = await open('register', routes);
+    await page.waitForFunction(() => document.body.innerText.includes('Select account type'));
+    const type = (field, text) => page.type(`[data-field="${field}"]`, text);
+    const retype = async (field, text) => {
+      await page.focus(`[data-field="${field}"]`);
+      await page.keyboard.down('Control');
+      await page.keyboard.press('KeyA');
+      await page.keyboard.up('Control');
+      await page.keyboard.press('Backspace');
+      await type(field, text);
+    };
+    /** The message under one field, or ''. */
+    const under = (field) => page.$eval(`[data-field="${field}"]`, (el) => el.closest('.field').querySelector('.field__error')?.textContent.trim() ?? '');
+    await page.select('[data-field="accountType"]', 'instructor');
+    await page.waitForFunction(() => document.body.innerText.includes('program head approves'));
+    await type('email', 'maria@');
+    await type('password', 'abc');
+    await type('confirmPassword', 'abd');
+    await clickButton(page, 'Create account');
+    await page.waitForSelector('.field__error');
+    assert.equal(await under('firstName'), 'Please enter your full name.');
+    assert.equal(await under('lastName'), 'Please enter your full name.');
+    assert.equal(await under('email'), 'Please enter a valid email, for example name@gmail.com.');
+    assert.match(await under('password'), /Use at least 8 characters\. Add at least one number\./);
+    assert.equal(await under('confirmPassword'), 'The passwords do not match.');
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.field), 'firstName');
+    assert.ok(await page.$('.field__error svg'), 'a mark, not color alone');
+    assert.equal(await page.evaluate(() => window.__calls.filter((c) => c.path === '/auth/register').length), 0);
+
+    // Each message goes away as soon as its field is fixed, and what was typed stays.
+    await type('firstName', 'Maria');
+    assert.equal(await under('firstName'), '');
+    assert.equal(await under('lastName'), 'Please enter your full name.');
+    await type('lastName', 'Santos');
+    await type('email', 'gmail.com');
+    assert.equal(await under('email'), '');
+    await retype('password', 'my rice field 2026');
+    assert.equal(await under('password'), '');
+    await retype('confirmPassword', 'my rice field 2026');
+    assert.equal(await under('confirmPassword'), '');
+    await page.click('.terms-check input');
+
+    await retype('email', 'taken@gmail.com');
+    await clickButton(page, 'Create account');
+    await waitText(page, 'An account with this email already exists.');
+    assert.match(await under('email'), /^An account with this email already exists\. Try logging in or use Forgot password\.$/);
+    assert.equal(await page.$eval('[data-field="firstName"]', (el) => el.value), 'Maria', 'kept');
+
+    // The form is cleared only after success, so the same values are used again.
+    await retype('email', 'many@gmail.com');
+    assert.equal(await under('email'), '');
+    await clickButton(page, 'Create account');
+    await waitText(page, 'Too many tries. Please wait a few minutes and try again.');
+    await retype('email', 'broken@gmail.com');
+    await clickButton(page, 'Create account');
+    await waitText(page, 'Something went wrong. Please try again.');
+    assert.deepEqual(errors.filter((e) => !/409|429|502/.test(String(e))), []);
+    await page.close();
+  });
+});

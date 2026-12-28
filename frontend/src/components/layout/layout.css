@@ -320,7 +320,8 @@
 /* Register: the fields of the chosen account type. Nothing (and no gap) before a type is chosen. */
 .register-type-fields[hidden] { display: none; }
 .register-type-fields, .register-type-fields__list { display: flex; flex-direction: column; gap: var(--space-3); }
-.login-form .field__error svg { vertical-align: -2px; }
+.login-form .field__error:has(svg) { display: flex; align-items: flex-start; gap: 6px; }
+.login-form .field__error svg { flex: none; margin-top: 2px; }
 .register-terms { display: flex; flex-direction: column; gap: 4px; }
 .register-terms__error { margin: 0; }
 .terms-check.has-error { border-color: var(--red-600); }

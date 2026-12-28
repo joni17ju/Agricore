@@ -942,6 +942,9 @@ export async function pageList(models) {
     { name: 'login', path: '/login' },
     { name: 'register-student', path: '/register', action: 'student' },
     { name: 'register-instructor', path: '/register', action: 'instructor' },
+    // Instructor sign up: every message shown, then the code, waiting and login screens (pretend answers).
+    ...['errors', 'verify', 'waiting'].map((state) => ({ name: `register-${state}`, path: '/register', action: `signup-${state}`, extraViewports: ['1366x768'] })),
+    { name: 'login-unverified', path: '/login', action: 'signup-unverified', extraViewports: ['1366x768'] },
     { name: 'student-dashboard', path: '/student', as: S, studentDashboard: true, extraViewports: ['1366x768'] },
     { name: 'modules', path: '/student/modules', as: S, extraViewports: ['1366x768'] },
     { name: 'module', path: `/student/modules/${m1._id}`, as: S, extraViewports: ['1366x768'] },
@@ -1029,7 +1032,55 @@ export async function pageList(models) {
 
 export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** Instructor sign up states, with the auth answers faked in the page so no email is needed. */
+async function signUpState(tab, state) {
+  await tab.waitForSelector('form', { timeout: 8000 });
+  await tab.evaluate(() => {
+    const real = window.fetch;
+    const answer = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+    window.fetch = (url, options) => {
+      const address = String(url?.url ?? url);
+      if (address.includes('/auth/register')) return Promise.resolve(answer(201, { verificationRequired: true, email: 'm***@gmail.com', cooldownSeconds: 60, token: null }));
+      if (address.includes('/auth/verify-email')) return Promise.resolve(answer(200, { awaitingApproval: true, message: 'ok', token: null }));
+      if (address.includes('/auth/login')) return Promise.resolve(answer(403, { message: 'Please verify your email first.', code: 'email_unverified', email: 'm***@gmail.com' }));
+      return real(url, options);
+    };
+  });
+  if (state === 'unverified') {
+    await tab.type('input[autocomplete="username"]', 'maria.santos@gmail.com');
+    await tab.type('input[type="password"]', 'my rice field 2026');
+    await tab.click('button[type="submit"]');
+    await tab.waitForSelector('.form-error__link', { timeout: 8000 });
+    await wait(600);
+    return;
+  }
+  await act(tab, 'instructor');
+  const fill = (field, text) => tab.type(`[data-field="${field}"]`, text);
+  if (state === 'errors') {
+    await fill('email', 'maria@');
+    await fill('password', 'abc');
+    await fill('confirmPassword', 'abd');
+  } else {
+    await fill('firstName', 'Maria');
+    await fill('lastName', 'Santos');
+    await fill('email', 'maria.santos@gmail.com');
+    await fill('password', 'my rice field 2026');
+    await fill('confirmPassword', 'my rice field 2026');
+    await tab.click('.terms-check input');
+  }
+  await tab.evaluate(() => [...document.querySelectorAll('form button[type="submit"]')].at(-1).click());
+  if (state === 'errors') await tab.waitForSelector('.field__error', { timeout: 8000 });
+  else await tab.waitForSelector('.verify-email__box', { timeout: 8000 });
+  if (state === 'waiting') {
+    await tab.type('.verify-email__box', '123456');
+    await tab.evaluate(() => document.querySelector('.verify-email button[type="submit"]').click());
+    await tab.waitForSelector('.auth-pending:not(.verify-email)', { timeout: 8000 });
+  }
+  await wait(600);
+}
+
 export async function act(tab, action) {
+  if (action.startsWith('signup-')) return signUpState(tab, action.slice('signup-'.length));
   if (action === 'student' || action === 'instructor') {
     await tab.waitForSelector('select', { timeout: 8000 });
     await tab.evaluate((value) => {
