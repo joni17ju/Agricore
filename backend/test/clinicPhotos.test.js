@@ -61,19 +61,19 @@ describe('Plant Clinic photos: mapping and leaks', () => {
   });
 
   test('a tool clue carries the photo it reveals: the hand lens the leaf, Stem & Roots the stem or roots', () => {
-    const tomatoD = plantOf(L2, 'p4');
-    assert.equal(toolClue(L2, 'p4', 'scope').photo.src, tomatoD.photos.leaf.src);
-    assert.equal(toolClue(L2, 'p4', 'stem').photo.src, tomatoD.photos.stem.src);
-    assert.equal(toolClue(L2, 'p4', 'underside'), null, 'the Underside tool is gone');
-    assert.equal(toolClue(L2, 'p4', 'notes').photo, undefined);
+    const tomato = plantOf(L2, 'p1');
+    assert.equal(toolClue(L2, 'p1', 'scope').photo.src, tomato.photos.leaf.src);
+    assert.equal(toolClue(L2, 'p1', 'stem').photo.src, tomato.photos.stem.src);
+    assert.equal(toolClue(L2, 'p1', 'underside'), null, 'the Underside tool is gone');
+    assert.equal(toolClue(L2, 'p1', 'notes').photo, undefined);
     // Every plant has a real stem photo now, healthy ones included.
-    assert.equal(toolClue(L2, 'p2', 'stem').photo.src, plantOf(L2, 'p2').photos.stem.src);
+    assert.equal(toolClue(L2, 'p5', 'stem').photo.src, plantOf(L2, 'p5').photos.stem.src);
   });
 
   test('the review (after submitting) has the leaf photo and the credits', () => {
-    const rows = reviewClinic(L2, { pages: { p4: { status: 'sick', request: 'q2' } } });
-    const row = rows.find((r) => r.plantId === 'p4');
-    assert.equal(row.photos.leaf.src, plantOf(L2, 'p4').photos.leaf.src);
+    const rows = reviewClinic(L2, { pages: { p1: { status: 'sick', request: 'q1' } } });
+    const row = rows.find((r) => r.plantId === 'p1');
+    assert.equal(row.photos.leaf.src, plantOf(L2, 'p1').photos.leaf.src);
     assert.ok(row.credits.length >= 2);
     for (const c of row.credits) {
       assert.ok(c.author && c.source && c.licence);
@@ -92,9 +92,9 @@ describe('Plant Clinic photos: mapping and leaks', () => {
 
   test('saved pages that name a replaced disease or plant are stale (the play restarts)', () => {
     const L3 = CONTENT.levels[2];
-    assert.equal(clinicPagesStale(L3, { p4: { status: 'sick', disease: 'sheath-blight', request: 'q2' } }), true);
+    assert.equal(clinicPagesStale(L3, { p2: { status: 'sick', disease: 'sheath-blight', request: 'q1' } }), true);
     assert.equal(clinicPagesStale(L3, { p99: { status: 'healthy' } }), true);
-    assert.equal(clinicPagesStale(L3, { p4: { status: 'sick', disease: 'rice-brown-spot', symptoms: ['leaf-spots'], request: 'q2' } }), false);
+    assert.equal(clinicPagesStale(L3, { p2: { status: 'sick', disease: 'powdery-mildew', symptoms: ['powdery'], request: 'q1' } }), false);
   });
 });
 

@@ -197,7 +197,7 @@ for (const file of codeFiles) {
 }
 // The intro's clinic picture (ClinicArt) only: the rest of IntroArt belongs to other games.
 const introArt = fs.readFileSync(path.join(FRONTEND, 'src/components/missions/intro/IntroArt.jsx'), 'utf8');
-const clinicArt = introArt.match(/function ClinicArt[\s\S]*?\n}\n/)?.[0];
+const clinicArt = introArt.match(/function ClinicArt[\s\S]*?\r?\n}\r?\n/)?.[0];
 if (!clinicArt) errors.push('IntroArt.jsx: ClinicArt not found (the code check could not run)');
 else for (const [re, what] of DRAWN) if (re.test(clinicArt)) errors.push(`IntroArt.jsx ClinicArt: still draws a plant (${what})`);
 

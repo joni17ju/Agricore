@@ -144,3 +144,20 @@ Changed: only the lock wording. The Missions card now says "Finish all topics of
 - Next Mission (open): module, level title, a level path (one dot per level, the current one marked), Level n of N, best score on that level, the XP reward, then Play at the bottom. All cleared: the trophy line, the best score of each module, a tip, and See the leaderboard. The server adds levelsTotal, levelsPassed, bestScore and highlights (backend/utils/continueReading.js), read from attempts the dashboard already loads.
 - Achievements ends with "n of N badges earned"; Leaderboard ends with "You are number n of N in your section" and, when the list is short, three lines on how to earn XP; Active Objectives ends with a "Next goal" line; the Weekly Activity chart grows with its card.
 - check:responsive now measures the dashboard cards from 768 px wide: cards in one row within 2 px of the same height, and no empty band over 40 px inside a card.
+
+## Unit 4: shelf and requests (done)
+
+| Level | Shelf (4 crops) | Requests (plant) |
+|---|---|---|
+| 1 | Peanut, String bean, Tomato, Pepper | q1 peanut leaf spot (Peanut), q2 bean rust (String bean) |
+| 2 | Tomato, Pepper, Eggplant, Rice | q1 bacterial wilt (Tomato), q3 zinc deficiency (Pepper) |
+| 3 | Cucumber, Corn, Rice, Mango | q1 powdery mildew (Cucumber), q2 corn rust (Corn) |
+| 4 | Tomato, Rice, Pepper, Eggplant | q1 late blight (Tomato), q2 bacterial leaf blight (Rice), q3 extreme heat (Pepper) |
+| 5 | Banana, Rice, Corn, Mango | q1 Fusarium wilt (Banana), q2 bacterial leaf blight (Rice) |
+
+- Dropped (two plants of one crop, or a disease not in the lessons): L2 root-knot tomato (a second tomato), L3 second cucumber, rice brown spot and mango anthracnose, L5 rice blast (a second rice), Sigatoka and calamansi canker. Corn rust moved from L4 to L3 (its own photos; L4 now has only one rice).
+- Every request has requestMatch { plantId, crop, symptoms }. backend/test/clinicRequests.test.js checks that exactly one shelf plant has that crop and all those symptoms, and that it is the answer plant. The first sentence names the crop and what the leaves look like; the second line is a short field history. requestMatch never reaches the browser.
+- L5 keeps a symptom seen only zoomed in: the wavy edge of the blight stripe on the rice leaf (20×).
+- Shelf: each plant is its own real cut-out photo in the same square frame (fitted whole and centred), up to 168 px on laptops; on phones 4 frames fit the width with no sideways scroll.
+- Tablets and phones: the current request is pinned over the examination table (tap for all requests). While the leaf is open on a phone it rides in the Requests button, so the photo keeps its height.
+- check-plant-clinic.js: the ClinicArt search now accepts CRLF line ends (it failed on every Windows checkout).

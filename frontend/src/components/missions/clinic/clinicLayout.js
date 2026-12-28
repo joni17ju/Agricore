@@ -73,7 +73,8 @@ export function useShelfFit(ref, count, enabled) {
         const rows = Math.ceil(count / cols);
         const cellW = (w - (cols - 1) * GAP_X) / cols;
         const cellH = (h - (rows - 1) * GAP_Y) / rows;
-        options.push({ cols, cellW, size: Math.min(cellW - 6, (cellH - TAG_H) / 1.25, 104) });
+        // A square photo frame per plant (up to 168 px, so a 4 plant shelf shows the symptoms).
+        options.push({ cols, cellW, size: Math.min(cellW - 10, cellH - TAG_H, 168) });
       }
       const roomy = options.filter((o) => o.cellW >= MIN_CELL && o.size >= 34);
       const best = (roomy.length ? roomy : options).reduce((a, b) => (b.size > a.size + 0.5 ? b : a));

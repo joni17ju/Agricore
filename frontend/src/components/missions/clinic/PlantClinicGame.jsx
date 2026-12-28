@@ -8,7 +8,7 @@ import { CharacterBadge } from '../scenario/Characters.jsx';
 import { ATTEMPT_ENDED_CODES, clinicHint, clinicPageSubmit, clinicState, clinicToolUse, getClinicResult } from '../../../services/missionService.js';
 import ClinicResultPanel from './ClinicResultPanel.jsx';
 import { NO_REQUEST, clinicProgress, legacyUnmatched, pageMissing } from '../../../utils/plantClinic.js';
-import { Greenhouse, MicroscopeView, PottedPlant, ViewPhoto } from './clinicArt.jsx';
+import { Greenhouse, MicroscopeView, PottedPlant, ShelfPhoto, ViewPhoto } from './clinicArt.jsx';
 import Book, { ClosedBook } from './Book.jsx';
 import RequestsBar, { Bell, RequestList, byStatus } from './Notifications.jsx';
 import ZoomScope from './ZoomScope.jsx';
@@ -29,6 +29,8 @@ const TOOLS = [
   { id: 'notes', label: 'Field Notes', short: 'Field Notes', icon: 'clipboard', sound: 'flip' },
 ];
 const AUTOSAVE_VERSION = 2;
+/** The first sentence of a request: the clue (crop, what the leaves look like). */
+const firstSentence = (text) => String(text ?? '').split(/(?<=[.?!])\s/)[0];
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** The server's answers (a real play) or the instructor preview's local ones. */
@@ -787,6 +789,8 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
   const clueTotal = Math.max(0, Object.values(pages).reduce((n, pg) => n + (pg?.clues ?? []).length, 0) - flying);
   const inBook = clue && (pages[clue.plantId]?.clues ?? []).some((c) => c.tool === clue.tool);
   const toggleSheet = (name) => setSheet((s) => (s === name ? null : name));
+  // Phones, while the leaf is open: the current request rides in the Requests button (the photo keeps its height).
+  const pinInDock = Boolean(layout === 'phone' && plant && tool === 'scope' && featured);
   const bookProps = {
     data: tour ? { ...data, requests } : data, plants, pages, order, page: bookPage, onPage: goPage, onChange: changePage, statusOf, flipKey, fresh,
     onSubmitPage: askSubmit, canFinish: requestsDone && !tour, onFinish: askFinish, finishing, results, done: submitted,
@@ -831,7 +835,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
                 data-own-sound
                 data-tour={p.id === PRACTICE_ID ? 'shelf-practice' : undefined}
               >
-                <PottedPlant crop={p.crop} look={p.art.look} spots={p.art.spots} photo={p.plantPhoto} />
+                <ShelfPhoto photo={p.plantPhoto} />
                 <span className="pc-tag">{p.tag}</span>
                 {stateOf(p.id) === 'diagnosed' && <span className="pc-badge is-diagnosed" aria-hidden="true"><Icon name="check" size={12} /><span className="pc-badge__text">Diagnosed</span></span>}
                 {stateOf(p.id) === 'examined' && <span className="pc-badge is-examined" aria-hidden="true"><Icon name="search" size={12} /></span>}
@@ -841,6 +845,13 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
         </section>
 
         <section className="pc-stage" aria-label="Examination table" aria-live="polite">
+          {/* Tablets and phones: the request being worked on stays pinned while the plant is examined. */}
+          {compact && plant && featured && !pinInDock && (
+            <button type="button" className="pc-pinreq" onClick={() => toggleSheet('requests')} aria-label={`Request from ${featured.from}: ${featured.text} Open all requests.`}>
+              <Icon name="bell" size={16} />
+              <span className="pc-pinreq__text"><strong>{featured.from}:</strong> {firstSentence(featured.text)}</span>
+            </button>
+          )}
           <div className="pc-stage__grid">
             <div className="pc-stage__view">
               {!plant && (
@@ -902,9 +913,11 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
       {/* Tablets and phones: a dock with the two sheets */}
       {compact && (
         <nav className="pc-dock" aria-label="Requests and journal">
-          <button type="button" className={`pc-dockbtn ${sheet === 'requests' ? 'is-on' : ''}`} onClick={() => toggleSheet('requests')} aria-haspopup="dialog" aria-expanded={sheet === 'requests'} data-tour="requests-btn" aria-label={`Client requests: ${openRequests} open`}>
+          <button type="button" className={`pc-dockbtn ${sheet === 'requests' ? 'is-on' : ''} ${pinInDock ? 'has-req' : ''}`} onClick={() => toggleSheet('requests')} aria-haspopup="dialog" aria-expanded={sheet === 'requests'} data-tour="requests-btn" aria-label={`Client requests: ${openRequests} open${pinInDock ? `. Now: ${featured.from}: ${featured.text}` : ''}`}>
             <span className="pc-dockbtn__icon"><Bell count={openRequests} pulse={pulse} /></span>
-            <span className="pc-dockbtn__label">Requests</span>
+            {pinInDock
+              ? <span className="pc-dockbtn__req"><strong>{featured.from}:</strong> {firstSentence(featured.text)}</span>
+              : <span className="pc-dockbtn__label">Requests</span>}
           </button>
           <button type="button" className={`pc-dockbtn ${sheet === 'journal' ? 'is-on' : ''}`} onClick={() => { toggleSheet('journal'); sound.flip(); }} aria-haspopup="dialog" aria-expanded={sheet === 'journal'} data-tour="book" data-journal-target="" aria-label={`Journal: ${clueTotal} clue${clueTotal === 1 ? '' : 's'} on ${order.length} plant page${order.length === 1 ? '' : 's'}`}>
             <span className="pc-dockbtn__icon"><Icon name="book" size={20} />{clueTotal > 0 && <span key={landed} className={`pc-topbtn__n${landed ? ' is-pop' : ''}`} aria-hidden="true">{clueTotal}</span>}</span>

@@ -172,6 +172,25 @@ export const PottedPlant = memo(function PottedPlant({ className = '', title, ph
   );
 });
 
+/**
+ * A plant on the shelf: its real cut-out photo in a square frame, fitted whole
+ * and centred, so every plant on a shelf has the same size and crop. No photo,
+ * or one that cannot load: the gray box. Never a drawing.
+ */
+export function ShelfPhoto({ photo, alt = '', className = '' }) {
+  const src = photo ? photo.small || photo.src : null;
+  const state = usePhotoState(src);
+  useEffect(() => {
+    if (!src) warnPhoto(null, 'is missing for a plant');
+  }, [src]);
+  if (state === 'missing' || state === 'failed') return <PhotoMissing className={`pc-shelfphoto ${className}`} />;
+  return (
+    <span className={`pc-shelfphoto ${state === 'ok' ? 'is-ready' : ''} ${className}`}>
+      <img src={src} width={photo.w || undefined} height={photo.h || undefined} alt={alt} loading="lazy" decoding="async" draggable="false" style={photo.flip ? { transform: 'scaleX(-1)' } : undefined} />
+    </span>
+  );
+}
+
 /** The small square journal photo of a plant (a crop of its own real photo). */
 export function PlantThumb({ thumb, alt = '', className = '' }) {
   const state = usePhotoState(thumb?.src ?? null);

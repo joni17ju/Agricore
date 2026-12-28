@@ -47,7 +47,7 @@ describe('Plant Clinic rules and content', () => {
     assert.equal(a, b);
   });
 
-  test('5 levels, one per lesson topic, all valid: 5 to 10 plants, 2 to 4 requests, the microscope from level 3, a symptom only seen zoomed in (2× or more) in each', () => {
+  test('5 levels, one per lesson topic, all valid: 4 plants, 2 to 4 requests, the microscope from level 3, a symptom only seen zoomed in (2× or more) in each', () => {
     assert.equal(CONTENT.levels.length, 5);
     assert.deepEqual(CONTENT.lessonNumbers, [1, 3, 4, 5, 6]);
     for (const level of CONTENT.levels) {
@@ -58,7 +58,7 @@ describe('Plant Clinic rules and content', () => {
     CONTENT.levels.forEach((level, i) => {
       assert.deepEqual(validateClinicScenario(level).errors, [], `level ${i + 1}`);
       assert.deepEqual(validateScenario('plant-clinic', level).errors, [], `level ${i + 1} (editor rules)`);
-      assert.ok(level.plants.length >= 5 && level.plants.length <= 10, `level ${i + 1} plants`);
+      assert.ok(level.plants.length === 4, `level ${i + 1} plants`);
       assert.ok(level.requests.length >= 2 && level.requests.length <= 4, `level ${i + 1} requests`);
       assert.equal(level.tools.microscope, i >= 2, `level ${i + 1} microscope`);
       assert.ok(level.plants.some((p) => p.diagnosis.status === 'healthy'), `level ${i + 1} has healthy decoys`);
@@ -175,9 +175,9 @@ describe('Plant Clinic attempts', () => {
     assert.equal(r1.body.left.stem, L1.toolLimits.stem - 1);
     const again = await tool(s.attemptId, 'p1', 'stem');
     assert.equal(again.body.left.stem, L1.toolLimits.stem - 1, 'the same tool on the same plant is free');
-    const neutral = await tool(s.attemptId, 'p2', 'stem');
+    const neutral = await tool(s.attemptId, 'p5', 'stem');
     assert.match(neutral.body.text, /Nothing unusual/);
-    const over = await tool(s.attemptId, 'p5', 'stem');
+    const over = await tool(s.attemptId, 'p6', 'stem');
     assert.equal(over.status, 409, 'the limit is enforced by the server');
     assert.equal(over.body.code, 'tool_limit');
     assert.equal((await tool(s.attemptId, 'p1', 'microscope')).status, 400, 'the microscope is not in level 1');
@@ -229,9 +229,9 @@ describe('Plant Clinic attempts', () => {
     assert.ok(scoreClinic(L1, { pages }, busy).score < 100, 'many tool uses cost efficiency points');
     const hinted = { ...scopedRecord(pages), hints: 2 };
     assert.equal(scoreClinic(L1, { pages }, hinted).score, 90);
-    const noMatch = { ...pages, p1: { ...pages.p1, request: undefined }, p2: { status: 'sick', cause: 'fungus', disease: 'peanut-leaf-spot', request: 'q1', symptoms: [] } };
+    const noMatch = { ...pages, p1: { ...pages.p1, request: undefined }, p5: { status: 'sick', cause: 'fungus', disease: 'peanut-leaf-spot', request: 'q1', symptoms: [] } };
     const wrongPlant = scoreClinic(L1, { pages: noMatch }, scopedRecord(pages));
-    assert.deepEqual(wrongPlant.breakdown.requests[0], { requestId: 'q1', plantId: 'p2', rightPlantId: 'p1', match: false, cause: false, disease: false }, 'a healthy plant diagnosed as the client plant earns nothing for that client');
+    assert.deepEqual(wrongPlant.breakdown.requests[0], { requestId: 'q1', plantId: 'p5', rightPlantId: 'p1', match: false, cause: false, disease: false }, 'a healthy plant diagnosed as the client plant earns nothing for that client');
     assert.ok(wrongPlant.score <= 75);
   });
 
@@ -259,7 +259,7 @@ describe('Plant Clinic attempts', () => {
       { pages: { ...pages, p1: { ...pages.p1, disease: 'made-up' } } },
       { pages: { ...pages, p1: { ...pages.p1, cause: 'aliens' } } },
       { pages: { ...pages, p1: { ...pages.p1, symptoms: ['glitter'] } } },
-      { pages: { ...pages, p2: { status: 'sick', cause: 'fungus', disease: 'bean-rust', request: 'q1' } } },
+      { pages: { ...pages, p5: { status: 'sick', cause: 'fungus', disease: 'bean-rust', request: 'q1' } } },
       { pages: { p1: pages.p1 } },
       { pages: { ...pages, p4: { ...pages.p4, disease: undefined } } },
       { nope: true },
@@ -387,9 +387,9 @@ describe('Plant Clinic: one journal page at a time', () => {
     const id = await begin();
     const pages = withPins(perfectPages(L1));
     await use(id, 'p1', 'scope');
-    await use(id, 'p2', 'scope');
+    await use(id, 'p5', 'scope');
     assert.equal((await send(id, 'p1', pages.p1)).status, 200);
-    const taken = await send(id, 'p2', { status: 'sick', symptoms: [L1.symptomOptions[0].id], cause: 'fungus', disease: 'bean-rust', request: 'q1', pinned: ['scope'] });
+    const taken = await send(id, 'p5', { status: 'sick', symptoms: [L1.symptomOptions[0].id], cause: 'fungus', disease: 'bean-rust', request: 'q1', pinned: ['scope'] });
     assert.equal(taken.status, 409);
     assert.equal(taken.body.code, 'request_taken');
     const bad = [
@@ -408,8 +408,8 @@ describe('Plant Clinic: one journal page at a time', () => {
     assert.equal((await send(id, 'p4', { ...pages.p4, pinned: ['hammer'] })).body.code, 'page_invalid', 'an unknown tool');
     assert.equal((await send(id, 'p4', { ...pages.p4, pinned: ['stem'] })).body.code, 'page_tampered', 'a pinned clue from a tool never used on this plant');
     assert.equal((await send(id, 'p4', pages.p4, f3.tokens.ben)).status, 403, 'another account');
-    assert.equal((await send(id, 'p2', { status: 'healthy', pinned: [] })).status, 400, 'every page needs a client match (a client, or None)');
-    assert.equal((await send(id, 'p2', { status: 'healthy', request: 'none', pinned: [] })).status, 200, 'a healthy page for no client: extra practice');
+    assert.equal((await send(id, 'p5', { status: 'healthy', pinned: [] })).status, 400, 'every page needs a client match (a client, or None)');
+    assert.equal((await send(id, 'p5', { status: 'healthy', request: 'none', pinned: [] })).status, 200, 'a healthy page for no client: extra practice');
   });
 
   test('the level finishes only when every client has a submitted page; the locked pages are scored, not the browser\'s', async () => {
@@ -430,7 +430,7 @@ describe('Plant Clinic: one journal page at a time', () => {
     const done = await finish(id, { pages: perfectPages(L1) });
     assert.equal(done.status, 201, JSON.stringify(done.body));
     assert.equal(done.body.score, 100 - CLINIC_POINTS.disease / 2, 'the locked (wrong) page counts, not what the browser sent');
-    assert.equal((await send(id, 'p2', { status: 'healthy', request: 'none', pinned: [] })).status, 409, 'no page after the end');
+    assert.equal((await send(id, 'p5', { status: 'healthy', request: 'none', pinned: [] })).status, 409, 'no page after the end');
   });
 
   test('after the end: a verdict for every field, totals, and Guess tags that never change the score', async () => {
@@ -442,7 +442,7 @@ describe('Plant Clinic: one journal page at a time', () => {
     // p4: right answers with no clue pinned: a lucky guess on each field.
     await send(id, 'p4', { ...perfect.p4, marks: [], pinned: [] });
     // p2 (healthy): called sick and matched to nobody, with no clue: wrong guesses.
-    await send(id, 'p2', { status: 'sick', symptoms: [L1.symptomOptions[0].id], cause: 'fungus', disease: 'bean-rust', request: 'none', pinned: [] });
+    await send(id, 'p5', { status: 'sick', symptoms: [L1.symptomOptions[0].id], cause: 'fungus', disease: 'bean-rust', request: 'none', pinned: [] });
     const r = await finish(id);
     assert.equal(r.status, 201, JSON.stringify(r.body));
     const review = r.body.breakdown.review;
@@ -450,7 +450,7 @@ describe('Plant Clinic: one journal page at a time', () => {
     assert.deepEqual(page('p1').fields.map((f) => [f.id, f.right, f.guess]), [['status', true, false], ['symptoms', true, false], ['cause', true, false], ['disease', true, false], ['match', true, false]]);
     assert.equal(page('p1').rightCount, 5);
     assert.ok(page('p4').fields.every((f) => f.right && f.guess), 'right with no clue pinned: lucky guesses');
-    const p2 = page('p2');
+    const p2 = page('p5');
     assert.deepEqual(p2.fields.map((f) => [f.id, f.right]), [['status', false], ['symptoms', false], ['cause', false], ['disease', false], ['match', true]]);
     assert.equal(p2.fields.find((f) => f.id === 'disease').correct, 'None (healthy)');
     assert.ok(p2.fields.every((f) => f.guess));

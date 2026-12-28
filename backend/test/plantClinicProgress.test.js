@@ -147,18 +147,18 @@ describe('Plant Clinic: counting on the server, older attempts, XP recorded', ()
 
   test('a Healthy diagnosis answers its client; a page for no client does not; one page per client; the level completes when the last is Healthy', async () => {
     const id = await begin();
-    for (const p of ['p1', 'p2', 'p3', 'p4']) await use(id, p);
+    for (const p of ['p1', 'p4', 'p5', 'p6']) await use(id, p);
     // p4 first (a right Sick page), then extra practice, then the last client with a (wrong) Healthy page.
     const a = await send(id, 'p4', right4);
     assert.deepEqual([a.status, a.body.answered, a.body.total, a.body.ready], [200, 1, 2, false]);
-    const extra = await send(id, 'p2', { status: 'healthy', request: 'none', pinned: ['scope'] });
+    const extra = await send(id, 'p5', { status: 'healthy', request: 'none', pinned: ['scope'] });
     assert.deepEqual([extra.status, extra.body.answered], [200, 1], 'extra practice does not count');
     const noMatch = await send(id, 'p1', { status: 'healthy', pinned: [] });
     assert.equal(noMatch.status, 400, 'a Healthy page answering nobody must say so (None)');
     assert.match(noMatch.body.message, /client match/);
     const healthy = await send(id, 'p1', { status: 'healthy', request: q1.id, pinned: ['scope'] });
     assert.deepEqual([healthy.status, healthy.body.answered, healthy.body.ready], [200, 2, true], 'a Healthy page (wrong here) answers the client');
-    const twice = await send(id, 'p3', { status: 'healthy', request: q1.id, pinned: ['scope'] });
+    const twice = await send(id, 'p6', { status: 'healthy', request: q1.id, pinned: ['scope'] });
     assert.equal(twice.body.code, 'request_taken', 'one page per client');
     const state = await ctx.call('GET', `/missionAttempts/${id}/clinic`, { token: fx.tokens.ana });
     assert.equal(state.body.ready, true);
@@ -193,9 +193,9 @@ describe('Plant Clinic: counting on the server, older attempts, XP recorded', ()
     assert.equal((await finish(id)).status, 201, 'the older attempt completes');
     // A new Healthy page for no client cannot get a client later.
     const id2 = await begin();
-    await use(id2, 'p2');
-    await send(id2, 'p2', { status: 'healthy', request: 'none', pinned: ['scope'] });
-    assert.equal((await send(id2, 'p2', { status: 'healthy', request: q1.id, pinned: ['scope'] })).body.code, 'page_locked');
+    await use(id2, 'p5');
+    await send(id2, 'p5', { status: 'healthy', request: 'none', pinned: ['scope'] });
+    assert.equal((await send(id2, 'p5', { status: 'healthy', request: q1.id, pinned: ['scope'] })).body.code, 'page_locked');
   });
 
   test('the XP shown is the XP recorded; a lower replay earns 0 and says which best score to beat', async () => {
