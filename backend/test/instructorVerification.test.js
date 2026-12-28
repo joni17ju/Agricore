@@ -2,7 +2,7 @@
  * The instructor email check (no more head approval): register, get a
  * 6-digit code by email, type it, and the account turns on with its first
  * section. Also the code rules, the same answers for unknown emails, the
- * login of an unconfirmed teacher, re-registering, the 24 hour cleanup, the
+ * login of an unconfirmed teacher, re-registering, the 7 day cleanup, the
  * section open rule, the content editing flag, the email itself and the
  * migration plan. In-memory MongoDB and a pretend email provider only.
  */
@@ -251,7 +251,7 @@ describe('signing in before the code is typed', () => {
   });
 });
 
-describe('registering again, and the 24 hour cleanup', () => {
+describe('registering again, and the 7 day cleanup', () => {
   test('the email of an unconfirmed teacher can register again: it replaces the old account', async () => {
     await register();
     const first = await saved();
@@ -267,13 +267,14 @@ describe('registering again, and the 24 hour cleanup', () => {
     assert.equal((await register({ sectionName: 'BSA 4-2' })).status, 409);
   });
 
-  test('unconfirmed teachers and their unopened sections are removed after 24 hours', async () => {
+  test('unconfirmed teachers and their unopened sections are removed after 7 days', async () => {
     await register();
     const user = await saved();
     const { insertedId } = await ctx.models.Section.collection.insertOne({ sectionName: 'Never opened', instructorId: user._id, joinPasswordHash: null, joinPasswordSetAt: null });
     const unopened = { _id: insertedId };
     assert.deepEqual(await removeStaleUnverifiedTeachers(), { users: 0, sections: 0 }, 'not yet');
-    const later = new Date(Date.now() + 24 * 60 * 60 * 1000 + 1000);
+    const later = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000 + 1000);
+    assert.deepEqual(await removeStaleUnverifiedTeachers(new Date(Date.now() + 6 * 24 * 60 * 60 * 1000)), { users: 0, sections: 0 }, "kept for 6 days");
     assert.deepEqual(await removeStaleUnverifiedTeachers(later), { users: 1, sections: 1 });
     assert.equal(await ctx.models.User.countDocuments({ email: EMAIL }), 0);
     assert.equal(await ctx.models.Section.countDocuments({ _id: unopened._id }), 0);

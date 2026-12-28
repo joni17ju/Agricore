@@ -34,3 +34,17 @@ export function isValidStudentId(value) {
   const year = Number(id.slice(0, 4));
   return year >= 1900 && year <= new Date().getFullYear() + 1;
 }
+
+/** The stricter address check of instructor sign up. Mirrors backend/utils/emailRules.js isEmailAddress. */
+export function isEmailAddress(value) {
+  const email = normalizeEmail(value);
+  if (email.length > 254 || email.includes('..')) return false;
+  const parts = email.split('@');
+  if (parts.length !== 2) return false;
+  const [local, domain] = parts;
+  if (!local || local.length > 64 || local.startsWith('.') || local.endsWith('.')) return false;
+  if (!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+$/.test(local)) return false;
+  const labels = domain.split('.');
+  if (labels.length < 2 || !labels.every((l) => /^[\p{L}\p{N}]([\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?$/u.test(l))) return false;
+  return /^(\p{L}{2,}|xn--[a-z0-9-]+)$/u.test(labels.at(-1));
+}

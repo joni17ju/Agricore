@@ -16,7 +16,8 @@ import { resolveSectionJoin } from '../utils/sectionPassword.js';
 import { TOO_MANY_TEACHER_REQUESTS, teacherRequestGuard } from '../utils/teacherRequest.js';
 import { awaitingEmailCode, canDeliverCodes, defaultContentEdit, maskEmail, sendVerificationCode } from '../utils/instructorVerification.js';
 import { unverifiedLoginError } from './emailVerification.controller.js';
-import { RESEND_COOLDOWN_SECONDS } from '../utils/emailCode.js';
+import { RESEND_COOLDOWN_SECONDS, sendLimitReached } from '../utils/emailCode.js';
+import { isDisposableEmail, isEmailAddress, normaliseEmail } from '../utils/emailRules.js';
 
 import { registrationOpen } from '../utils/systemSettings.js';
 
@@ -280,7 +281,25 @@ export async function register(req, res) {
   });
 }
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** One answer for every taken address, so it never shows the role or status of the account. */
+export const EMAIL_TAKEN = 'An account with this email already exists. Try logging in or use Forgot password.';
+
+const emailTaken = () => codedError(409, EMAIL_TAKEN, 'email_taken');
+
+/** Only an instructor who never typed the code may be replaced by a new sign up. */
+const isUnverifiedTeacher = (user) => Boolean(user) && user.role === 'instructor' && user.status === 'pending' && user.emailVerified === false;
+
+const signUps = new Map();
+/** Sign ups for one email run one after the other, so two at once cannot make two accounts. */
+async function oneAtATime(key, work) {
+  const run = (signUps.get(key) ?? Promise.resolve()).catch(() => {}).then(work);
+  signUps.set(key, run);
+  try {
+    return await run;
+  } finally {
+    if (signUps.get(key) === run) signUps.delete(key);
+  }
+}
 
 /**
  * The instructor part of POST /api/auth/register.
@@ -289,25 +308,28 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * emailVerified false), then sends a 6-digit code to the email. No section is
  * asked for, and any section field sent by an old page is ignored. No token is
  * issued: the account cannot use any protected route until the code is typed
- * (POST /api/auth/verify-email). Registering again with the email of an
- * account still waiting for its code replaces it. Any email domain is allowed.
- * At most 3 requests an hour from one address.
+ * (POST /api/auth/verify-email). Any email domain is allowed, except well
+ * known throwaway services. An email that belongs to an account still waiting
+ * for its code is replaced; any other account with that email (any role) gets
+ * the same "already exists" answer. At most 3 sign ups an hour per address.
  */
 async function registerTeacher(req, res) {
-  const { firstName, lastName, email, password, acceptedTerms, termsVersion } = req.body ?? {};
-  const normalisedEmail = String(email ?? '').trim().toLowerCase();
-  if (!EMAIL_PATTERN.test(normalisedEmail)) throw httpError(400, 'Enter a valid email address.');
+  const email = normaliseEmail(req.body?.email);
+  if (!isEmailAddress(email)) throw codedError(400, 'Please enter a valid email, for example name@gmail.com.', 'bad_email');
+  if (isDisposableEmail(email)) throw codedError(400, 'Please use a different email address.', 'disposable_email');
+
   const wait = teacherRequestGuard.blockedFor(req.ip);
   if (wait > 0) {
     res.set('Retry-After', String(wait));
     throw codedError(429, TOO_MANY_TEACHER_REQUESTS, 'too_many_teacher_requests');
   }
+  return oneAtATime(email, () => createTeacher(req, res, email));
+}
 
-  // An account with this email that never typed its code is replaced.
-  const existing = await User.findOne({ email: normalisedEmail }).select('_id role status emailVerified').lean();
-  const replace = existing && existing.role === 'instructor' && existing.status === 'pending' && existing.emailVerified === false ? existing : null;
-  if (existing && !replace) throw httpError(409, 'That email address is already registered.');
-
+async function createTeacher(req, res, email) {
+  const { firstName, lastName, password, acceptedTerms, termsVersion } = req.body;
+  const existing = await User.findOne({ email }).select('role status emailVerified');
+  if (existing && !isUnverifiedTeacher(existing)) throw emailTaken();
   if (!canDeliverCodes()) {
     throw codedError(503, 'Instructor sign up is not available right now because email is not set up. Please try again later.', 'email_not_configured');
   }
@@ -316,18 +338,18 @@ async function registerTeacher(req, res) {
   const session = await mongoose.startSession();
   try {
     await session.withTransaction(async () => {
-      const current = await User.findOne({ email: normalisedEmail }).select('_id role status emailVerified').session(session).lean();
-      const canReplace = current && current.role === 'instructor' && current.status === 'pending' && current.emailVerified === false;
-      if (current && (!canReplace || !replace || String(current._id) !== String(replace._id))) {
-        throw httpError(409, 'That email address is already registered.');
-      }
-      if (canReplace) await User.deleteOne({ _id: current._id, emailVerified: false, status: 'pending' }, { session });
+      const current = await User.findOne({ email }).select('role status emailVerified +emailVerification').session(session);
+      if (current && !isUnverifiedTeacher(current)) throw emailTaken();
+      // The limit on codes stays with the email, so signing up again cannot be used to flood an inbox.
+      const sent = current?.emailVerification;
+      if (sendLimitReached(sent, 'sendCount')) throw codedError(429, TOO_MANY_TEACHER_REQUESTS, 'too_many_teacher_requests');
+      if (current) await User.deleteOne({ _id: current._id, emailVerified: false, status: 'pending' }, { session });
 
       const [created] = await User.create([{
         role: 'instructor',
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-        email: normalisedEmail,
+        firstName: String(firstName).trim(),
+        lastName: String(lastName).trim(),
+        email,
         passwordHash,
         schoolId: null,
         sectionId: null,
@@ -335,7 +357,7 @@ async function registerTeacher(req, res) {
         status: 'pending',
         emailVerified: false,
         canEditCourseContent: defaultContentEdit(),
-        emailVerification: { registeredAt: new Date() },
+        emailVerification: { registeredAt: new Date(), sendCount: sent?.sendCount ?? 0, windowStartedAt: sent?.windowStartedAt ?? null },
         earnedBadges: [],
         ...(acceptedTerms === true
           ? { termsAcceptance: { accepted: true, acceptedAt: new Date(), version: String(termsVersion ?? '').trim().slice(0, 40) || null } }
@@ -343,6 +365,10 @@ async function registerTeacher(req, res) {
       }], { session });
       user = created;
     });
+  } catch (error) {
+    // The unique email index is the second guard.
+    if (error?.code === 11000) throw emailTaken();
+    throw error;
   } finally {
     await session.endSession();
   }
@@ -358,7 +384,7 @@ async function registerTeacher(req, res) {
 
   res.status(201).json({
     verificationRequired: true,
-    email: maskEmail(normalisedEmail),
+    email: maskEmail(email),
     cooldownSeconds: RESEND_COOLDOWN_SECONDS,
     token: null,
   });

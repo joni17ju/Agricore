@@ -15,7 +15,9 @@ const adminLoginLimit = rateLimit({ name: 'admin-login', windowMs: 15 * 60 * 100
 router.post('/auth/login', login);
 // The hidden administrator page. Its own route and its own address limit; the lockout is shared with the main login.
 router.post('/auth/admin-login', adminLoginLimit, adminLogin);
-router.post('/auth/register', register);
+// Generous, so a whole class on one campus address can sign up.
+const registerLimit = rateLimit({ name: 'register', windowMs: 15 * 60 * 1000, max: 200, message: 'Too many tries. Please wait a few minutes and try again.' });
+router.post('/auth/register', registerLimit, register);
 router.post('/auth/verify-email', verifyLimit, verifyEmail);
 router.post('/auth/resend-verification', resendLimit, resendVerification);
 // Public by necessity: someone who has forgotten their password cannot hold

@@ -1,6 +1,6 @@
 import { ROLES } from '../constants/roles.js';
 import { validatePassword } from './passwordPolicy.js';
-import { isBlank, isValidEmail, isValidStudentId, SCHOOL_ID_FORMAT } from './validation.js';
+import { isBlank, isEmailAddress, isValidEmail, isValidStudentId, SCHOOL_ID_FORMAT } from './validation.js';
 
 /**
  * The register form's rules, in the order the fields are shown, so the first
@@ -38,7 +38,7 @@ export const INSTRUCTOR_MESSAGES = Object.freeze({
  */
 export function instructorFieldProblem(form, field) {
   if (field === 'firstName' || field === 'lastName') return isBlank(form[field]) ? INSTRUCTOR_MESSAGES.name : '';
-  if (field === 'email') return isValidEmail(form.email) ? '' : INSTRUCTOR_MESSAGES.email;
+  if (field === 'email') return isEmailAddress(form.email) ? '' : INSTRUCTOR_MESSAGES.email;
   if (field === 'password') {
     const result = validatePassword(form.password ?? '', { firstName: form.firstName, lastName: form.lastName, email: form.email });
     return result.ok ? '' : result.problems.map((p) => p.message).join(' ');

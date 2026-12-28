@@ -9,7 +9,7 @@ const PORT = process.env.PORT ?? 5000;
 const app = createApp();
 
 const connected = await connectDatabase();
-// Teacher accounts that never typed their email code are removed after 24 hours.
+// Teacher accounts that never typed their email code are removed after 7 days.
 if (connected) startUnverifiedCleanup();
 
 app.listen(PORT, () => {
