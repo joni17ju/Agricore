@@ -3,6 +3,8 @@ import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { actorOf, logActivity } from '../utils/contentHistory.js';
 import { getSystemSettings } from '../utils/systemSettings.js';
 import { approveTeacherRequest } from '../utils/teacherRequest.js';
+import { isEmailConfigured, sendEmail } from '../mail/send.js';
+import { instructorDecisionEmail } from '../mail/instructorDecisionEmail.js';
 import { permissionsOf, presetOf } from '../utils/permissions.js';
 import { emailResetCode } from './adminPeople.controller.js';
 import { buildAdminDashboard } from '../utils/adminDashboard.js';
@@ -73,7 +75,8 @@ export const accountRow = (u, sectionCount = 0) => ({
 
 /** GET /api/admin/instructors: every instructor and admin account. */
 export async function listInstructors(req, res) {
-  const people = await User.find({ role: { $in: ['instructor', 'admin'] } }).select('-passwordHash').sort({ lastName: 1, firstName: 1 }).lean();
+  // A sign up whose email code was never typed is not a request yet: it is left out.
+  const people = await User.find({ role: { $in: ['instructor', 'admin'] }, $nor: [{ role: 'instructor', status: 'pending', emailVerified: false }] }).select('-passwordHash').sort({ lastName: 1, firstName: 1 }).lean();
   const counts = await Section.aggregate([{ $match: { instructorId: { $ne: null } } }, { $group: { _id: '$instructorId', n: { $sum: 1 } } }]);
   const byId = new Map(counts.map((c) => [String(c._id), c.n]));
   res.json(people.map((u) => accountRow(u, byId.get(String(u._id)) ?? 0)));
@@ -132,10 +135,23 @@ export async function setInstructorStatus(req, res) {
   res.json(accountRow(target));
 }
 
-/** POST /api/admin/instructors/:id/approve: an instructor still waiting for the email code. */
+/** Tells the instructor what was decided. A failed email never undoes the decision. */
+async function emailDecision(person, approved) {
+  if (!isEmailConfigured()) return;
+  try {
+    await sendEmail({ to: person.email, toName: fullName(person), ...instructorDecisionEmail({ firstName: person.firstName, approved }) });
+  } catch (error) {
+    console.error('[mail] instructor decision email failed', error.status ?? '');
+  }
+}
+
+/** POST /api/admin/instructors/:id/approve: an instructor waiting for approval. */
 export async function approveInstructor(req, res) {
   let target = await findOr404(User, req.params.id, 'Account');
   if (target.role !== 'instructor') throw httpError(404, 'Account not found.');
+  if (target.status === 'pending' && target.emailVerified === false) {
+    throw httpError(409, 'This person has not entered the email code yet.');
+  }
   if (target.status === 'pending' || target.emailVerified === false) {
     if (target.status === 'pending' && target.teacherRequest?.sectionName) {
       // Makes their first section from the request and turns the account on.
@@ -146,6 +162,7 @@ export async function approveInstructor(req, res) {
     target.emailVerified = true;
     await target.save();
     await logActivity({ entityType: 'user', entityId: target._id, entityTitle: fullName(target), action: 'approve-instructor', actor: actorOf(req.user), summary: `Approved instructor ${fullName(target)}.`, changedFields: ['status'] });
+    await emailDecision(target, true);
   }
   res.json(accountRow(target));
 }
@@ -157,6 +174,7 @@ export async function rejectInstructor(req, res) {
   if (target.status !== 'pending') throw httpError(409, 'Only a pending instructor can be rejected. Deactivate an active one instead.');
   await target.deleteOne();
   await logActivity({ entityType: 'user', entityId: target._id, entityTitle: fullName(target), action: 'reject-instructor', actor: actorOf(req.user), summary: `Rejected the instructor request of ${fullName(target)}.` });
+  if (target.emailVerified !== false) await emailDecision(target, false);
   res.json({ deleted: true });
 }
 

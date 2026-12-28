@@ -1,20 +1,27 @@
 import { User } from '../models/index.js';
 import { isEmailConfigured, sendEmail } from '../mail/send.js';
 import { verificationEmail } from '../mail/verificationCodeEmail.js';
-import { EXPIRY_MINUTES, cooldownLeft, generateCode, hashCode, minutesFromNow, nextSendCount, sendLimitReached, windowLeft } from './emailCode.js';
+import { cooldownLeft, generateCode, hashCode, minutesFromNow, nextSendCount, sendLimitReached, windowLeft } from './emailCode.js';
 
 /**
  * The instructor email check (rules in utils/emailCode.js):
  * a teacher registers, gets a 6-digit code by email, types it, and the
  * account turns on right away. No head approval.
  *
- *   - the code is stored only as a SHA-256 hash and expires in 15 minutes;
+ *   - the code is stored only as a SHA-256 hash and expires in 10 minutes;
  *   - 5 wrong tries and it stops working;
- *   - a new code at most every 60 seconds, and at most 3 in 15 minutes;
+ *   - a new code at most every 60 seconds, and at most 5 resends an hour;
  *   - the code is never logged or sent back in an answer, except that with
  *     NODE_ENV=development (never set on the live server) it is printed in
  *     the server log, for testing without email.
  */
+
+/** Instructor codes: 10 minutes, the first send plus 5 resends each hour. */
+export const VERIFY_CODE_MINUTES = 10;
+export const VERIFY_SEND_LIMIT = Object.freeze({ max: 6, minutes: 60 });
+
+export const codeSendLimitReached = (state) => sendLimitReached(state, 'sendCount', VERIFY_SEND_LIMIT);
+export const nextCodeSend = (state) => nextSendCount(state, 'sendCount', VERIFY_SEND_LIMIT);
 
 /** Printing the code is allowed only on a developer's machine. */
 export const devCodeLogging = (env = process.env) => String(env.NODE_ENV ?? '').trim().toLowerCase() === 'development';
@@ -54,12 +61,12 @@ export const awaitingEmailCode = (user) => user?.role === 'instructor' && (user.
 
 /**
  * May another code be sent now? Returns { ok, retryAfter } where retryAfter
- * is the seconds to wait (cooldown or the 3 in 15 minutes limit).
+ * is the seconds to wait (cooldown or the hourly limit).
  */
 export function sendAllowance(state) {
   const cooldown = cooldownLeft(state?.lastSentAt);
   if (cooldown > 0) return { ok: false, retryAfter: cooldown };
-  if (sendLimitReached(state, 'sendCount')) return { ok: false, retryAfter: windowLeft(state) };
+  if (codeSendLimitReached(state)) return { ok: false, retryAfter: windowLeft(state, VERIFY_SEND_LIMIT) };
   return { ok: true, retryAfter: 0 };
 }
 
@@ -71,11 +78,11 @@ export function sendAllowance(state) {
 export async function sendVerificationCode(user) {
   const code = generateCode();
   const previous = user.emailVerification ?? {};
-  const counts = nextSendCount(previous, 'sendCount');
+  const counts = nextCodeSend(previous);
   const now = new Date();
   const next = {
     codeHash: hashCode(code),
-    expiresAt: minutesFromNow(EXPIRY_MINUTES),
+    expiresAt: minutesFromNow(VERIFY_CODE_MINUTES),
     attemptCount: 0,
     sendCount: counts.sendCount,
     windowStartedAt: counts.windowStartedAt,

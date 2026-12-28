@@ -58,7 +58,7 @@ export function isWellFormedCode(value) {
   return code.length === CODE_LENGTH && CODE_PATTERN.test(code);
 }
 
-const windowEndsAt = (startedAt) => new Date(startedAt).getTime() + RATE_LIMIT_WINDOW_MINUTES * 60 * 1000;
+const windowEndsAt = (startedAt, minutes = RATE_LIMIT_WINDOW_MINUTES) => new Date(startedAt).getTime() + minutes * 60 * 1000;
 
 /**
  * Has this account already been sent its allowance of codes? The window is a
@@ -66,15 +66,15 @@ const windowEndsAt = (startedAt) => new Date(startedAt).getTime() + RATE_LIMIT_W
  * RATE_LIMIT_WINDOW_MINUTES have passed. `countField` names the counter
  * ("requestCount" for password resets, "sendCount" for the email check).
  */
-export function sendLimitReached(state, countField = 'requestCount') {
+export function sendLimitReached(state, countField = 'requestCount', { max = MAX_REQUESTS_PER_WINDOW, minutes = RATE_LIMIT_WINDOW_MINUTES } = {}) {
   if (!state?.windowStartedAt) return false;
-  if (Date.now() >= windowEndsAt(state.windowStartedAt)) return false;
-  return (state[countField] ?? 0) >= MAX_REQUESTS_PER_WINDOW;
+  if (Date.now() >= windowEndsAt(state.windowStartedAt, minutes)) return false;
+  return (state[countField] ?? 0) >= max;
 }
 
 /** Starts a new counting window, or continues the current one. */
-export function nextSendCount(state, countField = 'requestCount') {
-  if (!state?.windowStartedAt || Date.now() >= windowEndsAt(state.windowStartedAt)) {
+export function nextSendCount(state, countField = 'requestCount', { minutes = RATE_LIMIT_WINDOW_MINUTES } = {}) {
+  if (!state?.windowStartedAt || Date.now() >= windowEndsAt(state.windowStartedAt, minutes)) {
     return { [countField]: 1, windowStartedAt: new Date() };
   }
   return { [countField]: (state[countField] ?? 0) + 1, windowStartedAt: state.windowStartedAt };
@@ -88,8 +88,8 @@ export function cooldownLeft(lastSentAt, seconds = RESEND_COOLDOWN_SECONDS) {
 }
 
 /** Seconds until the current send window ends (0 when it has ended). */
-export function windowLeft(state) {
+export function windowLeft(state, { minutes = RATE_LIMIT_WINDOW_MINUTES } = {}) {
   if (!state?.windowStartedAt) return 0;
-  const left = windowEndsAt(state.windowStartedAt) - Date.now();
+  const left = windowEndsAt(state.windowStartedAt, minutes) - Date.now();
   return left > 0 ? Math.ceil(left / 1000) : 0;
 }

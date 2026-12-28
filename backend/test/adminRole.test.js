@@ -244,8 +244,8 @@ describe('administrator role', () => {
     });
     test('pending instructors can be approved or rejected', async () => {
       const [a, b] = await ctx.models.User.create([
-        { role: 'instructor', firstName: 'Pen', lastName: 'One', email: 'pen1@example.test', passwordHash: 'x', status: 'pending', emailVerified: false },
-        { role: 'instructor', firstName: 'Pen', lastName: 'Two', email: 'pen2@example.test', passwordHash: 'x', status: 'pending', emailVerified: false },
+        { role: 'instructor', firstName: 'Pen', lastName: 'One', email: 'pen1@example.test', passwordHash: 'x', status: 'pending', emailVerified: true },
+        { role: 'instructor', firstName: 'Pen', lastName: 'Two', email: 'pen2@example.test', passwordHash: 'x', status: 'pending', emailVerified: true },
       ]);
       assert.equal((await as('admin', 'POST', `/admin/instructors/${a._id}/approve`, {})).status, 200);
       assert.equal((await ctx.models.User.findById(a._id)).status, 'active');

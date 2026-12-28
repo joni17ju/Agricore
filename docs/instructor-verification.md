@@ -1,5 +1,7 @@
 # Instructor sign up with an email code
 
+> Updated 2026-12-28: the current rules are in [instructor-registration.md](instructor-registration.md). The times and domain setting below are old.
+
 Teachers no longer wait for the head's approval. They confirm their email with a
 6-digit code and their account opens right away.
 

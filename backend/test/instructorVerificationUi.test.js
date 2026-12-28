@@ -177,7 +177,7 @@ describe('the "Check your email" screen', { skip: !CHROME && 'Chrome not found' 
     const formRequest = await page.evaluate(() => window.__calls.find((call) => call.path === '/auth/register'));
     assert.ok(!Object.keys(formRequest.body).some((key) => /code/i.test(key)), 'no code is sent');
     assert.equal(await page.$('[data-field="' + 'instructor' + 'Access' + 'Code"]'), null, 'no code field');
-    await waitText(page, 'We sent a 6-digit code to m***@example.test');
+    await waitText(page, 'Enter the 6 digit code we sent to m***@example.test');
     assert.ok((await textOf(page)).includes('Check your email'));
     assert.ok(!(await textOf(page)).includes('approval'), 'no approval step');
 
@@ -263,7 +263,7 @@ describe('the "Check your email" screen', { skip: !CHROME && 'Chrome not found' 
   test('fits a 320 px screen with nothing cut off; "Use a different email" goes back to the form', async () => {
     const { page, errors } = await open('register', routes, { width: 320, height: 720 });
     await registerTeacher(page);
-    await waitText(page, 'We sent a 6-digit code');
+    await waitText(page, 'Enter the 6 digit code');
     const fit = await page.evaluate(() => ({
       overflow: document.documentElement.scrollWidth > window.innerWidth,
       boxes: [...document.querySelectorAll('.verify-email__box')].every((b) => b.getBoundingClientRect().right <= window.innerWidth && b.getBoundingClientRect().height >= 44),
@@ -281,7 +281,7 @@ describe('signing in before the code is typed', { skip: !CHROME && 'Chrome not f
   test('the right password shows the same screen with "Send a new code"; a wrong one just says so', async () => {
     const { page, errors } = await open('login', [
       ['POST', '/auth/login', (body) => (body.password === 'my rice field 2026'
-        ? { status: 403, body: { message: 'Please confirm your email to finish creating your account.', code: 'email_unverified', email: 'm***@example.test', cooldownSeconds: 0 } }
+        ? { status: 403, body: { message: 'Please verify your email first.', code: 'email_unverified', email: 'm***@example.test', cooldownSeconds: 0 } }
         : { status: 401, body: { message: 'Invalid email or password.' } })],
       ['POST', '/auth/resend-verification', RESEND],
       ['POST', '/auth/verify-email', VERIFY],
@@ -290,7 +290,7 @@ describe('signing in before the code is typed', { skip: !CHROME && 'Chrome not f
     await page.type('input[autocomplete="username"]', 'maria@example.test');
     await page.type('input[type="password"]', 'wrong password');
     await page.click('button[type="submit"]');
-    await waitText(page, 'the password is incorrect');
+    await waitText(page, 'Invalid email or password.');
     assert.ok(await page.$('.verify-email') === null, 'nothing revealed for a wrong password');
 
     await page.$eval('input[type="password"]', (el) => { el.value = ''; });
@@ -298,6 +298,8 @@ describe('signing in before the code is typed', { skip: !CHROME && 'Chrome not f
     await page.keyboard.press('Backspace');
     await page.type('input[type="password"]', 'my rice field 2026');
     await page.click('button[type="submit"]');
+    await waitText(page, 'Please verify your email first.');
+    await clickButton(page, 'Send a new code');
     await waitText(page, 'Check your email');
     const send = await buttonLike(page, /^Send a new code$/);
     assert.deepEqual(send, { text: 'Send a new code', disabled: false });

@@ -109,3 +109,133 @@ describe('one account for each email', () => {
     assert.equal(again.body.message, TAKEN);
   });
 });
+
+const saved = (email = 'maria@gmail.com') => ctx.models.User.findOne({ email }).select('+emailVerification').lean();
+const verify = (code, email = 'maria@gmail.com') => call('POST', '/auth/verify-email', { body: { email, code } });
+const resend = (email = 'maria@gmail.com') => call('POST', '/auth/resend-verification', { body: { email } });
+const login = (password = PASSWORD) => call('POST', '/auth/login', { body: { identifier: 'maria@gmail.com', password, role: 'instructor' } });
+const setState = (fields) => ctx.models.User.updateOne({ email: 'maria@gmail.com' }, { $set: Object.fromEntries(Object.entries(fields).map(([k, v]) => [`emailVerification.${k}`, v])) });
+const codeOf = () => mail.codeFor('maria@gmail.com');
+const wrongOf = (code) => String((Number(code) + 1) % 1000000).padStart(6, '0');
+const settings = (on) => ctx.models.SystemSetting.updateOne({ _id: 'system' }, { $set: { requireInstructorApproval: on } }, { upsert: true });
+const past = () => new Date(Date.now() - 61 * 1000);
+const mailsTo = () => mail.sent.filter((m) => m.to?.[0]?.email === 'maria@gmail.com');
+
+describe('the code', () => {
+  test('stored hashed, expires in 10 minutes, counts the tries down and locks after 5', async () => {
+    await register();
+    const state = (await saved()).emailVerification;
+    assert.notEqual(state.codeHash, codeOf());
+    assert.ok(Math.abs(new Date(state.expiresAt) - Date.now() - 10 * 60 * 1000) < 60 * 1000);
+    assert.ok(mailsTo()[0].textContent.includes('expires in 10 minutes'));
+    const wrong = wrongOf(codeOf());
+    assert.equal((await verify(wrong)).body.message, 'That code is not correct. You have 4 tries left.');
+    assert.equal((await verify(wrong)).body.message, 'That code is not correct. You have 3 tries left.');
+    await verify(wrong);
+    assert.equal((await verify(wrong)).body.message, 'That code is not correct. You have 1 try left.');
+    const last = await verify(wrong);
+    assert.equal(last.body.message, 'Too many wrong tries. Send a new code.');
+    assert.equal((await verify(codeOf())).body.code, 'code_locked', 'the right code no longer works');
+  });
+
+  test('an unknown email counts down the same way', async () => {
+    assert.equal((await verify('000000', 'nobody@gmail.com')).body.message, 'That code is not correct. You have 4 tries left.');
+    for (let i = 0; i < 3; i += 1) await verify('000000', 'nobody@gmail.com');
+    assert.equal((await verify('000000', 'nobody@gmail.com')).body.code, 'code_locked');
+  });
+
+  test('an expired code says so and sends nothing by itself', async () => {
+    await register();
+    await setState({ expiresAt: past() });
+    const r = await verify(codeOf());
+    assert.equal(r.body.message, 'This code has expired. Send a new code.');
+    assert.equal(mailsTo().length, 1);
+  });
+
+  test('a new code waits 60 seconds, stops the old one, and at most 5 resends an hour', async () => {
+    await register();
+    const first = codeOf();
+    assert.equal((await resend()).status, 429, 'too soon');
+    for (let i = 0; i < 5; i += 1) {
+      await setState({ lastSentAt: past() });
+      assert.equal((await resend()).status, 200, `resend ${i + 1}`);
+    }
+    await setState({ lastSentAt: past() });
+    assert.equal((await resend()).status, 429, 'the sixth resend');
+    assert.equal(mailsTo().length, 6);
+    if (codeOf() !== first) assert.equal((await verify(first)).status, 400);
+  });
+});
+
+describe('after the code', () => {
+  test('approval on: waits, the admin sees it, and gets a bell; only the right password says so', async () => {
+    await settings(true);
+    await register();
+    const before = await ctx.call('GET', '/admin/instructors', { token: fx.tokens.admin });
+    assert.ok(!before.body.some((p) => p.email === 'maria@gmail.com'), 'not in the queue before the code');
+    const early = await login();
+    assert.equal(early.body.message, 'Please verify your email first.');
+    assert.equal((await login('wrong password 1')).body.message, 'Invalid email or password.');
+    const id = (await saved())._id;
+    assert.equal((await ctx.call('POST', `/admin/instructors/${id}/approve`, { token: fx.tokens.admin })).status, 409);
+
+    const done = await verify(codeOf());
+    assert.equal(done.body.message, 'Your email is verified. Waiting for the program head to approve your account. We will email you when it is done.');
+    assert.equal((await login()).body.message, 'Your email is verified. Your account is waiting for approval.');
+    assert.equal((await login('wrong password 1')).body.message, 'Invalid email or password.');
+    const list = await ctx.call('GET', '/admin/instructors', { token: fx.tokens.admin });
+    assert.ok(list.body.some((p) => p.email === 'maria@gmail.com' && p.status === 'pending'));
+    const overview = await ctx.call('GET', '/admin/dashboard', { token: fx.tokens.admin });
+    assert.equal(overview.body.kpis.pendingApprovals, 1);
+    assert.equal(await ctx.models.Notification.countDocuments({ userId: fx.admin._id, link: '/admin/instructors' }), 1);
+
+    mail.sent.length = 0;
+    assert.equal((await ctx.call('POST', `/admin/instructors/${id}/approve`, { token: fx.tokens.admin })).status, 200);
+    assert.equal(mailsTo().length, 1);
+    assert.ok(mailsTo()[0].textContent.includes('Your AgriCore instructor account was approved. You can log in now.'));
+    assert.ok(!JSON.stringify(mailsTo()[0]).includes(PASSWORD));
+    assert.equal((await login()).status, 200);
+    const actions = (await ctx.models.ActivityLog.find({ entityId: id }).lean()).map((a) => a.action);
+    for (const action of ['register-instructor', 'verify-instructor', 'approve-instructor']) assert.ok(actions.includes(action), action);
+    const log = JSON.stringify(await ctx.models.ActivityLog.find().lean());
+    assert.ok(!log.includes(PASSWORD) && !/\b\d{6}\b/.test(log.replace(/"[0-9a-f]{24}"/g, '')), 'no secrets in the log');
+  });
+
+  test('reject sends the email and removes the request', async () => {
+    await settings(true);
+    await register();
+    await verify(codeOf());
+    mail.sent.length = 0;
+    const id = (await saved())._id;
+    assert.equal((await ctx.call('DELETE', `/admin/instructors/${id}`, { token: fx.tokens.admin })).status, 200);
+    assert.ok(mailsTo()[0].textContent.includes('Your request was not approved. Please contact the program head.'));
+    assert.equal(await accounts('maria@gmail.com'), 0);
+  });
+
+  test('approval off: active right after the code', async () => {
+    await settings(false);
+    await register();
+    const r = await verify(codeOf());
+    assert.ok(r.body.token);
+    assert.equal(r.body.user.status, 'active');
+  });
+});
+
+describe('the cleanup script', () => {
+  test('plans, removes and restores only old unverified sign ups; a second run has nothing', async () => {
+    const { applyRestore, applyUnverifiedCleanup, planRestore, planUnverifiedCleanup } = await import('../scripts/lib/unverifiedCleanupPlan.js');
+    await register();
+    assert.equal((await planUnverifiedCleanup()).users.length, 0, 'not old yet');
+    const later = new Date(Date.now() + 8 * 24 * 60 * 60 * 1000);
+    const plan = await planUnverifiedCleanup(later);
+    assert.equal(plan.users.length, 1);
+    const { EJSON } = (await import('mongoose')).default.mongo.BSON;
+    const backup = EJSON.stringify(plan, { relaxed: false });
+    assert.equal((await applyUnverifiedCleanup(plan)).users, 1);
+    assert.equal((await planUnverifiedCleanup(later)).users.length, 0);
+    await applyRestore(await planRestore(EJSON.parse(backup)));
+    assert.equal(await accounts('maria@gmail.com'), 1);
+    assert.equal((await planRestore(EJSON.parse(backup))).users.length, 0);
+    assert.equal((await login()).body.message, 'Please verify your email first.', 'restored as it was');
+  });
+});

@@ -5,6 +5,10 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { EMAIL_CODE_LENGTH, resendVerification } from '../../services/authService.js';
 import { EMPTY_CODE, fillDigits } from './codeBoxes.js';
 
+/** How long a code works (mirrors VERIFY_CODE_MINUTES on the server). */
+const CODE_SECONDS = 10 * 60;
+const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
 /**
  * "Check your email": the instructor types the 6-digit code sent to their
  * email. Six boxes (number keyboard, one-time-code autofill, pasting the
@@ -29,7 +33,15 @@ export default function VerifyEmailScreen({ email, maskedEmail, cooldownSeconds 
   const [wait, setWait] = useState(cooldownSeconds);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isSending, setIsSending] = useState(false);
+  // Seconds the last code still works. Unknown (null) when no code was sent from this screen.
+  const [left, setLeft] = useState(fromLogin ? null : CODE_SECONDS);
   const boxes = useRef([]);
+
+  useEffect(() => {
+    if (left === null || left <= 0) return undefined;
+    const timer = setTimeout(() => setLeft((s) => (s === null ? s : Math.max(0, s - 1))), 1000);
+    return () => clearTimeout(timer);
+  }, [left]);
 
   useEffect(() => {
     if (wait <= 0) return undefined;
@@ -89,7 +101,8 @@ export default function VerifyEmailScreen({ email, maskedEmail, cooldownSeconds 
       setIsVerifying(false);
       setDigits(EMPTY_CODE);
       setError(err.message);
-      if (err.code === 'code_expired') setWait(err.cooldownSeconds ?? 60);
+      // The code is finished either way, so the timer has nothing to count.
+      if (err.code === 'code_expired' || err.code === 'code_locked') setLeft(null);
       focusBox(0);
     }
   };
@@ -102,6 +115,7 @@ export default function VerifyEmailScreen({ email, maskedEmail, cooldownSeconds 
       const { cooldownSeconds: next } = await resendVerification(email);
       setWait(next);
       setStatus(`We sent a new code to ${maskedEmail}.`);
+      setLeft(CODE_SECONDS);
       setDigits(EMPTY_CODE);
       focusBox(0);
     } catch (err) {
@@ -121,8 +135,8 @@ export default function VerifyEmailScreen({ email, maskedEmail, cooldownSeconds 
       </span>
       <p className="verify-email__lead">
         {fromLogin
-          ? <>Please confirm your email to finish creating your account. Tap <strong>{resendLabel}</strong> and we will send a 6-digit code to <strong>{maskedEmail}</strong>.</>
-          : <>We sent a 6-digit code to <strong>{maskedEmail}</strong>.</>}
+          ? <>Please verify your email first. Tap <strong>{resendLabel}</strong> and we will send a 6 digit code to <strong>{maskedEmail}</strong>.</>
+          : <>Enter the 6 digit code we sent to <strong>{maskedEmail}</strong>.</>}
       </p>
 
       <fieldset className="verify-email__boxes">
@@ -177,7 +191,10 @@ export default function VerifyEmailScreen({ email, maskedEmail, cooldownSeconds 
         </button>
       </div>
       <p className="text-muted verify-email__hint">
-        The code expires in 15 minutes. Check your spam folder if you do not see it.
+        {left === null && 'A code works for 10 minutes. '}
+        {left > 0 && `The code expires in ${clock(left)}. `}
+        {left === 0 && 'This code has expired. Send a new code. '}
+        Check your spam folder if you do not see it.
       </p>
     </form>
   );

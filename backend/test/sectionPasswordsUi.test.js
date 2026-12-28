@@ -331,7 +331,7 @@ describe('the register form, step by step by account type', { skip: !CHROME && '
     await (await field(page, 'Confirm password')).type('my rice field 2026');
     await page.click('.terms-check input');
     await clickButton(page, 'Create account');
-    await waitText(page, 'We sent a 6-digit code to m***@example.test');
+    await waitText(page, 'Enter the 6 digit code we sent to m***@example.test');
     const [call] = await page.evaluate(() => window.__calls.filter((c) => c.path === '/auth/register'));
     assert.equal(call.body.role, 'instructor');
     assert.deepEqual(Object.keys(call.body).filter((key) => /section(Name|Password)|code/i.test(key)), []);

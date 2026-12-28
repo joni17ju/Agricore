@@ -10,18 +10,19 @@ import { assertGoodPassword, passwordContext } from '../utils/passwordCheck.js';
 import { validatePassword } from '../utils/passwordPolicy.js';
 import { accountKeyOf, demoSkipEnabled, loginGuard, tooManyAttemptsMessage } from '../utils/loginGuard.js';
 import { notifyAccountReady, notifyAccountRequest } from '../utils/notify.js';
+import { actorOf, logActivity } from '../utils/contentHistory.js';
 import { queueApprovalEmail } from '../utils/approvalEmail.js';
 import { sectionYearFilter } from '../utils/terms.js';
 import { resolveSectionJoin } from '../utils/sectionPassword.js';
 import { TOO_MANY_TEACHER_REQUESTS, teacherRequestGuard } from '../utils/teacherRequest.js';
-import { awaitingEmailCode, canDeliverCodes, defaultContentEdit, maskEmail, sendVerificationCode } from '../utils/instructorVerification.js';
+import { awaitingEmailCode, canDeliverCodes, codeSendLimitReached, defaultContentEdit, maskEmail, sendVerificationCode } from '../utils/instructorVerification.js';
 import { unverifiedLoginError } from './emailVerification.controller.js';
-import { RESEND_COOLDOWN_SECONDS, sendLimitReached } from '../utils/emailCode.js';
+import { RESEND_COOLDOWN_SECONDS } from '../utils/emailCode.js';
 import { isDisposableEmail, isEmailAddress, normaliseEmail } from '../utils/emailRules.js';
 
 import { registrationOpen } from '../utils/systemSettings.js';
 
-const INSTRUCTOR_WAITING = 'Your account is waiting for approval by the program head.';
+const INSTRUCTOR_WAITING = 'Your email is verified. Your account is waiting for approval.';
 
 const isBlankValue = (value) => value === undefined || value === null || String(value).trim() === '';
 
@@ -342,7 +343,7 @@ async function createTeacher(req, res, email) {
       if (current && !isUnverifiedTeacher(current)) throw emailTaken();
       // The limit on codes stays with the email, so signing up again cannot be used to flood an inbox.
       const sent = current?.emailVerification;
-      if (sendLimitReached(sent, 'sendCount')) throw codedError(429, TOO_MANY_TEACHER_REQUESTS, 'too_many_teacher_requests');
+      if (codeSendLimitReached(sent)) throw codedError(429, TOO_MANY_TEACHER_REQUESTS, 'too_many_teacher_requests');
       if (current) await User.deleteOne({ _id: current._id, emailVerified: false, status: 'pending' }, { session });
 
       const [created] = await User.create([{
@@ -381,6 +382,8 @@ async function createTeacher(req, res, email) {
     await User.deleteOne({ _id: user._id, emailVerified: false });
     throw error;
   }
+
+  await logActivity({ entityType: 'user', entityId: user._id, entityTitle: `${user.firstName} ${user.lastName}`, action: 'register-instructor', actor: actorOf(user), summary: `Instructor sign up: ${user.firstName} ${user.lastName}.` });
 
   res.status(201).json({
     verificationRequired: true,

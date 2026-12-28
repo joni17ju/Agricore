@@ -25,3 +25,17 @@ instructorVerification.test.js, instructorVerificationUi.test.js, registerAccoun
 
 ## Old data
 Pending accounts that still hold a first section request (teacherRequest) keep working: approving one still makes or claims that section.
+
+## How it works now (2026-12-28)
+1. Sign up with name, email and password. No section. Any email domain; throwaway mail services are refused.
+2. A 6 digit code goes to the email: 10 minutes, 5 wrong tries, a new code after 60 seconds, at most 5 resends an hour.
+3. With "Approve instructor accounts" ON, the account waits for the program head (bell, Overview tile, Manage instructors). Approve and Reject send an email. OFF: active right after the code.
+4. Sign ups that never type the code are not in the queue and are removed after 7 days (the server does this every hour).
+
+## Cleanup by hand (from backend, on a clean copy of origin/main)
+```
+node scripts/cleanup-unverified-instructors.js                      # dry run
+node scripts/cleanup-unverified-instructors.js --apply              # backup, then remove
+node scripts/cleanup-unverified-instructors.js --restore backups/<file>          # dry run
+node scripts/cleanup-unverified-instructors.js --restore backups/<file> --apply
+```

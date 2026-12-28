@@ -1,5 +1,5 @@
 import { COLORS, FONT, escapeHtml, renderLayout, siteUrlFrom } from './layout.js';
-import { EXPIRY_MINUTES } from '../utils/emailCode.js';
+import { VERIFY_CODE_MINUTES } from '../utils/instructorVerification.js';
 
 /**
  * The instructor email check: a 6-digit code sent when a teacher registers
@@ -9,7 +9,7 @@ import { EXPIRY_MINUTES } from '../utils/emailCode.js';
 
 export const VERIFICATION_SUBJECT = 'Your AgriCore verification code';
 export const VERIFICATION_PREHEADER = 'Type this code in AgriCore to finish creating your instructor account.';
-const EXPIRY_LINE = `This code expires in ${EXPIRY_MINUTES} minutes.`;
+const expiryLine = () => `This code expires in ${VERIFY_CODE_MINUTES} minutes.`;
 const IGNORE_LINE = 'If you did not create an AgriCore account, you can ignore this email.';
 
 const FOOTER = [
@@ -28,7 +28,7 @@ export function verificationEmailText({ firstName, code }) {
     '',
     `    ${code}`,
     '',
-    EXPIRY_LINE,
+    expiryLine(),
     IGNORE_LINE,
     '',
     FOOTER[0],
@@ -60,7 +60,7 @@ export function verificationEmailHtml({ firstName, code, siteUrl = siteUrlFrom()
 
   <tr>
     <td align="center" style="padding:12px 32px 4px 32px; font-family:${FONT}; font-size:15px; line-height:1.6; color:${COLORS.ink};">
-      ${escapeHtml(EXPIRY_LINE)}
+      ${escapeHtml(expiryLine())}
     </td>
   </tr>
   <tr>

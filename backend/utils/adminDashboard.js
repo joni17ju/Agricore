@@ -37,8 +37,8 @@ export async function buildAdminDashboard({ batch = 'all', now = new Date() } = 
   const [course, students, people, pendingCount, recent] = await Promise.all([
     loadPublishedCourse(),
     countedStudents(sectionIds),
-    User.find({ role: 'instructor', status: { $in: ['active', 'pending'] } }).select('firstName lastName status avatarUrl').sort({ lastName: 1, firstName: 1 }).lean(),
-    User.countDocuments({ role: 'instructor', status: 'pending' }),
+    User.find({ role: 'instructor', status: { $in: ['active', 'pending'] }, $nor: [{ status: 'pending', emailVerified: false }] }).select('firstName lastName status avatarUrl').sort({ lastName: 1, firstName: 1 }).lean(),
+    User.countDocuments({ role: 'instructor', status: 'pending', emailVerified: { $ne: false } }),
     ActivityLog.find().sort({ at: -1 }).limit(12).lean(),
   ]);
   const { rows } = await analyzeClass({ students, sections, course, now });

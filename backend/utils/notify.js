@@ -145,6 +145,26 @@ export async function notifyAccountRequest(student, section) {
 }
 
 
+/** A new instructor verified their email and waits for the program head. */
+export async function notifyInstructorRequest(user) {
+  let admins = [];
+  try {
+    admins = await User.find({ role: 'admin', status: 'active' }).select('_id');
+  } catch (error) {
+    console.error('[notify] could not resolve administrators', error.message);
+  }
+  return create(
+    admins.map((admin) => ({
+      userId: admin._id,
+      type: NOTIFICATION_TYPES.ACCOUNT_REQUEST,
+      title: 'New instructor request',
+      body: `${user.firstName} ${user.lastName} is waiting for your approval.`,
+      link: '/admin/instructors',
+      meta: { instructorId: String(user._id) },
+    })),
+  );
+}
+
 /** A student joined a section that approves students automatically. */
 export function notifyAccountReady(user) {
   return create({

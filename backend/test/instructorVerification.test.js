@@ -142,11 +142,11 @@ describe('registering and typing the code', () => {
     for (let i = 0; i < 5; i += 1) {
       const r = await verify(wrongOf(code));
       assert.equal(r.status, 400);
-      assert.equal(r.body.message, 'That code is not correct.');
+      assert.match(r.body.message, i < 4 ? /^That code is not correct\. You have \d (try|tries) left\.$/ : /^Too many wrong tries\. Send a new code\.$/);
     }
     const r = await verify(code);
     assert.equal(r.status, 400, 'even the right code no longer works');
-    assert.equal(r.body.message, 'That code is not correct.');
+    assert.equal(r.body.message, 'Too many wrong tries. Send a new code.');
     assert.equal((await saved()).emailVerification.codeHash, null);
     // A new code works again.
     await setState({ lastSentAt: new Date(Date.now() - 61000) });
@@ -154,50 +154,50 @@ describe('registering and typing the code', () => {
     assert.equal((await verify(mail.codeFor(EMAIL))).status, 200);
   });
 
-  test('an expired code: a new one is sent with a clear message', async () => {
+  test('an expired code: it says so, and a new one works', async () => {
     await register();
     const old = mail.codeFor(EMAIL);
-    await setState({ expiresAt: new Date(Date.now() - 1000), lastSentAt: new Date(Date.now() - 16 * 60000) });
+    await setState({ expiresAt: new Date(Date.now() - 1000), lastSentAt: new Date(Date.now() - 61000) });
     const r = await verify(old);
     assert.equal(r.status, 400);
-    assert.equal(r.body.message, 'That code has expired. We sent you a new one.');
+    assert.equal(r.body.message, 'This code has expired. Send a new code.');
     assert.equal(r.body.code, 'code_expired');
-    assert.equal(mail.countFor(EMAIL), 2);
-    const fresh = mail.codeFor(EMAIL);
-    assert.equal((await verify(fresh)).status, 200);
+    assert.equal(mail.countFor(EMAIL), 1, 'nothing is sent by itself');
+    assert.equal((await resend()).status, 200);
+    assert.equal((await verify(mail.codeFor(EMAIL))).status, 200);
   });
 
-  test('the code expires in 15 minutes', async () => {
+  test('the code expires in 10 minutes', async () => {
     await register();
     const { expiresAt } = (await saved()).emailVerification;
     const minutes = (new Date(expiresAt).getTime() - Date.now()) / 60000;
-    assert.ok(minutes > 14.5 && minutes <= 15, String(minutes));
+    assert.ok(minutes > 9.5 && minutes <= 10, String(minutes));
   });
 });
 
 describe('resending a code', () => {
-  test('60 second wait between codes, and at most 3 codes in 15 minutes', async () => {
+  test('60 second wait between codes, and at most 5 resends an hour', async () => {
     await register();
     const early = await resend();
     assert.equal(early.status, 429);
     assert.match(early.body.message, /^Please wait \d+ seconds before asking for a new code\.$/);
     assert.ok(Number(early.headers.get('retry-after')) > 50);
 
-    await setState({ lastSentAt: new Date(Date.now() - 61000) });
-    assert.equal((await resend()).status, 200);
-    await setState({ lastSentAt: new Date(Date.now() - 61000) });
-    const third = await resend();
-    assert.deepEqual([third.status, third.body.cooldownSeconds], [200, 60]);
-    assert.equal(mail.countFor(EMAIL), 3);
+    for (let i = 0; i < 5; i += 1) {
+      await setState({ lastSentAt: new Date(Date.now() - 61000) });
+      const r = await resend();
+      assert.deepEqual([r.status, r.body.cooldownSeconds], [200, 60], `resend ${i + 1}`);
+    }
+    assert.equal(mail.countFor(EMAIL), 6);
 
     await setState({ lastSentAt: new Date(Date.now() - 61000) });
-    const fourth = await resend();
-    assert.equal(fourth.status, 429, 'the 4th code in 15 minutes is refused');
-    assert.match(fourth.body.message, /too many times/);
-    assert.equal(mail.countFor(EMAIL), 3);
+    const sixth = await resend();
+    assert.equal(sixth.status, 429, 'the 6th resend in an hour is refused');
+    assert.match(sixth.body.message, /too many times/);
+    assert.equal(mail.countFor(EMAIL), 6);
 
-    // After the 15 minutes a code can be sent again.
-    await setState({ windowStartedAt: new Date(Date.now() - 16 * 60000) });
+    // After the hour a code can be sent again.
+    await setState({ windowStartedAt: new Date(Date.now() - 61 * 60000) });
     assert.equal((await resend()).status, 200);
   });
 
@@ -343,11 +343,11 @@ describe('the email', () => {
     const m = verificationEmail({ firstName: '<b>Ana</b>', code: '042917' });
     assert.equal(m.subject, 'Your AgriCore verification code');
     assert.ok(m.html.includes('042917'));
-    assert.ok(m.html.includes('This code expires in 15 minutes.'));
+    assert.ok(m.html.includes('This code expires in 10 minutes.'));
     assert.ok(m.html.includes('If you did not create an AgriCore account, you can ignore this email.'));
     assert.ok(!m.html.includes('<b>Ana</b>') && m.html.includes('&lt;b&gt;Ana&lt;/b&gt;'));
     assert.match(m.html, /images\/email\//, 'the shared layout with the logos');
-    assert.ok(m.text.includes('042917') && m.text.includes('This code expires in 15 minutes.'));
+    assert.ok(m.text.includes('042917') && m.text.includes('This code expires in 10 minutes.'));
     assert.ok(!/[–—]/.test(m.html + m.text), 'no long dashes');
     await register();
     const sent = mail.sent.at(-1);
@@ -428,7 +428,7 @@ describe('approval of new instructors by the program head', () => {
     assert.equal((await saved()).status, 'pending');
     const login = await call('POST', '/auth/login', { body: { identifier: EMAIL, password: PASSWORD, role: 'instructor' } });
     assert.equal(login.status, 403);
-    assert.equal(login.body.message, 'Your account is waiting for approval by the program head.');
+    assert.equal(login.body.message, 'Your email is verified. Your account is waiting for approval.');
     const person = await ctx.models.User.findOne({ email: EMAIL }).lean();
     // Another instructor cannot approve it.
     assert.equal((await ctx.call('POST', `/admin/instructors/${person._id}/approve`, { token: fx.tokens.teachA, headers: ip() })).status, 403);

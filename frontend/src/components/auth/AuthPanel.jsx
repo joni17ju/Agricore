@@ -74,7 +74,9 @@ export default function AuthPanel({ view, onChangeView, onClose, admin = false }
       ? { title: resetTitle, subtitle: null }
       : admin
         ? { title: 'Administrator Login', subtitle: 'Sign in with your administrator account.' }
-        : HEADINGS[view] ?? HEADINGS[AUTH_VIEWS.LOGIN];
+        : view === AUTH_VIEWS.PENDING && waitingForHead
+          ? { title: 'Waiting for approval', subtitle: null }
+          : HEADINGS[view] ?? HEADINGS[AUTH_VIEWS.LOGIN];
 
   return (
     <div className={`auth-split auth-split--${view}`}>
@@ -150,6 +152,7 @@ export default function AuthPanel({ view, onChangeView, onClose, admin = false }
                   onChangeView(AUTH_VIEWS.READY);
                 }}
                 onPendingApproval={(sectionName) => {
+                  setWaitingForHead(false);
                   setPendingSection(sectionName ?? '');
                   onChangeView(AUTH_VIEWS.PENDING);
                 }}
@@ -237,7 +240,7 @@ export default function AuthPanel({ view, onChangeView, onClose, admin = false }
                 <Icon name="user-check" size={28} />
               </span>
               {waitingForHead ? (
-                <p role="status">Your email is confirmed. Your account is waiting for approval by the program head. You can sign in as soon as it has been approved.</p>
+                <p role="status">Your email is verified. Waiting for the program head to approve your account. We will email you when it is done.</p>
               ) : (
               <p role="status">
                 {pendingSection

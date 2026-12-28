@@ -36,6 +36,8 @@ export default function LoginForm({ onSuccess, onForgotPassword, onEmailUnverifi
     return { identifier: initialIdentifier || saved, password: '' };
   });
   const [error, setError] = useState('');
+  // Set when the password was right but the email is not verified yet.
+  const [unverified, setUnverified] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   /*
@@ -47,6 +49,7 @@ export default function LoginForm({ onSuccess, onForgotPassword, onEmailUnverifi
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
+    setUnverified(null);
     setIsSubmitting(true);
     try {
       // The administrator page sends no role and has no toggle; the server accepts admin accounts there only.
@@ -54,8 +57,7 @@ export default function LoginForm({ onSuccess, onForgotPassword, onEmailUnverifi
     } catch (err) {
       // Right password, but the teacher has not typed their email code yet.
       if (err.code === 'email_unverified' && onEmailUnverified) {
-        onEmailUnverified({ email: form.identifier.trim(), maskedEmail: err.email ?? '' });
-        return;
+        setUnverified({ email: form.identifier.trim(), maskedEmail: err.email ?? '' });
       }
       setError(err.message);
       setIsSubmitting(false);
@@ -89,6 +91,11 @@ export default function LoginForm({ onSuccess, onForgotPassword, onEmailUnverifi
       {error && (
         <div className="form-error" role="alert">
           <Icon name="alert" size={16} /> {error}
+          {unverified && (
+            <button type="button" className="auth-switch__link form-error__link" onClick={() => onEmailUnverified(unverified)}>
+              Send a new code
+            </button>
+          )}
         </div>
       )}
 

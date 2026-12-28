@@ -1,8 +1,10 @@
 import { User } from '../models/index.js';
 import { issueToken } from '../middleware/auth.js';
 import { httpError } from '../utils/http.js';
-import { RESEND_COOLDOWN_SECONDS, codeMatches, isExpired, isWellFormedCode, MAX_VERIFY_ATTEMPTS, nextSendCount } from '../utils/emailCode.js';
-import { awaitingEmailCode, canDeliverCodes, maskEmail, sendAllowance, sendVerificationCode } from '../utils/instructorVerification.js';
+import { RESEND_COOLDOWN_SECONDS, codeMatches, isExpired, isWellFormedCode, MAX_VERIFY_ATTEMPTS } from '../utils/emailCode.js';
+import { awaitingEmailCode, canDeliverCodes, maskEmail, nextCodeSend, sendAllowance, sendVerificationCode } from '../utils/instructorVerification.js';
+import { actorOf, logActivity } from '../utils/contentHistory.js';
+import { notifyInstructorRequest } from '../utils/notify.js';
 import { approveTeacherRequest } from '../utils/teacherRequest.js';
 import { getSystemSettings } from '../utils/systemSettings.js';
 
@@ -15,10 +17,11 @@ import { getSystemSettings } from '../utils/systemSettings.js';
  */
 
 export const WRONG_CODE = 'That code is not correct.';
-export const EXPIRED_SENT = 'That code has expired. We sent you a new one.';
-export const EXPIRED_WAIT = 'That code has expired. Tap Resend code to get a new one.';
+export const wrongWithTries = (left) => `${WRONG_CODE} You have ${left} ${left === 1 ? 'try' : 'tries'} left.`;
+export const EXPIRED = 'This code has expired. Send a new code.';
+export const LOCKED = 'Too many wrong tries. Send a new code.';
 export const CODE_SENT = 'If this email is waiting for a code, we sent a new one.';
-export const WAITING = 'Your email is confirmed. Your account is waiting for approval by the program head.';
+export const WAITING = 'Your email is verified. Waiting for the program head to approve your account. We will email you when it is done.';
 export const WELCOME = 'Welcome to AgriCore! Your email is confirmed and your instructor account is ready.';
 
 const coded = (status, message, code, details) => {
@@ -29,6 +32,11 @@ const coded = (status, message, code, details) => {
 };
 
 const wrongCode = () => coded(400, WRONG_CODE, 'code_wrong');
+/** After the nth wrong try: how many are left, or that the code stopped working. */
+const wrongTry = (tries) => (tries >= MAX_VERIFY_ATTEMPTS
+  ? coded(400, LOCKED, 'code_locked')
+  : coded(400, wrongWithTries(MAX_VERIFY_ATTEMPTS - tries), 'code_wrong'));
+const expired = () => coded(400, EXPIRED, 'code_expired');
 
 const normalise = (email) => String(email ?? '').trim().toLowerCase();
 
@@ -55,7 +63,20 @@ function waitMessage(seconds) {
  */
 const shadow = new Map();
 const SHADOW_MAX = 20000;
-export const resetResendShadow = () => shadow.clear();
+/** Wrong tries for emails with no waiting teacher, so their answers count down like a real one. */
+const shadowTries = new Map();
+export const resetResendShadow = () => {
+  shadow.clear();
+  shadowTries.clear();
+};
+
+function unknownTry(email) {
+  const tries = Math.min((shadowTries.get(email) ?? 0) + 1, MAX_VERIFY_ATTEMPTS);
+  shadowTries.delete(email);
+  shadowTries.set(email, tries);
+  if (shadowTries.size > SHADOW_MAX) shadowTries.delete(shadowTries.keys().next().value);
+  return wrongTry(tries);
+}
 
 /**
  * Turns the account on: makes the first section from the teacher's request
@@ -77,32 +98,30 @@ async function activate(user) {
 export async function verifyEmail(req, res) {
   const { email, code } = req.body ?? {};
   if (!isWellFormedCode(code)) throw wrongCode();
-  const user = await findWaitingTeacher(normalise(email));
-  if (!user) throw wrongCode();
+  const address = normalise(email);
+  const user = await findWaitingTeacher(address);
+  if (!user) throw unknownTry(address);
 
   const state = user.emailVerification;
-  // Out of tries, or no code outstanding: the code stopped working.
-  if (!state?.codeHash || (state.attemptCount ?? 0) >= MAX_VERIFY_ATTEMPTS) throw wrongCode();
-
-  if (isExpired(state.expiresAt)) {
-    const allowance = sendAllowance(state);
-    if (allowance.ok && canDeliverCodes()) {
-      await sendVerificationCode(user);
-      throw coded(400, EXPIRED_SENT, 'code_expired', { cooldownSeconds: RESEND_COOLDOWN_SECONDS });
-    }
-    await User.updateOne({ _id: user._id }, { $set: { 'emailVerification.codeHash': null } });
-    throw coded(400, EXPIRED_WAIT, 'code_expired', { cooldownSeconds: allowance.retryAfter });
-  }
+  // Out of tries: the code stopped working until a new one is sent.
+  if ((state?.attemptCount ?? 0) >= MAX_VERIFY_ATTEMPTS) throw coded(400, LOCKED, 'code_locked');
+  if (!state?.codeHash || isExpired(state.expiresAt)) throw expired();
 
   if (!codeMatches(String(code).trim(), state.codeHash)) {
-    const tries = (state.attemptCount ?? 0) + 1;
-    // The fifth wrong try also clears the code, so it can never be guessed.
-    await User.updateOne(
+    // Counted in one step, so guesses sent together cannot get extra tries.
+    const counted = await User.findOneAndUpdate(
       { _id: user._id },
-      { $set: { 'emailVerification.attemptCount': tries, ...(tries >= MAX_VERIFY_ATTEMPTS ? { 'emailVerification.codeHash': null } : {}) } },
-    );
-    throw wrongCode();
+      { $inc: { 'emailVerification.attemptCount': 1 } },
+      { new: true },
+    ).select('+emailVerification');
+    const tries = counted?.emailVerification?.attemptCount ?? MAX_VERIFY_ATTEMPTS;
+    // The fifth wrong try also clears the code, so it can never be guessed.
+    if (tries >= MAX_VERIFY_ATTEMPTS) await User.updateOne({ _id: user._id }, { $set: { 'emailVerification.codeHash': null } });
+    throw wrongTry(tries);
   }
+
+  const name = `${user.firstName} ${user.lastName}`;
+  await logActivity({ entityType: 'user', entityId: user._id, entityTitle: name, action: 'verify-instructor', actor: actorOf(user), summary: `${name} verified their email.` });
 
   // With approval on, the email check is only the first step: the program head approves next.
   if ((await getSystemSettings()).requireInstructorApproval) {
@@ -110,6 +129,7 @@ export async function verifyEmail(req, res) {
       { _id: user._id },
       { $set: { emailVerified: true, 'emailVerification.codeHash': null, 'emailVerification.expiresAt': null, 'emailVerification.attemptCount': 0, 'emailVerification.verifiedAt': new Date() } },
     );
+    await notifyInstructorRequest(user);
     return res.json({ awaitingApproval: true, message: WAITING, token: null });
   }
   const active = await activate(user);
@@ -130,7 +150,8 @@ export async function resendVerification(req, res) {
       throw coded(429, waitMessage(allowance.retryAfter), 'resend_wait', { retryAfter: allowance.retryAfter });
     }
     shadow.delete(email);
-    shadow.set(email, { ...nextSendCount(state, 'sendCount'), lastSentAt: new Date() });
+    shadow.set(email, { ...nextCodeSend(state), lastSentAt: new Date() });
+    shadowTries.delete(email);
     if (shadow.size > SHADOW_MAX) shadow.delete(shadow.keys().next().value);
     return res.json({ message: CODE_SENT, cooldownSeconds: RESEND_COOLDOWN_SECONDS });
   }
@@ -149,7 +170,7 @@ export async function resendVerification(req, res) {
 export function unverifiedLoginError(user) {
   return coded(
     403,
-    'Please confirm your email to finish creating your account.',
+    'Please verify your email first.',
     'email_unverified',
     { email: maskEmail(user.email), cooldownSeconds: 0 },
   );

@@ -760,6 +760,9 @@ html:has(.landing) {
 .auth-pending .auth-view__actions { justify-content: center; }
 
 /* ── Instructor email code ("Check your email") ── */
+.form-error__link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-2); }
+.form-error:has(.form-error__link) { flex-wrap: wrap; }
+
 .verify-email {
   align-items: center;
   text-align: center;
