@@ -26,8 +26,8 @@ describe('mission lock', { skip: !CHROME && 'no Chrome' }, () => {
     const tab = await page.tab({ width: 360 });
     await tab.waitForSelector('#a .reading-lock');
     const text = await tab.$eval('#a', (el) => el.innerText);
-    assert.match(text, /Read the whole module to unlock/);
-    assert.match(text, /3 of 5 lessons read/);
+    assert.match(text, /Finish all topics of (Module \d+|this module) to unlock\./);
+    assert.match(text, /3 of 5 topics done/);
     assert.equal(await tab.$eval('#a a', (a) => [a.textContent.trim(), a.getAttribute('href')].join(' ')), 'Continue reading /student/lessons/L4');
     assert.equal(await tab.$('#a .reading-lock__icon .icon, #a .reading-lock__icon svg') !== null, true);
     assert.equal(await tab.$('#b a'), null, 'no next lesson, no button');

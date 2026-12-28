@@ -45,7 +45,7 @@ describe('the Missions page', () => {
     assert.equal(missionAction(playing).label, 'Play Level 2');
     assert.equal(missionAction(group(5, S.AVAILABLE, [level(1, S.AVAILABLE)])).label, 'Start');
     assert.equal(missionAction(locked), null);
-    assert.deepEqual(lockReason(locked, all), { text: 'Finish all topics of Module 3 (4 of 5) to unlock.', link: { label: 'Go to Module 3', to: '/student/modules/mod3' } });
+    assert.deepEqual(lockReason(locked, all), { text: 'Finish all topics of Module 3 to unlock.', progress: '4 of 5 topics done', link: { label: 'Go to Module 3', to: '/student/modules/mod3' } });
     assert.equal(lockReason(moduleLocked, all).text, 'Clear Module 3 first to unlock Module 4.');
     assert.equal(bestScore(cleared), 85);
     assert.equal(bestScore(locked), null);

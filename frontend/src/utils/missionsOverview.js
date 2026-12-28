@@ -84,7 +84,8 @@ export function lockReason(group, groups) {
     return { text: `Clear Module ${n - 1} first to unlock Module ${n}.`, link: before ? { label: `Go to Module ${n - 1}`, to: `/student/modules/${before.module._id}` } : null };
   }
   return {
-    text: `Finish all topics of Module ${n} (${group.completedLessons} of ${group.totalLessons}) to unlock.`,
+    text: `Finish all topics of Module ${n} to unlock.`,
+    progress: `${group.completedLessons} of ${group.totalLessons} topics done`,
     link: { label: `Go to Module ${n}`, to: `/student/modules/${group.module._id}` },
   };
 }

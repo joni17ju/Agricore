@@ -126,7 +126,7 @@ export default function ModuleMissionPage() {
         )}
       </section>
 
-      {gated && <ReadingLock reading={reading} />}
+      {gated && <ReadingLock reading={reading} moduleNumber={module.moduleNumber} />}
 
       {!mission.isUnlocked && !gated && (
         <section className="mission-locked anim-fade-up" role="note">

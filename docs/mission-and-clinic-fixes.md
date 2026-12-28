@@ -126,3 +126,14 @@ The task removes this question from the form; the cause is shown in the feedback
 | 3 | 8 (3 cucumber, 2 rice, 2 mango, pepper) | 3 | rice brown spot and mango anthracnose not taught |
 | 4 | 8 (2 tomato, pepper, 2 rice, 2 corn, eggplant) | 3 | sunscald term not taught |
 | 5 | 10 (4 banana, 3 rice, calamansi, corn, mango) | 4 | Sigatoka and citrus canker not taught |
+
+## Unit 2: mission flow check
+
+Checked in code and with `npm run check:mission-gate` (PASS):
+
+- One mission per module: the Missions page and /student/modules/:id/mission show each module's levels as one mission (frontend/src/utils/missionsOverview.js, ModuleMissionPage.jsx).
+- The mission unlocks only after every topic of the module is read: the server gate (backend/utils/missionGate.js, assertModuleRead in startMissionAttempt) and the lock in the app.
+- Levels open in order: the server opens a level only when the level before it is passed (backend/utils/studentCurriculum.js), and the app asks the server again when a level starts.
+- No jumps: the end of a level offers the next level of the same mission, Retry, or Finish module (back to the level map) (levelEndActions in frontend/src/utils/curriculum.js). "Continue to Module N" shows only after the module is cleared. The intro's link to the topic is a way back to read, not a redirect.
+
+Changed: only the lock wording. The Missions card now says "Finish all topics of Module 2 to unlock." with the count beside it ("4 of 6 topics done"), and the mission page lock says the same. No scoring or unlock rule changed.

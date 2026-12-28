@@ -85,7 +85,7 @@ function MissionCard({ group, groups, index }) {
         <Chips group={group} />
         {lock ? (
           <span className="mcard__lock">
-            <span className="mcard__reason"><Icon name="lock" size={14} /> {lock.text}</span>
+            <span className="mcard__reason"><Icon name="lock" size={14} /> {lock.text}{lock.progress && <small className="mcard__progress"> ({lock.progress})</small>}</span>
             {lock.link && <Button variant="secondary" size="sm" to={lock.link.to} className="mcard__go">{lock.link.label}</Button>}
           </span>
         ) : action && (
