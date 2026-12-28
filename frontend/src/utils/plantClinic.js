@@ -28,7 +28,7 @@
  * unsaved draft (the instructor already sees the key there).
  *
  * Answers: { pages: { [plantId]: { status: 'healthy' | 'sick', symptoms: [id],
- *   cause, disease, request, marks: [{ x, y, zoom }], pinned: [tool] } } }
+ *   disease, request, marks: [{ x, y, zoom }], pinned: [tool] } } }
  *   (request 'none' = the student chose None; pinned = the tools whose clue is on the page)
  * Record (server): { uses: { [tool]: n }, seen: { [plantId:tool]: true }, hints, hinted: [plantId], spotHints: [plantId:spotId],
  *   pages: { [plantId]: page } }  (the pages submitted one by one, locked; see submitClinicPage)
@@ -69,7 +69,22 @@ export const CLINIC_DEFAULTS = Object.freeze({
 });
 
 /** Points of a level (they add up to 100). */
-export const CLINIC_POINTS = Object.freeze({ match: 15, cause: 10, disease: 20, status: 10, symptoms: 10, marks: 25, tools: 10 });
+/**
+ * Points of a level (they add up to 100). The old "Likely cause" field (10
+ * points) is gone: its points moved to the disease or problem (20 to 30), so a
+ * level is still out of 100. Older pages that hold a cause still load; the
+ * cause is ignored.
+ */
+export const CLINIC_POINTS = Object.freeze({ match: 15, disease: 30, status: 10, symptoms: 10, marks: 25, tools: 10 });
+
+/** The cause in simple words, for the feedback after a page (e.g. "Bean rust is caused by a fungus."). */
+const CAUSE_WORDS = Object.freeze({ fungus: 'a fungus', oomycete: 'an oomycete (a water mould)', bacterium: 'bacteria', virus: 'a virus', nematode: 'nematodes (tiny worms in the soil)' });
+export function causeLine(diseaseName, cause) {
+  const name = str(diseaseName);
+  if (!name) return '';
+  if (cause === 'abiotic') return `${name} is an abiotic problem: no living thing causes it.`;
+  return CAUSE_WORDS[cause] ? `${name} is caused by ${CAUSE_WORDS[cause]}.` : '';
+}
 
 export const NEUTRAL_CLUE = 'Nothing unusual.';
 const NEUTRAL = {
@@ -173,8 +188,9 @@ export function publicClinic(data) {
     limits: rules.limits,
     hintPenalty: rules.hintPenalty,
     hintsPerLevel: rules.hintsPerLevel,
+    // Kept only for pages opened before the update (their form still lists causes); the new form has no cause.
     causes: CLINIC_CAUSES,
-    symptomOptions: arr(data?.symptomOptions).map((o) => ({ id: str(o?.id), label: str(o?.label) })),
+    symptomOptions: arr(data?.symptomOptions).map((o) => ({ id: str(o?.id), label: str(o?.label), ...(str(o?.meaning) ? { meaning: str(o.meaning) } : {}), kind: o?.kind === 'sign' ? 'sign' : 'symptom' })),
     diseaseOptions: arr(data?.diseaseOptions).map((o) => ({ id: str(o?.id), name: str(o?.name) })),
     // The request card's short field history is context the client tells everyone (not the answer).
     requests: arr(data?.requests).map((q) => ({ id: str(q?.id), from: str(q?.from), role: str(q?.role), avatar: str(q?.avatar), text: str(q?.text), history: str(q?.history) })),
@@ -261,8 +277,8 @@ const cleanMarks = (marks) => arr(marks)
 
 /**
  * Refuses journals that are not finished or not well formed: every client
- * request answered by exactly one page, each with a status, a cause and a
- * disease; only this level's plants and answer ids.
+ * request answered by exactly one page, each with a status and (sick) a
+ * disease or problem; only this level's plants and answer ids.
  */
 export function checkClinicAnswers(data, answers) {
   if (!isObj(answers) || !isObj(answers.pages)) return { ok: false, error: 'The journal is missing.' };
@@ -285,7 +301,7 @@ export function checkClinicAnswers(data, answers) {
       if (!requests.has(page.request)) return { ok: false, error: 'Unknown client request.' };
       if (claimed.has(page.request)) return { ok: false, error: 'Two pages answer the same client request.' };
       claimed.set(page.request, plantId);
-      if (!page.status || (page.status === 'sick' && (!page.cause || !page.disease))) return { ok: false, error: 'Finish every page that answers a client: Healthy or Sick, and for a sick plant the cause and disease.', code: 'unfinished' };
+      if (!page.status || (page.status === 'sick' && !page.disease)) return { ok: false, error: 'Finish every page that answers a client: Healthy or Sick, and for a sick plant the disease or problem.', code: 'unfinished' };
     }
   }
   const missing = [...requests].filter((id) => !claimed.has(id));
@@ -300,8 +316,7 @@ export const NO_REQUEST = 'none';
  * What a journal page still needs before it can be submitted ([] when it is
  * ready). Every page needs Healthy or Sick and a choice in "Match to client
  * request" (a client, or None for a plant no client asked about: extra
- * practice). A sick page also needs the symptoms, the likely cause and the
- * disease. (A client can bring a plant that turns out to be healthy, so a
+ * practice). A sick page also needs the symptoms and the disease or problem. (A client can bring a plant that turns out to be healthy, so a
  * Healthy page can answer a client too.)
  */
 export function pageMissing(page) {
@@ -309,8 +324,7 @@ export function pageMissing(page) {
   const missing = [];
   if (page.status === 'sick') {
     if (!arr(page.symptoms).length) missing.push('the symptoms');
-    if (!page.cause) missing.push('the likely cause');
-    if (!page.disease || page.disease === 'none') missing.push('the disease');
+    if (!page.disease || page.disease === 'none') missing.push('the disease or problem');
   }
   if (typeof page.request !== 'string' || !page.request) missing.push('the client match (a client, or None if no client asked about this plant)');
   return missing;
@@ -325,7 +339,7 @@ export function cleanPage(page) {
   return {
     status: page?.status,
     symptoms: sick ? [...new Set(arr(page.symptoms).map(String))] : [],
-    cause: sick ? str(page.cause) || null : null,
+    ...(sick && str(page?.cause) ? { cause: str(page.cause) } : {}),
     disease: sick ? str(page.disease) || null : 'none',
     request: page?.request && page.request !== NO_REQUEST ? str(page.request) : null,
     marks: cleanMarks(page?.marks),
@@ -337,9 +351,9 @@ export function cleanPage(page) {
 /** The submitted (locked) pages in a server record. */
 export const submittedPages = (record) => (isObj(record?.pages) ? record.pages : {});
 
-/** Two stored pages are the same answer when everything but the format version matches. */
+/** Two stored pages are the same answer when everything but the format version (and an old, unscored cause) matches. */
 const samePage = (a, b) => {
-  const strip = ({ ver: _v, amended: _a, ...rest } = {}) => rest;
+  const strip = ({ ver: _v, amended: _a, cause: _c, ...rest } = {}) => rest;
   return JSON.stringify(strip(a)) === JSON.stringify(strip(b));
 };
 
@@ -386,7 +400,8 @@ export function submitClinicPage(data, record, plantId, page) {
   const missing = pageMissing(page);
   if (missing.length) return fail(`Finish the page first: ${missing.join(', ')}.`, 'page_unfinished');
   if (page.status === 'sick') {
-    if (!CLINIC_CAUSES.some((c) => c.id === page.cause)) return fail('Unknown cause.');
+    // No cause is asked any more; an older browser may still send one (checked, never scored).
+    if (page.cause && !CLINIC_CAUSES.some((c) => c.id === page.cause)) return fail('Unknown cause.');
     if (!arr(data?.diseaseOptions).some((o) => o?.id === page.disease)) return fail('Unknown disease.');
     const symptoms = new Set(arr(data?.symptomOptions).map((o) => o?.id));
     if (!Array.isArray(page.symptoms) || page.symptoms.some((s) => !symptoms.has(s))) return fail('Unknown symptom.');
@@ -464,7 +479,7 @@ export function scoreClinic(data, answers, record) {
     const want = plantById(data, q?.answer?.plantId);
     const pickedId = Object.keys(pages).find((id) => pages[id]?.request === q.id) ?? null;
     const page = pickedId ? pages[pickedId] : {};
-    // The cause and disease are judged for the plant the student matched (diagnosing the wrong plant earns nothing).
+    // The disease is judged for the plant the student matched (diagnosing the wrong plant earns nothing).
     const picked = pickedId ? plantById(data, pickedId) : null;
     const truth = picked && isSick(picked) ? picked.diagnosis : null;
     return {
@@ -472,12 +487,11 @@ export function scoreClinic(data, answers, record) {
       plantId: pickedId,
       rightPlantId: want?.id ?? null,
       match: Boolean(want && pickedId === want.id),
-      cause: Boolean(truth && page.cause === truth.cause),
       disease: Boolean(truth && page.disease === truth.disease),
     };
   });
   const n = Math.max(1, requests.length);
-  const requestPoints = reqResults.reduce((s, r) => s + (r.match ? P.match : 0) + (r.cause ? P.cause : 0) + (r.disease ? P.disease : 0), 0) / n;
+  const requestPoints = reqResults.reduce((s, r) => s + (r.match ? P.match : 0) + (r.disease ? P.disease : 0), 0) / n;
 
   const written = Object.entries(pages).filter(([id, pg]) => plantById(data, id) && (pg?.status === 'healthy' || pg?.status === 'sick'));
   const statusRight = written.filter(([id, pg]) => pg.status === (plantById(data, id).diagnosis?.status ?? 'healthy')).length;
@@ -561,7 +575,7 @@ export function apportion(values, total) {
  * numbers as scoreClinic, no new weights). Every part is a whole number and
  * all parts add up exactly to the score:
  *   - per page: the Healthy or Sick call, and for the page answering a client
- *     the client match, likely cause and disease name (that client's share);
+ *     the client match and the disease or problem (that client's share);
  *   - per client plant: the symptoms ticked, and each hidden symptom circled
  *     (found: its share of the circling points; missed: 0);
  *   - per page: circles on healthy tissue (a small penalty, capped per level);
@@ -591,8 +605,7 @@ function clinicPoints(x) {
   for (const r of x.reqResults) {
     const at = r.plantId ?? r.rightPlantId;
     if (!at) continue;
-    items.push({ row: at, id: 'cause', label: 'Likely cause', exact: r.cause ? P.cause / n : 0, max: P.cause / n, right: r.cause });
-    items.push({ row: at, id: 'disease', label: 'Disease name', exact: r.disease ? P.disease / n : 0, max: P.disease / n, right: r.disease });
+    items.push({ row: at, id: 'disease', label: 'Disease or problem', exact: r.disease ? P.disease / n : 0, max: P.disease / n, right: r.disease });
     items.push({ row: at, id: 'match', label: 'Client match', exact: r.match ? P.match / n : 0, max: P.match / n, right: r.match });
   }
   const perSymptom = x.required ? P.marks / x.required : 0;
@@ -629,7 +642,7 @@ function clinicPoints(x) {
   const wrongIds = Object.keys(x.marksByPlant).filter((id) => x.marksByPlant[id].wrong > 0);
   const penalties = apportion(wrongIds.map((id) => (x.wrongPenalty * x.marksByPlant[id].wrong) / Math.max(1, wrongIds.reduce((s, k) => s + x.marksByPlant[k].wrong, 0))), x.wrongPenalty);
   wrongIds.forEach((id, i) => { row(id).wrongMarks = { count: x.marksByPlant[id].wrong, penalty: penalties[i] }; });
-  const ORDER = ['status', 'symptoms', 'cause', 'disease', 'match'];
+  const ORDER = ['status', 'symptoms', 'disease', 'match'];
   const rows = [...rowOf.values()].map((r) => {
     r.items.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
     const sum = (k) => r.items.reduce((s, it) => s + it[k], 0) + r.symptoms.reduce((s, it) => s + it[k], 0);
@@ -703,8 +716,7 @@ export function reviewClinic(data, answers, marksByPlant = {}) {
       fields.push(
         field('symptoms', 'Symptoms', pg.status === 'sick' ? ticked.map(symptomName).join(', ') || null : null, truthSymptoms.map(symptomName).join(', ') || 'None',
           ticked.length === truthSymptoms.length && ticked.every((s) => truthSymptoms.includes(s))),
-        field('cause', 'Likely cause', pg.cause ? causeName(pg.cause) : null, sickTruth ? causeName(d.cause) : 'None (healthy)', sickTruth ? pg.cause === d.cause : !pg.cause),
-        field('disease', 'Disease', pg.disease && pg.disease !== 'none' ? diseaseName(pg.disease) : null, sickTruth ? diseaseName(d.disease) : 'None (healthy)', sickTruth ? pg.disease === d.disease : (!pg.disease || pg.disease === 'none')),
+        field('disease', 'Disease or problem', pg.disease && pg.disease !== 'none' ? diseaseName(pg.disease) : null, sickTruth ? diseaseName(d.disease) : 'None (healthy)', sickTruth ? pg.disease === d.disease : (!pg.disease || pg.disease === 'none')),
       );
     }
     // The client match: on every page that answers a client, every page of a client's plant, and every sick page.
@@ -720,17 +732,18 @@ export function reviewClinic(data, answers, marksByPlant = {}) {
       rightCount: fields.filter((f) => f.right).length,
       guess,
       request: wanted,
-      answered: { status: pg.status ?? null, cause: pg.cause ? causeName(pg.cause) : null, disease: pg.disease ? diseaseName(pg.disease) : null },
+      answered: { status: pg.status ?? null, disease: pg.disease ? diseaseName(pg.disease) : null },
       correct: {
         status: d.status ?? 'healthy',
         cause: d.status === 'sick' ? causeName(d.cause) : 'None',
+        causeLine: d.status === 'sick' ? causeLine(diseaseName(d.disease), d.cause) : '',
+        lookFor: d.status === 'sick' ? str(p.lookFor) : '',
         disease: d.status === 'sick' ? diseaseName(d.disease) : 'None (healthy)',
         pathogen: str(d.pathogen),
         symptoms: arr(d.symptoms).map(symptomName),
       },
       right: {
         status: pg.status === (d.status ?? 'healthy'),
-        cause: d.status !== 'sick' || pg.cause === d.cause,
         disease: d.status !== 'sick' ? (!pg.disease || pg.disease === 'none') : pg.disease === d.disease,
       },
       symptoms: findingsOf(p).map((f) => {

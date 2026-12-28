@@ -64,12 +64,13 @@ export default function ClinicReview({ breakdown, mission }) {
                   )) : (
                     <>
                       <tr><th scope="row">Status</th><td><Mark ok={r.right.status} /> {r.answered.status ?? 'not written'}</td><td>{r.correct.status}</td></tr>
-                      {r.correct.status === 'sick' && <tr><th scope="row">Cause</th><td><Mark ok={r.right.cause} /> {r.answered.cause ?? 'not written'}</td><td>{r.correct.cause}</td></tr>}
+                      {r.correct.status === 'sick' && r.answered.cause !== undefined && <tr><th scope="row">Cause</th><td><Mark ok={r.right.cause} /> {r.answered.cause ?? 'not written'}</td><td>{r.correct.cause}</td></tr>}
                       {r.correct.status === 'sick' && <tr><th scope="row">Disease</th><td><Mark ok={r.right.disease} /> {r.answered.disease ?? 'not written'}</td><td>{r.correct.disease}</td></tr>}
                     </>
                   )}
                 </tbody>
               </table>
+              {r.correct.causeLine && <p className="pcr-causeline"><strong>{r.correct.causeLine}</strong>{r.correct.lookFor ? <> {r.correct.lookFor}</> : null}</p>}
               {r.correct.pathogen && <p><strong>Cause:</strong> {r.correct.pathogen}</p>}
               {r.correct.symptoms.length > 0 && <p><strong>Symptoms and signs:</strong> {r.correct.symptoms.join(', ')}</p>}
               {plant && r.symptoms.length > 0 && (

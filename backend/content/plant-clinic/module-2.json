@@ -25,63 +25,45 @@
       "symptomOptions": [
         {
           "id": "leaf-spots",
-          "label": "Leaf spots or lesions (dead tissue)"
-        },
-        {
-          "id": "blight",
-          "label": "Blight (large areas die quickly)"
-        },
-        {
-          "id": "wilting",
-          "label": "Wilting (droops although the soil is moist)"
+          "label": "Leaf spots",
+          "meaning": "small patches of dead tissue on the leaf",
+          "kind": "symptom"
         },
         {
           "id": "chlorosis",
-          "label": "Yellowing (chlorosis)"
+          "label": "Yellowing (chlorosis)",
+          "meaning": "green parts of the leaf turn yellow",
+          "kind": "symptom"
+        },
+        {
+          "id": "wilting",
+          "label": "Wilting",
+          "meaning": "the plant droops although the soil is moist",
+          "kind": "symptom"
         },
         {
           "id": "mosaic",
-          "label": "Mosaic or mottled leaves"
-        },
-        {
-          "id": "leaf-curl",
-          "label": "Curled or twisted leaves"
-        },
-        {
-          "id": "stunting",
-          "label": "Stunting (small, short plant)"
+          "label": "Mosaic or mottled leaves",
+          "meaning": "patches of light and dark green",
+          "kind": "symptom"
         },
         {
           "id": "galls",
-          "label": "Galls or swellings"
-        },
-        {
-          "id": "powdery",
-          "label": "Powdery coating (a sign)"
+          "label": "Galls",
+          "meaning": "swellings on the roots or stem",
+          "kind": "symptom"
         },
         {
           "id": "pustules",
-          "label": "Pustules of spores (a sign)"
+          "label": "Pustules",
+          "meaning": "small bumps full of spores",
+          "kind": "sign"
         },
         {
-          "id": "fuzz",
-          "label": "Fuzzy or cottony growth (a sign)"
-        },
-        {
-          "id": "ooze",
-          "label": "Bacterial ooze (a sign)"
-        },
-        {
-          "id": "canker",
-          "label": "Raised, corky spots (cankers)"
-        },
-        {
-          "id": "vascular",
-          "label": "Brown streaks inside the stem"
-        },
-        {
-          "id": "sclerotia",
-          "label": "Hard resting bodies (sclerotia, a sign)"
+          "id": "powdery",
+          "label": "Powdery growth",
+          "meaning": "white powder of the fungus on the leaf",
+          "kind": "sign"
         }
       ],
       "diseaseOptions": [
@@ -98,16 +80,12 @@
           "name": "Powdery mildew"
         },
         {
-          "id": "water-stress",
-          "name": "Water stress (drought)"
-        },
-        {
-          "id": "mosaic-virus",
-          "name": "Mosaic virus"
-        },
-        {
           "id": "rice-blast",
           "name": "Rice blast"
+        },
+        {
+          "id": "water-stress",
+          "name": "Water stress (drought)"
         }
       ],
       "requests": [
@@ -257,7 +235,8 @@
               "w": 192,
               "h": 192
             }
-          }
+          },
+          "lookFor": "Look for round brown spots with a yellow ring, first on the oldest leaves."
         },
         {
           "id": "p4",
@@ -379,7 +358,8 @@
               "w": 192,
               "h": 192
             }
-          }
+          },
+          "lookFor": "Look for small rusty brown bumps under the leaf that leave brown dust on your finger."
         },
         {
           "id": "p5",
@@ -553,64 +533,46 @@
       "wrongMarkPenalty": 2,
       "symptomOptions": [
         {
-          "id": "leaf-spots",
-          "label": "Leaf spots or lesions (dead tissue)"
-        },
-        {
-          "id": "blight",
-          "label": "Blight (large areas die quickly)"
-        },
-        {
           "id": "wilting",
-          "label": "Wilting (droops although the soil is moist)"
+          "label": "Wilting",
+          "meaning": "the plant droops although the soil is moist",
+          "kind": "symptom"
         },
         {
           "id": "chlorosis",
-          "label": "Yellowing (chlorosis)"
-        },
-        {
-          "id": "mosaic",
-          "label": "Mosaic or mottled leaves"
-        },
-        {
-          "id": "leaf-curl",
-          "label": "Curled or twisted leaves"
+          "label": "Yellowing (chlorosis)",
+          "meaning": "green parts of the leaf turn yellow",
+          "kind": "symptom"
         },
         {
           "id": "stunting",
-          "label": "Stunting (small, short plant)"
+          "label": "Stunting",
+          "meaning": "the plant stays small and short",
+          "kind": "symptom"
+        },
+        {
+          "id": "leaf-spots",
+          "label": "Leaf spots",
+          "meaning": "small patches of dead tissue on the leaf",
+          "kind": "symptom"
+        },
+        {
+          "id": "mosaic",
+          "label": "Mosaic or mottled leaves",
+          "meaning": "patches of light and dark green",
+          "kind": "symptom"
         },
         {
           "id": "galls",
-          "label": "Galls or swellings"
-        },
-        {
-          "id": "powdery",
-          "label": "Powdery coating (a sign)"
-        },
-        {
-          "id": "pustules",
-          "label": "Pustules of spores (a sign)"
-        },
-        {
-          "id": "fuzz",
-          "label": "Fuzzy or cottony growth (a sign)"
+          "label": "Galls",
+          "meaning": "swellings on the roots or stem",
+          "kind": "symptom"
         },
         {
           "id": "ooze",
-          "label": "Bacterial ooze (a sign)"
-        },
-        {
-          "id": "canker",
-          "label": "Raised, corky spots (cankers)"
-        },
-        {
-          "id": "vascular",
-          "label": "Brown streaks inside the stem"
-        },
-        {
-          "id": "sclerotia",
-          "label": "Hard resting bodies (sclerotia, a sign)"
+          "label": "Bacterial ooze",
+          "meaning": "a sticky or milky liquid full of bacteria",
+          "kind": "sign"
         }
       ],
       "diseaseOptions": [
@@ -619,32 +581,20 @@
           "name": "Bacterial wilt"
         },
         {
-          "id": "root-knot",
-          "name": "Root-knot nematode"
-        },
-        {
           "id": "zinc-deficiency",
           "name": "Zinc deficiency"
         },
         {
+          "id": "root-knot",
+          "name": "Root-knot nematode"
+        },
+        {
+          "id": "fusarium-wilt",
+          "name": "Fusarium wilt of banana"
+        },
+        {
           "id": "water-stress",
           "name": "Water stress (drought)"
-        },
-        {
-          "id": "mosaic-virus",
-          "name": "Mosaic virus"
-        },
-        {
-          "id": "nitrogen-deficiency",
-          "name": "Nitrogen deficiency"
-        },
-        {
-          "id": "rice-blast",
-          "name": "Rice blast"
-        },
-        {
-          "id": "late-blight",
-          "name": "Late blight"
         }
       ],
       "requests": [
@@ -704,7 +654,6 @@
             "pathogen": "Ralstonia solanacearum, a bacterium",
             "symptoms": [
               "wilting",
-              "vascular",
               "ooze"
             ]
           },
@@ -779,7 +728,8 @@
               "w": 192,
               "h": 192
             }
-          }
+          },
+          "lookFor": "Look for a green plant that droops in moist soil, and milky ooze from the cut stem."
         },
         {
           "id": "p6",
@@ -901,7 +851,8 @@
               "w": 192,
               "h": 192
             }
-          }
+          },
+          "lookFor": "Look for yellow between green veins on young leaves of short plants, the same over a whole area, with no spots or powder."
         },
         {
           "id": "p5",
@@ -1077,63 +1028,39 @@
       "symptomOptions": [
         {
           "id": "leaf-spots",
-          "label": "Leaf spots or lesions (dead tissue)"
-        },
-        {
-          "id": "blight",
-          "label": "Blight (large areas die quickly)"
-        },
-        {
-          "id": "wilting",
-          "label": "Wilting (droops although the soil is moist)"
+          "label": "Leaf spots",
+          "meaning": "small patches of dead tissue on the leaf",
+          "kind": "symptom"
         },
         {
           "id": "chlorosis",
-          "label": "Yellowing (chlorosis)"
-        },
-        {
-          "id": "mosaic",
-          "label": "Mosaic or mottled leaves"
-        },
-        {
-          "id": "leaf-curl",
-          "label": "Curled or twisted leaves"
-        },
-        {
-          "id": "stunting",
-          "label": "Stunting (small, short plant)"
-        },
-        {
-          "id": "galls",
-          "label": "Galls or swellings"
+          "label": "Yellowing (chlorosis)",
+          "meaning": "green parts of the leaf turn yellow",
+          "kind": "symptom"
         },
         {
           "id": "powdery",
-          "label": "Powdery coating (a sign)"
+          "label": "Powdery growth",
+          "meaning": "white powder of the fungus on the leaf",
+          "kind": "sign"
         },
         {
           "id": "pustules",
-          "label": "Pustules of spores (a sign)"
+          "label": "Pustules",
+          "meaning": "small bumps full of spores",
+          "kind": "sign"
         },
         {
           "id": "fuzz",
-          "label": "Fuzzy or cottony growth (a sign)"
-        },
-        {
-          "id": "ooze",
-          "label": "Bacterial ooze (a sign)"
-        },
-        {
-          "id": "canker",
-          "label": "Raised, corky spots (cankers)"
-        },
-        {
-          "id": "vascular",
-          "label": "Brown streaks inside the stem"
+          "label": "Cottony or felty growth",
+          "meaning": "threads of the pathogen (mycelium) on the plant",
+          "kind": "sign"
         },
         {
           "id": "sclerotia",
-          "label": "Hard resting bodies (sclerotia, a sign)"
+          "label": "Sclerotia",
+          "meaning": "hard resting bodies of a fungus",
+          "kind": "sign"
         }
       ],
       "diseaseOptions": [
@@ -1142,32 +1069,20 @@
           "name": "Powdery mildew"
         },
         {
-          "id": "rice-brown-spot",
-          "name": "Rice brown spot"
+          "id": "corn-rust",
+          "name": "Corn rust"
         },
         {
-          "id": "anthracnose",
-          "name": "Mango anthracnose"
+          "id": "bean-rust",
+          "name": "Bean rust"
+        },
+        {
+          "id": "late-blight",
+          "name": "Late blight"
         },
         {
           "id": "rice-blast",
           "name": "Rice blast"
-        },
-        {
-          "id": "mosaic-virus",
-          "name": "Mosaic virus"
-        },
-        {
-          "id": "bacterial-wilt",
-          "name": "Bacterial wilt"
-        },
-        {
-          "id": "sigatoka",
-          "name": "Banana leaf spot (Sigatoka)"
-        },
-        {
-          "id": "corn-rust",
-          "name": "Corn rust"
         }
       ],
       "requests": [
@@ -1328,7 +1243,8 @@
               "w": 192,
               "h": 192
             }
-          }
+          },
+          "lookFor": "Look for white powder on top of the leaves that rubs off."
         },
         {
           "id": "p11",
@@ -1434,7 +1350,8 @@
               "w": 192,
               "h": 192
             }
-          }
+          },
+          "lookFor": "Look for raised rusty brown bumps on both sides of the leaf."
         },
         {
           "id": "p5",
@@ -1609,64 +1526,46 @@
       "wrongMarkPenalty": 2,
       "symptomOptions": [
         {
-          "id": "leaf-spots",
-          "label": "Leaf spots or lesions (dead tissue)"
-        },
-        {
           "id": "blight",
-          "label": "Blight (large areas die quickly)"
+          "label": "Blight",
+          "meaning": "large parts of the leaves die and turn brown fast",
+          "kind": "symptom"
         },
         {
-          "id": "wilting",
-          "label": "Wilting (droops although the soil is moist)"
+          "id": "leaf-spots",
+          "label": "Leaf spots",
+          "meaning": "small patches of dead tissue on the leaf",
+          "kind": "symptom"
         },
         {
           "id": "chlorosis",
-          "label": "Yellowing (chlorosis)"
+          "label": "Yellowing (chlorosis)",
+          "meaning": "green parts of the leaf turn yellow",
+          "kind": "symptom"
         },
         {
-          "id": "mosaic",
-          "label": "Mosaic or mottled leaves"
-        },
-        {
-          "id": "leaf-curl",
-          "label": "Curled or twisted leaves"
-        },
-        {
-          "id": "stunting",
-          "label": "Stunting (small, short plant)"
-        },
-        {
-          "id": "galls",
-          "label": "Galls or swellings"
-        },
-        {
-          "id": "powdery",
-          "label": "Powdery coating (a sign)"
-        },
-        {
-          "id": "pustules",
-          "label": "Pustules of spores (a sign)"
+          "id": "wilting",
+          "label": "Wilting",
+          "meaning": "the plant droops although the soil is moist",
+          "kind": "symptom"
         },
         {
           "id": "fuzz",
-          "label": "Fuzzy or cottony growth (a sign)"
+          "label": "Cottony or felty growth",
+          "meaning": "threads of the pathogen (mycelium) on the plant",
+          "kind": "sign"
         },
         {
           "id": "ooze",
-          "label": "Bacterial ooze (a sign)"
+          "label": "Bacterial ooze",
+          "meaning": "a sticky or milky liquid full of bacteria",
+          "kind": "sign"
         },
         {
-          "id": "canker",
-          "label": "Raised, corky spots (cankers)"
-        },
-        {
-          "id": "vascular",
-          "label": "Brown streaks inside the stem"
-        },
-        {
-          "id": "sclerotia",
-          "label": "Hard resting bodies (sclerotia, a sign)"
+          "id": "pustules",
+          "label": "Pustules",
+          "meaning": "small bumps full of spores",
+          "kind": "sign"
         }
       ],
       "diseaseOptions": [
@@ -1676,31 +1575,19 @@
         },
         {
           "id": "bacterial-leaf-blight",
-          "name": "Bacterial leaf blight of rice"
+          "name": "Bacterial blight of rice"
         },
         {
           "id": "sunscald",
-          "name": "Sunscald (sun and heat injury)"
-        },
-        {
-          "id": "corn-rust",
-          "name": "Corn rust"
-        },
-        {
-          "id": "rice-blast",
-          "name": "Rice blast"
-        },
-        {
-          "id": "bacterial-wilt",
-          "name": "Bacterial wilt"
-        },
-        {
-          "id": "zinc-deficiency",
-          "name": "Zinc deficiency"
+          "name": "Extreme heat injury"
         },
         {
           "id": "powdery-mildew",
           "name": "Powdery mildew"
+        },
+        {
+          "id": "rice-blast",
+          "name": "Rice blast"
         }
       ],
       "requests": [
@@ -1889,7 +1776,8 @@
               "w": 192,
               "h": 192
             }
-          }
+          },
+          "lookFor": "Look for large dark patches that grow fast, with white fuzz at their edge on cool, wet mornings."
         },
         {
           "id": "p4",
@@ -1998,7 +1886,8 @@
               "w": 192,
               "h": 192
             }
-          }
+          },
+          "lookFor": "Look for yellow-white stripes from the leaf tip with wavy edges, and sticky drops in the morning."
         },
         {
           "id": "p3",
@@ -2031,7 +1920,7 @@
             },
             "notes": "The seedlings were moved from a shaded nursery into full sun during a hot, dry week. Two days later only the leaves facing the afternoon sun were pale; leaves underneath are green, and nothing has spread since."
           },
-          "why": "Damage that appears suddenly, only on the side facing the sun, right after a move into strong sun and heat, with no pathogen and no spread, points to an abiotic cause: sunscald.",
+          "why": "Damage that appears suddenly, only on the side facing the sun, right after a move into strong sun and heat, with no pathogen and no spread, points to an abiotic cause: extreme heat injury.",
           "tip": "Harden seedlings off slowly before full sun, give light shade in very hot weeks, and water well.",
           "photos": {
             "credits": [
@@ -2093,7 +1982,8 @@
               "w": 192,
               "h": 192
             }
-          }
+          },
+          "lookFor": "Look for pale, papery leaves only on the side that faces the sun, with no spots and no spread."
         },
         {
           "id": "p8",
@@ -2191,102 +2081,68 @@
       "wrongMarkPenalty": 2,
       "symptomOptions": [
         {
-          "id": "leaf-spots",
-          "label": "Leaf spots or lesions (dead tissue)"
-        },
-        {
-          "id": "blight",
-          "label": "Blight (large areas die quickly)"
+          "id": "chlorosis",
+          "label": "Yellowing (chlorosis)",
+          "meaning": "green parts of the leaf turn yellow",
+          "kind": "symptom"
         },
         {
           "id": "wilting",
-          "label": "Wilting (droops although the soil is moist)"
+          "label": "Wilting",
+          "meaning": "the plant droops although the soil is moist",
+          "kind": "symptom"
         },
         {
-          "id": "chlorosis",
-          "label": "Yellowing (chlorosis)"
+          "id": "blight",
+          "label": "Blight",
+          "meaning": "large parts of the leaves die and turn brown fast",
+          "kind": "symptom"
         },
         {
-          "id": "mosaic",
-          "label": "Mosaic or mottled leaves"
-        },
-        {
-          "id": "leaf-curl",
-          "label": "Curled or twisted leaves"
+          "id": "leaf-spots",
+          "label": "Leaf spots",
+          "meaning": "small patches of dead tissue on the leaf",
+          "kind": "symptom"
         },
         {
           "id": "stunting",
-          "label": "Stunting (small, short plant)"
+          "label": "Stunting",
+          "meaning": "the plant stays small and short",
+          "kind": "symptom"
         },
         {
           "id": "galls",
-          "label": "Galls or swellings"
-        },
-        {
-          "id": "powdery",
-          "label": "Powdery coating (a sign)"
-        },
-        {
-          "id": "pustules",
-          "label": "Pustules of spores (a sign)"
-        },
-        {
-          "id": "fuzz",
-          "label": "Fuzzy or cottony growth (a sign)"
+          "label": "Galls",
+          "meaning": "swellings on the roots or stem",
+          "kind": "symptom"
         },
         {
           "id": "ooze",
-          "label": "Bacterial ooze (a sign)"
-        },
-        {
-          "id": "canker",
-          "label": "Raised, corky spots (cankers)"
-        },
-        {
-          "id": "vascular",
-          "label": "Brown streaks inside the stem"
-        },
-        {
-          "id": "sclerotia",
-          "label": "Hard resting bodies (sclerotia, a sign)"
+          "label": "Bacterial ooze",
+          "meaning": "a sticky or milky liquid full of bacteria",
+          "kind": "sign"
         }
       ],
       "diseaseOptions": [
         {
           "id": "fusarium-wilt",
-          "name": "Fusarium wilt of banana (Panama disease)"
+          "name": "Fusarium wilt of banana"
         },
         {
           "id": "bacterial-leaf-blight",
-          "name": "Bacterial leaf blight of rice"
-        },
-        {
-          "id": "rice-blast",
-          "name": "Rice blast"
-        },
-        {
-          "id": "sigatoka",
-          "name": "Banana leaf spot (Sigatoka)"
-        },
-        {
-          "id": "water-stress",
-          "name": "Water stress (drought)"
+          "name": "Bacterial blight of rice"
         },
         {
           "id": "bacterial-wilt",
           "name": "Bacterial wilt"
         },
         {
-          "id": "citrus-canker",
-          "name": "Citrus canker"
+          "id": "rice-blast",
+          "name": "Rice blast"
         },
         {
-          "id": "zinc-deficiency",
-          "name": "Zinc deficiency"
-        },
-        {
-          "id": "nitrogen-deficiency",
-          "name": "Nitrogen deficiency"
+          "id": "water-stress",
+          "name": "Water stress (drought)"
         }
       ],
       "requests": [
@@ -2358,8 +2214,7 @@
             "pathogen": "Fusarium oxysporum f. sp. cubense Tropical Race 4, a fungus",
             "symptoms": [
               "chlorosis",
-              "wilting",
-              "vascular"
+              "wilting"
             ]
           },
           "findings": [
@@ -2442,7 +2297,8 @@
               "w": 192,
               "h": 192
             }
-          }
+          },
+          "lookFor": "Look for yellow old leaves that hang down, and brown streaks inside the trunk."
         },
         {
           "id": "p4",
@@ -2565,7 +2421,8 @@
               "w": 192,
               "h": 192
             }
-          }
+          },
+          "lookFor": "Look for yellow-white stripes from the leaf tip with wavy edges, and sticky drops in the morning."
         },
         {
           "id": "p9",

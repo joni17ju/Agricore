@@ -4,6 +4,23 @@ import { CharacterBadge } from '../scenario/Characters.jsx';
 import { NO_REQUEST, pageMissing } from '../../../utils/plantClinic.js';
 import { LeafPhoto, PlantThumb, leafShot } from './clinicArt.jsx';
 
+/** The symptom choices in two groups, as the lessons teach them. */
+const SYMPTOM_KINDS = [['symptom', 'Symptoms (changes in the plant)'], ['sign', 'Signs (the pathogen itself)']];
+
+/**
+ * A hand drawn pencil tick (graphite gray, round ends, a slightly uneven
+ * double stroke). It draws itself in 200 ms when checked; no motion when
+ * reduced motion is on (clinic.css).
+ */
+export function PencilTick() {
+  return (
+    <svg className="pc-tick" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+      <path className="pc-tick__lead" pathLength="1" d="M3.8 12.9c1.4 1.1 2.9 2.7 4.3 4.9.3.5.7.5 1 0 2.6-5.1 6.3-9.6 11.2-13.3" />
+      <path className="pc-tick__grain" pathLength="1" d="M4.6 12.2c1.5 1.3 2.8 3 4 5 2.8-5.3 6.6-9.6 11-12.6" />
+    </svg>
+  );
+}
+
 /** A plant's journal photo: its square thumbnail, or (older levels) its own cut-out photo. */
 export const thumbOf = (p) => p?.thumb ?? (p?.plantPhoto ? { src: p.plantPhoto.small || p.plantPhoto.src } : null);
 
@@ -142,7 +159,7 @@ function FormPage({ data, plant, page, pages, set, locked, result, lockedRequest
         <div className="pc-seg" role="radiogroup">
           {['healthy', 'sick'].map((v) => (
             <label key={v} className={`pc-seg__opt ${page.status === v ? 'is-on' : ''}`}>
-              <input type="radio" name={`st-${plant.id}`} value={v} checked={page.status === v} onChange={() => set(v === 'healthy' ? { status: v, cause: undefined, disease: 'none', symptoms: [], request: undefined } : { status: v, disease: page.disease === 'none' ? undefined : page.disease })} />
+              <input type="radio" name={`st-${plant.id}`} value={v} checked={page.status === v} onChange={() => set(v === 'healthy' ? { status: v, disease: 'none', symptoms: [], request: undefined } : { status: v, disease: page.disease === 'none' ? undefined : page.disease })} />
               <span className="pc-hand">{v === 'healthy' ? 'Healthy' : 'Sick'}</span>
             </label>
           ))}
@@ -152,25 +169,31 @@ function FormPage({ data, plant, page, pages, set, locked, result, lockedRequest
         <>
           <fieldset className="pc-field" disabled={locked} data-tour="journal-symptoms">
             <legend>Symptoms and signs <Verdict f={f('symptoms')} pt={p('symptoms')} /></legend>
-            <div className="pc-checks">
-              {data.symptomOptions.map((o) => {
-                const on = (page.symptoms ?? []).includes(o.id);
-                return (
-                  <label key={o.id} className={`pc-check ${on ? 'is-on' : ''}`}>
-                    <input type="checkbox" checked={on} onChange={() => set({ symptoms: on ? page.symptoms.filter((x) => x !== o.id) : [...(page.symptoms ?? []), o.id] })} />
-                    <span>{o.label}</span>
-                  </label>
-                );
-              })}
-            </div>
+            {SYMPTOM_KINDS.map(([kind, title]) => {
+              const opts = data.symptomOptions.filter((o) => (o.kind === 'sign' ? 'sign' : 'symptom') === kind);
+              if (!opts.length) return null;
+              return (
+                <div key={kind} className="pc-checkgroup">
+                  <p className="pc-checkgroup__title">{title}</p>
+                  <div className="pc-checks">
+                    {opts.map((o) => {
+                      const on = (page.symptoms ?? []).includes(o.id);
+                      return (
+                        <label key={o.id} className={`pc-check ${on ? 'is-on' : ''}`}>
+                          <input type="checkbox" className="pc-check__input" checked={on} onChange={() => set({ symptoms: on ? page.symptoms.filter((x) => x !== o.id) : [...(page.symptoms ?? []), o.id] })} />
+                          <span className="pc-check__box" aria-hidden="true"><PencilTick /></span>
+                          <span className="pc-check__text">
+                            <span className="pc-check__term">{o.label}</span>
+                            {o.meaning && <span className="pc-check__meaning"> ({o.meaning})</span>}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
           </fieldset>
-          <label className="pc-select">
-            <span>Likely cause <Verdict f={f('cause')} pt={p('cause')} /></span>
-            <select value={page.cause ?? ''} onChange={(e) => set({ cause: e.target.value || undefined })} disabled={locked}>
-              <option value="">Choose…</option>
-              {data.causes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          </label>
           <label className="pc-select">
             <span>Disease or problem <Verdict f={f('disease')} pt={p('disease')} /></span>
             <select value={page.disease ?? ''} onChange={(e) => set({ disease: e.target.value || undefined })} disabled={locked}>
@@ -209,6 +232,7 @@ function FormPage({ data, plant, page, pages, set, locked, result, lockedRequest
           <ul>{hidden.map((x) => <li key={x.id}><strong>{x.label}</strong> <Verdict f={x} pt={p(x.id)} /></li>)}</ul>
         </div>
       )}
+      {result?.correct?.causeLine && <p className="pc-causeline"><strong>{result.correct.causeLine}</strong>{result.correct.lookFor ? <> {result.correct.lookFor}</> : null}</p>}
       {result && result.fields.some((x) => !x.right) && result.why && <p className="pc-why"><strong>Why?</strong> {result.why}</p>}
       {result?.guess && (
         <p className="pc-guess-note">

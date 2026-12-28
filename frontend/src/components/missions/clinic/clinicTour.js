@@ -62,7 +62,6 @@ export function practiceAnswers(data) {
   return {
     status: 'sick',
     symptoms: [data?.symptomOptions?.[0]?.id].filter(Boolean),
-    cause: 'fungus',
     disease: data?.diseaseOptions?.[0]?.id,
     request: PRACTICE_REQUEST.id,
   };
@@ -151,12 +150,12 @@ export function buildClinicTour({ level, data, mode }) {
     {
       // The form sits lower on the page: scroll it into view inside the journal first.
       id: 'journal', target: () => inView('[data-tour="journal-status"]'), title: 'The diagnosis page', before: (c) => c.openBook(PRACTICE_ID),
-      text: 'On the right page decide: healthy or sick? For a sick plant you then tick the symptoms, choose the likely cause (fungus, bacterium, virus, nematode or abiotic), pick the disease and match the page to a client.',
+      text: 'On the right page decide: healthy or sick? For a sick plant you then tick the symptoms and signs, pick the disease or problem and match the page to a client.',
       wait: { prompt: 'Pick Sick for the practice tomato.', done: (c) => c.status(PRACTICE_ID) === 'sick', showMe: (c) => c.setStatus(PRACTICE_ID, 'sick') },
     },
     {
       id: 'fill', target: () => inView('[data-tour="journal-match"]'), title: 'Fill the page', before: (c) => c.openBook(PRACTICE_ID),
-      text: 'Tick a symptom, choose the cause and the disease, and match the page to the Practice client. The footer of the page says what is still needed.',
+      text: 'Tick a symptom, pick the disease or problem, and match the page to the Practice client. The footer of the page says what is still needed.',
       wait: { prompt: 'Finish the practice page.', done: (c) => c.ready(PRACTICE_ID), showMe: (c) => c.fillPractice() },
     },
     {
@@ -173,7 +172,7 @@ export function buildClinicTour({ level, data, mode }) {
       text: 'When the last client is crossed out, the level finishes by itself and your results appear: your score, a badge like "4 of 5 correct" for every plant, a check or a cross beside each answer with the correct answers, a Guess tag where no clue was pinned, and tips to improve. Close them any time and reopen them from Results at the top.',
     },
     { id: 'hint', target: 'tool-hint', before: (c) => { c.closeBook(); if (c.menu) c.openMenu(); }, title: 'Hints', text: `Stuck? A hint highlights a plant worth examining. Each hint costs ${data?.hintPenalty ?? 5} points.` },
-    { id: 'score', target: null, before: (c) => c.closeMenu?.(), title: 'How you pass', text: 'Your score is out of 100: the right plant, cause and disease for each client, the symptoms you circled and ticked, healthy or sick calls, and using tools wisely. Score 70% or more to pass. The practice plant and the practice client now leave. Good luck!' },
+    { id: 'score', target: null, before: (c) => c.closeMenu?.(), title: 'How you pass', text: 'Your score is out of 100: the right plant and disease or problem for each client, the symptoms you circled and ticked, healthy or sick calls, and using tools wisely. Score 70% or more to pass. The practice plant and the practice client now leave. Good luck!' },
   ].filter((s) => !s.when || s.when());
   if (mode === 'full') return all;
   const fresh = all.filter((s) => s.since === level);

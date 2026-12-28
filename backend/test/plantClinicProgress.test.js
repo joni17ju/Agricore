@@ -71,7 +71,7 @@ describe('Plant Clinic: the shared rule for answered clients', () => {
   test('a Healthy page counts, a wrong page counts, a page for no client does not', () => {
     const [q1, q2] = L1.requests;
     const healthy = { status: 'healthy', request: q1.id };
-    const wrong = { status: 'sick', cause: 'virus', disease: 'mosaic-virus', symptoms: ['x'], request: q2.id };
+    const wrong = { status: 'sick', disease: 'powdery-mildew', symptoms: ['x'], request: q2.id };
     assert.deepEqual(clinicProgress(L1, { p1: healthy }), { answered: { [q1.id]: 'p1' }, count: 1, total: 2, done: false });
     assert.equal(clinicProgress(L1, { p1: healthy, p4: wrong }).done, true, 'any answer counts');
     assert.equal(clinicProgress(L1, { p2: { status: 'healthy', request: null }, p3: { status: 'sick', request: 'none' } }).count, 0, 'extra practice does not count');
@@ -165,9 +165,9 @@ describe('Plant Clinic: counting on the server, older attempts, XP recorded', ()
     const done = await finish(id);
     assert.equal(done.status, 201, JSON.stringify(done.body));
     const req1 = done.body.breakdown.requests.find((x) => x.requestId === q1.id);
-    assert.deepEqual([req1.match, req1.cause, req1.disease], [true, false, false], 'the right plant, called healthy: the match counts, the diagnosis does not');
+    assert.deepEqual([req1.match, req1.disease], [true, false], 'the right plant, called healthy: the match counts, the diagnosis does not');
     const row1 = done.body.breakdown.points.rows.find((x) => x.plantId === 'p1');
-    assert.deepEqual(row1.items.map((x) => x.id), ['status', 'symptoms', 'cause', 'disease', 'match']);
+    assert.deepEqual(row1.items.map((x) => x.id), ['status', 'symptoms', 'disease', 'match']);
     const pts = done.body.breakdown.points;
     assert.equal(pts.rows.reduce((s, x) => s + x.earned, 0) + pts.level.tools.earned + pts.level.marksFlat - pts.level.hints.penalty, done.body.score);
   });

@@ -752,6 +752,68 @@ async function checkClinicCard(tab, width, height) {
   return out;
 }
 
+/**
+ * Plant Clinic, each level (Module 2): 4 plants on the shelf in equal photo
+ * frames with no sideways scroll; the current request stays on screen once a
+ * plant is picked; the diagnosis page: Sick, 5 to 7 symptom and sign choices
+ * with pencil ticks, 4 to 5 diseases or problems, and no "Likely cause". The
+ * general rules run again on the filled page (it is the screenshot).
+ */
+async function checkClinicForm(tab, width, height) {
+  const out = [];
+  const clickText = (re) => tab.evaluate((src) => { const b = [...document.querySelectorAll('button')].find((x) => new RegExp(src, 'i').test(x.innerText.trim())); b?.click(); return Boolean(b); }, re.source);
+  await clickText(/^skip tutorial$/);
+  await wait(500);
+  const shelf = await tab.evaluate(() => {
+    const frames = [...document.querySelectorAll('.pc-shelfplant:not([data-tour]) .pc-shelfphoto')].map((el) => el.getBoundingClientRect());
+    const strip = document.querySelector('.pc-shelves');
+    return { n: frames.length, w: frames.map((r) => r.width), h: frames.map((r) => r.height), loaded: [...document.querySelectorAll('.pc-shelfphoto img')].every((i) => i.complete && i.naturalWidth > 0), sideways: strip ? strip.scrollWidth > strip.clientWidth + 1 : false };
+  });
+  if (shelf.n !== 4) out.push({ check: 'clinic-shelf', detail: `${shelf.n} plants on the shelf (want 4)` });
+  if (Math.max(...shelf.w) - Math.min(...shelf.w) > 1 || Math.max(...shelf.h) - Math.min(...shelf.h) > 1 || shelf.w.some((w, i) => Math.abs(w - shelf.h[i]) > 1)) out.push({ check: 'clinic-shelf', detail: `the photo frames differ (${shelf.w.map(Math.round).join(', ')} wide)` });
+  if (shelf.w.some((w) => w < 60)) out.push({ check: 'clinic-shelf', detail: `a photo frame is under 60 px (${Math.round(Math.min(...shelf.w))})` });
+  if (!shelf.loaded) out.push({ check: 'clinic-shelf', detail: 'a shelf photo did not load' });
+  if (shelf.sideways) out.push({ check: 'clinic-shelf', detail: 'the 4 plants do not fit the shelf width (it scrolls sideways)' });
+  await tab.evaluate(() => document.querySelector('.pc-shelfplant:not([data-tour])')?.click());
+  await wait(600);
+  const req = await tab.evaluate(() => {
+    const el = [...document.querySelectorAll('.pc-pinreq, .pc-dockbtn.has-req, [data-tour="notifications"]')].find((x) => { const r = x.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= innerHeight + 1; });
+    return el ? el.innerText.trim().length : 0;
+  });
+  if (req < 20) out.push({ check: 'clinic-request', detail: 'the current request is not on screen while a plant is examined' });
+  // A clue from the zoom scope gives the plant its journal page; then Sick, and two symptoms ticked.
+  await tab.evaluate(() => document.querySelector('[data-tour="tool-scope"]')?.click());
+  await tab.waitForSelector('.ii__view .ii__img', { timeout: 8000 }).catch(() => null);
+  await wait(500);
+  await clickText(/^Add to journal/);
+  await wait(1400);
+  await tab.evaluate(() => { const b = document.querySelector('.pc-dockbtn[data-journal-target], .pc-book-closed, [data-tour="book"]'); if (b && !document.querySelector('.pc-page--right')) b.click(); });
+  await wait(800);
+  await tab.evaluate(() => [...document.querySelectorAll('.pc-page--right input[value="sick"]')].find((i) => i.getBoundingClientRect().width > 0 || i.closest('label')?.getBoundingClientRect().width > 0)?.click());
+  await wait(400);
+  await tab.evaluate(() => { [...document.querySelectorAll('.pc-check__input')].slice(0, 2).forEach((i) => i.click()); document.querySelector('.pc-checks')?.scrollIntoView({ block: 'center' }); });
+  await wait(700);
+  const form = await tab.evaluate(() => ({
+    checks: document.querySelectorAll('.pc-check').length,
+    on: [...document.querySelectorAll('.pc-check__input')].filter((i) => i.checked).length,
+    ticks: [...document.querySelectorAll('.pc-check.is-on .pc-tick path')].map((p) => getComputedStyle(p).strokeDashoffset),
+    diseases: Math.max(0, (document.querySelector('.pc-page--right .pc-select select')?.options.length ?? 1) - 1),
+    cause: /Likely cause/i.test(document.body.innerText),
+    meaning: document.querySelectorAll('.pc-check__meaning').length,
+    groups: [...document.querySelectorAll('.pc-checkgroup__title')].map((t) => t.textContent),
+  }));
+  if (!form.checks) out.push({ check: 'clinic-form', detail: 'the symptom list did not open' });
+  else {
+    if (form.checks < 5 || form.checks > 7) out.push({ check: 'clinic-form', detail: `${form.checks} symptom choices (want 5 to 7)` });
+    if (form.meaning !== form.checks) out.push({ check: 'clinic-form', detail: 'a symptom choice has no plain meaning' });
+    if (form.on !== 2 || form.ticks.length !== 4 || form.ticks.some((v) => parseFloat(v) > 0.01)) out.push({ check: 'clinic-form', detail: `the pencil ticks did not draw (${form.on} checked, offsets ${form.ticks.join(', ')})` });
+    if (form.diseases < 4 || form.diseases > 5) out.push({ check: 'clinic-form', detail: `${form.diseases} diseases or problems (want 4 to 5)` });
+  }
+  if (form.cause) out.push({ check: 'clinic-form', detail: 'Likely cause is still on screen' });
+  for (const f of await tab.evaluate(`(${CHECKS})()`)) out.push({ check: f.check, detail: `[form] ${f.detail}` });
+  return out;
+}
+
 /** Bug Lab (Module 3): the rings show at 1x and are 44 px to tap; Show me rings the next part; a find opens the question by itself, inside the screen, with no page scroll. */
 async function checkBugLab(tab, width, height) {
   const out = [];
@@ -840,6 +902,7 @@ export async function pageList(models) {
   const lessons = await Lesson.find().sort({ lessonNumber: 1 }).lean();
   const missions = await Mission.find().sort({ levelNumber: 1 }).lean();
   const clinicL1 = missions.find((m) => m.gameType === 'plant-clinic' && m.isPublished !== false);
+  const clinicLevels = missions.filter((m) => m.gameType === 'plant-clinic' && m.isPublished !== false).slice(0, 5);
   const pestL1 = missions.find((m) => m.gameType === 'pest-identification' && m.isPublished !== false);
   const m1 = modules.find((m) => m.moduleNumber === 1) ?? modules[0];
   // The Module 2 lesson with a Watch and learn card (Disease Cycle).
@@ -895,6 +958,8 @@ export async function pageList(models) {
     // A Plant Clinic card open in Closer Inspection: the leaf photo in the image inspector.
     // Module 2 mission screens: the shelf (on start), the zoom view, the journal and Stem and Roots (checkClinicCard).
     { name: 'plant-clinic-card', path: clinicL1 ? `/student/missions/${clinicL1._id}/play` : null, as: S, game: true, clinic: true },
+    // Each Plant Clinic level: the shelf, the pinned request and the filled diagnosis page (checkClinicForm).
+    ...[1, 2, 3, 4, 5].map((n) => ({ name: `plant-clinic-form-${n}`, path: clinicLevels[n - 1] ? `/student/missions/${clinicLevels[n - 1]._id}/play` : null, as: S, game: true, clinicForm: true })),
     // A Bug Lab specimen: Show me, a found part, and the question that opens by itself.
     { name: 'bug-lab-question', path: pestL1 ? `/student/missions/${pestL1._id}/play` : null, as: S, game: true, bugLab: true },
     { name: 'missions', path: '/student/missions', as: S, extraViewports: ['1366x768'] },
@@ -1222,6 +1287,7 @@ async function main() {
             const fits = await tab.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 2);
             if (!fits && width <= 412 && height > width) findings.push({ check: 'game-fit', detail: `the game scrolls (${await tab.evaluate(() => document.documentElement.scrollHeight)}px in ${height}px)` });
             if (page.clinic) findings.push(...(await checkClinicCard(tab, width, height)));
+            if (page.clinicForm) findings.push(...(await checkClinicForm(tab, width, height)));
             if (page.bugLab) findings.push(...(await checkBugLab(tab, width, height)));
           }
           if (page.dashboard) findings.push(...(await checkDashboard(tab, width)));

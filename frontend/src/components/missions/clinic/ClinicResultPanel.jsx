@@ -8,7 +8,7 @@ import { xpShares } from '../../../utils/plantClinic.js';
 import { useDialog } from './clinicLayout.js';
 
 const PASS_MARK = 70;
-const FIELD_SHORT = { status: 'Status', symptoms: 'Symptoms', cause: 'Cause', disease: 'Disease', match: 'Client' };
+const FIELD_SHORT = { status: 'Status', symptoms: 'Symptoms', cause: 'Cause', disease: 'Disease or problem', match: 'Client' };
 
 /** Stars for a level: one for passing, two from 85, three from 95. */
 export const clinicStars = (score) => (score >= 95 ? 3 : score >= 85 ? 2 : score >= PASS_MARK ? 1 : 0);
@@ -26,7 +26,7 @@ export function clinicTips(breakdown) {
   const fieldWrong = (id) => review.some((r) => r.fields.some((f) => f.id === id && !f.right));
   if ((marks.required ?? 0) > (marks.found ?? 0)) tips.push({ icon: 'zoom-in', short: 'Zoom in and circle every hidden symptom.', text: 'Zoom in further with Closer Inspection and circle every symptom: some only show when you zoom in, and a circle counts only at the zoom where the symptom shows.' });
   if (requests.some((r) => !r.match)) tips.push({ icon: 'clipboard', short: 'Match each client by crop and symptoms.', text: 'Read each client\'s message and field history again, then find the plant that matches it: the same crop and the same symptoms.' });
-  if (requests.some((r) => r.match && (!r.cause || !r.disease)) || fieldWrong('cause') || fieldWrong('disease')) tips.push({ icon: 'microscope', short: 'Use the zoom, microscope and stem to find the cause.', text: 'Tell the causes apart with the right tool: spores or fungal threads (zoom, microscope) point to a fungus, ooze from a cut stem to a bacterium, mosaic with no pathogen seen to a virus, galls on the roots to nematodes, and the weather or care in the field notes to an abiotic problem.' });
+  if (requests.some((r) => r.match && (r.cause === false || !r.disease)) || fieldWrong('cause') || fieldWrong('disease')) tips.push({ icon: 'microscope', short: 'Use the zoom, microscope and stem to name the disease.', text: 'Tell the causes apart with the right tool: spores or fungal threads (zoom, microscope) point to a fungus, ooze from a cut stem to a bacterium, mosaic with no pathogen seen to a virus, galls on the roots to nematodes, and the weather or care in the field notes to an abiotic problem.' });
   if (fieldWrong('status')) tips.push({ icon: 'search', short: 'Look twice before calling a plant healthy or sick.', text: 'Look twice before calling a plant sick or healthy: tears, dust and water drops are not symptoms, but small spots at high magnification are.' });
   if (breakdown?.fields?.guesses) tips.push({ icon: 'book', short: 'Pin a clue from a tool before you decide.', text: 'Pin a clue from a tool before you decide: an answer with no clue is a guess, even when it turns out right.' });
   if ((breakdown?.toolUses ?? 0) > (breakdown?.toolPar ?? Infinity)) tips.push({ icon: 'target', short: 'Pick the tool that fits the problem.', text: 'Choose the tool that fits the problem: the limited tools work best when the zoom scope and the field notes have already narrowed it down.' });
@@ -341,7 +341,8 @@ export default function ClinicResultPanel({ result, data, pages, levelTitle, bes
                 <ul className="pcp-clients" aria-label="Your clients">
                   {data.requests.map((q) => {
                     const br = (breakdown.requests ?? []).find((x) => x.requestId === q.id);
-                    const solved = Boolean(br?.match && br?.cause && br?.disease);
+                    // Older results also judged a cause (false there means not solved).
+                    const solved = Boolean(br?.match && br?.disease && br?.cause !== false);
                     return (
                       <li key={q.id} className={solved ? 'is-solved' : 'is-again'}>
                         <s>{q.from}</s> <span>{solved ? 'Solved correctly' : 'Needs another look'}</span>

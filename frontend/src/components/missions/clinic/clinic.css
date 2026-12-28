@@ -481,10 +481,33 @@
 .pc-seg { display: flex; flex-wrap: wrap; gap: 6px; }
 .pc-seg__opt, .pc-check, .pc-reqopt { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 44px; padding: 4px 10px; border: 2px solid var(--pc-ink); border-radius: 10px; background: #fff; font-size: 0.875rem; font-weight: 700; cursor: pointer; overflow-wrap: anywhere; }
 .pc-seg__opt { flex: 1 1 110px; justify-content: center; }
-.pc-seg__opt.is-on, .pc-check.is-on, .pc-reqopt.is-on { background: #fff1b8; }
-.pc-seg input, .pc-check input, .pc-reqopt input { flex: none; width: 18px; height: 18px; accent-color: var(--pc-green); }
+.pc-seg__opt.is-on, .pc-reqopt.is-on { background: #fff1b8; }
+.pc-seg input, .pc-reqopt input { flex: none; width: 18px; height: 18px; accent-color: var(--pc-green); }
 .pc-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 4px; }
 .pc-check span { min-width: 0; }
+/* Symptoms and signs, in two groups; each choice has its plain meaning in brackets. */
+.pc-checkgroup + .pc-checkgroup { margin-top: 6px; }
+.pc-checkgroup__title { margin: 2px 0 4px; font-size: 0.875rem; font-weight: 900; color: #3f4a37; }
+.pc-check { position: relative; align-items: flex-start; padding-block: 6px; font-weight: 600; line-height: 1.3; }
+.pc-check__term { font-weight: 800; }
+.pc-check__meaning { color: #4a5444; font-weight: 600; }
+/* The real checkbox stays in the label (keyboard, screen readers hear checked), drawn over by the paper box. */
+.pc-check .pc-check__input { position: absolute; left: 10px; top: 8px; width: 22px; height: 22px; margin: 0; opacity: 0; cursor: pointer; }
+.pc-check__box { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid #4b5546; border-radius: 4px 6px 5px 4px; background: #fffef8; }
+.pc-check__input:focus-visible + .pc-check__box { outline: 3px solid var(--pc-gold); outline-offset: 2px; }
+.pc-check:has(.pc-check__input:focus-visible) { box-shadow: 0 0 0 3px rgba(255, 210, 63, 0.6); }
+/* The checked card: a soft green wash, not a big yellow box. */
+.pc-check.is-on { background: #eef6ea; border-color: #3c5a35; }
+/* The pencil tick: graphite, round ends, a lead line and a lighter grain line beside it. */
+.pc-tick { width: 26px; height: 26px; margin: -6px -4px -2px 0; overflow: visible; }
+.pc-tick path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.pc-tick__lead { stroke: #3b4238; stroke-width: 2.6; }
+.pc-tick__grain { stroke: #6d7468; stroke-width: 1.1; opacity: 0.55; }
+.pc-check__input:checked + .pc-check__box .pc-tick path { stroke-dashoffset: 0; transition: stroke-dashoffset 200ms ease-out; }
+.pc-check__input:checked + .pc-check__box .pc-tick__grain { transition-delay: 40ms; }
+@media (prefers-reduced-motion: reduce) { .pc-check__input:checked + .pc-check__box .pc-tick path { transition: none; } }
+.pc.is-calm .pc-check__input:checked + .pc-check__box .pc-tick path { transition: none; }
+.pc-causeline, .pcr-causeline { margin: 6px 0; padding: 6px 8px; border-left: 4px solid #3c7a3a; border-radius: 6px; background: #eef6ea; font-size: 0.875rem; line-height: 1.4; }
 .pc-book .pc-select { display: grid; gap: 2px; margin-bottom: 8px; min-width: 0; font-size: 0.875rem; font-weight: 900; }
 .pc-select select { width: 100%; min-width: 0; min-height: 44px; padding: 4px 8px; border: 2px solid var(--pc-ink); border-radius: 10px; background: #fff; font: inherit; font-weight: 700; }
 .pc-reqpick { display: grid; gap: 4px; }
@@ -500,7 +523,6 @@
 /* Hand-marked answers: a circled word or a check, in a handwriting-like system font. */
 .pc-hand { font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", "Chalkboard SE", cursive; }
 .pc-book .pc-seg__opt.is-on .pc-hand, .pc-book .pc-reqopt.is-on .pc-hand { padding: 0 6px; border: 2px solid #e0402f; border-radius: 50%; }
-.pc-book .pc-check.is-on span { font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", "Chalkboard SE", cursive; }
 /* The footer: what is still to answer (one line, opens to the full text), the arrows and Submit. */
 .pc-book__foot { flex: none; display: grid; gap: 6px; margin-top: 6px; padding: 6px 8px 8px; border-radius: 8px; background: #fffaf0; min-width: 0; }
 .pc-book__todo { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; min-height: 32px; margin: 0; padding: 2px 4px; border: 0; border-radius: 8px; background: none; color: #5d6b55; font-size: 0.875rem; font-weight: 700; text-align: left; cursor: pointer; }

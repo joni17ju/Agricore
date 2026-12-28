@@ -24,7 +24,6 @@ function perfectPages(level) {
     const p = level.plants.find((x) => x.id === q.answer.plantId);
     pages[p.id] = {
       status: 'sick',
-      cause: p.diagnosis.cause,
       disease: p.diagnosis.disease,
       symptoms: p.diagnosis.symptoms,
       request: q.id,
@@ -222,16 +221,16 @@ describe('Plant Clinic attempts', () => {
 
   test('wrong answers, extra tool uses and hints lower the score', async () => {
     const pages = perfectPages(L1);
-    const wrong = { ...pages, p4: { ...pages.p4, disease: 'powdery-mildew', cause: 'virus' } };
+    const wrong = { ...pages, p4: { ...pages.p4, disease: 'powdery-mildew' } };
     const a = scoreClinic(L1, { pages: wrong }, scopedRecord(pages));
-    assert.equal(a.score, 100 - (CLINIC_POINTS.cause + CLINIC_POINTS.disease) / 2);
+    assert.equal(a.score, 100 - CLINIC_POINTS.disease / 2);
     const busy = { ...scopedRecord(pages), uses: { scope: 3, notes: 6, stem: 10 } };
     assert.ok(scoreClinic(L1, { pages }, busy).score < 100, 'many tool uses cost efficiency points');
     const hinted = { ...scopedRecord(pages), hints: 2 };
     assert.equal(scoreClinic(L1, { pages }, hinted).score, 90);
     const noMatch = { ...pages, p1: { ...pages.p1, request: undefined }, p5: { status: 'sick', cause: 'fungus', disease: 'peanut-leaf-spot', request: 'q1', symptoms: [] } };
     const wrongPlant = scoreClinic(L1, { pages: noMatch }, scopedRecord(pages));
-    assert.deepEqual(wrongPlant.breakdown.requests[0], { requestId: 'q1', plantId: 'p5', rightPlantId: 'p1', match: false, cause: false, disease: false }, 'a healthy plant diagnosed as the client plant earns nothing for that client');
+    assert.deepEqual(wrongPlant.breakdown.requests[0], { requestId: 'q1', plantId: 'p5', rightPlantId: 'p1', match: false, disease: false }, 'a healthy plant diagnosed as the client plant earns nothing for that client');
     assert.ok(wrongPlant.score <= 75);
   });
 
@@ -398,7 +397,6 @@ describe('Plant Clinic: one journal page at a time', () => {
       ['p4', { ...pages.p4, cause: 'aliens' }],
       ['p4', { ...pages.p4, symptoms: ['glitter'] }],
       ['p4', { ...pages.p4, request: 'q9' }],
-      ['p4', { ...pages.p4, cause: undefined }],
       ['p4', { ...pages.p4, request: undefined }],
       ['p4', { ...pages.p4, symptoms: [] }],
       ['p4', { status: 'maybe' }],
@@ -447,14 +445,14 @@ describe('Plant Clinic: one journal page at a time', () => {
     assert.equal(r.status, 201, JSON.stringify(r.body));
     const review = r.body.breakdown.review;
     const page = (pid) => review.find((x) => x.plantId === pid);
-    assert.deepEqual(page('p1').fields.map((f) => [f.id, f.right, f.guess]), [['status', true, false], ['symptoms', true, false], ['cause', true, false], ['disease', true, false], ['match', true, false]]);
-    assert.equal(page('p1').rightCount, 5);
+    assert.deepEqual(page('p1').fields.map((f) => [f.id, f.right, f.guess]), [['status', true, false], ['symptoms', true, false], ['disease', true, false], ['match', true, false]]);
+    assert.equal(page('p1').rightCount, 4);
     assert.ok(page('p4').fields.every((f) => f.right && f.guess), 'right with no clue pinned: lucky guesses');
     const p2 = page('p5');
-    assert.deepEqual(p2.fields.map((f) => [f.id, f.right]), [['status', false], ['symptoms', false], ['cause', false], ['disease', false], ['match', true]]);
+    assert.deepEqual(p2.fields.map((f) => [f.id, f.right]), [['status', false], ['symptoms', false], ['disease', false], ['match', true]]);
     assert.equal(p2.fields.find((f) => f.id === 'disease').correct, 'None (healthy)');
     assert.ok(p2.fields.every((f) => f.guess));
-    assert.deepEqual(r.body.breakdown.fields, { correct: 11, wrong: 4, guesses: 10, luckyGuesses: 6, pages: 3 });
+    assert.deepEqual(r.body.breakdown.fields, { correct: 9, wrong: 3, guesses: 8, luckyGuesses: 5, pages: 3 });
     // The same journal without the pins scores the same: Guess is for learning only.
     const record = (await c3.models.MissionSession.findById(id).lean()).clinic;
     const unpinned = Object.fromEntries(Object.entries(record.pages).map(([k, v]) => [k, { ...v, pinned: ['scope'] }]));

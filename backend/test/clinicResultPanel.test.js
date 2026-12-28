@@ -22,13 +22,13 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FRONTEND = fs.realpathSync.native(path.resolve(HERE, '../../frontend'));
 const L1 = JSON.parse(fs.readFileSync(path.resolve(HERE, '../content/plant-clinic/module-2.json'), 'utf8')).levels[0];
 
-/** The two clients' pages: the first right, the second with a wrong cause and disease; a clue pinned on each. */
+/** The two clients' pages: the first right, the second with wrong symptoms and disease; a clue pinned on each. */
 function journal({ wrong }) {
   const pages = {};
   for (const q of L1.requests) {
     const p = L1.plants.find((x) => x.id === q.answer.plantId);
     const bad = wrong && q === L1.requests[1];
-    pages[p.id] = { status: 'sick', symptoms: p.diagnosis.symptoms, cause: bad ? 'virus' : p.diagnosis.cause, disease: bad ? 'mosaic-virus' : p.diagnosis.disease, request: q.id, marks: [], pinned: ['scope'] };
+    pages[p.id] = { status: 'sick', symptoms: bad ? ['wilting'] : p.diagnosis.symptoms, disease: bad ? 'powdery-mildew' : p.diagnosis.disease, request: q.id, marks: [], pinned: ['scope'] };
   }
   return pages;
 }
@@ -97,7 +97,7 @@ describe('Plant Clinic result panel', () => {
       assert.ok(html.includes(`aria-label="${r.tag}, ${r.rightCount} of ${r.fields.length} correct, ${p.earned} of ${p.possible} points, open details"`), `${r.tag}: a button with its name`);
       assert.ok(html.includes(`<strong>${p.earned}</strong> of ${p.possible} pts`), `${r.tag}: its points as scored`);
     }
-    assert.equal(count(html, /pcp-dot is-right/g), 10, 'a check per right field');
+    assert.equal(count(html, /pcp-dot is-right/g), 8, 'a check per right field (status, symptoms, disease or problem, client on each page)');
     assert.equal(shareSum(html), 12, 'the XP shares on the cards add up to the XP earned');
     assert.match(html, /What to improve:/);
     assert.ok(/Great diagnosing|Good diagnosing/.test(html), 'feedback for a passed level');
