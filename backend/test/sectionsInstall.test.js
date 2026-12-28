@@ -150,14 +150,17 @@ describe('sections on the register page and for instructors', () => {
     assert.equal(other.status, 404, 'only the owner can change it');
   });
 
-  test('a teacher request naming an unassigned section claims it once the email code is typed, with the password they chose', async () => {
+  test('an older teacher request naming an unassigned section claims it once the email code is typed', async () => {
     await install();
     const mail = mockMail();
     after(() => mail.restore());
-    const r = await ctx.call('POST', '/auth/register', { body: { role: 'instructor', firstName: 'Maria', lastName: 'Santos', email: 'maria@example.test', password: 'my corn field 2026', sectionName: 'bsa 1-c', sectionPassword: 'Corn field 44', confirmSectionPassword: 'Corn field 44', acceptedTerms: true } });
+    const r = await ctx.call('POST', '/auth/register', { body: { role: 'instructor', firstName: 'Maria', lastName: 'Santos', email: 'maria@example.test', password: 'my corn field 2026', acceptedTerms: true } });
     assert.equal(r.status, 201, JSON.stringify(r.body));
     noSecrets(r.body);
-    assert.equal((await S().findOne({ sectionName: 'BSA 1-C' }).lean()).instructorId, null, 'nothing changes before the code is typed');
+    // An account from before 2026-12-28 still holds the section it asked for.
+    const claimed = await S().findOne({ sectionName: 'BSA 1-C' }).lean();
+    assert.equal(claimed.instructorId, null, 'nothing changes before the code is typed');
+    await ctx.models.User.updateOne({ email: 'maria@example.test' }, { $set: { teacherRequest: { sectionName: 'BSA 1-C', joinPasswordHash: bcrypt.hashSync('Corn field 44', 4), claimSectionId: claimed._id, requestedAt: new Date() } } });
     const done = await ctx.call('POST', '/auth/verify-email', { body: { email: 'maria@example.test', code: mail.codeFor('maria@example.test') } });
     assert.equal(done.status, 200, JSON.stringify(done.body));
     mail.restore();
@@ -166,9 +169,6 @@ describe('sections on the register page and for instructors', () => {
     assert.equal(s.joinPasswordIsTemporary, false);
     assert.ok(await bcrypt.compare('Corn field 44', s.joinPasswordHash));
     assert.equal(await S().countDocuments({ sectionName: /^bsa 1-c$/i }), 1, 'no second section');
-    // An owned section's name is still taken.
-    const taken = await ctx.call('POST', '/auth/register', { body: { role: 'instructor', firstName: 'Jo', lastName: 'Cruz', email: 'jo@example.test', password: 'my corn field 2026', sectionName: 'Test A', sectionPassword: 'Corn field 44', confirmSectionPassword: 'Corn field 44', acceptedTerms: true } });
-    assert.equal(taken.status, 409);
   });
 
   test('My sections flags the temporary password until the instructor changes it', async () => {

@@ -130,19 +130,15 @@ describe('instructors are made with their first section', () => {
   test('the public registration never makes a usable instructor account before the email code', async () => {
     const mail = mockMail();
     after(() => mail.restore());
-    // Without a first section: refused, nothing made.
-    const r = await register(student(1, { role: 'instructor' }));
-    assert.equal(r.status, 400);
-    assert.equal(await ctx.models.User.countDocuments({ email: 'rosa1@example.test' }), 0);
-    // With one: only an unconfirmed account until the email code is typed (see instructorVerification.test.js).
-    const ok = await register(student(2, { role: 'instructor', sectionName: 'BSA 9-Z', sectionPassword: 'Corn field 9' }));
+    // Only an unconfirmed account until the email code is typed (see instructorVerification.test.js).
+    const ok = await register(student(2, { role: 'instructor' }));
     mail.restore();
     assert.equal(ok.status, 201);
     assert.equal(ok.body.token, null);
     const saved = await ctx.models.User.findOne({ email: 'rosa2@example.test' }).lean();
     assert.equal(saved.status, 'pending');
     assert.equal(saved.emailVerified, false);
-    assert.equal(await ctx.models.Section.countDocuments({ sectionName: 'BSA 9-Z' }), 0);
+    assert.deepEqual(saved.assignedSectionIds, []);
   });
 });
 

@@ -84,9 +84,9 @@ export async function login({ identifier, email, password, role }, { admin = fal
  * Register a student or an instructor. A student waits for the instructor of
  * the section they join (with its section password). An instructor gets a
  * 6-digit code by email (`verificationRequired`); typing it (verifyEmail)
- * turns the account on and opens their first section.
+ * turns the account on (or sends it to the program head for approval).
  */
-export async function register({ role, firstName, lastName, email, password, confirmPassword, sectionId, sectionPassword, schoolId, sectionName, newSectionPassword, confirmSectionPassword, acceptedTerms, termsVersion }) {
+export async function register({ role, firstName, lastName, email, password, confirmPassword, sectionId, sectionPassword, schoolId, acceptedTerms, termsVersion }) {
   if (acceptedTerms !== true) {
     throw new ServiceError('Please agree to the Terms and Conditions and the Privacy Notice to create an account.');
   }
@@ -97,7 +97,6 @@ export async function register({ role, firstName, lastName, email, password, con
   checkNewPassword(password, { firstName, lastName, email, schoolId: isStudent ? schoolId : '' });
   if (password !== confirmPassword) throw new ServiceError('Passwords do not match.');
   if (isStudent && isBlank(sectionId)) throw new ServiceError('Select your section.');
-  if (!isStudent && isBlank(sectionName)) throw new ServiceError('Type a section name.');
   if (isStudent) {
     if (isBlank(schoolId)) throw new ServiceError('Enter your school ID number.');
     if (!isValidStudentId(schoolId)) {
@@ -113,11 +112,9 @@ export async function register({ role, firstName, lastName, email, password, con
     password,
     schoolId: isStudent && !isBlank(schoolId) ? String(schoolId).trim() : null,
     sectionId: isStudent ? sectionId : null,
-    // Checked on the server only; never stored or kept in the browser.
-    // A student types the password of the section they join; an instructor
-    // chooses the password of their first section (twice).
-    sectionPassword: isStudent ? sectionPassword ?? '' : newSectionPassword ?? '',
-    ...(isStudent ? {} : { sectionName: String(sectionName).trim(), confirmSectionPassword: confirmSectionPassword ?? '' }),
+    // A student types the password of the section they join. Checked on the
+    // server only; never stored or kept in the browser.
+    ...(isStudent ? { sectionPassword: sectionPassword ?? '' } : {}),
     acceptedTerms: true,
     termsVersion,
   });

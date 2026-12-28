@@ -1,26 +1,18 @@
-import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
-import { SALT_ROUNDS } from '../constants/auth.js';
 import { Section, User } from '../models/index.js';
 import { httpError } from './http.js';
-import { assertGoodSectionPassword } from './sectionPassword.js';
-import { unassignedSectionIds } from './instructorSections.js';
-import { sectionYearFilter } from './terms.js';
 import { assertSectionNameFree, cleanSectionName } from './sectionSetup.js';
 
 /**
  * Teacher (instructor) requests from the register page.
  *
- * A request makes a "pending" instructor account holding the name of their
- * first section and a bcrypt hash of its section password. It turns on when
- * the teacher types the 6-digit code sent to their email
- * (controllers/emailVerification.controller.js calls approveTeacherRequest).
- * scripts/approve-instructor.js still works for the school as a fallback.
+ * The register page no longer asks for a first section. Accounts made before
+ * may still hold one (a name and a bcrypt hash of its section password):
+ * approveTeacherRequest makes or claims that section when such an account is
+ * turned on. scripts/approve-instructor.js also uses it.
  */
 
-const escapeRegex = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-export const TOO_MANY_TEACHER_REQUESTS = 'Too many requests. Please wait and try again.';
+export const TOO_MANY_TEACHER_REQUESTS = 'Too many tries. Please wait a few minutes and try again.';
 
 /**
  * Requests from one address, kept in process memory (a restart clears it,
@@ -54,46 +46,6 @@ export function createTeacherRequestGuard(limits = TEACHER_REQUEST_LIMITS) {
 }
 
 export const teacherRequestGuard = createTeacherRequestGuard();
-
-/**
- * 409 when a section, or another teacher's waiting request, already has this
- * name. A section with this name that no instructor looks after is not a
- * clash: it is returned, and approving the request claims it.
- */
-async function assertFirstSectionNameFree(name, ignoreUserId = null) {
-  const existing = await Section.findOne({ sectionName: new RegExp(`^${escapeRegex(name)}$`, 'i'), ...(await sectionYearFilter()) }).select('_id instructorId').lean();
-  const claim = existing && !existing.instructorId && (await unassignedSectionIds({ currentYearOnly: true })).map(String).includes(String(existing._id)) ? existing : null;
-  if (!claim) await assertSectionNameFree(name);
-  const waiting = await User.findOne({
-    role: 'instructor',
-    status: 'pending',
-    'teacherRequest.sectionName': new RegExp(`^${escapeRegex(name)}$`, 'i'),
-    ...(ignoreUserId ? { _id: { $ne: ignoreUserId } } : {}),
-  }).select('_id');
-  if (waiting) throw httpError(409, 'A section with this name already exists.');
-  return claim;
-}
-
-/**
- * Checks the first-section part of a teacher request and returns the fields to
- * store. The section password must be typed twice and match.
- */
-export async function teacherRequestFields({ sectionName, sectionPassword, confirmSectionPassword }, { ignoreUserId = null } = {}) {
-  const name = cleanSectionName(sectionName);
-  assertGoodSectionPassword(sectionPassword, name);
-  if (confirmSectionPassword !== undefined && String(confirmSectionPassword) !== String(sectionPassword)) {
-    const error = httpError(400, 'The two section passwords do not match.');
-    error.code = 'section_password_mismatch';
-    throw error;
-  }
-  const claim = await assertFirstSectionNameFree(name, ignoreUserId);
-  return {
-    sectionName: name,
-    joinPasswordHash: await bcrypt.hash(String(sectionPassword), SALT_ROUNDS),
-    requestedAt: new Date(),
-    ...(claim ? { claimSectionId: claim._id } : {}),
-  };
-}
 
 /** Waiting teacher requests, for the school's script. Never includes the hash. */
 export function listTeacherRequests() {

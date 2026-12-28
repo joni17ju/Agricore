@@ -48,7 +48,7 @@ function Collapse({ open, children }) {
  * that is always there (a live region inside a part that has just opened may
  * not be announced).
  */
-export default function PasswordFeedback({ id, password, context = {}, serverError = '' }) {
+export default function PasswordFeedback({ id, password, context = {}, serverError = '', hideProblem = false }) {
   const value = password ?? '';
   const status = passwordStatus(value, context);
   // The message waits for a pause of about half a second, a blur or a submit.
@@ -63,7 +63,8 @@ export default function PasswordFeedback({ id, password, context = {}, serverErr
   }, [value]);
   const showProblem = status.typed && (done || settled === value);
   const fromServer = serverPasswordText(serverError);
-  const message = fromServer || (showProblem ? status.message : '');
+  // hideProblem: the form shows its own message under the field.
+  const message = hideProblem ? '' : fromServer || (showProblem ? status.message : '');
   const level = !status.typed ? 0 : { weak: 1, okay: 2, strong: 3 }[status.strength];
   const open = status.typed || Boolean(fromServer);
   const spoken = status.typed ? `Password strength: ${status.word}.${message && !fromServer ? ` ${message}` : ''}` : '';

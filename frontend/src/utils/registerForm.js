@@ -1,6 +1,5 @@
 import { ROLES } from '../constants/roles.js';
 import { validatePassword } from './passwordPolicy.js';
-import { sectionPasswordProblems } from '../services/sectionService.js';
 import { isBlank, isValidEmail, isValidStudentId, SCHOOL_ID_FORMAT } from './validation.js';
 
 /**
@@ -20,11 +19,33 @@ export const MESSAGES = Object.freeze({
   schoolIdMissing: 'Enter your school ID number.',
   schoolIdFormat: `School ID number must be in the format ${SCHOOL_ID_FORMAT}.`,
   section: 'Select your section.',
-  sectionName: 'Type a section name.',
-  sectionPasswordsDiffer: 'The two section passwords do not match.',
   passwordsDiffer: 'Passwords do not match.',
   terms: 'Please agree to the Terms and Conditions and the Privacy Notice to create an account.',
 });
+
+/** The instructor's messages: each one sits under its own field. */
+export const INSTRUCTOR_MESSAGES = Object.freeze({
+  name: 'Please enter your full name.',
+  email: 'Please enter a valid email, for example name@gmail.com.',
+  passwordsDiffer: 'The passwords do not match.',
+  tooMany: 'Too many tries. Please wait a few minutes and try again.',
+  server: 'Something went wrong. Please try again.',
+});
+
+/**
+ * One instructor field's problem, or '' when it is fine. The form calls this
+ * again while the person types, so a message goes away as soon as it is fixed.
+ */
+export function instructorFieldProblem(form, field) {
+  if (field === 'firstName' || field === 'lastName') return isBlank(form[field]) ? INSTRUCTOR_MESSAGES.name : '';
+  if (field === 'email') return isValidEmail(form.email) ? '' : INSTRUCTOR_MESSAGES.email;
+  if (field === 'password') {
+    const result = validatePassword(form.password ?? '', { firstName: form.firstName, lastName: form.lastName, email: form.email });
+    return result.ok ? '' : result.problems.map((p) => p.message).join(' ');
+  }
+  if (field === 'confirmPassword') return form.confirmPassword && form.confirmPassword === form.password ? '' : INSTRUCTOR_MESSAGES.passwordsDiffer;
+  return '';
+}
 
 /** The values shared by both account types, kept when the type changes. */
 export const SHARED_FIELDS = ['firstName', 'lastName', 'email', 'password', 'confirmPassword'];
@@ -38,18 +59,14 @@ export const EMPTY_FORM = Object.freeze({
   schoolId: '',
   sectionId: '',
   sectionPassword: '',
-  // Instructor only: their first section.
-  sectionName: '',
-  newSectionPassword: '',
-  confirmSectionPassword: '',
   password: '',
   confirmPassword: '',
 });
 
 /**
  * The form after the account type changes: the shared values stay, everything
- * that belongs to one type only (school ID, section, every section password,
- * section name) is cleared.
+ * that belongs to one type only (school ID, section, section password) is
+ * cleared.
  */
 export function switchAccountType(form, accountType) {
   const next = { ...EMPTY_FORM, accountType };
@@ -65,6 +82,15 @@ export function switchAccountType(form, accountType) {
 export function registerProblems(form, { agreed }) {
   const problems = [];
   const add = (field, message) => problems.push({ field, message });
+  // An instructor sees every problem at once, each under its own field.
+  if (form.accountType === ROLES.INSTRUCTOR) {
+    for (const field of ['firstName', 'lastName', 'email', 'password', 'confirmPassword']) {
+      const message = instructorFieldProblem(form, field);
+      if (message) add(field, message);
+    }
+    if (!agreed) add('terms', MESSAGES.terms);
+    return problems;
+  }
   if (isBlank(form.firstName)) add('firstName', MESSAGES.name);
   if (isBlank(form.lastName)) add('lastName', MESSAGES.name);
   if (!isValidEmail(form.email)) add('email', MESSAGES.email);
@@ -72,18 +98,10 @@ export function registerProblems(form, { agreed }) {
     add('accountType', MESSAGES.accountType);
     return problems;
   }
-  const isStudent = form.accountType === ROLES.STUDENT;
-  if (isStudent) {
-    if (isBlank(form.schoolId)) add('schoolId', MESSAGES.schoolIdMissing);
-    else if (!isValidStudentId(form.schoolId)) add('schoolId', MESSAGES.schoolIdFormat);
-    if (isBlank(form.sectionId)) add('sectionId', MESSAGES.section);
-  } else {
-    if (isBlank(form.sectionName)) add('sectionName', MESSAGES.sectionName);
-    const sectionProblems = sectionPasswordProblems(form.newSectionPassword, form.sectionName);
-    if (sectionProblems.length) add('newSectionPassword', sectionProblems[0]);
-    else if (form.confirmSectionPassword !== form.newSectionPassword) add('confirmSectionPassword', MESSAGES.sectionPasswordsDiffer);
-  }
-  const context = { firstName: form.firstName, lastName: form.lastName, email: form.email, schoolId: isStudent ? form.schoolId : '' };
+  if (isBlank(form.schoolId)) add('schoolId', MESSAGES.schoolIdMissing);
+  else if (!isValidStudentId(form.schoolId)) add('schoolId', MESSAGES.schoolIdFormat);
+  if (isBlank(form.sectionId)) add('sectionId', MESSAGES.section);
+  const context = { firstName: form.firstName, lastName: form.lastName, email: form.email, schoolId: form.schoolId };
   const password = validatePassword(form.password ?? '', context);
   if (!password.ok) add('password', password.problems[0].message);
   else if (form.confirmPassword !== form.password) add('confirmPassword', MESSAGES.passwordsDiffer);

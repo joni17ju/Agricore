@@ -5,6 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, test } from 'node:test';
+import bcrypt from 'bcryptjs';
 import { TEST_SECTION_PASSWORD, seedFixture, startTestServer } from './helpers.js';
 import { sectionJoinGuard } from '../utils/sectionPassword.js';
 import { TEACHER_REQUEST_LIMITS, approveTeacherRequest, rejectTeacherRequest, teacherRequestGuard } from '../utils/teacherRequest.js';
@@ -50,12 +51,11 @@ const teacher = (n, extra = {}) => ({
   lastName: `Santos${n}`,
   email: `maria${n}@example.test`,
   password: PASSWORD,
-  sectionName: `BSA 4-${n}`,
-  sectionPassword: 'Corn field 44',
-  confirmSectionPassword: 'Corn field 44',
   acceptedTerms: true,
   ...extra,
 });
+/** An account from before 2026-12-28 still holds the first section it asked for. */
+const addOldRequest = (n) => ctx.models.User.updateOne({ email: `maria${n}@example.test` }, { $set: { teacherRequest: { sectionName: `BSA 4-${n}`, joinPasswordHash: bcrypt.hashSync('Corn field 44', 4), requestedAt: new Date() } } });
 const users = () => ctx.models.User.countDocuments();
 const idOf = async (n) => (await ctx.models.User.findOne({ email: `maria${n}@example.test` }).select('_id').lean())._id;
 
@@ -88,8 +88,10 @@ describe('the account type', () => {
 });
 
 describe('instructor requests from the register page', () => {
-  test('make only an unconfirmed account that cannot sign in; no section yet; no hash ever sent', async () => {
-    const r = await register(teacher(1));
+  test('make only an unconfirmed account that cannot sign in; no section is asked for or made', async () => {
+    const sections = await ctx.models.Section.countDocuments();
+    // Section fields sent by an old page are ignored.
+    const r = await register(teacher(1, { sectionName: 'BSA 4-1', sectionPassword: 'Corn field 44', confirmSectionPassword: 'x' }));
     assert.equal(r.status, 201);
     assert.equal(r.body.verificationRequired, true);
     assert.equal(r.body.email, 'm***@example.test');
@@ -102,9 +104,8 @@ describe('instructor requests from the register page', () => {
     assert.equal(saved.status, 'pending');
     assert.equal(saved.emailVerified, false);
     assert.deepEqual(saved.assignedSectionIds, []);
-    assert.equal(saved.teacherRequest.sectionName, 'BSA 4-1');
-    assert.match(saved.teacherRequest.joinPasswordHash, /^\$2[aby]\$/);
-    assert.equal(await ctx.models.Section.countDocuments({ sectionName: 'BSA 4-1' }), 0);
+    assert.equal(saved.teacherRequest, undefined);
+    assert.equal(await ctx.models.Section.countDocuments(), sections);
 
     const login = await ctx.call('POST', '/auth/login', { body: { identifier: 'maria1@example.test', password: PASSWORD } });
     assert.equal(login.status, 403);
@@ -130,6 +131,7 @@ describe('instructor requests from the register page', () => {
 
   test('the school can still approve with the script: the first section is made open, linked both ways', async () => {
     await register(teacher(3));
+    await addOldRequest(3);
     const id = await idOf(3);
     const made = await approveTeacherRequest(id);
     const user = await ctx.models.User.findById(id).lean();
@@ -155,18 +157,13 @@ describe('instructor requests from the register page', () => {
     assert.equal(await ctx.models.User.countDocuments({ _id: id }), 0);
   });
 
-  test('first section rules: name required and free, password rules, both passwords match', async () => {
-    assert.equal((await register(teacher(5, { sectionName: '' }))).status, 400);
-    assert.equal((await register(teacher(5, { sectionName: 'Test A' }))).status, 409, 'an existing section');
-    assert.equal((await register(teacher(5, { sectionPassword: 'abc', confirmSectionPassword: 'abc' }))).body.code, 'bad_section_password');
-    const mismatch = await register(teacher(5, { confirmSectionPassword: 'Corn field 45' }));
-    assert.equal(mismatch.status, 400);
-    assert.equal(mismatch.body.code, 'section_password_mismatch');
+  test('the form rules: a name, a real email, a good password; a role is never admin', async () => {
+    assert.equal((await register(teacher(5, { firstName: ' ' }))).body.message, 'Please enter your full name.');
+    assert.equal((await register(teacher(5, { email: 'not-an-email' }))).status, 400);
+    assert.equal((await register(teacher(5, { password: 'short' }))).status, 400);
+    for (const role of ['admin', 'Admin', ['instructor', 'admin']]) assert.equal((await register(teacher(5, { role }))).status, 400);
+    assert.equal(await ctx.models.User.countDocuments({ email: 'maria5@example.test' }), 0);
     assert.equal((await register(teacher(5))).status, 201);
-    assert.equal((await register(teacher(6, { sectionName: 'bsa 4-5' }))).status, 409, 'another waiting request');
-    assert.equal((await register(teacher(7, { email: fx.teachA.email, sectionName: 'BSA 4-7' }))).status, 409, 'email taken by a confirmed account');
-    assert.equal((await register(teacher(8, { email: 'not-an-email' }))).status, 400);
-    assert.equal((await register(teacher(8, { password: 'short' }))).status, 400);
   });
 
   test(`at most ${TEACHER_REQUEST_LIMITS.perAddress} requests an hour from one address`, async () => {

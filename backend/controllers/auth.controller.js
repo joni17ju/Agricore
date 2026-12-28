@@ -13,8 +13,8 @@ import { notifyAccountReady, notifyAccountRequest } from '../utils/notify.js';
 import { queueApprovalEmail } from '../utils/approvalEmail.js';
 import { sectionYearFilter } from '../utils/terms.js';
 import { resolveSectionJoin } from '../utils/sectionPassword.js';
-import { TOO_MANY_TEACHER_REQUESTS, teacherRequestFields, teacherRequestGuard } from '../utils/teacherRequest.js';
-import { awaitingEmailCode, canDeliverCodes, defaultContentEdit, emailDomainAllowed, maskEmail, sendVerificationCode } from '../utils/instructorVerification.js';
+import { TOO_MANY_TEACHER_REQUESTS, teacherRequestGuard } from '../utils/teacherRequest.js';
+import { awaitingEmailCode, canDeliverCodes, defaultContentEdit, maskEmail, sendVerificationCode } from '../utils/instructorVerification.js';
 import { unverifiedLoginError } from './emailVerification.controller.js';
 import { RESEND_COOLDOWN_SECONDS } from '../utils/emailCode.js';
 
@@ -180,8 +180,15 @@ export async function register(req, res) {
     throw httpError(400, 'Please agree to the Terms and Conditions and the Privacy Notice to create an account.');
   }
 
-  if (!firstName?.trim() || !lastName?.trim()) throw httpError(400, 'First and last name are required.');
-  if (!email?.trim()) throw httpError(400, 'Email is required.');
+  const teacherSignUp = role === 'instructor';
+  if (!String(firstName ?? '').trim() || !String(lastName ?? '').trim()) {
+    throw httpError(400, teacherSignUp ? 'Please enter your full name.' : 'First and last name are required.');
+  }
+  if (!String(email ?? '').trim()) {
+    throw teacherSignUp
+      ? codedError(400, 'Please enter a valid email, for example name@gmail.com.', 'bad_email')
+      : httpError(400, 'Email is required.');
+  }
   /*
    * The account type is required: the form asks for it first. A missing or
    * unknown one gets a clear 400, never a default.
@@ -279,22 +286,17 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * The instructor part of POST /api/auth/register.
  *
  * Makes an instructor account that waits for its email check ("pending",
- * emailVerified false) with the name of their first section and a hash of its
- * section password, then sends a 6-digit code to the email. No token is
+ * emailVerified false), then sends a 6-digit code to the email. No section is
+ * asked for, and any section field sent by an old page is ignored. No token is
  * issued: the account cannot use any protected route until the code is typed
- * (POST /api/auth/verify-email), which makes the first section and signs the
- * teacher in. Registering again with the email of an account still waiting
- * replaces it. INSTRUCTOR_EMAIL_DOMAINS, when set, limits which emails may
- * register. At most 3 requests an hour from one address.
+ * (POST /api/auth/verify-email). Registering again with the email of an
+ * account still waiting for its code replaces it. Any email domain is allowed.
+ * At most 3 requests an hour from one address.
  */
 async function registerTeacher(req, res) {
-  const { firstName, lastName, email, password, sectionName, sectionPassword, confirmSectionPassword, acceptedTerms, termsVersion } = req.body ?? {};
+  const { firstName, lastName, email, password, acceptedTerms, termsVersion } = req.body ?? {};
   const normalisedEmail = String(email ?? '').trim().toLowerCase();
   if (!EMAIL_PATTERN.test(normalisedEmail)) throw httpError(400, 'Enter a valid email address.');
-  if (!emailDomainAllowed(normalisedEmail)) {
-    throw codedError(400, 'Please use your school email address to register as an instructor.', 'instructor_domain');
-  }
-
   const wait = teacherRequestGuard.blockedFor(req.ip);
   if (wait > 0) {
     res.set('Retry-After', String(wait));
@@ -306,7 +308,6 @@ async function registerTeacher(req, res) {
   const replace = existing && existing.role === 'instructor' && existing.status === 'pending' && existing.emailVerified === false ? existing : null;
   if (existing && !replace) throw httpError(409, 'That email address is already registered.');
 
-  const teacherRequest = await teacherRequestFields({ sectionName, sectionPassword, confirmSectionPassword }, { ignoreUserId: replace?._id ?? null });
   if (!canDeliverCodes()) {
     throw codedError(503, 'Instructor sign up is not available right now because email is not set up. Please try again later.', 'email_not_configured');
   }
@@ -336,7 +337,6 @@ async function registerTeacher(req, res) {
         canEditCourseContent: defaultContentEdit(),
         emailVerification: { registeredAt: new Date() },
         earnedBadges: [],
-        teacherRequest,
         ...(acceptedTerms === true
           ? { termsAcceptance: { accepted: true, acceptedAt: new Date(), version: String(termsVersion ?? '').trim().slice(0, 40) || null } }
           : {}),

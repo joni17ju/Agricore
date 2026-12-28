@@ -156,10 +156,7 @@ async function registerTeacher(page) {
   await type('Email address', 'maria@example.test');
   const select = await page.evaluate(() => [...document.querySelectorAll('label')].find((el) => el.textContent.trim().startsWith('Account type'))?.htmlFor);
   await page.select(`[id="${select}"]`, 'instructor');
-  await page.waitForFunction(() => document.body.innerText.includes('Section name'));
-  await type('Section name', 'BSA 4-A');
-  await type('Section password', 'Corn field 44');
-  await type('Confirm section password', 'Corn field 44');
+  await page.waitForFunction(() => document.body.innerText.includes('program head approves'));
   await type('Password', 'my rice field 2026');
   await type('Confirm password', 'my rice field 2026');
   await page.click('.terms-check input');

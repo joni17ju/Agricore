@@ -62,14 +62,13 @@ const teacher = (extra = {}) => ({
   lastName: 'Santos',
   email: EMAIL,
   password: PASSWORD,
-  sectionName: 'BSA 4-1',
-  sectionPassword: 'Corn field 44',
-  confirmSectionPassword: 'Corn field 44',
   acceptedTerms: true,
   ...extra,
 });
 const register = (extra) => call('POST', '/auth/register', { body: teacher(extra) });
 const verify = (code, email = EMAIL) => call('POST', '/auth/verify-email', { body: { email, code } });
+/** An account from before 2026-12-28 still holds the first section it asked for. */
+const addOldRequest = () => ctx.models.User.updateOne({ email: EMAIL }, { $set: { teacherRequest: { sectionName: 'BSA 4-1', joinPasswordHash: bcrypt.hashSync('Corn field 44', 4), requestedAt: new Date() } } });
 const resend = (email = EMAIL) => call('POST', '/auth/resend-verification', { body: { email } });
 const saved = () => ctx.models.User.findOne({ email: EMAIL }).select('+emailVerification').lean();
 const setState = (fields) => ctx.models.User.updateOne({ email: EMAIL }, { $set: Object.fromEntries(Object.entries(fields).map(([k, v]) => [`emailVerification.${k}`, v])) });
@@ -113,8 +112,9 @@ describe('registering and typing the code', () => {
     assert.equal(await ctx.models.Section.countDocuments({ sectionName: 'BSA 4-1' }), 0, 'no section before the code');
   });
 
-  test('the right code turns the account on, opens the first section and signs the teacher in', async () => {
+  test('the right code turns an older account on, opens its first section and signs the teacher in', async () => {
     await register();
+    await addOldRequest();
     const r = await verify(mail.codeFor(EMAIL));
     assert.equal(r.status, 200, JSON.stringify(r.body));
     assert.ok(r.body.token);
@@ -298,19 +298,11 @@ describe('a section opens only when its instructor is confirmed', () => {
 });
 
 describe('settings', () => {
-  test('INSTRUCTOR_EMAIL_DOMAINS limits teacher sign up only', async () => {
-    assert.deepEqual(instructorDomainsFrom({}), []);
+  test('any email domain is allowed, even when the old domain setting is still set', async () => {
     assert.deepEqual(instructorDomainsFrom({ INSTRUCTOR_EMAIL_DOMAINS: ' dorsu.edu.ph, @Example.org ,' }), ['dorsu.edu.ph', 'example.org']);
-    assert.equal(emailDomainAllowed('a@dorsu.edu.ph', ['dorsu.edu.ph']), true);
-    assert.equal(emailDomainAllowed('a@mail.dorsu.edu.ph', ['dorsu.edu.ph']), true);
     assert.equal(emailDomainAllowed('a@notdorsu.edu.ph', ['dorsu.edu.ph']), false);
     process.env.INSTRUCTOR_EMAIL_DOMAINS = 'school.test';
-    const r = await register();
-    assert.equal(r.status, 400);
-    assert.equal(r.body.code, 'instructor_domain');
-    assert.equal((await register({ email: 'maria@school.test' })).status, 201);
-    const student = await call('POST', '/auth/register', { body: { role: 'student', firstName: 'Rosa', lastName: 'Lim', email: 'rosa@example.test', password: PASSWORD, schoolId: '2025-1001', sectionId: String(fx.sectionA._id), sectionPassword: TEST_SECTION_PASSWORD, acceptedTerms: true } });
-    assert.equal(student.status, 201, 'students are not limited');
+    assert.equal((await register({ email: 'maria@gmail.com' })).status, 201);
   });
 
   test('INSTRUCTOR_DEFAULT_CONTENT_EDIT=true lets new teachers edit content', async () => {
@@ -427,6 +419,7 @@ describe('approval of new instructors by the program head', () => {
   test('ON: the email check ends in a pending account that cannot log in until the admin approves it', async () => {
     await setApproval(true);
     await register();
+    await addOldRequest();
     const r = await verify(mail.codeFor(EMAIL));
     assert.equal(r.status, 200, JSON.stringify(r.body));
     assert.equal(r.body.awaitingApproval, true);
