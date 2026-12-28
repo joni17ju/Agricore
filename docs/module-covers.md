@@ -19,7 +19,7 @@ Both are read from `frontend/public/images/modules/credits.json`.
 
 ## Files
 
-- `module-N-cover.jpg`: 1600 × 900 px, JPEG quality about 82 (module 4 is quality 72, lightly softened, to stay under 300 KB). Each file is under 300 KB.
+- `module-N-cover.jpg`: 1920 × 1080 px (1.5 times the widest place it is shown, so it stays sharp). Each file is under 400 KB.
 - `module-N-cover-sm.jpg`: a 640 × 360 px copy that phones and small cards load through `srcset`.
 - `credits.json`: one entry per cover with the module, title, author, source page, licence, licence URL and original file URL.
 
@@ -27,8 +27,8 @@ If a photo cannot load, the card falls back to the green gradient with the game 
 
 ## Replacing a cover
 
-1. Pick a photo with an allowed licence: CC0, public domain, CC BY or CC BY-SA. Never use NC, ND or "all rights reserved". It should be at least 1600 px wide and have no close-up face, logo, watermark or text.
-2. Crop it to 16:9, export it at 1600 × 900, and also export a 640 × 360 copy. Keep the full-size file under 300 KB.
+1. Pick a photo with an allowed licence: CC0, public domain, CC BY or CC BY-SA. Never use NC, ND or "all rights reserved". It should be at least 1920 px wide and have no close-up face, logo, watermark or text.
+2. Crop it to 16:9, export it at 1920 × 1080, and also export a 640 × 360 copy. Keep the full-size file under 400 KB.
 3. Save both files under the same names, `module-N-cover.jpg` and `module-N-cover-sm.jpg`, and update the module's entry in `credits.json`.
 4. Run the checker from `backend/`:
 

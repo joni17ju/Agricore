@@ -1,5 +1,5 @@
 {
-  "note": "Cover photos of the five course modules (see docs/module-covers.md). Each is cropped to 16:9 and resized to 1600 px wide, with a 640 px copy (-sm). Every cover is CC0, so no credit is shown to students; the old covers and their credits are kept under history and in docs/credits.md.",
+  "note": "Cover photos of the five course modules (see docs/module-covers.md). Each is cropped to 16:9 and resized to 1920 px wide, with a 640 px copy (-sm). Every cover is CC0, so no credit is shown to students; the old covers and their credits are kept under history and in docs/credits.md.",
   "covers": [
     {
       "file": "module-1-cover.webp",

@@ -309,6 +309,8 @@
 }
 .lesson-prose figure img,
 .lesson-figure img { display: block; width: 100%; height: auto; margin: 0 auto; }
+/* Diagrams are drawn for a phone width: larger, they stop growing and stay in the middle. */
+.lesson-prose figure.lesson-figure--diagram { max-width: 30rem; margin-left: auto; margin-right: auto; }
 .lesson-prose figure[data-layout='inline'] { float: left; width: min(46%, 300px); margin: 0.35em 1.3em 0.8em 0; }
 .lesson-prose figure[data-layout='full'] { margin-left: 0; margin-right: 0; }
 .lesson-prose figcaption {

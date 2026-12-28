@@ -35,4 +35,12 @@ Started 2026-12-29. One line per acceptance item. A line is ticked only with evi
 
 - Work happens in a clean copy of origin/main, so the uncommitted model edits in the main folder are never committed.
 - The local test app uses the same 25 levels as the live site (5 + 5 + 6 + 5 + 4), in an in-memory database. No script of this task was run on live.
+- Lesson diagrams (Unit 3): drawn as SVG files with real text and shown through the normal picture tag. The address stored in the lessons did not change, so no lesson version and no database data changes, and `scripts/upgrade-lesson-images.js` is not needed. Every figure is listed in docs/quality-pass-images.md.
+- "Figure N." was removed from inside the pictures, because the caption already says it. The teaching content is the same.
+- World population table: the old picture said "retrieving data" for Tanzania, so the new one says "no number in source".
+- Population chart: the old line had few numbers. The new one uses well known world estimates, and the future part is a dashed line.
+- Causes of disease and insect and mite figures: the old photos had no known author and were tiny. They were replaced by free photos of the same subjects (names and licenses in docs/credits.md, shown to students only behind the small (i) button).
+- Enlarge view: zoom in, zoom out and Fit, 1 to 4 times, Esc and a close button.
+- Module covers: the same photos, exported again at 1920 px from the originals. The file limit went from 300 KB to 400 KB.
+- The `--db` part of check:image-quality only reads, and only the database in IMAGE_CHECK_DB_URI.
 - "Header at most 56 px" is the bar at the top of the game page.

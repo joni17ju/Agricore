@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { LESSON_FIGURES, checkFigures, readFigureCredits } from './lib/lessonFigures.js';
+import PHOTO_FIGURES from './lib/diagrams/photos.js';
 import { forViewer } from '../utils/lessonMedia.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -35,7 +36,11 @@ for (const w of LESSON_FIGURES) {
   if (!a) problems.push(`seed: ${w.assetId} is missing`);
   else for (const k of ['url', 'credit', 'creditUrl']) if (a[k] !== w[k]) problems.push(`seed ${w.assetId}: ${k} is ${JSON.stringify(a[k])}, expected ${JSON.stringify(w[k])}`);
 }
-for (const c of credits) if (!LESSON_FIGURES.some((w) => w.file === c.file)) problems.push(`credits.json: ${c.file} is not used by any listed figure`);
+// "file#part": one photo inside a drawn figure (scripts/lib/diagrams/photos.js).
+for (const c of credits) {
+  const [file, part] = c.file.split('#');
+  if (part ? !PHOTO_FIGURES[file] : !LESSON_FIGURES.some((w) => w.file === c.file)) problems.push(`credits.json: ${c.file} is not used by any listed figure`);
+}
 
 // No placeholder reaches students.
 const student = forViewer({ mediaAssets: [{ assetId: 'a', url: null }, { assetId: 'b', url: '' }, { assetId: 'c', url: '/images/lessons/x.jpg' }] }, { role: 'student' });

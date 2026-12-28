@@ -10,7 +10,7 @@ One cover photo per module. It appears on each card of the student Course Module
 | 4 · Weed Science | `module-4-cover.webp`, `module-4-cover-sm.webp` |
 | 5 · Integrated Pest Management | `module-5-cover.webp`, `module-5-cover-sm.webp` |
 
-- 16:9, 1600 × 900 px, under 300 KB, with a 640 × 360 copy (`-sm`).
+- 16:9, 1920 × 1080 px, under 400 KB, with a 640 × 360 copy (`-sm`).
 - Credits and licences are in `credits.json`. Every cover is CC0 (attribution not required), so students see no credit; the old covers and their credits are kept there under `history` and in `docs/credits.md`. Use only CC0, public domain or your own photos here, or a credit must be shown again.
 - Check everything with `npm run check:module-covers` (from `backend/`).
 

@@ -42,6 +42,8 @@
     "check:responsive": "node scripts/check-responsive.js",
     "check:layout": "node scripts/check-layout.js",
     "check:plant-clinic": "node scripts/check-plant-clinic.js",
+    "check:image-quality": "node scripts/check-image-quality.js",
+    "build:lesson-diagrams": "node scripts/build-lesson-diagrams.js",
     "check:lesson-videos": "node scripts/check-lesson-videos.js"
   },
   "engines": {

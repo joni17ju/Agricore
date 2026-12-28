@@ -61,11 +61,11 @@ describe('module cover install', () => {
 describe('module cover files and credits', () => {
   const credits = readCredits();
 
-  test('every module has its photo (1600 px, under 300 KB, 16:9), its 640 px copy and an allowed licence', () => {
+  test('every module has its photo (1920 px, under 400 KB, 16:9), its 640 px copy and an allowed licence', () => {
     assert.deepEqual(checkCovers({ credits }), []);
     for (const w of MODULE_COVERS) {
       const name = path.basename(w.coverImage);
-      assert.deepEqual(imageSize(fs.readFileSync(path.join(COVER_DIR, name))), { width: 1600, height: 900 }, name);
+      assert.deepEqual(imageSize(fs.readFileSync(path.join(COVER_DIR, name))), { width: 1920, height: 1080 }, name);
       assert.deepEqual(imageSize(fs.readFileSync(path.join(COVER_DIR, name.replace(/\.(jpg|webp)$/, '-sm.$1')))), { width: 640, height: 360 });
     }
     for (const c of credits) assert.match(c.licence, ALLOWED_LICENCE);
@@ -95,7 +95,7 @@ describe('module cover files and credits', () => {
     const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
     const map = read('../../frontend/src/components/student/CourseMap.jsx');
     assert.match(map, /alt=\{moduleCoverAlt\(module\)\}/);
-    assert.match(map, /width="1600"\s+height="900"/);
+    assert.match(map, /width="1920"\s+height="1080"/);
     assert.match(map, /loading=\{eager \? 'eager' : 'lazy'\}/);
     assert.match(map, /module-card__shade/);
     assert.match(map, /moduleDescription\(module\)/);
@@ -116,13 +116,13 @@ describe('cover photos that need no credit (2026-12-28)', () => {
     }
   });
 
-  test('Modules 1, 4 and 5 use new WebP covers (1600 x 900 under 300 KB, 640 x 360 copy) and keep the old credit as history', () => {
+  test('Modules 1, 4 and 5 use new WebP covers (1920 x 1080 under 400 KB, 640 x 360 copy) and keep the old credit as history', () => {
     for (const n of [1, 4, 5]) {
       const c = credits.find((x) => x.module === n);
       assert.equal(c.file, `module-${n}-cover.webp`);
       const buf = fs.readFileSync(path.join(COVER_DIR, c.file));
-      assert.ok(buf.length <= 300 * 1024 && buf.length >= 60 * 1024, `${c.file} is ${buf.length} bytes`);
-      assert.deepEqual(imageSize(buf), { width: 1600, height: 900 });
+      assert.ok(buf.length <= 400 * 1024 && buf.length >= 60 * 1024, `${c.file} is ${buf.length} bytes`);
+      assert.deepEqual(imageSize(buf), { width: 1920, height: 1080 });
       assert.deepEqual(imageSize(fs.readFileSync(path.join(COVER_DIR, c.sm))), { width: 640, height: 360 });
       assert.ok(c.photo.length > 20, 'alt text');
       assert.equal(c.history[0].author, OLD[n]);

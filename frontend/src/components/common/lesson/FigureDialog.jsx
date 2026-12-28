@@ -1,15 +1,17 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../Icon.jsx';
+import ZoomPicture from './ZoomPicture.jsx';
 
 /**
- * An enlarged figure. Focus stays inside the dialog (its only control is the
- * close button), Esc or a click anywhere closes it, and focus returns to the
- * figure that opened it.
+ * An enlarged figure with zoom buttons. Focus stays inside the dialog, Esc,
+ * the close button or a click on the dark backdrop closes it, and focus
+ * returns to the figure that opened it.
  *
  * @param {{ src: string, alt: string, number?: string, caption?: string, opener?: HTMLElement } | null} figure
  */
 export default function FigureDialog({ figure, onClose }) {
+  const dialogRef = useRef(null);
   const closeRef = useRef(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -26,9 +28,11 @@ export default function FigureDialog({ figure, onClose }) {
         event.preventDefault();
         onCloseRef.current?.();
       } else if (event.key === 'Tab') {
-        // The close button is the only focusable element: keep focus on it.
+        const focusable = [...(dialogRef.current?.querySelectorAll('button:not(:disabled)') ?? [])];
+        if (!focusable.length) return;
+        const at = focusable.indexOf(document.activeElement);
         event.preventDefault();
-        closeRef.current?.focus();
+        focusable[(at + (event.shiftKey ? -1 : 1) + focusable.length) % focusable.length].focus();
       }
     };
     document.addEventListener('keydown', onKeyDown);
@@ -43,9 +47,9 @@ export default function FigureDialog({ figure, onClose }) {
   const label = figure.number ? `Figure ${figure.number}` : 'Enlarged figure';
 
   return createPortal(
-    <div className="figure-dialog" role="dialog" aria-modal="true" aria-label={label} onClick={() => onCloseRef.current?.()}>
-      <figure className="figure-dialog__plate">
-        <img src={figure.src} alt={figure.alt} />
+    <div ref={dialogRef} className="figure-dialog" role="dialog" aria-modal="true" aria-label={label} onClick={() => onCloseRef.current?.()}>
+      <figure className="figure-dialog__plate" onClick={(event) => event.stopPropagation()}>
+        <ZoomPicture src={figure.src} alt={figure.alt} />
         {(figure.number || figure.caption) && (
           <figcaption>
             {figure.number && <span className="lesson-figure__num">Figure {figure.number}. </span>}

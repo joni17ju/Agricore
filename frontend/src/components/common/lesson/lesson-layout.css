@@ -388,6 +388,17 @@
 .figure-dialog__plate img { display: block; max-width: 100%; max-height: calc(100vh - 9rem); max-height: calc(100dvh - 9rem); margin: 0 auto; object-fit: contain; }
 .figure-dialog__plate { overflow-y: auto; max-height: 100%; }
 .figure-dialog__plate figcaption { margin-top: 0.6rem; font-family: var(--font-text); font-size: 0.9rem; line-height: 1.45; color: var(--ink-muted); }
+/* The zoom frame inside an enlarge view: the picture scrolls in its own frame, the buttons stay put. */
+.zoom-picture__view { max-width: 100%; max-height: calc(100vh - 13rem); max-height: calc(100dvh - 13rem); overflow: auto; overscroll-behavior: contain; }
+.zoom-picture__view img { max-height: calc(100vh - 13rem); max-height: calc(100dvh - 13rem); }
+/* A tall diagram fills the width and scrolls: fitted to the height its words would be small. */
+.zoom-picture__view img[src$='.svg'] { width: min(34rem, 100%); max-height: none; }
+.figure-gallery .zoom-picture__view, .figure-gallery .figure-dialog__plate .zoom-picture__view img { max-height: calc(100dvh - 17rem); }
+.zoom-picture__bar { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 0.6rem; font-family: var(--font-text); font-size: 0.95rem; color: var(--ink); cursor: default; }
+.zoom-picture__bar span { min-width: 3.4em; text-align: center; font-variant-numeric: tabular-nums; }
+.zoom-picture__bar button { display: inline-grid; place-items: center; min-width: 2.75rem; height: 2.75rem; padding: 0 0.7rem; border: 1px solid var(--paper-rule); border-radius: var(--radius-md); background: var(--white); color: var(--forest); font: inherit; font-weight: 600; cursor: pointer; }
+.zoom-picture__bar button:disabled { color: var(--ink-muted); opacity: 0.55; cursor: default; }
+.zoom-picture__bar button:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
 .figure-dialog__close {
   position: fixed;
   top: 1rem;

@@ -5,7 +5,7 @@
  *   npm run check:module-covers -- --no-db  (files and credits only)
  *
  * - every module has its cover file in frontend/public/images/modules, under
- *   300 KB and at least 1200 px wide, with its 640 px copy;
+ *   400 KB and at least 1200 px wide, with its 640 px copy;
  * - every cover has an entry in credits.json with an allowed licence
  *   (CC0, public domain, CC BY, CC BY-SA) and its author and source;
  * - the seed data (frontend/src/data/modules.js) and the database store the

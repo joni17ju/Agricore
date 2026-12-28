@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../Icon.jsx';
 import PhotoInfo from '../PhotoInfo.jsx';
+import ZoomPicture from './ZoomPicture.jsx';
 
 /** The small (i) button of a figure whose license asks for a credit (it opens the credit). */
 export function FigureCredit({ item }) {
@@ -49,7 +50,7 @@ export default function FigureGallery({ items, index, opener, onIndex, onClose }
         event.preventDefault();
         onIndex((index + (event.key === 'ArrowRight' ? 1 : -1) + count) % count);
       } else if (event.key === 'Tab') {
-        const focusable = [...(dialogRef.current?.querySelectorAll('button, a[href]') ?? [])];
+        const focusable = [...(dialogRef.current?.querySelectorAll('button:not(:disabled), a[href]') ?? [])];
         if (!focusable.length) return;
         const at = focusable.indexOf(document.activeElement);
         event.preventDefault();
@@ -68,7 +69,7 @@ export default function FigureGallery({ items, index, opener, onIndex, onClose }
   return createPortal(
     <div ref={dialogRef} className="figure-dialog figure-gallery" role="dialog" aria-modal="true" aria-label={item.title || 'Figure'} onClick={onClose}>
       <figure className="figure-dialog__plate" onClick={stop}>
-        <img src={item.url} alt={item.title || ''} />
+        <ZoomPicture key={item.url} src={item.url} alt={item.title || ''} />
         <figcaption>
           {item.title && <strong className="figure-gallery__title">{item.title}</strong>}
           {item.caption && <span> {item.caption}</span>}

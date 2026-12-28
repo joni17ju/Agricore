@@ -133,12 +133,12 @@ export function jpegSize(buf) {
   return null;
 }
 
-export const MAX_COVER_BYTES = 300 * 1024;
+export const MAX_COVER_BYTES = 400 * 1024;
 export const MIN_COVER_WIDTH = 1200;
 
 /**
  * Problems with the cover files and credits (empty when all is well):
- * every module has its file, under 300 KB, at least 1200 px wide, a 640 px
+ * every module has its file, under 400 KB, at least 1200 px wide, a 640 px
  * copy, and a credit with an allowed licence. `stored` (moduleNumber →
  * coverImage) adds the check that the database points at the same file.
  */
@@ -153,7 +153,7 @@ export function checkCovers({ dir = COVER_DIR, credits, stored = null, wanted = 
     }
     const buf = fs.readFileSync(file);
     const size = imageSize(buf);
-    if (buf.length > MAX_COVER_BYTES) problems.push(`Module ${w.moduleNumber}: ${name} is ${Math.round(buf.length / 1024)} KB (over 300 KB)`);
+    if (buf.length > MAX_COVER_BYTES) problems.push(`Module ${w.moduleNumber}: ${name} is ${Math.round(buf.length / 1024)} KB (over 400 KB)`);
     if (!size) problems.push(`Module ${w.moduleNumber}: ${name} is not a readable JPEG or WebP`);
     else if (size.width < MIN_COVER_WIDTH) problems.push(`Module ${w.moduleNumber}: ${name} is only ${size.width} px wide`);
     const credit = credits.find((c) => c.file === name);

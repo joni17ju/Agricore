@@ -15,7 +15,7 @@ KEEP CREDIT means the license (CC BY, CC BY-SA) asks for attribution, so the pho
 | Plant Clinic photos (Module 2) | backend/content/plant-clinic/plantClinicCredits.json (served to students without the plant or problem, so no answer is given away) |
 | Leaderboard artwork | frontend/src/components/leaderboard/leaderboardArt.js (empty: the podium, medals, trophy and decorations are original SVG drawn for AgriCore) |
 
-Not outside photos, no credit needed: the lesson diagrams drawn for AgriCore (frontend/public/images/lessons/module-1 to module-5), the AgriCore and partner logos, and the leaderboard artwork.
+Not outside photos, no credit needed: the lesson diagrams drawn for AgriCore (frontend/public/images/lessons/module-1 to module-5, drawn by backend/scripts/build-lesson-diagrams.js; two of them hold photos, listed below with a # after the file name), the AgriCore and partner logos, and the leaderboard artwork.
 
 ## How students see credits (since 2026-12-28)
 
@@ -36,7 +36,7 @@ The three module covers that needed a credit were replaced with photos that need
 | 4 Weed Science | Josef Schlaghecken (CC BY 4.0) | modules/module-4-cover.webp and module-4-cover-sm.webp | File:Large green weed growing next to a small avocado plant in an organic farm in Peru.jpg | Juliale8 | https://commons.wikimedia.org/wiki/File:Large_green_weed_growing_next_to_a_small_avocado_plant_in_an_organic_farm_in_Peru.jpg | CC0 1.0, attribution not required |
 | 5 Integrated Pest Management | Hedwig Storch (CC BY-SA 3.0) | modules/module-5-cover.webp and module-5-cover-sm.webp | File:Ladybug eating aphids. (49485764276).jpg | David S. Ferry III (Flickr) | https://commons.wikimedia.org/wiki/File:Ladybug_eating_aphids._(49485764276).jpg | CC0 1.0, attribution not required |
 
-New covers are 1600 x 900 WebP (with a 640 x 360 copy), under 300 KB, cropped to 16:9 like the old ones. Alt text: CourseMap.jsx (moduleCoverAlt). The old JPEG files were deleted from frontend/public, so they are no longer in the student bundle.
+The covers are 1920 x 1080 (with a 640 x 360 copy), under 400 KB, made again on 2026-12-29 from the same original photos so they are sharp, cropped to 16:9 like the old ones. Alt text: CourseMap.jsx (moduleCoverAlt). The old JPEG files were deleted from frontend/public, so they are no longer in the student bundle.
 
 Not replaced (the instructor decides):
 
@@ -49,7 +49,7 @@ Not replaced (the instructor decides):
 | Group | Photos | Attribution required | No attribution needed |
 | --- | --- | --- | --- |
 | Module covers | 5 | 3 | 2 |
-| Lesson figures | 2 | 2 | 0 |
+| Lesson figures | 11 | 10 | 1 |
 | Bug Lab (Module 3) | 40 | 36 | 4 |
 | Weed labelling (Module 4) | 20 | 17 | 3 |
 | Plant Clinic (Module 2) | 80 | 63 | 17 |
@@ -70,6 +70,15 @@ Not replaced (the instructor decides):
 | --- | --- | --- | --- | --- | --- | --- |
 | lessons/2/1-symptoms-and-signs.jpg | Module 2 lesson 1 (Symptoms and signs) | Ayman Esh | https://commons.wikimedia.org/wiki/File:Cercospora_beticola_spot_on_sugar_beet_leaf_2.JPG | CC BY-SA 4.0 | yes | KEEP CREDIT |
 | lessons/2/5-disease-triangle.jpg | Module 2 lesson 5 (Disease triangle) | Johannes Rössel | https://commons.wikimedia.org/wiki/File:Plant_Disease_Triangle.svg | CC BY-SA 3.0 | yes | KEEP CREDIT |
+| lessons/module-2/w04-fig2-biotic-causes-examples.jpg#viruses | Module 2 lesson 3 (Biotic causes: viruses) | Nozaki Michio (JIRCAS Photo Archive) | https://commons.wikimedia.org/wiki/File:Rice_plants_affected_by_tungro_disease1.jpg | CC BY 2.0 | yes | KEEP CREDIT |
+| lessons/module-2/w04-fig2-biotic-causes-examples.jpg#bacteria | Module 2 lesson 3 (Biotic causes: bacteria) | Clemson University, USDA Cooperative Extension Slide Series | https://commons.wikimedia.org/wiki/File:Ralstonis_wilt_symptom.jpg | Public domain | no | NO CREDIT NEEDED |
+| lessons/module-2/w04-fig2-biotic-causes-examples.jpg#fungi | Module 2 lesson 3 (Biotic causes: fungi) | Swarochi Tathagath | https://www.inaturalist.org/observations/137280243 | CC BY 4.0 | yes | KEEP CREDIT |
+| lessons/module-2/w04-fig2-biotic-causes-examples.jpg#insects | Module 2 lesson 3 (Biotic causes: insects) | Jeevan Jose, Kerala, India | https://commons.wikimedia.org/wiki/File:Leptocorisa_oratorius-Kadavoor-2016-02-07-001.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| lessons/module-2/w04-fig2-biotic-causes-examples.jpg#parasitic-plants | Module 2 lesson 3 (Biotic causes: parasitic plants) | Loadmaster (David R. Tribble) | https://commons.wikimedia.org/wiki/File:Mistletoe-3428.jpg | CC BY-SA 3.0 | yes | KEEP CREDIT |
+| lessons/module-2/w04-fig2-biotic-causes-examples.jpg#herbivores | Module 2 lesson 3 (Biotic causes: herbivores) | Dominik Maximilián Ramík | https://www.inaturalist.org/observations/120643054 | CC BY 4.0 | yes | KEEP CREDIT |
+| lessons/module-2/w04-fig2-biotic-causes-examples.jpg#nematodes | Module 2 lesson 3 (Biotic causes: nematodes) | William Wergin and Richard Sayre, USDA-ARS (colorized by Stephen Ausmus) | https://commons.wikimedia.org/wiki/File:A_juvenile_root-knot_nematode_(Meloidogyne_incognita)_penetrates_a_tomato_root_-_USDA-ARS.jpg | CC BY 2.0 | yes | KEEP CREDIT |
+| lessons/module-3/w07-fig1-insect-and-mite.jpg#insect | Module 3 lesson 1 (Adult insect) | Charles J. Sharp | https://commons.wikimedia.org/wiki/File:Chinese_rice_grasshopper_(Oxya_chinensis).jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
+| lessons/module-3/w07-fig1-insect-and-mite.jpg#mite | Module 3 lesson 1 (Adult mite) | Gilles San Martin from Namur, Belgium | https://commons.wikimedia.org/wiki/File:Tetranychus_urticae_(4883560779).jpg | CC BY-SA 2.0 | yes | KEEP CREDIT |
 
 ### Bug Lab (Module 3)
 

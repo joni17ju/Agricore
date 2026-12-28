@@ -26,6 +26,7 @@ import { ALLOWED_TAGS, LESSON_LIST_STYLES, ownRule, sanitizeRichHtml } from '../
 import Callout from '../Callout.jsx';
 import PhotoInfo from '../PhotoInfo.jsx';
 import VideoEmbed from '../VideoEmbed.jsx';
+import { diagramCredit, diagramFor } from '../../../data/lessonDiagrams.js';
 
 /** Box kinds and their labels. */
 export const LESSON_BOXES = Object.freeze({
@@ -243,6 +244,7 @@ function renderBox(node, key, context) {
 
 function renderFigure(node, key, context) {
   const img = node.querySelector('img');
+  const diagram = diagramFor(img?.getAttribute('src'));
   const caption = node.querySelector('figcaption');
   const number = caption?.dataset.number;
   const captionText = caption ? text(caption).replace(FIGURE_CAPTION, '') : '';
@@ -266,15 +268,16 @@ function renderFigure(node, key, context) {
   }
 
   const image = img ? toReact(img, 'img', context) : null;
-  const { size, align, credit, href } = node.dataset;
+  const { size, align, href } = node.dataset;
+  const credit = node.dataset.credit || diagramCredit(img?.getAttribute('src'));
   return (
-    <figure key={key} className="lesson-figure" data-layout={node.dataset.layout ?? 'center'} data-size={size} data-align={align}>
+    <figure key={key} className={`lesson-figure${diagram ? ' lesson-figure--diagram' : ''}`} data-layout={node.dataset.layout ?? 'center'} data-size={size} data-align={align}>
       {image && context.onZoom ? (
         <button
           type="button"
           className="lesson-figure__zoom"
           aria-label={`Enlarge ${label}${captionText || alt ? `: ${captionText || alt}` : ''}`}
-          onClick={(event) => context.onZoom({ src: img.getAttribute('src'), alt, number, caption: captionText, opener: event.currentTarget })}
+          onClick={(event) => context.onZoom({ src: diagram?.src ?? img.getAttribute('src'), alt, number, caption: captionText, opener: event.currentTarget })}
         >
           {image}
         </button>
@@ -323,6 +326,9 @@ function toReact(node, key, context) {
     props.loading = 'lazy';
     props.decoding = 'async';
     props.alt = props.alt ?? '';
+    // Our own diagrams: the drawing (sharp, real text) stands in for the picture at the stored URL.
+    const diagram = diagramFor(props.src);
+    if (diagram) Object.assign(props, diagram);
   }
   if ((tag === 'H2' || tag === 'H3') && props.id) props.tabIndex = -1;
   // Lesson lists drop the browser bullets; role="list" keeps them announced as lists (Safari/VoiceOver).

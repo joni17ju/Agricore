@@ -99,7 +99,7 @@ export function ModuleCover({ module, isLocked = false, eager = false }) {
   // Remembering which source failed means a new cover is tried again.
   const [failed, setFailed] = useState(null);
   const hasImage = failed !== source;
-  const srcSet = SHIPPED_COVER.test(source) ? `${source.replace(/\.(jpg|webp)$/, '-sm.$1')} 640w, ${source} 1600w` : undefined;
+  const srcSet = SHIPPED_COVER.test(source) ? `${source.replace(/\.(jpg|webp)$/, '-sm.$1')} 640w, ${source} 1920w` : undefined;
 
   return (
     <>
@@ -111,8 +111,8 @@ export function ModuleCover({ module, isLocked = false, eager = false }) {
             srcSet={srcSet}
             sizes={srcSet ? '(max-width: 680px) 100vw, (max-width: 1080px) 50vw, 33vw' : undefined}
             alt={moduleCoverAlt(module)}
-            width="1600"
-            height="900"
+            width="1920"
+            height="1080"
             loading={eager ? 'eager' : 'lazy'}
             decoding="async"
             onError={() => setFailed(source)}
