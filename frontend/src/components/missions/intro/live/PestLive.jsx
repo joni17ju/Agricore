@@ -4,7 +4,7 @@ import { useDemo } from './liveHooks.js';
 
 /*
  * Module 3 (the Bug Lab), in miniature: the level's first real photo zooms
- * in toward a body part, its glowing ring is tapped and its feature
+ * in toward a body part, the part is tapped and circled and its feature
  * goes on the Field Card, a key question unlocks and is answered, then a lady
  * beetle flies onto a pest in the still green field. Under reduced motion it
  * stays on one still frame (the question unlocked). No answer of the level is

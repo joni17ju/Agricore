@@ -337,8 +337,8 @@ function pestId(d) {
       { icon: 'clock', text: `${formatClock(limit)} clock` },
     ],
     steps: [
-      { icon: 'zoom-in', title: 'Zoom and look', text: 'Drag and zoom the photo. Every body part has a glowing ring.' },
-      { icon: 'clipboard', title: 'Collect features', text: 'Tap the glowing body parts: they fill your Field Card.' },
+      { icon: 'zoom-in', title: 'Zoom and look', text: 'Drag and zoom the photo. Look for the body parts.' },
+      { icon: 'clipboard', title: 'Collect features', text: 'Tap a body part you find: it fills your Field Card and opens its question.' },
       { icon: 'list-ordered', title: 'Use the key', text: d.group === 'mixed' ? 'First: fur or feathers, or a hard shell? Then one question at a time.' : d.species ? 'Answer one question at a time, then pick the pest.' : 'Answer one question at a time to find the order.' },
       ...(defend ? [{ icon: 'shield', title: 'Defend the field', text: 'Drag the right natural enemy or tactic onto each pest.' }] : [{ icon: 'book', title: 'Fill your Pest Dex', text: 'Every specimen you identify is added.' }]),
       { icon: 'clock', title: 'Beat the clock', text: 'Press Start, then finish early for bonus XP.' },

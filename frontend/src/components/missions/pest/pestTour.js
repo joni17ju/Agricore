@@ -123,14 +123,14 @@ export function buildPestTour({ level, data, mode = 'full' }) {
     { id: 'tray', since: 1, target: 'tray', title: 'Your specimens', text: 'Tap a specimen to load it on the stage. Its badge shows how far you are.', before: (c) => c.selectDemo() },
     {
       id: 'lens', since: 1, target: 'lens', title: 'Look closely',
-      text: 'Drag the photo to move it. Zoom with + and −, a pinch, the mouse wheel or a double tap. Reset brings it back. With a keyboard: arrows move it, + and − zoom.',
+      text: 'Drag the photo to move it. Zoom with + and −, a pinch, the mouse wheel or a double tap. Reset brings it back. With a keyboard: arrows move a ring over the photo, Enter looks there, + and − zoom.',
       before: (c) => { c.selectDemo(); c.closeSheets(); },
     },
     {
       id: 'find', since: 1, target: 'lens', title: 'Find a body part',
-      text: 'Each body part has a glowing ring. Tap a ring to look at that part. Stuck? Press Show me and the next part rings.',
+      text: 'Look for the legs, wings or mouth. Tap a part and it gets a circle with a check. Stuck? Press Show me.',
       before: (c) => c.selectDemo(),
-      wait: { done: (c) => c.demoFound() >= 1, showMe: (c) => c.revealDemo('h1'), prompt: 'Find a glowing ring and tap it.' },
+      wait: { done: (c) => c.demoFound() >= 1, showMe: (c) => c.revealDemo('h1'), prompt: 'Tap a part of the locust.' },
     },
     { id: 'fieldcard', since: 1, target: 'fieldcard', title: 'The Field Card', text: 'Each slot lights up when you find that part. The picture fills in. For facts not on the photo, tap "Read it".', before: (c) => c.openSection('card') },
     {
@@ -139,7 +139,7 @@ export function buildPestTour({ level, data, mode = 'full' }) {
       before: (c) => c.openSection('key'),
       wait: { done: (c) => c.demoKeySteps() >= 1, showMe: (c) => c.answerDemo('p-group', 'shell'), prompt: 'Answer the first question.' },
     },
-    { id: 'lock', since: 1, target: 'lock', title: 'Locked questions', text: 'This question needs the legs. Tap the ring on the legs. The question opens by itself.', before: (c) => c.openSection('key') },
+    { id: 'lock', since: 1, target: 'lock', title: 'One part, one question', text: 'The next question is about the legs. In a level you tap the legs on the photo and the question opens by itself.', before: (c) => c.openSection('key') },
     ...(data.species ? [{ id: 'species', since: 3, target: 'key', title: 'Name the pest', text: 'From level 3, after the key you pick the pest from 3 or 4 cards. Read the damage and the habitat on the Field Card to choose.', before: (c) => c.openSection('key') }] : []),
     ...(hasDefend ? [{ id: 'defend', since: 4, target: 'steps', title: 'Defend the field', text: 'When every specimen is identified, the field opens. Drag the right natural enemy or tactic onto each pest (or tap a card, then a pest). One or two cards fit nothing.', before: (c) => c.closeSheets() }] : []),
     { id: 'dex', since: 1, target: 'dex', title: 'Your Pest Dex', text: 'Each specimen you identify goes into your Pest Dex with its photo, features, order, damage, enemies and tactics.' },

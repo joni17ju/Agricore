@@ -21,20 +21,25 @@ export const INSPECTOR_HINT = 'Drag to move. Pinch or use + and − to zoom.';
  *   click (1x and 2.5x), the +, - and Reset buttons, or the keys + - 0.
  *   Zoom goes toward the pointer or the pinch centre. The photo always
  *   covers the view, so a zoomed photo can always be dragged.
- * - Arrow keys move. Enter or Space taps the centre of the view.
+ * - Arrow keys move the photo. Enter or Space taps the centre of the view.
+ *   With `cursor`, the arrows move a small ring over the photo instead (at the
+ *   edge the photo slides along) and Enter or Space taps where the ring is.
  * - A tap (moved at most 6 px) calls onTap({ x, y, zoom }) with x and y in
  *   percent of the photo. Children are drawn on the photo in the same
  *   percent space (marks, hotspots), so they move and scale with it.
  *
  * Props: src, alt, width and height (the photo's pixel size, for its shape),
  * placeholder (shown while loading), maxZoom, doubleZoom, onTap, onZoom,
- * label (for screen readers), disabled (no taps; moving still works),
+ * start ({ x, y, z }: the photo point in the middle and the zoom to open with),
+ * onView (told that same shape when the view moves), ready (false while the
+ * photo's real shape is not known yet), whole (at 1x the whole photo shows in
+ * the middle of the view, instead of covering it), label (for screen readers), disabled (no taps; moving still works),
  * hint (false to hide the first-open hint), children (on the photo), overlay
  * (over the view, not moving), actions (more buttons in the bar), className.
  * Ref: zoomTo(xPct, yPct, zoom), reset(), getView().
  */
 const ImageInspector = forwardRef(function ImageInspector(
-  { src = null, alt = '', width = 1, height = 1, placeholder = null, maxZoom = 4, doubleZoom = 2.5, onTap, onZoom, label = '', disabled = false, hint = true, children, overlay = null, actions = null, className = '', fallback = null, busy = false },
+  { src = null, alt = '', width = 1, height = 1, placeholder = null, maxZoom = 4, doubleZoom = 2.5, onTap, onZoom, label = '', disabled = false, hint = true, children, overlay = null, actions = null, className = '', fallback = null, busy = false, cursor = false, start = null, onView, ready: shapeReady = true, whole = false },
   ref,
 ) {
   const viewRef = useRef(null);
@@ -43,6 +48,7 @@ const ImageInspector = forwardRef(function ImageInspector(
   const [view, setView] = useState({ z: 1, tx: 0, ty: 0 });
   const [anim, setAnim] = useState(false);
   const [grabbing, setGrabbing] = useState(false);
+  const [ring, setRing] = useState(null); // the keyboard ring, in view pixels
   const [loaded, setLoaded] = useState({ src: null, ok: false });
   const [showHint, setShowHint] = useState(() => {
     if (!hint) return false;
@@ -80,14 +86,14 @@ const ImageInspector = forwardRef(function ImageInspector(
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
   const aspect = width > 0 && height > 0 ? width / height : 1;
-  // Base size: the photo covers the view at 1x.
+  // Base size: the photo covers the view at 1x (whole: it fits inside the view).
   const base = (() => {
     if (!box.w || !box.h) return { w: 0, h: 0 };
-    const s = Math.max(box.w / aspect, box.h);
+    const s = whole ? Math.min(box.w / aspect, box.h) : Math.max(box.w / aspect, box.h);
     return { w: s * aspect, h: s };
   })();
 
-  /** Keep the photo covering the view. With give, allow a little overshoot (rubber band). */
+  /** Keep the photo covering the view (a side shorter than the view stays centred). With give, allow a little overshoot (rubber band). */
   const limit = useCallback(
     (v, give = false) => {
       const z = clamp(v.z, 1, maxZoom);
@@ -99,7 +105,8 @@ const ImageInspector = forwardRef(function ImageInspector(
         if (t < lo) return lo - Math.min(ELASTIC_MAX, (lo - t) * ELASTIC);
         return t;
       };
-      return { z, tx: band(v.tx, Math.min(0, box.w - W), 0), ty: band(v.ty, Math.min(0, box.h - H), 0) };
+      const side = (t, view, photo) => (photo < view ? band(t, (view - photo) / 2, (view - photo) / 2) : band(t, view - photo, 0));
+      return { z, tx: side(v.tx, box.w, W), ty: side(v.ty, box.h, H) };
     },
     [base.w, base.h, box.w, box.h, maxZoom],
   );
@@ -141,9 +148,18 @@ const ImageInspector = forwardRef(function ImageInspector(
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  // The zoom and the point in the middle stay when the view or the photo changes size.
+  const shape = useRef(null);
   useEffect(() => {
-    setView((v) => limit(v));
-  }, [limit]);
+    const old = shape.current;
+    if (box.w && base.w) shape.current = { box, base: { w: base.w, h: base.h } };
+    setView((v) => {
+      if (!old || !base.w) return limit(v);
+      const cx = (old.box.w / 2 - v.tx) / (old.base.w * v.z);
+      const cy = (old.box.h / 2 - v.ty) / (old.base.h * v.z);
+      return limit({ z: v.z, tx: box.w / 2 - cx * base.w * v.z, ty: box.h / 2 - cy * base.h * v.z });
+    });
+  }, [limit, box, base.w, base.h]);
 
   // A new photo starts at 1x.
   useEffect(() => {
@@ -153,6 +169,22 @@ const ImageInspector = forwardRef(function ImageInspector(
   useEffect(() => {
     setView((v) => (v.z === 1 && v.tx === 0 && v.ty === 0 ? limit({ z: 1, tx: (box.w - base.w) / 2, ty: (box.h - base.h) / 2 }) : v));
   }, [box.w, box.h, base.w, base.h, limit, src]);
+
+  // Open where the caller left it, once the photo's shape is known; then keep the caller told.
+  const opening = useRef(start);
+  const tell = useRef(onView);
+  useEffect(() => { tell.current = onView; }, [onView]);
+  useEffect(() => {
+    if (!shapeReady || !box.w || !base.w) return;
+    const at = opening.current;
+    if (at) {
+      opening.current = null;
+      setAnim(false);
+      setView(limit({ z: at.z, tx: box.w / 2 - (at.x / 100) * base.w * at.z, ty: box.h / 2 - (at.y / 100) * base.h * at.z }));
+      return;
+    }
+    tell.current?.({ x: ((box.w / 2 - view.tx) / (base.w * view.z)) * 100, y: ((box.h / 2 - view.ty) / (base.h * view.z)) * 100, z: view.z });
+  }, [view, shapeReady, box.w, box.h, base.w, base.h, limit]);
 
   useEffect(() => {
     onZoom?.(Math.round(view.z * 10) / 10);
@@ -226,6 +258,7 @@ const ImageInspector = forwardRef(function ImageInspector(
       /* a pointer that cannot be captured still works while it stays on the photo */
     }
     flush();
+    setRing(null);
     pointers.current.set(e.pointerId, local(e));
     setAnim(false);
     setGrabbing(true);
@@ -316,7 +349,19 @@ const ImageInspector = forwardRef(function ImageInspector(
   const onKeyDown = (e) => {
     const step = Math.max(24, box.w * 0.1);
     const moves = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
-    if (moves[e.key]) {
+    if (moves[e.key] && cursor) {
+      e.preventDefault();
+      hideHint();
+      const by = Math.max(12, box.w * 0.04);
+      const edge = 24;
+      const at = ring ?? { x: box.w / 2, y: box.h / 2 };
+      const want = { x: at.x - Math.sign(moves[e.key][0]) * by, y: at.y - Math.sign(moves[e.key][1]) * by };
+      const to = { x: clamp(want.x, edge, box.w - edge), y: clamp(want.y, edge, box.h - edge) };
+      setAnim(true);
+      setView((v) => limit({ z: v.z, tx: v.tx - (want.x - to.x) * 2, ty: v.ty - (want.y - to.y) * 2 }));
+      // At 1x the photo cannot slide, so the ring may go up to the very edge.
+      setRing(view.z > 1.001 ? to : { x: clamp(want.x, 2, box.w - 2), y: clamp(want.y, 2, box.h - 2) });
+    } else if (moves[e.key]) {
       e.preventDefault();
       hideHint();
       setAnim(true);
@@ -332,7 +377,9 @@ const ImageInspector = forwardRef(function ImageInspector(
       reset();
     } else if ((e.key === 'Enter' || e.key === ' ') && !disabled) {
       e.preventDefault();
-      onTap?.(toPhoto(box.w / 2, box.h / 2));
+      const at = (cursor && ring) || { x: box.w / 2, y: box.h / 2 };
+      if (cursor) setRing(at);
+      onTap?.(toPhoto(at.x, at.y));
     }
   };
 
@@ -356,7 +403,7 @@ const ImageInspector = forwardRef(function ImageInspector(
         className={`ii__view ${grabbing ? 'is-grabbing' : ''}`}
         role="application"
         tabIndex={0}
-        aria-label={`${label || alt}. Zoom ${zoomText}. Drag or use the arrow keys to move, plus and minus to zoom, 0 to reset${onTap ? ', Enter to tap the middle' : ''}.`}
+        aria-label={`${label || alt}. Zoom ${zoomText}. ${cursor ? 'Drag to move. The arrow keys move a ring over the photo, Enter looks there' : 'Drag or use the arrow keys to move'}, plus and minus to zoom, 0 to reset${onTap && !cursor ? ', Enter to tap the middle' : ''}.`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={(e) => endPointer(e)}
@@ -377,6 +424,7 @@ const ImageInspector = forwardRef(function ImageInspector(
               : fallback}
           <div className="ii__over">{children}</div>
         </div>
+        {ring && <span className="ii__cursor" style={{ left: ring.x, top: ring.y }} aria-hidden="true" />}
         {overlay}
         {showHint && <p className="ii__hint" aria-hidden="true">{INSPECTOR_HINT}</p>}
         <span className="ii__zoom" aria-hidden="true">{zoomText}</span>

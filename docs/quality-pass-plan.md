@@ -43,4 +43,8 @@ Started 2026-12-29. One line per acceptance item. A line is ticked only with evi
 - Enlarge view: zoom in, zoom out and Fit, 1 to 4 times, Esc and a close button.
 - Module covers: the same photos, exported again at 1920 px from the originals. The file limit went from 300 KB to 400 KB.
 - The `--db` part of check:image-quality only reads, and only the database in IMAGE_CHECK_DB_URI.
+- Bug Lab (Unit 4): when the part found is not the one the next question is about, the panel still opens by itself. It says what was found and which part to find next, because the order of the questions is set by the server and must not change.
+- Bug Lab: the ring that pulsed by itself after 15 seconds and Ma'am Mila's bubble over the photo were removed. The line under the photo says what to do.
+- Bug Lab: Show me stays free, as before. It no longer changes the zoom.
+- Bug Lab: at 1x the whole photo shows, with the zoom buttons beside or under it, so nothing lies over the photo.
 - "Header at most 56 px" is the bar at the top of the game page.

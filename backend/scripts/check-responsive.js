@@ -869,9 +869,10 @@ export async function checkClinicDone(tab, width, height, { age, review = false 
   return out;
 }
 
-/** Bug Lab (Module 3): the rings show at 1x and are 44 px to tap; Show me rings the next part; a find opens the question by itself, inside the screen, with no page scroll. */
+/** Bug Lab (Module 3): the photo starts clean with no question panel; Show me rings one part for 3 seconds; tapping that part marks it and opens its question by itself, inside the screen, with the same zoom and no page scroll. */
 async function checkBugLab(tab, width, height) {
   const out = [];
+  const bad = (detail) => out.push({ check: 'bug-lab', detail });
   const clickText = (re) => tab.evaluate((src) => { const b = [...document.querySelectorAll('button')].find((x) => new RegExp(src, 'i').test(x.innerText.trim())); b?.click(); return Boolean(b); }, re.source);
   await clickText(/^skip tutorial$/);
   await wait(400);
@@ -879,32 +880,42 @@ async function checkBugLab(tab, width, height) {
   const ok = await tab.waitForSelector('.pid-ii .ii__view', { timeout: 8000 }).then(() => true).catch(() => false);
   if (!ok) return [{ check: 'bug-lab', detail: 'the specimen did not open in the inspector' }];
   await wait(600);
-  const m = await tab.evaluate(() => {
-    const v = document.querySelector('.pid-ii .ii__view').getBoundingClientRect();
-    const rings = [...document.querySelectorAll('.pid-ring')].map((el) => { const r = el.getBoundingClientRect(); return Math.min(r.width, r.height); });
-    return { h: v.height, rings, progress: document.querySelector('[data-progress]')?.textContent ?? '', scroll: window.scrollY };
-  });
-  if (!m.rings.length) out.push({ check: 'bug-lab', detail: 'no body part rings on the specimen' });
-  if (m.rings.some((r) => r < 43.5)) out.push({ check: 'bug-lab', detail: `a body part ring is under 44 px (${m.rings.map(Math.round).join(', ')})` });
-  if (!/\d+ of \d+ parts found/.test(m.progress)) out.push({ check: 'bug-lab', detail: 'no parts found progress line' });
-  if (width <= 412 && height > width && m.h < height * 0.3) out.push({ check: 'bug-lab', detail: `the specimen view is only ${Math.round(m.h)} px high` });
-  if (!(await clickText(/show me/))) return [...out, { check: 'bug-lab', detail: 'no Show me button' }];
-  await wait(700);
-  const at = await tab.evaluate(() => { const el = document.querySelector('.pid-ring.is-nudge'); const r = el?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; });
-  if (!at) return [...out, { check: 'bug-lab', detail: 'Show me did not ring the next part' }];
-  await tab.mouse.click(at.x, at.y);
-  const asked = await tab.waitForSelector('.pid-sheet.is-ask', { timeout: 8000 }).then(() => true).catch(() => false);
-  if (!asked) return [...out, { check: 'bug-lab', detail: 'finding a part did not open the question' }];
+  const look = () => tab.evaluate(() => ({
+    h: document.querySelector('.pid-ii .ii__view').getBoundingClientRect().height,
+    drawn: document.querySelectorAll('.ii__over > *').length,
+    panel: document.querySelectorAll('.pid-key, [data-tour="dock-key"], .pid-askbtn').length,
+    progress: document.querySelector('[data-progress]')?.textContent ?? '',
+    zoom: document.querySelector('.ii__zoom')?.textContent,
+    scroll: window.scrollY,
+  }));
+  const m = await look();
+  if (m.drawn) bad('something is drawn on the photo before the first find');
+  if (m.panel) bad('the question panel shows before the first find');
+  if (!/\d+ of \d+ parts found/.test(m.progress)) bad('no parts found progress line');
+  if (width <= 412 && height > width && m.h < height * 0.3) bad(`the specimen view is only ${Math.round(m.h)} px high`);
+  if (!(await clickText(/show me/))) { bad('no Show me button'); return out; }
   await wait(500);
-  const q = await tab.evaluate(() => {
-    const r = document.querySelector('.pid-sheet.is-ask').getBoundingClientRect();
-    const btns = [...document.querySelectorAll('.pid-sheet.is-ask .pid-sheet__body button')].map((b) => b.getBoundingClientRect().height);
-    return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, btns, scroll: window.scrollY, wide: document.documentElement.scrollWidth > innerWidth + 1 };
-  });
-  if (q.top < -1 || q.bottom > height + 1 || q.left < -1 || q.right > width + 1) out.push({ check: 'bug-lab', detail: 'the question layer goes off the screen' });
-  if (q.btns.some((h) => h < 43.5)) out.push({ check: 'bug-lab', detail: 'an answer button is under 44 px' });
-  if (q.scroll !== m.scroll) out.push({ check: 'bug-lab', detail: 'the page scrolled when the question opened' });
-  if (q.wide) out.push({ check: 'bug-lab', detail: 'sideways scroll with the question open' });
+  const at = await tab.evaluate(() => { const r = document.querySelector('[data-hint]')?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width } : null; });
+  if (!at) { bad('Show me did not ring the next part'); return out; }
+  if (at.w < 43.5) bad(`the ring of Show me is ${Math.round(at.w)} px`);
+  await wait(3200);
+  if ((await look()).drawn) bad('the ring of Show me stays after 3 seconds');
+  await tab.mouse.click(at.x, at.y);
+  const panel = width < 1024 || height <= 520 ? '.pid-sheet.is-ask' : '.pid-side [data-sec="key"]';
+  const asked = await tab.waitForSelector(panel, { timeout: 8000 }).then(() => true).catch(() => false);
+  if (!asked) { bad('finding a part did not open the question'); return out; }
+  await wait(500);
+  const q = await tab.evaluate((sel) => {
+    const r = document.querySelector(sel).getBoundingClientRect();
+    const btns = [...document.querySelectorAll(`${sel} .pid-keyopt`)].map((b) => b.getBoundingClientRect().height);
+    return { top: r.top, bottom: sel.includes('sheet') ? r.bottom : 0, left: r.left, right: r.right, btns, scroll: window.scrollY, wide: document.documentElement.scrollWidth > innerWidth + 1, marks: document.querySelectorAll('.pid-mark').length };
+  }, panel);
+  if (q.marks !== 1) bad(`${q.marks} found parts are marked instead of 1`);
+  if ((await look()).zoom !== m.zoom) bad('the zoom changed when the question opened');
+  if (q.top < -1 || q.bottom > height + 1 || q.left < -1 || q.right > width + 1) bad('the question layer goes off the screen');
+  if (!q.btns.length || q.btns.some((h) => h < 43.5)) bad('an answer button is missing or under 44 px');
+  if (q.scroll !== m.scroll) bad('the page scrolled when the question opened');
+  if (q.wide) bad('sideways scroll with the question open');
   return out;
 }
 

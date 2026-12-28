@@ -100,7 +100,7 @@
 /* ── The stage: the lens (or the field) in a solid frame, and the specimen tray ── */
 .pid-stagecol { grid-area: stage; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; min-width: 0; min-height: 0; }
 .pid-stagebox { position: relative; display: grid; min-width: 0; min-height: 0; overflow: hidden; border: 3px solid var(--pid-ink); border-radius: 20px; background: var(--pid-paper); box-shadow: var(--pid-shadow); }
-.pid-lab-stage { display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto; min-width: 0; min-height: 0; }
+.pid-lab-stage { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) auto; align-items: center; min-width: 0; min-height: 0; }
 .pid-lens-illus { position: absolute; inset: 0; display: grid; place-items: center; background: #eef6ea; }
 @keyframes pid-pulse { from { transform: scale(0.85); opacity: 0.9; } to { transform: scale(1.35); opacity: 0; } }
 .pid-lens-status { margin: 0; padding: 2px 10px 4px; color: #4b5a4f; font-size: 0.875rem; line-height: 1.35; }
@@ -299,9 +299,6 @@
 .pid[data-layout="landscape"] .pid-top__title { flex: 1 1 auto; }
 .pid[data-layout="landscape"] .pid-stepper li { padding: 2px; }
 .pid[data-layout="landscape"] .pid-stepper li + li::before { display: none; }
-/* Phone landscape: the zoom bar and the credit lie over the bottom of the photo, so the photo keeps its height. */
-.pid[data-layout="landscape"] .pid-lab-stage { position: relative; grid-template-rows: minmax(0, 1fr); }
-.pid[data-layout="landscape"] .pid-lab-stage > .pid-credit { position: absolute; left: 6px; bottom: 2px; z-index: 4; max-width: calc(100% - 12px); padding: 0 6px; border-radius: 6px; background: var(--pid-glass); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.875rem; }
 .pid[data-layout="landscape"] .pid-thumb { width: 54px; height: 44px; }
 .pid[data-layout="landscape"] .pid-finish { min-height: 44px; padding: 4px 10px; }
 .pid[data-layout="landscape"] .pid-finish span { display: none; }
@@ -365,7 +362,6 @@
 .pid-fieldcard__more-h { margin: 4px 0 0; font-size: 0.875rem; color: #4b5a4f; }
 
 /* ── The key: a promise line, the Look / Answer / Result strip, one question, picture answers ── */
-.pid-key__promise { margin: 0; color: #4b5a4f; font-size: 0.9rem; }
 .pid-key__note { display: flex; align-items: center; gap: 6px; margin: 0; padding: 6px 10px; border-radius: 10px; background: #eef7ff; font-weight: 800; font-size: 0.9rem; }
 .pid-keystrip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
 .pid-keystrip li { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 4px 6px; border: 2px solid #d5dccd; border-radius: 99px; background: #fff; color: #6b766b; font-weight: 800; font-size: 0.875rem; white-space: nowrap; }
@@ -383,8 +379,6 @@
 .pid-lock p { margin: 0; }
 .pid-lock .pid-lock__how { margin-top: 2px; font-size: 0.92rem; }
 .pid-lock__icon { display: grid; place-items: center; width: 52px; height: 52px; border: 2px dashed #b26a00; border-radius: 14px; background: #fff; color: #b26a00; }
-.pid-lock__title { display: flex; align-items: center; gap: 4px; font-size: 1.05rem; font-weight: 900; }
-.pid-lock__count { font-size: 0.875rem; font-weight: 700; }
 .pid-keypath { border: 2px solid #d5dccd; border-radius: 12px; background: #fff; }
 .pid-keypath summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px; font-weight: 800; cursor: pointer; }
 .pid-keypath ol { display: grid; gap: 4px; margin: 0; padding: 0 10px 10px; list-style: none; }
@@ -392,18 +386,6 @@
 .pid-keypath__q { color: #4b5a4f; }
 .pid-keypath__a { display: inline-flex; align-items: center; gap: 4px; color: #1f5a2c; font-weight: 900; }
 
-
-/* ── Ma'am Mila's first tip (level 1) ── */
-.pid-mila { position: absolute; left: 10px; top: 10px; z-index: 4; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; max-width: min(420px, calc(100% - 20px)); padding: 6px 6px 6px 8px; border: 3px solid var(--pid-ink); border-radius: 16px; background: #fffdf2; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25); animation: pid-popin 320ms cubic-bezier(.2, 1.5, .4, 1) both; }
-.pid-mila { pointer-events: none; }
-.pid-mila .pid-iconbtn { pointer-events: auto; }
-.pid-mila .ch-badge { width: 44px; height: 44px; }
-.pid-mila p { margin: 0; font-size: 0.9rem; line-height: 1.35; }
-.pid-mila__arrow { position: absolute; left: 50%; bottom: -14px; width: 22px; height: 22px; border-right: 3px solid var(--pid-ink); border-bottom: 3px solid var(--pid-ink); background: #fffdf2; transform: translateX(-50%) rotate(45deg); }
-
-.pid[data-layout="landscape"] .pid-mila { left: auto; right: 6px; top: 6px; grid-template-columns: minmax(0, 1fr) 44px; max-width: 46%; padding: 4px 4px 4px 8px; }
-.pid[data-layout="landscape"] .pid-mila .ch-badge, .pid[data-layout="landscape"] .pid-mila__arrow { display: none; }
-.pid[data-layout="landscape"] .pid-mila p { font-size: 0.875rem; }
 
 /* ── A page from before an update ── */
 .pid-stale { position: absolute; left: 50%; top: 12px; z-index: 70; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; width: min(560px, calc(100% - 24px)); padding: 10px 14px; border: 3px solid var(--pid-ink); border-radius: 16px; background: #fff0ec; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25); transform: translateX(-50%); }
@@ -496,9 +478,6 @@
 .pid[data-layout="phone"] .pid-top { flex-wrap: nowrap; }
 .pid[data-layout="phone"] .pid-top__title { flex: 1 1 auto; }
 .pid[data-layout="phone"] .pid-top__title span { display: none; }
-/* Phones: the zoom bar and the status line lie over the photo, so the photo keeps its height. */
-.pid[data-layout="phone"] .pid-lab-stage { position: relative; grid-template-rows: minmax(0, 1fr) auto; }
-.pid[data-layout="phone"] .pid-lens-status, .pid[data-layout="landscape"] .pid-lens-status { position: absolute; left: 6px; right: 6px; top: 6px; z-index: 4; padding: 2px 8px; border-radius: 8px; background: var(--pid-glass); font-size: 0.875rem; }
 .pid[data-layout="phone"] .pid-btn.is-small small, .pid[data-layout="landscape"] .pid-btn.is-small small { display: none; }
 .pid[data-layout="phone"] .pid-dock button { min-height: 48px; }
 /* The defence tray on phones and sideways: small round cards, one-line names. */
@@ -529,28 +508,50 @@
 .pid-sheet.is-ask .pid-sheet__handle { display: none; }
 .pid-askbtn { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 5; min-height: 48px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25); }
 
-/* The specimen in the smooth inspector: the view keeps the photo's shape and fits the stage. */
-.pid-lab-stage { --pid-bar: 58px; }
-.pid-ii { position: relative; height: 100%; min-height: 0; container-type: size; gap: 6px; padding: 6px 6px 0; }
-.pid-ii .ii__view { flex: none; align-self: center; width: min(100%, calc((100cqh - var(--pid-bar)) * var(--ii-aspect))); max-height: none; border: 3px solid var(--pid-ink); background: #1d2a22; }
-.pid-ii .ii__bar { flex-wrap: wrap; }
+/* The specimen in the smooth inspector: the whole photo in a view that fills the stage, the buttons beside it (under it on an upright phone or tablet), so nothing lies over the photo. */
+.ii.pid-ii { flex-direction: row; height: 100%; min-height: 0; padding: 6px 6px 0; }
+.ii.pid-ii .ii__view { flex: 1 1 auto; width: auto; min-width: 0; height: auto; min-height: 0; max-height: none; aspect-ratio: auto; border: 3px solid var(--pid-ink); background: #1d2a22; }
+.ii.pid-ii .ii__bar { flex: none; flex-direction: column; align-items: stretch; gap: 6px; }
+.ii.pid-ii .ii__zoom { left: 10px; right: auto; top: 10px; }
 .pid-showme { gap: 6px; border-color: var(--pid-ink); background: var(--pid-gold); color: var(--pid-ink); }
-.pid-ring::after { border-color: rgba(255, 255, 255, 0.95) !important; box-shadow: 0 0 0 calc(3px / var(--ii-z, 1)) rgba(255, 210, 63, 0.75), 0 0 calc(10px / var(--ii-z, 1)) rgba(0, 0, 0, 0.45) !important; }
-.pid-ring:not(.is-pulse):not(.is-found) { border: calc(3px / var(--ii-z, 1)) solid rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 calc(3px / var(--ii-z, 1)) rgba(255, 210, 63, 0.75); }
-.pid-ring.is-found { display: grid; place-items: center; }
-.pid-ring.is-found::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: calc(2px / var(--ii-z, 1)) solid rgba(69, 192, 111, 0.9); }
-.pid-ring.is-found svg { width: calc(22px / var(--ii-z, 1)); height: calc(22px / var(--ii-z, 1)); padding: calc(3px / var(--ii-z, 1)); border-radius: 50%; background: #2f9a55; color: #fff; }
-.pid-ring.is-nudge::after { animation-duration: 0.8s; border-width: calc(5px / var(--ii-z, 1)) !important; }
-.pid-ring.is-nudge { z-index: 2; }
-@media (prefers-reduced-motion: reduce) {
-  .pid-ring.is-nudge::after { animation: none; }
-  .pid-ring.is-nudge { outline: calc(4px / var(--ii-z, 1)) solid var(--pid-gold); outline-offset: calc(2px / var(--ii-z, 1)); border-radius: 50%; }
-}
-/* Phones and sideways: the zoom bar lies over the bottom of the photo, so the photo keeps its height. */
-.pid[data-layout="phone"] .pid-lab-stage, .pid[data-layout="landscape"] .pid-lab-stage { --pid-bar: 0px; }
-.pid[data-layout="phone"] .pid-ii .ii__bar, .pid[data-layout="landscape"] .pid-ii .ii__bar { position: absolute; left: 10px; right: 10px; bottom: 8px; z-index: 4; flex-wrap: nowrap; gap: 4px; padding: 0; pointer-events: none; }
-.pid[data-layout="phone"] .pid-ii .ii__bar > *, .pid[data-layout="landscape"] .pid-ii .ii__bar > * { pointer-events: auto; }
-.pid[data-layout="phone"] .pid-ii .ii__btn--text, .pid[data-layout="landscape"] .pid-ii .ii__btn--text { min-width: 0; padding: 0 10px; }
-/* Laptop: the question is a card over the specimen (placed in JS over the stage), so nothing scrolls. */
-.pid-sheet.is-over { display: flex; padding: 6px 12px 10px; border: 3px solid #2f3a2a; border-radius: 18px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35); animation: pid-sheet-up 240ms ease; }
-.pid-sheet.is-over:not([style*="left"]) { left: 50%; bottom: 16px; width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); transform: translateX(-50%); }
+/* A found part: a still dashed circle and a check. */
+.pid-mark { pointer-events: none; border: calc(3px / var(--ii-z, 1)) dashed #fff; border-radius: 50%; filter: drop-shadow(0 0 calc(2px / var(--ii-z, 1)) rgba(0, 0, 0, 0.85)); }
+.pid-mark svg { position: absolute; right: 0; top: 0; width: calc(22px / var(--ii-z, 1)); height: calc(22px / var(--ii-z, 1)); padding: calc(3px / var(--ii-z, 1)); border-radius: 50%; background: #1f7a3d; color: #fff; }
+/* Show me: one ring for 3 seconds (LensStage takes it away). */
+.pid-hintring { pointer-events: none; border: calc(4px / var(--ii-z, 1)) solid #ffd23f; border-radius: 50%; box-shadow: 0 0 0 calc(2px / var(--ii-z, 1)) rgba(0, 0, 0, 0.6); animation: pid-hint 1s ease-in-out infinite; }
+@keyframes pid-hint { 50% { transform: translate(-50%, -50%) scale(1.22); } }
+/* A tap on no part: a soft ripple. */
+.pid-miss { position: absolute; width: calc(44px / var(--ii-z, 1)); height: calc(44px / var(--ii-z, 1)); margin: calc(-22px / var(--ii-z, 1)) 0 0 calc(-22px / var(--ii-z, 1)); border-radius: 50%; background: rgba(255, 255, 255, 0.55); pointer-events: none; opacity: 0; animation: pid-miss 650ms ease-out; }
+@keyframes pid-miss { 0% { opacity: 0.8; transform: scale(0.2); } 100% { opacity: 0; transform: scale(1.5); } }
+.pid-lens-status.is-miss { background: #fff3c4; font-weight: 800; }
+.pid[data-layout="phone"] .ii.pid-ii, .pid[data-layout="tablet"] .ii.pid-ii { flex-direction: column; }
+.pid[data-layout="phone"] .ii.pid-ii .ii__bar, .pid[data-layout="tablet"] .ii.pid-ii .ii__bar { flex-direction: row; gap: 4px; }
+.pid[data-layout="phone"] .ii.pid-ii .ii__btn--text, .pid[data-layout="landscape"] .ii.pid-ii .ii__btn--text { min-width: 0; padding: 0 10px; }
+.pid[data-layout="landscape"] .ii.pid-ii .ii__bar { gap: 4px; }
+.pid[data-layout="landscape"] .ii.pid-ii .ii__zoom, .pid[data-layout="phone"] .pid-ii .ii__zoom { opacity: 0.85; }
+
+/* The part just found, above its question; and the way back to the photo. */
+.pid-just { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 8px 10px; border-radius: 12px; background: #eaf7ec; line-height: 1.4; }
+.pid-just svg { flex: none; margin-top: 2px; color: var(--pid-green); }
+.pid-key h4[data-question] { outline: none; }
+.pid-key h4[data-question]:focus-visible { outline: 3px solid var(--pid-green); outline-offset: 3px; border-radius: 6px; }
+.pid-tophoto { justify-self: start; }
+.pid-sheet.is-ask .pid-sheet__head { padding-top: 8px; }
+.pid-lab-stage > .pid-ii { grid-column: 1 / -1; align-self: stretch; }
+
+/* The clock in one row (the time and the bonus side by side over the bar), so the game's bar stays low. */
+.pid-clock__time { grid-area: 1 / 1; }
+.pid-clock__bonus { grid-area: 1 / 2; }
+.pid-clock__bar { grid-area: 2 / 1 / 3 / -1; }
+.pid[data-layout="landscape"] .pid-dock button span { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.15; }
+.pid[data-layout="landscape"] .ii.pid-ii .ii__btn { min-height: 44px; }
+.pid[data-layout="phone"] .pid-top__title { display: none; }
+.pid[data-layout="phone"] .pid-top { justify-content: space-between; }
+.pid[data-layout="phone"] .pid-thumb { width: 52px; }
+.pid[data-layout="phone"] .pid-specimens { gap: 4px; }
+.pid[data-layout="landscape"] .pid-key__note { display: none; }
+.pid[data-layout="landscape"] .pid-key__options.has-pics .pid-keyopt { min-height: 84px; padding: 4px; }
+.pid[data-layout="landscape"] .pid-key__options.has-pics .pid-optpic { width: 48px; height: 36px; }
+.pid[data-layout="landscape"] .pid-sheet.is-ask .pid-sheet__head { padding-top: 0; }
+/* The question sheet: only what was found, the question and its answers. */
+.pid-sheet .pid-keystrip { display: none; }

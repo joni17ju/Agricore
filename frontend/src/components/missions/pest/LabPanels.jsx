@@ -33,7 +33,7 @@ export function FieldCard({ data, specimen, found, onChip, busy, needCat, lit, r
       {slots.length > 0 && (
         <div className="pid-fieldcard__top">
           <Silhouette group={group} share={slots.length ? litCount / slots.length : 0} />
-          <p><strong>{litCount} of {slots.length}</strong> parts found<span>Find each part on the photo.</span></p>
+          <p><strong>{litCount} of {slots.length}</strong> key parts found<span>Tap each part on the photo.</span></p>
         </div>
       )}
       {slots.length > 0 && (
@@ -100,12 +100,12 @@ function KeyStrip({ now }) {
 
 /**
  * The identification key for one specimen, one question at a time: the
- * current question (locked until the part it needs is on the Field Card: it
- * says which part to find, with the part's icon; there are no hints), big picture answers, the reason when a
+ * part just found, then its question. A question whose part is not found yet is
+ * not shown: the panel only says which part to find next. Big picture answers, the reason when a
  * branch is wrong, the stamp at the end, then the species cards. "Your path"
  * (collapsed) lists every answer so far.
  */
-export function KeyPanel({ data, specimen, state, foundCats, onAnswer, onBack, onSpecies, busy }) {
+export function KeyPanel({ data, specimen, state, foundCats, onAnswer, onBack, onSpecies, busy, just = null, onPhoto = null }) {
   const key = data.key;
   const group = groupOf(data, specimen);
   const k = state?.key ?? {};
@@ -121,19 +121,21 @@ export function KeyPanel({ data, specimen, state, foundCats, onAnswer, onBack, o
   const resultOf = (n, o) => (o?.result ? key.results[o.result]?.label : null);
   return (
     <div className="pid-key" data-tour="key">
-      <p className="pid-key__promise">Look closely at the photo to answer each question.</p>
+      {just && !keyOver && (
+        <p className="pid-just" role="status" data-just>
+          <Icon name="check-circle" size={18} /> <span><b>{just.title}.</b> {just.text}{just.free === false && just.cost ? <small> (−{just.cost})</small> : null}</span>
+        </p>
+      )}
       {key.note && <p className="pid-key__note"><Icon name="info" size={14} /> {key.note}</p>}
       <KeyStrip now={now} />
       {node && (
         <section className={`pid-key__now ${state?.wrong ? 'is-wrong' : ''}`} key={at} aria-live="polite">
-          <h4><span className="pid-key__n">{path.length + 1}</span> {node.q}</h4>
+          <h4 tabIndex={-1} data-autofocus data-question><span className="pid-key__n">{path.length + 1}</span> {locked ? `Next, find the ${needLabel}` : node.q}</h4>
           {locked ? (
             <div className="pid-lock" data-tour="lock">
               <span className="pid-lock__icon"><SlotIcon cat={node.needs} group={group} size={30} /></span>
               <div className="pid-lock__text">
-                <p className="pid-lock__title">Find the {needLabel}</p>
-                <p className="pid-lock__count">0 of 1 found</p>
-                <p className="pid-lock__how">Find the {needLabel} on the photo and tap its glowing ring. Stuck? Press Show me.</p>
+                <p className="pid-lock__how">The next question is about the {needLabel}. Tap {node.needs === 'wings' ? 'the body where wings grow' : 'that part'} on the photo and the question opens. Stuck? Press Show me.</p>
               </div>
             </div>
           ) : state?.wrong ? (
@@ -187,6 +189,7 @@ export function KeyPanel({ data, specimen, state, foundCats, onAnswer, onBack, o
           )}
         </section>
       )}
+      {onPhoto && <button type="button" className="pid-btn pid-tophoto" onClick={onPhoto} data-tophoto><Icon name="arrow-left" size={16} /> Back to the photo</button>}
       {state?.why && (keyOver && (!data.species || sp.done || sp.shown)) && (
         <div className="pid-why">
           <p><strong>Why?</strong> {state.why}</p>
