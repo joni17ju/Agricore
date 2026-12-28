@@ -325,7 +325,7 @@ describe('the register form, step by step by account type', { skip: !CHROME && '
     await waitText(page, 'Instructor fields shown');
     assert.deepEqual(await shownLabels(page), ['First name', 'Last name', 'Email address', 'Account type', 'Password', 'Confirm password', 'terms']);
     const text = await textOf(page);
-    assert.ok(text.includes('Use an email you can open. We will send you a code.'));
+    assert.ok(text.includes("We'll send a verification code to this email."));
     assert.ok(!/section/i.test(await page.$eval('form.login-form', (f) => f.innerText)), 'nothing about sections');
     await (await field(page, 'Password')).type('my rice field 2026');
     await (await field(page, 'Confirm password')).type('my rice field 2026');

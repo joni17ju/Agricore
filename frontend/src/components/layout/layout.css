@@ -316,6 +316,7 @@
 .register-hint--warn { margin-top: 6px; padding: 8px 10px; border-radius: var(--radius-md); background: #fff7e6; color: #7a4b00; font-size: var(--text-sm); }
 .register-hint--warn .icon { color: #b26a00; }
 .register-hint--center { justify-content: center; margin-top: calc(var(--space-2) * -1); text-align: center; }
+.register-hint--type { margin-top: 6px; }
 
 /* Register: the fields of the chosen account type. Nothing (and no gap) before a type is chosen. */
 .register-type-fields[hidden] { display: none; }

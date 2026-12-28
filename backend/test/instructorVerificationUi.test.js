@@ -156,7 +156,7 @@ async function registerTeacher(page) {
   await type('Email address', 'maria@example.test');
   const select = await page.evaluate(() => [...document.querySelectorAll('label')].find((el) => el.textContent.trim().startsWith('Account type'))?.htmlFor);
   await page.select(`[id="${select}"]`, 'instructor');
-  await page.waitForFunction(() => document.body.innerText.includes('program head approves'));
+  await page.waitForFunction(() => document.body.innerText.includes('program head will review'));
   await type('Password', 'my rice field 2026');
   await type('Confirm password', 'my rice field 2026');
   await page.click('.terms-check input');
@@ -724,7 +724,7 @@ describe('instructor sign up messages', { skip: !CHROME && 'Chrome not found' },
     /** The message under one field, or ''. */
     const under = (field) => page.$eval(`[data-field="${field}"]`, (el) => el.closest('.field').querySelector('.field__error')?.textContent.trim() ?? '');
     await page.select('[data-field="accountType"]', 'instructor');
-    await page.waitForFunction(() => document.body.innerText.includes('program head approves'));
+    await page.waitForFunction(() => document.body.innerText.includes('program head will review'));
     await type('email', 'maria@');
     await type('password', 'abc');
     await type('confirmPassword', 'abd');

@@ -367,7 +367,7 @@ export default function RegisterForm({ onSuccess, onPendingApproval, onAccountRe
           value={form.email}
           onChange={update('email')}
           placeholder={isInstructor ? 'name@gmail.com' : 'you@dorsu.edu.ph'}
-          hint={isInstructor ? 'Use an email you can open. We will send you a code.' : undefined}
+          hint="We'll send a verification code to this email."
           maxLength={254}
           error={isInstructor ? marked(errors.email) : errors.email}
           data-field="email"
@@ -389,6 +389,12 @@ export default function RegisterForm({ onSuccess, onPendingApproval, onAccountRe
           data-field="accountType"
           required
         />
+        {isInstructor && (
+          <p className="register-hint register-hint--type">
+            <Icon name="info" size={14} />
+            After you verify your email, the program head will review your account.
+          </p>
+        )}
       </div>
 
       {/* Only the chosen type's fields; nothing here (and no gap) before a type is chosen. */}
@@ -486,11 +492,6 @@ export default function RegisterForm({ onSuccess, onPendingApproval, onAccountRe
           <Reveal key="instructor">
             <div className="register-type-fields__list">
               {passwordFields}
-
-              <p className="register-hint">
-                <Icon name="info" size={14} />
-                We will send a 6 digit code to your email. After you type it, the program head approves your account.
-              </p>
 
               {termsField}
             </div>
