@@ -246,35 +246,73 @@ export function ContinueReadingSection({ reading }) {
   );
 }
 
-/** Replaces the old Current Module card, in the same place and size. */
+/** The levels of the next mission as small dots: passed, current, still to play. */
+function LevelPath({ total, passed, current }) {
+  if (!total) return null;
+  return (
+    <ol className="level-path" aria-label={`Level ${current} of ${total}, ${passed} passed`}>
+      {Array.from({ length: total }, (_, i) => {
+        const n = i + 1;
+        const state = n < current || n <= passed ? 'is-done' : n === current ? 'is-current' : '';
+        return <li key={n} className={`level-path__dot ${state}`} aria-hidden="true">{state === 'is-done' ? <Icon name="check" size={12} strokeWidth={3} /> : n}</li>;
+      })}
+    </ol>
+  );
+}
+
+/**
+ * Next Mission (in the place of the old Current Module card). Every state
+ * fills the card: open shows the level path, the best score and Play; locked
+ * says what to read; all cleared shows the best score of each module. The
+ * button or link sits at the bottom, in line with the other cards.
+ */
 export function NextMissionCard({ next, index = 0 }) {
   if (!next) return null;
   if (next.state === 'open') {
     return (
-      <Card title="Next Mission" icon="target" className="anim-fade-up next-mission" style={{ '--i': index }}>
-        <p className="next-mission__where">Module {next.moduleNumber}, Level {next.level}</p>
+      <Card title="Next Mission" icon="target" className="anim-fade-up next-mission dash-card" style={{ '--i': index }}>
+        <p className="next-mission__where">Module {next.moduleNumber}{next.moduleTitle ? `: ${next.moduleTitle}` : ''}</p>
         <h3 className="next-mission__title">{next.title}</h3>
+        <LevelPath total={next.levelsTotal} passed={next.levelsPassed} current={next.level} />
+        <dl className="next-mission__facts">
+          <div><dt>Level</dt><dd>{next.level}{next.levelsTotal ? ` of ${next.levelsTotal}` : ''}</dd></div>
+          <div><dt>Best score</dt><dd>{Number.isFinite(next.bestScore) ? `${next.bestScore}%` : 'Not played yet'}</dd></div>
+          <div><dt>Reward</dt><dd><Icon name="star" size={14} /> Up to {next.xp} XP</dd></div>
+        </dl>
         {next.practices && <p className="text-muted next-mission__line">You will practice: {next.practices}</p>}
-        <p className="next-mission__xp"><Icon name="star" size={16} /> Up to {next.xp} XP</p>
-        <Button icon="play" className="touch-44" to={`/student/missions/${next.missionId}/play`}>Play</Button>
+        <div className="dash-card__foot">
+          <Button icon="play" className="touch-44" to={`/student/missions/${next.missionId}/play`}>Play</Button>
+        </div>
       </Card>
     );
   }
   if (next.state === 'locked') {
     return (
-      <Card title="Next Mission" icon="target" className="anim-fade-up next-mission" style={{ '--i': index }}>
-        <p className="next-mission__lock"><Icon name="lock" size={22} /> <span>{next.message}</span></p>
-        <p className="text-muted next-mission__line">Module {next.moduleNumber}: {next.moduleTitle}. {next.lessonsLeft} {next.lessonsLeft === 1 ? 'lesson' : 'lessons'} left to read.</p>
-        {next.nextLesson && <Link className="next-mission__link touch-44" to={lessonHref(next.nextLesson.lessonId, next.nextLesson.stage)}>Continue reading <Icon name="arrow-right" size={16} /></Link>}
+      <Card title="Next Mission" icon="target" className="anim-fade-up next-mission dash-card" style={{ '--i': index }}>
+        <p className="next-mission__lock"><Icon name="lock" size={22} /> <span>Finish all topics of Module {next.moduleNumber} to unlock.</span></p>
+        <p className="text-muted next-mission__line">Module {next.moduleNumber}: {next.moduleTitle}. {next.lessonsLeft} {next.lessonsLeft === 1 ? 'topic' : 'topics'} left to read.</p>
+        <div className="dash-card__foot">
+          {next.nextLesson && <Link className="next-mission__link touch-44" to={lessonHref(next.nextLesson.lessonId, next.nextLesson.stage)}>Continue reading <Icon name="arrow-right" size={16} /></Link>}
+        </div>
       </Card>
     );
   }
+  const highlights = Array.isArray(next.highlights) ? next.highlights : [];
   return (
-    <Card title="Next Mission" icon="target" className="anim-fade-up next-mission" style={{ '--i': index }}>
+    <Card title="Next Mission" icon="target" className="anim-fade-up next-mission dash-card" style={{ '--i': index }}>
       <p className="next-mission__lock next-mission__lock--done"><Icon name="trophy" size={22} /> <span>Great job! All missions cleared.</span></p>
-      <p className="text-muted next-mission__line next-mission__tip"><Icon name="lightbulb" size={16} /> Review any module to earn more badges.</p>
+      {highlights.length > 0 ? (
+        <ul className="next-mission__best" aria-label="Your best score in each module">
+          {highlights.map((h) => (
+            <li key={h.moduleNumber}><span>Module {h.moduleNumber}</span><strong>{h.bestScore}%</strong></li>
+          ))}
+        </ul>
+      ) : null}
+      <p className="text-muted next-mission__line next-mission__tip"><Icon name="lightbulb" size={16} /> Play any level again to beat your best score.</p>
       {next.suggestion && <p className="text-muted next-mission__line">Next up: Module {next.suggestion.moduleNumber}, {next.suggestion.title}.</p>}
-      <Link className="next-mission__link touch-44" to="/student/leaderboard">See the leaderboard <Icon name="arrow-right" size={16} /></Link>
+      <div className="dash-card__foot">
+        <Link className="next-mission__link touch-44" to="/student/leaderboard">See the leaderboard <Icon name="arrow-right" size={16} /></Link>
+      </div>
     </Card>
   );
 }

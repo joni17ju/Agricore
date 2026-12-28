@@ -157,9 +157,31 @@
   .cr-track { scroll-behavior: auto; }
 }
 
-/* ───────── Student dashboard: compact cards, each as tall as its content ───────── */
-.dashboard-grid--student { align-items: start; }
-.dashboard-grid--student > * { align-self: start; }
+/* ───────── Student dashboard: cards in a row are the same height ───────── */
+/* Each grid cell stretches to its row; the card fills the cell, and its last
+   part (.dash-card__foot: a button, link or short note) sits at the bottom, so
+   buttons line up across the row and no card ends in an empty gap. */
+.dashboard-grid--student { align-items: stretch; }
+.dashboard-grid--student > * { align-self: stretch; display: flex; flex-direction: column; min-width: 0; }
+.dashboard-grid--student > * > .card { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; }
+.dash-card__foot { margin-top: auto; padding-top: var(--space-3); }
+p.dash-card__foot, .dash-card__note { display: flex; align-items: center; gap: 6px; margin-bottom: 0; font-size: var(--text-sm); color: var(--text-muted); line-height: 1.4; }
+.dash-card__note .icon, .dash-card__note svg { flex: none; color: var(--green-700); }
+.objectives__next strong { color: var(--text); }
+/* Next Mission: the level path, three short facts and the best scores. */
+.level-path { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--space-2) 0 var(--space-3); padding: 0; list-style: none; }
+.level-path__dot { display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--radius-full); border: 2px solid var(--green-200); background: var(--surface); color: var(--text-muted); font-size: var(--text-sm); font-weight: 700; }
+.level-path__dot.is-done { border-color: var(--green-600); background: var(--green-600); color: var(--white); }
+.level-path__dot.is-current { border-color: var(--green-700); background: var(--green-50); color: var(--green-800); box-shadow: 0 0 0 3px var(--green-100); }
+.next-mission__facts { display: grid; gap: 4px; margin: 0 0 var(--space-2); }
+.next-mission__facts > div { display: flex; justify-content: space-between; gap: var(--space-3); padding: 4px 0; border-bottom: 1px solid var(--border); font-size: var(--text-sm); }
+.next-mission__facts dt { color: var(--text-muted); }
+.next-mission__facts dd { margin: 0; display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--text); }
+.next-mission__best { display: grid; gap: 4px; margin: var(--space-2) 0; padding: 0; list-style: none; }
+.next-mission__best li { display: flex; justify-content: space-between; gap: var(--space-3); padding: 6px 10px; border-radius: var(--radius-sm); background: var(--green-50); font-size: var(--text-sm); }
+.next-mission__best strong { color: var(--green-800); }
+/* Weekly Activity: the chart grows with the card (at least its old height). */
+.weekly-card .weekly-chart:not(.weekly-chart--compact) { flex: 1 1 auto; height: auto; min-height: 160px; }
 .dashboard-grid--student > .span-5 { grid-column: span 5; }
 .dashboard-grid--student > .span-7 { grid-column: span 7; }
 @media (max-width: 1100px) {
@@ -185,3 +207,12 @@
 .weekly-chart--compact .weekly-chart__bar-wrap { min-height: 8px; }
 .weekly-chart:not(.weekly-chart--compact) { height: 160px; }
 @media (prefers-reduced-motion: reduce) { .objectives__fill { transition: none; } }
+.weekly-card .weekly-chart--compact { flex: 1 1 auto; height: auto; min-height: 64px; }
+/* Card headers the same height, with or without a link, so titles line up across a row. */
+.dashboard-grid--student .card__header { min-height: 44px; align-items: center; }
+.leaderboard-preview__climb { display: grid; gap: 6px; margin: var(--space-3) 0 0; padding: var(--space-3) 0 0; list-style: none; border-top: 1px dashed var(--border); font-size: var(--text-sm); color: var(--text-body); }
+.leaderboard-preview__climb li { display: flex; align-items: flex-start; gap: 8px; line-height: 1.4; }
+.leaderboard-preview__climb .icon, .leaderboard-preview__climb svg { flex: none; margin-top: 2px; color: var(--green-700); }
+/* The middle part of a card takes the spare height and spreads its rows evenly. */
+.dash-card .badge-grid, .dash-card .leaderboard-preview__climb, .dash-card .next-mission__best, .dash-card .objectives { flex: 1 1 auto; align-content: space-evenly; }
+.dash-card .objectives { justify-content: space-evenly; }

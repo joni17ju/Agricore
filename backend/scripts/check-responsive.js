@@ -280,6 +280,39 @@ export function serveBuild(port) {
  * filters the table and writes the filter into the address.
  */
 /** Student dashboard: hero button, Continue reading cards, Next Mission and the page order on phones. */
+/**
+ * In the page: each dashboard card's top, height and largest empty band (the
+ * tallest stretch of its inner box with no text, picture, control, bar or
+ * chart). Runs inside the browser.
+ */
+export function dashboardCardGaps() {
+  const cards = [...document.querySelectorAll('.dashboard-grid--student > * > .card')];
+  return cards.map((card) => {
+    const box = card.getBoundingClientRect();
+    const cs = getComputedStyle(card);
+    const top = box.top + parseFloat(cs.paddingTop);
+    const bottom = box.bottom - parseFloat(cs.paddingBottom);
+    const spans = [];
+    for (const el of card.querySelectorAll('*')) {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      const s = getComputedStyle(el);
+      if (s.visibility === 'hidden' || s.display === 'none') continue;
+      const ownText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      const solid = s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== 'transparent';
+      const thing = /^(IMG|SVG|BUTTON|A|INPUT|CANVAS|svg)$/.test(el.tagName) || el.matches('[role="list"], [role="progressbar"], .weekly-chart');
+      if (ownText || solid || thing || parseFloat(s.borderTopWidth) > 0) spans.push([Math.max(top, r.top), Math.min(bottom, r.bottom)]);
+    }
+    spans.sort((a, b) => a[0] - b[0]);
+    let at = top;
+    let gap = 0;
+    for (const [a, b] of spans) { if (a > at) gap = Math.max(gap, a - at); at = Math.max(at, b); }
+    gap = Math.max(gap, bottom - at);
+    const name = card.querySelector('.card__title')?.textContent.trim() || 'card';
+    return { name, top: Math.round(box.top), h: Math.round(box.height), gap: Math.round(gap) };
+  });
+}
+
 async function checkStudentDashboard(tab, width, height = 800) {
   const out = [];
   const panel = await tab.evaluate(() => {
@@ -315,6 +348,19 @@ async function checkStudentDashboard(tab, width, height = 800) {
     const card = rect('.cr-track__item');
     return { button: rect('.welcome-banner__continue'), banner: rect('.welcome-banner'), section: rect('.continue-reading'), track, card, next: rect('.next-mission'), order, weekly: document.querySelectorAll('.weekly-chart__label').length };
   });
+  // Dashboard cards: cards in one row are the same height, and no card has an
+  // empty band over 40 px (from 768 px wide; phones stack the cards).
+  if (width >= 768) {
+    const cards = await tab.evaluate(dashboardCardGaps);
+    const rows = new Map();
+    for (const c of cards) { const key = Math.round(c.top / 4); rows.set(key, [...(rows.get(key) ?? []), c]); }
+    for (const row of rows.values()) {
+      if (row.length < 2) continue;
+      const hs = row.map((c) => c.h);
+      if (Math.max(...hs) - Math.min(...hs) > 2) out.push({ check: 'student-dashboard', detail: `cards in one row have different heights (${row.map((c) => `${c.name} ${c.h}`).join(', ')})` });
+    }
+    for (const c of cards) if (c.gap > 40) out.push({ check: 'student-dashboard', detail: `the ${c.name} card has an empty band of ${c.gap} px` });
+  }
   if (!m.button) out.push({ check: 'student-dashboard', detail: 'no Continue button in the hero' });
   if (!m.section) out.push({ check: 'student-dashboard', detail: 'no Continue reading section' });
   if (!m.next) out.push({ check: 'student-dashboard', detail: 'no Next Mission card' });

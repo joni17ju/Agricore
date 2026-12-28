@@ -92,7 +92,7 @@ export function AchievementsCard({ badges, index = 0 }) {
     <Card
       title="Achievements"
       icon="award"
-      className="anim-fade-up"
+      className="anim-fade-up dash-card"
       style={{ '--i': index }}
       actions={<Link to="/student/achievements" className="text-sm">View all</Link>}
     >
@@ -101,6 +101,9 @@ export function AchievementsCard({ badges, index = 0 }) {
           <BadgeTile key={badge.code} badge={badge} index={i} compact />
         ))}
       </div>
+      <p className="dash-card__foot dash-card__note">
+        <Icon name="award" size={16} /> {badges.filter((b) => b.isEarned).length} of {badges.length} badges earned
+      </p>
     </Card>
   );
 }
@@ -115,7 +118,7 @@ export function LeaderboardPreview({ board, studentId, index = 0 }) {
     <Card
       title="Leaderboard"
       icon="trophy"
-      className="anim-fade-up"
+      className="anim-fade-up dash-card"
       style={{ '--i': index }}
       actions={<Link to="/student/leaderboard" className="text-sm">Full ranking</Link>}
     >
@@ -132,7 +135,27 @@ export function LeaderboardPreview({ board, studentId, index = 0 }) {
           </li>
         ))}
       </ol>
+      {rows.length < 4 && (
+        <ul className="leaderboard-preview__climb" aria-label="How to earn XP">
+          <li><Icon name="book" size={15} /> Read a topic and answer its checks: up to 40 XP.</li>
+          <li><Icon name="target" size={15} /> Pass a mission level (score 70 or more) to earn its XP.</li>
+          <li><Icon name="flame" size={15} /> Learn every day to keep your streak.</li>
+        </ul>
+      )}
+      <p className="dash-card__foot dash-card__note">
+        <Icon name="trophy" size={16} /> {me ? `You are number ${me.rank} of ${board.rows.length} in your section.` : 'Play a mission to join the ranking.'}
+      </p>
     </Card>
+  );
+}
+
+/** The first objective still open, as a line at the bottom of the card. */
+function NextGoal({ objectives }) {
+  const goal = objectives.find((o) => !o.isDone && !o.isLocked) ?? objectives.find((o) => !o.isDone) ?? null;
+  return (
+    <p className="dash-card__foot dash-card__note objectives__next">
+      <Icon name="target" size={16} /> {goal ? <span><strong>Next goal:</strong> {goal.label}</span> : <span><strong>Next goal:</strong> all done. New objectives come with the next module.</span>}
+    </p>
   );
 }
 
@@ -144,7 +167,7 @@ export function ActiveObjectives({ objectives, index = 0 }) {
     <Card
       title="Active Objectives"
       icon="target"
-      className="anim-fade-up objectives-card"
+      className="anim-fade-up objectives-card dash-card"
       style={{ '--i': index }}
       actions={shown.length > 0 ? <span className="chip">{active} active</span> : null}
     >
@@ -185,6 +208,7 @@ export function ActiveObjectives({ objectives, index = 0 }) {
           })}
         </ul>
       )}
+      {shown.length > 0 && <NextGoal objectives={shown} />}
     </Card>
   );
 }
@@ -197,7 +221,7 @@ export function WeeklyActivityChart({ days, index = 0 }) {
     <Card
       title="Weekly Activity"
       icon="chart"
-      className="anim-fade-up"
+      className="anim-fade-up dash-card weekly-card"
       style={{ '--i': index }}
       actions={<span className="chip">+{total.toLocaleString()} XP this week</span>}
     >

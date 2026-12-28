@@ -50,6 +50,11 @@ export function continueReading({ modules, lessons, missions, attempts, progress
     const state = done ? MODULE_STATES.COMPLETED : started ? MODULE_STATES.IN_PROGRESS : MODULE_STATES.NOT_STARTED;
     const next = unread[0] ?? null;
     const nextLevelIndex = levels.findIndex((m) => !passed.has(id(m._id)));
+    // Best score of a level, and of the whole module (null before any try).
+    const bestOf = (missionsList) => {
+      const scores = missionsList.flatMap((m) => (attemptsBy.get(id(m._id)) ?? []).map((a) => Number(a.score))).filter(Number.isFinite);
+      return scores.length ? Math.max(...scores) : null;
+    };
     let mission;
     if (levels.length === 0) mission = { state: 'none', passed: 0, total: 0 };
     else if (unread.length > 0) mission = { state: 'locked', passed: levelsPassed, total: levels.length, message: MISSION_LOCKED_MESSAGE };
@@ -67,6 +72,9 @@ export function continueReading({ modules, lessons, missions, attempts, progress
           practices: level.lessonTitle ?? null,
           xp: level.maxXP ?? 0,
           gameType: level.gameType ?? null,
+          levelsTotal: levels.length,
+          levelsPassed,
+          bestScore: bestOf([level]),
         },
       };
     }
@@ -79,6 +87,7 @@ export function continueReading({ modules, lessons, missions, attempts, progress
       lessonsTotal: own.length,
       levelsPassed,
       levelsTotal: levels.length,
+      bestScore: bestOf(levels),
       state,
       nextLesson: next ? { lessonId: id(next._id), title: next.title, lessonNumber: next.lessonNumber, position: savedPosition(progressBy.get(id(next._id))) } : null,
       firstLesson: { lessonId: id(own[0]._id), title: own[0].title },
@@ -134,7 +143,9 @@ export function continueReading({ modules, lessons, missions, attempts, progress
       };
     } else {
       const suggestion = ordered.find((m) => m.state !== MODULE_STATES.COMPLETED) ?? null;
-      nextMission = { state: 'cleared', suggestion: suggestion ? { moduleId: suggestion.moduleId, moduleNumber: suggestion.moduleNumber, title: suggestion.title } : null };
+      // The best score of each module with levels, for the "all cleared" card.
+      const highlights = ordered.filter((m) => m.levelsTotal > 0 && m.bestScore !== null).map((m) => ({ moduleNumber: m.moduleNumber, title: m.title, bestScore: m.bestScore }));
+      nextMission = { state: 'cleared', highlights, suggestion: suggestion ? { moduleId: suggestion.moduleId, moduleNumber: suggestion.moduleNumber, title: suggestion.title } : null };
     }
   }
 

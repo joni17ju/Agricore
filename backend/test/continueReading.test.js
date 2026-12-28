@@ -116,3 +116,35 @@ describe('Continue reading', () => {
     assert.equal(r.continueTarget.stage, null);
   });
 });
+
+describe('Next Mission details for the dashboard card', () => {
+  const modules = [{ _id: 'M1', moduleNumber: 1, title: 'One' }, { _id: 'M2', moduleNumber: 2, title: 'Two' }];
+  const lessons = [{ _id: 'L1', moduleId: 'M1', lessonNumber: 1, title: 'a' }, { _id: 'L2', moduleId: 'M2', lessonNumber: 1, title: 'b' }];
+  const missions = [
+    { _id: 'A1', lessonId: 'L1', lessonNumber: 1, levelNumber: 1, maxXP: 50 },
+    { _id: 'A2', lessonId: 'L1', lessonNumber: 1, levelNumber: 2, maxXP: 50 },
+    { _id: 'A3', lessonId: 'L1', lessonNumber: 1, levelNumber: 3, maxXP: 50 },
+    { _id: 'B1', lessonId: 'L2', lessonNumber: 1, levelNumber: 1, maxXP: 50 },
+  ];
+  const read = [{ lessonId: 'L1', status: 'completed' }, { lessonId: 'L2', status: 'completed' }];
+
+  test('open: the level path (levels and passed) and the best score on that level', () => {
+    const attempts = [{ missionId: 'A1', isPassed: true, score: 90 }, { missionId: 'A2', isPassed: false, score: 55 }, { missionId: 'A2', isPassed: false, score: 61 }];
+    const r = continueReading({ modules, lessons, missions, attempts, progress: read });
+    assert.equal(r.nextMission.state, 'open');
+    assert.equal(r.nextMission.level, 2);
+    assert.equal(r.nextMission.levelsTotal, 3);
+    assert.equal(r.nextMission.levelsPassed, 1);
+    assert.equal(r.nextMission.bestScore, 61);
+    const fresh = continueReading({ modules, lessons, missions, attempts: [{ missionId: 'A1', isPassed: true, score: 90 }], progress: read });
+    assert.equal(fresh.nextMission.bestScore, null, 'not played yet');
+  });
+
+  test('all cleared: the best score of each module', () => {
+    const attempts = ['A1', 'A2', 'A3', 'B1'].map((id, i) => ({ missionId: id, isPassed: true, score: 80 + i }));
+    attempts.push({ missionId: 'A1', isPassed: true, score: 95 });
+    const r = continueReading({ modules, lessons, missions, attempts, progress: read });
+    assert.equal(r.nextMission.state, 'cleared');
+    assert.deepEqual(r.nextMission.highlights, [{ moduleNumber: 1, title: 'One', bestScore: 95 }, { moduleNumber: 2, title: 'Two', bestScore: 83 }]);
+  });
+});

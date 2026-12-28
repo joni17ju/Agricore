@@ -137,3 +137,10 @@ Checked in code and with `npm run check:mission-gate` (PASS):
 - No jumps: the end of a level offers the next level of the same mission, Retry, or Finish module (back to the level map) (levelEndActions in frontend/src/utils/curriculum.js). "Continue to Module N" shows only after the module is cleared. The intro's link to the topic is a way back to read, not a redirect.
 
 Changed: only the lock wording. The Missions card now says "Finish all topics of Module 2 to unlock." with the count beside it ("4 of 6 topics done"), and the mission page lock says the same. No scoring or unlock rule changed.
+
+## Unit 3: student dashboard layout
+
+- Cards in a row are the same height (grid rows stretch; each card is a flex column). The last line of each card (.dash-card__foot: Play, Continue reading, See the leaderboard, badge count, rank, Next goal) sits at the bottom, so buttons line up across a row.
+- Next Mission (open): module, level title, a level path (one dot per level, the current one marked), Level n of N, best score on that level, the XP reward, then Play at the bottom. All cleared: the trophy line, the best score of each module, a tip, and See the leaderboard. The server adds levelsTotal, levelsPassed, bestScore and highlights (backend/utils/continueReading.js), read from attempts the dashboard already loads.
+- Achievements ends with "n of N badges earned"; Leaderboard ends with "You are number n of N in your section" and, when the list is short, three lines on how to earn XP; Active Objectives ends with a "Next goal" line; the Weekly Activity chart grows with its card.
+- check:responsive now measures the dashboard cards from 768 px wide: cards in one row within 2 px of the same height, and no empty band over 40 px inside a card.

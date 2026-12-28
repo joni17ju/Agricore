@@ -231,23 +231,35 @@ describe('student dashboard: Continue reading', { skip: !CHROME && 'Chrome is no
     await page.close();
   });
 
-  test('Next Mission: locked, open and all cleared', async () => {
+  test('Next Mission: locked, open (level path, best score, Play at the bottom) and all cleared (best scores)', async () => {
     let { page } = await open({ reading: BUSY });
     let text = await page.$eval('#next', (el) => el.textContent);
-    assert.match(text, /Read the whole module to unlock/);
+    assert.match(text, /Finish all topics of Module 2 to unlock\./);
+    assert.match(text, /2 topics left to read/);
     assert.equal(await page.$eval('#next a', (a) => a.getAttribute('href')), '/student/lessons/l23#analysis');
     await page.close();
-    ({ page } = await open({ reading: { ...BUSY, nextMission: { state: 'open', moduleId: 'm1', moduleNumber: 1, moduleTitle: 'M1', missionId: 'x9', level: 2, title: 'Spot the pest', practices: 'Insect pests', xp: 100 } } }));
+    const OPEN = { state: 'open', moduleId: 'm1', moduleNumber: 1, moduleTitle: 'M1', missionId: 'x9', level: 2, title: 'Spot the pest', practices: 'Insect pests', xp: 100, levelsTotal: 5, levelsPassed: 1, bestScore: 64 };
+    ({ page } = await open({ reading: { ...BUSY, nextMission: OPEN } }));
     text = await page.$eval('#next', (el) => el.textContent);
-    assert.match(text, /Module 1, Level 2/);
+    assert.match(text, /Module 1: M1/);
+    assert.match(text, /Level2 of 5/);
+    assert.match(text, /Best score64%/);
     assert.match(text, /You will practice: Insect pests/);
     assert.match(text, /100 XP/);
-    assert.equal(await page.$eval('#next a', (a) => a.getAttribute('href')), '/student/missions/x9/play');
+    const dots = await page.$$eval('#next .level-path__dot', (els) => els.map((e) => e.className.replace('level-path__dot', '').trim()));
+    assert.deepEqual(dots, ['is-done', 'is-current', '', '', ''], 'one dot per level, the current one marked');
+    assert.equal(await page.$eval('#next .level-path', (el) => el.getAttribute('aria-label')), 'Level 2 of 5, 1 passed');
+    assert.equal(await page.$eval('#next .dash-card__foot a', (a) => a.getAttribute('href')), '/student/missions/x9/play');
     await page.close();
-    ({ page } = await open({ reading: { ...BUSY, nextMission: { state: 'cleared', suggestion: null } } }));
+    ({ page } = await open({ reading: { ...BUSY, nextMission: { ...OPEN, bestScore: null } } }));
+    assert.match(await page.$eval('#next', (el) => el.textContent), /Best scoreNot played yet/);
+    await page.close();
+    ({ page } = await open({ reading: { ...BUSY, nextMission: { state: 'cleared', highlights: [{ moduleNumber: 1, title: 'M1', bestScore: 92 }, { moduleNumber: 2, title: 'M2', bestScore: 88 }], suggestion: null } } }));
     text = await page.$eval('#next', (el) => el.textContent);
     assert.match(text, /All missions cleared/);
-    assert.equal(await page.$eval('#next a', (a) => a.getAttribute('href')), '/student/leaderboard');
+    assert.deepEqual(await page.$$eval('#next .next-mission__best li', (els) => els.map((e) => e.textContent)), ['Module 192%', 'Module 288%']);
+    assert.match(text, /Play any level again to beat your best score\./);
+    assert.equal(await page.$eval('#next .dash-card__foot a', (a) => a.getAttribute('href')), '/student/leaderboard');
     await page.close();
   });
 
@@ -267,16 +279,16 @@ describe('student dashboard: Continue reading', { skip: !CHROME && 'Chrome is no
     await page.close();
   });
 
-  test('Active Objectives: one, two and three compact rows; finished; empty', async () => {
+  test('Active Objectives: one, two and three compact rows, a Next goal line; finished; empty', async () => {
     const weekly = { id: 'weekly-passes', label: 'Pass 3 missions this week', xpReward: null, progress: { current: 0, total: 3 }, isDone: false };
     const mission = { id: 'next-mission', label: 'Complete Mission 1.2: Spot the pest', xpReward: 20, missionId: 'x1', isDone: false };
     const streak = { id: 'streak', label: '5-day streak secured for today', xpReward: null, isDone: true };
     for (const [list, rows] of [[[weekly], 1], [[mission, weekly], 2], [[mission, weekly, streak, { ...streak, id: 'extra' }], 3]]) {
       const { page } = await open({ reading: BUSY, objectives: list });
-      const m = await page.evaluate(() => ({ rows: [...document.querySelectorAll('.objectives__row')].map((r) => Math.round(r.getBoundingClientRect().height)), chip: document.querySelector('.objectives-card .chip').textContent, card: document.querySelector('.objectives-card').getBoundingClientRect().height, text: document.querySelector('.objectives-card').textContent }));
+      const m = await page.evaluate(() => ({ rows: [...document.querySelectorAll('.objectives__row')].map((r) => Math.round(r.getBoundingClientRect().height)), chip: document.querySelector('.objectives-card .chip').textContent, text: document.querySelector('.objectives-card').textContent, next: document.querySelector('.objectives__next')?.textContent }));
       assert.equal(m.rows.length, rows, 'at most three rows');
       assert.ok(m.rows.every((h) => h <= 64), `compact rows: ${m.rows}`);
-      assert.ok(m.card < 80 + rows * 70, `the card follows its content (${m.card}px)`);
+      assert.match(m.next, new RegExp(`Next goal: ${list[0].label}`));
       if (rows === 1) { assert.match(m.text, /Pass 3 missions this week/); assert.match(m.text, /0\/3/); assert.doesNotMatch(m.text, /XP/); }
       if (rows === 2) assert.match(m.text, /\+20 XP/);
       if (rows === 3) { assert.equal(m.chip, '2 active'); assert.equal(await page.$$eval('.objectives__dot.is-done', (e) => e.length), 1); }
@@ -286,35 +298,28 @@ describe('student dashboard: Continue reading', { skip: !CHROME && 'Chrome is no
     assert.equal(await page.$eval('.objectives__fill', (el) => el.style.width), '100%');
     assert.equal(await page.$$eval('.objectives__fill.is-done', (e) => e.length), 1);
     assert.equal(await page.$$eval('.objectives__dot.is-done', (e) => e.length), 1);
+    assert.match(await page.$eval('.objectives__next', (el) => el.textContent), /Next goal: all done/);
     await page.close();
     ({ page } = await open({ reading: BUSY, objectives: [] }));
     assert.equal(await page.$eval('.objectives__empty', (el) => el.textContent), 'No objectives right now. Check back soon.');
     await page.close();
   });
 
-  test('bottom cards keep their own height and Weekly Activity is compact when empty', async () => {
-    let { page } = await open({ reading: BUSY, days: week(0), objectives: [{ id: 'weekly-passes', label: 'Pass 3 missions this week', progress: { current: 0, total: 3 }, isDone: false }] });
-    let m = await page.evaluate(() => ({ chart: document.querySelector('.weekly-chart').getBoundingClientRect().height, weekly: [...document.querySelectorAll('.card')].find((c) => c.textContent.includes('Weekly Activity')).getBoundingClientRect().height, obj: document.querySelector('.objectives-card').getBoundingClientRect().height }));
-    assert.ok(m.chart <= 70, `empty chart is about 64 px (${m.chart})`);
-    assert.ok(m.weekly < 230, `no large blank area (${m.weekly})`);
-    assert.notEqual(Math.round(m.weekly), Math.round(m.obj), 'cards are not stretched to equal height');
-    assert.match(await page.$eval('.weekly-empty', (el) => el.textContent), /No activity yet this week/);
-    await page.close();
-    ({ page } = await open({ reading: BUSY, days: week(40) }));
-    m = await page.evaluate(() => document.querySelector('.weekly-chart').getBoundingClientRect().height);
-    assert.ok(m >= 150 && m <= 170, `with activity the chart is about 160 px (${m})`);
-    await page.close();
-  });
-
-  test('Next Mission: the tip line when all missions are cleared, the details when one is next', async () => {
-    let { page } = await open({ reading: { ...BUSY, nextMission: { state: 'cleared', suggestion: null } } });
-    assert.match(await page.$eval('#next', (el) => el.textContent), /Review any module to earn more badges\./);
-    await page.close();
-    ({ page } = await open({ reading: { ...BUSY, nextMission: { state: 'open', moduleId: 'm1', moduleNumber: 1, moduleTitle: 'M1', missionId: 'x9', level: 2, title: 'Spot the pest', practices: 'Insect pests', xp: 100 } } }));
-    const text = await page.$eval('#next', (el) => el.textContent);
-    assert.match(text, /Module 1, Level 2/);
-    assert.match(text, /100 XP/);
-    await page.close();
+  test('bottom cards are the same height, the chart fills its card, the last line sits at the bottom', async () => {
+    for (const days of [week(0), week(40)]) {
+      const { page } = await open({ reading: BUSY, days, objectives: [{ id: 'weekly-passes', label: 'Pass 3 missions this week', progress: { current: 0, total: 3 }, isDone: false }] });
+      const m = await page.evaluate(() => {
+        const weekly = [...document.querySelectorAll('.card')].find((c) => c.textContent.includes('Weekly Activity'));
+        const obj = document.querySelector('.objectives-card');
+        const foot = obj.querySelector('.dash-card__foot').getBoundingClientRect();
+        const pad = parseFloat(getComputedStyle(obj).paddingBottom);
+        return { weekly: weekly.getBoundingClientRect().height, obj: obj.getBoundingClientRect().height, chart: document.querySelector('.weekly-chart').getBoundingClientRect().height, footGap: obj.getBoundingClientRect().bottom - pad - foot.bottom };
+      });
+      assert.ok(Math.abs(m.weekly - m.obj) <= 2, `equal height (${m.weekly} and ${m.obj})`);
+      assert.ok(m.chart >= 64, `the chart fills its card (${m.chart})`);
+      assert.ok(Math.abs(m.footGap) <= 2, `Next goal at the bottom (${m.footGap})`);
+      await page.close();
+    }
   });
 
   test('phones: the header does not wrap, the chips scroll in one row, and the first card lines up with the title', async () => {
