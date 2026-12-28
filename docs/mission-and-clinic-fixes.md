@@ -171,3 +171,20 @@ Changed: only the lock wording. The Missions card now says "Finish all topics of
 - After the level each page shows the cause in simple words and what to look for, for example "Bean rust is caused by a fungus. Look for small rusty brown bumps under the leaf that leave brown dust on your finger."
 - Pencil tick: an SVG tick in graphite gray (a lead line and a lighter grain line, round ends) that draws in over 200 ms; no motion with reduced motion or the calm setting. The real checkbox stays in the label (keyboard, screen readers hear "checked"), rows are 44 px or more, a gold focus ring. The checked row gets a soft green wash. Field Notes has no checkboxes, so only the symptom list changed.
 - check:responsive has plant-clinic-form-1 to 5: 4 equal photo frames, the request on screen, the filled diagnosis page with 2 ticks drawn, 5 to 7 choices, 4 to 5 diseases, no "Likely cause".
+
+## Unit 6: live data (script written, NOT run)
+
+The Plant Clinic levels live in the database (Module 2 missions, scenarioData). The site works with the old levels until the script runs (the old levels keep their 6 to 10 plants and old lists, without "Likely cause"). To put the new levels live, from a clean copy of origin/main:
+
+```
+git worktree add ../agricore-clinic origin/main
+cd ../agricore-clinic/backend && npm ci
+DOTENV_CONFIG_PATH=<path to the real backend/.env> node scripts/update-plant-clinic-content.js            # dry run
+DOTENV_CONFIG_PATH=<path to the real backend/.env> node scripts/update-plant-clinic-content.js --apply    # backup to backups/, then write
+DOTENV_CONFIG_PATH=<path to the real backend/.env> node scripts/update-plant-clinic-content.js            # must say "Nothing to change"
+# undo: node scripts/update-plant-clinic-content.js --restore backups/module2-before-clinic-content-<time>.json --apply
+```
+
+- It stops unless the host is cluster0.yr9hbuy.mongodb.net and the database agricore_db, and prints only those two names.
+- Each level keeps its mission, so attempts, progress and XP stay. A student with a level open at that moment gets the "Restart level" message.
+- No new photos: every photo used is one of the credited Plant Clinic photos (docs/credits.md unchanged).
