@@ -176,9 +176,9 @@ html:has(.landing) {
   text-wrap: balance;
 }
 
-.landing-hero__text h1 span {
-  color: var(--green-600);
-}
+/* Each short sentence stays whole, so on a phone the headline breaks between them. */
+.landing-hero__line { display: inline-block; }
+.landing-hero__line > span { color: var(--green-600); }
 
 .landing-hero__text > p {
   max-width: 52ch;

@@ -21,7 +21,7 @@ import { usePageVisible } from '../hooks/usePageVisible.js';
  * panel is also served at /login and /register as standalone pages, so direct
  * links and the route guards' redirects still work.
  *
- * This page is not behind RedirectIfSignedIn — a marketing page should stay
+ * This page is not behind RedirectIfSignedIn, because a marketing page should stay
  * readable when you happen to be signed in, so the navbar offers the dashboard
  * instead of a login button in that case.
  */
@@ -36,32 +36,32 @@ const FEATURES = [
   {
     icon: 'book',
     title: 'Lessons with practice built in',
-    body: 'Every lesson is paired with interactive activities that put the idea to work straight away, instead of leaving it on the page.',
+    body: 'Every lesson comes with activities that let you try the idea right away, instead of only reading about it.',
   },
   {
     icon: 'sparkles',
     title: 'Earn XP as you go',
-    body: 'Finish an activity and earn XP. Improve on an earlier attempt and earn the difference, so coming back to something is always worth it.',
+    body: 'Finish an activity and earn XP. Do better than your last try and earn the difference, so going back is always worth it.',
   },
   {
     icon: 'medal',
     title: 'Badges worth chasing',
-    body: 'Milestones for consistency, accuracy and curiosity, unlocked as you work through the course.',
+    body: 'Badges for keeping at it, getting answers right and being curious. You unlock them as you go through the course.',
   },
   {
     icon: 'trend-up',
     title: 'See your progress clearly',
-    body: 'Track completion across every module, and see exactly which topics you have nailed and which are worth another pass.',
+    body: 'See how much you finished in every module, and which topics you know well and which need another look.',
   },
   {
     icon: 'trophy',
     title: 'Friendly competition',
-    body: 'Section leaderboards show where you stand among your classmates. It is motivating, not intimidating.',
+    body: 'Section leaderboards show where you stand among your classmates. It keeps you motivated and is never scary.',
   },
   {
     icon: 'leaf',
     title: 'Made for this course',
-    body: 'Five modules built around the real syllabus, with content your instructor manages directly.',
+    body: 'Five modules based on your course syllabus, managed by your instructor.',
   },
 ];
 
@@ -187,7 +187,7 @@ function DeviceMockup() {
 
 export default function LandingPage() {
   const { user } = useAuth();
-  useDocumentTitle('AgriCore: gamified learning for Principles of Crop Protection I');
+  useDocumentTitle('AgriCore: Learn it. Play it. Master it.');
   /*
    * Which auth view is showing, or null for none. Plain state rather than the
    * URL: /login and /register are real pages of their own, so there is nothing
@@ -212,11 +212,10 @@ export default function LandingPage() {
               <Icon name="sprout" size={15} /> Principles of Crop Protection I
             </span>
             <h1 className="anim-fade-up" style={{ '--i': 1 }}>
-              Crop protection you learn by <span>doing</span>.
+              <span className="landing-hero__line">Learn it.</span> <span className="landing-hero__line">Play it.</span> <span className="landing-hero__line"><span>Master it.</span></span>
             </h1>
             <p className="anim-fade-up" style={{ '--i': 2 }}>
-              AgriCore turns Principles of Crop Protection I into hands-on practice. Work through interactive
-              missions, make real calls on pests, diseases and weeds, and watch your progress build lesson by lesson.
+              Lessons and fun missions that help you understand pests, diseases and weeds.
             </p>
             {!user && (
               <div className="landing-hero__actions anim-fade-up" style={{ '--i': 3 }}>
@@ -240,7 +239,7 @@ export default function LandingPage() {
               <h2 className="anim-fade-up" style={{ '--i': 0 }}>Study smarter. Play sharper.</h2>
               <p className="anim-fade-up" style={{ '--i': 1 }}>
                 AgriCore turns Principles of Crop Protection I into a game you actually want to play. Missions, XP,
-                and progress you can watch grow, all built around real crop protection skills.
+                and progress you can watch grow, all based on what you learn in the course.
               </p>
             </div>
             <div className="landing-about__stats anim-fade-up" style={{ '--i': 2 }}>
@@ -263,8 +262,7 @@ export default function LandingPage() {
             </span>
             <h2 className="anim-fade-up" style={{ '--i': 1 }}>Built to keep you coming back</h2>
             <p className="anim-fade-up" style={{ '--i': 2 }}>
-              Reading about crop protection only takes you so far. AgriCore is built around doing it, and keeping
-              track of how far you have come.
+              Reading is only the start. AgriCore lets you practice what you read and shows how far you have come.
             </p>
           </header>
 
