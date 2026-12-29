@@ -23,7 +23,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Oryza_sativa_(Asian_rice)-_Root.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -147,7 +147,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Groundnuts_farm.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -178,7 +178,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:P%C3%A9s_de_Feij%C3%A3o_Vermelho_-_Phaseolus_Vulgaris_-_S%C3%ADtio_Caramon%C3%A3.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -243,7 +243,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Moscow,_last_tomato_in_October_02.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -274,7 +274,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Maize_plant_with_fruit.jpg"
       },
       "usedBy": [
-        "Level 5 p9 (Corn) plant"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -341,7 +341,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Groundnuts_farm.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "4922a8ac": {
@@ -366,7 +366,7 @@
         "source": "https://www.inaturalist.org/observations/230990642"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "9916888c": {
@@ -391,7 +391,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Peanut_Nodules_2.jpg"
       },
       "usedBy": [
-        "Level 1 p1 (Peanut A) stem"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": true
@@ -418,7 +418,7 @@
         "source": "https://www.inaturalist.org/observations/14531248"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "e052065b": {
@@ -447,7 +447,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "b36fa727": {
@@ -472,7 +472,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "78498cbb": {
@@ -497,7 +497,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Navy_Bean_Seed_to_Seedling_Germination.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "4c44e443": {
@@ -551,7 +551,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg"
       },
       "usedBy": [
-        "Level 1 p5 (Tomato) plant"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "134b9459": {
@@ -576,7 +576,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "f612b2f4": {
@@ -601,7 +601,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling_roots.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": true
@@ -657,7 +657,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_clorosis.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "a99934ee": {
@@ -682,7 +682,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_2020-05-21_8784.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": false
@@ -762,7 +762,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "f6281ef4": {
@@ -843,7 +843,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Leaf_of_Solanum_melongena.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "648833d7": {
@@ -868,7 +868,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Four_solanum_melongena_seedlings.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "5326ffa7": {
@@ -893,7 +893,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_clorosis.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "5dca1c3f": {
@@ -948,7 +948,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Pepper_infected_with_the_tomato_chlorotic_spot_virus_(TCSV)_used_by_U_S_Department_of_Agriculture_(USDA)_Agricultural_Research_Service_(ARS)_scientists_from_the_U_S_Horticultural_Research_Laboratory,_in_Fort_(20210225-ARS-LSC-1552).jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "0f996acf": {
@@ -1002,7 +1002,7 @@
         "source": "https://www.inaturalist.org/observations/275434427"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "5e19be64": {
@@ -1027,8 +1027,10 @@
         "source": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
-      ]
+        "Level 2 p8 (Rice) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true
     },
     "07cbe9b7": {
       "name": "cucumber",
@@ -1081,7 +1083,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Sphaerotheca_fusca_on_Cucumber_leaves.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "347ec86a": {
@@ -1106,7 +1108,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Cucumber_leaf.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "ea1a2440": {
@@ -1131,7 +1133,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Sphaerotheca_fusca_on_Cucumber_leaves.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "bb34a99d": {
@@ -1206,7 +1208,7 @@
         "source": "https://www.inaturalist.org/observations/275434427"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "562f1fd9": {
@@ -1260,7 +1262,7 @@
         "source": "https://www.inaturalist.org/observations/137280243"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "060e3658": {
@@ -1285,7 +1287,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Mangoseed4tree.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": true
@@ -1312,7 +1314,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Mango_leaf_2.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "941aba34": {
@@ -1366,7 +1368,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg"
       },
       "usedBy": [
-        "Level 4 p3 (Pepper A) plant"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "3d249f9d": {
@@ -1416,7 +1418,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "d535727a": {
@@ -1495,10 +1497,11 @@
         "source": "https://commons.wikimedia.org/wiki/File:Prop_roots_of_maize_J2.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "Level 5 p9 (Corn) stem"
       ],
       "singlePlant": true,
-      "rootsVisible": true
+      "rootsVisible": true,
+      "bestFreeCopy": true
     },
     "c69c58d9": {
       "name": "leaf-corn",
@@ -1522,7 +1525,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Starr-080914-9918-Zea_mays-leaf-Makawao-Maui_(24899276416).jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "1bc9bf33": {
@@ -1551,7 +1554,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG"
       },
       "usedBy": [
-        "Level 5 p1 (Banana A (Cavendish)) plant"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "bdad5ba9": {
@@ -1653,7 +1656,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Banana_corm.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": true
@@ -1680,7 +1683,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Banana-_Black_leaf_streak_(black_Sigatoka).jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "f0f2ee31": {
@@ -1705,7 +1708,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Bacterial_blight_of_rice.jpeg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "5bc90e0e": {
@@ -1809,7 +1812,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Citrus_reticulata_in_flowerpot.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "3001aff2": {
@@ -1834,7 +1837,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Leaf_of_a_banana_tree.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "fc59a4d4": {
@@ -1884,7 +1887,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Mango_leaf_2.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ]
     },
     "c2cc7e7b": {
@@ -1977,7 +1980,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "from": "b36fa727",
@@ -2114,7 +2117,7 @@
         "source": "https://www.inaturalist.org/observations/275434427"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "from": "5da3d72f",
@@ -2284,7 +2287,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Leaf_of_a_banana_tree.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "from": "3001aff2",
@@ -2685,7 +2688,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Peanut_Plant_20020400_8.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -2724,7 +2727,7 @@
         "source": "https://www.inaturalist.org/observations/338947286"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -2755,7 +2758,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Tomato_plant_2026_G2.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -2786,7 +2789,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Tomato_Plant_(107140909).jpeg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -2825,7 +2828,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Tomato_Plants_(5223648183).jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -2864,7 +2867,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Tomato_plant_(7244008864).jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -2903,7 +2906,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Solanales_-_Capsicum_annuum_-_12.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -2934,7 +2937,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Starr-081031-0373-Capsicum_annuum-bell_pepper_small_plants-Makawao-Maui_(24631172550).jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -2965,7 +2968,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Street_aubergines_in_a_Dulux_pot,_17_Grafton_Crescent_2026-08-21.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -3004,7 +3007,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Nahaufnahme_von_frisch_gepflanzten_Reissetzlingen_im_Nassreisanbau.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -3043,7 +3046,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Nahaufnahme_von_frisch_gepflanzten_Reissetzlingen_im_Nassreisanbau.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -3082,7 +3085,7 @@
         "source": "https://www.inaturalist.org/observations/241861087"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -3113,7 +3116,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Nahaufnahme_von_frisch_gepflanzten_Reissetzlingen_im_Nassreisanbau.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -3152,7 +3155,7 @@
         "source": "https://www.inaturalist.org/observations/391099616"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -3183,7 +3186,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Umur_padi_25_hari.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -3214,7 +3217,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Dar_cucumber_plant.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -3253,7 +3256,7 @@
         "source": "https://www.inaturalist.org/observations/43462093"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -3284,7 +3287,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:A_depiction_of_Mango_sapling.JPG"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -3315,7 +3318,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Mango_indica_seedling_D150722.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -3354,7 +3357,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Plant_Maize.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -3393,7 +3396,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Maize_plant_with_fruit.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -3424,7 +3427,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Young_Banana_plant_of_Kallidaikurichi.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -3455,7 +3458,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Young_banana_plant_1.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -3486,7 +3489,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Starr-130507-4409-Musa_acuminata-Cv_Rose_young_plant_starting_to_flower-Hawea_Pl_Olinda-Maui_(25117413551).jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -3513,7 +3516,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Peanut_Plant_20020400_9.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": false
@@ -3540,7 +3543,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Navy_Bean_Seed_to_Seedling_Germination.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -3575,7 +3578,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B8%D0%BA%D1%83%D0%BB%D0%B5%D1%86_%D0%BD%D0%B0_%D0%B6%D0%BE%D0%BB%D1%82_%D0%B3%D1%80%D0%B0%D0%B2.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -3610,7 +3613,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:People's_Garden_Celebrates_150th_Annivarsary_of_USDA_(20120515-OC-LSC-0533).jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -3645,7 +3648,7 @@
         "source": "https://www.inaturalist.org/observations/397012291"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": false
@@ -3672,7 +3675,7 @@
         "source": "https://www.inaturalist.org/observations/57905386"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": false
@@ -3699,7 +3702,7 @@
         "source": "https://www.inaturalist.org/observations/397012291"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": false
@@ -3726,7 +3729,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_001.JPG"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -3761,7 +3764,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Starr_080103-1262_Capsicum_annuum.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -3796,7 +3799,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Starr_080103-1270_Capsicum_annuum.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -3831,7 +3834,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Pebrera_(Capsicum_annuum_'Nyora_grossa'),_jard%C3%AD_bot%C3%A0nic_de_Val%C3%A8ncia.JPG"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -3866,7 +3869,7 @@
         "source": "https://www.inaturalist.org/observations/54941092"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": false
@@ -3893,7 +3896,7 @@
         "source": "https://www.inaturalist.org/observations/229415124"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": false
@@ -3920,7 +3923,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -3955,7 +3958,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Oryza_sativa_(Asian_rice)-_Plants.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -3990,7 +3993,7 @@
         "source": "https://www.inaturalist.org/observations/99185905"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": false
@@ -4017,7 +4020,7 @@
         "source": "https://www.inaturalist.org/observations/111305342"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": false
@@ -4044,7 +4047,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Rice_plant_July.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -4079,7 +4082,7 @@
         "source": "https://www.inaturalist.org/observations/128729720"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -4114,7 +4117,7 @@
         "source": "https://www.inaturalist.org/observations/337122919"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": false
@@ -4141,7 +4144,7 @@
         "source": "https://www.inaturalist.org/observations/125446236"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": false
@@ -4168,7 +4171,7 @@
         "source": "https://www.inaturalist.org/observations/56814199"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": false
@@ -4195,7 +4198,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Mango_indica_seedling_D150724.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": false
@@ -4222,7 +4225,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Mango_Plant_6509.JPG"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -4257,7 +4260,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Zuckemais_Keimling_mit_27_cm_Wurzel--Josef_Schlaghecken.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": true
@@ -4284,7 +4287,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Aluminium_toxocity_maize_roots_2017_01_05_6274.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -4319,7 +4322,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Banana_sucker.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": true
@@ -4346,7 +4349,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Banana_corm_2.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": true
@@ -4373,7 +4376,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Spiralling_roots_of_a_Citrus_limon_seedling.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -4408,7 +4411,7 @@
         "source": "https://www.inaturalist.org/observations/111305342"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -4447,7 +4450,7 @@
         "source": "https://www.inaturalist.org/observations/409379832"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -4478,7 +4481,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Groundnuts_farm.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -4509,7 +4512,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Peanut_Plant_20020400_8.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -4544,7 +4547,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Peanut_Plant_20020400_9.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": false,
@@ -4612,7 +4615,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:P%C3%A9s_de_Feij%C3%A3o_Vermelho_-_Phaseolus_Vulgaris_-_S%C3%ADtio_Caramon%C3%A3.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -4639,7 +4642,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B8%D0%BA%D1%83%D0%BB%D0%B5%D1%86_%D0%BD%D0%B0_%D0%B6%D0%BE%D0%BB%D1%82_%D0%B3%D1%80%D0%B0%D0%B2.jpg"
       },
       "usedBy": [
-        "Level 1 p4 (Bean B) stem"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -4679,7 +4682,7 @@
         "source": "https://www.inaturalist.org/observations/338947286"
       },
       "usedBy": [
-        "Level 2 p1 (Tomato A) plant"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -4710,7 +4713,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Tomato_plant_2026_G2.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -4737,7 +4740,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:People's_Garden_Celebrates_150th_Annivarsary_of_USDA_(20120515-OC-LSC-0533).jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -4836,7 +4839,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Tomato_Plant_(107140909).jpeg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -4871,7 +4874,7 @@
         "source": "https://www.inaturalist.org/observations/54941092"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": false,
@@ -4903,7 +4906,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Solanales_-_Capsicum_annuum_-_12.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -4930,7 +4933,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_001.JPG"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -4966,7 +4969,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG"
       },
       "usedBy": [
-        "Level 2 p8 (Rice B) stem"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -5069,7 +5072,7 @@
         "source": "https://www.inaturalist.org/observations/125446236"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": false,
@@ -5160,7 +5163,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Nahaufnahme_von_frisch_gepflanzten_Reissetzlingen_im_Nassreisanbau.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -5235,7 +5238,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Nahaufnahme_von_frisch_gepflanzten_Reissetzlingen_im_Nassreisanbau.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -5270,7 +5273,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Oryza_sativa_(Asian_rice)-_Root.jpg"
       },
       "usedBy": [
-        "Level 3 p5 (Rice B) stem"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -5310,7 +5313,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:A_depiction_of_Mango_sapling.JPG"
       },
       "usedBy": [
-        "Level 3 p7 (Mango B) plant"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -5337,7 +5340,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Mango_indica_seedling_D150724.jpg"
       },
       "usedBy": [
-        "Level 3 p7 (Mango B) stem"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": false,
@@ -5436,7 +5439,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Tomato_Plants_(5223648183).jpg"
       },
       "usedBy": [
-        "Level 4 p1 (Tomato A) plant"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -5471,7 +5474,7 @@
         "source": "https://www.inaturalist.org/observations/57905386"
       },
       "usedBy": [
-        "Level 4 p1 (Tomato A) stem"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": false,
@@ -5566,7 +5569,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Pebrera_(Capsicum_annuum_'Nyora_grossa'),_jard%C3%AD_bot%C3%A0nic_de_Val%C3%A8ncia.JPG"
       },
       "usedBy": [
-        "Level 4 p3 (Pepper A) stem"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -5606,7 +5609,7 @@
         "source": "https://www.inaturalist.org/observations/241861087"
       },
       "usedBy": [
-        "Level 4 p4 (Rice A) plant"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -5633,7 +5636,7 @@
         "source": "https://www.inaturalist.org/observations/99185905"
       },
       "usedBy": [
-        "Level 4 p4 (Rice A) stem"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": false,
@@ -5732,7 +5735,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Plant_Maize.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -5799,7 +5802,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Street_aubergines_in_a_Dulux_pot,_17_Grafton_Crescent_2026-08-21.jpg"
       },
       "usedBy": [
-        "Level 4 p8 (Eggplant) plant"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -5834,7 +5837,7 @@
         "source": "https://www.inaturalist.org/observations/229415124"
       },
       "usedBy": [
-        "Level 4 p8 (Eggplant) stem"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": false,
@@ -5952,7 +5955,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Banana_corm_2.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": true,
@@ -5984,7 +5987,7 @@
         "source": "https://www.inaturalist.org/observations/391099616"
       },
       "usedBy": [
-        "Level 5 p4 (Rice A (\"resistant\")) plant"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "cutout": true,
       "singlePlant": true
@@ -6011,7 +6014,7 @@
         "source": "https://www.inaturalist.org/observations/111305342"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -6078,7 +6081,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Rice_plant_July.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -6145,7 +6148,7 @@
         "source": "https://www.inaturalist.org/observations/128729720"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -6181,7 +6184,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Spiralling_roots_of_a_Citrus_limon_seedling.jpg"
       },
       "usedBy": [
-        "retired: used by the live data until install-clinic-photos runs"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -6248,7 +6251,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Aluminium_toxocity_maize_roots_2017_01_05_6274.jpg"
       },
       "usedBy": [
-        "Level 5 p9 (Corn) stem"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -6288,7 +6291,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Mango_indica_seedling_D150722.jpg"
       },
       "usedBy": [
-        "Level 5 p10 (Mango) plant"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -6323,7 +6326,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Mango_Plant_6509.JPG"
       },
       "usedBy": [
-        "Level 5 p10 (Mango) stem"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -6365,7 +6368,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Groundnuts_farm.jpg"
       },
       "usedBy": [
-        "Level 1 p1 (Peanut A) plant"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true
     },
@@ -6397,7 +6400,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:P%C3%A9s_de_Feij%C3%A3o_Vermelho_-_Phaseolus_Vulgaris_-_S%C3%ADtio_Caramon%C3%A3.jpg"
       },
       "usedBy": [
-        "Level 1 p4 (Bean B) plant"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true
     },
@@ -6424,7 +6427,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling_roots.jpg"
       },
       "usedBy": [
-        "Level 1 p5 (Tomato) stem"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": true
@@ -6451,7 +6454,7 @@
         "source": "https://www.inaturalist.org/observations/205834813"
       },
       "usedBy": [
-        "Level 1 p6 (Pepper) stem"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -6550,7 +6553,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Groundnuts_farm.jpg"
       },
       "usedBy": [
-        "Level 1 p1 (Peanut A) thumb"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true
     },
@@ -6578,7 +6581,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:P%C3%A9s_de_Feij%C3%A3o_Vermelho_-_Phaseolus_Vulgaris_-_S%C3%ADtio_Caramon%C3%A3.jpg"
       },
       "usedBy": [
-        "Level 1 p4 (Bean B) thumb"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true
     },
@@ -6605,7 +6608,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg"
       },
       "usedBy": [
-        "Level 1 p5 (Tomato) thumb"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true
     },
@@ -6822,7 +6825,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Solanales_-_Capsicum_annuum_-_12.jpg"
       },
       "usedBy": [
-        "Level 2 p6 (Pepper B) plant"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true
     },
@@ -6848,7 +6851,7 @@
         "source": "https://www.inaturalist.org/observations/54941092"
       },
       "usedBy": [
-        "Level 2 p5 (Eggplant) stem"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": false
@@ -6875,7 +6878,7 @@
         "source": "https://www.inaturalist.org/observations/259700242"
       },
       "usedBy": [
-        "Level 2 p6 (Pepper B) stem"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -7039,7 +7042,7 @@
         "source": "https://www.inaturalist.org/observations/193562366"
       },
       "usedBy": [
-        "Level 3 p5 (Rice B) plant"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -7073,7 +7076,7 @@
         "source": "https://www.inaturalist.org/observations/304212514"
       },
       "usedBy": [
-        "Level 3 p2 (Cucumber B) stem"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "crop": {
         "box": [
@@ -7144,7 +7147,7 @@
         "source": "https://www.inaturalist.org/observations/396257291"
       },
       "usedBy": [
-        "Level 4 p6 (Corn A) stem"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": false
@@ -7225,7 +7228,7 @@
         "source": "https://www.inaturalist.org/observations/188102952"
       },
       "usedBy": [
-        "Level 5 p4 (Rice A (\"resistant\")) stem"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true,
       "rootsVisible": false
@@ -7335,7 +7338,7 @@
         "source": "https://www.inaturalist.org/observations/338947286"
       },
       "usedBy": [
-        "Level 2 p1 (Tomato A) thumb"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true
     },
@@ -7473,7 +7476,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Solanales_-_Capsicum_annuum_-_12.jpg"
       },
       "usedBy": [
-        "Level 2 p6 (Pepper B) thumb"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true
     },
@@ -7662,7 +7665,7 @@
         "source": "https://www.inaturalist.org/observations/193562366"
       },
       "usedBy": [
-        "Level 3 p5 (Rice B) thumb"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true
     },
@@ -7716,7 +7719,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:A_depiction_of_Mango_sapling.JPG"
       },
       "usedBy": [
-        "Level 3 p7 (Mango B) thumb"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true
     },
@@ -7770,7 +7773,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Tomato_Plants_(5223648183).jpg"
       },
       "usedBy": [
-        "Level 4 p1 (Tomato A) thumb"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true
     },
@@ -7824,7 +7827,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg"
       },
       "usedBy": [
-        "Level 4 p3 (Pepper A) thumb"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true
     },
@@ -7851,7 +7854,7 @@
         "source": "https://www.inaturalist.org/observations/241861087"
       },
       "usedBy": [
-        "Level 4 p4 (Rice A) thumb"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true
     },
@@ -7932,7 +7935,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Street_aubergines_in_a_Dulux_pot,_17_Grafton_Crescent_2026-08-21.jpg"
       },
       "usedBy": [
-        "Level 4 p8 (Eggplant) thumb"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true
     },
@@ -7959,7 +7962,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG"
       },
       "usedBy": [
-        "Level 5 p1 (Banana A (Cavendish)) thumb"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true
     },
@@ -8013,7 +8016,7 @@
         "source": "https://www.inaturalist.org/observations/391099616"
       },
       "usedBy": [
-        "Level 5 p4 (Rice A (\"resistant\")) thumb"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true
     },
@@ -8148,7 +8151,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Maize_plant_with_fruit.jpg"
       },
       "usedBy": [
-        "Level 5 p9 (Corn) thumb"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true
     },
@@ -8175,7 +8178,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Mango_indica_seedling_D150722.jpg"
       },
       "usedBy": [
-        "Level 5 p10 (Mango) thumb"
+        "retired: used by the live data until update-plant-clinic-assets runs"
       ],
       "singlePlant": true
     },
@@ -8339,6 +8342,1248 @@
         ]
       },
       "singlePlant": true
+    },
+    "ec4ec5e6": {
+      "name": "cut-L1-p1",
+      "kind": "plant",
+      "width": 1400,
+      "height": 1123,
+      "anchor": [
+        0.55,
+        1
+      ],
+      "cutout": "isnet-general-use, edges cleaned by hand",
+      "source": {
+        "title": "File:Arachis hypogaea (DITSL).JPG",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "artist": "James Steakley",
+        "page": "https://commons.wikimedia.org/wiki/File:Arachis_hypogaea_(DITSL).JPG",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Arachis_hypogaea_%28DITSL%29.JPG"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "James Steakley",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Arachis_hypogaea_(DITSL).JPG"
+      },
+      "usedBy": [
+        "Level 1 p1 (Peanut) plant"
+      ]
+    },
+    "512a9a95": {
+      "name": "thumb-L1-p1",
+      "kind": "thumb",
+      "width": 256,
+      "height": 256,
+      "from": "ec4ec5e6",
+      "source": {
+        "title": "File:Arachis hypogaea (DITSL).JPG",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "artist": "James Steakley",
+        "page": "https://commons.wikimedia.org/wiki/File:Arachis_hypogaea_(DITSL).JPG",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Arachis_hypogaea_%28DITSL%29.JPG"
+      },
+      "credit": {
+        "view": "thumb",
+        "author": "James Steakley",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Arachis_hypogaea_(DITSL).JPG"
+      },
+      "usedBy": [
+        "Level 1 p1 (Peanut) thumb"
+      ]
+    },
+    "c8f67c73": {
+      "name": "roots-L1-p1",
+      "kind": "stem",
+      "width": 1600,
+      "height": 1600,
+      "source": {
+        "title": "File:Peanut Nodules 2.jpg (right half) and File:Peanut Plant Harvest.jpg (left half)",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "Deodandem (nodules), Alabama Extension (pods, CC0)",
+        "page": "https://commons.wikimedia.org/wiki/File:Peanut_Nodules_2.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Peanut_Nodules_2.jpg"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Deodandem (nodules), Alabama Extension (pods, CC0)",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Peanut_Nodules_2.jpg"
+      },
+      "usedBy": [
+        "Level 1 p1 (Peanut) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true
+    },
+    "8ad1a57f": {
+      "name": "cut-L1-p4",
+      "kind": "plant",
+      "width": 1400,
+      "height": 943,
+      "anchor": [
+        0.537,
+        1
+      ],
+      "cutout": "isnet-general-use, edges cleaned by hand",
+      "source": {
+        "title": "File:Pinto Bean Plant.jpg",
+        "licence": "CC0 1.0",
+        "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "artist": "Datadoggieein",
+        "page": "https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Pinto_Bean_Plant.jpg/1920px-Pinto_Bean_Plant.jpg"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Datadoggieein",
+        "licence": "CC0 1.0",
+        "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "source": "https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg"
+      },
+      "usedBy": [
+        "Level 1 p4 (String bean) plant"
+      ]
+    },
+    "4b8e3a3e": {
+      "name": "thumb-L1-p4",
+      "kind": "thumb",
+      "width": 256,
+      "height": 256,
+      "from": "8ad1a57f",
+      "source": {
+        "title": "File:Pinto Bean Plant.jpg",
+        "licence": "CC0 1.0",
+        "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "artist": "Datadoggieein",
+        "page": "https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Pinto_Bean_Plant.jpg/1920px-Pinto_Bean_Plant.jpg"
+      },
+      "credit": {
+        "view": "thumb",
+        "author": "Datadoggieein",
+        "licence": "CC0 1.0",
+        "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "source": "https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg"
+      },
+      "usedBy": [
+        "Level 1 p4 (String bean) thumb"
+      ]
+    },
+    "7a1c28b7": {
+      "name": "roots-L1-p4",
+      "kind": "stem",
+      "width": 840,
+      "height": 840,
+      "source": {
+        "title": "File:Navy Bean Seed to Seedling Germination.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "B. Domangue",
+        "page": "https://commons.wikimedia.org/wiki/File:Navy_Bean_Seed_to_Seedling_Germination.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Navy_Bean_Seed_to_Seedling_Germination.jpg"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "B. Domangue",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Navy_Bean_Seed_to_Seedling_Germination.jpg"
+      },
+      "usedBy": [
+        "Level 1 p4 (String bean) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true,
+      "bestFreeCopy": true
+    },
+    "e166476a": {
+      "name": "cut-L1-p5",
+      "kind": "plant",
+      "width": 1315,
+      "height": 1206,
+      "anchor": [
+        0.4,
+        1
+      ],
+      "cutout": "isnet-general-use, edges cleaned by hand",
+      "source": {
+        "title": "File:Paradajz u saksiji 07.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "Ljiljana Sundać",
+        "page": "https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Paradajz_u_saksiji_07.jpg"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Ljiljana Sundać",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg"
+      },
+      "usedBy": [
+        "Level 1 p5 (Tomato) plant"
+      ]
+    },
+    "e1a743dc": {
+      "name": "thumb-L1-p5",
+      "kind": "thumb",
+      "width": 256,
+      "height": 256,
+      "from": "e166476a",
+      "source": {
+        "title": "File:Paradajz u saksiji 07.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "Ljiljana Sundać",
+        "page": "https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Paradajz_u_saksiji_07.jpg"
+      },
+      "credit": {
+        "view": "thumb",
+        "author": "Ljiljana Sundać",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg"
+      },
+      "usedBy": [
+        "Level 1 p5 (Tomato) thumb"
+      ]
+    },
+    "6a9b3a4b": {
+      "name": "roots-L1-p5",
+      "kind": "stem",
+      "width": 1120,
+      "height": 1120,
+      "source": {
+        "title": "File:AgroFidanishtja Havolli tomato seedling roots.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "AgroFidanishtjaHavolli",
+        "page": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling_roots.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/d/db/AgroFidanishtja_Havolli_tomato_seedling_roots.jpg"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "AgroFidanishtjaHavolli",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling_roots.jpg"
+      },
+      "usedBy": [
+        "Level 1 p5 (Tomato) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true,
+      "bestFreeCopy": true
+    },
+    "789d3eb7": {
+      "name": "roots-L1-p6",
+      "kind": "stem",
+      "width": 640,
+      "height": 640,
+      "source": {
+        "title": "File:AgroFidanishtja Havolli pepper seedling.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "AgroFidanishtjaHavolli",
+        "page": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_pepper_seedling.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/AgroFidanishtja_Havolli_pepper_seedling.jpg"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "AgroFidanishtjaHavolli",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_pepper_seedling.jpg"
+      },
+      "usedBy": [
+        "Level 1 p6 (Pepper) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true,
+      "bestFreeCopy": true
+    },
+    "a9c85677": {
+      "name": "cut-L2-p1",
+      "kind": "plant",
+      "width": 493,
+      "height": 1311,
+      "anchor": [
+        0.532,
+        1
+      ],
+      "cutout": "isnet-general-use, edges cleaned by hand",
+      "source": {
+        "title": "iNaturalist observation 338947286",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "zebedeugalinha",
+        "page": "https://www.inaturalist.org/observations/338947286",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/616485464/original.jpg"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "zebedeugalinha",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://www.inaturalist.org/observations/338947286"
+      },
+      "usedBy": [
+        "Level 2 p1 (Tomato) plant"
+      ]
+    },
+    "8a422ef4": {
+      "name": "thumb-L2-p1",
+      "kind": "thumb",
+      "width": 256,
+      "height": 256,
+      "from": "a9c85677",
+      "source": {
+        "title": "iNaturalist observation 338947286",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "zebedeugalinha",
+        "page": "https://www.inaturalist.org/observations/338947286",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/616485464/original.jpg"
+      },
+      "credit": {
+        "view": "thumb",
+        "author": "zebedeugalinha",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://www.inaturalist.org/observations/338947286"
+      },
+      "usedBy": [
+        "Level 2 p1 (Tomato) thumb"
+      ]
+    },
+    "386c61fc": {
+      "name": "cut-L2-p6",
+      "kind": "plant",
+      "width": 881,
+      "height": 922,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "cutout": "isnet-general-use, edges cleaned by hand",
+      "source": {
+        "title": "File:Solanales, Capsicum annuum 12.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "DenesFeri",
+        "page": "https://commons.wikimedia.org/wiki/File:Solanales_-_Capsicum_annuum_-_12.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Solanales_-_Capsicum_annuum_-_12.jpg"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "DenesFeri",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Solanales_-_Capsicum_annuum_-_12.jpg"
+      },
+      "usedBy": [
+        "Level 2 p6 (Pepper) plant"
+      ]
+    },
+    "4adff430": {
+      "name": "thumb-L2-p6",
+      "kind": "thumb",
+      "width": 256,
+      "height": 256,
+      "from": "386c61fc",
+      "source": {
+        "title": "File:Solanales, Capsicum annuum 12.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "DenesFeri",
+        "page": "https://commons.wikimedia.org/wiki/File:Solanales_-_Capsicum_annuum_-_12.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Solanales_-_Capsicum_annuum_-_12.jpg"
+      },
+      "credit": {
+        "view": "thumb",
+        "author": "DenesFeri",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Solanales_-_Capsicum_annuum_-_12.jpg"
+      },
+      "usedBy": [
+        "Level 2 p6 (Pepper) thumb"
+      ]
+    },
+    "37c082fe": {
+      "name": "roots-L2-p6",
+      "kind": "stem",
+      "width": 500,
+      "height": 500,
+      "source": {
+        "title": "File:AgroFidanishtja Havolli pepper seedling.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "AgroFidanishtjaHavolli",
+        "page": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_pepper_seedling.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/AgroFidanishtja_Havolli_pepper_seedling.jpg"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "AgroFidanishtjaHavolli",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_pepper_seedling.jpg"
+      },
+      "usedBy": [
+        "Level 2 p6 (Pepper) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true,
+      "bestFreeCopy": true
+    },
+    "ebcfc71e": {
+      "name": "roots-L2-p5",
+      "kind": "stem",
+      "width": 500,
+      "height": 500,
+      "source": {
+        "title": "Potential of Trichoderma virens HZA14 in Controlling Verticillium Wilt Disease of Eggplant (Plants 2023, 12, 3761), Figure 5D",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "Tomah AA and co-authors (Plants, 2023)",
+        "page": "https://doi.org/10.3390/plants12213761",
+        "url": "https://pub.mdpi-res.com/plants/plants-12-03761/article_deploy/html/images/plants-12-03761-g005.png"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Tomah AA and co-authors (Plants, 2023)",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://doi.org/10.3390/plants12213761"
+      },
+      "usedBy": [
+        "Level 2 p5 (Eggplant) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true,
+      "bestFreeCopy": true
+    },
+    "e507d0d1": {
+      "name": "roots-L3-p2",
+      "kind": "stem",
+      "width": 640,
+      "height": 640,
+      "source": {
+        "title": "File:Cucumis sativus var. \"carosello\" in seedbed.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "Affitisciuto",
+        "page": "https://commons.wikimedia.org/wiki/File:Cucumis_sativus_var._%22carosello%22_in_seedbed.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/5/53/Cucumis_sativus_var._%22carosello%22_in_seedbed.jpg"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Affitisciuto",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Cucumis_sativus_var._%22carosello%22_in_seedbed.jpg"
+      },
+      "usedBy": [
+        "Level 3 p2 (Cucumber) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true,
+      "bestFreeCopy": true
+    },
+    "e09b61f2": {
+      "name": "roots-L3-p11",
+      "kind": "stem",
+      "width": 644,
+      "height": 644,
+      "source": {
+        "title": "File:Zuckemais Keimling mit 27 cm Wurzel, Josef Schlaghecken.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "artist": "Schlaghecken Josef",
+        "page": "https://commons.wikimedia.org/wiki/File:Zuckemais_Keimling_mit_27_cm_Wurzel--Josef_Schlaghecken.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Zuckemais_Keimling_mit_27_cm_Wurzel--Josef_Schlaghecken.jpg/1280px-Zuckemais_Keimling_mit_27_cm_Wurzel--Josef_Schlaghecken.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:st-corn-26"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Schlaghecken Josef",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Zuckemais_Keimling_mit_27_cm_Wurzel--Josef_Schlaghecken.jpg"
+      },
+      "usedBy": [
+        "Level 3 p11 (Corn) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true,
+      "bestFreeCopy": true
+    },
+    "0a3ead23": {
+      "name": "cut-L3-p5",
+      "kind": "plant",
+      "width": 976,
+      "height": 1400,
+      "anchor": [
+        0.54,
+        1
+      ],
+      "cutout": "isnet-general-use, edges cleaned by hand",
+      "source": {
+        "title": "File:Umur padi 25 hari.jpg",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "artist": "Namanegara",
+        "page": "https://commons.wikimedia.org/wiki/File:Umur_padi_25_hari.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/9/96/Umur_padi_25_hari.jpg"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Namanegara",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Umur_padi_25_hari.jpg"
+      },
+      "usedBy": [
+        "Level 3 p5 (Rice) plant"
+      ]
+    },
+    "30881c13": {
+      "name": "thumb-L3-p5",
+      "kind": "thumb",
+      "width": 256,
+      "height": 256,
+      "from": "0a3ead23",
+      "source": {
+        "title": "File:Umur padi 25 hari.jpg",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "artist": "Namanegara",
+        "page": "https://commons.wikimedia.org/wiki/File:Umur_padi_25_hari.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/9/96/Umur_padi_25_hari.jpg"
+      },
+      "credit": {
+        "view": "thumb",
+        "author": "Namanegara",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Umur_padi_25_hari.jpg"
+      },
+      "usedBy": [
+        "Level 3 p5 (Rice) thumb"
+      ]
+    },
+    "c7f48d23": {
+      "name": "roots-L3-p5",
+      "kind": "stem",
+      "width": 663,
+      "height": 663,
+      "source": {
+        "title": "File:Oryza sativa (Asian rice)- Root.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "artist": "Debdas Gain",
+        "page": "https://commons.wikimedia.org/wiki/File:Oryza_sativa_(Asian_rice)-_Root.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Oryza_sativa_%28Asian_rice%29-_Root.jpg/1920px-Oryza_sativa_%28Asian_rice%29-_Root.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "original": "commons:pl-rice-15"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Debdas Gain",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Oryza_sativa_(Asian_rice)-_Root.jpg"
+      },
+      "usedBy": [
+        "Level 3 p5 (Rice) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true,
+      "bestFreeCopy": true
+    },
+    "904f4ce1": {
+      "name": "cut-L3-p7",
+      "kind": "plant",
+      "width": 1023,
+      "height": 1064,
+      "anchor": [
+        0.523,
+        1
+      ],
+      "cutout": "isnet-general-use, edges cleaned by hand",
+      "source": {
+        "title": "File:Starr 030807-0036 Mangifera indica.jpg",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+        "artist": "Forest & Kim Starr",
+        "page": "https://commons.wikimedia.org/wiki/File:Starr_030807-0036_Mangifera_indica.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Starr_030807-0036_Mangifera_indica.jpg"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Forest & Kim Starr",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Starr_030807-0036_Mangifera_indica.jpg"
+      },
+      "usedBy": [
+        "Level 3 p7 (Mango) plant"
+      ]
+    },
+    "63b5d8fc": {
+      "name": "thumb-L3-p7",
+      "kind": "thumb",
+      "width": 256,
+      "height": 256,
+      "from": "904f4ce1",
+      "source": {
+        "title": "File:Starr 030807-0036 Mangifera indica.jpg",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+        "artist": "Forest & Kim Starr",
+        "page": "https://commons.wikimedia.org/wiki/File:Starr_030807-0036_Mangifera_indica.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Starr_030807-0036_Mangifera_indica.jpg"
+      },
+      "credit": {
+        "view": "thumb",
+        "author": "Forest & Kim Starr",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Starr_030807-0036_Mangifera_indica.jpg"
+      },
+      "usedBy": [
+        "Level 3 p7 (Mango) thumb"
+      ]
+    },
+    "6cf95aa8": {
+      "name": "roots-L3-p7",
+      "kind": "stem",
+      "width": 800,
+      "height": 800,
+      "source": {
+        "title": "File:Starr 030807-0036 Mangifera indica.jpg",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+        "artist": "Forest & Kim Starr",
+        "page": "https://commons.wikimedia.org/wiki/File:Starr_030807-0036_Mangifera_indica.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Starr_030807-0036_Mangifera_indica.jpg"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Forest & Kim Starr",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Starr_030807-0036_Mangifera_indica.jpg"
+      },
+      "usedBy": [
+        "Level 3 p7 (Mango) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true,
+      "bestFreeCopy": true
+    },
+    "2124b064": {
+      "name": "cut-L4-p1",
+      "kind": "plant",
+      "width": 1060,
+      "height": 880,
+      "anchor": [
+        0.478,
+        1
+      ],
+      "cutout": "isnet-general-use, edges cleaned by hand",
+      "source": {
+        "title": "File:AgroFidanishtja Havolli tomato seedling.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "AgroFidanishtjaHavolli",
+        "page": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/AgroFidanishtja_Havolli_tomato_seedling.jpg"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "AgroFidanishtjaHavolli",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling.jpg"
+      },
+      "usedBy": [
+        "Level 4 p1 (Tomato) plant"
+      ]
+    },
+    "4ef0ba23": {
+      "name": "thumb-L4-p1",
+      "kind": "thumb",
+      "width": 256,
+      "height": 256,
+      "from": "2124b064",
+      "source": {
+        "title": "File:AgroFidanishtja Havolli tomato seedling.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "AgroFidanishtjaHavolli",
+        "page": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/AgroFidanishtja_Havolli_tomato_seedling.jpg"
+      },
+      "credit": {
+        "view": "thumb",
+        "author": "AgroFidanishtjaHavolli",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling.jpg"
+      },
+      "usedBy": [
+        "Level 4 p1 (Tomato) thumb"
+      ]
+    },
+    "18e957e6": {
+      "name": "roots-L4-p1",
+      "kind": "stem",
+      "width": 800,
+      "height": 800,
+      "source": {
+        "title": "File:AgroFidanishtja Havolli tomato seedling.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "AgroFidanishtjaHavolli",
+        "page": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/AgroFidanishtja_Havolli_tomato_seedling.jpg"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "AgroFidanishtjaHavolli",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling.jpg"
+      },
+      "usedBy": [
+        "Level 4 p1 (Tomato) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true,
+      "bestFreeCopy": true
+    },
+    "2785f407": {
+      "name": "cut-L4-p4",
+      "kind": "plant",
+      "width": 931,
+      "height": 1400,
+      "anchor": [
+        0.55,
+        1
+      ],
+      "cutout": "isnet-general-use, edges cleaned by hand",
+      "source": {
+        "title": "File:Reispflanzen einzeln.JPG",
+        "licence": "Public domain",
+        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "artist": "User:Mattes",
+        "page": "https://commons.wikimedia.org/wiki/File:Reispflanzen_einzeln.JPG",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Reispflanzen_einzeln.JPG"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "User:Mattes",
+        "licence": "Public domain",
+        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Reispflanzen_einzeln.JPG"
+      },
+      "usedBy": [
+        "Level 4 p4 (Rice) plant"
+      ]
+    },
+    "419db3f4": {
+      "name": "thumb-L4-p4",
+      "kind": "thumb",
+      "width": 256,
+      "height": 256,
+      "from": "2785f407",
+      "source": {
+        "title": "File:Reispflanzen einzeln.JPG",
+        "licence": "Public domain",
+        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "artist": "User:Mattes",
+        "page": "https://commons.wikimedia.org/wiki/File:Reispflanzen_einzeln.JPG",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Reispflanzen_einzeln.JPG"
+      },
+      "credit": {
+        "view": "thumb",
+        "author": "User:Mattes",
+        "licence": "Public domain",
+        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Reispflanzen_einzeln.JPG"
+      },
+      "usedBy": [
+        "Level 4 p4 (Rice) thumb"
+      ]
+    },
+    "819cde06": {
+      "name": "roots-L4-p4",
+      "kind": "stem",
+      "width": 1300,
+      "height": 1300,
+      "source": {
+        "title": "File:Reispflanzen einzeln.JPG",
+        "licence": "Public domain",
+        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "artist": "User:Mattes",
+        "page": "https://commons.wikimedia.org/wiki/File:Reispflanzen_einzeln.JPG",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Reispflanzen_einzeln.JPG"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "User:Mattes",
+        "licence": "Public domain",
+        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Reispflanzen_einzeln.JPG"
+      },
+      "usedBy": [
+        "Level 4 p4 (Rice) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true
+    },
+    "c398174b": {
+      "name": "cut-L4-p3",
+      "kind": "plant",
+      "width": 1312,
+      "height": 897,
+      "anchor": [
+        0.591,
+        0.998
+      ],
+      "cutout": "isnet-general-use, edges cleaned by hand",
+      "source": {
+        "title": "File:Paprika Sonnenbrand-1-Schlaghecken.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "Schlaghecken Josef",
+        "page": "https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Paprika_Sonnenbrand-1-Schlaghecken.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "l-pepper-sun"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Schlaghecken Josef",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg"
+      },
+      "usedBy": [
+        "Level 4 p3 (Pepper) plant"
+      ]
+    },
+    "981f6bff": {
+      "name": "thumb-L4-p3",
+      "kind": "thumb",
+      "width": 256,
+      "height": 256,
+      "from": "c398174b",
+      "source": {
+        "title": "File:Paprika Sonnenbrand-1-Schlaghecken.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "Schlaghecken Josef",
+        "page": "https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Paprika_Sonnenbrand-1-Schlaghecken.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original": "l-pepper-sun"
+      },
+      "credit": {
+        "view": "thumb",
+        "author": "Schlaghecken Josef",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg"
+      },
+      "usedBy": [
+        "Level 4 p3 (Pepper) thumb"
+      ]
+    },
+    "0310f766": {
+      "name": "roots-L4-p3",
+      "kind": "stem",
+      "width": 640,
+      "height": 640,
+      "source": {
+        "title": "File:AgroFidanishtja Havolli pepper seedling.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "AgroFidanishtjaHavolli",
+        "page": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_pepper_seedling.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/AgroFidanishtja_Havolli_pepper_seedling.jpg"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "AgroFidanishtjaHavolli",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_pepper_seedling.jpg"
+      },
+      "usedBy": [
+        "Level 4 p3 (Pepper) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true,
+      "bestFreeCopy": true
+    },
+    "97d166b9": {
+      "name": "cut-L4-p8",
+      "kind": "plant",
+      "width": 666,
+      "height": 1342,
+      "anchor": [
+        0.647,
+        1
+      ],
+      "cutout": "isnet-general-use, edges cleaned by hand",
+      "source": {
+        "title": "File:茄 Solanum melongena 20190331142634 01.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "Ping an Chang",
+        "page": "https://commons.wikimedia.org/wiki/File:%E8%8C%84_Solanum_melongena_20190331142634_01.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/7/7e/%E8%8C%84_Solanum_melongena_20190331142634_01.jpg"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Ping an Chang",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:%E8%8C%84_Solanum_melongena_20190331142634_01.jpg"
+      },
+      "usedBy": [
+        "Level 4 p8 (Eggplant) plant"
+      ]
+    },
+    "2234ac9e": {
+      "name": "thumb-L4-p8",
+      "kind": "thumb",
+      "width": 256,
+      "height": 256,
+      "from": "97d166b9",
+      "source": {
+        "title": "File:茄 Solanum melongena 20190331142634 01.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "Ping an Chang",
+        "page": "https://commons.wikimedia.org/wiki/File:%E8%8C%84_Solanum_melongena_20190331142634_01.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/7/7e/%E8%8C%84_Solanum_melongena_20190331142634_01.jpg"
+      },
+      "credit": {
+        "view": "thumb",
+        "author": "Ping an Chang",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:%E8%8C%84_Solanum_melongena_20190331142634_01.jpg"
+      },
+      "usedBy": [
+        "Level 4 p8 (Eggplant) thumb"
+      ]
+    },
+    "f22c0fc5": {
+      "name": "roots-L4-p8",
+      "kind": "stem",
+      "width": 500,
+      "height": 500,
+      "source": {
+        "title": "Potential of Trichoderma virens HZA14 in Controlling Verticillium Wilt Disease of Eggplant (Plants 2023, 12, 3761), Figure 5D",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "Tomah AA and co-authors (Plants, 2023)",
+        "page": "https://doi.org/10.3390/plants12213761",
+        "url": "https://pub.mdpi-res.com/plants/plants-12-03761/article_deploy/html/images/plants-12-03761-g005.png"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Tomah AA and co-authors (Plants, 2023)",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://doi.org/10.3390/plants12213761"
+      },
+      "usedBy": [
+        "Level 4 p8 (Eggplant) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true,
+      "bestFreeCopy": true
+    },
+    "e7075b78": {
+      "name": "cut-L5-p1",
+      "kind": "plant",
+      "width": 1136,
+      "height": 1110,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "cutout": "isnet-general-use, edges cleaned by hand",
+      "source": {
+        "title": "File:Homegrown small banana.JPG",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "artist": "Banana patrol (Wikimedia Commons user)",
+        "page": "https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Homegrown_small_banana.JPG"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Banana patrol (Wikimedia Commons user)",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG"
+      },
+      "usedBy": [
+        "Level 5 p1 (Banana) plant"
+      ]
+    },
+    "fb4f569b": {
+      "name": "thumb-L5-p1",
+      "kind": "thumb",
+      "width": 256,
+      "height": 256,
+      "from": "e7075b78",
+      "source": {
+        "title": "File:Homegrown small banana.JPG",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "artist": "Banana patrol (Wikimedia Commons user)",
+        "page": "https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Homegrown_small_banana.JPG"
+      },
+      "credit": {
+        "view": "thumb",
+        "author": "Banana patrol (Wikimedia Commons user)",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG"
+      },
+      "usedBy": [
+        "Level 5 p1 (Banana) thumb"
+      ]
+    },
+    "c733ce2e": {
+      "name": "cut-L5-p4",
+      "kind": "plant",
+      "width": 871,
+      "height": 867,
+      "anchor": [
+        0.25,
+        1
+      ],
+      "cutout": "isnet-general-use, edges cleaned by hand",
+      "source": {
+        "title": "iNaturalist observation 391099616",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "Christoph Moning",
+        "page": "https://www.inaturalist.org/observations/391099616",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/716593799/original.jpg"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Christoph Moning",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://www.inaturalist.org/observations/391099616"
+      },
+      "usedBy": [
+        "Level 5 p4 (Rice) plant"
+      ]
+    },
+    "90e8b58e": {
+      "name": "thumb-L5-p4",
+      "kind": "thumb",
+      "width": 256,
+      "height": 256,
+      "from": "c733ce2e",
+      "source": {
+        "title": "iNaturalist observation 391099616",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "artist": "Christoph Moning",
+        "page": "https://www.inaturalist.org/observations/391099616",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/716593799/original.jpg"
+      },
+      "credit": {
+        "view": "thumb",
+        "author": "Christoph Moning",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "source": "https://www.inaturalist.org/observations/391099616"
+      },
+      "usedBy": [
+        "Level 5 p4 (Rice) thumb"
+      ]
+    },
+    "d5e8ce0d": {
+      "name": "roots-L5-p4",
+      "kind": "stem",
+      "width": 1500,
+      "height": 1500,
+      "source": {
+        "title": "File:Nahaufnahme von Reissetzlingen vor der Aussaat.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "Myrmux",
+        "page": "https://commons.wikimedia.org/wiki/File:Nahaufnahme_von_Reissetzlingen_vor_der_Aussaat.jpg",
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Nahaufnahme_von_Reissetzlingen_vor_der_Aussaat.jpg/3840px-Nahaufnahme_von_Reissetzlingen_vor_der_Aussaat.jpg"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Myrmux",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Nahaufnahme_von_Reissetzlingen_vor_der_Aussaat.jpg"
+      },
+      "usedBy": [
+        "Level 5 p4 (Rice) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true
+    },
+    "4f929d04": {
+      "name": "cut-L5-p9",
+      "kind": "plant",
+      "width": 803,
+      "height": 1400,
+      "anchor": [
+        0.58,
+        1
+      ],
+      "cutout": "isnet-general-use, edges cleaned by hand",
+      "source": {
+        "title": "File:Maize plant with fruit.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "Ay treasure",
+        "page": "https://commons.wikimedia.org/wiki/File:Maize_plant_with_fruit.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Maize_plant_with_fruit.jpg"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "Ay treasure",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Maize_plant_with_fruit.jpg"
+      },
+      "usedBy": [
+        "Level 5 p9 (Corn) plant"
+      ]
+    },
+    "402fae3f": {
+      "name": "thumb-L5-p9",
+      "kind": "thumb",
+      "width": 256,
+      "height": 256,
+      "from": "4f929d04",
+      "source": {
+        "title": "File:Maize plant with fruit.jpg",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "artist": "Ay treasure",
+        "page": "https://commons.wikimedia.org/wiki/File:Maize_plant_with_fruit.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Maize_plant_with_fruit.jpg"
+      },
+      "credit": {
+        "view": "thumb",
+        "author": "Ay treasure",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Maize_plant_with_fruit.jpg"
+      },
+      "usedBy": [
+        "Level 5 p9 (Corn) thumb"
+      ]
+    },
+    "565f519f": {
+      "name": "cut-L5-p10",
+      "kind": "plant",
+      "width": 877,
+      "height": 1024,
+      "anchor": [
+        0.55,
+        1
+      ],
+      "cutout": "isnet-general-use, edges cleaned by hand",
+      "source": {
+        "title": "File:Mango plant at Chinawal.jpg",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "artist": "abhiriksh",
+        "page": "https://commons.wikimedia.org/wiki/File:Mango_plant_at_Chinawal.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Mango_plant_at_Chinawal.jpg"
+      },
+      "credit": {
+        "view": "plant",
+        "author": "abhiriksh",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Mango_plant_at_Chinawal.jpg"
+      },
+      "usedBy": [
+        "Level 5 p10 (Mango) plant"
+      ]
+    },
+    "d3bf4158": {
+      "name": "thumb-L5-p10",
+      "kind": "thumb",
+      "width": 256,
+      "height": 256,
+      "from": "565f519f",
+      "source": {
+        "title": "File:Mango plant at Chinawal.jpg",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "artist": "abhiriksh",
+        "page": "https://commons.wikimedia.org/wiki/File:Mango_plant_at_Chinawal.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Mango_plant_at_Chinawal.jpg"
+      },
+      "credit": {
+        "view": "thumb",
+        "author": "abhiriksh",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Mango_plant_at_Chinawal.jpg"
+      },
+      "usedBy": [
+        "Level 5 p10 (Mango) thumb"
+      ]
+    },
+    "057d8c72": {
+      "name": "roots-L5-p10",
+      "kind": "stem",
+      "width": 1300,
+      "height": 1300,
+      "source": {
+        "title": "File:Mango indica seedling D150418.jpg",
+        "licence": "Public domain",
+        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "artist": "Tangopaso",
+        "page": "https://commons.wikimedia.org/wiki/File:Mango_indica_seedling_D150418.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Mango_indica_seedling_D150418.jpg"
+      },
+      "credit": {
+        "view": "stem",
+        "author": "Tangopaso",
+        "licence": "Public domain",
+        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Mango_indica_seedling_D150418.jpg"
+      },
+      "usedBy": [
+        "Level 5 p10 (Mango) stem"
+      ],
+      "singlePlant": true,
+      "rootsVisible": true
     }
   },
   "retired": [
@@ -8377,7 +9622,6 @@
     "580f81fc",
     "5bdaaaa8",
     "5d1add8b",
-    "5e19be64",
     "627a3375",
     "63622638",
     "648833d7",
@@ -8397,7 +9641,6 @@
     "9459a25d",
     "9540f891",
     "95bc6d8b",
-    "985d84fa",
     "999d28a5",
     "9ad4b967",
     "a008435c",
@@ -8436,6 +9679,54 @@
     "f500ceb1",
     "f612b2f4",
     "fc356dbc",
-    "feffce5b"
+    "feffce5b",
+    "05ed9eb6",
+    "09780c8c",
+    "0c7a39be",
+    "12a1a347",
+    "1786c4ec",
+    "1af6ee23",
+    "1bc9bf33",
+    "1e1e4bde",
+    "2049a69c",
+    "30dde791",
+    "37204b4a",
+    "3ae49161",
+    "3b7db3e1",
+    "423921dd",
+    "44fa4779",
+    "4a6e3417",
+    "4f9bee9d",
+    "55720a78",
+    "5700a388",
+    "59d67435",
+    "61431ac9",
+    "63f6ca64",
+    "6d847544",
+    "6f182577",
+    "71442cc6",
+    "72a2c8bd",
+    "78785c88",
+    "7a567e0c",
+    "83877475",
+    "86562b56",
+    "875f719e",
+    "89216fc4",
+    "898c569f",
+    "928e6a4c",
+    "9723664d",
+    "98d28536",
+    "9916888c",
+    "9cf5634e",
+    "9ffc8efa",
+    "b4a77475",
+    "b810b4d5",
+    "bff8af22",
+    "cd0f4a5d",
+    "d9f18e37",
+    "dab69b5c",
+    "dd49db68",
+    "ebf1f773",
+    "f1f6631f"
   ]
 }

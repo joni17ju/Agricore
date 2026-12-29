@@ -735,13 +735,13 @@ async function checkClinicCard(tab, width, height) {
   await tab.evaluate(() => document.querySelector('.pc-sheet .pc-sheet__close, [aria-label="Close journal"]')?.click());
   await wait(300);
   await tab.evaluate(() => document.querySelector('[data-tour="tool-stem"]')?.click());
-  const stemOk = await tab.waitForFunction(() => { const i = document.querySelector('.pc-viewphoto img'); return i && i.complete && i.naturalWidth > 0; }, { timeout: 8000 }).then(() => true).catch(() => false);
+  const stemOk = await tab.waitForFunction(() => { const i = document.querySelector('.pc-scope.is-roots .ii__img'); return i && i.complete && i.naturalWidth > 0; }, { timeout: 8000 }).then(() => true).catch(() => false);
   if (!stemOk) out.push({ check: 'clinic-stem', detail: 'the Stem and Roots photo did not open' });
   else {
     await wait(400);
     const st = await tab.evaluate(() => {
-      const i = document.querySelector('.pc-viewphoto img');
-      const r = i.getBoundingClientRect();
+      const i = document.querySelector('.pc-scope.is-roots .ii__img');
+      const r = document.querySelector('.pc-scope.is-roots .ii__view').getBoundingClientRect();
       return { natural: Math.max(i.naturalWidth, i.naturalHeight), left: r.left, right: r.right, w: r.width, drawn: document.querySelectorAll('.pc-photo-missing, .pc-roots, .pc-leaf').length };
     });
     if (st.natural < 1200) out.push({ check: 'clinic-stem', detail: `the Stem and Roots photo is ${st.natural} px on its long side (under 1200)` });
@@ -753,8 +753,8 @@ async function checkClinicCard(tab, width, height) {
 }
 
 /**
- * Plant Clinic, each level (Module 2): 4 plants on the shelf in equal photo
- * frames with no sideways scroll; the current request stays on screen once a
+ * Plant Clinic, each level (Module 2): 4 plants on the shelf in equal pots,
+ * with no box around them and no sideways scroll; the current request stays on screen once a
  * plant is picked; the diagnosis page: Sick, 5 to 7 symptom and sign choices
  * with pencil ticks, 4 to 5 diseases or problems, and no "Likely cause". The
  * general rules run again on the filled page (it is the screenshot).
@@ -765,13 +765,13 @@ export async function checkClinicForm(tab, width, height) {
   await clickText(/^skip tutorial$/);
   await wait(500);
   const shelf = await tab.evaluate(() => {
-    const frames = [...document.querySelectorAll('.pc-shelfplant:not([data-tour]) .pc-shelfphoto')].map((el) => el.getBoundingClientRect());
+    const frames = [...document.querySelectorAll('.pc-shelfplant:not([data-tour]) .pc-plant.is-photo')].map((el) => el.getBoundingClientRect());
     const strip = document.querySelector('.pc-shelves');
-    return { n: frames.length, w: frames.map((r) => r.width), h: frames.map((r) => r.height), loaded: [...document.querySelectorAll('.pc-shelfphoto img')].every((i) => i.complete && i.naturalWidth > 0), sideways: strip ? strip.scrollWidth > strip.clientWidth + 1 : false };
+    return { n: frames.length, w: frames.map((r) => r.width), h: frames.map((r) => r.height), loaded: [...document.querySelectorAll('.pc-shelfplant .pc-plant image')].every((i) => i.getAttribute('opacity') === '1'), sideways: strip ? strip.scrollWidth > strip.clientWidth + 1 : false };
   });
   if (shelf.n !== 4) out.push({ check: 'clinic-shelf', detail: `${shelf.n} plants on the shelf (want 4)` });
-  if (Math.max(...shelf.w) - Math.min(...shelf.w) > 1 || Math.max(...shelf.h) - Math.min(...shelf.h) > 1 || shelf.w.some((w, i) => Math.abs(w - shelf.h[i]) > 1)) out.push({ check: 'clinic-shelf', detail: `the photo frames differ (${shelf.w.map(Math.round).join(', ')} wide)` });
-  if (shelf.w.some((w) => w < 60)) out.push({ check: 'clinic-shelf', detail: `a photo frame is under 60 px (${Math.round(Math.min(...shelf.w))})` });
+  if (Math.max(...shelf.w) - Math.min(...shelf.w) > 1 || Math.max(...shelf.h) - Math.min(...shelf.h) > 1 || shelf.w.some((w, i) => Math.abs(w - shelf.h[i]) > 1)) out.push({ check: 'clinic-shelf', detail: `the pots differ (${shelf.w.map(Math.round).join(', ')} wide)` });
+  if (shelf.w.some((w) => w < 60)) out.push({ check: 'clinic-shelf', detail: `a pot is under 60 px (${Math.round(Math.min(...shelf.w))})` });
   if (!shelf.loaded) out.push({ check: 'clinic-shelf', detail: 'a shelf photo did not load' });
   if (shelf.sideways) out.push({ check: 'clinic-shelf', detail: 'the 4 plants do not fit the shelf width (it scrolls sideways)' });
   await tab.evaluate(() => document.querySelector('.pc-shelfplant:not([data-tour])')?.click());

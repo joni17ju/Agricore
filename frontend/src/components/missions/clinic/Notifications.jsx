@@ -20,6 +20,9 @@ export const byStatus = (requests, statusOf) => [
  */
 export function RequestCard({ q, status, expanded, onToggle, onDiagnose, clamp = true, index = 0 }) {
   const answered = status === 'answered';
+  // On a short screen the preview card shows the first sentence only; "See all" has every word.
+  const [first, ...rest] = String(q.text ?? '').split(/(?<=[.?!])\s/);
+  const text = clamp && !expanded && rest.length ? <>{first} <span className="pc-note-card__rest">{rest.join(' ')}</span></> : q.text;
   return (
     <li className={`pc-note-card is-${status} ${expanded ? 'is-expanded' : ''} ${clamp ? 'is-clamped' : ''}`} style={{ '--i': index }} data-request={q.id}>
       <button type="button" className="pc-note-card__main" onClick={onToggle} aria-expanded={expanded}>
@@ -31,7 +34,7 @@ export function RequestCard({ q, status, expanded, onToggle, onDiagnose, clamp =
           </span>
           <span className="pc-note-card__msg">
             {answered && <span className="sr-only">Answered: </span>}
-            {answered ? <s>{q.text}</s> : q.text}
+            {answered ? <s>{text}</s> : text}
           </span>
         </span>
       </button>

@@ -35,15 +35,18 @@
  *
  * The four tools: scope (Closer Inspection, the zoom scope, unlimited),
  * stem (Stem & Roots), microscope (opt-in per level), and notes (Field
- * Notes: the field's history, unlimited). Uses of stem and microscope are
- * limited per level. The old Underside tool was removed: the server refuses
+ * Notes: the field's history, unlimited). Uses of the microscope are
+ * limited per level. Stem and roots is never blocked, but its uses still count
+ * for efficient tool use (toolPar). The old Underside tool was removed: the server refuses
  * it, and its uses in older attempts are ignored.
  */
 
 export const CLINIC_TOOLS = Object.freeze(['scope', 'stem', 'microscope', 'notes']);
-/** Tools with no limit (they do not count against efficient tool use either). */
+/** Tools that do not count for efficient tool use (toolPar). */
 export const UNLIMITED_TOOLS = Object.freeze(['scope', 'notes']);
-const limited = (t) => !UNLIMITED_TOOLS.includes(t);
+const counted = (t) => !UNLIMITED_TOOLS.includes(t);
+/** Tools that can run out in a level. An older level's own limit for Stem & Roots is ignored. */
+const limited = (t) => t === 'microscope';
 // The image inspector zooms smoothly from 1x to 4x; a symptom's magnification is one of these.
 export const ZOOM_STEPS = Object.freeze([1, 2, 3, 4]);
 
@@ -57,8 +60,8 @@ export const CLINIC_CAUSES = Object.freeze([
 ]);
 
 export const CLINIC_DEFAULTS = Object.freeze({
-  // Uses per level; the zoom scope is not limited.
-  toolLimits: { stem: 3, microscope: 3 },
+  // Uses per level; only the microscope can run out.
+  toolLimits: { microscope: 3 },
   hintPenalty: 5,
   hintsPerLevel: 3,
   wrongMarkPenalty: 2,
@@ -521,7 +524,7 @@ export function scoreClinic(data, answers, record) {
   const markPoints = required ? (P.marks * found) / required : P.marks;
   const wrongPenalty = Math.min(rules.wrongMarkCap, wrong * rules.wrongMarkPenalty);
 
-  const toolUses = Object.entries(rec.uses ?? {}).filter(([t]) => limited(t)).reduce((s, [, v]) => s + (Number(v) || 0), 0);
+  const toolUses = Object.entries(rec.uses ?? {}).filter(([t]) => counted(t)).reduce((s, [, v]) => s + (Number(v) || 0), 0);
   const toolPoints = clamp(P.tools - Math.max(0, toolUses - rules.toolPar) * 2, 0, P.tools);
   const hints = clamp(Math.round(Number(rec.hints) || 0), 0, 20);
   const hintPenalty = hints * rules.hintPenalty;

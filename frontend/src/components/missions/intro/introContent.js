@@ -303,7 +303,7 @@ function clinic(d, ctx) {
       { id: 'match', chip: 'Match every client', text: 'Find the plant each client describes.' },
       { id: 'marks', chip: 'Look closely', text: 'Zoom in on the leaf photo and read what you see: some signs only show up close.' },
       { id: 'disease', chip: 'Name the disease', text: 'Choose the right disease or problem.' },
-      { id: 'tools', chip: 'Use tools wisely', text: 'Tools have limited uses: think before you use one.' },
+      { id: 'tools', chip: 'Use tools wisely', text: 'Think first, then pick the tool that fits the problem.' },
     ],
     keys: 'Tab moves between plants and tools · Enter picks · in the scope: arrows move, + and − zoom',
     ...(livePreview(ctx) ? {

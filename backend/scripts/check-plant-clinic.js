@@ -14,6 +14,8 @@
  *   against the mirror image), across all views;
  * - every Stem and roots photo is flagged singlePlant in the manifest (set
  *   by hand after looking at the contact sheet: one plant in focus);
+ * - every Stem and roots photo shows roots (manifest rootsVisible), except the
+ *   two wilts, where the cut stem is the clue;
  * - every photo has a manifest entry and a credit;
  * - plantClinicCredits.json is up to date and every photo has a source,
  *   an author and an allowed licence;
@@ -37,6 +39,10 @@ const PUBLIC = path.join(FRONTEND, 'public');
 const content = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/plant-clinic/module-2.json'), 'utf8'));
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/plant-clinic/photos-manifest.json'), 'utf8'));
 export const LEAF_LIMITS = Object.freeze({ minLong: 1200, maxBytes: 400_000, nearHash: 10 });
+/** Roots photos with no bigger free copy (manifest: bestFreeCopy): the round glass is at most about 330 px wide. */
+export const ROOTS_MIN_LONG = 500;
+/** Plants whose lower stem is cut open: the inside is the clue, so the roots are not in the picture. */
+export const CUT_STEM = Object.freeze(['bacterial-wilt', 'fusarium-wilt']);
 /** Shelf cutouts are shown small (at most about 260 px tall): 600 px is twice that, for sharp screens. */
 export const SHELF_MIN_LONG = 600;
 /** Journal photos: a square crop, shown at 96 px or less. */
@@ -89,7 +95,8 @@ for (const { at: card, p } of cards) {
     if (view === 'plant' && long < SHELF_MIN_LONG) errors.push(`${at}: long side ${long} px is under ${SHELF_MIN_LONG}`);
     if (view === 'thumb' && Math.min(info.w, info.h) < THUMB_MIN) errors.push(`${at}: ${info.w}x${info.h} px is under ${THUMB_MIN}`);
     if (view === 'leaf' || view === 'stem') {
-      if (Math.max(info.w, info.h) < LEAF_LIMITS.minLong) errors.push(`${at}: long side ${Math.max(info.w, info.h)} px is under ${LEAF_LIMITS.minLong}`);
+      const min = view === 'stem' && manifest.files?.[id]?.bestFreeCopy ? ROOTS_MIN_LONG : LEAF_LIMITS.minLong;
+      if (Math.max(info.w, info.h) < min) errors.push(`${at}: long side ${Math.max(info.w, info.h)} px is under ${min}`);
       if (buf.length >= LEAF_LIMITS.maxBytes) errors.push(`${at}: ${Math.round(buf.length / 1000)} KB (must be under ${LEAF_LIMITS.maxBytes / 1000})`);
     }
     if (view === 'plant' && !info.alpha) errors.push(`${at}: the cutout has no transparent background`);
@@ -98,6 +105,7 @@ for (const { at: card, p } of cards) {
     const shelfId = p.photos?.plant?.src ? path.basename(p.photos.plant.src, '.webp') : null;
     if (view === 'thumb' && entry && (entry.kind !== 'thumb' || entry.from !== shelfId)) errors.push(`${at}: ${id} is not a crop of this card's shelf picture (manifest kind "thumb", from ${shelfId})`);
     if (view === 'stem' && entry && entry.singlePlant !== true) errors.push(`${at}: ${id} is not flagged singlePlant (look at the stem contact sheet, then set it)`);
+    if (view === 'stem' && entry && entry.rootsVisible !== true && !CUT_STEM.includes(p.diagnosis?.disease)) errors.push(`${at}: ${id} does not show roots (manifest rootsVisible)`);
     if (!(p.photos.credits ?? []).some((c) => c.view === view && c.source && c.author)) errors.push(`${at}: no photo credit on the card`);
     files.set(photo.src, { at, sha: crypto.createHash('sha1').update(buf).digest('hex'), buf, from: view === 'thumb' ? `/images/inspection/module-2/c/${shelfId}.webp` : null });
   }

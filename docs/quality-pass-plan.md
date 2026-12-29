@@ -15,9 +15,9 @@ Started 2026-12-29. One line per acceptance item. A line is ticked only with evi
 | C3 | Bug Lab: the "What is it?" panel is not on the page until the first part is found. | bugLabFind.test.js |
 | C4 | Bug Lab: "Show me" pulses a ring on one part for 3 seconds. It stays free, as now. | bugLabFind.test.js |
 | C5 | Bug Lab: zoom is kept when panels open; keyboard use with a movable focus ring. | bugLabFind.test.js |
-| D1 | Plant Clinic shelf: clean cut-outs standing in one drawn pot, no white cards. | clinicShelf.test.js, cut-out sheet on dark and light |
-| D2 | Examination area: the same plant in the same pot. | clinicShelf.test.js |
-| D3 | Stem & Roots: no limit, a real stem and roots photo for every plant in all 5 levels. | clinicShelf.test.js, check:plant-clinic |
+| D1 | Plant Clinic shelf: clean cut-outs standing in one drawn pot, no white cards. | clinicPhotos.test.js, check:responsive (plant-clinic-form), cut-out sheet on dark and light |
+| D2 | Examination area: the same plant in the same pot. | clinicPhotos.test.js, screenshots |
+| D3 | Stem & Roots: no limit, a real stem and roots photo for every plant in all 5 levels. | plantClinicAssets.test.js, check:plant-clinic |
 | D4 | Each stem and roots photo matches its crop, is sharp and has alt text. | check:plant-clinic, photo sheet |
 | E1 | Every mission screen fits at 7 sizes. | check:mission-fit |
 | E2 | One work area plus at most one panel at 360x740; header 56 px or less. | check:mission-fit |
@@ -48,3 +48,12 @@ Started 2026-12-29. One line per acceptance item. A line is ticked only with evi
 - Bug Lab: Show me stays free, as before. It no longer changes the zoom.
 - Bug Lab: at 1x the whole photo shows, with the zoom buttons beside or under it, so nothing lies over the photo.
 - "Header at most 56 px" is the bar at the top of the game page.
+- Plant Clinic (Unit 5): 15 shelf plants were cut out again from the original photos (8 of them from a new photo of the same crop), and 5 were already clean. The shelf and the examination table use the same picture and the same drawn pot.
+- Stem & Roots has no use limit any more, also for levels saved with one. Its uses still count for the efficiency part of the score (`toolPar`), as before. The microscope keeps its limit.
+- The Stem & Roots photo shows in the round glass with its name above it. The glass is never wider than the photo can fill sharply.
+- The two wilts (Level 2 Tomato, Level 5 Banana) keep the photo of the cut stem: the brown streaks inside are the clue, and the answer depends on them.
+- The old Level 5 corn root photo showed roots damaged by aluminium, but that plant is healthy. It was replaced by healthy prop roots.
+- No free photo of eggplant roots was on the photo sites. The two used come from an open access paper (CC BY 4.0). They are about 500 px, so the glass is smaller for them.
+- Peanut: one picture made of two real photos, the pods of a pulled up plant and the nodules on the roots.
+- On phones held sideways the shelf shows names only while a tool is open, and the zoom buttons stand beside the photo.
+- The old photo files stay in the folder until the live levels are updated with scripts/update-plant-clinic-assets.js.

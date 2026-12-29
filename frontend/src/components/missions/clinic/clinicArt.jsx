@@ -6,10 +6,10 @@
  * a neutral gray box says "Photo not available" (and the console warns).
  *
  *   Greenhouse        the sunny glasshouse behind the shelves (UI, no plants)
- *   PottedPlant       a real plant cut-out photo standing in a pot
+ *   PottedPlant       a real plant cut-out photo standing in a pot (the
+ *                     examination table and, smaller, the shelf)
  *   PlantThumb        the small square journal photo of a plant
  *   LeafPhoto         a leaf photo, with optional review marks over it
- *   ViewPhoto         a tool's photo (Stem and roots)
  *   PhotoMissing      the gray "Photo not available" box
  *   MicroscopeView    what the microscope shows (microbes, not plants)
  */
@@ -117,7 +117,7 @@ export function photoPlacement(photo) {
  * photo loads the pot stands empty; with no photo, or one that cannot load,
  * a gray "Photo not available" box stands in the pot. Never a drawing.
  */
-export const PottedPlant = memo(function PottedPlant({ className = '', title, photo = null, big = false }) {
+export const PottedPlant = memo(function PottedPlant({ className = '', title, photo = null, big = false, shelf = false }) {
   const pid = useId().replace(/:/g, '');
   const src = photo ? (big ? photo.src : photo.small || photo.src) : null;
   const state = usePhotoState(src);
@@ -127,7 +127,7 @@ export const PottedPlant = memo(function PottedPlant({ className = '', title, ph
   const at = src ? photoPlacement(photo) : null;
   const missing = state === 'missing' || state === 'failed';
   return (
-    <svg className={`pc-plant is-photo ${missing ? 'is-missing' : ''} ${className}`} viewBox="0 0 120 150" role={title || missing ? 'img' : undefined} aria-label={missing ? `${title ? `${title}: ` : ''}Photo not available` : title} aria-hidden={title || missing ? undefined : 'true'} focusable="false">
+    <svg className={`pc-plant is-photo ${missing ? 'is-missing' : ''} ${className}`} viewBox={shelf ? '0 2 120 144' : '0 0 120 150'} role={title || missing ? 'img' : undefined} aria-label={missing ? `${title ? `${title}: ` : ''}Photo not available` : title} aria-hidden={title || missing ? undefined : 'true'} focusable="false">
       <ellipse cx="60" cy="144" rx="36" ry="5" fill="#000" opacity="0.12" />
       {missing ? (
         <g className="pc-plant__missing">
@@ -138,15 +138,6 @@ export const PottedPlant = memo(function PottedPlant({ className = '', title, ph
       ) : (
         <g className="pc-plant__photo">
           <defs>
-            {/* A very light warm grade and a thin soft light edge, so the photo sits in the scene */}
-            <filter id={`pw${pid}`} x="-4%" y="-4%" width="108%" height="108%" colorInterpolationFilters="sRGB">
-              <feColorMatrix type="matrix" values="1.03 0.02 0 0 0.01  0 1.01 0 0 0.005  0 0.01 0.95 0 0  0 0 0 1 0" result="warm" />
-              <feMorphology in="SourceAlpha" operator="dilate" radius="0.3" result="grow" />
-              <feGaussianBlur in="grow" stdDeviation="0.35" result="soft" />
-              <feFlood floodColor="#fff6dc" floodOpacity="0.55" />
-              <feComposite in2="soft" operator="in" result="edge" />
-              <feMerge><feMergeNode in="edge" /><feMergeNode in="warm" /></feMerge>
-            </filter>
             <filter id={`ps${pid}`} x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="1.6" /></filter>
           </defs>
           {/* The soft contact shadow on the soil */}
@@ -158,7 +149,6 @@ export const PottedPlant = memo(function PottedPlant({ className = '', title, ph
             width={at.w}
             height={at.h}
             preserveAspectRatio="none"
-            filter={`url(#pw${pid})`}
             transform={photo.flip ? `translate(${2 * PHOTO_BOX.cx} 0) scale(-1 1)` : undefined}
             opacity={state === 'ok' ? 1 : 0}
           />
@@ -166,30 +156,13 @@ export const PottedPlant = memo(function PottedPlant({ className = '', title, ph
       )}
       {/* The pot (UI) */}
       <path d="M32 104 H88 L82 142 H38 Z" fill="#e0794a" {...S} />
+      <path d="M78 110 H86 L81 140 H74 Z" fill="#b9572e" opacity="0.45" />
+      <path d="M38 113 L42 137" stroke="#ffc7a3" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
       <rect x="28" y="98" width="64" height="12" rx="4" fill="#ef8b58" {...S} />
       <path d="M36 106 Q60 112 84 106" fill="none" stroke="#6b4a2e" strokeWidth="3" opacity="0.5" />
     </svg>
   );
 });
-
-/**
- * A plant on the shelf: its real cut-out photo in a square frame, fitted whole
- * and centred, so every plant on a shelf has the same size and crop. No photo,
- * or one that cannot load: the gray box. Never a drawing.
- */
-export function ShelfPhoto({ photo, alt = '', className = '' }) {
-  const src = photo ? photo.small || photo.src : null;
-  const state = usePhotoState(src);
-  useEffect(() => {
-    if (!src) warnPhoto(null, 'is missing for a plant');
-  }, [src]);
-  if (state === 'missing' || state === 'failed') return <PhotoMissing className={`pc-shelfphoto ${className}`} />;
-  return (
-    <span className={`pc-shelfphoto ${state === 'ok' ? 'is-ready' : ''} ${className}`}>
-      <img src={src} width={photo.w || undefined} height={photo.h || undefined} alt={alt} loading="lazy" decoding="async" draggable="false" style={photo.flip ? { transform: 'scaleX(-1)' } : undefined} />
-    </span>
-  );
-}
 
 /** The small square journal photo of a plant (a crop of its own real photo). */
 export function PlantThumb({ thumb, alt = '', className = '' }) {
@@ -213,17 +186,6 @@ export function LeafPhoto({ photo, alt = '', review = null, className = '' }) {
     <div className={`pc-leafphoto ${state === 'ok' ? 'is-ready' : ''} ${className}`}>
       <img src={src} width={photo.w || undefined} height={photo.h || undefined} alt={alt} loading="lazy" decoding="async" />
       {review && <svg className="pc-leafphoto__marks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">{review}</svg>}
-    </div>
-  );
-}
-
-/** A close-up photo from a tool (Stem and roots). Neutral box while it loads; the gray box if it cannot load. */
-export function ViewPhoto({ photo, alt }) {
-  const state = usePhotoState(photo?.src ?? null);
-  if (state === 'missing' || state === 'failed') return <PhotoMissing className="pc-viewphoto" />;
-  return (
-    <div className={`pc-viewphoto ${state === 'ok' ? 'is-ready' : ''}`}>
-      <img src={photo.src} width={photo.w || undefined} height={photo.h || undefined} alt={alt} decoding="async" />
     </div>
   );
 }

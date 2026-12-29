@@ -142,16 +142,13 @@
 }
 /* The shelf plank under the pots (cells side by side make one long plank per row). */
 .pc-shelfplant::before { content: ""; position: absolute; z-index: -1; left: -6px; right: -6px; top: calc(var(--plant) - 2px); height: 10px; border-block: 2px solid var(--pc-ink); background: var(--pc-wood); }
-.pc-shelfplant .pc-plant { width: var(--plant); height: calc(var(--plant) * 1.25); }
-/* The shelf photo: every plant in the same square frame, fitted whole and centred (same crop, same size). */
-.pc-shelfphoto { display: grid; place-items: center; box-sizing: border-box; width: var(--plant); height: var(--plant); padding: 4px; overflow: hidden; border: 2px solid var(--pc-ink); border-radius: 12px; background: radial-gradient(circle at 50% 40%, #ffffff, #eef3e6); box-shadow: 0 3px 0 rgba(31, 42, 26, 0.18); }
-.pc-shelfphoto img { width: 100%; height: 100%; object-fit: contain; object-position: center; opacity: 0; transition: opacity .25s ease; }
-.pc-shelfphoto.is-ready img { opacity: 1; }
-.pc-shelfphoto.pc-photo-missing { font-size: 0.875rem; text-align: center; }
-@media (prefers-reduced-motion: reduce) { .pc-shelfphoto img { transition: none; } }
+/* The plants stand in the same pot, same size, bottoms on the plank. No box around them. */
+.pc-shelfplant .pc-plant { width: var(--plant); height: var(--plant); overflow: visible; filter: drop-shadow(0 2px 2px rgba(31, 42, 26, 0.25)); transition: transform 180ms ease, filter 180ms ease; }
 .pc-shelfplant:hover, .pc-shelfplant:focus-visible { transform: translateY(-3px); }
 .pc-shelfplant:focus-visible { outline: 4px solid var(--pc-gold); outline-offset: 2px; }
-.pc-shelfplant.is-selected { border-color: var(--pc-gold); background: rgba(255, 246, 196, 0.85); box-shadow: 0 0 0 4px rgba(255, 210, 63, 0.45); }
+.pc-shelfplant.is-selected { background: radial-gradient(closest-side, rgba(255, 236, 140, 0.95), rgba(255, 236, 140, 0)); }
+.pc-shelfplant.is-selected .pc-plant { transform: translateY(-5px); filter: drop-shadow(0 0 5px #ffd23f) drop-shadow(0 6px 4px rgba(31, 42, 26, 0.3)); }
+.pc-shelfplant.is-selected .pc-tag { background: #ffe27a; }
 .pc-shelfplant.is-hinted::after { content: ""; position: absolute; inset: -3px; border: 3px dashed var(--pc-red); border-radius: 18px; animation: pc-blink 1.2s ease-in-out infinite; }
 /* Name tags wrap to two lines (whole words); the full name is in the tooltip and the label. */
 .pc-tag {
@@ -236,7 +233,7 @@
 .pc-pinreq { flex: none; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 4px 10px; border: 2px solid var(--pc-ink); border-radius: 12px; background: #fffdf3; color: var(--pc-ink); font: inherit; font-size: 0.875rem; line-height: 1.3; text-align: left; cursor: pointer; }
 .pc-pinreq:focus-visible { outline: 3px solid var(--pc-gold); outline-offset: 2px; }
 .pc-pinreq > svg { flex: none; }
-.pc-pinreq__text { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pc-pinreq__text { min-width: 0; }
 .pc-stage__view { container-type: size; display: grid; place-items: center; min-width: 0; min-height: 0; }
 .pc-stage__empty { display: flex; gap: 10px; align-items: center; max-width: min(420px, 100%); max-height: 100%; overflow: hidden; padding: 12px; border: 2px solid var(--pc-ink); border-radius: 14px; background: var(--pc-paper); }
 .pc-stage__empty p { margin: 0; }
@@ -307,7 +304,7 @@
   background: #fff6b8;
   box-shadow: 0 3px 0 rgba(47, 58, 42, 0.2);
 }
-.pc-note__head { grid-area: head; margin: 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.875rem; color: #1f6a2b; }
+.pc-note__head { grid-area: head; margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: 0.875rem; color: #1f6a2b; }
 .pc-note__head span { font-weight: 800; }
 .pc-note__body { grid-area: body; display: grid; gap: 4px; min-height: 0; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
 .pc-note__text { margin: 0; font-size: 0.92rem; line-height: 1.4; font-weight: 700; }
@@ -347,9 +344,8 @@
 .pc-note-card__main .ch-badge { width: 34px; height: 34px; flex: none; }
 .pc-note-card__body { display: grid; gap: 2px; min-width: 0; flex: 1 1 auto; }
 .pc-note-card__who { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
-.pc-note-card__who strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-note-card__who strong { min-width: 0; overflow-wrap: anywhere; }
 .pc-note-card__msg { font-size: 0.875rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
-.pc-note-card.is-clamped .pc-note-card__msg { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .pc-note-card__more { display: grid; gap: 6px; padding: 0 10px 10px 52px; font-size: 0.875rem; overflow-wrap: anywhere; }
 .pc-note-card__more p { margin: 0; }
 .pc-chip { flex: none; padding: 1px 8px; border-radius: 99px; font-size: 0.875rem; font-weight: 900; white-space: nowrap; border: 1.5px solid currentColor; }
@@ -404,9 +400,9 @@
 .pc-dockbtn.is-on { background: var(--pc-gold); }
 .pc-dockbtn:focus-visible { outline: 4px solid var(--pc-gold); outline-offset: 2px; }
 .pc-dockbtn__icon { position: relative; display: grid; place-items: center; width: 32px; height: 32px; }
-.pc-dockbtn__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-dockbtn__label { min-width: 0; }
 .pc-dockbtn.has-req { flex: 2.4 1 0; justify-content: flex-start; gap: 4px; padding: 2px 6px; }
-.pc-dockbtn__req { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.875rem; font-weight: 600; line-height: 1.25; text-align: left; }
+.pc-dockbtn__req { min-width: 0; font-size: 0.875rem; font-weight: 600; line-height: 1.25; text-align: left; }
 
 /* ── The journal book: bookmarks, ONE scrolling page area, the footer pinned at the bottom ── */
 .pc-book-closed { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 6px 14px 6px 6px; border: 2px solid var(--pc-ink); border-radius: 14px; background: #fff; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 rgba(47, 58, 42, 0.2); }
@@ -528,7 +524,7 @@
 .pc-book__todo { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; min-height: 32px; margin: 0; padding: 2px 4px; border: 0; border-radius: 8px; background: none; color: #5d6b55; font-size: 0.875rem; font-weight: 700; text-align: left; cursor: pointer; }
 button.pc-book__todo { min-height: 44px; }
 .pc-book__todo.is-ready { color: #1f6a2b; cursor: default; }
-.pc-book__todo-text { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pc-book__todo-text { flex: 1 1 auto; min-width: 0; }
 .pc-book__todo.is-open .pc-book__todo-text { white-space: normal; overflow-wrap: anywhere; }
 .pc-book__nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .pc-book__nav .pc-iconbtn { background: #fffaf0; }
@@ -1004,9 +1000,6 @@ button.pc-book__todo { min-height: 44px; }
 /* Real plant photos */
 .pc-plant.is-photo image { transition: opacity .25s ease; }
 @keyframes pc-wait { from { opacity: .45; } to { opacity: .8; } }
-.pc-viewphoto { width: 100%; height: 100%; display: grid; place-items: center; background: #e4ebdd; border-radius: 50%; overflow: hidden; }
-.pc-viewphoto img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s ease; }
-.pc-viewphoto.is-ready img { opacity: 1; }
 .pc-credits { font-size: 0.875rem; color: #5b6656; margin: .4rem 0 0; }
 .pc-credits a { color: inherit; }
 
@@ -1017,8 +1010,7 @@ button.pc-book__todo { min-height: 44px; }
 /* Only the name tags (still buttons) while the leaf is open: tap one to change plant. */
 .pc[data-layout="phone"][data-inspecting] .pc-shelfplant { flex: 0 0 auto; width: auto; min-height: 44px; padding: 0 2px; align-content: center; }
 .pc[data-layout="phone"][data-inspecting] .pc-shelfplant::before { display: none; }
-.pc[data-layout="phone"][data-inspecting] .pc-shelfplant .pc-plant,
-.pc[data-layout="phone"][data-inspecting] .pc-shelfplant .pc-shelfphoto { display: none; }
+.pc[data-layout="phone"][data-inspecting] .pc-shelfplant .pc-plant { display: none; }
 .pc[data-layout="phone"][data-inspecting] .pc-shelfplant .pc-tag { margin-top: 0; white-space: nowrap; }
 .pc[data-layout="phone"][data-inspecting] .pc-tool { min-height: 50px; }
 .pc[data-layout="phone"][data-inspecting] .pc-stage { padding: 4px; }
@@ -1042,7 +1034,7 @@ button.pc-book__todo { min-height: 44px; }
 .pcp-leaves img { width: 100%; aspect-ratio: 1; object-fit: cover; border: 3px solid #1f8a45; border-radius: 12px; background: #e9fbf2; }
 
 /* Add to journal: the clue chip flies into the journal, the journal bounces, its counter pops, the new entry glows. */
-.pc-flychip { position: fixed; z-index: 1000; max-width: 220px; padding: 6px 12px; border: 2px solid var(--pc-ink, #2f3a2a); border-radius: 999px; background: #ffe58a; color: var(--pc-ink, #2f3a2a); font-size: 0.875rem; font-weight: 800; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; box-shadow: 0 6px 16px rgba(47, 58, 42, 0.25); will-change: transform, opacity; }
+.pc-flychip { position: fixed; z-index: 1000; max-width: 220px; padding: 6px 12px; border: 2px solid var(--pc-ink, #2f3a2a); border-radius: 999px; background: #ffe58a; color: var(--pc-ink, #2f3a2a); font-size: 0.875rem; font-weight: 800; line-height: 1.25; pointer-events: none; box-shadow: 0 6px 16px rgba(47, 58, 42, 0.25); will-change: transform, opacity; }
 [data-journal-target].is-bounce { animation: pc-journal-bounce 480ms ease-out; }
 @keyframes pc-journal-bounce { 0% { transform: scale(1); } 35% { transform: scale(1.08) translateY(-3px); } 70% { transform: scale(0.97); } 100% { transform: scale(1); } }
 .pc-topbtn__n.is-pop, .pc-book-closed__count.is-pop { animation: pc-count-pop 360ms ease-out; }
@@ -1064,5 +1056,36 @@ button.pc-book__todo { min-height: 44px; }
 .pc-leafphoto__marks { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pc-plantthumb { opacity: 0; transition: opacity .25s ease; }
 .pc-plantthumb.is-ready, .pc-plantthumb.pc-photo-missing { opacity: 1; }
+/* Stem & Roots: the photo in the round examination glass, with a caption. */
+/* The glass is never wider than the photo can fill sharply (--glass: its pixels / 1.5). */
+.pc-scope.is-roots .pc-scope__ii { justify-content: center; }
+.pc-scope.is-roots .ii__view { flex: 0 1 auto; align-self: center; width: auto; max-width: min(100%, var(--glass, 100%)); max-height: var(--glass, none); height: 100%; aspect-ratio: 1; border-radius: 50%; }
+.pc-scope__caption { flex: none; margin: 0 0 4px; color: #fff; font-size: 0.875rem; font-weight: 800; line-height: 1.3; text-align: center; }
+/* The caption already says what this is; the hint text does not fit in a round glass. */
+.pc-scope.is-roots .ii__hint { display: none; }
+/* Phones: the buttons stand under the round glass, so they never cover the roots; a longer note fits. */
+.pc[data-layout="phone"][data-inspecting] .pc-scope.is-roots .ii__bar { position: static; transform: none; }
+.pc[data-layout="phone"][data-inspecting] .pc-scope.is-roots .pc-scope__ii { gap: 4px; }
+.pc[data-layout="phone"][data-inspecting] .pc-note { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "head pin" "body body"; align-items: center; max-height: 164px; }
+.pc[data-layout="phone"][data-inspecting] .pc-pin { align-self: center; }
+/* The leaf photo keeps about half of the screen; a long note scrolls inside its card. */
+.pc[data-layout="phone"][data-inspecting] .pc-stage__grid:has(.pc-scope:not(.is-roots)) .pc-note { max-height: 120px; }
+/* Phone held sideways: names only on the shelf, the pinned request waits behind the Requests button,
+   and the zoom buttons stand beside the photo. */
+.pc[data-layout="landscape"][data-inspecting] .pc-shelves { padding: 2px 6px; }
+.pc[data-layout="landscape"][data-inspecting] .pc-shelfplant { min-height: 44px; padding: 0 2px; align-content: center; }
+.pc[data-layout="landscape"][data-inspecting] .pc-shelfplant::before,
+.pc[data-layout="landscape"][data-inspecting] .pc-shelfplant .pc-plant,
+.pc[data-layout="landscape"][data-inspecting] .pc-shelfplant .pc-badge.is-examined,
+.pc[data-layout="landscape"][data-inspecting] .pc-pinreq { display: none; }
+.pc[data-layout="landscape"][data-inspecting] .pc-shelfplant .pc-tag { margin-top: 0; white-space: nowrap; }
+.pc[data-layout="landscape"][data-inspecting] .pc-stage { padding: 4px; }
+.pc[data-layout="landscape"][data-inspecting] .pc-scope__ii { flex-direction: row; gap: 6px; }
+.pc[data-layout="landscape"][data-inspecting] .pc-scope__ii .ii__view { min-height: 0; height: 100%; }
+.pc[data-layout="landscape"][data-inspecting] .pc-scope__ii .ii__bar { flex-direction: column; justify-content: center; }
+.pc[data-layout="landscape"][data-inspecting] .pc-scope.is-roots .pc-scope__ii { justify-content: center; }
+.pc[data-layout="landscape"][data-inspecting] .pc-note { grid-template-rows: auto minmax(0, 1fr) auto; padding: 4px 8px; }
+.pc-scope.is-roots .ii__zoom { top: 7%; right: 50%; transform: translateX(50%); }
+@media (max-height: 700px) { .pc-note-card.is-clamped:not(.is-expanded) .pc-note-card__rest { display: none; } .pc-side .pc-book__spread { min-height: 84px; } }
 .pc-scope__missing { position: absolute; inset: 0; }
 @media (prefers-reduced-motion: reduce) { .pc-leafphoto img, .pc-plantthumb { transition: none; } }

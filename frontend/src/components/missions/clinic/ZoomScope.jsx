@@ -9,13 +9,16 @@ export const SCOPE_MAX_ZOOM = 4;
  * only. Drag to move, pinch, the wheel or + and - to zoom (1x to 4x), double
  * tap to zoom in or out, Reset. Nothing on the leaf is tapped or circled:
  * what the student should notice is in the observation card under the photo.
+ * With `roots` it shows the Stem and roots photo the same way, in the round
+ * examination glass with a caption.
  * Ref: zoomTo(x, y, zoom), reset().
  */
-const ZoomScope = forwardRef(function ZoomScope({ plant, photo = null, waiting = false, children }, ref) {
+const ZoomScope = forwardRef(function ZoomScope({ plant, photo = null, waiting = false, roots = false, children }, ref) {
   const inspector = useRef(null);
   // The leaf photo (from the hand lens clue), or an older level's photo pair. Never a drawn leaf.
-  const src = leafShot(photo)?.src ?? plant.photo?.base ?? null;
-  if (!src && !waiting) warnPhoto(null, `is missing for the leaf of ${plant.tag || 'a plant'}`);
+  const src = leafShot(photo)?.src ?? (roots ? null : plant.photo?.base) ?? null;
+  const what = `${roots ? 'Stem and roots' : 'Leaf'} of ${plant.tag || "the client's plant"}`;
+  if (!src && !waiting) warnPhoto(null, `is missing: ${what}`);
 
   useImperativeHandle(ref, () => ({
     zoomTo: (x, y, z) => inspector.current?.zoomTo(x, y, z),
@@ -23,7 +26,8 @@ const ZoomScope = forwardRef(function ZoomScope({ plant, photo = null, waiting =
   }));
 
   return (
-    <div className="pc-scope" data-tour="scope">
+    <div className={`pc-scope ${roots ? 'is-roots' : ''}`} data-tour="scope" style={roots && photo?.w ? { '--glass': `${Math.floor(Math.min(photo.w, photo.h) / 1.5)}px` } : undefined}>
+      {roots && <p className="pc-scope__caption" aria-hidden="true">{what}</p>}
       <ImageInspector
         ref={inspector}
         className="pc-scope__ii"
@@ -31,8 +35,8 @@ const ZoomScope = forwardRef(function ZoomScope({ plant, photo = null, waiting =
         placeholder={photo?.small ?? null}
         width={photo?.w || 1}
         height={photo?.h || 1}
-        alt={`Leaf of ${plant.tag || "the client's plant"}`}
-        label={`Leaf of ${plant.tag || "the client's plant"}, to look at closely`}
+        alt={what}
+        label={`${what}, to look at closely`}
         maxZoom={SCOPE_MAX_ZOOM}
         busy={waiting}
         fallback={<PhotoMissing className="pc-scope__missing" />}

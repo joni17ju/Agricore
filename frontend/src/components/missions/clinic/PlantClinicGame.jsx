@@ -8,7 +8,7 @@ import { CharacterBadge } from '../scenario/Characters.jsx';
 import { ATTEMPT_ENDED_CODES, clinicHint, clinicPageSubmit, clinicState, clinicToolUse, getClinicResult } from '../../../services/missionService.js';
 import ClinicResultPanel from './ClinicResultPanel.jsx';
 import { NO_REQUEST, clinicProgress, legacyUnmatched, pageMissing } from '../../../utils/plantClinic.js';
-import { Greenhouse, MicroscopeView, PottedPlant, ShelfPhoto, ViewPhoto } from './clinicArt.jsx';
+import { Greenhouse, MicroscopeView, PottedPlant } from './clinicArt.jsx';
 import Book, { ClosedBook } from './Book.jsx';
 import RequestsBar, { Bell, RequestList, byStatus } from './Notifications.jsx';
 import ZoomScope from './ZoomScope.jsx';
@@ -361,7 +361,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
       setBookPage(plant.id);
       return;
     }
-    if (t.id in left && (left[t.id] ?? 0) <= 0) {
+    if (t.id in (data.limits ?? {}) && (left[t.id] ?? 0) <= 0) {
       setClue(null);
       setError(`No ${t.label} uses left in this level. Choose another tool.`);
       return;
@@ -788,16 +788,18 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
   const inBook = clue && (pages[clue.plantId]?.clues ?? []).some((c) => c.tool === clue.tool);
   const toggleSheet = (name) => setSheet((s) => (s === name ? null : name));
   // Phones, while the leaf is open: the current request rides in the Requests button (the photo keeps its height).
-  const pinInDock = Boolean(layout === 'phone' && plant && tool === 'scope' && featured);
+  const rootsOpen = Boolean(plant && tool === 'stem' && clue);
+  const pinInDock = Boolean(layout === 'phone' && plant && (tool === 'scope' || rootsOpen) && featured);
   const bookProps = {
     data: tour ? { ...data, requests } : data, plants, pages, order, page: bookPage, onPage: goPage, onChange: changePage, statusOf, flipKey, fresh,
     onSubmitPage: askSubmit, canFinish: requestsDone && !tour, onFinish: askFinish, finishing, results, done: submitted,
     onShowResult: results ? () => setPanelOpen(true) : null, lockedRequest, onAmend: amendPage, sending,
   };
+  // Stem & Roots: its photo in the examination glass, with the same zoom as the leaf.
   const rootClass = ['pc', 'pc5', calm && 'is-calm', !compact && !bookOpen && 'is-book-closed'].filter(Boolean).join(' ');
 
   return (
-    <div className={rootClass} data-layout={layout} data-inspecting={plant && tool === 'scope' ? '' : undefined} data-mission-complete={submitted ? '' : undefined}>
+    <div className={rootClass} data-layout={layout} data-inspecting={plant && (tool === 'scope' || rootsOpen) ? '' : undefined} data-mission-complete={submitted ? '' : undefined}>
       {/* The five tools */}
       <nav className="pc-tools" aria-label="Tools" data-tour="tools">
         {toolsOn.map((t) => {
@@ -833,7 +835,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
                 data-own-sound
                 data-tour={p.id === PRACTICE_ID ? 'shelf-practice' : undefined}
               >
-                <ShelfPhoto photo={p.plantPhoto} />
+                <PottedPlant photo={p.plantPhoto} shelf />
                 <span className="pc-tag">{p.tag}</span>
                 {stateOf(p.id) === 'diagnosed' && <span className="pc-badge is-diagnosed" aria-hidden="true"><Icon name="check" size={12} /><span className="pc-badge__text">Diagnosed</span></span>}
                 {stateOf(p.id) === 'examined' && <span className="pc-badge is-examined" aria-hidden="true"><Icon name="search" size={12} /></span>}
@@ -865,10 +867,14 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
                   <ZoomScope ref={scopeRef} plant={plant} photo={plant.leafShot ?? null} waiting={Boolean(plant.leafPhoto && !plant.leafShot && busy)} />
                 </div>
               )}
-              {plant && tool !== 'scope' && (
+              {rootsOpen && (
+                <div className="pc-table is-scope is-stem" key={`${plant.id}-stem-${anim}`} data-tour="stage">
+                  <ZoomScope plant={plant} photo={clue.photo ?? null} roots />
+                </div>
+              )}
+              {plant && tool !== 'scope' && !rootsOpen && (
                 <div className={`pc-table ${tool ? `is-${tool}` : ''}`} key={`${plant.id}-${tool}-${anim}`}>
                   <div className="pc-table__round" data-tour="stage">
-                    {tool === 'stem' && clue && <ViewPhoto photo={clue.photo} alt="Stem and roots of the client's plant" />}
                     {tool === 'microscope' && clue && <MicroscopeView visual={clue.visual} image={clue.image} />}
                     {(!tool || tool === 'notes' || !clue) && (
                       <div className="pc-table__plant">
@@ -914,7 +920,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
           <button type="button" className={`pc-dockbtn ${sheet === 'requests' ? 'is-on' : ''} ${pinInDock ? 'has-req' : ''}`} onClick={() => toggleSheet('requests')} aria-haspopup="dialog" aria-expanded={sheet === 'requests'} data-tour="requests-btn" aria-label={`Client requests: ${openRequests} open${pinInDock ? `. Now: ${featured.from}: ${featured.text}` : ''}`}>
             <span className="pc-dockbtn__icon"><Bell count={openRequests} pulse={pulse} /></span>
             {pinInDock
-              ? <span className="pc-dockbtn__req"><strong>{featured.from}:</strong> {firstSentence(featured.text)}</span>
+              ? <span className="pc-dockbtn__req">Request: <strong>{featured.from}</strong></span>
               : <span className="pc-dockbtn__label">Requests</span>}
           </button>
           <button type="button" className={`pc-dockbtn ${sheet === 'journal' ? 'is-on' : ''}`} onClick={() => { toggleSheet('journal'); sound.flip(); }} aria-haspopup="dialog" aria-expanded={sheet === 'journal'} data-tour="book" data-journal-target="" aria-label={`Journal: ${clueTotal} clue${clueTotal === 1 ? '' : 's'} on ${order.length} plant page${order.length === 1 ? '' : 's'}`}>

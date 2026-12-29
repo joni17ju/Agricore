@@ -15,9 +15,6 @@
       "tools": {
         "microscope": false
       },
-      "toolLimits": {
-        "stem": 2
-      },
       "toolPar": 6,
       "hintPenalty": 5,
       "hintsPerLevel": 3,
@@ -185,35 +182,35 @@
                 "source": "https://www.inaturalist.org/observations/230990642"
               },
               {
-                "view": "stem",
-                "author": "Deodandem",
-                "licence": "CC BY-SA 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-                "source": "https://commons.wikimedia.org/wiki/File:Peanut_Nodules_2.jpg"
-              },
-              {
                 "view": "plant",
-                "author": "Ibn Dagara",
-                "licence": "CC BY-SA 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-                "source": "https://commons.wikimedia.org/wiki/File:Groundnuts_farm.jpg"
+                "author": "James Steakley",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Arachis_hypogaea_(DITSL).JPG"
               },
               {
                 "view": "thumb",
-                "author": "Ibn Dagara",
+                "author": "James Steakley",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Arachis_hypogaea_(DITSL).JPG"
+              },
+              {
+                "view": "stem",
+                "author": "Deodandem (nodules), Alabama Extension (pods, CC0)",
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-                "source": "https://commons.wikimedia.org/wiki/File:Groundnuts_farm.jpg"
+                "source": "https://commons.wikimedia.org/wiki/File:Peanut_Nodules_2.jpg"
               }
             ],
             "plant": {
-              "src": "/images/inspection/module-2/c/89216fc4.webp",
-              "small": "/images/inspection/module-2/c/89216fc4-s.webp",
-              "w": 1246,
-              "h": 1209,
+              "src": "/images/inspection/module-2/c/ec4ec5e6.webp",
+              "small": "/images/inspection/module-2/c/ec4ec5e6-s.webp",
+              "w": 1400,
+              "h": 1123,
               "anchor": [
-                0.517,
-                0.999
+                0.55,
+                1
               ],
               "scale": 1,
               "flip": false
@@ -225,15 +222,15 @@
               "h": 1536
             },
             "stem": {
-              "src": "/images/inspection/module-2/c/9916888c.webp",
-              "small": "/images/inspection/module-2/c/9916888c-s.webp",
+              "src": "/images/inspection/module-2/c/c8f67c73.webp",
+              "small": "/images/inspection/module-2/c/c8f67c73-s.webp",
               "w": 1600,
               "h": 1600
             },
             "thumb": {
-              "src": "/images/inspection/module-2/c/86562b56.webp",
-              "w": 192,
-              "h": 192
+              "src": "/images/inspection/module-2/c/512a9a95.webp",
+              "w": 256,
+              "h": 256
             }
           },
           "lookFor": "Look for round brown spots with a yellow ring, first on the oldest leaves."
@@ -308,35 +305,35 @@
                 "source": "https://www.inaturalist.org/observations/181404426"
               },
               {
-                "view": "stem",
-                "author": "Bjankuloski06",
-                "licence": "CC BY-SA 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-                "source": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B8%D0%BA%D1%83%D0%BB%D0%B5%D1%86_%D0%BD%D0%B0_%D0%B6%D0%BE%D0%BB%D1%82_%D0%B3%D1%80%D0%B0%D0%B2.jpg"
-              },
-              {
                 "view": "plant",
-                "author": "Rodrigo Padula",
-                "licence": "CC BY-SA 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-                "source": "https://commons.wikimedia.org/wiki/File:P%C3%A9s_de_Feij%C3%A3o_Vermelho_-_Phaseolus_Vulgaris_-_S%C3%ADtio_Caramon%C3%A3.jpg"
+                "author": "Datadoggieein",
+                "licence": "CC0 1.0",
+                "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+                "source": "https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg"
               },
               {
                 "view": "thumb",
-                "author": "Rodrigo Padula",
+                "author": "Datadoggieein",
+                "licence": "CC0 1.0",
+                "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+                "source": "https://commons.wikimedia.org/wiki/File:Pinto_Bean_Plant.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "B. Domangue",
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-                "source": "https://commons.wikimedia.org/wiki/File:P%C3%A9s_de_Feij%C3%A3o_Vermelho_-_Phaseolus_Vulgaris_-_S%C3%ADtio_Caramon%C3%A3.jpg"
+                "source": "https://commons.wikimedia.org/wiki/File:Navy_Bean_Seed_to_Seedling_Germination.jpg"
               }
             ],
             "plant": {
-              "src": "/images/inspection/module-2/c/9cf5634e.webp",
-              "small": "/images/inspection/module-2/c/9cf5634e-s.webp",
-              "w": 1238,
-              "h": 1600,
+              "src": "/images/inspection/module-2/c/8ad1a57f.webp",
+              "small": "/images/inspection/module-2/c/8ad1a57f-s.webp",
+              "w": 1400,
+              "h": 943,
               "anchor": [
-                0.371,
-                0.999
+                0.537,
+                1
               ],
               "scale": 1,
               "flip": false
@@ -348,15 +345,15 @@
               "h": 1600
             },
             "stem": {
-              "src": "/images/inspection/module-2/c/63f6ca64.webp",
-              "small": "/images/inspection/module-2/c/63f6ca64-s.webp",
-              "w": 1200,
-              "h": 1600
+              "src": "/images/inspection/module-2/c/7a1c28b7.webp",
+              "small": "/images/inspection/module-2/c/7a1c28b7-s.webp",
+              "w": 840,
+              "h": 840
             },
             "thumb": {
-              "src": "/images/inspection/module-2/c/61431ac9.webp",
-              "w": 192,
-              "h": 192
+              "src": "/images/inspection/module-2/c/4b8e3a3e.webp",
+              "w": 256,
+              "h": 256
             }
           },
           "lookFor": "Look for small rusty brown bumps under the leaf that leave brown dust on your finger."
@@ -379,13 +376,6 @@
           "photos": {
             "credits": [
               {
-                "view": "plant",
-                "author": "Ljiljana Sundać",
-                "licence": "CC BY-SA 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-                "source": "https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg"
-              },
-              {
                 "view": "leaf",
                 "author": "Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you want to use this picture out of the Wik",
                 "licence": "CC BY-SA 4.0",
@@ -393,11 +383,11 @@
                 "source": "https://commons.wikimedia.org/wiki/File:2017-12-21_Moneymaker_tomato_plant_(Solanum_lycopersicum),_Albufeira.JPG"
               },
               {
-                "view": "stem",
-                "author": "AgroFidanishtjaHavolli",
+                "view": "plant",
+                "author": "Ljiljana Sundać",
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-                "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling_roots.jpg"
+                "source": "https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg"
               },
               {
                 "view": "thumb",
@@ -405,15 +395,22 @@
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
                 "source": "https://commons.wikimedia.org/wiki/File:Paradajz_u_saksiji_07.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "AgroFidanishtjaHavolli",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling_roots.jpg"
               }
             ],
             "plant": {
-              "src": "/images/inspection/module-2/c/0c7a39be.webp",
-              "small": "/images/inspection/module-2/c/0c7a39be-s.webp",
-              "w": 1311,
-              "h": 1360,
+              "src": "/images/inspection/module-2/c/e166476a.webp",
+              "small": "/images/inspection/module-2/c/e166476a-s.webp",
+              "w": 1315,
+              "h": 1206,
               "anchor": [
-                0.33,
+                0.4,
                 1
               ],
               "scale": 1,
@@ -426,15 +423,15 @@
               "h": 1600
             },
             "stem": {
-              "src": "/images/inspection/module-2/c/dab69b5c.webp",
-              "small": "/images/inspection/module-2/c/dab69b5c-s.webp",
-              "w": 1200,
-              "h": 1600
+              "src": "/images/inspection/module-2/c/6a9b3a4b.webp",
+              "small": "/images/inspection/module-2/c/6a9b3a4b-s.webp",
+              "w": 1120,
+              "h": 1120
             },
             "thumb": {
-              "src": "/images/inspection/module-2/c/dd49db68.webp",
-              "w": 192,
-              "h": 192
+              "src": "/images/inspection/module-2/c/e1a743dc.webp",
+              "w": 256,
+              "h": 256
             }
           }
         },
@@ -463,13 +460,6 @@
                 "source": "https://commons.wikimedia.org/wiki/File:Hungarian_wax_pepper_plant.jpg"
               },
               {
-                "view": "stem",
-                "author": "Roman A. Lagazyuk (Роман А. Лагазюк)",
-                "licence": "CC BY 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-                "source": "https://www.inaturalist.org/observations/205834813"
-              },
-              {
                 "view": "leaf",
                 "author": "Gianni Del Bufalo bygdb",
                 "licence": "CC BY 4.0",
@@ -482,6 +472,13 @@
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
                 "source": "https://commons.wikimedia.org/wiki/File:Hungarian_wax_pepper_plant.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "AgroFidanishtjaHavolli",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_pepper_seedling.jpg"
               }
             ],
             "plant": {
@@ -503,10 +500,10 @@
               "h": 1199
             },
             "stem": {
-              "src": "/images/inspection/module-2/c/09780c8c.webp",
-              "small": "/images/inspection/module-2/c/09780c8c-s.webp",
-              "w": 1200,
-              "h": 1600
+              "src": "/images/inspection/module-2/c/789d3eb7.webp",
+              "small": "/images/inspection/module-2/c/789d3eb7-s.webp",
+              "w": 640,
+              "h": 640
             },
             "thumb": {
               "src": "/images/inspection/module-2/c/298d73d5.webp",
@@ -523,9 +520,6 @@
       "topic": "Causes of Plant Diseases: bacteria, nematodes, viruses and abiotic causes",
       "tools": {
         "microscope": false
-      },
-      "toolLimits": {
-        "stem": 4
       },
       "toolPar": 11,
       "hintPenalty": 5,
@@ -700,13 +694,13 @@
               }
             ],
             "plant": {
-              "src": "/images/inspection/module-2/c/30dde791.webp",
-              "small": "/images/inspection/module-2/c/30dde791-s.webp",
-              "w": 502,
-              "h": 1350,
+              "src": "/images/inspection/module-2/c/a9c85677.webp",
+              "small": "/images/inspection/module-2/c/a9c85677-s.webp",
+              "w": 493,
+              "h": 1311,
               "anchor": [
-                0.528,
-                0.999
+                0.532,
+                1
               ],
               "scale": 1,
               "flip": false
@@ -724,9 +718,9 @@
               "h": 1600
             },
             "thumb": {
-              "src": "/images/inspection/module-2/c/1af6ee23.webp",
-              "w": 192,
-              "h": 192
+              "src": "/images/inspection/module-2/c/8a422ef4.webp",
+              "w": 256,
+              "h": 256
             }
           },
           "lookFor": "Look for a green plant that droops in moist soil, and milky ooze from the cut stem."
@@ -808,28 +802,28 @@
                 "source": "https://commons.wikimedia.org/wiki/File:Solanales_-_Capsicum_annuum_-_12.jpg"
               },
               {
-                "view": "stem",
-                "author": "Sue Carnahan",
-                "licence": "CC BY 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-                "source": "https://www.inaturalist.org/observations/259700242"
-              },
-              {
                 "view": "thumb",
                 "author": "DenesFeri",
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
                 "source": "https://commons.wikimedia.org/wiki/File:Solanales_-_Capsicum_annuum_-_12.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "AgroFidanishtjaHavolli",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_pepper_seedling.jpg"
               }
             ],
             "plant": {
-              "src": "/images/inspection/module-2/c/1786c4ec.webp",
-              "small": "/images/inspection/module-2/c/1786c4ec-s.webp",
-              "w": 1018,
-              "h": 1366,
+              "src": "/images/inspection/module-2/c/386c61fc.webp",
+              "small": "/images/inspection/module-2/c/386c61fc-s.webp",
+              "w": 881,
+              "h": 922,
               "anchor": [
-                0.576,
-                0.999
+                0.5,
+                1
               ],
               "scale": 1,
               "flip": false
@@ -841,15 +835,15 @@
               "h": 1200
             },
             "stem": {
-              "src": "/images/inspection/module-2/c/6f182577.webp",
-              "small": "/images/inspection/module-2/c/6f182577-s.webp",
-              "w": 1200,
-              "h": 1600
+              "src": "/images/inspection/module-2/c/37c082fe.webp",
+              "small": "/images/inspection/module-2/c/37c082fe-s.webp",
+              "w": 500,
+              "h": 500
             },
             "thumb": {
-              "src": "/images/inspection/module-2/c/423921dd.webp",
-              "w": 192,
-              "h": 192
+              "src": "/images/inspection/module-2/c/4adff430.webp",
+              "w": 256,
+              "h": 256
             }
           },
           "lookFor": "Look for yellow between green veins on young leaves of short plants, the same over a whole area, with no spots or powder."
@@ -886,18 +880,18 @@
                 "source": "https://commons.wikimedia.org/wiki/File:Starr-090801-3514-Solanum_melongena-leaf-Olinda-Maui_(24877575671).jpg"
               },
               {
-                "view": "stem",
-                "author": "no rights reserved",
-                "licence": "CC0 1.0",
-                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-                "source": "https://www.inaturalist.org/observations/54941092"
-              },
-              {
                 "view": "thumb",
                 "author": "Tiia Monto",
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
                 "source": "https://commons.wikimedia.org/wiki/File:Solanum_melongena.png"
+              },
+              {
+                "view": "stem",
+                "author": "Tomah AA and co-authors (Plants, 2023)",
+                "licence": "CC BY 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+                "source": "https://doi.org/10.3390/plants12213761"
               }
             ],
             "plant": {
@@ -919,10 +913,10 @@
               "h": 1600
             },
             "stem": {
-              "src": "/images/inspection/module-2/c/b4a77475.webp",
-              "small": "/images/inspection/module-2/c/b4a77475-s.webp",
-              "w": 1600,
-              "h": 1200
+              "src": "/images/inspection/module-2/c/ebcfc71e.webp",
+              "small": "/images/inspection/module-2/c/ebcfc71e-s.webp",
+              "w": 500,
+              "h": 500
             },
             "thumb": {
               "src": "/images/inspection/module-2/c/6e34c467.webp",
@@ -956,13 +950,6 @@
                 "source": "https://www.inaturalist.org/observations/275434427"
               },
               {
-                "view": "stem",
-                "author": "Desmanthus4food",
-                "licence": "CC BY-SA 3.0 US",
-                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/deed.en",
-                "source": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG"
-              },
-              {
                 "view": "leaf",
                 "author": "iNaturalist user",
                 "licence": "CC0 1.0",
@@ -975,6 +962,13 @@
                 "licence": "CC0 1.0",
                 "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
                 "source": "https://www.inaturalist.org/observations/275434427"
+              },
+              {
+                "view": "stem",
+                "author": "Desmanthus4food",
+                "licence": "CC BY-SA 3.0 US",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/deed.en",
+                "source": "https://commons.wikimedia.org/wiki/File:Rice_rhizome.JPG"
               }
             ],
             "plant": {
@@ -996,9 +990,9 @@
               "h": 1600
             },
             "stem": {
-              "src": "/images/inspection/module-2/c/55720a78.webp",
-              "small": "/images/inspection/module-2/c/55720a78-s.webp",
-              "w": 1200,
+              "src": "/images/inspection/module-2/c/5e19be64.webp",
+              "small": "/images/inspection/module-2/c/5e19be64-s.webp",
+              "w": 1600,
               "h": 1600
             },
             "thumb": {
@@ -1018,7 +1012,6 @@
         "microscope": true
       },
       "toolLimits": {
-        "stem": 2,
         "microscope": 3
       },
       "toolPar": 10,
@@ -1200,18 +1193,18 @@
                 "source": "https://commons.wikimedia.org/wiki/File:Dar_cucumber_plant.jpg"
               },
               {
-                "view": "stem",
-                "author": "Viktor Strenada",
-                "licence": "CC BY 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-                "source": "https://www.inaturalist.org/observations/304212514"
-              },
-              {
                 "view": "thumb",
                 "author": "Philafrenzy",
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
                 "source": "https://commons.wikimedia.org/wiki/File:Dar_cucumber_plant.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Affitisciuto",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Cucumis_sativus_var._%22carosello%22_in_seedbed.jpg"
               }
             ],
             "plant": {
@@ -1233,10 +1226,10 @@
               "h": 1600
             },
             "stem": {
-              "src": "/images/inspection/module-2/c/9723664d.webp",
-              "small": "/images/inspection/module-2/c/9723664d-s.webp",
-              "w": 1152,
-              "h": 1536
+              "src": "/images/inspection/module-2/c/e507d0d1.webp",
+              "small": "/images/inspection/module-2/c/e507d0d1-s.webp",
+              "w": 640,
+              "h": 640
             },
             "thumb": {
               "src": "/images/inspection/module-2/c/80fb7d84.webp",
@@ -1307,18 +1300,18 @@
                 "source": "https://www.inaturalist.org/observations/180535915"
               },
               {
-                "view": "stem",
-                "author": "Tom Norton",
-                "licence": "CC BY 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-                "source": "https://www.inaturalist.org/observations/396257291"
-              },
-              {
                 "view": "thumb",
                 "author": "swords",
                 "licence": "CC0 1.0",
                 "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
                 "source": "https://www.inaturalist.org/observations/334914399"
+              },
+              {
+                "view": "stem",
+                "author": "Schlaghecken Josef",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Zuckemais_Keimling_mit_27_cm_Wurzel--Josef_Schlaghecken.jpg"
               }
             ],
             "plant": {
@@ -1340,10 +1333,10 @@
               "h": 1536
             },
             "stem": {
-              "src": "/images/inspection/module-2/c/928e6a4c.webp",
-              "small": "/images/inspection/module-2/c/928e6a4c-s.webp",
-              "w": 1200,
-              "h": 1600
+              "src": "/images/inspection/module-2/c/e09b61f2.webp",
+              "small": "/images/inspection/module-2/c/e09b61f2-s.webp",
+              "w": 644,
+              "h": 644
             },
             "thumb": {
               "src": "/images/inspection/module-2/c/23369d91.webp",
@@ -1378,35 +1371,35 @@
                 "source": "https://www.inaturalist.org/photos/234094096"
               },
               {
+                "view": "plant",
+                "author": "Namanegara",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Umur_padi_25_hari.jpg"
+              },
+              {
+                "view": "thumb",
+                "author": "Namanegara",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Umur_padi_25_hari.jpg"
+              },
+              {
                 "view": "stem",
                 "author": "Debdas Gain",
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
                 "source": "https://commons.wikimedia.org/wiki/File:Oryza_sativa_(Asian_rice)-_Root.jpg"
-              },
-              {
-                "view": "plant",
-                "author": "Ong Jyh Seng",
-                "licence": "CC BY-SA 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-                "source": "https://www.inaturalist.org/observations/193562366"
-              },
-              {
-                "view": "thumb",
-                "author": "Ong Jyh Seng",
-                "licence": "CC BY-SA 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-                "source": "https://www.inaturalist.org/observations/193562366"
               }
             ],
             "plant": {
-              "src": "/images/inspection/module-2/c/4a6e3417.webp",
-              "small": "/images/inspection/module-2/c/4a6e3417-s.webp",
-              "w": 772,
-              "h": 982,
+              "src": "/images/inspection/module-2/c/0a3ead23.webp",
+              "small": "/images/inspection/module-2/c/0a3ead23-s.webp",
+              "w": 976,
+              "h": 1400,
               "anchor": [
-                0.565,
-                0.999
+                0.54,
+                1
               ],
               "scale": 1,
               "flip": false
@@ -1418,15 +1411,15 @@
               "h": 1536
             },
             "stem": {
-              "src": "/images/inspection/module-2/c/44fa4779.webp",
-              "small": "/images/inspection/module-2/c/44fa4779-s.webp",
-              "w": 1200,
-              "h": 1600
+              "src": "/images/inspection/module-2/c/c7f48d23.webp",
+              "small": "/images/inspection/module-2/c/c7f48d23-s.webp",
+              "w": 663,
+              "h": 663
             },
             "thumb": {
-              "src": "/images/inspection/module-2/c/6d847544.webp",
-              "w": 192,
-              "h": 192
+              "src": "/images/inspection/module-2/c/30881c13.webp",
+              "w": 256,
+              "h": 256
             }
           }
         },
@@ -1456,34 +1449,34 @@
               },
               {
                 "view": "plant",
-                "author": "Thamizhpparithi Maari",
-                "licence": "CC BY-SA 3.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-                "source": "https://commons.wikimedia.org/wiki/File:A_depiction_of_Mango_sapling.JPG"
-              },
-              {
-                "view": "stem",
-                "author": "Tangopaso",
-                "licence": "Public domain",
-                "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
-                "source": "https://commons.wikimedia.org/wiki/File:Mango_indica_seedling_D150724.jpg"
+                "author": "Forest & Kim Starr",
+                "licence": "CC BY 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Starr_030807-0036_Mangifera_indica.jpg"
               },
               {
                 "view": "thumb",
-                "author": "Thamizhpparithi Maari",
-                "licence": "CC BY-SA 3.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-                "source": "https://commons.wikimedia.org/wiki/File:A_depiction_of_Mango_sapling.JPG"
+                "author": "Forest & Kim Starr",
+                "licence": "CC BY 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Starr_030807-0036_Mangifera_indica.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Forest & Kim Starr",
+                "licence": "CC BY 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Starr_030807-0036_Mangifera_indica.jpg"
               }
             ],
             "plant": {
-              "src": "/images/inspection/module-2/c/78785c88.webp",
-              "small": "/images/inspection/module-2/c/78785c88-s.webp",
-              "w": 918,
-              "h": 720,
+              "src": "/images/inspection/module-2/c/904f4ce1.webp",
+              "small": "/images/inspection/module-2/c/904f4ce1-s.webp",
+              "w": 1023,
+              "h": 1064,
               "anchor": [
-                0.31,
-                0.999
+                0.523,
+                1
               ],
               "scale": 1,
               "flip": false
@@ -1495,15 +1488,15 @@
               "h": 1260
             },
             "stem": {
-              "src": "/images/inspection/module-2/c/4f9bee9d.webp",
-              "small": "/images/inspection/module-2/c/4f9bee9d-s.webp",
-              "w": 1200,
-              "h": 1600
+              "src": "/images/inspection/module-2/c/6cf95aa8.webp",
+              "small": "/images/inspection/module-2/c/6cf95aa8-s.webp",
+              "w": 800,
+              "h": 800
             },
             "thumb": {
-              "src": "/images/inspection/module-2/c/3b7db3e1.webp",
-              "w": 192,
-              "h": 192
+              "src": "/images/inspection/module-2/c/63b5d8fc.webp",
+              "w": 256,
+              "h": 256
             }
           }
         }
@@ -1517,7 +1510,6 @@
         "microscope": true
       },
       "toolLimits": {
-        "stem": 3,
         "microscope": 3
       },
       "toolPar": 10,
@@ -1727,34 +1719,34 @@
               },
               {
                 "view": "plant",
-                "author": "Jennifer C.",
-                "licence": "CC BY 2.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
-                "source": "https://commons.wikimedia.org/wiki/File:Tomato_Plants_(5223648183).jpg"
-              },
-              {
-                "view": "stem",
-                "author": "no rights reserved",
-                "licence": "CC0 1.0",
-                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-                "source": "https://www.inaturalist.org/observations/57905386"
+                "author": "AgroFidanishtjaHavolli",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling.jpg"
               },
               {
                 "view": "thumb",
-                "author": "Jennifer C.",
-                "licence": "CC BY 2.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
-                "source": "https://commons.wikimedia.org/wiki/File:Tomato_Plants_(5223648183).jpg"
+                "author": "AgroFidanishtjaHavolli",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "AgroFidanishtjaHavolli",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_tomato_seedling.jpg"
               }
             ],
             "plant": {
-              "src": "/images/inspection/module-2/c/59d67435.webp",
-              "small": "/images/inspection/module-2/c/59d67435-s.webp",
-              "w": 615,
-              "h": 913,
+              "src": "/images/inspection/module-2/c/2124b064.webp",
+              "small": "/images/inspection/module-2/c/2124b064-s.webp",
+              "w": 1060,
+              "h": 880,
               "anchor": [
-                0.396,
-                0.999
+                0.478,
+                1
               ],
               "scale": 1,
               "flip": false
@@ -1766,15 +1758,15 @@
               "h": 1600
             },
             "stem": {
-              "src": "/images/inspection/module-2/c/898c569f.webp",
-              "small": "/images/inspection/module-2/c/898c569f-s.webp",
-              "w": 1200,
-              "h": 1600
+              "src": "/images/inspection/module-2/c/18e957e6.webp",
+              "small": "/images/inspection/module-2/c/18e957e6-s.webp",
+              "w": 800,
+              "h": 800
             },
             "thumb": {
-              "src": "/images/inspection/module-2/c/1e1e4bde.webp",
-              "w": 192,
-              "h": 192
+              "src": "/images/inspection/module-2/c/4ef0ba23.webp",
+              "w": 256,
+              "h": 256
             }
           },
           "lookFor": "Look for large dark patches that grow fast, with white fuzz at their edge on cool, wet mornings."
@@ -1837,34 +1829,34 @@
               },
               {
                 "view": "plant",
-                "author": "no rights reserved",
-                "licence": "CC0 1.0",
-                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-                "source": "https://www.inaturalist.org/observations/241861087"
-              },
-              {
-                "view": "stem",
-                "author": "chiuluan",
-                "licence": "CC BY 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-                "source": "https://www.inaturalist.org/observations/99185905"
+                "author": "User:Mattes",
+                "licence": "Public domain",
+                "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Reispflanzen_einzeln.JPG"
               },
               {
                 "view": "thumb",
-                "author": "no rights reserved",
-                "licence": "CC0 1.0",
-                "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-                "source": "https://www.inaturalist.org/observations/241861087"
+                "author": "User:Mattes",
+                "licence": "Public domain",
+                "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Reispflanzen_einzeln.JPG"
+              },
+              {
+                "view": "stem",
+                "author": "User:Mattes",
+                "licence": "Public domain",
+                "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Reispflanzen_einzeln.JPG"
               }
             ],
             "plant": {
-              "src": "/images/inspection/module-2/c/98d28536.webp",
-              "small": "/images/inspection/module-2/c/98d28536-s.webp",
-              "w": 656,
-              "h": 1199,
+              "src": "/images/inspection/module-2/c/2785f407.webp",
+              "small": "/images/inspection/module-2/c/2785f407-s.webp",
+              "w": 931,
+              "h": 1400,
               "anchor": [
-                0.476,
-                0.999
+                0.55,
+                1
               ],
               "scale": 1,
               "flip": false
@@ -1876,15 +1868,15 @@
               "h": 1260
             },
             "stem": {
-              "src": "/images/inspection/module-2/c/05ed9eb6.webp",
-              "small": "/images/inspection/module-2/c/05ed9eb6-s.webp",
-              "w": 1200,
-              "h": 1600
+              "src": "/images/inspection/module-2/c/819cde06.webp",
+              "small": "/images/inspection/module-2/c/819cde06-s.webp",
+              "w": 1300,
+              "h": 1300
             },
             "thumb": {
-              "src": "/images/inspection/module-2/c/cd0f4a5d.webp",
-              "w": 192,
-              "h": 192
+              "src": "/images/inspection/module-2/c/419db3f4.webp",
+              "w": 256,
+              "h": 256
             }
           },
           "lookFor": "Look for yellow-white stripes from the leaf tip with wavy edges, and sticky drops in the morning."
@@ -1925,13 +1917,6 @@
           "photos": {
             "credits": [
               {
-                "view": "plant",
-                "author": "Schlaghecken Josef",
-                "licence": "CC BY-SA 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-                "source": "https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg"
-              },
-              {
                 "view": "leaf",
                 "author": "Schlaghecken Josef",
                 "licence": "CC BY-SA 4.0",
@@ -1939,11 +1924,11 @@
                 "source": "https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg"
               },
               {
-                "view": "stem",
-                "author": "Joanbanjo",
+                "view": "plant",
+                "author": "Schlaghecken Josef",
                 "licence": "CC BY-SA 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-                "source": "https://commons.wikimedia.org/wiki/File:Pebrera_(Capsicum_annuum_'Nyora_grossa'),_jard%C3%AD_bot%C3%A0nic_de_Val%C3%A8ncia.JPG"
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg"
               },
               {
                 "view": "thumb",
@@ -1951,11 +1936,18 @@
                 "licence": "CC BY-SA 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
                 "source": "https://commons.wikimedia.org/wiki/File:Paprika_Sonnenbrand-1-Schlaghecken.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "AgroFidanishtjaHavolli",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:AgroFidanishtja_Havolli_pepper_seedling.jpg"
               }
             ],
             "plant": {
-              "src": "/images/inspection/module-2/c/12a1a347.webp",
-              "small": "/images/inspection/module-2/c/12a1a347-s.webp",
+              "src": "/images/inspection/module-2/c/c398174b.webp",
+              "small": "/images/inspection/module-2/c/c398174b-s.webp",
               "w": 1312,
               "h": 897,
               "anchor": [
@@ -1972,15 +1964,15 @@
               "h": 1464
             },
             "stem": {
-              "src": "/images/inspection/module-2/c/2049a69c.webp",
-              "small": "/images/inspection/module-2/c/2049a69c-s.webp",
-              "w": 1080,
-              "h": 1440
+              "src": "/images/inspection/module-2/c/0310f766.webp",
+              "small": "/images/inspection/module-2/c/0310f766-s.webp",
+              "w": 640,
+              "h": 640
             },
             "thumb": {
-              "src": "/images/inspection/module-2/c/37204b4a.webp",
-              "w": 192,
-              "h": 192
+              "src": "/images/inspection/module-2/c/981f6bff.webp",
+              "w": 256,
+              "h": 256
             }
           },
           "lookFor": "Look for pale, papery leaves only on the side that faces the sun, with no spots and no spread."
@@ -2011,34 +2003,34 @@
               },
               {
                 "view": "plant",
-                "author": "Matt Brown",
-                "licence": "CC BY 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-                "source": "https://commons.wikimedia.org/wiki/File:Street_aubergines_in_a_Dulux_pot,_17_Grafton_Crescent_2026-08-21.jpg"
-              },
-              {
-                "view": "stem",
-                "author": "Jagdish Singh Negi",
-                "licence": "CC BY 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-                "source": "https://www.inaturalist.org/observations/229415124"
+                "author": "Ping an Chang",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:%E8%8C%84_Solanum_melongena_20190331142634_01.jpg"
               },
               {
                 "view": "thumb",
-                "author": "Matt Brown",
+                "author": "Ping an Chang",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:%E8%8C%84_Solanum_melongena_20190331142634_01.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Tomah AA and co-authors (Plants, 2023)",
                 "licence": "CC BY 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-                "source": "https://commons.wikimedia.org/wiki/File:Street_aubergines_in_a_Dulux_pot,_17_Grafton_Crescent_2026-08-21.jpg"
+                "source": "https://doi.org/10.3390/plants12213761"
               }
             ],
             "plant": {
-              "src": "/images/inspection/module-2/c/72a2c8bd.webp",
-              "small": "/images/inspection/module-2/c/72a2c8bd-s.webp",
-              "w": 890,
-              "h": 564,
+              "src": "/images/inspection/module-2/c/97d166b9.webp",
+              "small": "/images/inspection/module-2/c/97d166b9-s.webp",
+              "w": 666,
+              "h": 1342,
               "anchor": [
-                0.721,
-                0.999
+                0.647,
+                1
               ],
               "scale": 1,
               "flip": false
@@ -2050,15 +2042,15 @@
               "h": 1312
             },
             "stem": {
-              "src": "/images/inspection/module-2/c/71442cc6.webp",
-              "small": "/images/inspection/module-2/c/71442cc6-s.webp",
-              "w": 1200,
-              "h": 1600
+              "src": "/images/inspection/module-2/c/f22c0fc5.webp",
+              "small": "/images/inspection/module-2/c/f22c0fc5-s.webp",
+              "w": 500,
+              "h": 500
             },
             "thumb": {
-              "src": "/images/inspection/module-2/c/7a567e0c.webp",
-              "w": 192,
-              "h": 192
+              "src": "/images/inspection/module-2/c/2234ac9e.webp",
+              "w": 256,
+              "h": 256
             }
           }
         }
@@ -2072,7 +2064,6 @@
         "microscope": true
       },
       "toolLimits": {
-        "stem": 4,
         "microscope": 4
       },
       "toolPar": 14,
@@ -2240,13 +2231,6 @@
           "photos": {
             "credits": [
               {
-                "view": "plant",
-                "author": "Banana patrol (Wikimedia Commons user)",
-                "licence": "CC BY-SA 3.0",
-                "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-                "source": "https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG"
-              },
-              {
                 "view": "leaf",
                 "author": "Plant pests and diseases",
                 "licence": "CC0 1.0",
@@ -2261,6 +2245,13 @@
                 "source": "https://commons.wikimedia.org/wiki/File:Banana_(variety-_Koa_e%27_Kea)-_Fusarium_wilt_(Panama_disease).jpg"
               },
               {
+                "view": "plant",
+                "author": "Banana patrol (Wikimedia Commons user)",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+                "source": "https://commons.wikimedia.org/wiki/File:Homegrown_small_banana.JPG"
+              },
+              {
                 "view": "thumb",
                 "author": "Banana patrol (Wikimedia Commons user)",
                 "licence": "CC BY-SA 3.0",
@@ -2269,12 +2260,12 @@
               }
             ],
             "plant": {
-              "src": "/images/inspection/module-2/c/1bc9bf33.webp",
-              "small": "/images/inspection/module-2/c/1bc9bf33-s.webp",
-              "w": 1080,
-              "h": 841,
+              "src": "/images/inspection/module-2/c/e7075b78.webp",
+              "small": "/images/inspection/module-2/c/e7075b78-s.webp",
+              "w": 1136,
+              "h": 1110,
               "anchor": [
-                0.433,
+                0.5,
                 1
               ],
               "scale": 1,
@@ -2293,9 +2284,9 @@
               "h": 1600
             },
             "thumb": {
-              "src": "/images/inspection/module-2/c/b810b4d5.webp",
-              "w": 192,
-              "h": 192
+              "src": "/images/inspection/module-2/c/fb4f569b.webp",
+              "w": 256,
+              "h": 256
             }
           },
           "lookFor": "Look for yellow old leaves that hang down, and brown streaks inside the trunk."
@@ -2378,28 +2369,28 @@
                 "source": "https://www.inaturalist.org/observations/391099616"
               },
               {
-                "view": "stem",
-                "author": "WATANABE Hitoshi 渡辺仁",
-                "licence": "CC BY 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-                "source": "https://www.inaturalist.org/observations/188102952"
-              },
-              {
                 "view": "thumb",
                 "author": "Christoph Moning",
                 "licence": "CC BY 4.0",
                 "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
                 "source": "https://www.inaturalist.org/observations/391099616"
+              },
+              {
+                "view": "stem",
+                "author": "Myrmux",
+                "licence": "CC BY-SA 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Nahaufnahme_von_Reissetzlingen_vor_der_Aussaat.jpg"
               }
             ],
             "plant": {
-              "src": "/images/inspection/module-2/c/ebf1f773.webp",
-              "small": "/images/inspection/module-2/c/ebf1f773-s.webp",
-              "w": 738,
-              "h": 1118,
+              "src": "/images/inspection/module-2/c/c733ce2e.webp",
+              "small": "/images/inspection/module-2/c/c733ce2e-s.webp",
+              "w": 871,
+              "h": 867,
               "anchor": [
-                0.795,
-                0.999
+                0.25,
+                1
               ],
               "scale": 1,
               "flip": false
@@ -2411,15 +2402,15 @@
               "h": 1219
             },
             "stem": {
-              "src": "/images/inspection/module-2/c/5700a388.webp",
-              "small": "/images/inspection/module-2/c/5700a388-s.webp",
-              "w": 1200,
-              "h": 1600
+              "src": "/images/inspection/module-2/c/d5e8ce0d.webp",
+              "small": "/images/inspection/module-2/c/d5e8ce0d-s.webp",
+              "w": 1500,
+              "h": 1500
             },
             "thumb": {
-              "src": "/images/inspection/module-2/c/9ffc8efa.webp",
-              "w": 192,
-              "h": 192
+              "src": "/images/inspection/module-2/c/90e8b58e.webp",
+              "w": 256,
+              "h": 256
             }
           },
           "lookFor": "Look for yellow-white stripes from the leaf tip with wavy edges, and sticky drops in the morning."
@@ -2452,32 +2443,32 @@
                 "view": "plant",
                 "author": "Ay treasure",
                 "licence": "CC BY-SA 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
                 "source": "https://commons.wikimedia.org/wiki/File:Maize_plant_with_fruit.jpg"
-              },
-              {
-                "view": "stem",
-                "author": "Alandmanson",
-                "licence": "CC BY 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-                "source": "https://commons.wikimedia.org/wiki/File:Aluminium_toxocity_maize_roots_2017_01_05_6274.jpg"
               },
               {
                 "view": "thumb",
                 "author": "Ay treasure",
                 "licence": "CC BY-SA 4.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
                 "source": "https://commons.wikimedia.org/wiki/File:Maize_plant_with_fruit.jpg"
+              },
+              {
+                "view": "stem",
+                "author": "Jamain",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Prop_roots_of_maize_J2.jpg"
               }
             ],
             "plant": {
-              "src": "/images/inspection/module-2/c/83877475.webp",
-              "small": "/images/inspection/module-2/c/83877475-s.webp",
-              "w": 1076,
-              "h": 1440,
+              "src": "/images/inspection/module-2/c/4f929d04.webp",
+              "small": "/images/inspection/module-2/c/4f929d04-s.webp",
+              "w": 803,
+              "h": 1400,
               "anchor": [
-                0.518,
-                0.999
+                0.58,
+                1
               ],
               "scale": 1,
               "flip": false
@@ -2489,15 +2480,15 @@
               "h": 1600
             },
             "stem": {
-              "src": "/images/inspection/module-2/c/875f719e.webp",
-              "small": "/images/inspection/module-2/c/875f719e-s.webp",
-              "w": 1200,
-              "h": 1600
+              "src": "/images/inspection/module-2/c/985d84fa.webp",
+              "small": "/images/inspection/module-2/c/985d84fa-s.webp",
+              "w": 983,
+              "h": 983
             },
             "thumb": {
-              "src": "/images/inspection/module-2/c/d9f18e37.webp",
-              "w": 192,
-              "h": 192
+              "src": "/images/inspection/module-2/c/402fae3f.webp",
+              "w": 256,
+              "h": 256
             }
           }
         },
@@ -2527,34 +2518,34 @@
               },
               {
                 "view": "plant",
-                "author": "Tangopaso",
-                "licence": "Public domain",
-                "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
-                "source": "https://commons.wikimedia.org/wiki/File:Mango_indica_seedling_D150722.jpg"
-              },
-              {
-                "view": "stem",
-                "author": "Biswarup Ganguly",
-                "licence": "CC BY 3.0",
-                "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
-                "source": "https://commons.wikimedia.org/wiki/File:Mango_Plant_6509.JPG"
+                "author": "abhiriksh",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Mango_plant_at_Chinawal.jpg"
               },
               {
                 "view": "thumb",
+                "author": "abhiriksh",
+                "licence": "CC BY-SA 3.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+                "source": "https://commons.wikimedia.org/wiki/File:Mango_plant_at_Chinawal.jpg"
+              },
+              {
+                "view": "stem",
                 "author": "Tangopaso",
                 "licence": "Public domain",
                 "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
-                "source": "https://commons.wikimedia.org/wiki/File:Mango_indica_seedling_D150722.jpg"
+                "source": "https://commons.wikimedia.org/wiki/File:Mango_indica_seedling_D150418.jpg"
               }
             ],
             "plant": {
-              "src": "/images/inspection/module-2/c/f1f6631f.webp",
-              "small": "/images/inspection/module-2/c/f1f6631f-s.webp",
-              "w": 1168,
-              "h": 498,
+              "src": "/images/inspection/module-2/c/565f519f.webp",
+              "small": "/images/inspection/module-2/c/565f519f-s.webp",
+              "w": 877,
+              "h": 1024,
               "anchor": [
-                0.768,
-                0.999
+                0.55,
+                1
               ],
               "scale": 1,
               "flip": false
@@ -2566,15 +2557,15 @@
               "h": 1600
             },
             "stem": {
-              "src": "/images/inspection/module-2/c/bff8af22.webp",
-              "small": "/images/inspection/module-2/c/bff8af22-s.webp",
-              "w": 1200,
-              "h": 1600
+              "src": "/images/inspection/module-2/c/057d8c72.webp",
+              "small": "/images/inspection/module-2/c/057d8c72-s.webp",
+              "w": 1300,
+              "h": 1300
             },
             "thumb": {
-              "src": "/images/inspection/module-2/c/3ae49161.webp",
-              "w": 192,
-              "h": 192
+              "src": "/images/inspection/module-2/c/d3bf4158.webp",
+              "w": 256,
+              "h": 256
             }
           }
         }

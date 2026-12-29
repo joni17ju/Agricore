@@ -147,13 +147,11 @@ describe('Plant Clinic photos: placement and fallback', () => {
     assert.doesNotMatch(missing, /pc-plant__body|pc-leaf/);
   });
 
-  test('a close-up view without a photo shows "Photo not available"; with one, an image with its size and neutral alt text', () => {
-    const { ViewPhoto } = mods.art;
-    const h = mods.react.createElement;
-    assert.match(html(h(ViewPhoto, { photo: null, alt: 'x' })), /class="pc-photo-missing[^"]*" role="img" aria-label="Photo not available"/);
-    const out = html(h(ViewPhoto, { photo: { src: '/images/inspection/module-2/c/f6281ef4.webp', w: 1600, h: 1600 }, alt: "Stem and roots of the client's plant" }));
-    assert.match(out, /width="1600"/);
-    assert.match(out, /height="1600"/);
-    assert.match(out, /alt="Stem and roots of the client&#x27;s plant"/);
+  test('the shelf uses the same pot for every plant, with the pot in front of the plant and no box or light edge around it', () => {
+    const { PottedPlant } = mods.art;
+    const photo = { src: '/images/inspection/module-2/c/0c7a39be.webp', w: 1542, h: 1600, anchor: [0.33, 1], scale: 1 };
+    const out = html(mods.react.createElement(PottedPlant, { photo, shelf: true }));
+    assert.ok(out.indexOf('<image') < out.indexOf('#ef8b58'), 'the rim is drawn after (over) the plant');
+    assert.doesNotMatch(out, /feMorphology|pc-shelfphoto|<img/);
   });
 });

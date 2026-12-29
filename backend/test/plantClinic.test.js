@@ -163,7 +163,7 @@ describe('Plant Clinic attempts', () => {
     assert.ok(JSON.stringify(teacher.body).includes('Cercospora arachidicola'), 'instructors see the full mission');
   });
 
-  test('tools: the server gives each clue, repeats are free, the limit holds, and only for the owner', async () => {
+  test('tools: the server gives each clue, repeats are free, Stem & Roots never runs out, and only for the owner', async () => {
     const s = await start();
     const zoom = await tool(s.attemptId, 'p4', 'scope');
     assert.equal(zoom.status, 200);
@@ -171,14 +171,12 @@ describe('Plant Clinic attempts', () => {
     const r1 = await tool(s.attemptId, 'p1', 'stem');
     assert.equal(r1.status, 200);
     assert.equal(r1.body.visual, 'healthy');
-    assert.equal(r1.body.left.stem, L1.toolLimits.stem - 1);
+    assert.ok(!('stem' in r1.body.left), 'Stem & Roots has no uses to count down');
     const again = await tool(s.attemptId, 'p1', 'stem');
-    assert.equal(again.body.left.stem, L1.toolLimits.stem - 1, 'the same tool on the same plant is free');
+    assert.equal(again.status, 200, 'the same tool on the same plant again');
     const neutral = await tool(s.attemptId, 'p5', 'stem');
     assert.match(neutral.body.text, /Nothing unusual/);
-    const over = await tool(s.attemptId, 'p6', 'stem');
-    assert.equal(over.status, 409, 'the limit is enforced by the server');
-    assert.equal(over.body.code, 'tool_limit');
+    for (const p of L1.plants) assert.equal((await tool(s.attemptId, p.id, 'stem')).status, 200, `Stem & Roots works on ${p.id} (every plant of the level)`);
     assert.equal((await tool(s.attemptId, 'p1', 'microscope')).status, 400, 'the microscope is not in level 1');
     for (const old of ['smell', 'touch', 'compare', 'roots', 'underside']) assert.equal((await tool(s.attemptId, 'p1', old)).status, 400, `${old} is no longer a tool`);
     assert.equal((await tool(s.attemptId, 'nope', 'notes')).status, 400);

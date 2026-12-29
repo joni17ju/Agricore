@@ -138,7 +138,7 @@ It exits with code 1 if anything fails.
 | Tool | What it shows | Limit |
 |---|---|---|
 | Closer Inspection (Zoom) | A real leaf photo in the zoom viewer (1× to 4×), to observe only. Drag to move, pinch, wheel, the + and - buttons, Reset or a double tap to zoom. The observation card under the photo ("Bean A · Leaf: ...") gives the clue to pin with Add to journal. | None |
-| Stem & Roots | The cut stem and the roots (galls, brown strands, ooze, dry roots) | Per level (`toolLimits.stem`) |
+| Stem & Roots | A real photo of the stem and roots of the same kind of plant, in the round examination glass, with the same zoom as the leaf | None (its uses still count for `toolPar`) |
 | Microscope | A micrograph view (from Level 3) | Per level (`toolLimits.microscope`) |
 | Field Notes | The field history: weather, spread, variety, what the farmer did | None |
 

@@ -127,14 +127,14 @@ export function buildClinicTour({ level, data, mode }) {
       wait: { prompt: 'Tap the practice tomato on the shelf.', done: (c) => c.selected === PRACTICE_ID, showMe: (c) => c.pick(PRACTICE_ID) },
     },
     { id: 'stage', target: 'stage', title: 'The examination table', text: 'The plant you pick goes on this round table, nice and big, so you can examine it.' },
-    { id: 'tools', target: 'tools', before: () => document.querySelector('[data-tour="tools"]')?.scrollIntoView({ block: 'center' }), title: 'Your tools', text: 'Five tools, each showing a different kind of clue. The dots show how many uses are left in the level, so choose tools that fit the problem. (Practice uses are free.)' },
+    { id: 'tools', target: 'tools', before: () => document.querySelector('[data-tour="tools"]')?.scrollIntoView({ block: 'center' }), title: 'Your tools', text: 'Five tools, each showing a different kind of clue. Choose the tools that fit the problem. Dots on a tool show how many uses are left; a tool with no dots never runs out. (Practice uses are free.)' },
     {
       id: 'scope', target: 'tool-scope', title: 'Closer Inspection', text: 'The zoom scope shows a real leaf photo. Drag it, and zoom from 1× up to 4×. Some symptoms are too small to see until you zoom in, so a leaf can look healthy at first. It has no limit.',
       wait: { prompt: 'Press Zoom (Closer Inspection).', done: (c) => c.tool === 'scope' && c.selected === PRACTICE_ID, showMe: (c) => c.useTool('scope') },
     },
     { id: 'look', target: 'scope', title: 'Look closely', text: 'Drag the leaf and zoom in to look at it closely. You do not tap anything on the leaf: what to notice is written on the observation card. Pin it with "Add to journal".' },
     {
-      id: 'stem', target: 'tool-stem', title: 'Stem & Roots', text: 'Cut the stem and lift the plant: brown streaks inside or milky ooze point to a wilt, galls on the roots point to nematodes, dry soil points to water stress.',
+      id: 'stem', target: 'tool-stem', title: 'Stem & Roots', text: 'Cut the stem and lift the plant: brown streaks inside or milky ooze point to a wilt, galls on the roots point to nematodes, dry soil points to water stress. Zoom in on the photo to see more. It has no limit.',
       wait: { prompt: 'Open Stem & Roots.', done: (c) => c.tool === 'stem', showMe: (c) => c.useTool('stem') },
     },
     { id: 'microscope', target: 'tool-microscope', since: 3, when: () => has(data, 'microscope'), title: 'Microscope', text: 'New tool! The microscope shows the pathogen itself: fungal spores, bacteria streaming out, or nematodes. Viruses are too small to see, which is a clue too.' },
