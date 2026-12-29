@@ -64,6 +64,7 @@ describe('end-of-level buttons', () => {
 
   test('a failed level: Retry is primary and Next is disabled with the reason', () => {
     const end = levelEndActions(build([fail('a2'), pass('a1')]), 'm1', 'a2', false);
+    assert.equal(end.levelPassed, false, 'never passed: Retry level');
     assert.equal(end.primary, 'retry');
     assert.equal(end.next.enabled, false);
     assert.match(end.next.reason, /Score 70 or more to unlock level 3/);
@@ -72,6 +73,7 @@ describe('end-of-level buttons', () => {
 
   test('failing a replay of a level passed before keeps the next level open, as on the level map', () => {
     const end = levelEndActions(build([pass('a1'), fail('a1')]), 'm1', 'a1', false);
+    assert.equal(end.levelPassed, true, 'the level is still passed, so its button says Play again');
     assert.equal(end.primary, 'retry');
     assert.equal(end.next.enabled, true);
   });

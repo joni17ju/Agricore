@@ -42,7 +42,7 @@ describe('the Missions page', () => {
   test('one clear main button per card; cleared cards fold into a row; locked ones say why', () => {
     assert.equal(missionView(cleared), 'cleared');
     assert.equal(missionAction(cleared).label, 'Play again');
-    assert.equal(missionAction(playing).label, 'Play Level 2');
+    assert.equal(missionAction(playing).label, 'Continue: Level 2');
     assert.equal(missionAction(group(5, S.AVAILABLE, [level(1, S.AVAILABLE)])).label, 'Start');
     assert.equal(missionAction(locked), null);
     assert.deepEqual(lockReason(locked, all), { text: 'Finish all topics of Module 3 to unlock.', progress: '4 of 5 topics done', link: { label: 'Go to Module 3', to: '/student/modules/mod3' } });

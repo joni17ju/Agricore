@@ -4,6 +4,7 @@ import { PASSING_SCORE } from '../../../constants/rules.js';
 import Button from '../../common/Button.jsx';
 import Icon from '../../common/Icon.jsx';
 import { useHowtoSkip } from '../labelling/labelHooks.js';
+import { PLAY_AGAIN } from '../../../utils/playLabel.js';
 import IntroArt from './IntroArt.jsx';
 import './missionIntro.css';
 
@@ -34,6 +35,7 @@ function Expander({ label, count, children, id }) {
 export default function MissionIntro({
   intro, lessonTo = null, backTo = null, bestScore = null,
   onStart, startLabel = null, isStarting = false,
+  passed = false, // the student passed this level before: the button that starts it says "Play again"
   resume = null, // { label, onResume }
   onTutorial = null,
   settings = null, // the section's effective game settings (constants/gameSettings.js)
@@ -45,7 +47,7 @@ export default function MissionIntro({
   const facts = [...intro.facts, ...(bestScore !== null && bestScore !== undefined ? [{ icon: 'trophy', text: `Best ${bestScore}%` }] : [])];
   const primary = resume
     ? { label: resume.label, onClick: resume.onResume, icon: 'refresh' }
-    : { label: startLabel ?? intro.primaryLabel ?? 'Start', onClick: onStart, icon: 'play' };
+    : { label: passed ? PLAY_AGAIN : startLabel ?? intro.primaryLabel ?? 'Start', onClick: onStart, icon: passed ? 'refresh' : 'play' };
 
   return (
     <div className="mi">
@@ -163,7 +165,7 @@ export default function MissionIntro({
             </Button>
           </div>
           <div className="mi__more-actions">
-            {resume && <Button variant="secondary" icon="play" onClick={onStart} disabled={isStarting}>{startLabel ?? 'Start over'}</Button>}
+            {resume && <Button variant="secondary" icon="play" onClick={onStart} disabled={isStarting}>{passed ? PLAY_AGAIN : startLabel ?? 'Start over'}</Button>}
             {onTutorial && <Button variant="secondary" icon="help" onClick={onTutorial} disabled={isStarting}>How to play (tutorial)</Button>}
             {backTo && <Button variant="ghost" icon="arrow-left" to={backTo}>Back to module</Button>}
           </div>

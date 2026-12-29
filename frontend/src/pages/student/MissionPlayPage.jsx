@@ -513,7 +513,8 @@ function MissionPlayScreen() {
             backTo={mapPath}
             bestScore={bestScore}
             onStart={() => start()}
-            startLabel={savedRun?.clinic?.completed ? 'Retry level' : savedRun ? (LABELLING_GAMES.includes(gameType) || gameType === GAME_TYPES.PLANT_CLINIC || gameType === GAME_TYPES.PEST_ID ? 'Start again' : 'Start a new season') : null}
+            passed={Boolean(data.isPassed)}
+            startLabel={savedRun?.clinic?.completed && !data.isPassed ? 'Retry level' : savedRun ? (LABELLING_GAMES.includes(gameType) || gameType === GAME_TYPES.PLANT_CLINIC || gameType === GAME_TYPES.PEST_ID ? 'Start again' : 'Start a new season') : null}
             isStarting={isStarting}
             resume={savedRun ? {
               label: savedRun.clinic?.completed ? 'See my results' : gameType === GAME_TYPES.DRAG_AND_DROP || gameType === GAME_TYPES.PLANT_CLINIC || gameType === GAME_TYPES.PEST_ID ? 'Resume level' : gameType === GAME_TYPES.PHOTO_LABELLING ? `Resume (photo ${savedRun.week ?? 1})` : `Resume season (week ${savedRun.week ?? 1})`,

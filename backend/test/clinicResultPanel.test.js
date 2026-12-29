@@ -35,6 +35,8 @@ function journal({ wrong }) {
 // With wrong answers the second client's leaf was never looked at closely either.
 const record = (pages, wrong = false) => ({ uses: { scope: 2 }, seen: Object.fromEntries(Object.keys(pages).filter((id) => !wrong || id !== L1.requests[1].answer.plantId).map((id) => [`${id}:scope`, true])), hints: 0, pages });
 const levelEnd = (passed) => ({
+  passed,
+  levelPassed: passed,
   primary: passed ? 'next' : 'retry',
   next: { label: 'Next level: Who Is the Culprit?', enabled: passed, to: '/student/missions/next/play', reason: passed ? null : 'Score 70 or more to unlock level 2.' },
   secondary: { label: 'Back to module missions', to: '/student/modules/m2' },
@@ -103,7 +105,7 @@ describe('Plant Clinic result panel', () => {
     assert.ok(/Great diagnosing|Good diagnosing/.test(html), 'feedback for a passed level');
     assert.equal(count(html, /class="lab-actions__row"/g), 1, 'one row of buttons');
     assert.equal(count(html, /data-result-panel/g), 1, 'one panel');
-    for (const label of ['Review my journal', 'Next level: Who Is the Culprit?', 'Retry level', 'Back to module missions']) assert.ok(html.includes(label), label);
+    for (const label of ['Review my journal', 'Next level: Who Is the Culprit?', 'Play again', 'Back to module missions']) assert.ok(html.includes(label), label);
     // The end-of-level summary shows the leaf photos of the pages that were all right.
     const rightLeaves = rows.filter((r) => r.fields.every((f) => f.right) && r.photos?.leaf?.src);
     assert.ok(rightLeaves.length > 0, 'some pages were all right');

@@ -13,6 +13,7 @@ import Icon from '../../components/common/Icon.jsx';
 import { ProgressBar } from '../../components/common/Progress.jsx';
 import { StatePill, TopicCard, gameIcon, moduleCoverSrc, moduleDescription } from '../../components/student/CourseMap.jsx';
 import { CoverCreditButton } from '../../components/student/CoverCredits.jsx';
+import { playLabel } from '../../utils/playLabel.js';
 
 export default function ModuleDetailPage() {
   const { moduleId } = useParams();
@@ -101,8 +102,8 @@ export default function ModuleDetailPage() {
             )}
           </div>
           {entry.mission.isUnlocked && (
-            <Button icon="target" to={`/student/modules/${module._id}/mission`}>
-              {entry.mission.state === LESSON_STATE.COMPLETED ? 'Review the levels' : 'Open mission'}
+            <Button icon={entry.mission.state === LESSON_STATE.COMPLETED ? 'refresh' : 'play'} to={`/student/modules/${module._id}/mission`}>
+              {playLabel({ passed: entry.mission.state === LESSON_STATE.COMPLETED, started: entry.mission.levels.some((l) => l.isPassed || l.isAttempted) })}
             </Button>
           )}
         </section>

@@ -12,6 +12,7 @@ import { ErrorState, LoadingState, PageHeader } from '../../components/common/Di
 import Icon from '../../components/common/Icon.jsx';
 import { ProgressBar } from '../../components/common/Progress.jsx';
 import { StatePill, gameIcon } from '../../components/student/CourseMap.jsx';
+import { PLAY_AGAIN, levelLabel, playLabel } from '../../utils/playLabel.js';
 
 /** One level on the map: a numbered stop that opens the level when it is unlocked. */
 function LevelStop({ level, module, index }) {
@@ -29,8 +30,13 @@ function LevelStop({ level, module, index }) {
           {GAME_TYPE_INFO[type]?.label ?? type} · {level.lesson.title}
         </small>
       </span>
-      <span className="level-stop__score">
-        {level.bestScore !== null ? `${level.bestScore}%` : locked ? '' : `+${level.mission.maxXP} XP`}
+      <span className="level-stop__end">
+        <span className="level-stop__score">
+          {level.bestScore !== null ? `${level.bestScore}%` : locked ? '' : `+${level.mission.maxXP} XP`}
+        </span>
+        <span className={`level-stop__play ${locked ? 'is-locked' : level.isPassed ? 'is-again' : ''}`}>
+          {!locked && <Icon name={level.isPassed ? 'refresh' : 'play'} size={14} />} {levelLabel(level)}
+        </span>
       </span>
     </>
   );
@@ -43,7 +49,7 @@ function LevelStop({ level, module, index }) {
         <Link
           to={`/student/missions/${level.mission._id}/play`}
           className={className}
-          aria-label={`Level ${level.position}: ${level.mission.scenarioData?.title ?? ''}${level.isPassed ? `, passed${level.bestScore !== null ? `, best ${level.bestScore}%` : ''}` : ', play'}`}
+          aria-label={`Level ${level.position}: ${level.mission.scenarioData?.title ?? ''}${level.isPassed ? `, passed${level.bestScore !== null ? `, best ${level.bestScore}%` : ''}` : ''}, ${levelLabel(level)}`}
         >
           {body}
         </Link>
@@ -82,6 +88,8 @@ export default function ModuleMissionPage() {
   const shownType = pestGame ? GAME_TYPES.PEST_ID : mission.mainGameType;
   const info = GAME_TYPE_INFO[shownType];
   const next = gated ? null : mission.levels.find((level) => !level.isPassed && level.state !== LESSON_STATE.LOCKED);
+  // Every level passed: the big button plays the first level again.
+  const replay = !gated && !next && mission.levels.length > 0 && mission.levels.every((level) => level.isPassed) ? mission.levels[0] : null;
   const unfinished = entry.lessons.filter((lesson) => lesson.state !== LESSON_STATE.COMPLETED);
 
   return (
@@ -114,13 +122,14 @@ export default function ModuleMissionPage() {
         </div>
         <ProgressBar value={mission.progressPercent} size="md" label={`${mission.passedLevels} of ${mission.totalLevels} levels passed`} />
         <p>{info?.shortDescription}</p>
-        {(next || pestGame) && (
+        {(next || replay || pestGame) && (
           <div className="mission-hero__actions">
             {next && (
               <Button size="lg" icon="play" to={`/student/missions/${next.mission._id}/play`}>
-                {mission.passedLevels ? 'Continue' : 'Start'}: Level {next.position}
+                {playLabel({ started: mission.passedLevels > 0 || next.isAttempted })}: Level {next.position}
               </Button>
             )}
+            {replay && <Button size="lg" icon="refresh" to={`/student/missions/${replay.mission._id}/play`}>{PLAY_AGAIN}: Level {replay.position}</Button>}
             {pestGame && <Button variant="secondary" icon="book" to="/student/pest-dex">Pest Dex</Button>}
           </div>
         )}

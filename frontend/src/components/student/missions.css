@@ -31,7 +31,7 @@
 .mcard__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .mchip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 var(--space-3); border-radius: var(--radius-full); background: var(--green-50); color: var(--green-800); font-size: 0.875rem; font-weight: 600; }
 .mchip--gold { background: var(--gold-100, #fff4d6); color: var(--gold-800, #7a5200); }
-.mcard__action, .mcard__go, .mcard__toggle { min-height: 44px; }
+.mcard__action, .mcard__go, .mcard__toggle, .mcard__again { min-height: 44px; }
 .mcard__lock { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .mcard__reason { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: var(--text-sm); }
 
@@ -71,7 +71,8 @@
   .mnext { flex-wrap: wrap; }
   .mnext__play { width: 100%; }
   .mcard { padding: var(--space-4); }
-  .mcard__foot > .btn, .mcard__lock, .mcard__lock .btn, .mcard--row .mcard__toggle { width: 100%; }
+  .mcard__foot > .btn, .mcard__lock, .mcard__lock .btn { width: 100%; }
+  .mcard--row .mcard__toggle, .mcard--row .mcard__again { flex: 1 1 8rem; }
   .mcard__desc { white-space: normal; }
 }
 /* Phones: the two counts on their own lines, no dangling separator. */

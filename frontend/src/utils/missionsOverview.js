@@ -1,4 +1,5 @@
 import { LESSON_STATE } from '../constants/rules.js';
+import { PLAY_AGAIN } from './playLabel.js';
 
 /*
  * The Missions page, worked out from the same curriculum data as before (one mission per
@@ -53,11 +54,11 @@ export function missionView(group) {
 export function missionAction(group) {
   const view = missionView(group);
   if (view === 'locked') return null;
-  if (view === 'cleared') return { label: 'Play again', to: missionPath(group) };
+  if (view === 'cleared') return { label: PLAY_AGAIN, icon: 'refresh', to: missionPath(group) };
   const level = currentLevel(group);
-  if (!level) return { label: 'Review levels', to: missionPath(group) };
+  if (!level) return { label: 'See the levels', icon: 'target', to: missionPath(group) };
   const started = group.mission.levels.some((l) => l.isPassed || l.isAttempted);
-  return { label: started ? `Play Level ${level.position}` : 'Start', to: playPath(level) };
+  return { label: started ? `Continue: Level ${level.position}` : 'Start', icon: 'play', to: playPath(level) };
 }
 
 /** Each level node on the path: done (a check), current (a ring), open or locked (a lock). */

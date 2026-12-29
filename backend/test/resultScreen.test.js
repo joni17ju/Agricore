@@ -1,7 +1,7 @@
 /**
  * The mission result screen, rendered for real (the React component, compiled
  * with the frontend's own bundler and rendered to HTML on the server) for
- * every game type: each end-of-level action (Next level, Retry level, Back to
+ * every game type: each end-of-level action (Next level, Retry level or Play again, Back to
  * module missions, Finish module, Continue to Module N) appears exactly once,
  * right under the score, and the headings and XP summary are not repeated.
  */
@@ -83,7 +83,7 @@ const GAMES = {
 };
 
 const count = (html, text) => html.split(text).length - 1;
-const ACTIONS = ['Next level: Protect the Harvest', 'Retry level', 'aria-label="Back to module missions"', 'Finish module', 'Continue to Module 2: Plant Pathology'];
+const ACTIONS = ['Next level: Protect the Harvest', 'Retry level', 'Play again', 'aria-label="Back to module missions"', 'Finish module', 'Continue to Module 2: Plant Pathology'];
 
 describe('the result screen of every game type', () => {
   for (const [gameType, game] of Object.entries(GAMES)) {
@@ -97,9 +97,9 @@ describe('the result screen of every game type', () => {
           onRetry: () => {},
         });
         const want = {
-          pass: { 'Next level: Protect the Harvest': 1, 'Retry level': 1, 'aria-label="Back to module missions"': 1, 'Finish module': 0, 'Continue to Module 2: Plant Pathology': 0 },
-          fail: { 'Next level: Protect the Harvest': 1, 'Retry level': 1, 'aria-label="Back to module missions"': 1, 'Finish module': 0, 'Continue to Module 2: Plant Pathology': 0 },
-          last: { 'Next level: Protect the Harvest': 0, 'Retry level': 1, 'aria-label="Back to module missions"': 1, 'Finish module': 1, 'Continue to Module 2: Plant Pathology': 1 },
+          pass: { 'Next level: Protect the Harvest': 1, 'Retry level': 0, 'Play again': 1, 'aria-label="Back to module missions"': 1, 'Finish module': 0, 'Continue to Module 2: Plant Pathology': 0 },
+          fail: { 'Next level: Protect the Harvest': 1, 'Retry level': 1, 'Play again': 0, 'aria-label="Back to module missions"': 1, 'Finish module': 0, 'Continue to Module 2: Plant Pathology': 0 },
+          last: { 'Next level: Protect the Harvest': 0, 'Retry level': 0, 'Play again': 1, 'aria-label="Back to module missions"': 1, 'Finish module': 1, 'Continue to Module 2: Plant Pathology': 1 },
         }[kind];
         for (const a of ACTIONS) assert.equal(count(html, a), want[a], `${gameType} ${kind}: "${a}"`);
         assert.equal(count(html, 'class="lab-actions '), 1, `${gameType} ${kind}: one action row`);

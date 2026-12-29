@@ -373,6 +373,8 @@ export function levelEndActions(curriculum, moduleId, missionId, isPassed) {
     mapPath,
     moduleCleared: Boolean(entry.isCleared),
     primary: passed ? (isLast ? 'finish' : 'next') : 'retry',
+    // Passed now or on an earlier try: the replay button says "Play again".
+    levelPassed: passed || Boolean(level.isPassed),
     next: null,
     finish: null,
     continueModule: null,

@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../../common/Icon.jsx';
+import { PLAY_AGAIN } from '../../../utils/playLabel.js';
 import './levelActions.css';
 
 /**
@@ -11,7 +12,7 @@ import './levelActions.css';
  *   - not passed: "Retry level" (primary); "Next level" disabled with the reason;
  *   - passed, last level: "Finish module", then "Continue to Module N" when the
  *     next module is open, or "Back to modules" with what is still needed;
- *   - always: "Retry level", "See results" (when given) and "Back to module missions";
+ *   - always: "Play again" once the level is passed ("Retry level" before that), "See results" (when given) and "Back to module missions";
  *   - "Review my journal" first, when given (the Plant Clinic result panel).
  */
 export default function LevelActions({ result, onRetry, isRetrying = false, onSeeResults = null, onReviewJournal = null, className = '' }) {
@@ -56,7 +57,7 @@ export default function LevelActions({ result, onRetry, isRetrying = false, onSe
           </button>
         )}
         <button type="button" className={`lab-act lab-act--retry ${end.primary === 'retry' ? 'is-primary' : ''}`} style={end.primary === 'retry' ? { order: -1 } : undefined} onClick={onRetry} disabled={isRetrying} aria-busy={isRetrying || undefined}>
-          <Icon name="refresh" size={18} /> {isRetrying ? 'Starting…' : 'Retry level'}
+          <Icon name="refresh" size={18} /> {isRetrying ? 'Starting…' : ((end.levelPassed ?? end.passed) ? PLAY_AGAIN : 'Retry level')}
         </button>
         {onSeeResults && (
           <button type="button" className="lab-act" onClick={onSeeResults}>

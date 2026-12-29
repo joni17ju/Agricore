@@ -62,6 +62,7 @@ function MissionCard({ group, groups, index }) {
         </span>
         <span className="mcard__cleared"><Icon name="check-circle" size={16} /> Cleared</span>
         {bestScore(group) !== null && <span className="mchip mchip--gold"><Icon name="star" size={14} /> Best {bestScore(group)}%</span>}
+        <Button size="sm" icon={action.icon} to={action.to} className="mcard__again" aria-label={`${action.label}: ${group.mission.title}`}>{action.label}</Button>
         <Button variant="secondary" size="sm" className="mcard__toggle" iconRight="chevron-down" aria-expanded={false} onClick={() => setOpen(true)}>Show levels</Button>
       </section>
     );
@@ -89,7 +90,7 @@ function MissionCard({ group, groups, index }) {
             {lock.link && <Button variant="secondary" size="sm" to={lock.link.to} className="mcard__go">{lock.link.label}</Button>}
           </span>
         ) : action && (
-          <Button icon={action.label.startsWith('Play') || action.label === 'Start' ? 'play' : 'target'} to={action.to} className="mcard__action">{action.label}</Button>
+          <Button icon={action.icon} to={action.to} className="mcard__action">{action.label}</Button>
         )}
       </div>
     </section>
