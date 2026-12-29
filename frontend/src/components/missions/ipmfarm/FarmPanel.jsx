@@ -237,7 +237,7 @@ function ScoutingReport({ game, plotId, onSelectPlot }) {
       {focus && (
         <section className="ipm-report__focus" data-tour="report">
           {!seen ? (
-            <p className="ipm-note"><Icon name="search" size={14} /> Not scouted yet. Choose <strong>Scout</strong> and tap this plot ({c}{SCOUT_COST}).</p>
+            <p className="ipm-note"><Icon name="search" size={14} /> <span>Not scouted yet. Choose <strong>Scout</strong> and tap this plot ({c}{SCOUT_COST}).</span></p>
           ) : (
             <>
               <p className="ipm-report__meta">

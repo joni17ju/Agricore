@@ -526,7 +526,7 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
               {phase === 'outcome' && lineDone && (
                 <div className="sg-why">
                   <p><strong>Why?</strong> {scenario.explanation}</p>
-                  {!isGood && best && <p className="sg-tip"><Icon name="lightbulb" size={16} /> Next time, try: <strong>{best.title}</strong>.</p>}
+                  {!isGood && best && <p className="sg-tip"><Icon name="lightbulb" size={16} /> <span>Next time, try: <strong>{best.title}</strong>.</span></p>}
                   <button type="button" className="sg-next is-primary" data-own-sound onClick={nextScenario}>
                     {index < scenarios.length - 1 ? 'Next situation' : 'See my summary'} <Icon name="arrow-right" size={18} />
                   </button>

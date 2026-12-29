@@ -9584,6 +9584,31 @@
       ],
       "singlePlant": true,
       "rootsVisible": true
+    },
+    "cecd229e": {
+      "name": "leaf-practice",
+      "kind": "leaf",
+      "practice": true,
+      "width": 1600,
+      "height": 1600,
+      "source": {
+        "title": "File:Early blight on tomato leaves (7871930010).jpg",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+        "artist": "Dwight Sipler",
+        "page": "https://commons.wikimedia.org/wiki/File:Early_blight_on_tomato_leaves_(7871930010).jpg"
+      },
+      "credit": {
+        "view": "leaf",
+        "author": "Dwight Sipler",
+        "licence": "CC BY 2.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Early_blight_on_tomato_leaves_(7871930010).jpg"
+      },
+      "usedBy": [
+        "the practice tomato of the tutorial"
+      ],
+      "crop": "square around the ringed spot, 1760 px of the 3872 px original"
     }
   },
   "retired": [

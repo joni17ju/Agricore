@@ -17,7 +17,7 @@
 .photo-info--on { position: absolute; right: 2px; bottom: 2px; z-index: 3; }
 
 /* Where the (i) sits in each place that shows photos. */
-.lesson-figcard__info, .lesson-figure__info, .qk-picture__info, .lab-review__info, .pid-lens-info { align-self: flex-end; justify-self: end; margin: -6px -6px -10px auto; }
+.lesson-figcard__info, .lesson-figure__info, .qk-picture__info, .lab-review__info { align-self: flex-end; justify-self: end; margin: -6px -6px -10px auto; }
 .lesson-figure__info { display: flex; width: max-content; }
 .lab-photo__info { position: absolute; right: 2px; bottom: 2px; z-index: 2; }
 .lab-photo__info[style] { transform: translate(-100%, -100%); }

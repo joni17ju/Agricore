@@ -26,7 +26,7 @@
 .mcard__text { display: grid; gap: 2px; flex: 1; min-width: 0; }
 .mcard__label { color: var(--green-800); font-size: 0.875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .mcard__title { margin: 0; font-size: var(--text-lg); line-height: 1.3; overflow-wrap: anywhere; }
-.mcard__desc { color: var(--text-muted); font-size: var(--text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mcard__desc { color: var(--text-muted); font-size: var(--text-sm); }
 .mcard__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
 .mcard__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .mchip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 var(--space-3); border-radius: var(--radius-full); background: var(--green-50); color: var(--green-800); font-size: 0.875rem; font-weight: 600; }
@@ -57,7 +57,7 @@
 .mpath__level.is-done .mpath__node { border-color: var(--green-600); background: var(--green-600); color: var(--white); }
 .mpath__level.is-current .mpath__node { border-color: var(--green-700); color: var(--green-800); box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25); animation: mpath-pulse 2.4s ease-in-out infinite; }
 .mpath__level.is-locked .mpath__node { background: var(--gray-100, #f1f2f0); color: var(--text-subtle); }
-.mpath__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; color: var(--text-body); font-size: 0.875rem; line-height: 1.3; }
+.mpath__name { color: var(--text-body); font-size: 0.875rem; line-height: 1.3; }
 .mpath__level.is-current .mpath__name { color: var(--green-800); font-weight: 700; }
 .mpath__level.is-locked .mpath__name { color: var(--text-subtle); }
 @keyframes mpath-pulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25); } 50% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0.12); } }

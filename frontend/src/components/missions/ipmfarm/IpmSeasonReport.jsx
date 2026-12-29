@@ -18,7 +18,8 @@ const KINDS = [
  * weeks, the actions taken, as stacked bars. Two charts, one shared week axis.
  */
 function WeeklyChart({ weekly }) {
-  const W = 640;
+  // Drawn for the screen it is on, so its words stay readable on a phone.
+  const W = typeof window !== 'undefined' && window.innerWidth < 620 ? 330 : 640;
   const left = 34;
   const right = 10;
   const n = weekly.length;
@@ -69,7 +70,7 @@ function WeeklyChart({ weekly }) {
               <rect x={left + slot * i} y={barTop} width={slot} height={barH} fill="transparent">
                 <title>{`Week ${w.week}: ${total ? KINDS.filter((k) => w.acts[k.key]).map((k) => `${w.acts[k.key]} ${k.label.toLowerCase()}`).join(', ') : 'no actions'}`}</title>
               </rect>
-              <text x={x(i)} y={barTop + barH + 14} textAnchor="middle" className="pop-chart__label">W{w.week}</text>
+              {(slot >= 34 || i % 2 === 0) && <text x={x(i)} y={barTop + barH + 16} textAnchor="middle" className="pop-chart__label">W{w.week}</text>}
             </g>
           );
         })}

@@ -137,12 +137,13 @@ img.sc-layer { object-fit: cover; object-position: center bottom; }
   background: #fffdf4;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
 }
-.sg-slider { display: grid; grid-template-columns: 72px 1fr 40px; align-items: center; gap: 6px; font-weight: 700; font-size: 0.9rem; min-height: 36px; }
+.sg-slider { display: grid; grid-template-columns: 72px 1fr 40px; align-items: center; gap: 6px; font-weight: 700; font-size: 0.9rem; min-height: 44px; }
+.sg-slider input { height: 44px; }
 .sg-slider input { width: 100%; accent-color: var(--sg-green); }
 .sg-slider output { font-variant-numeric: tabular-nums; text-align: right; font-size: 0.875rem; }
-.sg-switch { display: flex; align-items: center; gap: 8px; min-height: 40px; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+.sg-switch { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
 .sg-switch input { width: 20px; height: 20px; accent-color: var(--sg-green); }
-.sg-link { justify-self: start; min-height: 36px; padding: 0; border: 0; background: none; color: var(--sg-green); font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.sg-link { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--sg-green); font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
 .sg-credits { padding: 8px; border-radius: 10px; background: #f1f5ec; font-size: 0.875rem; }
 .sg-credits header { display: flex; align-items: center; justify-content: space-between; }
 .sg-credits ul { margin: 6px 0 0; padding-left: 1rem; }
@@ -218,7 +219,7 @@ img.sc-layer { object-fit: cover; object-position: center bottom; }
 .sg-next.is-primary { background: linear-gradient(180deg, #45c06f, var(--sg-green)); color: #fff; box-shadow: 0 4px 0 #0e3d1f; }
 .sg-why { clear: both; margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: #f3f8ef; font-size: 0.98rem; line-height: 1.4; animation: sg-bubble-in 300ms ease both; overflow: hidden; }
 .sg-why p { margin: 0 0 4px; }
-.sg-tip { display: flex; align-items: center; gap: 6px; color: #5a4200; }
+.sg-tip { display: flex; align-items: flex-start; gap: 6px; color: #5a4200; }
 .sg-xp { position: absolute; top: -18px; right: 18px; padding: 4px 12px; border: 3px solid var(--sg-ink); border-radius: 99px; background: var(--sg-gold); font-weight: 900; animation: sg-xp 1600ms cubic-bezier(.2, 1.4, .4, 1) both; }
 @keyframes sg-bubble-in { from { opacity: 0; transform: translateX(-50%) scale(0.92); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
 .sg-why { animation-name: sg-fade-in; }
@@ -292,16 +293,16 @@ img.sc-layer { object-fit: cover; object-position: center bottom; }
   background: var(--sg-gold);
   color: #111;
   font-family: 'Anton', 'Impact', 'Haettenschweiler', 'Arial Narrow Bold', 'Arial Narrow', sans-serif;
-  font-size: clamp(0.82rem, 1.5vw, 1.12rem);
+  font-size: clamp(0.875rem, 1.5vw, 1.12rem);
   line-height: 1.05;
   letter-spacing: 0.02em;
   text-align: center;
   text-transform: uppercase;
 }
-.dc__text { flex: 1 1 auto; margin: 6px 0 0; padding: 6px 8px; overflow: hidden; border: 3px solid #111; border-radius: 10px; background: #fff; color: #1b1b1b; font-size: clamp(0.8rem, 1.2vw, 0.95rem); font-weight: 600; line-height: 1.25; }
+.dc__text { flex: 1 1 auto; margin: 6px 0 0; padding: 6px 8px; overflow: hidden; border: 3px solid #111; border-radius: 10px; background: #fff; color: #1b1b1b; font-size: clamp(0.875rem, 1.2vw, 0.95rem); font-weight: 600; line-height: 1.25; }
 
 /* ── The final screen ── */
-.sg-final { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; padding: 70px 12px 12px; overflow-y: auto; }
+.sg-final { position: absolute; inset: 66px 0 0; z-index: 9; display: grid; place-items: center; padding: 66px 12px 12px; overflow-y: auto; }
 .sg-final__card { position: relative; width: min(560px, 100%); padding: 18px 20px 20px; border: 4px solid var(--sg-ink); border-radius: 22px; background: #fffdf4; text-align: center; box-shadow: 0 8px 0 rgba(42, 31, 23, 0.25); animation: sg-pop-in 420ms cubic-bezier(.2, 1.4, .4, 1); }
 .sg-final__guide { width: 110px; height: auto; margin: -70px auto 0; display: block; }
 .sg-final__card h2 { margin: 4px 0; font-family: 'Anton', 'Impact', sans-serif; font-weight: 400; font-size: 2rem; letter-spacing: 0.02em; }
@@ -347,15 +348,11 @@ img.sc-layer { object-fit: cover; object-position: center bottom; }
   .sg--deal .sg-cast, .sg--choose .sg-cast, .sg--outcome .sg-cast { opacity: 0; }
   .sg-cast { height: 70%; }
   .sg-actor { width: clamp(110px, 18vw, 170px); }
-  .dc { aspect-ratio: 5 / 6.6; }
-  .dc__text { font-size: 0.875rem; padding: 3px 5px; }
   .sg--outcome .sg-hand { display: none; }
   .sg-why { font-size: 0.88rem; }
   .sg-recap { top: 54px; padding: 4px 10px; }
-  .sg-recap p { font-size: 0.875rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .sg-recap p { font-size: 0.875rem; line-height: 1.3; }
   .sg-recap .ch-badge { display: none; }
-  .dc { aspect-ratio: 5 / 6.6; }
-  .dc__window { flex-basis: 36%; }
   .sg-hand__help { display: none; }
   .sg-confirm { bottom: auto; top: -54px; }
 }
@@ -380,14 +377,15 @@ img.sc-layer { object-fit: cover; object-position: center bottom; }
   .dc__icon { width: 62%; }
   .sg-hand__help { display: none; }
   .sg-confirm { bottom: calc(100% + 8px); }
-  .sg--choose .sg-recap p, .sg--deal .sg-recap p { font-size: 0.875rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .sg--choose .sg-recap p, .sg--deal .sg-recap p { font-size: 0.875rem; }
 }
 
 /* ═════════ Layers, from back to front (one scale, so nothing can cover the choice) ═════════ */
 .sg {
   --z-fx: 1; --z-light: 2; --z-cast: 10; --z-bubble: 20; --z-hud: 30; --z-hand: 40;
   --z-pick: 50; --z-banner: 55; --z-top: 56; --z-final: 60;
-  --card-w: clamp(110px, 17vw, 215px);
+  /* As wide as fits: the lifted card, its buttons and the situation must stay on the stage. */
+  --card-w: min(clamp(110px, 17vw, 215px), calc((var(--sg-fit, 640px) - 340px) / 1.61));
 }
 .sc { z-index: 0; }
 .fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: var(--z-fx); pointer-events: none; overflow: visible; }
@@ -408,16 +406,19 @@ img.sc-layer { object-fit: cover; object-position: center bottom; }
 .dc__window { background-color: #fff; }
 .dc__text { background-color: #fff; }
 .dc__face::after { content: ""; position: absolute; inset: 0; border-radius: 12px; background: #1b1b1b; opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
-/* While one card is lifted, the other two slide down and darken (an overlay, not transparency). */
-.sg-hand.has-selected .dc:not(.is-picked) { transform: translateY(calc(var(--card-w) * 0.62)) rotate(var(--rot)); }
+/* While one card is lifted, the other two wait under it as dark title strips. */
+.sg-hand.has-selected .dc:not(.is-picked) { transform: none; aspect-ratio: auto; height: 60px; }
+.sg-hand.has-selected .dc:not(.is-picked) .dc__text, .sg-hand.has-selected .dc:not(.is-picked) .dc__window { display: none; }
+.sg-hand.has-selected .dc:not(.is-picked) .dc__face { display: grid; place-items: center; grid-template: none; }
+.sg-hand.has-selected .dc:not(.is-picked) .dc__tab { margin: 0; align-self: center; justify-self: center; max-width: calc(100% - 24px); }
 .sg-hand.has-selected .dc:not(.is-picked) .dc__face::after { opacity: 0.32; }
-.sg-hand .dc.is-picked { visibility: hidden; }
+.sg-hand .dc.is-picked { display: none; }
 
 /* ── The lifted card, the Confirm button and "Pick a different card" ── */
 .sg-pick {
   position: absolute;
   left: 50%;
-  bottom: calc(max(28px, calc(env(safe-area-inset-bottom) + 18px)) + var(--card-w) * 0.62);
+  bottom: calc(max(28px, calc(env(safe-area-inset-bottom) + 18px)) + 70px);
   z-index: var(--z-pick);
   display: flex;
   flex-direction: column;
@@ -435,10 +436,34 @@ img.sc-layer { object-fit: cover; object-position: center bottom; }
 .sg-unpick:focus-visible { outline: 4px solid var(--sg-gold); outline-offset: 2px; }
 .sg-pick__tip { margin: 0; padding: 4px 12px; border: 2px solid var(--sg-ink); border-radius: 99px; background: #fff; font-weight: 800; font-size: 0.875rem; }
 @keyframes sg-lift { from { transform: translate(-50%, 60px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
-/* While a card is lifted the situation shrinks to one line (it comes back after). */
+/* While a card is lifted the situation gets smaller, but stays complete. */
 .sg-recap.is-compact { padding-block: 4px; }
-.sg-recap.is-compact p { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.9rem; }
+.sg-recap.is-compact p { font-size: 0.875rem; line-height: 1.35; }
 .sg-recap.is-compact .ch-badge { width: 28px; height: 28px; }
+.sg-recap__other { flex: none; }
+
+@media (min-width: 421px) and (max-width: 900px) and (orientation: portrait) {
+  .sg { --card-w: min(29vw, 215px); }
+  .dc { aspect-ratio: 5 / 7.4; }
+}
+
+/* Short screens (small laptops, phones held sideways): wide cards side by side, the picture on the left. */
+@media (max-height: 700px) and (min-width: 701px) {
+  .sg-hand { gap: 10px; width: min(1080px, calc(100% - 20px)); bottom: 14px; align-items: stretch; }
+  .sg .dc { flex: 1 1 0; width: auto; aspect-ratio: auto; height: clamp(146px, 27vh, 170px); }
+  .sg .dc.is-dealt { transform: none; }
+  .sg--choose .sg-hand .dc:hover, .sg--choose .sg-hand .dc:focus-visible { transform: translateY(-6px); }
+  .dc__face { display: grid; grid-template-columns: 27% 1fr; grid-template-rows: auto 1fr; column-gap: 6px; }
+  .dc__window { grid-row: 1 / 3; border-radius: 40% 10px 10px 40% / 50% 10px 10px 50%; }
+  .dc__icon { width: 66%; }
+  .dc__tab { align-self: start; justify-self: stretch; margin-top: 0; font-size: 0.95rem; }
+  .dc__text { margin-top: 4px; padding: 4px 7px; font-size: 0.875rem; line-height: 1.25; }
+  .sg-hand__help { display: none; }
+  .sg-hand.has-selected .dc:not(.is-picked) { height: 52px; }
+  .sg-pick { bottom: 78px; }
+  .sg-pick .dc--lifted { flex: none; width: min(420px, 44vw); aspect-ratio: auto; }
+}
+
 
 /* ── The decision effect ── */
 .sc { transition: transform 900ms cubic-bezier(.2, .9, .3, 1); transform-origin: 50% 80%; }
@@ -553,9 +578,17 @@ img.sc-layer { object-fit: cover; object-position: center bottom; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .sg { --card-w: clamp(96px, 14vw, 140px); }
-  .sg-hand.has-selected .dc:not(.is-picked) { transform: translateY(calc(var(--card-w) * 1.05)) rotate(var(--rot)); }
-  .sg-pick { flex-direction: row; align-items: flex-end; bottom: calc(14px + var(--card-w) * 0.32); }
-  .sg-pick .dc--lifted { width: var(--card-w); aspect-ratio: 5 / 6.6; }
+  .sg-hand.has-selected { visibility: hidden; }
+  .sg-final { inset: 56px 0 0; padding: 6px 12px; }
+  .sg-final__guide { display: none; }
+  .sg-final__card { padding: 8px 16px 10px; }
+  .sg-final__card h2 { margin: 0; font-size: 1.5rem; }
+  .sg-final__card p { margin: 0; }
+  .sg-summary { margin: 6px 0; gap: 4px; }
+  .sg-summary li { padding: 3px 10px; }
+  .sg-xp { top: 8px; right: 62px; }
+  .sg-pick { flex-direction: row; align-items: center; bottom: 14px; width: max-content; }
+  /* The picked card with its buttons beside it; the other two wait under the stage. */
   .sg-pick__actions { flex-direction: column; align-items: stretch; }
   .sg-pick__tip { display: none; }
   .sg--effect .sg-hand { display: none; }

@@ -19,7 +19,7 @@ const LESSONS = path.join(ROOT, 'frontend/public/images/lessons');
 
 describe('the lesson diagrams', () => {
   test('the files and the reader\'s list are the current drawings', () => {
-    for (const file of Object.keys(DIAGRAMS)) assert.equal(fs.readFileSync(path.join(LESSONS, svgPath(file)), 'utf8'), drawDiagram(file), file);
+    for (const file of Object.keys(DIAGRAMS)) assert.equal(fs.readFileSync(path.join(LESSONS, svgPath(file)), 'utf8').replace(/\r\n/g, '\n'), drawDiagram(file), file);
     assert.equal(fs.readFileSync(path.join(ROOT, 'frontend/src/data/lessonDiagrams.js'), 'utf8').replace(/\r\n/g, '\n'), manifest());
   });
 

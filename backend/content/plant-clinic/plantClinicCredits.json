@@ -242,6 +242,21 @@
       ]
     },
     {
+      "file": "/images/inspection/module-2/c/cecd229e.webp",
+      "view": "leaf",
+      "source": "https://commons.wikimedia.org/wiki/File:Early_blight_on_tomato_leaves_(7871930010).jpg",
+      "author": "Dwight Sipler",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "usedBy": [
+        {
+          "level": "tutorial",
+          "plant": "Practice tomato",
+          "symptom": "practice"
+        }
+      ]
+    },
+    {
       "file": "/images/inspection/module-2/c/d41e3146.webp",
       "view": "leaf",
       "source": "https://commons.wikimedia.org/wiki/File:Solanum_melongena_leaf_03_09_2012.jpg",

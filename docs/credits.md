@@ -83,6 +83,7 @@ New cut-outs for the shelf and a real photo of the stem and roots for every plan
 | 5 | Corn | stem and roots | 985d84fa.webp, 983x983 | Prop roots of maize J2.jpg | Jamain | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Prop_roots_of_maize_J2.jpg |
 | 5 | Mango | shelf plant (new cut-out) | 565f519f.webp, 877x1024 | Mango plant at Chinawal.jpg | abhiriksh | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Mango_plant_at_Chinawal.jpg |
 | 5 | Mango | stem and roots | 057d8c72.webp, 1300x1300 | Mango indica seedling D150418.jpg | Tangopaso | Public domain | https://commons.wikimedia.org/wiki/File:Mango_indica_seedling_D150418.jpg |
+| Tutorial | Practice tomato | leaf | cecd229e.webp | Early blight on tomato leaves (7871930010).jpg | Dwight Sipler | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Early_blight_on_tomato_leaves_(7871930010).jpg |
 
 ## Audit (2026-12-28, before the changes)
 
@@ -92,7 +93,7 @@ New cut-outs for the shelf and a real photo of the stem and roots for every plan
 | Lesson figures | 11 | 10 | 1 |
 | Bug Lab (Module 3) | 40 | 36 | 4 |
 | Weed labelling (Module 4) | 20 | 17 | 3 |
-| Plant Clinic (Module 2) | 80 | 64 | 16 |
+| Plant Clinic (Module 2) | 81 | 65 | 16 |
 
 ### Module covers
 
@@ -258,6 +259,7 @@ New cut-outs for the shelf and a real photo of the stem and roots for every plan
 | inspection/module-2/c/c7f48d23.webp | Plant Clinic stem: L3 Rice | Debdas Gain | https://commons.wikimedia.org/wiki/File:Oryza_sativa_(Asian_rice)-_Root.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
 | inspection/module-2/c/c8f67c73.webp | Plant Clinic stem: L1 Peanut | Deodandem (nodules), Alabama Extension (pods, CC0) | https://commons.wikimedia.org/wiki/File:Peanut_Nodules_2.jpg | CC BY-SA 4.0 | yes | KEEP CREDIT |
 | inspection/module-2/c/ca580511.webp | Plant Clinic thumb: L2 Rice | 余世文 | https://www.inaturalist.org/observations/275434427 | CC0 1.0 | no | NO CREDIT NEEDED |
+| inspection/module-2/c/cecd229e.webp | Plant Clinic leaf: the practice tomato of the tutorial | Dwight Sipler | https://commons.wikimedia.org/wiki/File:Early_blight_on_tomato_leaves_(7871930010).jpg | CC BY 2.0 | yes | KEEP CREDIT |
 | inspection/module-2/c/d3bf4158.webp | Plant Clinic thumb: L5 Mango | abhiriksh | https://commons.wikimedia.org/wiki/File:Mango_plant_at_Chinawal.jpg | CC BY-SA 3.0 | yes | KEEP CREDIT |
 | inspection/module-2/c/d41e3146.webp | Plant Clinic leaf: L4 Eggplant | Joydeep | https://commons.wikimedia.org/wiki/File:Solanum_melongena_leaf_03_09_2012.jpg | CC BY-SA 3.0 | yes | KEEP CREDIT |
 | inspection/module-2/c/d535727a.webp | Plant Clinic plant: L3 Corn | swords | https://www.inaturalist.org/observations/334914399 | CC0 1.0 | no | NO CREDIT NEEDED |

@@ -55,8 +55,18 @@ Started 2026-12-29. One line per acceptance item. A line is ticked only with evi
 - The old Level 5 corn root photo showed roots damaged by aluminium, but that plant is healthy. It was replaced by healthy prop roots.
 - No free photo of eggplant roots was on the photo sites. The two used come from an open access paper (CC BY 4.0). They are about 500 px, so the glass is smaller for them.
 - Peanut: one picture made of two real photos, the pods of a pulled up plant and the nodules on the roots.
-- On phones held sideways the shelf shows names only while a tool is open, and the zoom buttons stand beside the photo.
+- On phones held sideways the zoom buttons stand beside the photo. The shelf looks the same with or without a tool (changed in Unit 6, so a tool never moves the table).
 - The old photo files stay in the folder until the live levels are updated with scripts/update-plant-clinic-assets.js.
 - Play again (Unit 7): a level counts as passed when its best score is a pass, so the end screen of a failed replay also says Play again. Retry level stays only for a level that was never passed.
 - A cleared mission's Play again opens its level list, because the student picks which level to replay. The big button there starts Level 1.
 - A saved, unfinished try keeps its Resume button first, with Play again beside it.
+- One screen (Unit 6): the mission page is always exactly the height of the screen. While a level is played only panels inside the game scroll. The intro and the result are reading pages: they scroll inside the same frame, and their main button stays in view.
+- The tutorials are part of the levels: the practice tomato of the Plant Clinic has real photos too (its own leaf photo, and the Level 4 seedling for the pot and the roots), and in the Bug Lab tutorial the "What is it?" panel also stays away until the first part is found.
+- Another session pushed its own mission fit work first (docs/mission-fit.md). Its map view store, "Fit" button, 3D scene rule and check are kept. The farm layout and the page shell come from this task, because they also cover a phone held sideways.
+- Farm: Objectives, Challenges and Map key are three buttons and one list shows at a time. On phones the list opens over the map and the panel is a bottom sheet. The plot buttons say only the name, the health and the last scouting day.
+- Label levels on phones: when a round is lost, a box shows only the right label with a cross on its corner. The answers of the student are in "See results".
+- Bug Lab field defence on phones: the drawn plants are left out, so the pests, their names, the instructions and the cards fit together.
+- Plant Clinic journal: "Still needed" says the first missing item and how many more. A tap shows them all.
+- The small moving picture on a mission intro is left out of the 14 px rule: it is a picture of the game, not text to read.
+- "..." in the mission screens: none is left. The student menu, the lesson outline and file names in lists still shorten very long names (decorative, the full name is on the page itself).
+- The size of the photo may change by itself only when a round ends, never when a tool is pressed.

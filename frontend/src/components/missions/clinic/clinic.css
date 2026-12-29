@@ -70,7 +70,7 @@
 .mission-page--plant-clinic .mission-topbar { gap: 10px; }
 .mission-page--plant-clinic .mission-topbar__crumbs { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; }
 .mission-page--plant-clinic .mission-topbar__crumbs > * { flex: none; }
-.mission-page--plant-clinic .mission-topbar__crumbs > span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mission-page--plant-clinic .mission-topbar__crumbs > span { flex: 0 1 auto; min-width: 0; }
 .mission-page--plant-clinic .mission-topbar__crumbs > strong { flex: 0 1 auto; min-width: 0; }
 .mission-page--plant-clinic .mission-topbar__right { flex: none; gap: 10px; }
 .mission-page--plant-clinic .mission-topbar__logo { flex: none; justify-content: center; min-width: 44px; min-height: 44px; }
@@ -165,10 +165,6 @@
   text-align: center;
   overflow-wrap: normal;
   word-break: normal;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 .pc-badge { position: absolute; top: 2px; right: 4px; display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--pc-ink); border-radius: 50%; background: #fff; }
 .pc-badge.is-diagnosed { background: #7ad08c; }
@@ -606,6 +602,7 @@ button.pc-book__todo { min-height: 44px; }
 .pc[data-layout="landscape"] .pc-book__spread { grid-area: spread; min-height: 0; }
 .pc[data-layout="landscape"] .pc-book__foot { grid-area: foot; grid-template-columns: minmax(0, 1fr) auto; align-items: center; margin-top: 0; padding: 4px 6px; }
 .pc[data-layout="landscape"] .pc-book__nav { flex-wrap: nowrap; }
+.pc[data-layout="landscape"] .pc-book__foot:has(.pc-book__todo.is-open) { grid-template-columns: minmax(0, 1fr); }
 .pc[data-layout="landscape"] .pc-submit { flex: 0 1 auto; min-height: 44px; padding: 4px 10px; font-size: 0.9rem; }
 
 /* Phones (both ways): the shelves as one strip that scrolls sideways (on purpose). */
@@ -1005,13 +1002,7 @@ button.pc-book__todo { min-height: 44px; }
 
 
 /* ═════════ Phones, while the leaf is open in Closer Inspection ═════════ */
-/* The photo gets most of the screen: a smaller shelf strip, a short note, the zoom buttons over the photo. */
-.pc[data-layout="phone"][data-inspecting] .pc-shelves { padding: 4px 6px; }
-/* Only the name tags (still buttons) while the leaf is open: tap one to change plant. */
-.pc[data-layout="phone"][data-inspecting] .pc-shelfplant { flex: 0 0 auto; width: auto; min-height: 44px; padding: 0 2px; align-content: center; }
-.pc[data-layout="phone"][data-inspecting] .pc-shelfplant::before { display: none; }
-.pc[data-layout="phone"][data-inspecting] .pc-shelfplant .pc-plant { display: none; }
-.pc[data-layout="phone"][data-inspecting] .pc-shelfplant .pc-tag { margin-top: 0; white-space: nowrap; }
+/* The photo gets most of the screen: the shelf stays as it is, a short note, the zoom buttons over the photo. */
 .pc[data-layout="phone"][data-inspecting] .pc-tool { min-height: 50px; }
 .pc[data-layout="phone"][data-inspecting] .pc-stage { padding: 4px; }
 .pc[data-layout="phone"][data-inspecting] .pc-stage__grid { gap: 4px; }
@@ -1022,7 +1013,6 @@ button.pc-book__todo { min-height: 44px; }
 .pc[data-layout="phone"][data-inspecting] .pc-scope__ii .ii__bar { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); }
 .pc[data-layout="phone"][data-inspecting] .pc-scope__ii .ii__btn { box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
 .pc[data-layout="phone"][data-inspecting] .pc-scope__ii .ii__hint { bottom: 68px; }
-.pc[data-layout="phone"][data-inspecting] .pc-shelfplant .pc-badge.is-examined { display: none; }
 
 /* ═════════ Fun and easy: progress leaves, the friendly line, hint pulse, a small burst ═════════ */
 .pc-leafrow { display: inline-flex; gap: 1px; }
@@ -1066,26 +1056,44 @@ button.pc-book__todo { min-height: 44px; }
 /* Phones: the buttons stand under the round glass, so they never cover the roots; a longer note fits. */
 .pc[data-layout="phone"][data-inspecting] .pc-scope.is-roots .ii__bar { position: static; transform: none; }
 .pc[data-layout="phone"][data-inspecting] .pc-scope.is-roots .pc-scope__ii { gap: 4px; }
-.pc[data-layout="phone"][data-inspecting] .pc-note { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "head pin" "body body"; align-items: center; max-height: 164px; }
-.pc[data-layout="phone"][data-inspecting] .pc-pin { align-self: center; }
+.pc[data-layout="phone"] .pc-note:has(.pc-pin) { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "head pin" "body body"; align-items: center; }
+.pc[data-layout="phone"][data-inspecting] .pc-note { max-height: 164px; }
+.pc[data-layout="phone"] .pc-pin { align-self: center; }
 /* The leaf photo keeps about half of the screen; a long note scrolls inside its card. */
 .pc[data-layout="phone"][data-inspecting] .pc-stage__grid:has(.pc-scope:not(.is-roots)) .pc-note { max-height: 120px; }
-/* Phone held sideways: names only on the shelf, the pinned request waits behind the Requests button,
+/* Phone held sideways: the pinned request waits behind the Requests button,
    and the zoom buttons stand beside the photo. */
-.pc[data-layout="landscape"][data-inspecting] .pc-shelves { padding: 2px 6px; }
-.pc[data-layout="landscape"][data-inspecting] .pc-shelfplant { min-height: 44px; padding: 0 2px; align-content: center; }
-.pc[data-layout="landscape"][data-inspecting] .pc-shelfplant::before,
-.pc[data-layout="landscape"][data-inspecting] .pc-shelfplant .pc-plant,
-.pc[data-layout="landscape"][data-inspecting] .pc-shelfplant .pc-badge.is-examined,
+.pc[data-layout="landscape"] .pc-stage:has(.pc-pin) .pc-pinreq,
 .pc[data-layout="landscape"][data-inspecting] .pc-pinreq { display: none; }
-.pc[data-layout="landscape"][data-inspecting] .pc-shelfplant .pc-tag { margin-top: 0; white-space: nowrap; }
 .pc[data-layout="landscape"][data-inspecting] .pc-stage { padding: 4px; }
 .pc[data-layout="landscape"][data-inspecting] .pc-scope__ii { flex-direction: row; gap: 6px; }
 .pc[data-layout="landscape"][data-inspecting] .pc-scope__ii .ii__view { min-height: 0; height: 100%; }
 .pc[data-layout="landscape"][data-inspecting] .pc-scope__ii .ii__bar { flex-direction: column; justify-content: center; }
 .pc[data-layout="landscape"][data-inspecting] .pc-scope.is-roots .pc-scope__ii { justify-content: center; }
+.pc[data-layout="landscape"] .pc-note { grid-template-rows: auto minmax(0, 1fr) auto; align-self: stretch; }
 .pc[data-layout="landscape"][data-inspecting] .pc-note { grid-template-rows: auto minmax(0, 1fr) auto; padding: 4px 8px; }
 .pc-scope.is-roots .ii__zoom { top: 7%; right: 50%; transform: translateX(50%); }
 @media (max-height: 700px) { .pc-note-card.is-clamped:not(.is-expanded) .pc-note-card__rest { display: none; } .pc-side .pc-book__spread { min-height: 84px; } }
 .pc-scope__missing { position: absolute; inset: 0; }
 @media (prefers-reduced-motion: reduce) { .pc-leafphoto img, .pc-plantthumb { transition: none; } }
+/* Short screens: the plant's picture is small beside its name, so the page starts with the clues. */
+.pc[data-layout="landscape"] .pc-page__sketch { float: right; width: 48px; height: 48px; margin: 0 14px 4px 8px; }
+/* Short laptops: the journal under the requests gets one row at the top and one at the bottom, like on a phone held sideways. */
+@media (max-height: 700px) {
+  .pc-side .pc-page__sketch { float: right; width: 48px; height: 48px; margin: 0 14px 4px 8px; }
+  .pc-side .pc-book { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "tabs bar" "spread spread" "foot foot"; row-gap: 4px; }
+  .pc-side .pc-book__bar { grid-area: bar; padding: 0; }
+  .pc-side .pc-book__bar > :not(.pc-book__close, strong) { display: none; }
+  .pc-side .pc-book__tabs { grid-area: tabs; }
+  .pc-side .pc-book__spread { grid-area: spread; }
+  .pc-side .pc-book__foot { grid-area: foot; grid-template-columns: minmax(0, 1fr) auto; align-items: center; margin-top: 0; padding: 4px 6px; }
+  .pc-side .pc-book__foot:has(.pc-book__todo.is-open) { grid-template-columns: minmax(0, 1fr); }
+  .pc-side .pc-book__nav { flex-wrap: nowrap; }
+  .pc-side .pc-book__nav > .pc-iconbtn { min-width: 44px; min-height: 44px; }
+  .pc-side .pc-submit { flex: 0 1 auto; min-height: 44px; padding: 4px 10px; font-size: 0.875rem; }
+}
+/* Tablets: the numbers over their words, so no word leaves its tile. */
+@media (max-width: 1100px) and (min-width: 701px) {
+  .pcp-tile { grid-template-columns: 1fr; grid-template-areas: "n" "label"; justify-items: center; padding: 6px 4px; text-align: center; }
+  .pcp-tile__icon { display: none; }
+}

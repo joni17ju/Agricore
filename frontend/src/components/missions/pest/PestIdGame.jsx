@@ -276,7 +276,7 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
     const opens = !tour && id === specimen.id && Boolean(keyAt) && (onPhoto || unlocks);
     setJust({ title: f.title, text: f.text, free: f.free, cost: f.cost });
     if (opens) openAsk();
-    else if (onPhoto) setPop({ ...f, key: Date.now() });
+    else if (onPhoto) setPop({ ...f, on: id, key: Date.now() });
     if (!f.again) {
       // A Field Card slot lights up: a small animation and a chime (the question it was locking opens by itself).
       if (!had && slots.includes(f.cat)) {
@@ -429,7 +429,10 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
     compact,
     selectDemo: () => { setSelected(DEMO_ID); setView('lab'); },
     closeSheets: () => setSheet(null),
-    openSection: (name) => openSection(name),
+    openSection: (name) => {
+      if (name === 'key') setTour((t) => (t && !t.panel ? { ...t, panel: true } : t));
+      openSection(name);
+    },
     demoFound: () => Object.keys(lab[DEMO_ID]?.found ?? {}).length,
     revealDemo: (pid) => { setSelected(DEMO_ID); window.setTimeout(() => reveal(pid), 30); },
     demoKeySteps: () => (lab[DEMO_ID]?.key?.path ?? []).length,
@@ -548,7 +551,7 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
               <Icon name="list-ordered" size={18} /> {namePending ? 'Name the pest' : 'Answer question'}
             </button>
           )}
-          {pop && view === 'lab' && (
+          {pop && pop.on === specimen?.id && view === 'lab' && (
             <div key={pop.key} className="pid-pop" role="status">
               <Icon name="sparkles" size={18} />
               <span><b>{pop.title}</b> {pop.text}<small>{pop.free ? ' Added to your Field Card.' : ` Added to your Field Card (−${pop.cost}).`}</small></span>
@@ -586,7 +589,7 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
 
       {!compact && (
         <aside className="pid-side" aria-label="Field Card, key and defence">
-          {(showKey || tour) && <div data-sec="key"><Section id="key" title={keyTitle(viewData)} icon="list-ordered" open={openSec.key} onToggle={() => setOpenSec((o) => ({ ...o, key: !o.key }))} tour="sec-key">{keyPanel}</Section></div>}
+          {(showKey || tour?.panel) && <div data-sec="key"><Section id="key" title={keyTitle(viewData)} icon="list-ordered" open={openSec.key} onToggle={() => setOpenSec((o) => ({ ...o, key: !o.key }))} tour="sec-key">{keyPanel}</Section></div>}
           <div data-sec="card"><Section id="card" title="Field Card" icon="clipboard" open={openSec.card} onToggle={() => setOpenSec((o) => ({ ...o, card: !o.card }))} badge={<span className="pid-count">{Object.keys(st.found ?? {}).length}</span>} tour="sec-card">{cardPanel}</Section></div>
           {hasDefend && <div data-sec="defend"><Section id="defend" title="Field defence" icon="shield" open={openSec.defend} onToggle={() => setOpenSec((o) => ({ ...o, defend: !o.defend }))} tour="sec-defend">{defendPanel}</Section></div>}
         </aside>
@@ -595,7 +598,7 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
       {compact && (
         <nav className="pid-dock" aria-label="Lab panels">
           <button type="button" onClick={() => setSheet('card')} data-tour="dock-card"><Icon name="clipboard" size={20} /><span>Field Card</span>{Object.keys(st.found ?? {}).length > 0 && <b className="pid-dock__n">{Object.keys(st.found).length}</b>}</button>
-          {(showKey || tour) && <button type="button" onClick={() => setSheet('key')} data-tour="dock-key"><Icon name="list-ordered" size={20} /><span>Key</span></button>}
+          {(showKey || tour?.panel) && <button type="button" onClick={() => setSheet('key')} data-tour="dock-key"><Icon name="list-ordered" size={20} /><span>Key</span></button>}
           {hasDefend && <button type="button" onClick={() => setSheet('defend')} data-tour="dock-defend"><Icon name="shield" size={20} /><span>Defend</span></button>}
           <button type="button" onClick={() => setOverlay('dex')}><Icon name="book" size={20} /><span>Pest Dex</span></button>
         </nav>

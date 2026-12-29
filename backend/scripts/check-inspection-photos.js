@@ -23,7 +23,7 @@ const PUBLIC = path.resolve(ROOT, '../frontend/public');
 const DIR = path.join(PUBLIC, 'images/inspection/module-2/c');
 const content = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/plant-clinic/module-2.json'), 'utf8'));
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/plant-clinic/photos-manifest.json'), 'utf8'));
-export const LIMITS = Object.freeze({ plant: 307_200, leaf: 400_000, stem: 307_200, small: 92_160, longSide: 1600, smallSide: 600, minShort: 1200 });
+export const LIMITS = Object.freeze({ plant: 307_200, leaf: 400_000, stem: 400_000, small: 262_144, longSide: 1600, smallSide: 1320, minShort: 1200 });
 export const ALLOWED_LICENCE = /^(CC0( 1\.0)?|Public domain|CC BY( \d\.\d)?( [A-Z]{2})?|CC BY-SA( \d\.\d)?( [A-Z]{2})?)$/;
 
 /** Width, height and alpha of a WebP file, from its header. */
@@ -117,6 +117,8 @@ content.levels.forEach((level, li) => {
     if (/credit|licen[cs]e|wikimedia|inaturalist/.test(pub)) errors.push(`${at}: credits are in the public data`);
   }
 });
+// The practice plant of the tutorial has its own leaf photo (frontend clinicTour.js), marked in the manifest.
+for (const [id, m] of Object.entries(manifest.files ?? {})) if (m.practice) for (const f of [`${id}.webp`, `${id}-s.webp`]) used.add(f);
 for (const f of fs.existsSync(DIR) ? fs.readdirSync(DIR) : []) {
   const retired = (manifest.retired ?? []).includes(f.replace(/(-s)?\.webp$/, ''));
   if (!used.has(f) && retired) warnings.push(`retired file kept until the live data moves: ${f}`);

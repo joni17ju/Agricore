@@ -43,17 +43,19 @@ test('the IPM farm makes one view store per level and no tool or panel code touc
   assert.match(map, /fitSize\(box\.width, box\.height, MAP_W \/ MAP_H\)/);
   assert.match(map, /aria-label="Fit the whole farm on screen"/);
   assert.match(map, /data-stage-scale=/);
-  // The side column is always in the layout, so a tool cannot change the map width.
+  // The side area is always in the layout, so a tool or a panel cannot change the map width.
   assert.match(game, /<aside className="ipm-side">/);
-  assert.match(game, /\{panelOpen \? <FarmPanel/);
+  assert.equal((game.match(/data-mission-tool=""/g) ?? []).length, 3, 'every tool button is marked for the fit check');
 });
 
-test('the IPM page is one screen high: 100dvh, no page scroll, tools always visible', () => {
+test('every mission page is one screen high, and the farm map only follows its own field', () => {
+  const shell = read('frontend/src/components/missions/mission-fit.css');
+  assert.match(shell, /\.mission-page \{[^}]*height: 100vh; height: 100dvh;[^}]*overflow: hidden; \}/);
+  assert.match(read('frontend/src/main.jsx'), /mission-phone\.css[\s\S]*mission-fit\.css/, 'loaded last');
   const css = read('frontend/src/components/missions/ipmfarm/ipmfarm.css');
-  assert.match(css, /\.mission-page--ipm-farm\.mission-page--playing \{\n  height: 100vh;\n  height: 100dvh;[\s\S]*?overflow: hidden;/);
-  assert.match(css, /\.ipm-map__canvas \{ flex: none; margin: auto; \}/);
-  assert.match(css, /grid-template-columns: repeat\(4, minmax\(0, 1fr\)\); grid-auto-rows: 52px;/);
-  assert.match(css, /\.ipm-mapkey\[open\] ul \{ position: absolute;/);
+  assert.match(css, /\.ipm-map__viewport \{[^}]*aspect-ratio: 3 \/ 2;/);
+  assert.match(css, /\.ipm-map__canvas \{[^}]*margin: auto;/);
+  assert.match(css, /\.ipm-toolbar \{ display: grid; grid-template-columns: repeat\(4, minmax\(0, 1fr\)\); \}/, 'all tools in view on phones');
 });
 
 test('check:responsive has the mission fit check at the laptop, tablet and phone sizes', () => {

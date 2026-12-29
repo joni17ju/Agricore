@@ -1,0 +1,65 @@
+/*
+ * One screen for every mission, on every device (check:mission-fit).
+ *
+ *   the bar      56 px at most
+ *   the rest     the game, exactly as high as what is left. The page never
+ *                scrolls; only panels inside a game do.
+ *
+ * The intro and the result screen are reading pages: they scroll inside the
+ * same frame, and their main button stays in view. dvh follows the browser's
+ * own bars, and the safe areas keep clear of notches and gesture bars.
+ */
+.mission-page { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+.mission-topbar { position: relative; flex: none; height: calc(56px + var(--safe-top)); }
+/* A full window photo or board lies over the bar, so its own buttons can be tapped. */
+.mission-page:has(.lab-zoom, .lab-dialog, .lab-game.is-pseudo-full) .mission-topbar { z-index: 0; }
+.mission-page:has(.lab-zoom, .lab-dialog, .lab-game.is-pseudo-full) .mission-main { z-index: 1; }
+.mission-topbar__crumbs, .mission-topbar__crumbs strong { font-size: max(14px, 0.875rem); }
+.mission-topbar__crumbs strong { overflow: visible; flex: none; }
+.mission-topbar .avatar { font-size: 14px !important; }
+.mission-main {
+  --mission-max: 1180px;
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: var(--space-4) max(var(--space-5), calc((100% - var(--mission-max)) / 2)) calc(var(--space-5) + var(--safe-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* The crumbs before the level name go first when the bar gets narrow. */
+@media (max-width: 1180px) {
+  .mission-topbar__crumbs .hide-sm { display: none; }
+}
+
+/* Playing: the game fills the frame. */
+.mission-page--playing .mission-main { padding: 8px max(8px, calc((100% - 1440px) / 2), var(--safe-right)) calc(8px + var(--safe-bottom)) max(8px, calc((100% - 1440px) / 2), var(--safe-left)); }
+.mission-page--playing:is(.mission-page--ipm-farm, .mission-page--photo-labelling, .mission-page--drag-and-drop, .mission-page--plant-clinic, .mission-page--pest-identification) .mission-main,
+.mission-page--playing .mission-main:has(.sg) { overflow: hidden; }
+.mission-page--playing.mission-page--ipm-farm .mission-stage { height: 100%; }
+.mission-page--playing.mission-page--ipm-farm .mission-stage > .ipm-game { display: grid; }
+
+/* The 3D and older games: as high as the frame, or scrolling inside it. */
+.mission-page--playing .mission-stage:has(> .m3d, > .pop) { min-height: 100%; display: flex; flex-direction: column; }
+
+/* What to do next stays in view while the result is read. */
+.mission-result .mission-result__next { position: sticky; bottom: 0; z-index: 3; padding: 10px; }
+.mission-main:has(> .mission-result) { padding-bottom: 0; }
+.mission-main > .mission-result { padding-bottom: calc(10px + var(--safe-bottom)); }
+@media (max-height: 520px) {
+  .mission-result .mission-result__icon { width: 40px; height: 40px; }
+  .mission-result .mission-result__icon .icon { width: 20px; height: 20px; }
+  .mission-result .mission-result__hero { gap: 2px; padding: 10px; }
+  .mission-result .mission-result__hero h1 { margin: 0; font-size: 1.4rem; }
+  .mission-result .mission-result__scores { margin-top: 4px; }
+  .mission-result .mission-result__next, .mission-result .mission-result__next .lab-actions { padding: 6px; }
+}
+
+@media (max-width: 768px), (max-height: 520px) {
+  .mission-topbar { height: calc(50px + var(--safe-top)); padding-inline: calc(8px + var(--safe-left)) calc(8px + var(--safe-right)); gap: 8px; }
+  .mission-page .mission-topbar__logo { display: none; }
+  .mission-topbar__right { gap: 8px; }
+  .mission-main { padding: 8px calc(12px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(12px + var(--safe-left)); }
+}

@@ -14,6 +14,7 @@ import './components/student/student.css';
 import './components/leaderboard/leaderboard.css';
 import './components/missions/missions.css';
 import './components/missions/mission-phone.css';
+import './components/missions/mission-fit.css';
 import './components/instructor/instructor.css';
 import './pages/landing.css';
 // Touch and phone sizes, last so they win over component styles.

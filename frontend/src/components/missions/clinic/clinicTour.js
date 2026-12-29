@@ -21,6 +21,15 @@ import { applyToolUse, publicClinic } from '../../../utils/plantClinic.js';
 export const PRACTICE_ID = 'practice';
 const STORAGE_PREFIX = 'agricore.clinicTour.v1.';
 
+const PHOTO = '/images/inspection/module-2/c/';
+/** Real photos for the practice plant: its own leaf (credit: the Photo credits page), and the seedling of a level for the pot and the roots. */
+const PRACTICE_PHOTOS = {
+  plant: { src: `${PHOTO}2124b064.webp`, small: `${PHOTO}2124b064-s.webp`, w: 1060, h: 880, anchor: [0.478, 1], scale: 1, flip: false },
+  leaf: { src: `${PHOTO}cecd229e.webp`, small: `${PHOTO}cecd229e-s.webp`, w: 1600, h: 1600 },
+  stem: { src: `${PHOTO}18e957e6.webp`, small: `${PHOTO}18e957e6-s.webp`, w: 800, h: 800 },
+  thumb: { src: `${PHOTO}4ef0ba23.webp`, w: 256, h: 256 },
+};
+
 /** The practice plant, written like a level (with its own small key), never sent anywhere. */
 export const DEMO_DATA = {
   title: 'Practice',
@@ -34,12 +43,13 @@ export const DEMO_DATA = {
     tag: 'Practice tomato',
     crop: 'tomato',
     shelf: 0,
+    photos: PRACTICE_PHOTOS,
     art: { look: 'healthy', spots: [{ id: 's1', x: 50, y: 48, r: 7, look: 'brown-spot', minZoom: 2 }] },
     diagnosis: { status: 'sick', cause: 'fungus', disease: 'practice', symptoms: [] },
     findings: [{ spot: 's1', name: 'Practice spot' }],
     tools: {
       scope: 'A round brown spot with a yellow ring. At 1× the leaf looks almost healthy: zoom in to 2× to see the spot clearly.',
-      stem: { text: 'The cut stem is clean and green inside; white, healthy roots. (Practice clue.)', visual: 'healthy' },
+      stem: { text: 'The stem is clean and green, and the roots are white and healthy. (Practice clue.)', visual: 'healthy' },
       microscope: { text: 'Fungal threads and a few spores. (Practice clue.)', visual: 'conidia-chain' },
       notes: 'Rainy week; the spot appeared on an older leaf first. (Practice clue.)',
     },
@@ -127,7 +137,7 @@ export function buildClinicTour({ level, data, mode }) {
       wait: { prompt: 'Tap the practice tomato on the shelf.', done: (c) => c.selected === PRACTICE_ID, showMe: (c) => c.pick(PRACTICE_ID) },
     },
     { id: 'stage', target: 'stage', title: 'The examination table', text: 'The plant you pick goes on this round table, nice and big, so you can examine it.' },
-    { id: 'tools', target: 'tools', before: () => document.querySelector('[data-tour="tools"]')?.scrollIntoView({ block: 'center' }), title: 'Your tools', text: 'Five tools, each showing a different kind of clue. Choose the tools that fit the problem. Dots on a tool show how many uses are left; a tool with no dots never runs out. (Practice uses are free.)' },
+    { id: 'tools', target: 'tools', before: () => document.querySelector('[data-tour="tools"]')?.scrollIntoView({ block: 'center' }), title: 'Your tools', text: 'Each tool shows a different kind of clue. Choose the tools that fit the problem. (Practice uses are free.)' },
     {
       id: 'scope', target: 'tool-scope', title: 'Closer Inspection', text: 'The zoom scope shows a real leaf photo. Drag it, and zoom from 1× up to 4×. Some symptoms are too small to see until you zoom in, so a leaf can look healthy at first. It has no limit.',
       wait: { prompt: 'Press Zoom (Closer Inspection).', done: (c) => c.tool === 'scope' && c.selected === PRACTICE_ID, showMe: (c) => c.useTool('scope') },

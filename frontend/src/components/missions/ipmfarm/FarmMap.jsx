@@ -20,15 +20,13 @@ function useReducedMotion() {
   return ref;
 }
 
-export function MapKey() {
+/** The list behind the "Map key" button. */
+export function MapKeyList() {
   return (
-    <details className="ipm-mapkey" data-tour="legend">
-      <summary><PixelIcon name="guide" size={16} /> Map key: what the land shows</summary>
-      <ul>
-        {MAP_KEY.map((k) => <li key={k.icon}><PixelIcon name={k.icon} size={20} /> <span>{k.text}</span></li>)}
-        <li className="ipm-mapkey__words"><span className="ipm-float-sample is-good">Green words</span> good effects · <span className="ipm-float-sample is-bad">Red words</span> harm</li>
-      </ul>
-    </details>
+    <ul className="ipm-mapkey">
+      {MAP_KEY.map((k) => <li key={k.icon}><PixelIcon name={k.icon} size={20} /> <span>{k.text}</span></li>)}
+      <li className="ipm-mapkey__words"><span><span className="ipm-float-sample is-good">Green words</span> good effects · <span className="ipm-float-sample is-bad">Red words</span> harm</span></li>
+    </ul>
   );
 }
 

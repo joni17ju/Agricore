@@ -356,7 +356,7 @@ export default function Book({
   } else if (plant) {
     footNote = missing.length ? (
       <button type="button" className={`pc-book__todo ${todoOpen ? 'is-open' : ''}`} onClick={() => setTodoOpen((o) => !o)} aria-expanded={todoOpen} aria-live="polite">
-        <span className="pc-book__todo-text">Still needed: {missing.join(', ')}.</span>
+        <span className="pc-book__todo-text">Still needed: {todoOpen || missing.length < 2 ? missing.join(', ') : `${missing[0]} and ${missing.length - 1} more`}.</span>
         <Icon name={todoOpen ? 'chevron-up' : 'chevron-down'} size={14} />
       </button>
     ) : <p className="pc-book__todo is-ready" aria-live="polite"><Icon name="check-circle" size={14} /> This page is ready to submit.</p>;

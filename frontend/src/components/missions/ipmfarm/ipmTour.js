@@ -150,11 +150,11 @@ export function buildTourSteps({ level, params, mode = 'full' }) {
     {
       id: 'effects', since: 1, target: 'plot', title: 'Good and bad effects',
       text: 'Every action shows what it really did on the land. Green words, sparkles and helpers arriving mean good effects. Red words, falling helpers, dark water and a red flash mean harm. The boxes at the top change with them.',
-      before: (c) => { c.closePanel(); c.revealPlot?.(); },
+      before: (c) => { c.closePanel(); },
     },
     {
       id: 'legend', since: 1, target: 'legend', title: 'The map key',
-      text: 'Some marks stay on the land: pale plots, a dark pond, red warnings and ladybugs. The map key under the map explains each one.',
+      text: 'Some marks stay on the land: pale plots, a dark pond, red warnings and ladybugs. The Map key button explains each one.',
       before: (c) => c.closePanel(),
     },
     { id: 'tab-plan', since: 3, when: plan, target: 'tab-plan', title: 'Season Plan tab', text: 'The same plan as the toolbar button: add preventive practices to each plot before the season starts.', before: (c) => c.openPanel('report', plot.id) },

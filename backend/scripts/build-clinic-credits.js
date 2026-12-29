@@ -45,6 +45,12 @@ export function buildClinicCredits() {
       }
     }
   });
+  // The practice plant of the tutorial is in the game code, not in a level: its own photo is marked in the manifest.
+  for (const [id, m] of Object.entries(manifest.files ?? {})) {
+    if (!m.practice) continue;
+    const src = `/images/inspection/module-2/c/${id}.webp`;
+    byFile.set(src, { file: src, view: m.kind, source: m.credit.source, author: m.credit.author, license: m.credit.licence, licenseUrl: m.credit.licenceUrl, usedBy: [{ level: 'tutorial', plant: 'Practice tomato', symptom: 'practice' }] });
+  }
   const photos = [...byFile.values()].sort((a, b) => a.view.localeCompare(b.view) || a.file.localeCompare(b.file));
   return {
     note: 'Module 2 Plant Clinic photo credits: every photo file, what it shows, its source, author and licence. Server side only (it names the answers).',

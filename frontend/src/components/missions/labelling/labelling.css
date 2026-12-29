@@ -153,8 +153,8 @@
   position: relative;
   display: flex;
   align-items: stretch;
-  min-height: 46px;
-  padding: 3px;
+  min-height: 49px;
+  padding: 1px;
   border: 1.5px solid var(--lab-ink);
   border-radius: 4px;
   background: #fff;
@@ -184,9 +184,8 @@
 .lab-box__mark.is-wrong { width: 22px; height: 22px; top: -10px; left: -10px; border: 2px solid #fff; border-radius: 4px; background: var(--lab-red); transform: rotate(45deg); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); animation-name: lab-badge-d; }
 .lab-box__mark-in { display: grid; place-items: center; transform: rotate(-45deg); }
 @keyframes lab-badge-d { from { transform: rotate(45deg) scale(0.2); } to { transform: rotate(45deg); } }
-.lab-board.is-compact .lab-box__mark { top: 50%; left: auto; right: 8px; margin-top: -12px; }
-.lab-board.is-compact .lab-box__mark.is-wrong { margin-top: -11px; }
-.lab-board.is-compact .lab-box.is-right, .lab-board.is-compact .lab-box.is-wrong { padding-right: 40px; }
+/* Phones: on the right corner, so the label keeps its width (and its lines) after Check. */
+.lab-board.is-compact .lab-box__mark { top: -8px; left: auto; right: -5px; }
 @keyframes lab-shake { 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
 @keyframes lab-badge { from { transform: scale(0.2); } to { transform: none; } }
 
@@ -221,7 +220,7 @@
 .lab-card:hover:not(:disabled) { transform: translateY(-2px); }
 .lab-card.is-selected { border-color: var(--lab-gold); box-shadow: 0 0 0 3px rgba(243, 200, 75, 0.85), 0 6px 14px rgba(21, 90, 46, 0.2); transform: translateY(-3px); }
 .lab-card.is-dragging { opacity: 0.3; }
-.lab-card.is-in-box { width: 100%; max-width: none; min-height: 38px; padding: 4px 8px; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1); }
+.lab-card.is-in-box { width: 100%; max-width: none; min-height: 44px; padding: 4px 8px; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1); }
 .lab-card:disabled { cursor: default; opacity: 1; color: var(--lab-ink); }
 .lab-card--ghost { position: fixed; z-index: 120; pointer-events: none; cursor: grabbing; transform: rotate(-3deg) scale(1.06); border-color: var(--lab-green); box-shadow: 0 14px 28px rgba(21, 60, 35, 0.32); }
 .lab-card:focus-visible, .lab-box__empty:focus-visible, .lab-check:focus-visible, .lab-sq:focus-visible, .lab-strip__btn:focus-visible, .lab-tray__arrow:focus-visible, .lab-roundend__facts:focus-visible, .lab-tray__back:focus-visible { outline: 3px solid var(--lab-gold); outline-offset: 2px; }
@@ -368,8 +367,9 @@
   .lab-top__more { grid-column: 2; grid-row: 1 / span 2; }
   .lab-board.is-compact .lab-stage { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
   .lab-board.is-compact .lab-photo { flex: 1 1 0; width: 100%; min-height: 120px; }
-  .lab-boxlist { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; max-height: 60%; padding-bottom: 2px; overflow-y: auto; scrollbar-width: none; }
-  .lab-board.is-compact .lab-box { padding-left: 34px; }
+  .lab-boxlist { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; max-height: 60%; padding: 9px 6px 2px 0; overflow-y: auto; scrollbar-width: none; }
+  /* Three short lines fit, so a long label never pushes the picture. */
+  .lab-board.is-compact .lab-box { min-height: 62px; padding-left: 34px; }
   .lab-board.is-compact .lab-card.is-in-box { padding: 2px 4px; }
   .lab-board.is-compact .lab-box__num { position: absolute; left: 6px; top: 50%; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--lab-ink); color: #fff; font-size: 0.875rem; font-weight: 800; transform: translateY(-50%); }
   .lab-board.is-compact .lab-box.is-right .lab-box__num { background: #2e8b3e; }
@@ -380,11 +380,21 @@
     grid-template-areas: 'tray tray' 'left right';
     column-gap: 0;
   }
-  .lab-board.is-compact .lab-tray { grid-area: tray; justify-self: stretch; width: auto; min-width: 0; max-width: none; min-height: 60px; padding: 8px; border-radius: 18px 18px 0 0; }
+  .lab-board.is-compact .lab-tray { grid-area: tray; justify-self: stretch; width: auto; min-width: 0; max-width: none; min-height: 72px; padding: 8px; border-radius: 18px 18px 0 0; }
   .lab-board.is-compact.is-final .lab-tray { width: auto; }
   .lab-board.is-compact .lab-actions__row { display: grid; grid-template-columns: 1fr 1fr; }
   .lab-board.is-compact .lab-act { white-space: normal; text-align: center; font-size: 0.88rem; padding: 6px 8px; }
-  .lab-board.is-compact .lab-fix__text { font-size: 0.92rem; }
+  /* One row after Check (the tries are at the top), so the picture keeps its size. */
+  .lab-board.is-compact .lab-fix { flex-wrap: nowrap; justify-content: space-between; width: 100%; text-align: left; }
+  .lab-board.is-compact .lab-fix__text { flex-wrap: wrap; gap: 0 6px; font-size: 0.875rem; line-height: 1.25; }
+  .lab-board.is-compact .lab-fix__tries { display: none; }
+  .lab-board.is-compact .lab-fix .lab-act { flex: none; }
+  /* A lost box shows the right label only (the cross says it was missed); the student's own answers are in "See results". */
+  .lab-board.is-compact .lab-box:has(.lab-box__correct) .lab-card.is-in-box, .lab-board.is-compact .lab-box__lead { display: none; }
+  .lab-board.is-compact .lab-box__correct { align-self: stretch; margin: auto 0; padding: 2px 6px; border-radius: 4px; text-align: center; }
+  .lab-board.is-compact .lab-roundend { flex-wrap: nowrap; width: 100%; font-size: 0.875rem; }
+  .lab-board.is-compact .lab-roundend .lab-stars { display: none; }
+  .lab-board.is-compact .lab-roundend__facts { flex: none; }
   .lab-board.is-compact .lab-foot__left,
   .lab-board.is-compact .lab-foot__right { align-self: stretch; display: flex; align-items: center; padding: 6px 8px; padding-bottom: max(6px, env(safe-area-inset-bottom)); background: var(--lab-green-dark); }
   .lab-board.is-compact .lab-foot__left { grid-area: left; justify-self: stretch; }
@@ -410,11 +420,20 @@
   .lab-chip { padding: 2px 8px; font-size: 0.875rem; }
   .lab-board, .lab-play { gap: 4px; }
   .lab-stage { min-height: max(var(--lab-need, 0px), 120px); }
-  .lab-box { min-height: 44px; padding: 2px; }
+  .lab-box { min-height: 47px; padding: 0; }
   .lab-card { font-size: 0.875rem; padding: 4px 10px; }
-  .lab-card.is-in-box { min-height: 36px; }
-  .lab-tray { min-height: 52px; padding: 4px 8px; padding-bottom: max(4px, env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; }
+  .lab-tray { min-height: 56px; padding: 4px 8px; padding-bottom: max(4px, env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; }
   .lab-tray__cards { padding: 2px; }
+  /* A lost box shows the right label only (the cross says it was missed); the student's own answers are in "See results". */
+  .lab-box:has(.lab-box__correct) .lab-card.is-in-box, .lab-box__lead { display: none; }
+  .lab-box__correct { align-self: stretch; margin: auto 0; padding: 2px 6px; border-radius: 4px; text-align: center; }
+  .lab-roundend { flex-wrap: nowrap; width: 100%; font-size: 0.875rem; }
+  .lab-roundend .lab-stars { display: none; }
+  .lab-roundend__facts { flex: none; }
+  .lab-dialog { position: fixed; }
+  .lab-fix { flex-wrap: nowrap; }
+  .lab-fix__text { font-size: 0.875rem; }
+  .lab-fix__tries { display: none; }
   .lab-strip { flex-direction: row; padding: 4px; }
   .lab-foot__left { padding-bottom: 6px; }
   .lab-check { min-height: 44px; padding: 4px 14px; font-size: 0.92rem; }
@@ -422,12 +441,14 @@
   /* Phone landscape: the level end in two short lines, so the picture keeps its room. */
   .lab-board.is-final .lab-foot { grid-template-columns: 0 minmax(0, 1fr) auto; column-gap: 8px; }
   .lab-board.is-final .lab-foot__left { display: none; }
-  .lab-board.is-final .lab-tray { grid-column: 2; width: auto; max-width: none; justify-self: stretch; padding: 6px 10px 4px; }
+  .lab-board.is-final .lab-tray { grid-column: 2; width: auto; max-width: none; justify-self: stretch; padding: 4px 8px; }
   .lab-board.is-final .lab-foot__right { grid-column: 3; }
-  .lab-final { gap: 4px; }
+  /* The labels are only read now, so three of them fit beside the picture. */
+  .lab-board.is-final .lab-box, .lab-board.is-final .lab-card.is-in-box { min-height: 34px; line-height: 1.15; }
+  .lab-final { gap: 2px; }
   .lab-final__title { font-size: 0.9rem; }
   .lab-final .lab-actions__row { flex-wrap: nowrap; gap: 6px; }
-  .lab-final .lab-roundend__facts { min-height: 36px; padding: 2px 12px; font-size: 0.875rem; }
+  .lab-final .lab-roundend__facts { min-height: 44px; padding: 2px 12px; font-size: 0.875rem; }
   .lab-act { min-height: 44px; padding: 4px 10px; font-size: 0.875rem; }
   .lab-act__long { display: none; }
   .lab-act__short { display: inline; }
@@ -491,4 +512,10 @@
 .lab-cal__note { font-size: 0.875rem; color: var(--text-muted); }
 @media (max-width: 900px) {
   .lab-cal__grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Short laptops: a lost box shows the right label only, like on phones, so three boxes fit beside the picture. */
+@media (max-height: 700px) and (min-width: 1001px) {
+  .lab-box:has(.lab-box__correct) .lab-card.is-in-box, .lab-box__lead { display: none; }
+  .lab-box__correct { align-self: stretch; margin: auto 0; padding: 2px 6px; border-radius: 4px; text-align: center; }
 }

@@ -9,7 +9,6 @@ import { ATTEMPT_ENDED_CODES, getMissionForStudent, pingAttempt, startMissionAtt
 import Button from '../../components/common/Button.jsx';
 import { Avatar, ErrorState, LoadingState, Logo, XPPill } from '../../components/common/Display.jsx';
 import Icon from '../../components/common/Icon.jsx';
-import ScrollToTopButton from '../../components/common/ScrollToTopButton.jsx';
 import MissionResult from '../../components/missions/MissionResult.jsx';
 import MissionIntro from '../../components/missions/intro/MissionIntro.jsx';
 import { buildIntro } from '../../components/missions/intro/introContent.js';
@@ -253,9 +252,12 @@ function MissionPlayScreen() {
   useDocumentTitle(data?.mission.scenarioData.title ?? 'Mission');
 
   // Read by the other-tab listener, which is set up once per mission.
+  // The page itself never scrolls (mission-fit.css): each screen starts at the top of its frame.
+  const mainRef = useRef(null);
   useEffect(() => {
     phaseRef.current = phase;
-  }, [phase]);
+    if (mainRef.current) mainRef.current.scrollTop = 0;
+  }, [phase, attemptKey]);
 
   // The 3D code is downloaded only once Start is pressed (the intro never loads three.js).
 
@@ -367,7 +369,6 @@ function MissionPlayScreen() {
     setResult(null);
     setAttemptKey((key) => key + 1);
     setPhase('playing');
-    window.scrollTo({ top: 0 });
   };
 
   /** Restart level (after a time out): a new attempt, keeping the Plant Clinic journal. */
@@ -416,7 +417,6 @@ function MissionPlayScreen() {
       setResult(null);
       setAttemptKey((key) => key + 1);
       setPhase('playing');
-      window.scrollTo({ top: 0 });
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -453,7 +453,6 @@ function MissionPlayScreen() {
       if (stay) return attemptResult;
       setPhase('result');
       reload();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
       return attemptResult;
     } catch (err) {
       if (err.code === 'attempt_expired') {
@@ -504,7 +503,7 @@ function MissionPlayScreen() {
         </div>
       </header>
 
-      <main className="mission-main">
+      <main className="mission-main" ref={mainRef}>
         {phase === 'intro' && (
           <MissionIntro
             intro={intro}
@@ -589,7 +588,7 @@ function MissionPlayScreen() {
                       // The level's end is shown on the stage: Retry level starts a fresh attempt, See results opens the result screen.
                       onRetry: start,
                       isRetrying: isStarting,
-                      onShowResult: () => { setPhase('result'); window.scrollTo({ top: 0, behavior: 'smooth' }); },
+                      onShowResult: () => setPhase('result'),
                     } : {})}
                   />
                 </Suspense>
@@ -614,8 +613,6 @@ function MissionPlayScreen() {
         />
       )}
 
-      {/* Missions run outside AppShell, so this page mounts the button itself. */}
-      <ScrollToTopButton />
     </div>
   );
 }

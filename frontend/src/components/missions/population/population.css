@@ -7,7 +7,7 @@
 
 .pop-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; }
 .pop-stats > div { padding: 6px 8px; border-radius: var(--radius-md); background: var(--paper); border: 1px solid var(--paper-rule); min-width: 0; }
-.pop-stats dt { display: flex; align-items: center; gap: 4px; font-size: 0.875rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pop-stats dt { display: flex; align-items: center; gap: 4px; font-size: 0.875rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-muted); }
 .pop-stats dt .icon { color: var(--forest); flex: 0 0 auto; }
 .pop-stats dd { margin: 2px 0 0; font-size: 1.05rem; font-weight: 700; color: var(--forest-deep); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pop-stats dd small { font-size: 0.875rem; font-weight: 600; color: var(--ink-muted); }

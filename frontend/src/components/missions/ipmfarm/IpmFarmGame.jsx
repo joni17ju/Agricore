@@ -5,7 +5,7 @@ import Button from '../../common/Button.jsx';
 import Icon from '../../common/Icon.jsx';
 import { useMissionSound } from '../sound/MissionSound.jsx';
 import CoachTour from './CoachTour.jsx';
-import FarmMap, { MapKey } from './FarmMap.jsx';
+import FarmMap, { MapKeyList } from './FarmMap.jsx';
 import FarmPanel, { SpriteIcon } from './FarmPanel.jsx';
 import PixelIcon from './PixelIcon.jsx';
 import { TOOL_TEXT } from './ipmText.js';
@@ -15,6 +15,20 @@ import { nextHint, previewSeed, useIpmFarm } from './useIpmFarm.js';
 import './ipmfarm.css';
 
 const money = (c, v) => `${v < 0 ? '−' : ''}${c}${Math.abs(Math.round(v)).toLocaleString()}`;
+
+/** Whether a media query matches, kept up to date (rotating a tablet moves the lists). */
+function useMediaQuery(query) {
+  const [on, setOn] = useState(() => typeof window !== 'undefined' && Boolean(window.matchMedia?.(query).matches));
+  useEffect(() => {
+    const mq = window.matchMedia?.(query);
+    if (!mq) return undefined;
+    const change = () => setOn(mq.matches);
+    change();
+    mq.addEventListener('change', change);
+    return () => mq.removeEventListener('change', change);
+  }, [query]);
+  return on;
+}
 
 /** 'up' or 'down' for a moment after a number changes (the HUD box flashes green or red). */
 function useTrend(value) {
@@ -90,7 +104,6 @@ function Hud({ game, statsOpen, setStatsOpen, onHint, onTutorial, onFinishEarly 
           <button type="button" className={statsOpen ? 'is-on' : ''} onClick={() => setStatsOpen(!statsOpen)} aria-expanded={statsOpen} aria-label="More farm stats"><Icon name="chart" size={16} /></button>
           <button type="button" onClick={onTutorial} aria-label="Tutorial"><Icon name="help" size={16} /></button>
         </div>
-        <button type="button" className="ipm-linkbtn ipm-box__more ipm-long-only" onClick={onFinishEarly} disabled={locked}>Skip to harvest</button>
       </div>
       <div className={`ipm-box ${moneyTrend}`} data-tour="budget">
         <span className="ipm-box__label"><Icon name="coins" size={13} /> Budget</span>
@@ -125,14 +138,15 @@ function Hud({ game, statsOpen, setStatsOpen, onHint, onTutorial, onFinishEarly 
         <strong className="ipm-box__value">{rating}</strong>
         <Stars value={rating} />
       </div>
-      <div className="ipm-box ipm-box--extra ipm-box--skip">
-        <button type="button" className="ipm-linkbtn ipm-box__more" onClick={onFinishEarly} disabled={locked}>Skip to harvest</button>
-      </div>
       <div className="ipm-hud__actions">
+        <button type="button" className="ipm-box ipm-box--skip" onClick={onFinishEarly} disabled={locked}>
+          <Icon name="basket" size={18} />
+          <span>Skip to harvest</span>
+        </button>
         <button type="button" className="ipm-box ipm-box--hint" onClick={onHint} disabled={s.hints >= 5 || game.isPractice} data-tour="hint">
           <Icon name="lightbulb" size={18} />
           <span>Hint</span>
-          <small>−2 points · {5 - s.hints} left</small>
+          <small>−2 pts · {5 - s.hints} left</small>
         </button>
         <button type="button" className="ipm-box ipm-box--tour" onClick={onTutorial} aria-label="Tutorial" title="Replay the tutorial">
           <Icon name="help" size={18} />
@@ -143,8 +157,11 @@ function Hud({ game, statsOpen, setStatsOpen, onHint, onTutorial, onFinishEarly 
   );
 }
 
-/** Objectives and Challenges: two chips over the map that open their lists. */
-function Chips({ game, open, setOpen }) {
+/**
+ * Objectives, Challenges and the Map key: three buttons that open their lists,
+ * beside the map on wide screens, over it on phones (one at a time).
+ */
+function Chips({ game, open, setOpen, pests }) {
   const done = game.objectives.filter((o) => o.done).length;
   const ch = game.challenges;
   const starsLive = ch.filter((c) => !c.failed).reduce((sum, c) => sum + c.stars, 0);
@@ -152,7 +169,7 @@ function Chips({ game, open, setOpen }) {
     <div className="ipm-chipsbar">
       <div className={`ipm-checklist ${open === 'objectives' ? '' : 'is-closed'}`} data-tour="objectives">
         <button type="button" className="ipm-checklist__toggle" onClick={() => setOpen(open === 'objectives' ? null : 'objectives')} aria-expanded={open === 'objectives'}>
-          <Icon name="target" size={14} /> Objectives {done} of {game.objectives.length}
+          <Icon name="target" size={14} /> <span>Objectives {done}<span className="ipm-chip-of"> of </span><span className="ipm-chip-slash" aria-hidden="true">/</span>{game.objectives.length}</span>
           <Icon name={open === 'objectives' ? 'chevron-up' : 'chevron-down'} size={14} />
         </button>
         {open === 'objectives' && (
@@ -173,6 +190,7 @@ function Chips({ game, open, setOpen }) {
                 </li>
               );
             })}
+            <li className="ipm-challenge-note">{pests}</li>
           </ul>
         )}
       </div>
@@ -199,6 +217,12 @@ function Chips({ game, open, setOpen }) {
           )}
         </div>
       )}
+      <div className={`ipm-checklist ipm-checklist--key ${open === 'key' ? '' : 'is-closed'}`} data-tour="legend">
+        <button type="button" className="ipm-checklist__toggle" onClick={() => setOpen(open === 'key' ? null : 'key')} aria-expanded={open === 'key'} aria-label="Map key: what the land shows">
+          <PixelIcon name="guide" size={18} /> <span className="ipm-long">Map key</span>
+        </button>
+        {open === 'key' && <MapKeyList />}
+      </div>
     </div>
   );
 }
@@ -237,14 +261,21 @@ export default function IpmFarmGame({ mission, onComplete, seed, resume = null, 
   const [confirmFinish, setConfirmFinish] = useState(false);
   const [showEnd, setShowEnd] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  // Objectives open on wide screens; on phones they would cover the map, so they start folded.
-  const [chipOpen, setChipOpen] = useState(() => (typeof window !== 'undefined' && window.innerWidth > 860 && window.innerHeight > 820 ? 'objectives' : null));
+  // Wide screens have a side area that always shows one list or the panel; on phones the lists open over the map, so they start folded.
+  const wide = useMediaQuery('(min-width: 901px) and (min-height: 521px)');
+  const [chipOpen, setChipOpen] = useState(null);
+  const listOpen = panelOpen ? null : chipOpen ?? (wide ? 'objectives' : null);
+  const openList = (id) => {
+    setChipOpen(id);
+    if (id) setPanelOpen(false);
+  };
   const mapRef = useRef(null);
   const celebrated = useRef(false);
 
   const openPanel = useCallback((nextTab, id) => {
     setTab(nextTab);
     if (id !== undefined) setPlotId(id);
+    setChipOpen(null);
     setPanelOpen(true);
   }, []);
 
@@ -309,19 +340,6 @@ export default function IpmFarmGame({ mission, onComplete, seed, resume = null, 
     openStats: setStatsOpen,
     resetZoom: () => mapRef.current?.resetZoom(),
     plotRect: () => mapRef.current?.plotRect(plotForTour.id),
-    // Bring the tutorial plot on screen (the map can be below the fold on short screens).
-    revealPlot: () => {
-      const r = mapRef.current?.plotRect(plotForTour.id);
-      const vh = window.innerHeight;
-      if (!r || r.top < 0 || r.bottom > vh) {
-        const vp = document.querySelector('.ipm-map__viewport');
-        if (vp) {
-          const box = vp.getBoundingClientRect();
-          const plotY = (plotForTour.rect[1] + plotForTour.rect[3] / 2) / 16;
-          window.scrollBy({ top: box.top + box.height * plotY - vh / 2, behavior: 'instant' });
-        }
-      }
-    },
   };
 
   /*
@@ -393,11 +411,16 @@ export default function IpmFarmGame({ mission, onComplete, seed, resume = null, 
 
   const mapLabel = useMemo(() => `Farm map, ${p.plots.length} plots. Selected tool: ${tool ? TOOL_TEXT[tool].label : 'none'}.`, [p.plots.length, tool]);
 
+  const pestsFound = (() => {
+    const kinds = new Set(p.plots.flatMap((x) => x.pests.map((q) => q.id))).size;
+    const found = [...new Set(farm.plots.flatMap((x) => Object.entries(x.lastScoutCounts?.counts ?? {}).filter(([, n]) => n > 0).map(([id]) => id)))];
+    return `Pests: ${kinds} kinds this season · ${found.length ? `found so far: ${found.map((id) => PESTS[id].name).join(', ')}` : 'scout a plot to see its pests'}`;
+  })();
   const toolList = TOOLS.filter((t) => p.tools.includes(t));
   return (
     <div className={`ipm-game ${panelOpen ? 'has-panel' : ''} ${tour ? 'is-touring' : ''}`}>
       {game.isPractice && (
-        <p className="ipm-practice" role="status"><Icon name="info" size={14} /> Practice farm for the tutorial: nothing here counts. Your real season waits on day {game.realFarm.state.day + 1}.</p>
+        <p className="ipm-practice" role="status"><Icon name="info" size={16} /> <span>Practice farm: nothing here counts.<span className="ipm-long"> Your real season waits on day {game.realFarm.state.day + 1}.</span></span></p>
       )}
       <Hud
         game={game}
@@ -405,108 +428,102 @@ export default function IpmFarmGame({ mission, onComplete, seed, resume = null, 
         setStatsOpen={setStatsOpen}
         onHint={() => setConfirmHint(true)}
         onTutorial={() => startTour('full')}
-        onFinishEarly={() => setConfirmFinish(true)}
+        onFinishEarly={() => { setStatsOpen(false); setConfirmFinish(true); }}
       />
 
-      <div className="ipm-stage">
-        <div className="ipm-fieldcol">
-        <div className="ipm-field" onContextMenu={(e) => e.preventDefault()}>
-          <FarmMap ref={mapRef} game={game} view={mapView} selected={plotId} onPick={pick} label={mapLabel} />
-          <Chips game={game} open={chipOpen} setOpen={setChipOpen} />
-          {game.effectChips.list.length > 0 && (
-            <div className="ipm-effectbar" key={game.effectChips.id} aria-hidden="true">
-              {game.effectChips.list.map((c) => (
-                <span key={c.text} className={`ipm-effectchip is-${c.tone}`}>
-                  <PixelIcon name={c.tone === 'good' ? 'leaf' : c.tone === 'bad' ? 'careful' : 'coin'} size={14} /> {c.text}
-                </span>
-              ))}
-            </div>
-          )}
-          {tool === 'scout' && !game.ended && (
-            <div className="ipm-scoutbar" role="group" aria-label="Scouting">
-              <span><PixelIcon name="scout" size={18} /> Tap a plot to scout it.</span>
-              <button type="button" className="ipm-apply" onClick={() => { if (game.scoutAll()) openPanel('report'); }} disabled={farm.plots.every((x) => x.lastScout === s.day)}>
-                Scout all plots ({p.currency}{SCOUT_COST} each)
-              </button>
-            </div>
-          )}
-          <div className="ipm-toasts" aria-live="polite">
-            {game.toasts.map((t) => (
-              <p key={t.id} className={`ipm-toast ipm-toast--${t.tone}`}>
-                <Icon name={t.tone === 'error' || t.tone === 'warn' ? 'alert' : t.tone === 'ok' ? 'check-circle' : 'info'} size={15} /> {t.text}
-              </p>
+      <div className="ipm-field" onContextMenu={(e) => e.preventDefault()}>
+        <FarmMap ref={mapRef} game={game} view={mapView} selected={plotId} onPick={pick} label={mapLabel} />
+        {game.effectChips.list.length > 0 && (
+          <div className="ipm-effectbar" key={game.effectChips.id} aria-hidden="true">
+            {game.effectChips.list.map((c) => (
+              <span key={c.text} className={`ipm-effectchip is-${c.tone}`}>
+                <PixelIcon name={c.tone === 'good' ? 'leaf' : c.tone === 'bad' ? 'careful' : 'coin'} size={14} /> {c.text}
+              </span>
             ))}
           </div>
-        </div>
-        </div>
-
-        {/* The side column: tools, plots, map key and the panel. Docked beside the map on wide
-            screens (always there, so opening a tool never changes the map size); on phones the
-            tool bar and the panel are fixed to the bottom of the screen. */}
-        <aside className="ipm-side">
-        <div className="ipm-toolbar" role="toolbar" aria-label="Tools" onContextMenu={(e) => e.preventDefault()}>
-          {toolList.map((t, i) => (
-            <button
-              key={t}
-              type="button"
-              className={`ipm-tool ${tool === t ? 'is-on' : ''} ipm-tool--${t}`}
-              onClick={() => chooseTool(t)}
-              aria-pressed={tool === t}
-              aria-label={TOOL_TEXT[t].label}
-              aria-describedby={`ipm-tip-${t}`}
-              disabled={game.ended}
-              data-tour={`tool-${t}`}
-              data-mission-tool=""
-            >
-              <PixelIcon name={TOOL_TEXT[t].icon} size={26} />
-              <span aria-hidden="true"><Label long={TOOL_TEXT[t].label} short={TOOL_TEXT[t].short} /></span>
-              <kbd aria-hidden="true">{i + 1}</kbd>
-              <span className="ipm-tool__tip" role="tooltip" id={`ipm-tip-${t}`}>{TOOL_TEXT[t].tip}</span>
-            </button>
+        )}
+        <div className="ipm-toasts" aria-live="polite">
+          {game.toasts.map((t) => (
+            <p key={t.id} className={`ipm-toast ipm-toast--${t.tone}`}>
+              <Icon name={t.tone === 'error' || t.tone === 'warn' ? 'alert' : t.tone === 'ok' ? 'check-circle' : 'info'} size={15} /> {t.text}
+            </p>
           ))}
-          {p.seasonPlan && (
-            <button type="button" className="ipm-tool ipm-tool--plan" onClick={() => openPanel('plan')} aria-label="Season Plan" aria-describedby="ipm-tip-plan" data-tour="tool-plan" data-mission-tool="">
-              <PixelIcon name="plan" size={26} />
-              <span aria-hidden="true"><Label long="Season Plan" short="Plan" /></span>
-              <span className="ipm-tool__tip" role="tooltip" id="ipm-tip-plan">{TOOL_TEXT.plan.tip}</span>
-            </button>
-          )}
-          <button type="button" className="ipm-tool ipm-tool--guide" onClick={() => openPanel('guide')} aria-label="Guide" aria-describedby="ipm-tip-guide" data-tour="tool-guide" data-mission-tool="">
-            <PixelIcon name="guide" size={26} />
-            <span aria-hidden="true">Guide</span>
-            <span className="ipm-tool__tip" role="tooltip" id="ipm-tip-guide">{TOOL_TEXT.guide.tip}</span>
-          </button>
         </div>
-        <nav className="ipm-plots" aria-label="Plots">
-          {p.plots.map((def) => {
-            const live = farm.plots[def.index];
-            const stale = s.day - live.lastScout > 7;
-            return (
-              <button key={def.id} type="button" className={`ipm-plotchip ${plotId === def.id ? 'is-on' : ''}`} onClick={() => pick(def.id)}>
-                <strong>{def.name}</strong>
-                <span>{CROPS[def.crop].name} · {Math.round(live.health * 100)}%</span>
-                <span className={stale ? 'is-warn' : ''}>{live.lastScout < 0 ? 'not scouted' : `scouted day ${live.lastScout + 1}`}</span>
-              </button>
-            );
-          })}
-        </nav>
-          <MapKey />
-          {panelOpen ? <FarmPanel
-            game={game}
-            open={panelOpen}
-            tab={tab}
-            setTab={setTab}
-            plotId={plotId}
-            tool={tool}
-            setTool={setTool}
-            onApply={apply}
-            onSelectPlot={(id) => setPlotId(id)}
-            onClose={() => setPanelOpen(false)}
-            quietFocus={Boolean(tour)}
-          /> : <p className="ipm-dock-hint"><Icon name="info" size={14} /> Pick a tool, then tap a plot. The plot report opens here.</p>}
-        </aside>
       </div>
 
+      {/* Beside the map on wide screens: the lists or the panel. On phones a row of buttons; the lists open over the map and the panel is a sheet. */}
+      <aside className="ipm-side">
+        {tool === 'scout' && !game.ended ? (
+          <div className="ipm-scoutbar" role="group" aria-label="Scouting">
+            <span><PixelIcon name="scout" size={18} /> Tap a plot<span className="ipm-long"> to scout it</span></span>
+            <button type="button" className="ipm-apply" onClick={() => { if (game.scoutAll()) openPanel('report'); }} disabled={farm.plots.every((x) => x.lastScout === s.day)}>
+              Scout all<span className="ipm-long"> plots</span> ({p.currency}{SCOUT_COST} each)
+            </button>
+          </div>
+        ) : (
+          <Chips game={game} open={listOpen} setOpen={openList} pests={pestsFound} />
+        )}
+        <FarmPanel
+          game={game}
+          open={panelOpen}
+          tab={tab}
+          setTab={setTab}
+          plotId={plotId}
+          tool={tool}
+          setTool={setTool}
+          onApply={apply}
+          onSelectPlot={(id) => setPlotId(id)}
+          onClose={() => setPanelOpen(false)}
+          quietFocus={Boolean(tour)}
+        />
+      </aside>
+
+      <nav className="ipm-plots" aria-label="Plots">
+        {p.plots.map((def) => {
+          const live = farm.plots[def.index];
+          const stale = s.day - live.lastScout > 7;
+          return (
+            <button key={def.id} type="button" className={`ipm-plotchip ${plotId === def.id ? 'is-on' : ''}`} onClick={() => pick(def.id)}>
+              <strong>{def.name}</strong>
+              <span><span aria-label={`Crop health ${Math.round(live.health * 100)}%`}>{Math.round(live.health * 100)}%</span> · <span className={stale ? 'is-warn' : ''}>{live.lastScout < 0 ? 'not scouted' : `day ${live.lastScout + 1}`}</span></span>
+            </button>
+          );
+        })}
+      </nav>
+
+      <div className="ipm-toolbar" role="toolbar" aria-label="Tools" onContextMenu={(e) => e.preventDefault()}>
+        {toolList.map((t, i) => (
+          <button
+            key={t}
+            type="button"
+            className={`ipm-tool ${tool === t ? 'is-on' : ''} ipm-tool--${t}`}
+            onClick={() => chooseTool(t)}
+            aria-pressed={tool === t}
+            aria-label={TOOL_TEXT[t].label}
+            aria-describedby={`ipm-tip-${t}`}
+            disabled={game.ended}
+            data-tour={`tool-${t}`}
+            data-mission-tool=""
+          >
+            <PixelIcon name={TOOL_TEXT[t].icon} size={26} />
+            <span aria-hidden="true"><Label long={TOOL_TEXT[t].label} short={TOOL_TEXT[t].short} /></span>
+            <kbd aria-hidden="true">{i + 1}</kbd>
+            <span className="ipm-tool__tip" role="tooltip" id={`ipm-tip-${t}`}>{TOOL_TEXT[t].tip}</span>
+          </button>
+        ))}
+        {p.seasonPlan && (
+          <button type="button" className="ipm-tool ipm-tool--plan" onClick={() => openPanel('plan')} aria-label="Season Plan" aria-describedby="ipm-tip-plan" data-tour="tool-plan" data-mission-tool="">
+            <PixelIcon name="plan" size={26} />
+            <span aria-hidden="true"><Label long="Season Plan" short="Plan" /></span>
+            <span className="ipm-tool__tip" role="tooltip" id="ipm-tip-plan">{TOOL_TEXT.plan.tip}</span>
+          </button>
+        )}
+        <button type="button" className="ipm-tool ipm-tool--guide" onClick={() => openPanel('guide')} aria-label="Guide" aria-describedby="ipm-tip-guide" data-tour="tool-guide" data-mission-tool="">
+          <PixelIcon name="guide" size={26} />
+          <span aria-hidden="true">Guide</span>
+          <span className="ipm-tool__tip" role="tooltip" id="ipm-tip-guide">{TOOL_TEXT.guide.tip}</span>
+        </button>
+      </div>
 
       {tour && (
         <CoachTour
@@ -591,13 +608,6 @@ export default function IpmFarmGame({ mission, onComplete, seed, resume = null, 
       <p className="visually-hidden" aria-live="polite">{game.effectWords}</p>
       <p className="visually-hidden" aria-live="polite">
         Week {Math.floor(s.day / 7) + 1}, day {(s.day % 7) + 1}. {game.speed === 0 ? 'Paused.' : `Playing at ${game.speed} times speed.`}
-      </p>
-      <p className="ipm-footnote text-muted">
-        <Icon name="shield" size={12} /> Pests: {[...new Set(p.plots.flatMap((x) => x.pests.map((q) => q.id)))].length} kinds this season ·{' '}
-        {(() => {
-          const found = [...new Set(farm.plots.flatMap((x) => Object.entries(x.lastScoutCounts?.counts ?? {}).filter(([, n]) => n > 0).map(([id]) => id)))];
-          return found.length ? `found so far: ${found.map((id) => PESTS[id].name).join(', ')}` : 'scout a plot to see its pests';
-        })()}
       </p>
     </div>
   );

@@ -3,12 +3,15 @@
    A dark wood-and-leaf frame around a pixel-art map, a HUD of stat
    boxes, a toolbar of big square buttons, and a management panel.
 
-   Layouts:
-     ≥ 1181 px     desktop: one HUD row, map and side panel side by side
-     701–1180 px   tablet: HUD in rows of four, narrower side panel
-     ≤ 700 px      phone: two-row HUD (+ Stats drawer), bottom tool bar,
-                   panel as a bottom sheet (half or full height)
-     phone landscape: tool bar down the left edge, panel as a right sheet
+   One screen, no page scroll. The map keeps its shape (3:2) and its size:
+   opening a tool or a panel never changes it. Only the lists, the panel
+   and the row of plots scroll inside.
+     wide (901 px or more)      stats on top; tools in a rail, the map, and a
+                                side area for the lists or the panel
+     portrait (up to 900 px)    stats, list buttons, map, plots, tool bar;
+                                the panel is a bottom sheet
+     phone held sideways        tools in a rail, map, stats and plots on the
+                                right; the panel is a sheet on the right
    Heights use dvh (the mobile address bar changes the height) with a vh
    fallback, and safe-area insets keep controls clear of notches and
    gesture bars.
@@ -32,9 +35,6 @@
   --ipm-safe-right: env(safe-area-inset-right, 0px);
   --ipm-safe-top: env(safe-area-inset-top, 0px);
   --ipm-bar-h: 64px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
   min-width: 0;
   max-width: 100%;
   color: var(--ink);
@@ -59,9 +59,8 @@
 /* ── HUD ── */
 .ipm-hud {
   display: grid;
-  grid-template-columns: minmax(256px, 1.8fr) repeat(5, minmax(104px, 1fr)) minmax(104px, 1fr) minmax(96px, 0.8fr);
   gap: 6px;
-  padding: 6px;
+  padding: 5px;
   border-radius: 14px;
   background: linear-gradient(180deg, var(--ipm-wood-2), var(--ipm-wood));
   box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25), var(--shadow-sm);
@@ -72,7 +71,7 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  padding: 7px 10px;
+  padding: 4px 8px;
   border-radius: 9px;
   background: var(--ipm-leaf);
   color: var(--ipm-cream);
@@ -81,29 +80,28 @@
   font: inherit;
   text-align: left;
 }
-.ipm-box__label { display: flex; align-items: center; gap: 4px; font-size: 0.875rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #cfe2c6; line-height: 1.25; min-height: 1.25em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ipm-box__value { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; }
+.ipm-box__label { display: flex; align-items: center; gap: 4px; font-size: 0.875rem; font-weight: 800; color: #cfe2c6; line-height: 1.25; min-height: 1.25em; white-space: nowrap; }
+.ipm-box__value { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.2; }
 .ipm-box__value.is-bad { color: #ffb4a8; }
 .ipm-box__value.is-good { color: #b8f0b0; }
 .ipm-box__value.is-warn { color: #ffe08a; }
 .ipm-box__value.is-info { color: #cfe2ff; }
-.ipm-box small { font-size: 0.875rem; line-height: 1.3; color: #cfe2c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ipm-env { white-space: normal !important; }
-.ipm-box .ipm-box__more { color: #ffe08a; font-size: 0.875rem; align-self: flex-start; padding: 2px 0; }
-.ipm-box .ipm-box__more:disabled { opacity: 0.5; cursor: default; }
+.ipm-box small { font-size: 0.875rem; line-height: 1.3; color: #cfe2c6; }
 .ipm-box--rating .ipm-box__value { color: var(--ipm-gold); }
-.ipm-box--skip { display: none; }
-.ipm-hud__actions { display: grid; gap: 6px; min-width: 0; }
-.ipm-box--hint, .ipm-box--tour { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 6px; cursor: pointer; text-align: center; padding: 6px; min-height: 44px; }
+.ipm-hud__actions { display: grid; grid-auto-flow: column; gap: 6px; min-width: 0; }
+.ipm-box--skip:disabled { opacity: 0.5; cursor: not-allowed; }
+.ipm-box--skip:hover:not(:disabled) { background: var(--ipm-leaf-2); }
+.ipm-box--hint, .ipm-box--tour, .ipm-box--skip { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 6px; cursor: pointer; text-align: center; padding: 6px; min-height: 44px; }
 .ipm-box--hint { background: #5b4512; border-color: #3a2c0b; }
 .ipm-box--hint .icon { color: var(--ipm-gold); }
-.ipm-box--hint span, .ipm-box--tour span { font-weight: 800; }
+.ipm-box--hint span, .ipm-box--tour span, .ipm-box--skip span { font-weight: 800; }
 .ipm-box--hint small { flex-basis: 100%; text-align: center; }
 .ipm-box--tour { background: #24405a; border-color: #142636; }
 .ipm-box--hint:hover:not(:disabled) { background: #6c5317; }
 .ipm-box--tour:hover { background: #2d4f6e; }
 .ipm-box--hint:disabled { opacity: 0.5; cursor: not-allowed; }
 .ipm-stars { display: inline-flex; gap: 1px; }
+.ipm-box--rating { display: grid; align-content: start; }
 .ipm-stars .icon { color: rgba(255, 255, 255, 0.25); }
 .ipm-stars .icon.is-on { color: var(--ipm-gold); fill: var(--ipm-gold); }
 
@@ -114,7 +112,7 @@
 .ipm-meter__fill--bad { background: #ff7a66; }
 .ipm-meter__fill--info { background: #8fb8e8; }
 
-.ipm-speed { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.ipm-speed { display: flex; gap: 4px; }
 .ipm-speed--compact { display: none; }
 .ipm-speed button {
   display: inline-grid;
@@ -134,24 +132,24 @@
 .ipm-speed button.is-on { background: var(--ipm-gold); color: #2b2118; border-color: #8a6a12; }
 .ipm-speed button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-/* ── Stage: map + panel ── */
-.ipm-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; min-width: 0; }
-.ipm-game.has-panel .ipm-stage { grid-template-columns: minmax(0, 1fr) minmax(380px, 40%); }
-
+/* ── The map: always 3:2 ── */
 .ipm-field {
   position: relative;
   min-width: 0;
-  padding: 8px;
-  border-radius: 16px;
+  padding: 6px;
+  aspect-ratio: 3 / 2;
+  border-radius: 14px;
   background: linear-gradient(180deg, #2b4a32, #1f3725);
   box-shadow: inset 0 0 0 3px #18301f, var(--shadow-md);
 }
 .ipm-map { position: relative; min-width: 0; }
 .ipm-map__viewport {
   position: relative;
+  display: flex;
   overflow: hidden;
-  max-height: 72vh;
-  max-height: min(72dvh, 780px);
+  /* The shape of the farm: its size comes from the field only, never from what is drawn or opened. */
+  width: 100%;
+  aspect-ratio: 3 / 2;
   border-radius: 10px;
   background: #1a2c1f;
   /* The map pans itself (drag) and zooms itself (pinch): the page never scrolls or bounces under it. */
@@ -161,8 +159,11 @@
 }
 .ipm-map__viewport:active { cursor: grabbing; }
 .ipm-map__viewport:focus-visible { outline: 3px solid var(--ipm-gold); outline-offset: 2px; }
+/* margin: auto centres a small map and never cuts the start edge of a zoomed one. */
 .ipm-map__canvas {
   display: block;
+  flex: none;
+  margin: auto;
   height: auto;
   aspect-ratio: 3 / 2;
   image-rendering: pixelated;
@@ -181,35 +182,18 @@
   color: var(--ipm-cream);
   cursor: pointer;
 }
+.ipm-map__zoom .ipm-map__fit { font: inherit; font-size: 0.875rem; font-weight: 800; }
 .ipm-map__zoom button:disabled { opacity: 0.45; cursor: default; }
 
-/* Objectives and Challenges chips over the map (top left). */
-.ipm-chipsbar {
-  position: absolute;
-  top: 16px;
-  left: 16px;
-  right: 72px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 6px;
-  pointer-events: none;
-  z-index: 4;
-}
-.ipm-checklist {
-  pointer-events: auto;
-  flex: none;
-  max-width: min(340px, 100%);
-  border-radius: 10px;
-  background: rgba(24, 42, 29, 0.93);
-  color: var(--ipm-cream);
-  border: 2px solid #11231a;
-  font-size: 0.875rem;
-}
-.ipm-checklist__toggle { display: flex; align-items: center; gap: 6px; width: auto; min-width: 100%; min-height: 40px; padding: 6px 10px; background: none; border: 0; color: inherit; font: inherit; font-weight: 800; cursor: pointer; text-align: left; white-space: nowrap; }
-.ipm-checklist__toggle .icon:last-child { margin-left: auto; }
-.ipm-checklist:not(.is-closed) { flex: 0 1 auto; }
-.ipm-checklist ul { list-style: none; margin: 0; padding: 0 10px 8px; display: grid; gap: 5px; max-height: min(52vh, 420px); overflow: auto; overscroll-behavior: contain; }
+/* Objectives, Challenges and Map key: a row of buttons, the open list under it. */
+.ipm-side { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; }
+.ipm-chipsbar { flex: none; display: flex; flex-wrap: nowrap; gap: 6px; min-width: 0; }
+.ipm-checklist { flex: 1 1 auto; min-width: 0; color: var(--ipm-cream); font-size: 0.875rem; }
+.ipm-checklist--key { flex: 0 1 auto; }
+.ipm-checklist__toggle { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; padding: 4px 8px; border: 2px solid #11231a; border-radius: 10px; background: var(--ipm-leaf); color: inherit; font: inherit; min-width: 48px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.ipm-checklist:not(.is-closed) .ipm-checklist__toggle { background: #18301f; border-color: var(--ipm-gold); }
+.ipm-chip-slash { display: none; }
+.ipm-checklist ul { list-style: none; margin: 0; padding: 10px; display: grid; align-content: start; gap: 6px; overflow: auto; overscroll-behavior: contain; border-radius: 12px; border: 2px solid #11231a; background: #18301f; }
 .ipm-checklist li { display: flex; gap: 6px; align-items: flex-start; line-height: 1.35; }
 .ipm-checklist li .icon { flex: 0 0 auto; margin-top: 2px; color: #cfe2c6; }
 .ipm-checklist li.is-done .icon { color: #6fd27a; }
@@ -222,23 +206,20 @@
 .ipm-challenge-note { font-size: 0.875rem; color: #cfe2c6; }
 
 /* Toolbar: big square buttons. */
-.ipm-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
+.ipm-toolbar { display: flex; gap: 4px; min-width: 0; min-height: 0; padding: 5px; border-radius: 14px; background: linear-gradient(180deg, var(--ipm-wood-2), var(--ipm-wood)); }
 .ipm-tool {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  width: 88px;
-  min-height: 72px;
-  padding: 6px 4px;
+  gap: 2px;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 2px;
   border-radius: 12px;
-  border: 3px solid #2a1d12;
+  border: 2px solid #2a1d12;
   background: linear-gradient(180deg, #f6e7c1, #e2c98f);
   color: #3b2a1c;
   font: inherit;
@@ -247,21 +228,21 @@
   line-height: 1.15;
   text-align: center;
   cursor: pointer;
-  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.15), 0 3px 0 #2a1d12;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15);
   transition: transform 80ms ease;
 }
-.ipm-tool > span { display: block; max-width: 100%; overflow-wrap: anywhere; }
+.ipm-tool > span { display: block; max-width: 100%; white-space: nowrap; }
 .ipm-tool:hover:not(:disabled) { transform: translateY(-2px); }
 .ipm-tool:active:not(:disabled) { transform: translateY(1px); }
 .ipm-tool:disabled { opacity: 0.55; cursor: not-allowed; }
-.ipm-tool.is-on { background: linear-gradient(180deg, #ffe48a, var(--ipm-gold)); outline: 3px solid #fff; outline-offset: -7px; }
-.ipm-tool kbd { position: absolute; top: 3px; right: 6px; font: 700 0.62rem/1 ui-monospace, monospace; opacity: 0.55; }
+.ipm-tool.is-on { background: linear-gradient(180deg, #ffe48a, var(--ipm-gold)); border-color: #fff; outline: 2px solid var(--ipm-gold); outline-offset: 0; }
+.ipm-tool kbd { position: absolute; top: 3px; left: 6px; font: 700 0.875rem/1 ui-monospace, monospace; opacity: 0.6; }
 .ipm-tool--spray { background: linear-gradient(180deg, #f8d9cf, #e8b3a3); }
 .ipm-tool--spray.is-on { background: linear-gradient(180deg, #ffcfbf, #f39c86); }
 .ipm-tool--plan, .ipm-tool--guide { background: linear-gradient(180deg, #dbe9f5, #b9d0e6); }
 
 /* Toasts (events and feedback), top right of the map. */
-.ipm-toasts { position: absolute; right: 64px; top: 16px; display: flex; flex-direction: column; gap: 6px; max-width: min(380px, 42%); pointer-events: none; z-index: 3; }
+.ipm-toasts { position: absolute; left: 12px; right: 64px; top: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none; z-index: 3; }
 .ipm-toast {
   display: flex;
   gap: 6px;
@@ -284,20 +265,21 @@
 @keyframes ipm-pop { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
 
 /* Plot list (also the keyboard/screen-reader path). */
-.ipm-plots { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; overscroll-behavior-x: contain; }
+.ipm-plots { display: grid; grid-template-columns: repeat(auto-fit, minmax(154px, 1fr)); grid-auto-rows: max-content; gap: 6px; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .ipm-plotchip {
-  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 1px;
-  min-width: 140px;
-  min-height: 44px;
-  padding: 7px 10px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px 10px;
   border-radius: 10px;
   border: 2px solid var(--border);
   background: var(--surface);
   font: inherit;
   font-size: 0.875rem;
+  line-height: 1.25;
   text-align: left;
   color: var(--ink);
   cursor: pointer;
@@ -318,8 +300,8 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  max-height: 78vh;
-  max-height: min(80dvh, 860px);
+  flex: 1 1 0;
+  min-height: 0;
   border-radius: 16px;
   background: var(--ipm-cream);
   border: 3px solid var(--ipm-wood);
@@ -386,16 +368,16 @@
 .ipm-note--warn { background: #fff3d6; }
 .ipm-note--warn .icon { color: var(--ipm-warn); }
 .ipm-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-.ipm-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 12px; border-radius: 99px; border: 2px solid #d9cba6; background: #fff; font: inherit; font-size: 0.875rem; font-weight: 700; cursor: pointer; color: var(--ink); white-space: nowrap; }
+.ipm-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 4px 12px; border-radius: 99px; border: 2px solid #d9cba6; background: #fff; font: inherit; font-size: 0.875rem; font-weight: 700; cursor: pointer; color: var(--ink); white-space: nowrap; }
 .ipm-chip.is-on { background: var(--forest); border-color: var(--forest); color: #fff; }
 
 .ipm-spray-settings { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 10px; background: #fbe7e0; }
 .ipm-spray-settings fieldset { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .ipm-spray-settings legend { font-size: 0.875rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; width: 100%; }
-.ipm-seg { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 10px; border-radius: 8px; border: 2px solid #e0b6a6; background: #fff; font-size: 0.875rem; font-weight: 700; cursor: pointer; }
+.ipm-seg { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 4px 10px; border-radius: 8px; border: 2px solid #e0b6a6; background: #fff; font-size: 0.875rem; font-weight: 700; cursor: pointer; }
 .ipm-seg.is-on { border-color: var(--ipm-bad); background: #fff4f0; }
 .ipm-seg input { accent-color: var(--ipm-bad); }
-.ipm-check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.875rem; font-weight: 700; min-height: 40px; }
+.ipm-check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.875rem; font-weight: 700; min-height: 44px; }
 .ipm-check input { width: 20px; height: 20px; accent-color: var(--forest); }
 
 /* The options table: real columns when the panel is wide, stacked cards when narrow. */
@@ -438,7 +420,7 @@
 .ipm-apply:hover:not(:disabled) { filter: brightness(1.07); }
 .ipm-apply:disabled { background: #c9c5b8; border-color: #aaa596; color: #f7f5ee; cursor: not-allowed; box-shadow: none; }
 .ipm-why { display: block; margin-top: 4px; font-size: 0.875rem; color: #6d6a60; line-height: 1.3; max-width: 180px; }
-.ipm-linkbtn { padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--forest); text-decoration: underline; cursor: pointer; min-height: 32px; }
+.ipm-linkbtn { padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--forest); text-decoration: underline; cursor: pointer; min-height: 44px; min-width: 44px; }
 
 @container (max-width: 640px) {
   .ipm-table thead { display: none; }
@@ -482,7 +464,7 @@
 .ipm-plan__item p { margin: 4px 0 6px; line-height: 1.4; }
 .ipm-plan__item .ipm-three { margin: 6px 0 8px; }
 .ipm-plan__targets { display: flex; flex-wrap: wrap; gap: 5px; }
-.ipm-plan__btn { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 10px; border-radius: 8px; border: 2px solid #1e5f2a; background: #effae9; color: #1e5f2a; font: inherit; font-size: 0.875rem; font-weight: 800; cursor: pointer; }
+.ipm-plan__btn { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 4px 10px; border-radius: 8px; border: 2px solid #1e5f2a; background: #effae9; color: #1e5f2a; font: inherit; font-size: 0.875rem; font-weight: 800; cursor: pointer; }
 .ipm-plan__btn.is-done { background: #2e9a3e; color: #fff; }
 .ipm-plan__btn:disabled:not(.is-done) { border-color: #c9c5b8; color: #8a867a; background: #f4f0e4; cursor: not-allowed; }
 
@@ -491,7 +473,7 @@
 .ipm-guide h4 { margin: 0 0 6px; font-size: 0.92rem; }
 .ipm-rules { margin: 0; padding-left: 1.1rem; display: grid; gap: 4px; line-height: 1.4; }
 .ipm-guide__item { padding: 6px 9px; border-radius: 9px; background: #fff; margin-bottom: 5px; }
-.ipm-guide__item summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 40px; }
+.ipm-guide__item summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; }
 .ipm-guide__item p { margin: 4px 0; line-height: 1.4; }
 .ipm-guide__friend { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 6px; line-height: 1.4; }
 
@@ -555,85 +537,94 @@
 .ipm-end__challenges li.is-done { opacity: 1; font-weight: 800; color: #7a5300; animation: ipm-star-pop 520ms cubic-bezier(.2,1.6,.4,1) both; animation-delay: calc(700ms + var(--i) * 550ms); }
 .ipm-end__challenges li.is-done .icon { color: var(--ipm-gold); fill: var(--ipm-gold); }
 @keyframes ipm-star-pop { 0% { transform: scale(0.6); opacity: 0.2; } 60% { transform: scale(1.12); } 100% { transform: none; opacity: 1; } }
-.ipm-submitbar { position: sticky; bottom: calc(10px + var(--ipm-safe-bottom)); z-index: 50; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--ipm-wood); color: var(--ipm-cream); font-weight: 700; box-shadow: var(--shadow-md); }
-.ipm-footnote { font-size: 0.875rem; margin: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.ipm-submitbar { grid-area: plots; z-index: 2; align-self: start; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 4px 6px 4px 14px; border-radius: 12px; background: var(--ipm-wood); color: var(--ipm-cream); font-weight: 700; }
+.ipm-submitbar .btn { min-height: 44px; }
+/* The season is over: the bar with the Submit button takes the place of the plots. */
+.ipm-game:has(.ipm-submitbar) .ipm-plots { visibility: hidden; }
 
-/* ── Tablets and small laptops ── */
-@media (max-width: 1180px) {
-  .ipm-hud { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .ipm-box--clock { grid-column: span 2; }
-  .ipm-hud__actions { grid-template-columns: 1fr 1fr; }
-  .ipm-game.has-panel .ipm-stage { grid-template-columns: minmax(0, 1fr) minmax(300px, 42%); }
-  .ipm-tool { width: 80px; }
-}
-@media (max-width: 900px) and (min-width: 701px) {
-  .ipm-game.has-panel .ipm-stage { grid-template-columns: minmax(0, 1fr) minmax(280px, 46%); }
-  .ipm-checklist { font-size: 0.875rem; }
-  .ipm-toasts { max-width: 60%; }
-}
+/* ── Layout: one screen ──
+   --ipm-h is the height left under the top bar. The map's width comes from the
+   space that is left, so it is as large as it can be and never changes. */
+.ipm-game { --ipm-h: calc(100dvh - 72px - var(--safe-top, 0px) - var(--safe-bottom, 0px)); display: grid; gap: 8px; height: 100%; min-height: 0; }
+.ipm-hud { grid-area: hud; }
+.ipm-toolbar { grid-area: tools; }
+.ipm-field { grid-area: map; justify-self: center; align-self: start; }
+.ipm-side { grid-area: side; }
+.ipm-plots { grid-area: plots; }
+.ipm-box--clock { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'label speed' 'value speed'; column-gap: 10px; align-items: center; align-content: center; }
+.ipm-box--clock .ipm-box__label { grid-area: label; align-self: end; }
+.ipm-box--clock .ipm-box__value { grid-area: value; align-self: start; }
+.ipm-box--clock .ipm-speed { grid-area: speed; }
+/* The panel and the lists are full words; the stats use the short names, so they fit. */
+.ipm-hud .ipm-long { display: none; }
+.ipm-hud .ipm-short { display: inline; }
+.ipm-toolbar .ipm-long { display: none; }
+.ipm-toolbar .ipm-short { display: inline; }
 
-/* ── Phones (portrait): compact HUD, bottom tool bar, bottom sheet ── */
-@media (max-width: 700px) {
-  .ipm-game { gap: 6px; padding-bottom: calc(var(--ipm-bar-h) + var(--ipm-safe-bottom) + 12px); }
-  .ipm-long, .ipm-long-only { display: none; }
-  .ipm-short { display: inline; }
-  .ipm-hud { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; }
-  .ipm-box { padding: 4px 6px; border-width: 1px; gap: 1px; }
-  .ipm-box__label { font-size: 0.875rem; letter-spacing: 0.02em; }
-  .ipm-box__value { font-size: 0.95rem; }
-  .ipm-box small, .ipm-box--rating .ipm-stars { display: none; }
-  .ipm-box--clock {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
-    grid-template-areas: 'label speed' 'value speed';
-    column-gap: 8px;
-    align-items: center;
+/* Wide screens: tools, map, side area. */
+@media (min-width: 901px) and (min-height: 521px) {
+  .ipm-game {
+    --ipm-x: 194px;
+    grid-template: 'hud hud hud' auto 'tools map side' auto 'tools plots side' minmax(48px, 1fr) / 92px auto minmax(320px, 1fr);
   }
-  .ipm-box--clock .ipm-box__label { grid-area: label; }
-  .ipm-box--clock .ipm-box__value { grid-area: value; }
-  .ipm-speed--full { display: none; }
-  .ipm-speed--compact { display: flex; grid-area: speed; flex-wrap: nowrap; justify-content: flex-end; margin: 0; gap: 4px; }
-  .ipm-speed--compact button { min-width: 44px; width: 44px; height: 44px; padding: 0; }
-  /* The Stats drawer: beneficials, environment, skip, hint and the tutorial. */
-  .ipm-box--extra, .ipm-hud__actions { display: none; }
-  .ipm-hud.is-stats-open .ipm-box--extra { display: flex; grid-column: span 2; }
-  .ipm-hud.is-stats-open .ipm-box--skip { display: flex; grid-column: span 2; justify-content: center; }
-  .ipm-hud.is-stats-open .ipm-hud__actions { display: grid; grid-column: span 2; grid-template-columns: 1fr 1fr; }
-  .ipm-hud.is-stats-open .ipm-box small { display: block; }
-  .ipm-box--hint small { display: none !important; }
+  .ipm-field { width: min(calc((var(--ipm-h) - var(--ipm-x)) * 1.5), calc(100vw - 92px - 320px - 48px)); }
+  .ipm-hud { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ipm-box--clock { grid-column: span 3; }
+  .ipm-hud__actions { grid-column: span 3; grid-row: 1; grid-column-end: -1; }
+  .ipm-box small { display: none; }
+  .ipm-box--hint small { display: block; }
+  .ipm-box--hint small { flex-basis: auto; }
+  .ipm-plots { width: 0; min-width: 100%; grid-template-columns: repeat(auto-fit, minmax(144px, 1fr)); }
+  /* The practice note and the harvest bar take the row of plots. */
+  .ipm-practice, .ipm-submitbar { grid-area: plots; z-index: 2; align-self: start; width: 0; min-width: 100%; }
+  .ipm-toolbar { flex-direction: column; }
+  .ipm-chipsbar { flex-wrap: nowrap; }
+  /* The open list fills the side area under its button. */
+  .ipm-chipsbar:has(.ipm-checklist:not(.is-closed)) { flex: 1 1 0; min-height: 0; align-items: flex-start; }
+  .ipm-checklist:not(.is-closed) { position: static; }
+  .ipm-checklist ul { position: absolute; top: 50px; left: 0; right: 0; bottom: 0; }
+}
+/* One row of plots on laptops, however many there are. */
+@media (min-width: 1181px) and (min-height: 521px) {
+  .ipm-plots { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(144px, 1fr); }
+  .ipm-game { --ipm-x: 142px; }
+  .ipm-hud { grid-template-columns: auto repeat(6, minmax(0, 1fr)) auto; }
+  .ipm-box--clock { grid-column: auto; }
+  .ipm-hud__actions { grid-column: auto; grid-row: auto; }
+  .ipm-hud__actions .ipm-box { flex-direction: column; flex-wrap: nowrap; gap: 0; padding: 2px 8px; }
+  .ipm-box--hint .icon, .ipm-box--skip .icon { display: none; }
+  .ipm-box--skip span { max-width: 74px; line-height: 1.2; }
+}
 
-  /* The panel is a fixed bottom sheet here: the map keeps the full width behind it. */
-  .ipm-game.has-panel .ipm-stage { grid-template-columns: minmax(0, 1fr); }
-  .ipm-field { padding: 4px; border-radius: 12px; }
-  .ipm-map__viewport { max-height: calc(100vh - 290px); max-height: max(220px, calc(100dvh - 290px - var(--ipm-safe-bottom))); }
-  .ipm-chipsbar { top: 10px; left: 10px; right: 62px; }
-  .ipm-checklist { font-size: 0.875rem; max-width: 100%; }
-  .ipm-checklist__toggle { min-height: 44px; padding: 6px 9px; }
-  .ipm-checklist ul { max-height: 46vh; max-height: max(150px, calc(100dvh - 590px - var(--ipm-safe-bottom))); }
-  .ipm-map__zoom { top: 6px; right: 6px; }
-  .ipm-toasts { position: fixed; top: calc(var(--ipm-safe-top) + 64px); left: 10px; right: 10px; max-width: none; z-index: 55; }
+@media (min-width: 901px) and (max-width: 1180px) {
+  .ipm-chip-of { display: none; }
+  .ipm-chip-slash { display: inline; }
+  .ipm-checklist .ipm-long { display: none; }
+  .ipm-checklist__toggle .icon:last-child { display: none; }
+}
 
-  .ipm-toolbar {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 56;
-    flex-wrap: nowrap;
-    gap: 4px;
-    padding: 6px max(6px, var(--ipm-safe-right)) calc(6px + var(--ipm-safe-bottom)) max(6px, var(--ipm-safe-left));
-    background: linear-gradient(180deg, var(--ipm-wood-2), var(--ipm-wood));
-    box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.25);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
+/* Portrait phones and tablets: everything in one column, the panel is a bottom sheet. */
+@media (max-width: 900px) and (min-height: 521px), (max-width: 700px) and (orientation: portrait) {
+  .ipm-game {
+    --ipm-x: 334px;
+    gap: 6px;
+    grid-template: 'hud' auto 'side' auto 'map' auto 'plots' minmax(0, 1fr) 'tools' auto / minmax(0, 1fr);
   }
-  .ipm-toolbar::-webkit-scrollbar { display: none; }
-  .ipm-tool { flex: 1 0 58px; width: auto; min-width: 58px; min-height: 52px; padding: 4px 2px; gap: 2px; font-size: 0.875rem; border-width: 2px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15); }
-  .ipm-tool .icon { width: 20px; height: 20px; }
+  /* One side panel at a time: an open list or the open stats take the place of the plots. */
+  .ipm-game:has(.ipm-hud.is-stats-open) .ipm-plots, .ipm-game:has(.ipm-checklist:not(.is-closed)) .ipm-plots { visibility: hidden; }
+  .ipm-long { display: none; }
+  .ipm-field { width: min(100%, calc((var(--ipm-h) - var(--ipm-x)) * 1.5)); }
+  .ipm-hud { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ipm-box--clock, .ipm-hud__actions { grid-column: span 3; }
+  .ipm-hud__actions { grid-row: 1; grid-column-end: -1; }
+  .ipm-box small { display: none; }
+  .ipm-practice { grid-area: plots; z-index: 2; align-self: start; }
+  .ipm-tool { min-height: 52px; }
   .ipm-tool kbd { display: none; }
-
+  /* The lists open over the map, one at a time. */
+  .ipm-side { z-index: 6; }
+  .ipm-chipsbar { position: relative; }
+  .ipm-checklist ul { position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: min(48dvh, 460px); box-shadow: var(--shadow-md); }
   .ipm-panel {
     position: fixed;
     left: 0;
@@ -642,7 +633,6 @@
     z-index: 60;
     height: 58vh;
     height: 58dvh;
-    max-height: none;
     border-radius: 18px 18px 0 0;
     border-width: 3px 0 0;
     padding-bottom: var(--ipm-safe-bottom);
@@ -650,84 +640,95 @@
     animation: ipm-sheet 240ms ease both;
     transition: height 220ms ease, transform 220ms ease;
   }
-  .ipm-panel.is-full { height: calc(100vh - 16px); height: calc(100dvh - var(--ipm-safe-top) - 12px); }
-  .ipm-panel__grip { display: grid; place-items: center; width: 100%; height: 26px; border: 0; background: var(--ipm-wood-2); cursor: grab; touch-action: none; }
+  .ipm-panel.is-full { height: calc(100vh - 16px); height: calc(100dvh - var(--ipm-safe-top) - 58px); }
+  .ipm-panel__grip { display: grid; place-items: center; width: 100%; height: 44px; margin-bottom: -12px; border: 0; background: var(--ipm-wood-2); cursor: grab; touch-action: none; }
   .ipm-panel__grip span { width: 48px; height: 5px; border-radius: 99px; background: #e7d9b8; }
   .ipm-panel__head { padding-top: 2px; }
   .ipm-tab { padding: 10px 12px; font-size: 0.875rem; }
-  .ipm-submitbar { position: fixed; left: 8px; right: 8px; bottom: calc(var(--ipm-bar-h) + var(--ipm-safe-bottom) + 8px); }
-  .ipm-plotchip { min-width: 128px; }
   .ipm-dialog__actions .btn { flex: 1 1 auto; }
+}
+
+/* Phones: four stats, the others behind the chart button; two rows of tools. */
+@media (max-width: 700px) and (min-height: 521px), (max-width: 700px) and (orientation: portrait) {
+  .ipm-hud { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; }
+  .ipm-box { padding: 3px 5px; border-width: 1px; gap: 1px; }
+  .ipm-box__label .icon, .ipm-box__label .ipm-sprite { display: none; }
+  .ipm-box__value { font-size: 0.95rem; }
+  .ipm-box--rating .ipm-stars { display: none; }
+  .ipm-box--clock { grid-column: 1 / -1; column-gap: 6px; }
+  .ipm-speed--full { display: none; }
+  .ipm-speed--compact { display: flex; justify-content: flex-end; }
+  .ipm-speed--compact button { width: 44px; padding: 0; }
+  .ipm-box--extra, .ipm-hud__actions { display: none; }
+  .ipm-hud.is-stats-open .ipm-box--extra { display: flex; grid-column: span 2; }
+  .ipm-hud.is-stats-open .ipm-hud__actions { display: grid; grid-column: 1 / -1; grid-row: auto; }
+  .ipm-box--tour { display: none; }
+  .ipm-box--extra { order: 1; }
+  .ipm-hud__actions { order: 2; }
+  .ipm-chip-of { display: none; }
+  .ipm-chip-slash { display: inline; }
+  .ipm-checklist__toggle .icon:last-child { display: none; }
+  .ipm-toolbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ipm-tool { min-height: 48px; }
+  .ipm-tool .ipm-pixicon { width: 22px; height: 22px; }
+  .ipm-toasts { left: 8px; right: 58px; top: 8px; }
 }
 @keyframes ipm-sheet { from { transform: translateY(40%); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* Very small phones (320 px). */
-@media (max-width: 360px) {
-  .ipm-speed--compact { gap: 2px; }
-  .ipm-speed--compact button { min-width: 44px; width: 44px; }
-  .ipm-box--clock { column-gap: 4px; }
-  .ipm-box__label { font-size: 0.875rem; }
-  .ipm-box__value { font-size: 0.875rem; letter-spacing: -0.01em; }
-  .ipm-box { padding: 4px 4px; }
-}
-
-/* ── Phone landscape: tool bar down the left edge, panel as a right sheet ── */
-@media (max-height: 520px) and (orientation: landscape) and (max-width: 1000px) {
-  .ipm-game { --ipm-rail: calc(70px + var(--ipm-safe-left)); padding-left: var(--ipm-rail); padding-bottom: 8px; gap: 6px; }
-  .ipm-long, .ipm-long-only { display: none; }
-  .ipm-short { display: inline; }
-  .ipm-hud { grid-template-columns: minmax(310px, 3fr) repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; }
-  .ipm-box { padding: 3px 6px; border-width: 1px; }
-  .ipm-box__label { font-size: 0.875rem; }
-  .ipm-box__value { font-size: 0.9rem; }
-  .ipm-box small, .ipm-meter, .ipm-box--rating .ipm-stars { display: none; }
-  .ipm-box--clock { grid-column: auto; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'label speed' 'value speed'; column-gap: 6px; align-items: center; }
-  .ipm-box--clock .ipm-box__label { grid-area: label; }
-  .ipm-box--clock .ipm-box__value { grid-area: value; }
+/* Phones held sideways: tools in a rail, the map, and the stats with the plots on the right. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .ipm-game {
+    gap: 6px;
+    grid-template: 'tools side hud' 44px 'tools map hud' auto 'tools map plots' minmax(0, 1fr) / 142px minmax(0, 1fr) 240px;
+  }
+  .ipm-practice, .ipm-submitbar { grid-area: plots; align-self: end; z-index: 2; }
+  .ipm-long { display: none; }
+  .ipm-field { width: min(100%, calc((var(--ipm-h) - 44px) * 1.5)); }
+  .ipm-hud { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; padding: 4px; align-content: start; }
+  .ipm-box { padding: 2px 8px; border-width: 1px; gap: 0; }
+  .ipm-box__label .icon, .ipm-box__label .ipm-sprite, .ipm-meter, .ipm-box small, .ipm-box--rating .ipm-stars { display: none; }
+  .ipm-box__value { font-size: 0.95rem; }
+  .ipm-box--clock { grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'label value' 'speed speed'; padding: 2px; row-gap: 2px; }
+  .ipm-box--clock .ipm-box__label, .ipm-box--clock .ipm-box__value { align-self: center; padding-left: 4px; }
   .ipm-speed--full { display: none; }
-  .ipm-speed--compact { display: flex; grid-area: speed; flex-wrap: nowrap; justify-content: flex-end; margin: 0; gap: 3px; }
-  .ipm-speed--compact button { min-width: 44px; width: 44px; height: 44px; padding: 0; }
+  .ipm-speed--compact { display: flex; justify-content: space-between; gap: 2px; }
+  .ipm-speed--compact button { width: 44px; padding: 0; }
   .ipm-box--extra, .ipm-hud__actions { display: none; }
   .ipm-hud.is-stats-open .ipm-box--extra { display: flex; }
-  .ipm-hud.is-stats-open .ipm-hud__actions { display: grid; grid-template-columns: 1fr 1fr; grid-column: span 2; }
-  .ipm-hud.is-stats-open .ipm-box--skip { justify-content: center; }
-  .ipm-game.has-panel .ipm-stage { grid-template-columns: minmax(0, 1fr); }
-  .ipm-map__viewport { max-height: calc(100vh - 150px); max-height: max(180px, calc(100dvh - 150px)); }
-  .ipm-chipsbar { top: 8px; left: 8px; right: 60px; }
-  .ipm-checklist ul { max-height: 50vh; max-height: max(120px, calc(100dvh - 190px)); }
-  .ipm-toolbar {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 56;
-    width: var(--ipm-rail);
-    flex-direction: column;
-    flex-wrap: nowrap;
-    gap: 4px;
-    padding: max(6px, var(--ipm-safe-top)) 6px max(6px, var(--ipm-safe-bottom)) calc(6px + var(--ipm-safe-left));
-    background: linear-gradient(90deg, var(--ipm-wood-2), var(--ipm-wood));
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    scrollbar-width: none;
-  }
-  .ipm-tool { flex: 0 0 auto; width: 100%; min-height: 48px; padding: 3px 2px; gap: 1px; font-size: 0.875rem; border-width: 2px; }
-  .ipm-tool .icon { width: 18px; height: 18px; }
+  .ipm-hud.is-stats-open .ipm-hud__actions { display: grid; grid-column: 1 / -1; }
+  .ipm-box--tour { display: none; }
+  .ipm-box--extra { order: 1; }
+  .ipm-hud__actions { order: 2; }
+  .ipm-chip-of { display: none; }
+  .ipm-chip-slash { display: inline; }
+  .ipm-checklist__toggle .icon:last-child { display: none; }
+  .ipm-side { z-index: 6; }
+  .ipm-chipsbar { position: relative; }
+  .ipm-checklist ul { position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: calc(var(--ipm-h) - 60px); box-shadow: var(--shadow-md); }
+  .ipm-plots { grid-template-columns: minmax(0, 1fr); }
+  .ipm-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(48px, 1fr); }
   .ipm-tool kbd { display: none; }
-  .ipm-toasts { position: fixed; top: 8px; right: 10px; left: auto; max-width: 46vw; z-index: 55; }
+  .ipm-tool .ipm-pixicon { width: 22px; height: 22px; }
+  .ipm-toasts { left: 8px; right: 58px; top: 8px; }
   .ipm-panel {
     position: fixed;
-    top: 0;
+    top: calc(50px + var(--ipm-safe-top));
     right: 0;
     bottom: 0;
     z-index: 60;
-    width: min(420px, 50vw);
-    max-height: none;
+    width: min(420px, 52vw);
     border-radius: 16px 0 0 16px;
     border-width: 0 0 0 3px;
     padding-right: var(--ipm-safe-right);
   }
   .ipm-panel__grip { display: none; }
+}
+
+/* The instructor's preview is a box in a page: the same layout, sized by its box. */
+.me-preview .ipm-game, .game-preview .ipm-game { --ipm-h: min(76dvh, 720px); height: auto; min-height: var(--ipm-h); }
+.me-preview .ipm-field, .game-preview .ipm-field { width: 100%; }
+@media (min-width: 901px) {
+  .me-preview .ipm-game, .game-preview .ipm-game { grid-template-columns: 84px minmax(0, 1.3fr) minmax(260px, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -742,6 +743,7 @@
 .ipm-season__parts dd { margin: 2px 0 0; font-size: 1.1rem; font-weight: 800; color: var(--forest-deep, var(--forest)); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .ipm-season__parts dd small { font-size: 0.875rem; color: var(--text-muted); font-weight: 600; }
 .ipm-chart { margin: 0; min-width: 0; }
+.ipm-chart .pop-chart__label { font-size: 1rem; }
 .ipm-chart svg { display: block; width: 100%; height: auto; max-height: 280px; }
 .ipm-chart figcaption { font-size: var(--text-xs); color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; }
 .ipm-chart details { margin-top: 6px; overflow-x: auto; }
@@ -810,17 +812,16 @@
 .ipm-guide__badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
 .ipm-guide__item summary .ipm-kind, .ipm-guide__item summary .ipm-safety { font-size: 0.875rem; }
 
-/* Toolbar tooltips: on hover or keyboard focus, on screens with a mouse. */
-.ipm-tool > .ipm-tool__tip { display: none; max-width: 240px; }
-@media (hover: hover) and (min-width: 701px) {
-  .ipm-tool__tip {
-    position: absolute; bottom: calc(100% + 8px); left: 0; z-index: 20;
-    display: block; width: max-content; max-width: 220px; padding: 6px 9px; border-radius: 8px;
-    background: #2b2118; color: #fbf6e6; font-size: 0.875rem; font-weight: 600; line-height: 1.35; text-align: left;
-    opacity: 0; transform: translateY(4px); pointer-events: none; transition: opacity 120ms ease, transform 120ms ease;
+/* Toolbar tooltips: on hover or keyboard focus, on wide screens with a mouse. */
+.ipm-tool > .ipm-tool__tip { display: none; }
+@media (hover: hover) and (min-width: 901px) and (min-height: 521px) {
+  .ipm-tool > .ipm-tool__tip {
+    position: absolute; left: calc(100% + 10px); top: 50%; z-index: 20;
+    display: block; width: max-content; max-width: 240px; padding: 6px 9px; border-radius: 8px;
+    background: #2b2118; color: #fbf6e6; font-size: 0.875rem; font-weight: 600; line-height: 1.35; text-align: left; white-space: normal;
+    opacity: 0; visibility: hidden; transform: translateY(-50%); pointer-events: none; transition: opacity 120ms ease;
   }
-  .ipm-tool > .ipm-tool__tip { display: block; }
-  .ipm-tool:hover .ipm-tool__tip, .ipm-tool:focus-visible .ipm-tool__tip { opacity: 1; transform: none; }
+  .ipm-tool:hover .ipm-tool__tip, .ipm-tool:focus-visible .ipm-tool__tip { opacity: 1; visibility: visible; }
 }
 
 /* Objectives: title, hint, progress, state; a short celebration when one ticks. */
@@ -842,15 +843,13 @@
 .ipm-confetti i { position: absolute; left: 20px; top: 12px; width: 5px; height: 5px; border-radius: 1px; background: hsl(calc(var(--i) * 45deg), 85%, 62%); animation: ipm-confetti 900ms ease-out both; animation-delay: calc(var(--i) * 25ms); }
 @keyframes ipm-confetti { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(calc((var(--i) - 3.5) * 14px), calc(-18px - (var(--i) * 3px))) rotate(200deg); opacity: 0; } }
 
-/* Scouting bar over the map while the Scout tool is on. */
-.ipm-scoutbar { position: absolute; left: 16px; right: 72px; bottom: 16px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 6px 8px 6px 10px; border-radius: 10px; background: rgba(24, 42, 29, 0.93); color: var(--ipm-cream); border: 2px solid #11231a; font-size: 0.875rem; font-weight: 700; }
+/* Scouting: the bar takes the place of the list buttons while the Scout tool is on. */
+.ipm-scoutbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; min-height: 44px; padding: 0 0 0 10px; border-radius: 10px; background: #18301f; color: var(--ipm-cream); font-size: 0.875rem; font-weight: 700; }
+.ipm-scoutbar .icon, .ipm-scoutbar .ipm-pixicon { flex: none; }
 .ipm-scoutbar > span { display: inline-flex; align-items: center; gap: 6px; }
-.ipm-scoutbar .ipm-apply { white-space: normal; }
+.ipm-scoutbar .ipm-apply { min-height: 44px; padding: 4px 10px; white-space: normal; }
 
-/* The map key under the map. */
-.ipm-mapkey { margin-top: 6px; border-radius: 10px; background: rgba(24, 42, 29, 0.9); color: var(--ipm-cream); font-size: 0.875rem; }
-.ipm-mapkey summary { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; font-weight: 800; cursor: pointer; }
-.ipm-mapkey ul { list-style: none; margin: 0; padding: 0 10px 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 6px 12px; }
+/* The map key list. */
 .ipm-mapkey li { display: flex; gap: 8px; align-items: center; line-height: 1.35; }
 .ipm-mapkey .ipm-pixicon { border-radius: 4px; background: rgba(255, 255, 255, 0.1); padding: 2px; box-sizing: content-box; }
 .ipm-float-sample { font-weight: 800; padding: 0 4px; border-radius: 4px; background: #1b140c; }
@@ -865,17 +864,6 @@
 @keyframes ipm-box-down { 0%, 60% { box-shadow: inset 0 0 0 2px #ff7a66, 0 0 12px rgba(255, 122, 102, 0.7); } 100% { box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.07); } }
 .ipm-quiet { font-size: 0.875rem; font-weight: 700; color: #cfe2c6; }
 
-@media (max-width: 700px) {
-  .ipm-scoutbar { left: 8px; right: 58px; bottom: 8px; font-size: 0.875rem; }
-  .ipm-scoutbar .ipm-apply { min-height: 44px; padding: 4px 10px; font-size: 0.875rem; }
-  .ipm-tool .ipm-pixicon { width: 22px; height: 22px; }
-  .ipm-quiet { display: none; }
-}
-@media (max-height: 520px) and (orientation: landscape) and (max-width: 1000px) {
-  .ipm-tool .ipm-pixicon { width: 20px; height: 20px; }
-  .ipm-scoutbar { left: 8px; right: 58px; bottom: 8px; }
-  .ipm-quiet { display: none; }
-}
 @media (prefers-reduced-motion: reduce) {
   .ipm-objlist li.is-party, .ipm-box.is-up, .ipm-box.is-down { animation: none !important; }
   .ipm-objlist li.is-party { background: rgba(243, 200, 75, 0.35); }
@@ -886,126 +874,9 @@
 }
 
 /* The effect words of the last action, as chips over the bottom of the map (icon + words, never colour alone). */
-.ipm-effectbar { position: absolute; left: 16px; right: 72px; bottom: 16px; z-index: 3; display: flex; flex-wrap: wrap; gap: 5px; pointer-events: none; animation: ipm-pop 200ms ease both; }
+.ipm-effectbar { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 3; display: flex; flex-wrap: wrap; gap: 5px; pointer-events: none; animation: ipm-pop 200ms ease both; }
 .ipm-effectchip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 5px; border-radius: 99px; font-size: 0.875rem; font-weight: 800; box-shadow: var(--shadow-sm); border: 2px solid transparent; }
 .ipm-effectchip.is-good { background: #e3f6dd; color: #1f5f27; border-color: #8fd28a; }
 .ipm-effectchip.is-bad { background: #fde3dc; color: #8f2216; border-color: #f09a88; }
 .ipm-effectchip.is-info { background: #fff6da; color: #6b4b00; border-color: #e8cf7a; }
-/* With the scouting bar showing, the chips sit just above it. */
-.ipm-scoutbar ~ .ipm-effectbar, .ipm-effectbar:has(~ .ipm-scoutbar) { bottom: 74px; }
-@media (max-width: 700px) { .ipm-effectbar { left: 8px; right: 58px; bottom: 8px; } .ipm-effectbar:has(~ .ipm-scoutbar) { bottom: 70px; } .ipm-effectchip { font-size: 0.875rem; } }
 @media (prefers-reduced-motion: reduce) { .ipm-effectbar { animation: none; } }
-/* Phones: while one list is open over the map, the other chip steps aside. */
-@media (max-width: 700px), (max-height: 520px) and (orientation: landscape) and (max-width: 1000px) {
-  .ipm-chipsbar:has(.ipm-checklist:not(.is-closed)) .ipm-checklist.is-closed { display: none; }
-}
-
-/* ─────────────────────────────────────────────────────────────
-   Fit to the screen (all sizes). The mission page is exactly the
-   visible height (100dvh): the top bar, then the game; the page never
-   scrolls while a level is open. Inside the game only the map grows: it
-   gets the space left and FarmMap draws the whole farm inside it ("fit",
-   zoom 1). The tools sit in a side column that is always there on wide
-   screens, so opening a tool or a panel never changes the map size.
-   ───────────────────────────────────────────────────────────── */
-.mission-page--ipm-farm.mission-page--playing {
-  height: 100vh;
-  height: 100dvh;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  overscroll-behavior: none;
-}
-.mission-page--ipm-farm.mission-page--playing .mission-topbar { position: relative; flex: none; }
-.mission-page--ipm-farm.mission-page--playing .mission-main {
-  flex: 1 1 auto;
-  min-height: 0;
-  width: 100%;
-  max-width: 1600px;
-  margin: 0 auto;
-  overflow: clip;
-  overscroll-behavior: none;
-  padding: 8px calc(12px + var(--safe-right, 0px)) calc(8px + var(--safe-bottom, 0px)) calc(12px + var(--safe-left, 0px));
-}
-.mission-page--ipm-farm.mission-page--playing .mission-stage { height: 100%; min-height: 0; display: flex; flex-direction: column; }
-.mission-page--ipm-farm.mission-page--playing .mission-stage > .ipm-game { flex: 1 1 auto; min-height: 0; height: 100%; }
-
-.ipm-game { min-height: 0; gap: 8px; }
-.ipm-game > * { flex: none; }
-.ipm-game > .ipm-stage { flex: 1 1 0; min-height: 0; }
-.ipm-stage, .ipm-game.has-panel .ipm-stage { align-items: stretch; }
-.ipm-fieldcol { min-height: 0; height: 100%; }
-.ipm-field { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
-.ipm-map { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
-.ipm-map__viewport,
-.ipm-game .ipm-map__viewport { flex: 1 1 0; min-height: 0; max-height: none; display: flex; }
-/* margin: auto centres a small map and never cuts the start edge of a zoomed one. */
-.ipm-map__canvas { flex: none; margin: auto; }
-.ipm-map__zoom .ipm-map__fit { width: auto; min-width: 44px; padding: 0 8px; font: inherit; font-size: 0.875rem; font-weight: 800; }
-
-.ipm-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
-.ipm-side .ipm-plots { flex: none; }
-.ipm-mapkey { position: relative; flex: none; margin-top: 0; }
-/* The key opens over the column, so it never pushes the map or the tools. */
-.ipm-mapkey[open] ul { position: absolute; left: 0; right: 0; bottom: 100%; z-index: 30; max-height: min(60dvh, 420px); overflow: auto; padding: 10px; border-radius: 10px; background: rgba(24, 42, 29, 0.97); box-shadow: var(--shadow-md); }
-.ipm-dock-hint { display: none; }
-
-/* Wide and tall enough: map on the left, the side column docked on the right. */
-@media (min-width: 701px) and (min-height: 521px), (min-width: 1001px) {
-  .ipm-stage,
-  .ipm-game.has-panel .ipm-stage { grid-template-columns: minmax(0, 1fr) clamp(280px, 30%, 420px); grid-template-rows: minmax(0, 1fr); height: 100%; }
-  .ipm-side { height: 100%; overflow: hidden; }
-  .ipm-side .ipm-toolbar { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; flex: none; }
-  .ipm-side .ipm-tool { width: auto; min-height: 60px; padding: 4px; }
-  .ipm-side .ipm-plots { flex-wrap: nowrap; }
-  .ipm-side .ipm-panel { flex: 1 1 auto; min-height: 0; max-height: none; animation: none; }
-  .ipm-dock-hint { display: flex; flex: 1 1 auto; align-items: flex-start; gap: 6px; margin: 0; padding: 12px; border-radius: 14px; border: 2px dashed #c9b787; background: var(--ipm-cream); color: var(--ipm-wood); font-size: 0.875rem; font-weight: 700; line-height: 1.4; }
-  .ipm-dock-hint .icon { flex: none; margin-top: 2px; }
-}
-
-/* Laptop screens with little height (browser bars, Windows scaling): a slimmer HUD. */
-@media (min-width: 701px) and (max-height: 820px) and (min-height: 521px), (min-width: 1001px) and (max-height: 820px) {
-  .ipm-practice { padding: 4px 10px; }
-  .ipm-hud { gap: 4px; padding: 4px; }
-  .ipm-box { padding: 4px 8px; gap: 0; }
-  .ipm-box small, .ipm-box--rating .ipm-stars, .ipm-box__more { display: none; }
-  .ipm-footnote { display: none; }
-  .ipm-box--hint, .ipm-box--tour { min-height: 44px; }
-  .ipm-side .ipm-tool { min-height: 52px; }
-  .ipm-side .ipm-tool kbd { display: none; }
-}
-
-/* Phones: the map takes the space above the plots; tool bar and panel are fixed at the bottom. */
-@media (max-width: 700px) {
-  .ipm-stage,
-  .ipm-game.has-panel .ipm-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: 100%; }
-  .ipm-side { gap: 6px; }
-  .ipm-mapkey summary { min-height: 44px; }
-  /* The sheet stops above the tool bar: the tools stay in reach while it is open. */
-  .ipm-panel { bottom: calc(var(--ipm-bar-h) + var(--ipm-safe-bottom)); height: min(52dvh, 520px); padding-bottom: 0; }
-  .ipm-panel.is-full { height: calc(100dvh - var(--ipm-bar-h) - var(--ipm-safe-bottom) - var(--ipm-safe-top) - 12px); }
-  .ipm-submitbar { bottom: calc(var(--ipm-bar-h) + var(--ipm-safe-bottom) + 8px); }
-}
-
-/* Phones on their side: tool rail on the left, map fills the rest. */
-@media (max-height: 520px) and (orientation: landscape) and (max-width: 1000px) {
-  .ipm-stage,
-  .ipm-game.has-panel .ipm-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: 100%; }
-  .ipm-side .ipm-plots { display: none; }
-  .mission-page--ipm-farm.mission-page--playing .mission-main { padding: 4px calc(8px + var(--safe-right, 0px)) calc(4px + var(--safe-bottom, 0px)) calc(8px + var(--safe-left, 0px)); }
-}
-
-/* Every button in the game is at least 44 px to tap. */
-.ipm-checklist__toggle { min-height: 44px; }
-.ipm-linkbtn { display: inline-flex; align-items: center; min-height: 44px; }
-
-/* Phones: all tools in two rows of four, always on screen (no sideways scrolling). */
-@media (max-width: 700px) {
-  .ipm-game { --ipm-bar-h: 124px; }
-  /* More room for the map: plots are tapped on the map itself; the small footnote line is left out. */
-  .ipm-side .ipm-plots, .ipm-footnote { display: none; }
-  .ipm-toolbar,
-  .ipm-side .ipm-toolbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 52px; gap: 4px; overflow: visible; }
-  .ipm-toolbar .ipm-tool { width: auto; min-width: 0; min-height: 52px; height: 52px; }
-}

@@ -62,7 +62,7 @@
 .mission-page--pest-identification .mission-topbar { gap: 10px; }
 .mission-page--pest-identification .mission-topbar__crumbs { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; }
 .mission-page--pest-identification .mission-topbar__crumbs > * { flex: none; }
-.mission-page--pest-identification .mission-topbar__crumbs > span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mission-page--pest-identification .mission-topbar__crumbs > span { flex: 0 1 auto; min-width: 0; }
 .mission-page--pest-identification .mission-topbar__right { flex: none; gap: 10px; }
 .mission-page--pest-identification .mission-topbar__logo { flex: none; justify-content: center; min-width: 44px; min-height: 44px; }
 
@@ -70,7 +70,7 @@
 .pid-top { grid-area: top; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 10px; border: 3px solid var(--pid-ink); border-radius: 16px; background: var(--pid-glass); box-shadow: var(--pid-shadow); }
 .pid-top__title { display: grid; min-width: 0; flex: 1 1 160px; line-height: 1.2; }
 .pid-top__title strong { font-size: 1rem; }
-.pid-top__title span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #4b5a4f; font-size: 0.875rem; }
+.pid-top__title span { color: #4b5a4f; font-size: 0.875rem; }
 .pid-top__tools { display: flex; align-items: center; gap: 8px; flex: none; }
 .pid-stepper { display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; flex: none; }
 .pid-stepper li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border: 2px solid #c9d4c4; border-radius: 99px; background: #fff; color: #5d6b55; font-size: 0.875rem; font-weight: 800; }
@@ -101,6 +101,7 @@
 .pid-stagecol { grid-area: stage; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; min-width: 0; min-height: 0; }
 .pid-stagebox { position: relative; display: grid; min-width: 0; min-height: 0; overflow: hidden; border: 3px solid var(--pid-ink); border-radius: 20px; background: var(--pid-paper); box-shadow: var(--pid-shadow); }
 .pid-lab-stage { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) auto; align-items: center; min-width: 0; min-height: 0; }
+.pid-lens-info { align-self: end; justify-self: end; margin: -6px 0 0 auto; }
 .pid-lens-illus { position: absolute; inset: 0; display: grid; place-items: center; background: #eef6ea; }
 @keyframes pid-pulse { from { transform: scale(0.85); opacity: 0.9; } to { transform: scale(1.35); opacity: 0; } }
 .pid-lens-status { margin: 0; padding: 2px 10px 4px; color: #4b5a4f; font-size: 0.875rem; line-height: 1.35; }
@@ -174,11 +175,11 @@
 .pid-defendlist li.is-done { color: #1f6a2b; }
 
 /* ── Field defence: the pests on their plants in the still field, the tray of enemies and tactics ── */
-.pid-defense { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
+.pid-defense { container: defense / size; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
 .pid-defense__field { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .pid-defense__bg { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
 .pid-defense__intro { position: relative; flex: none; display: block; margin: 8px; padding: 6px 10px; border: 2px solid var(--pid-ink); border-radius: 12px; background: var(--pid-glass); font-size: 0.9rem; line-height: 1.35; }
-.pid-defense__intro .icon { vertical-align: -3px; }
+.pid-defense__intro .icon { display: inline-block; vertical-align: -3px; }
 .pid-defense__intro.is-good { background: #eaf7ec; }
 .pid-defense__intro.is-bad { background: #fff0ec; animation: pid-shake 420ms ease; }
 .pid-defense__intro.is-shown { background: #fff6e0; }
@@ -221,7 +222,7 @@
 /* ── The bottom dock (tablets, phones) ── */
 .pid-dock { grid-area: dock; display: flex; gap: 6px; min-width: 0; padding: 6px; border: 3px solid var(--pid-ink); border-radius: 16px; background: var(--pid-glass); box-shadow: var(--pid-shadow); }
 .pid-dock button { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; flex: 1 1 0; min-width: 0; min-height: 52px; padding: 4px; border: 2px solid var(--pid-ink); border-radius: 12px; background: #fff; color: var(--pid-ink); font-size: 0.875rem; font-weight: 900; cursor: pointer; }
-.pid-dock button span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pid-dock button span { max-width: 100%; }
 .pid-dock__n { position: absolute; top: -6px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid var(--pid-ink); border-radius: 10px; background: #7ad08c; font-size: 0.875rem; line-height: 16px; }
 
 /* ── A photo (never filtered) or a labelled illustration ── */
@@ -306,7 +307,9 @@
 .pid[data-layout="landscape"] .pid-defense__intro { margin: 4px; padding: 2px 8px; font-size: 0.875rem; }
 .pid[data-layout="landscape"] .pid-traycard { width: 64px; font-size: 0.875rem; }
 .pid[data-layout="landscape"] .pid-traycard .pid-medal { width: 40px; }
-.pid[data-layout="landscape"] .pid-pop, .pid[data-layout="phone"] .pid-pop { top: auto; bottom: 8px; padding: 6px 10px; font-size: 0.875rem; }
+/* The fact card lies over the photo for a moment, never over the zoom buttons. */
+.pid[data-layout="landscape"] .pid-pop, .pid[data-layout="phone"] .pid-pop { padding: 6px 10px; font-size: 0.875rem; }
+.pid[data-layout="landscape"] .pid-pop { right: 130px; }
 .pid[data-layout="landscape"] .pid-thumb, .pid[data-layout="phone"] .pid-thumb { width: 60px; height: 48px; }
 .pid[data-layout="landscape"] .pid-traybar { padding: 4px 6px; }
 .pid[data-layout="phone"] { gap: 6px; padding: 6px; }
@@ -443,7 +446,7 @@
 .pidr-miss { color: #c0392b; }
 .pidr-why { padding: 8px 10px; border-radius: 10px; background: #eef7ff; }
 .pidr-tip { padding: 8px 10px; border-radius: 10px; background: #fff7d6; }
-.pidr-path summary { cursor: pointer; font-weight: 800; min-height: 32px; }
+.pidr-path summary { display: flex; align-items: center; min-height: 44px; font-weight: 800; cursor: pointer; }
 .pidr-path ol { margin: 4px 0 0; padding-left: 18px; font-size: 0.88rem; }
 .pidr-features { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .pidr-features li { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 99px; background: #f1f1ec; color: #6b746a; font-size: 0.875rem; font-weight: 800; }
@@ -480,9 +483,8 @@
 .pid[data-layout="phone"] .pid-top__title span { display: none; }
 .pid[data-layout="phone"] .pid-btn.is-small small, .pid[data-layout="landscape"] .pid-btn.is-small small { display: none; }
 .pid[data-layout="phone"] .pid-dock button { min-height: 48px; }
-/* The defence tray on phones and sideways: small round cards, one-line names. */
-.pid[data-layout="phone"] .pid-traycard, .pid[data-layout="landscape"] .pid-traycard { width: 64px; font-size: 0.875rem; gap: 2px; }
-.pid[data-layout="phone"] .pid-traycard span:last-child, .pid[data-layout="landscape"] .pid-traycard span:last-child { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* The defence tray on phones and sideways: small round cards, the full names under them. */
+.pid[data-layout="phone"] .pid-traycard, .pid[data-layout="landscape"] .pid-traycard { width: 84px; font-size: 0.875rem; line-height: 1.15; gap: 2px; }
 .pid[data-layout="phone"] .pid-traycard .pid-medal, .pid[data-layout="landscape"] .pid-traycard .pid-medal { width: 40px; }
 @media (max-height: 640px) {
   .pid[data-layout="phone"] .pid-thumb { width: 54px; height: 44px; }
@@ -499,7 +501,6 @@
 .pid[data-layout="landscape"] .pid-plant { max-height: 17dvh; }
 .pid[data-layout="landscape"] .pid-medal { width: 44px; border-width: 3px; }
 .pid[data-layout="landscape"] .pid-plot__label { font-size: 0.875rem; }
-.pid[data-layout="landscape"] .pid-defense__intro, .pid[data-layout="phone"] .pid-defense__intro { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 
 /* The question layer: opens when a found part unlocks the key question, fully on screen. */
 .pid-sheet.is-ask.is-bottom { height: auto; max-height: 60dvh; }
@@ -555,3 +556,30 @@
 .pid[data-layout="landscape"] .pid-sheet.is-ask .pid-sheet__head { padding-top: 0; }
 /* The question sheet: only what was found, the question and its answers. */
 .pid-sheet .pid-keystrip { display: none; }
+
+/* The field defence on a short stage: smaller plants and cards, so the instructions, every pest and every card show together. */
+.pid .pid-plant { max-height: min(22dvh, 32cqh); }
+@container defense (max-height: 420px) or ((max-width: 640px) and (max-height: 540px)) {
+  .pid .pid-defense__intro { margin: 4px 6px; padding: 3px 8px; font-size: 0.875rem; line-height: 1.25; }
+  .pid .pid-tray { gap: 4px 6px; padding: 5px 6px; }
+  .pid .pid-traycard { flex: 1 1 62px; width: auto; max-width: 100px; gap: 1px; line-height: 1.12; }
+  .pid .pid-traycard .pid-medal { width: 38px; }
+  .pid .pid-plot__pest .pid-medal { width: 52px; border-width: 3px; }
+  .pid .pid-tray__help { display: none; }
+}
+/* Phones: the drawn plants step aside; each pest is its photo with its name under it. */
+@container defense (max-width: 520px) or (max-height: 260px) {
+  .pid .pid-plant { display: none; }
+  .pid .pid-plots { align-content: space-evenly; align-items: start; gap: 6px; padding: 0 6px 4px; }
+  .pid .pid-plot__pest { position: relative; top: auto; left: auto; transform: none; }
+  .pid .pid-plot__pest .pid-medal { width: 48px; border-width: 3px; }
+  .pid .pid-plot__label { padding: 1px 4px; line-height: 1.12; }
+}
+/* A phone held sideways: each card is a photo with its name beside it, in one low row. */
+@container defense (max-height: 260px) {
+  .pid[data-layout="landscape"] .pid-traycard { display: flex; flex: none; align-items: center; gap: 6px; width: auto; max-width: 150px; text-align: left; }
+  .pid[data-layout="landscape"] .pid-traycard .pid-medal { flex: none; width: 40px; }
+  .pid .pid-plots { align-content: center; gap: 4px; }
+  .pid .pid-plot__pest .pid-medal { width: 44px; }
+}
+.pid[data-layout="landscape"] .pid-dock button svg { display: none; }

@@ -172,8 +172,11 @@ describe('figures as rendered', () => {
     assert.match(html, /Figures and photos/);
     assert.match(html, /<img[^>]+src="\/images\/lessons\/2\/1-symptoms-and-signs.jpg"[^>]+alt="Leaf spot"/);
     assert.match(html, /loading="lazy"/);
-    assert.match(html, /Photo: A\. Person, CC BY 4\.0/);
-    assert.match(html, /youtube/);
+    // The credit waits behind the small (i) button; no credit line stands under the photo.
+    assert.match(html, /aria-label="About this picture: Leaf spot"/);
+    assert.doesNotMatch(html, /Photo: A\. Person/);
+    // The video waits in the player (nothing loads from YouTube before Play).
+    assert.match(html, /lesson-figcard--video-link/);
     assert.doesNotMatch(html, /Empty slot|placeholder/i);
   });
 

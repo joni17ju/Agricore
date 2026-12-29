@@ -9,7 +9,6 @@ const SHOW_ME_AFTER_MS = 4000;
 function locate(step, ctl) {
   if (!step.target) return null;
   if (step.target === 'plot') {
-    ctl.revealPlot?.();
     return ctl.plotRect();
   }
   const el = typeof step.target === 'function' ? step.target(ctl) : document.querySelector(`[data-tour="${step.target}"]`);

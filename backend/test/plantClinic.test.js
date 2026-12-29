@@ -289,6 +289,13 @@ describe('Plant Clinic tutorial', async () => {
   const tour = await import('../../frontend/src/components/missions/clinic/clinicTour.js');
   test('the practice plant is in no level, and its clues are worked out without any record', () => {
     for (const level of CONTENT.levels) assert.ok(!level.plants.some((p) => p.id === tour.PRACTICE_ID));
+    // The tutorial shows real photos too: on the shelf, under the zoom and in Stem & Roots.
+    const file = (src) => new URL(`../../frontend/public${src}`, import.meta.url);
+    const shots = [tour.PRACTICE_PLANT.plantPhoto, tour.practiceTool('scope').photo, tour.practiceTool('stem').photo];
+    for (const p of shots) {
+      assert.match(p?.src ?? '', /^\/images\/inspection\/module-2\/c\/[a-f0-9]{8}\.webp$/);
+      assert.ok(fs.existsSync(file(p.src)) && fs.existsSync(file(p.small)), p.src);
+    }
     const c = tour.practiceTool('notes');
     assert.match(c.text, /Practice clue/);
     assert.equal(tour.practiceTool('stem').visual, 'healthy');

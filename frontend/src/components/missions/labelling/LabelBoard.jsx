@@ -381,7 +381,7 @@ export default function LabelBoard({
             </button>
           )}
           {/* Shown only once the round's tries are used up (the server sends the answers then). */}
-          {card && answer && mark !== true && <span className="lab-box__correct">Correct answer: {answer.text}</span>}
+          {card && answer && mark !== true && <span className="lab-box__correct"><span className="lab-box__lead">Correct answer: </span>{answer.text}</span>}
         </div>
         {/* Status marks, not buttons: a green circle with a tick, a red diamond with a cross. */}
         {mark === true && <span className="lab-box__mark is-right" role="img" aria-label="Right"><Icon name="check" size={13} strokeWidth={3.2} /></span>}
