@@ -1108,9 +1108,11 @@ export async function pageList(models) {
   const stepEditorPages = draftLesson ? await stepEditorPageList(models, draftLesson, `/admin/course-content/${m1._id}/lessons/${draftLesson._id}`, A) : [];
   const list = [
     { name: 'landing', path: '/' },
+    // The about block (dark green): its text and the three counts from /api/public/stats.
+    { name: 'landing-about', path: '/', scrollTo: '#about', about: true, extraViewports: ['1366x768'] },
     { name: 'login', path: '/login' },
-    { name: 'register-student', path: '/register', action: 'student' },
-    { name: 'register-instructor', path: '/register', action: 'instructor' },
+    { name: 'register-student', path: '/register', action: 'student', extraViewports: ['1366x768'] },
+    { name: 'register-instructor', path: '/register', action: 'instructor', extraViewports: ['1366x768'] },
     // Instructor sign up: every message shown, then the code, waiting and login screens (pretend answers).
     ...['errors', 'verify', 'waiting'].map((state) => ({ name: `register-${state}`, path: '/register', action: `signup-${state}`, extraViewports: ['1366x768'] })),
     { name: 'login-unverified', path: '/login', action: 'signup-unverified', extraViewports: ['1366x768'] },
@@ -1534,6 +1536,12 @@ async function main() {
           if (page.dashboard) findings.push(...(await checkDashboard(tab, width)));
           if (page.performance) findings.push(...(await checkPerformance(tab)));
           if (page.watch) findings.push(...(await checkWatchCard(tab, width)));
+          if (page.about) {
+            await tab.waitForFunction(() => !document.querySelector('.landing-stat--loading'), { timeout: 8000 }).catch(() => {});
+            const about = await tab.evaluate(() => ({ text: document.querySelector('#about')?.innerText ?? '', stats: document.querySelectorAll('#about .landing-stat:not(.landing-stat--loading)').length }));
+            if (!about.text.includes('Learn at your own pace.')) findings.push({ check: 'about', detail: 'the about block heading is missing' });
+            if (about.stats !== 3 || !/modules[\s\S]*mission levels[\s\S]*badges/.test(about.text)) findings.push({ check: 'about', detail: `the about block shows ${about.stats} counts, want modules, mission levels and badges` });
+          }
           if (page.spacing) findings.push(...(await checkLessonSpacing(tab, width, height, spacingMetrics)));
           if (page.match) findings.push(...(await checkMatchCard(tab)));
           if (page.stepBar) findings.push(...(await checkStepBar(tab)));

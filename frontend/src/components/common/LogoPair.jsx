@@ -13,7 +13,7 @@
  */
 const LOGOS = [
   { key: 'dorsu', src: '/images/logos/dorsu-logo.png', alt: 'Davao Oriental State University logo', size: 505 },
-  { key: 'agri', src: '/images/logos/agri-logo.png', alt: 'BS Agriculture logo', size: 512 },
+  { key: 'agri', src: '/images/logos/agri-logo.png', alt: 'Agriculture program logo', size: 512 },
 ];
 
 /** @param {{ className?: string, size?: 'md'|'sm', tone?: 'paper'|'dark' }} props */
