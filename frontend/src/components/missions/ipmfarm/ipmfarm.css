@@ -899,3 +899,113 @@
 @media (max-width: 700px), (max-height: 520px) and (orientation: landscape) and (max-width: 1000px) {
   .ipm-chipsbar:has(.ipm-checklist:not(.is-closed)) .ipm-checklist.is-closed { display: none; }
 }
+
+/* ─────────────────────────────────────────────────────────────
+   Fit to the screen (all sizes). The mission page is exactly the
+   visible height (100dvh): the top bar, then the game; the page never
+   scrolls while a level is open. Inside the game only the map grows: it
+   gets the space left and FarmMap draws the whole farm inside it ("fit",
+   zoom 1). The tools sit in a side column that is always there on wide
+   screens, so opening a tool or a panel never changes the map size.
+   ───────────────────────────────────────────────────────────── */
+.mission-page--ipm-farm.mission-page--playing {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.mission-page--ipm-farm.mission-page--playing .mission-topbar { position: relative; flex: none; }
+.mission-page--ipm-farm.mission-page--playing .mission-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  overflow: clip;
+  overscroll-behavior: none;
+  padding: 8px calc(12px + var(--safe-right, 0px)) calc(8px + var(--safe-bottom, 0px)) calc(12px + var(--safe-left, 0px));
+}
+.mission-page--ipm-farm.mission-page--playing .mission-stage { height: 100%; min-height: 0; display: flex; flex-direction: column; }
+.mission-page--ipm-farm.mission-page--playing .mission-stage > .ipm-game { flex: 1 1 auto; min-height: 0; height: 100%; }
+
+.ipm-game { min-height: 0; gap: 8px; }
+.ipm-game > * { flex: none; }
+.ipm-game > .ipm-stage { flex: 1 1 0; min-height: 0; }
+.ipm-stage, .ipm-game.has-panel .ipm-stage { align-items: stretch; }
+.ipm-fieldcol { min-height: 0; height: 100%; }
+.ipm-field { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.ipm-map { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.ipm-map__viewport,
+.ipm-game .ipm-map__viewport { flex: 1 1 0; min-height: 0; max-height: none; display: flex; }
+/* margin: auto centres a small map and never cuts the start edge of a zoomed one. */
+.ipm-map__canvas { flex: none; margin: auto; }
+.ipm-map__zoom .ipm-map__fit { width: auto; min-width: 44px; padding: 0 8px; font: inherit; font-size: 0.875rem; font-weight: 800; }
+
+.ipm-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+.ipm-side .ipm-plots { flex: none; }
+.ipm-mapkey { position: relative; flex: none; margin-top: 0; }
+/* The key opens over the column, so it never pushes the map or the tools. */
+.ipm-mapkey[open] ul { position: absolute; left: 0; right: 0; bottom: 100%; z-index: 30; max-height: min(60dvh, 420px); overflow: auto; padding: 10px; border-radius: 10px; background: rgba(24, 42, 29, 0.97); box-shadow: var(--shadow-md); }
+.ipm-dock-hint { display: none; }
+
+/* Wide and tall enough: map on the left, the side column docked on the right. */
+@media (min-width: 701px) and (min-height: 521px), (min-width: 1001px) {
+  .ipm-stage,
+  .ipm-game.has-panel .ipm-stage { grid-template-columns: minmax(0, 1fr) clamp(280px, 30%, 420px); grid-template-rows: minmax(0, 1fr); height: 100%; }
+  .ipm-side { height: 100%; overflow: hidden; }
+  .ipm-side .ipm-toolbar { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; flex: none; }
+  .ipm-side .ipm-tool { width: auto; min-height: 60px; padding: 4px; }
+  .ipm-side .ipm-plots { flex-wrap: nowrap; }
+  .ipm-side .ipm-panel { flex: 1 1 auto; min-height: 0; max-height: none; animation: none; }
+  .ipm-dock-hint { display: flex; flex: 1 1 auto; align-items: flex-start; gap: 6px; margin: 0; padding: 12px; border-radius: 14px; border: 2px dashed #c9b787; background: var(--ipm-cream); color: var(--ipm-wood); font-size: 0.875rem; font-weight: 700; line-height: 1.4; }
+  .ipm-dock-hint .icon { flex: none; margin-top: 2px; }
+}
+
+/* Laptop screens with little height (browser bars, Windows scaling): a slimmer HUD. */
+@media (min-width: 701px) and (max-height: 820px) and (min-height: 521px), (min-width: 1001px) and (max-height: 820px) {
+  .ipm-practice { padding: 4px 10px; }
+  .ipm-hud { gap: 4px; padding: 4px; }
+  .ipm-box { padding: 4px 8px; gap: 0; }
+  .ipm-box small, .ipm-box--rating .ipm-stars, .ipm-box__more { display: none; }
+  .ipm-footnote { display: none; }
+  .ipm-box--hint, .ipm-box--tour { min-height: 44px; }
+  .ipm-side .ipm-tool { min-height: 52px; }
+  .ipm-side .ipm-tool kbd { display: none; }
+}
+
+/* Phones: the map takes the space above the plots; tool bar and panel are fixed at the bottom. */
+@media (max-width: 700px) {
+  .ipm-stage,
+  .ipm-game.has-panel .ipm-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: 100%; }
+  .ipm-side { gap: 6px; }
+  .ipm-mapkey summary { min-height: 44px; }
+  /* The sheet stops above the tool bar: the tools stay in reach while it is open. */
+  .ipm-panel { bottom: calc(var(--ipm-bar-h) + var(--ipm-safe-bottom)); height: min(52dvh, 520px); padding-bottom: 0; }
+  .ipm-panel.is-full { height: calc(100dvh - var(--ipm-bar-h) - var(--ipm-safe-bottom) - var(--ipm-safe-top) - 12px); }
+  .ipm-submitbar { bottom: calc(var(--ipm-bar-h) + var(--ipm-safe-bottom) + 8px); }
+}
+
+/* Phones on their side: tool rail on the left, map fills the rest. */
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 1000px) {
+  .ipm-stage,
+  .ipm-game.has-panel .ipm-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: 100%; }
+  .ipm-side .ipm-plots { display: none; }
+  .mission-page--ipm-farm.mission-page--playing .mission-main { padding: 4px calc(8px + var(--safe-right, 0px)) calc(4px + var(--safe-bottom, 0px)) calc(8px + var(--safe-left, 0px)); }
+}
+
+/* Every button in the game is at least 44 px to tap. */
+.ipm-checklist__toggle { min-height: 44px; }
+.ipm-linkbtn { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Phones: all tools in two rows of four, always on screen (no sideways scrolling). */
+@media (max-width: 700px) {
+  .ipm-game { --ipm-bar-h: 124px; }
+  /* More room for the map: plots are tapped on the map itself; the small footnote line is left out. */
+  .ipm-side .ipm-plots, .ipm-footnote { display: none; }
+  .ipm-toolbar,
+  .ipm-side .ipm-toolbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 52px; gap: 4px; overflow: visible; }
+  .ipm-toolbar .ipm-tool { width: auto; min-width: 0; min-height: 52px; height: 52px; }
+}

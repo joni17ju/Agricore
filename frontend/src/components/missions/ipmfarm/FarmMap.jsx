@@ -1,4 +1,5 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { MAP_ZOOMS as ZOOMS, fitSize } from '../../../utils/mapView.js';
 import { FARM_GRID, PESTS } from '../../../utils/ipmFarm.js';
 import Icon from '../../common/Icon.jsx';
 import { MAP_H, MAP_W, PEST_SPRITE, TILE, drawBackground, drawFarm, drawRain, plotAt } from './farmArt.js';
@@ -31,7 +32,6 @@ export function MapKey() {
   );
 }
 
-const ZOOMS = [1, 1.5, 2, 3];
 const MAX_SCALE = 8;
 
 /** What the map shows of the farm this frame. */
@@ -97,7 +97,7 @@ function neighbour(plots, fromId, dx, dy) {
  * Tap or click a plot to use the selected tool on it; with the keyboard,
  * arrows move a cursor between plots and Enter picks one.
  */
-const FarmMap = forwardRef(function FarmMap({ game, selected, onPick, highlightPlot, label }, ref) {
+const FarmMap = forwardRef(function FarmMap({ game, view, selected, onPick, highlightPlot, label }, ref) {
   const canvasRef = useRef(null);
   const viewportRef = useRef(null);
   const bgRef = useRef(null);
@@ -106,7 +106,10 @@ const FarmMap = forwardRef(function FarmMap({ game, selected, onPick, highlightP
   const pointers = useRef(new Map());
   const drag = useRef(null);
   const pinch = useRef(null);
-  const [zoom, setZoom] = useState(1);
+  // Zoom and pan live in the game's view store, so a tool, a panel or a re-render never changes them.
+  const zoom = useSyncExternalStore(view.subscribe, () => view.get().zoom);
+  const [box, setBox] = useState({ width: 0, height: 0 });
+  const fit = fitSize(box.width, box.height, MAP_W / MAP_H);
   const [cursor, setCursor] = useState(game.params.plots[0]?.id ?? null);
   const [focused, setFocused] = useState(false);
   const gameRef = useRef(game);
@@ -197,24 +200,51 @@ const FarmMap = forwardRef(function FarmMap({ game, selected, onPick, highlightP
     }
   }, [game.params.plots, onPick]);
 
+  // The space the map may use: the "fit" size (zoom 1) is the whole map inside it.
+  useLayoutEffect(() => {
+    const vp = viewportRef.current;
+    const measure = () => setBox((old) => (old.width === vp.clientWidth && old.height === vp.clientHeight ? old : { width: vp.clientWidth, height: vp.clientHeight }));
+    measure();
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    ro?.observe(vp);
+    // Resize also fires when the browser's own zoom changes.
+    window.addEventListener('resize', measure);
+    window.addEventListener('orientationchange', measure);
+    // Back to where the student left the map (a remount keeps the view).
+    vp.scrollLeft = view.get().left;
+    vp.scrollTop = view.get().top;
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('orientationchange', measure);
+    };
+  }, [view]);
+
   const zoomTo = useCallback((next, focus) => {
     const vp = viewportRef.current;
+    const old = view.get().zoom;
     const value = Math.max(ZOOMS[0], Math.min(ZOOMS[ZOOMS.length - 1], next));
-    setZoom((old) => {
-      if (vp && old !== value) {
-        // Keep the point under the fingers (or the centre) in place.
-        const rect = vp.getBoundingClientRect();
-        const fx = focus ? focus.x - rect.left : rect.width / 2;
-        const fy = focus ? focus.y - rect.top : rect.height / 2;
-        const ratio = value / old;
-        window.requestAnimationFrame(() => {
-          vp.scrollLeft = (vp.scrollLeft + fx) * ratio - fx;
-          vp.scrollTop = (vp.scrollTop + fy) * ratio - fy;
-        });
-      }
-      return value;
+    if (old === value) return;
+    view.set({ zoom: value });
+    if (!vp) return;
+    // Keep the point under the fingers (or the centre of the map) in place.
+    const rect = vp.getBoundingClientRect();
+    const fx = focus ? focus.x - rect.left : rect.width / 2;
+    const fy = focus ? focus.y - rect.top : rect.height / 2;
+    const ratio = value / old;
+    window.requestAnimationFrame(() => {
+      vp.scrollLeft = (vp.scrollLeft + fx) * ratio - fx;
+      vp.scrollTop = (vp.scrollTop + fy) * ratio - fy;
     });
-  }, []);
+  }, [view]);
+  const fitMap = () => {
+    view.fit();
+    const vp = viewportRef.current;
+    if (vp) {
+      vp.scrollLeft = 0;
+      vp.scrollTop = 0;
+    }
+  };
   const stepZoom = (dir) => {
     const i = ZOOMS.findIndex((z) => z >= zoom - 0.01);
     zoomTo(ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, i + dir))]);
@@ -222,14 +252,7 @@ const FarmMap = forwardRef(function FarmMap({ game, selected, onPick, highlightP
 
   // For the tutorial: reset the view, and where a plot is on screen.
   useImperativeHandle(ref, () => ({
-    resetZoom: () => {
-      setZoom(1);
-      const vp = viewportRef.current;
-      if (vp) {
-        vp.scrollLeft = 0;
-        vp.scrollTop = 0;
-      }
-    },
+    resetZoom: fitMap,
     plotRect: (id) => {
       const def = game.params.plots.find((x) => x.id === id);
       const canvas = canvasRef.current;
@@ -246,7 +269,7 @@ const FarmMap = forwardRef(function FarmMap({ game, selected, onPick, highlightP
       if (right <= left || bottom <= top) return undefined;
       return new DOMRect(left, top, right - left, bottom - top);
     },
-  }), [game.params.plots]);
+  }), [game.params.plots, view]);
 
   const onPointerDown = (e) => {
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -331,13 +354,17 @@ const FarmMap = forwardRef(function FarmMap({ game, selected, onPick, highlightP
           drag.current = null;
         }}
         onContextMenu={(e) => e.preventDefault()}
+        onScroll={(e) => view.set({ left: e.currentTarget.scrollLeft, top: e.currentTarget.scrollTop })}
+        data-mission-stage=""
+        data-stage-scale={fit.width ? ((fit.width * zoom) / MAP_W).toFixed(3) : ''}
+        data-zoom={zoom}
       >
         <canvas
           ref={canvasRef}
           className="ipm-map__canvas"
           width={MAP_W * 3}
           height={MAP_H * 3}
-          style={{ width: `${zoom * 100}%` }}
+          style={fit.width ? { width: `${Math.round(fit.width * zoom)}px` } : { width: '100%' }}
           aria-hidden="true"
         />
       </div>
@@ -348,6 +375,7 @@ const FarmMap = forwardRef(function FarmMap({ game, selected, onPick, highlightP
       <div className="ipm-map__zoom" role="group" aria-label="Zoom" data-tour="zoom">
         <button type="button" onClick={() => stepZoom(1)} aria-label="Zoom in" disabled={zoom >= ZOOMS[ZOOMS.length - 1]}><Icon name="plus" size={18} /></button>
         <button type="button" onClick={() => stepZoom(-1)} aria-label="Zoom out" disabled={zoom <= ZOOMS[0]}><Icon name="minus" size={18} /></button>
+        <button type="button" className="ipm-map__fit" onClick={fitMap} aria-label="Fit the whole farm on screen" disabled={zoom === 1}>Fit</button>
       </div>
     </div>
   );

@@ -221,6 +221,31 @@ export async function startApp() {
     await applyPestInstall(models.Mission, planPestInstall({ module: mod3, lessons: lessons3, missions: missions3, levels: pestLevels, lessonNumbers: pest.lessonNumbers }));
   }
 
+  // The other live games: Module 5 IPM Farm (levels 1 to 4), Module 1 level 4 population game,
+  // Module 4 photo labelling. Same content files and rules as their install scripts.
+  const { GAME_TYPES: GT } = await import('../constants/gameTypes.js');
+  const missionAt = async (moduleNumber, levelNumber) => {
+    const mod = await models.Module.findOne({ moduleNumber }).lean();
+    if (!mod) return null;
+    const lessonIds = (await models.Lesson.find({ moduleId: mod._id }).select('_id').lean()).map((l) => l._id);
+    const found = await models.Mission.find({ lessonId: { $in: lessonIds }, levelNumber }).lean();
+    return found.length === 1 ? found[0] : null;
+  };
+  const ipmFiles = ['m5-lv1-scout-and-diagnose.json', 'm5-lv2-thresholds.json', 'm5-lv3-tactics-pyramid.json', 'm5-lv4-full-season.json'];
+  for (const [i, file] of ipmFiles.entries()) {
+    const m = await missionAt(5, i + 1);
+    if (m) await models.Mission.updateOne({ _id: m._id }, { $set: { gameType: GT.IPM_FARM, scenarioData: JSON.parse(fs.readFileSync(path.join(BACKEND, 'content/ipm-farm', file), 'utf8')) } });
+  }
+  const pop = await missionAt(1, 4);
+  if (pop) await models.Mission.updateOne({ _id: pop._id }, { $set: { gameType: GT.POPULATION_SIM, scenarioData: JSON.parse(fs.readFileSync(path.join(BACKEND, 'content/population/m1-lv4-spray-or-wait.json'), 'utf8')) } });
+  const { buildLabellingMission, loadLabellingModule } = await import('../utils/labellingContent.js');
+  const labelling = loadLabellingModule('module-4');
+  for (const entry of labelling.manifest?.missions ?? []) {
+    const built = buildLabellingMission(labelling, entry);
+    const m = await missionAt(4, entry.level);
+    if (m && built.scenarioData) await models.Mission.updateOne({ _id: m._id }, { $set: { gameType: GT.PHOTO_LABELLING, scenarioData: built.scenarioData } });
+  }
+
   // The Watch and learn cards (the lesson videos), as on the live site: added to each lesson's media.
   const watchCards = (await import('../content/animations.js')).default;
   for (const card of watchCards) {
@@ -759,6 +784,84 @@ async function checkClinicCard(tab, width, height) {
  * with pencil ticks, 4 to 5 diseases or problems, and no "Likely cause". The
  * general rules run again on the filled page (it is the screenshot).
  */
+/** The sizes a mission must fit: laptops with browser bars and Windows scaling, tablets and phones. */
+export const MISSION_FIT_VIEWPORTS = ['1366x600', '1280x560', '1536x730', '1024x600', '360x740', '412x915', '768x1024', '1024x768', '1366x768'];
+
+/**
+ * Mission fit: with a level open (intro started, tutorial skipped) the page
+ * does not scroll, the game stage and the tools are fully on screen, the tools
+ * are at least 44 px, and pressing any tool does not change the stage size or
+ * its scale (data-stage-scale, when the game has a zoomable map).
+ * The stage is [data-mission-stage] (else the mission stage box); the tools are
+ * [data-mission-tool] buttons.
+ */
+export async function checkMissionFit(tab, width, height) {
+  const out = [];
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const skip = async () => {
+    for (let i = 0; i < 3; i += 1) {
+      const did = await tab.evaluate(() => {
+        const b = [...document.querySelectorAll('button, a')].find((x) => /^skip (the )?tutorial$/i.test(x.innerText.trim()) && x.offsetParent);
+        b?.click();
+        return Boolean(b);
+      });
+      if (!did) break;
+      await wait(500);
+    }
+  };
+  await skip();
+  // A slow page may still show its intro: press start once more, then measure.
+  if (!(await tab.$('[data-mission-stage]')) && await tab.evaluate(() => Boolean([...document.querySelectorAll('button')].find((b) => /^(start|start the season|play again|let's go!?|play|open the clinic|open the bug lab)$/i.test(b.innerText.trim()))))) {
+    await tab.evaluate(() => [...document.querySelectorAll('button')].find((b) => /^(start|start the season|play again|let's go!?|play|open the clinic|open the bug lab)$/i.test(b.innerText.trim()))?.click());
+    await wait(2000);
+    await skip();
+  }
+  const measure = () => tab.evaluate(() => {
+    const doc = document.documentElement;
+    const stageEl = document.querySelector('[data-mission-stage]') ?? document.querySelector('.mission-stage');
+    const r = stageEl?.getBoundingClientRect();
+    const tools = [...document.querySelectorAll('[data-mission-tool]')].filter((t) => t.offsetParent || t.getClientRects().length).map((t) => {
+      const b = t.getBoundingClientRect();
+      return { name: (t.getAttribute('aria-label') || t.innerText || '').trim().slice(0, 30), top: b.top, left: b.left, right: b.right, bottom: b.bottom, w: b.width, h: b.height };
+    });
+    return {
+      sh: doc.scrollHeight, sw: doc.scrollWidth, ih: innerHeight, iw: innerWidth,
+      stage: r ? { top: r.top, left: r.left, right: r.right, bottom: r.bottom, w: Math.round(r.width), h: Math.round(r.height) } : null,
+      scale: stageEl?.getAttribute('data-stage-scale') ?? null,
+      tools,
+    };
+  });
+  const m = await measure();
+  if (m.sh > m.ih + 1) out.push({ check: 'mission-fit', detail: `the page scrolls down (${m.sh}px in ${m.ih}px)` });
+  if (m.sw > m.iw + 1) out.push({ check: 'mission-fit', detail: `the page scrolls sideways (${m.sw}px in ${m.iw}px)` });
+  if (!m.stage) out.push({ check: 'mission-fit', detail: 'no game stage found' });
+  else if (m.stage.top < -1 || m.stage.left < -1 || m.stage.right > m.iw + 1 || m.stage.bottom > m.ih + 1) out.push({ check: 'mission-fit', detail: `the stage is not fully on screen (${Math.round(m.stage.left)},${Math.round(m.stage.top)} to ${Math.round(m.stage.right)},${Math.round(m.stage.bottom)})` });
+  for (const t of m.tools) {
+    if (t.top < -1 || t.left < -1 || t.right > m.iw + 1 || t.bottom > m.ih + 1) out.push({ check: 'mission-fit', detail: `tool "${t.name}" is off screen` });
+    if (t.w < 43.5 || t.h < 43.5) out.push({ check: 'mission-fit', detail: `tool "${t.name}" is ${Math.round(t.w)}x${Math.round(t.h)} px (under 44)` });
+  }
+  // Every tool, one by one: the stage keeps its size and scale.
+  const count = await tab.evaluate(() => document.querySelectorAll('[data-mission-tool]').length);
+  for (let i = 0; i < count; i += 1) {
+    const before = await measure();
+    const name = await tab.evaluate((n) => {
+      const t = document.querySelectorAll('[data-mission-tool]')[n];
+      if (!t || t.disabled) return null;
+      t.click();
+      return (t.getAttribute('aria-label') || t.innerText || '').trim().slice(0, 30);
+    }, i);
+    if (!name) continue;
+    await wait(450);
+    const after = await measure();
+    if (before.scale !== after.scale) out.push({ check: 'mission-fit', detail: `tool "${name}" changed the stage scale (${before.scale} to ${after.scale})` });
+    if (before.stage && after.stage && (Math.abs(before.stage.w - after.stage.w) > 1 || Math.abs(before.stage.h - after.stage.h) > 1)) out.push({ check: 'mission-fit', detail: `tool "${name}" changed the stage size (${before.stage.w}x${before.stage.h} to ${after.stage.w}x${after.stage.h})` });
+    if (after.sh > after.ih + 1) out.push({ check: 'mission-fit', detail: `after tool "${name}" the page scrolls (${after.sh}px in ${after.ih}px)` });
+    await tab.keyboard.press('Escape').catch(() => {});
+    await wait(150);
+  }
+  return out;
+}
+
 export async function checkClinicForm(tab, width, height) {
   const out = [];
   const clickText = (re) => tab.evaluate((src) => { const b = [...document.querySelectorAll('button')].find((x) => new RegExp(src, 'i').test(x.innerText.trim())); b?.click(); return Boolean(b); }, re.source);
@@ -1024,6 +1127,11 @@ export async function pageList(models) {
     { name: 'lesson-match', path: matchLesson ? `/student/lessons/${matchLesson._id}#activity` : null, as: S, scrollTo: '#activity', match: true, spacing: true, stepBar: true, extraViewports: ['1366x768'] },
     { name: 'module-mission', path: `/student/modules/${m1._id}/mission`, as: S },
     ...[1, 2, 3, 4, 5].map((n) => ({ name: `game-module-${n}`, path: gameOf(n) ? `/student/missions/${gameOf(n)._id}/play` : null, as: S, game: true })),
+    // Mission fit: every published level of every module, at the laptop, tablet and phone sizes.
+    ...modules.flatMap((mod) => {
+      const ids = new Set(lessons.filter((l) => String(l.moduleId) === String(mod._id)).map((l) => String(l._id)));
+      return missions.filter((m) => ids.has(String(m.lessonId)) && m.isPublished !== false).map((m) => ({ name: `mission-fit-m${mod.moduleNumber}-l${m.levelNumber}`, path: `/student/missions/${m._id}/play`, as: S, game: true, missionFit: true, onlyViewports: MISSION_FIT_VIEWPORTS }));
+    }),
     // A Plant Clinic card open in Closer Inspection: the leaf photo in the image inspector.
     // Module 2 mission screens: the shelf (on start), the zoom view, the journal and Stem and Roots (checkClinicCard).
     { name: 'plant-clinic-card', path: clinicL1 ? `/student/missions/${clinicL1._id}/play` : null, as: S, game: true, clinic: true },
@@ -1399,8 +1507,19 @@ async function main() {
             }
           }
           if (page.game) {
+            // Mission fit: the intro's start button is on screen without scrolling.
+            if (page.missionFit) {
+              const start = await tab.evaluate(() => {
+                const b = [...document.querySelectorAll('button')].find((x) => /^(start|start the season|play again|let's go!?|play|open the clinic|open the bug lab)$/i.test(x.innerText.trim()));
+                if (!b) return null;
+                const r = b.getBoundingClientRect();
+                return { bottom: r.bottom, top: r.top, h: r.height, ih: innerHeight, y: scrollY };
+              });
+              if (start && (start.top < 0 || start.bottom > start.ih + 1)) findings.push({ check: 'mission-fit', detail: `the intro's start button is below the screen (${Math.round(start.bottom)}px in ${start.ih}px)` });
+              if (start && start.h < 43.5) findings.push({ check: 'mission-fit', detail: `the intro's start button is ${Math.round(start.h)} px high` });
+            }
             // The intro screen first: press its start button, then measure the playing area.
-            await tab.evaluate(() => [...document.querySelectorAll('button')].find((b) => /^(start|let's go!?|play|open the clinic|open the bug lab)$/i.test(b.innerText.trim()))?.click());
+            await tab.evaluate(() => [...document.querySelectorAll('button')].find((b) => /^(start|start the season|play again|let's go!?|play|open the clinic|open the bug lab)$/i.test(b.innerText.trim()))?.click());
             await wait(1500);
             const playing = await tab.evaluate(`(${CHECKS})()`);
             findings.push(...playing.filter((f) => !findings.some((g) => g.check === f.check && g.detail === f.detail)));
@@ -1410,6 +1529,7 @@ async function main() {
             if (page.clinicForm) findings.push(...(await checkClinicForm(tab, width, height)));
             if (page.clinicDone) findings.push(...(await checkClinicDone(tab, width, height, page.clinicDone)));
             if (page.bugLab) findings.push(...(await checkBugLab(tab, width, height)));
+            if (page.missionFit) findings.push(...(await checkMissionFit(tab, width, height)));
           }
           if (page.dashboard) findings.push(...(await checkDashboard(tab, width)));
           if (page.performance) findings.push(...(await checkPerformance(tab)));

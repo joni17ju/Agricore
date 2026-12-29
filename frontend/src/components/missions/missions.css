@@ -444,3 +444,28 @@
 }
 .mission-timeout p { flex: 1 1 200px; margin: 0; }
 .mission-timeout .btn { min-height: 44px; }
+
+/* While a level is played, on every screen: the page is exactly the visible height
+   (100dvh), the top bar then the game. The page itself never scrolls; a game that
+   is still taller than the space scrolls inside the main area (check:responsive
+   "mission fit" reports that as a problem). Phones add their own sizes in
+   mission-phone.css. */
+.mission-page--playing {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.mission-page--playing .mission-topbar { position: relative; flex: none; }
+.mission-page--playing .mission-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-top: var(--space-3);
+  padding-bottom: calc(var(--space-3) + var(--safe-bottom, 0px));
+}
+.mission-page--playing .mission-stage { min-height: 100%; display: flex; flex-direction: column; }

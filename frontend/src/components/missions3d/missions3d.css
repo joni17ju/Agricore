@@ -174,3 +174,15 @@
 /* Labels pinned to points in the scene (see Anchor in GameStage.jsx). */
 .m3d-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .m3d-anchor { position: absolute; top: 0; left: 0; visibility: hidden; will-change: transform; }
+
+/* Tablet and phone while playing: the scene and the panel share the screen. The
+   scene keeps a fixed height (it never zooms when the panel changes); the panel
+   scrolls inside itself with the actions at its top, so the page never scrolls. */
+@media (max-width: 900px) and (min-height: 521px) {
+  .mission-page--playing .mission-stage:has(> .m3d) { height: 100%; min-height: 0; }
+  .mission-page--playing .mission-stage > .m3d { flex: 1 1 auto; min-height: 0; }
+  .mission-page--playing .m3d__body { flex: 1 1 auto; min-height: 0; grid-template-rows: auto minmax(0, 1fr); }
+  .mission-page--playing .m3d__stage-wrap { height: 34dvh; min-height: 180px; }
+  .mission-page--playing .m3d__panel { min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; }
+  .mission-page--playing .pop-panel .pop-controls { order: -1; }
+}

@@ -61,15 +61,15 @@
 .pop-controls__main .btn { min-height: 48px; padding-inline: 8px; flex-wrap: wrap; justify-content: center; line-height: 1.15; }
 .pop-cost { display: block; width: 100%; font-size: 0.875rem; font-weight: 600; opacity: 0.8; }
 .pop-speed { display: inline-grid; grid-template-columns: repeat(4, minmax(44px, 1fr)); align-self: stretch; border: 1px solid var(--paper-rule); border-radius: 999px; overflow: hidden; background: var(--paper); }
-.pop-speed__btn { min-height: 40px; border: 0; background: transparent; color: var(--ink-soft); font: inherit; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.pop-speed__btn { min-height: 44px; border: 0; background: transparent; color: var(--ink-soft); font: inherit; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .pop-speed__btn + .pop-speed__btn { border-left: 1px solid var(--paper-rule); }
 .pop-speed__btn.is-on { background: var(--forest); color: var(--white); }
 .pop-speed__btn:disabled { opacity: 0.5; cursor: default; }
 .pop-speed__btn:focus-visible { outline: 3px solid var(--green-500); outline-offset: -3px; }
 .pop-speed__pause { display: inline-flex; gap: 3px; }
 .pop-speed__pause i { display: block; width: 3px; height: 12px; border-radius: 1px; background: currentColor; }
-.pop-quit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; font-size: var(--text-xs); color: var(--ink-muted); }
-.pop-quit .link-button { min-height: 32px; padding: 0; border: 0; background: none; color: var(--forest); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.pop-quit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; font-size: 0.875rem; color: var(--ink-muted); }
+.pop-quit .link-button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--forest); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .pop-quit .link-button:disabled { opacity: 0.5; cursor: default; }
 @media (pointer: coarse) { .pop-keys { display: none; } }
 
