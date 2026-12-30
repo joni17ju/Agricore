@@ -36,6 +36,8 @@ import { applySettings, effectiveSettings, hiddenMissionIds, isPassedWith } from
 import { currentTermId, termFilter } from '../utils/terms.js';
 import { assertStudentMissionAccessible } from '../utils/studentCurriculum.js';
 import { assertModuleRead } from '../utils/missionGate.js';
+import { missionForStudent } from '../utils/missionView.js';
+import { pinnedContent, withContentOne } from '../utils/missionVersions.js';
 
 /** Attempts longer than this are treated as an idle tab, not real play time. */
 const MAX_TIME_SECONDS = 60 * 60;
@@ -117,7 +119,8 @@ export async function listMissionAttempts(req, res) {
 export async function startMissionAttempt(req, res) {
   if (req.user.role !== 'student') throw httpError(403, 'Only students can start missions.');
   const missionId = toObjectId(req.body?.missionId, 'missionId');
-  const mission = await Mission.findById(missionId).lean();
+  // This play keeps the content that is published now, also when a new version comes out while it runs.
+  const mission = await withContentOne(await Mission.findById(missionId).lean());
   if (!mission || !isPublished(mission)) throw httpError(404, 'Mission not found.');
   const gameType = await gameTypeOf(mission);
   // A level hidden for the student's section cannot be played (game settings).
@@ -160,6 +163,7 @@ export async function startMissionAttempt(req, res) {
         : null;
       const session = await MissionSession.create({
         _id: sessionId, studentId, missionId, startedAt: now, seed, settingsUsed,
+        ...(mission.contentVersionId ? { contentVersionId: mission.contentVersionId } : {}),
         ...(sectionId ? { sectionId } : {}),
         ...(termId ? { termId } : {}),
         ...(dealt ? { labelling: { key: dealt.key, rounds: {} } } : {}),
@@ -173,6 +177,9 @@ export async function startMissionAttempt(req, res) {
         minSeconds: MIN_PLAY_SECONDS,
         seed: session.seed,
         settings: settingsUsed,
+        contentVersionId: mission.contentVersionId,
+        // The level was updated after the page was opened: the play uses the new content, so the page gets it too.
+        ...('contentVersionId' in (req.body ?? {}) && (req.body.contentVersionId ?? null) !== mission.contentVersionId ? { mission: missionForStudent(mission) } : {}),
         ...(dealt ? { labelling: { cards: dealt.cards } } : {}),
       });
     } catch (error) {
@@ -265,8 +272,10 @@ export async function createMissionAttempt(req, res) {
   if (!student) throw httpError(404, 'Student not found.');
   if (student.role !== 'student') throw httpError(403, 'Only students can submit mission attempts.');
 
-  const mission = await Mission.findById(toObjectId(missionId, 'missionId'));
-  if (!mission || !isPublished(mission)) throw httpError(404, 'Mission not found.');
+  const stored = await Mission.findById(toObjectId(missionId, 'missionId')).lean();
+  if (!stored || !isPublished(stored)) throw httpError(404, 'Mission not found.');
+  // The content and the XP reward this play started with (utils/missionVersions.js).
+  const mission = await contentOfPlay(stored, attemptId);
   const lesson = await Lesson.findById(mission.lessonId);
   if (!lesson || lesson.isPublished === false) throw httpError(404, 'Mission not found.');
   const module = lesson ? await Module.findById(lesson.moduleId) : null;
@@ -447,7 +456,8 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
      * the previous best fall to zero, and a replay pay out in full — which is
      * exactly the XP farming the rule exists to prevent.
      */
-    previousAttempts: previousAttempts.map((a) => ({ score: a.score, isPassed: a.isPassed, runXP: a.timer?.totalXP })),
+    // What the level was worth in each run: a reward raised later is not paid again for the same result.
+    previousAttempts: previousAttempts.map((a) => ({ score: a.score, isPassed: a.isPassed, runXP: a.timer?.totalXP, levelXP: a.levelXP ?? mission.defaultXP })),
   });
 
   const attempt = await MissionAttempt.create({
@@ -469,6 +479,8 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
     ...(timer ? { timer } : {}),
     ...(session?.settingsUsed ? { settingsUsed: session.settingsUsed } : {}),
     ...(session?.termId ? { termId: session.termId } : {}),
+    ...(mission.contentVersionId ? { contentVersionId: mission.contentVersionId } : {}),
+    levelXP: mission.maxXP,
   });
 
   if (session) {
@@ -570,6 +582,27 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
   });
 }
 
+/** The mission as the student's own play started it (a play of someone else, or none: the content published now). */
+async function contentOfPlay(mission, attemptId) {
+  const session = mongoose.isValidObjectId(attemptId) ? await MissionSession.findById(attemptId).select('missionId contentVersionId').lean() : null;
+  return session && String(session.missionId) === String(mission._id) ? pinnedContent(mission, session) : withContentOne(mission);
+}
+
+/**
+ * GET /api/missionAttempts/:attemptId/mission: the level as this play started
+ * it (for "Resume"), without the answers. Only the student's own play.
+ */
+export async function attemptMission(req, res) {
+  const { attemptId } = req.params;
+  if (!mongoose.isValidObjectId(attemptId)) throw sessionError(400, 'attempt_invalid', 'Invalid attempt id.');
+  const session = await MissionSession.findById(attemptId).lean();
+  if (!session) throw sessionError(404, 'attempt_invalid', 'This mission attempt was not found. Please start the mission again.');
+  if (String(session.studentId) !== String(req.user._id)) throw sessionError(403, 'attempt_forbidden', 'This mission attempt belongs to another account.');
+  const mission = await Mission.findById(session.missionId).lean();
+  if (!mission) throw httpError(404, 'Mission not found.');
+  res.json(missionForStudent(await pinnedContent(mission, session)));
+}
+
 /** The game a mission is played as (its own game type, or its module's). */
 async function gameTypeOf(mission) {
   if (mission.gameType) return mission.gameType;
@@ -608,7 +641,7 @@ async function labellingSession(req) {
   if (sessionExpired(session)) throw sessionError(409, 'attempt_expired', EXPIRED_MESSAGE);
   await touchSession(session);
   if (!session.labelling?.key) throw httpError(400, 'This attempt is not a labelling activity.');
-  const mission = await Mission.findById(session.missionId).lean();
+  const mission = await pinnedContent(await Mission.findById(session.missionId).lean(), session);
   if (!mission) throw httpError(404, 'Mission not found.');
   if (!keyFitsScenario(mission.scenarioData, session.labelling.key)) throw sessionError(409, 'attempt_invalid', STALE_LABELLING);
   const roundId = String(req.body?.roundId ?? '');
@@ -704,7 +737,7 @@ async function clinicSession(req) {
   if (sessionExpired(session)) throw sessionError(409, 'attempt_expired', EXPIRED_MESSAGE);
   await touchSession(session);
   if (!session.clinic) throw httpError(400, 'This attempt is not a Plant Clinic level.');
-  const mission = await Mission.findById(session.missionId).lean();
+  const mission = await pinnedContent(await Mission.findById(session.missionId).lean(), session);
   if (!mission) throw httpError(404, 'Mission not found.');
   return { session, mission };
 }
@@ -773,7 +806,8 @@ async function completedClinicResult(session, mission) {
   const attempt = await MissionAttempt.findById(session.attemptId).lean();
   const pages = submittedPages(session.clinic);
   if (!attempt || !Object.keys(pages).length) return null;
-  const unchanged = new Date(mission.updatedAt) <= new Date(session.startedAt);
+  // A pinned version never changes; the built-in level may have.
+  const unchanged = Boolean(session.contentVersionId) || new Date(mission.updatedAt) <= new Date(session.startedAt);
   const breakdown = attempt.clinicBreakdown ?? (unchanged ? scoreMission({
     gameType: GAME_TYPES.PLANT_CLINIC, scenarioData: mission.scenarioData, answers: { pages }, context: { clinic: session.clinic },
   }).breakdown : undefined);
@@ -805,7 +839,7 @@ export async function clinicResultRoute(req, res) {
   if (!session) throw sessionError(404, 'attempt_invalid', 'This mission attempt was not found.');
   if (String(session.studentId) !== String(req.user._id)) throw sessionError(403, 'attempt_forbidden', 'This mission attempt belongs to another account.');
   if (session.status !== SESSION_STATUS.SUBMITTED || !session.attemptId || !session.clinic) throw sessionError(409, 'not_completed', 'This level is not completed yet.');
-  const mission = await Mission.findById(session.missionId).lean();
+  const mission = await pinnedContent(await Mission.findById(session.missionId).lean(), session);
   const result = mission ? await completedClinicResult(session, mission) : null;
   if (!result) throw httpError(404, 'No result for this attempt.');
   res.json(result);
@@ -869,7 +903,7 @@ async function pestSession(req) {
   if (sessionExpired(session)) throw sessionError(409, 'attempt_expired', EXPIRED_MESSAGE);
   await touchSession(session);
   if (!session.pest) throw httpError(400, 'This attempt is not a Pest Identification level.');
-  const mission = await Mission.findById(session.missionId).lean();
+  const mission = await pinnedContent(await Mission.findById(session.missionId).lean(), session);
   if (!mission) throw httpError(404, 'Mission not found.');
   return { session, mission };
 }

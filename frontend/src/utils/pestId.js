@@ -245,7 +245,7 @@ export const dexEntries = (data) => arr(data?.specimens).map((s) => dexOf(data, 
 /** Pest Dex cards of specimens taken out of a level: kept only for students who earned them. */
 export const retiredDexEntries = (data) => arr(data?.retiredDex).filter((d) => isObj(d) && str(d.id));
 
-const publicPhoto = (p) => (p ? { file: p.file, thumb: p.thumb ?? null, credit: p.credit ?? null, ...(Array.isArray(p.focus) ? { focus: p.focus } : {}), ...(p.scale ? { scale: p.scale } : {}) } : null);
+const publicPhoto = (p) => (p ? { ...(p.src ? { src: p.src, small: p.small ?? null, width: p.width, height: p.height } : { file: p.file }), ...(str(p.alt) ? { alt: p.alt } : {}), thumb: p.thumb ?? null, credit: p.credit ?? null, ...(Array.isArray(p.focus) ? { focus: p.focus } : {}), ...(p.scale ? { scale: p.scale } : {}) } : null);
 
 /** What students receive: photos, hotspot places, the key's questions, the cards; never a feature text, an answer or a match. */
 export function publicPest(data) {
@@ -653,7 +653,7 @@ export function validatePestScenario(data, { files = null } = {}) {
   for (const s of specs) {
     const tag = `Specimen "${s?.id ?? '?'}"`;
     if (!str(s?.id)) errors.push('Every specimen needs an id.');
-    if (!s?.photo?.file && !s?.illustration) errors.push(`${tag}: a photo (photo.file) or an illustration is needed.`);
+    if (!s?.photo?.file && !s?.photo?.src && !s?.illustration) errors.push(`${tag}: a photo (photo.file) or an illustration is needed.`);
     if (s?.photo?.file && !/^[a-z0-9-]+\.webp$/.test(s.photo.file)) errors.push(`${tag}: photo.file must be a .webp file name.`);
     if (s?.photo?.file && files && !files.includes(s.photo.file)) errors.push(`${tag}: the photo ${s.photo.file} is missing.`);
     const fs = featuresOf(s);

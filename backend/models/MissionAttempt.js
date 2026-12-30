@@ -40,6 +40,9 @@ const missionAttemptSchema = new Schema(
     },
     // The game settings this run was played with (snapshot at start, constants/gameSettings.js). Absent on older attempts.
     settingsUsed: { type: Schema.Types.Mixed, default: undefined },
+    // The content version this run was played with, and what its level was worth then. Absent on older attempts (the built-in level).
+    contentVersionId: { type: String, default: undefined },
+    levelXP: { type: Number, min: 0, default: undefined },
     // The term of the game (from its session). A pass-through: never changes score, pass or XP. Absent on older attempts.
     termId: { type: Schema.Types.ObjectId, default: undefined },
   },

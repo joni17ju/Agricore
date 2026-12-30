@@ -15,6 +15,7 @@ import { Lesson, Mission, MissionAttempt, Module, Progress, Section, User } from
 import { hiddenMissionIds } from './gameSettings.js';
 import { httpError } from './http.js';
 import { sectionIdsOf, requestScope } from './instructorSections.js';
+import { withContent } from './missionVersions.js';
 import { PLAYABLE } from './playableMissions.js';
 import { formatSectionLabel, withBatchName } from './sectionLabel.js';
 import { curriculumChain } from './studentCurriculum.js';
@@ -59,7 +60,7 @@ export async function loadPublishedCourse() {
   const [modules, lessons, missions] = await Promise.all([
     Module.find().select('moduleNumber title gameType').sort({ moduleNumber: 1 }).lean(),
     Lesson.find({ isPublished: { $ne: false } }).select('moduleId lessonNumber title contentFormat').sort({ moduleId: 1, lessonNumber: 1 }).lean(),
-    Mission.find(PLAYABLE).select('lessonId moduleId levelNumber title gameType maxXP').lean(),
+    Mission.find(PLAYABLE).select('lessonId moduleId levelNumber title gameType maxXP').lean().then(withContent),
   ]);
   const withLessons = new Set(lessons.map((l) => String(l.moduleId)));
   const keptModules = modules.filter((m) => withLessons.has(String(m._id)) && !PLACEHOLDER_TITLE.test(m.title ?? ''));

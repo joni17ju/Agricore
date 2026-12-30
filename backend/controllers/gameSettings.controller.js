@@ -8,6 +8,7 @@ import { effectiveSettings, levelDefaults, validateSettingValues } from '../util
 import { actorOf, logActivity } from '../utils/contentHistory.js';
 import { httpError, toObjectId } from '../utils/http.js';
 import { PUBLISHED } from '../utils/missionView.js';
+import { withContent } from '../utils/missionVersions.js';
 
 /**
  * Game settings per section (docs/game-settings.md).
@@ -45,7 +46,7 @@ export async function getSectionSettings(req, res) {
   const section = await sectionFor(req.user, req.query.sectionId);
   const modules = await Module.find().sort({ moduleNumber: 1 }).select('moduleNumber title gameType').lean();
   const lessons = await Lesson.find({ moduleId: { $in: modules.map((m) => m._id) } }).select('moduleId lessonNumber').sort({ lessonNumber: 1 }).lean();
-  const missions = await Mission.find({ lessonId: { $in: lessons.map((l) => l._id) }, ...PUBLISHED }).select('lessonId levelNumber gameType scenarioData').lean();
+  const missions = await withContent(await Mission.find({ lessonId: { $in: lessons.map((l) => l._id) }, ...PUBLISHED }).select('lessonId levelNumber gameType scenarioData').lean());
   const rows = await MissionSetting.find({ sectionId: section._id, missionId: { $in: missions.map((m) => m._id) } }).lean();
   const rowOf = new Map(rows.map((r) => [String(r.missionId), r]));
   const lessonOrder = new Map(lessons.map((l, i) => [String(l._id), i]));

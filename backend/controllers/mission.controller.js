@@ -3,6 +3,7 @@ import { GAME_TYPES, missionGameType } from '../constants/gameTypes.js';
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { validateMaxXP, validateScenario } from '../utils/missionValidation.js';
 import { missionForViewer } from '../utils/missionView.js';
+import { withContent, withContentOne } from '../utils/missionVersions.js';
 import { PLAYABLE as PUBLISHED, isPlayable as isPublished } from '../utils/playableMissions.js';
 import { forStudentSection } from '../utils/gameSettings.js';
 import { ARCHIVED_NUMBER_BASE } from '../models/archivable.js';
@@ -19,7 +20,8 @@ export async function listMissions(req, res) {
   // Students see published levels only; instructors see every level (unpublished ones are marked).
   const found = await Mission.find(req.user?.role === 'student' ? { ...filter, ...PUBLISHED, ...NOT_ARCHIVED } : { ...filter, ...NOT_ARCHIVED }).sort({ lessonId: 1, levelNumber: 1 }).lean();
   // Students: levels hidden for their section are left out, and each carries its section's game settings.
-  let missions = req.user?.role === 'student' ? await forStudentSection(found, req.user.sectionId) : found;
+  // Everyone gets the content students play now (the published version, or the built-in default).
+  let missions = await withContent(req.user?.role === 'student' ? await forStudentSection(found, req.user.sectionId) : found);
   if (req.user?.role === 'student') {
     const syllabus = await studentSyllabusScope(req.user);
     const lessons = await Lesson.find({ _id: { $in: missions.map((mission) => mission.lessonId) } }).select('moduleId lessonNumber title isPublished').lean();
@@ -40,7 +42,7 @@ export async function listMissions(req, res) {
 
 /** GET /api/missions/:id */
 export async function getMission(req, res) {
-  const mission = await findOr404(Mission, req.params.id, 'Mission');
+  const mission = await withContentOne(await findOr404(Mission, req.params.id, 'Mission'));
   if (req.user?.role !== 'student') return res.json(mission);
   if (!isPublished(mission) || mission.isArchived) throw httpError(404, 'Mission not found.');
   const [shown] = await forStudentSection([mission], req.user.sectionId);

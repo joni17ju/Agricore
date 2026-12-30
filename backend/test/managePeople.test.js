@@ -81,7 +81,7 @@ describe('instructor permissions', () => {
   test('admin only items cannot be granted: even every key leaves admin routes closed; the last admin stays', async () => {
     const saved = await setAccess([...PERMISSION_KEYS, 'admin.delete', 'game.rules', 'school.years', 'roles.change']);
     assert.deepEqual(saved.body.permissions, [...PERMISSION_KEYS]);
-    assert.ok(PERMISSION_KEYS.every((key) => /^(content|students|reports)\./.test(key)));
+    assert.ok(PERMISSION_KEYS.every((key) => /^(content|students|reports)\./.test(key) || key === 'editMissionContent'));
     assert.equal((await as('teachA', 'GET', '/admin/students')).status, 403);
     assert.equal((await as('teachA', 'GET', '/admin/instructors')).status, 403);
     assert.equal((await as('teachA', 'DELETE', `/lessons/${fx.lesson._id}/permanent`)).status, 403);

@@ -29,11 +29,13 @@ Old, unpublished levels are not shown to students, so they are not listed in the
 ## How a changed level is stored
 
 - The `Mission` document is the built-in default. The editor never writes to it.
-- A new collection, `missioncontentversions`, holds one document per version: `missionId`, `moduleId`, `levelNumber`, `status` (`draft` or `published`), `versionNumber`, `changes`, `maxXP`, `isDefault`, `editor`, `createdAt`, `publishedAt`.
+- `missioncontents` holds one document per level: the version students get now (`current`), the draft (`draft`) and a `revision` number.
+- `missioncontentversions` holds every published version, with the id `<level>:v<number>`: `kind` (seed, publish, restore or reset), `changes`, `maxXP`, `editor` and `publishedAt`. A version is never changed or deleted.
+- `missionpictures` holds the uploaded photos, and `missionterms` the symptoms and diseases an admin added.
+- All of them are read by their id, so no index is added on live.
 - `changes` is a list of `{ key, value }`: only the fields that differ from the default. To build a level the server takes the default and puts the changes on top. This is why the flow cannot change: every part that is not in the list of editable fields always comes from the default.
 - A field key is a path made of ids, for example `plants.p1.tag` or `rounds.r2.labels.l3.fact`. A key that is not in the schema is refused with code 400.
 - With no published version, students get the built-in default.
-- Uploaded pictures live in a new collection, `missionpictures`.
 
 ## Rules for every mission
 

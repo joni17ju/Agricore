@@ -3,6 +3,7 @@ import { httpError } from '../utils/http.js';
 import { rankSection } from './leaderboard.controller.js';
 import { listLessonOutlines } from './lesson.controller.js';
 import { missionForStudent } from '../utils/missionView.js';
+import { withContent } from '../utils/missionVersions.js';
 import { PLAYABLE } from '../utils/playableMissions.js';
 import { forStudentSection } from '../utils/gameSettings.js';
 import { batchNamesOf } from '../utils/sectionLabel.js';
@@ -43,7 +44,7 @@ export async function getDashboard(req, res) {
   const modules = syllabus ? allModules.filter((module) => syllabus.moduleIds.has(String(module._id))) : allModules;
   const lessons = syllabus ? allLessons.filter((lesson) => syllabus.lessonIds.has(String(lesson._id))) : allLessons;
   const progress = syllabus ? allProgress.filter((row) => syllabus.lessonIds.has(String(row.lessonId))) : allProgress;
-  const visibleMissions = await forStudentSection(missionRows, user.sectionId);
+  const visibleMissions = await withContent(await forStudentSection(missionRows, user.sectionId));
   const missionLessons = await Lesson.find({ _id: { $in: visibleMissions.map((mission) => mission.lessonId) } })
     .select('moduleId lessonNumber title isPublished').lean();
   const lessonOf = new Map(missionLessons.map((lesson) => [String(lesson._id), lesson]));

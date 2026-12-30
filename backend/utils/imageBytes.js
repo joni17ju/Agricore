@@ -147,7 +147,7 @@ export function hasMetadata(buf, type = sniffType(buf)) {
  * A picture ready to store: the real type, the size, and the bytes without
  * metadata. Throws a friendly 400 for anything else.
  */
-export function preparePicture(dataUrl, { maxBytes = MAX_PICTURE_BYTES, what = 'picture' } = {}) {
+export function preparePicture(dataUrl, { maxBytes = MAX_PICTURE_BYTES, maxSide = MAX_SIDE, what = 'picture' } = {}) {
   const raw = bytesOfDataUrl(dataUrl, what);
   const type = sniffType(raw);
   if (!PICTURE_TYPES.includes(type)) throw httpError(400, `Upload the ${what} as a JPG, PNG or WebP image.`);
@@ -155,6 +155,6 @@ export function preparePicture(dataUrl, { maxBytes = MAX_PICTURE_BYTES, what = '
   if (bytes.length > maxBytes) throw httpError(413, `That ${what} is too big. Try a smaller photo (the editor makes it smaller for you).`);
   const { width, height } = imageSize(bytes, type);
   if (!width || !height) throw httpError(400, `That ${what} could not be read. Try another JPG, PNG or WebP image.`);
-  if (Math.max(width, height) > MAX_SIDE) throw httpError(400, `That ${what} is larger than ${MAX_SIDE} px. Upload it again from the editor, which makes it smaller.`);
+  if (Math.max(width, height) > maxSide) throw httpError(400, `That ${what} is larger than ${maxSide} px. Upload it again from the editor, which makes it smaller.`);
   return { type, bytes, width, height };
 }

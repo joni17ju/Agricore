@@ -18,7 +18,8 @@ export const PERMISSION_GROUPS = Object.freeze([
       { key: 'content.create', label: 'Create modules and lessons' },
       { key: 'content.publish', label: 'Publish and unpublish' },
       { key: 'content.organize', label: 'Reorder and archive' },
-      { key: 'content.missions', label: 'Edit mission content' },
+      { key: 'content.missions', label: 'Edit mission levels (old editor)' },
+      { key: 'editMissionContent', label: 'Edit mission content', help: 'Change the texts, pictures and XP rewards of the mission games. The game rules cannot be changed here.' },
     ],
   },
   {
@@ -60,7 +61,7 @@ export const PERMISSION_KEYS = Object.freeze(PERMISSION_GROUPS.flatMap((group) =
 
 export const PRESETS = Object.freeze({
   standard: { label: 'Standard instructor', keys: PERMISSION_KEYS },
-  editor: { label: 'Course editor', keys: ['content.view', 'content.edit', 'content.games', 'content.create', 'content.publish', 'content.organize', 'content.missions', 'students.view', 'students.exportGrades', 'reports.dashboard', 'reports.leaderboard'] },
+  editor: { label: 'Course editor', keys: ['content.view', 'content.edit', 'content.games', 'content.create', 'content.publish', 'content.organize', 'content.missions', 'editMissionContent', 'students.view', 'students.exportGrades', 'reports.dashboard', 'reports.leaderboard'] },
   readonly: { label: 'Read only', keys: ['content.view', 'students.view', 'reports.dashboard', 'reports.leaderboard'] },
 });
 

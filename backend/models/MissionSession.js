@@ -64,6 +64,8 @@ const missionSessionSchema = new Schema(
     pest: { type: Schema.Types.Mixed, default: undefined },
     /* The effective game settings for this play, copied at start (utils/gameSettings.js). Scoring, the pass, tries and the clock read only this. */
     settingsUsed: { type: Schema.Types.Mixed, default: undefined },
+    /* The published content version this play started with (utils/missionVersions.js). Null or absent = the built-in default. */
+    contentVersionId: { type: String, default: undefined },
     sectionId: { type: Schema.Types.ObjectId, default: undefined },
     // The term that was current at start (a pass-through, utils/terms.js).
     termId: { type: Schema.Types.ObjectId, default: undefined },

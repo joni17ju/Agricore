@@ -155,13 +155,14 @@ export function onSpot(spot, mark) {
  * never tells the answer. The whole plant is public; a close-up (leaf, stem
  * or roots) is sent only with the clue of the tool that reveals it.
  */
-export const CLINIC_PHOTO_PATH = /^\/images\/inspection\/module-2\/c\/[a-f0-9]{8}(-s)?\.webp$/;
+export const CLINIC_PHOTO_PATH = /^(\/images\/inspection\/module-2\/c\/[a-f0-9]{8}(-s)?\.webp|\/api\/mission-pictures\/[a-f0-9]{24}(\?size=small)?)$/;
 export const CLINIC_PHOTO_VIEWS = Object.freeze(['plant', 'leaf', 'stem', 'thumb']);
 const TOOL_VIEW = { scope: 'leaf', stem: 'stem' };
 export function clinicPhoto(v) {
   if (!isObj(v) || !CLINIC_PHOTO_PATH.test(str(v.src))) return null;
   const out = { src: v.src, w: num(v.w, 0), h: num(v.h, 0) };
   if (CLINIC_PHOTO_PATH.test(str(v.small))) out.small = v.small;
+  if (str(v.alt)) out.alt = v.alt;
   return out;
 }
 /** The whole-plant cut-out, with where its stem base sits (anchor, 0 to 1 of the picture) and its size in the pot. */

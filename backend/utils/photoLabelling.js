@@ -151,6 +151,10 @@ export function publicScenario(source) {
       art: r.art,
       credit: r.credit,
       license: r.license,
+      ...(r.alt ? { alt: String(r.alt) } : {}),
+      ...(r.imageSmall ? { imageSmall: r.imageSmall } : {}),
+      ...(r.licenseUrl ? { licenseUrl: r.licenseUrl } : {}),
+      ...(r.source ? { source: r.source } : {}),
       ...(num(r.width, 0) > 0 && num(r.height, 0) > 0 ? { width: num(r.width, 0), height: num(r.height, 0) } : {}),
       boxes: r.labels.map((l, i) => ({ id: boxId(i), x: num(l.x, 50), y: num(l.y, 50), side: sideOf(l) })),
     })),
@@ -355,7 +359,7 @@ export function validateLabellingScenario(data) {
     if (typeof r.id !== 'string' || !/^[a-z0-9-]{1,60}$/.test(r.id)) err(`${at}.id`, `Round ${ri + 1} needs an id (lowercase letters, digits, dashes).`);
     else if (roundIds.has(r.id)) err(`${at}.id`, `Two rounds share the id "${r.id}".`);
     else roundIds.add(r.id);
-    if (typeof r.image !== 'string' || !/^\/images\/[\w./-]+\.(jpe?g|png|webp)$/i.test(r.image)) err(`${at}.image`, `Round ${ri + 1} needs an image path like /images/labelling/module-4/name.jpg.`);
+    if (typeof r.image !== 'string' || !/^(\/images\/[\w./-]+\.(jpe?g|png|webp)|\/api\/mission-pictures\/[a-f0-9]{24})$/i.test(r.image)) err(`${at}.image`, `Round ${ri + 1} needs an image path like /images/labelling/module-4/name.jpg.`);
     if (typeof r.title !== 'string' || !r.title.trim()) err(`${at}.title`, `Round ${ri + 1} needs a title.`);
     if (!r.credit) warnings.push({ path: `${at}.credit`, message: `Round ${ri + 1} has no photo credit.` });
     const labels = Array.isArray(r.labels) ? r.labels : [];
