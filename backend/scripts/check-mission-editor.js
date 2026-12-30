@@ -29,7 +29,7 @@ async function openApp() {
   const app = await startApp();
   const { models } = app;
   const { issueToken } = await import('../middleware/auth.js');
-  if (!process.argv.includes('--reuse-build')) await buildFrontend(app.apiUrl);
+  await buildFrontend(app.apiUrl); // with --reuse-build it keeps the build and only sets the address of this app
   const server = await serveBuild(app.web);
   // The seeded student has finished the lessons, so every level is open.
   const seeded = await models.User.findOne({ role: 'student', status: 'active' });
@@ -667,6 +667,7 @@ const parts = {
       const key = await tab.evaluate(() => { const shown = new Set([...document.querySelector('.mce-stage iframe').contentDocument.querySelectorAll('[data-edit]')].map((e) => e.dataset.edit)); return [...document.querySelectorAll('.mce-list > li')].map((li) => li.dataset.field).filter((k) => shown.has(k)).at(-1); });
       await tab.evaluate((k) => { const f = document.querySelector(`[data-field="${k}"] :is(input, textarea, select, button)`); f.focus({ preventScroll: true }); document.querySelector(`[data-field="${k}"]`).scrollIntoView({ block: 'end' }); }, key);
       await wait(700);
+      await until(tab, () => { const box = document.querySelector('.mce-stage'); return !box.classList.contains('is-small') || box.getBoundingClientRect().height <= innerHeight * 0.26; });
       const s = await tab.evaluate((k) => {
         const box = document.querySelector('.mce-stage').getBoundingClientRect(); const frame = document.querySelector('.mce-stage iframe'); const part = frame.contentDocument.querySelector(`[data-edit="${CSS.escape(k)}"]`)?.getBoundingClientRect(); const y = part ? part.top + part.height / 2 + frame.getBoundingClientRect().top : -1;
         return { small: document.querySelector('.mce-stage').classList.contains('is-small'), share: box.height / innerHeight, seen: y >= box.top && y <= box.bottom, field: document.querySelector(`[data-field="${k}"]`).getBoundingClientRect().bottom <= innerHeight + 1, y: scrollY };
