@@ -174,6 +174,18 @@ async function sendWithRetry(path, options) {
 }
 
 /*
+ * Photos uploaded in the mission editor are stored as "/api/mission-pictures/KEY".
+ * They come from the API, so <img> needs the API's full address: every answer
+ * gets it here, once. The editor turns it back before it saves (storedPictures).
+ */
+const PICTURES = '"/api/mission-pictures/';
+const FULL_PICTURES = `"${BASE_URL}/mission-pictures/`;
+const fullPictureUrls = (text) => (text.includes(PICTURES) ? text.replaceAll(PICTURES, FULL_PICTURES) : text);
+/** The same for data that is already in memory: full addresses for <img>, or the stored form. */
+export const shownPictures = (value) => JSON.parse(fullPictureUrls(JSON.stringify(value ?? null)));
+export const storedPictures = (value) => JSON.parse(JSON.stringify(value ?? null).replaceAll(FULL_PICTURES, PICTURES));
+
+/*
  * Identical GETs in flight at the same moment share one request. Several
  * widgets on one page often ask for the same record (the signed-in user, the
  * student's attempts) while it is still loading; this sends it once.
@@ -197,7 +209,7 @@ async function request(path, { method = 'GET', body, responseType = 'json', head
 
   if (response.status === 204) return null;
 
-  const text = response.ok && (responseType === 'blob' || responseType === 'file') ? '' : await response.text();
+  const text = response.ok && (responseType === 'blob' || responseType === 'file') ? '' : fullPictureUrls(await response.text());
   let data = null;
   if (text) {
     try {
@@ -252,7 +264,7 @@ export const api = {
   post: (path, body) => call(path, { method: 'POST', body }),
   patch: (path, body) => call(path, { method: 'PATCH', body }),
   put: (path, body) => call(path, { method: 'PUT', body }),
-  del: (path) => call(path, { method: 'DELETE' }),
+  del: (path, body) => call(path, { method: 'DELETE', body }),
   uploadPdf: (path, file) => request(path, {
     method: 'POST',
     body: file,

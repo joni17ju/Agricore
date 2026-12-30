@@ -5,7 +5,7 @@ import { useToast } from '../../context/ToastContext.jsx';
 import { GAME_TYPES, missionGameType } from '../../constants/gameTypes.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
-import { ATTEMPT_ENDED_CODES, getMissionForStudent, pingAttempt, startMissionAttempt, submitAttempt } from '../../services/missionService.js';
+import { ATTEMPT_ENDED_CODES, getAttemptMission, getMissionForStudent, pingAttempt, startMissionAttempt, submitAttempt } from '../../services/missionService.js';
 import Button from '../../components/common/Button.jsx';
 import { Avatar, ErrorState, LoadingState, Logo, XPPill } from '../../components/common/Display.jsx';
 import Icon from '../../components/common/Icon.jsx';
@@ -205,6 +205,9 @@ function clearRun(key) {
   }
 }
 
+/** What a content version can change of a level. */
+const contentOf = ({ scenarioData, maxXP, contentVersionId = null }) => ({ scenarioData, maxXP, contentVersionId });
+
 /** Sound exists only on this page: the provider wraps the mission screen and nothing else. */
 export default function MissionPlayPage() {
   return (
@@ -244,6 +247,8 @@ function MissionPlayScreen() {
   // The farm game opens its spotlight tutorial when the intro's "How to play (tutorial)" started it.
   const [openTutorial, setOpenTutorial] = useState(false);
   const runKey = autosaveKey(user._id, missionId);
+  // The level as this play started it, when it is not the one this page loaded (an instructor published new content).
+  const [played, setPlayed] = useState(null);
   const isStartingRef = useRef(false);
   const isSubmittingRef = useRef(false);
   const phaseRef = useRef(phase);
@@ -274,6 +279,7 @@ function MissionPlayScreen() {
     setPhase('intro');
     setResult(null);
     setEnded(null);
+    setPlayed(null);
     attemptIdRef.current = null;
   }, [missionId]);
 
@@ -343,7 +349,8 @@ function MissionPlayScreen() {
     );
   }
 
-  const { mission, module, lesson, totalLevels, totalXP, bestScore, moduleMission } = data;
+  const { module, lesson, totalLevels, totalXP, bestScore, moduleMission } = data;
+  const mission = played ? { ...data.mission, ...played } : data.mission;
   const mapPath = moduleMission?.path ?? `/student/modules/${module._id}`;
   const gameType = missionGameType(module, mission);
   const scenarioGame = gameType === GAME_TYPES.DECISION_MAKING && module.moduleNumber === 1;
@@ -354,8 +361,19 @@ function MissionPlayScreen() {
   const savedRun = autosaves && phase === 'intro' ? readRun(runKey) : null;
 
   /** Continue the saved run: the same server attempt and seed, rebuilt from its log. */
-  const resumeRun = () => {
-    if (!savedRun) return;
+  const resumeRun = async () => {
+    if (!savedRun || isStartingRef.current) return;
+    isStartingRef.current = true;
+    setIsStarting(true);
+    try {
+      setPlayed(contentOf(await getAttemptMission(savedRun.attemptId)));
+    } catch {
+      // Offline, or the play has ended: the game itself says so on its next request.
+      setPlayed(null);
+    } finally {
+      isStartingRef.current = false;
+      setIsStarting(false);
+    }
     attemptIdRef.current = savedRun.attemptId;
     setRunAttemptId(savedRun.attemptId);
     setSeed(savedRun.seed);
@@ -400,7 +418,8 @@ function MissionPlayScreen() {
     isStartingRef.current = true;
     setIsStarting(true);
     try {
-      const started = await startMissionAttempt(missionId);
+      const started = await startMissionAttempt(missionId, data.mission.contentVersionId ?? null);
+      setPlayed(started.mission ? contentOf(started.mission) : null);
       attemptIdRef.current = started.attemptId;
       setRunAttemptId(started.attemptId);
       setLabelling(started.labelling ?? null);

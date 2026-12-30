@@ -1,3 +1,4 @@
+import { useEditMode } from '../edit/editMode.js';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 /**
@@ -99,12 +100,14 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
  */
 const openDialogs = [];
 export function useDialog(ref, open, onClose) {
+  // In the mission editor the screen is a picture: a dialog there never takes the focus.
+  const editing = Boolean(useEditMode());
   const closeRef = useRef(onClose);
   useEffect(() => {
     closeRef.current = onClose;
   }, [onClose]);
   useEffect(() => {
-    if (!open) return undefined;
+    if (!open || editing) return undefined;
     const back = document.activeElement;
     const el = ref.current;
     const first = el?.querySelector('[data-autofocus]') ?? el?.querySelector(FOCUSABLE);
@@ -138,5 +141,5 @@ export function useDialog(ref, open, onClose) {
       if (at > -1) openDialogs.splice(at, 1);
       if (back && document.contains(back) && typeof back.focus === 'function') back.focus({ preventScroll: true });
     };
-  }, [ref, open]);
+  }, [ref, open, editing]);
 }

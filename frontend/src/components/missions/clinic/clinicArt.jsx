@@ -117,7 +117,7 @@ export function photoPlacement(photo) {
  * photo loads the pot stands empty; with no photo, or one that cannot load,
  * a gray "Photo not available" box stands in the pot. Never a drawing.
  */
-export const PottedPlant = memo(function PottedPlant({ className = '', title, photo = null, big = false, shelf = false }) {
+export const PottedPlant = memo(function PottedPlant({ className = '', title, photo = null, big = false, shelf = false, mark = undefined }) {
   const pid = useId().replace(/:/g, '');
   const src = photo ? (big ? photo.src : photo.small || photo.src) : null;
   const state = usePhotoState(src);
@@ -127,7 +127,7 @@ export const PottedPlant = memo(function PottedPlant({ className = '', title, ph
   const at = src ? photoPlacement(photo) : null;
   const missing = state === 'missing' || state === 'failed';
   return (
-    <svg className={`pc-plant is-photo ${missing ? 'is-missing' : ''} ${className}`} viewBox={shelf ? '0 2 120 144' : '0 0 120 150'} role={title || missing ? 'img' : undefined} aria-label={missing ? `${title ? `${title}: ` : ''}Photo not available` : title} aria-hidden={title || missing ? undefined : 'true'} focusable="false">
+    <svg className={`pc-plant is-photo ${missing ? 'is-missing' : ''} ${className}`} viewBox={shelf ? '0 2 120 144' : '0 0 120 150'} role={title || missing ? 'img' : undefined} aria-label={missing ? `${title ? `${title}: ` : ''}Photo not available` : title} aria-hidden={title || missing ? undefined : 'true'} focusable="false" {...mark}>
       <ellipse cx="60" cy="144" rx="36" ry="5" fill="#000" opacity="0.12" />
       {missing ? (
         <g className="pc-plant__missing">

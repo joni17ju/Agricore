@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useEditMarks, useEditMode } from '../edit/editMode.js';
 import Icon from '../../common/Icon.jsx';
 import { CharacterBadge } from '../scenario/Characters.jsx';
 import { NO_REQUEST, pageMissing } from '../../../utils/plantClinic.js';
@@ -143,7 +144,10 @@ function NotesPage({ plant, page, result, pts = null, fresh = null }) {
  * look hand-marked). Locked once submitted; after the level, each field shows
  * its verdict.
  */
-function FormPage({ data, plant, page, pages, set, locked, result, lockedRequest, pts = null }) {
+function FormPage({ data, plant, page, pages, set, locked, result, lockedRequest, pts = null, lists = false }) {
+  const ed = useEditMarks();
+  const picked = useEditMode()?.selected ?? '';
+  const mine = `plants.${plant.id}`;
   const draftTaken = (reqId) => Object.entries(pages).some(([id, pg]) => id !== plant.id && !pg?.locked && pg?.request === reqId);
   const f = (id) => result?.fields?.find((x) => x.id === id) ?? null;
   const p = (id) => pts?.items?.find((x) => x.id === id) ?? null;
@@ -167,7 +171,7 @@ function FormPage({ data, plant, page, pages, set, locked, result, lockedRequest
       </fieldset>
       {page.status === 'sick' && (
         <>
-          <fieldset className="pc-field" disabled={locked} data-tour="journal-symptoms">
+          <fieldset className="pc-field" disabled={locked} data-tour="journal-symptoms" {...(lists ? {} : ed(`${mine}.diagnosis.symptoms`))}>
             <legend>Symptoms and signs <Verdict f={f('symptoms')} pt={p('symptoms')} /></legend>
             {SYMPTOM_KINDS.map(([kind, title]) => {
               const opts = data.symptomOptions.filter((o) => (o.kind === 'sign' ? 'sign' : 'symptom') === kind);
@@ -179,7 +183,7 @@ function FormPage({ data, plant, page, pages, set, locked, result, lockedRequest
                     {opts.map((o) => {
                       const on = (page.symptoms ?? []).includes(o.id);
                       return (
-                        <label key={o.id} className={`pc-check ${on ? 'is-on' : ''}`}>
+                        <label key={o.id} className={`pc-check ${on ? 'is-on' : ''}`} {...(lists ? ed(`symptomOptions.${data.symptomOptions.indexOf(o)}`) : {})}>
                           <input type="checkbox" className="pc-check__input" checked={on} onChange={() => set({ symptoms: on ? page.symptoms.filter((x) => x !== o.id) : [...(page.symptoms ?? []), o.id] })} />
                           <span className="pc-check__box" aria-hidden="true"><PencilTick /></span>
                           <span className="pc-check__text">
@@ -194,7 +198,7 @@ function FormPage({ data, plant, page, pages, set, locked, result, lockedRequest
               );
             })}
           </fieldset>
-          <label className="pc-select">
+          <label className="pc-select" {...ed(lists ? (picked.startsWith('diseaseOptions.') ? picked : 'diseaseOptions.0') : `${mine}.diagnosis.disease`)}>
             <span>Disease or problem <Verdict f={f('disease')} pt={p('disease')} /></span>
             <select value={page.disease ?? ''} onChange={(e) => set({ disease: e.target.value || undefined })} disabled={locked}>
               <option value="">Choose…</option>
@@ -232,8 +236,8 @@ function FormPage({ data, plant, page, pages, set, locked, result, lockedRequest
           <ul>{hidden.map((x) => <li key={x.id}><strong>{x.label}</strong> <Verdict f={x} pt={p(x.id)} /></li>)}</ul>
         </div>
       )}
-      {result?.correct?.causeLine && <p className="pc-causeline"><strong>{result.correct.causeLine}</strong>{result.correct.lookFor ? <> {result.correct.lookFor}</> : null}</p>}
-      {result && result.fields.some((x) => !x.right) && result.why && <p className="pc-why"><strong>Why?</strong> {result.why}</p>}
+      {result?.correct?.causeLine && <p className="pc-causeline" {...ed(`${mine}.lookFor`)}><strong>{result.correct.causeLine}</strong>{result.correct.lookFor ? <> {result.correct.lookFor}</> : null}</p>}
+      {result && result.fields.some((x) => !x.right) && result.why && <p className="pc-why" {...ed(`${mine}.why`)}><strong>Why?</strong> {result.why}</p>}
       {result?.guess && (
         <p className="pc-guess-note">
           <span className={`pc-guess ${result.fields.some((x) => x.right) ? 'is-lucky' : ''}`}>Guess</span>
@@ -326,7 +330,7 @@ export function ClosedBook({ count, onOpen, pop = 0 }) {
  */
 export default function Book({
   data, plants, pages, order, page, onPage, onChange, onClose, statusOf, flipKey, fresh = null,
-  onSubmitPage, canFinish, onFinish, finishing = false, results = null, onShowResult = null, lockedRequest, done = false, onAmend = null, sending = false,
+  onSubmitPage, canFinish, onFinish, finishing = false, results = null, onShowResult = null, lockedRequest, done = false, onAmend = null, sending = false, lists = false,
 }) {
   const [todoOpen, setTodoOpen] = useState(false);
   const list = bookPages(order);
@@ -396,7 +400,7 @@ export default function Book({
         <span className="pc-book__ribbon" aria-hidden="true" />
         {!plant && <SummaryPage data={data} plants={plants} pages={pages} order={order} statusOf={statusOf} onPage={onPage} canFinish={canFinish} onFinish={onFinish} finishing={finishing} results={results} onShowResult={onShowResult} />}
         {plant && <NotesPage plant={plant} page={pg} result={result} pts={pts} fresh={fresh?.plantId === plant.id ? fresh : null} />}
-        {plant && <FormPage data={data} plant={plant} page={pg} pages={pages} set={set} locked={locked} result={result} lockedRequest={lockedRequest} pts={pts} />}
+        {plant && <FormPage data={data} plant={plant} page={pg} pages={pages} set={set} locked={locked} result={result} lockedRequest={lockedRequest} pts={pts} lists={lists} />}
       </div>
       <div className="pc-book__foot" data-tour="journal-foot">
         {footNote}

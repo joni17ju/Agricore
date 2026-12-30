@@ -168,6 +168,7 @@ async function open({ role = 'admin', at = '/admin', width = 1280, height = 900,
       else if (route === '/modules' && method === 'GET') result = [{ _id: 'm1', moduleNumber: 1, title: 'Soil and Water', isPublished: true }];
       else if (route === '/lessons' && method === 'GET') result = [{ _id: 'l1', moduleId: 'm1', lessonNumber: 1, title: 'Soil basics', isPublished: true, mediaAssets: [] }];
       else if (route === '/missions' && method === 'GET') result = [{ _id: 'mi1', lessonId: 'l1', moduleId: 'm1', levelNumber: 1, gameType: 'pest-identification', isPublished: true, scenarioData: { title: 'Bug hunt' } }];
+      else if (route === '/modules/m1/mission-content') result = { canEdit: accountRole === 'admin', xp: { total: 100, normal: 100, far: false }, levels: [{ missionId: 'mi1', position: 1, title: 'Bug hunt', gameType: 'pest-identification', maxXP: 100, defaultXP: 100, status: 'default', hasDraft: false, canEdit: accountRole === 'admin', lastChange: null }] };
       else if (route === '/syllabus/overview') result = { syllabus: null, versions: [] };
       else if (route === '/game-settings/sections') result = [{ _id: 's1', sectionName: 'BSA 1-A', schoolYear: 'A.Y. 2026-2027' }];
       else if (route === '/game-settings' && method === 'GET') {
@@ -216,7 +217,8 @@ describe('the administrator on screen', { skip: !CHROME && 'Chrome not found' },
       await page.waitForFunction((target) => [...document.querySelectorAll('.sidebar a[aria-current="page"]')].some((a) => a.getAttribute('href') === target && a.textContent.includes('Course Content')), { timeout: 8000 }, to);
       await waitText(page, 'Course Content');
       const text = await textOf(page);
-      for (const tab of ['Modules', 'Lessons', 'Missions']) assert.ok(text.includes(tab), `${role} has the ${tab} tab`);
+      for (const tab of ['Modules', 'Lessons']) assert.ok(text.includes(tab), `${role} has the ${tab} tab`);
+      assert.ok(!(await page.$$eval('[role="tab"]', (tabs) => tabs.some((t) => /Missions/.test(t.textContent)))), 'no all-missions tab: the mission is in each module');
       assert.ok(text.includes('Points and rules') && !text.includes('Game rules'), `${role} has the Points and rules tab (read only for instructors)`);
       assert.ok(!/Manage Modules/.test(text), 'the old heading is gone');
       assert.deepEqual(errors, []);
@@ -373,12 +375,16 @@ describe('the administrator on screen', { skip: !CHROME && 'Chrome not found' },
     }
   });
 
-  test('Game settings moved into Course Content: the old address opens Missions, every setting still saves to the same field', async () => {
-    const { page, errors } = await open({ width: 1366, at: '/admin/game-settings' });
-    await waitText(page, 'The game levels students play.');
+  test('Game settings moved into Course Content: the module Mission tab has the levels, every setting still saves to the same field', async () => {
+    let { page, errors } = await open({ width: 1366, at: '/admin/game-settings' });
+    await waitText(page, 'Points and rules');
     assert.ok(!(await navLabels(page)).includes('Game settings'), 'no Game settings in the sidebar');
-    assert.deepEqual(await page.$$eval('[role="tab"]', (tabs) => tabs.map((t) => t.innerText.replace(/\s*\d+$/, '').trim())), ['Modules', 'Lessons', 'Missions', 'Points and rules']);
-    await page.$eval('[aria-label="Settings for Bug hunt"]', (b) => b.click());
+    assert.deepEqual(await page.$$eval('[role="tab"]', (tabs) => tabs.map((t) => t.innerText.replace(/\s*\d+$/, '').trim())), ['Modules', 'Lessons', 'Points and rules']);
+    await page.close();
+    ({ page, errors } = await open({ width: 1366, at: '/admin/course-content/m1?tab=mission' }));
+    await waitText(page, 'Change the texts, pictures and XP rewards. The game rules stay the same.');
+    await page.waitForSelector('[aria-label="Section settings for Bug hunt"]');
+    await page.$eval('[aria-label="Section settings for Bug hunt"]', (b) => b.click());
     await page.waitForSelector('.gs-form');
     // Every setting key from the audit (constants/gameSettings.js) can be changed here.
     const KEYS = ['passMark', 'timePerSpecimenSeconds', 'maxTries', 'published'];
@@ -399,8 +405,10 @@ describe('the administrator on screen', { skip: !CHROME && 'Chrome not found' },
     assert.equal(put.body.sectionId, 's1');
     assert.deepEqual(Object.keys(put.body.values).sort(), [...KEYS].sort(), 'the same field names as before');
     assert.deepEqual(put.body.values, { passMark: 80, timePerSpecimenSeconds: 120, maxTries: 4, published: false });
+    assert.deepEqual(errors, []);
+    await page.close();
     // Points and rules: the rules in plain words, with "What this does".
-    await clickText(page, 'Points and rules');
+    ({ page, errors } = await open({ width: 1366, at: '/admin/course-content?tab=rules' }));
     await waitText(page, 'How points, bonuses and the pass mark work for every mission.');
     const rules = await textOf(page);
     for (const want of ['Activity 5, Analysis 10, Abstraction 5, Application 10', '10 XP', '40 XP', '70%', 'What this does:']) assert.ok(rules.includes(want), `Points and rules shows "${want}"`);
@@ -412,11 +420,14 @@ describe('the administrator on screen', { skip: !CHROME && 'Chrome not found' },
   test('an instructor sees Points and rules read only and no level settings', async () => {
     const { page } = await open({ role: 'instructor', width: 1366, at: '/instructor/course-content?tab=rules' });
     await waitText(page, 'Read only. The program head sets these rules.');
-    await page.evaluate(() => [...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.startsWith('Missions')).click());
-    await waitText(page, 'The game levels students play.');
-    assert.equal(await page.$('[aria-label="Settings for Bug hunt"]'), null);
-    assert.ok(!(await page.evaluate(() => window.__calls.some((c) => c.route.startsWith('/game-settings')))), 'no level settings asked for');
     await page.close();
+    // Without the permission the Mission tab is a list: no Edit content button, a note says why.
+    const list = (await open({ role: 'instructor', width: 1366, at: '/instructor/course-content/m1?tab=mission' })).page;
+    await waitText(list, 'You can look at this list.');
+    assert.equal(await list.$('[aria-label="Section settings for Bug hunt"]'), null);
+    assert.equal(await list.$('[aria-label^="Edit content of Level 1"]'), null);
+    assert.ok(!(await list.evaluate(() => window.__calls.some((c) => c.route.startsWith('/game-settings')))), 'no level settings asked for');
+    await list.close();
   });
 
   test('logout from the admin side returns to /admin/login', async () => {

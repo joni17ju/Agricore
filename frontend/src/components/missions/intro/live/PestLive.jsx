@@ -1,3 +1,4 @@
+import { PHOTO_BASE, pestPhotoSrc } from '../../pest/photoSrc.js';
 import Icon from '../../../common/Icon.jsx';
 import GreenField from '../../pest/GreenField.jsx';
 import { useDemo } from './liveHooks.js';
@@ -13,18 +14,17 @@ import { useDemo } from './liveHooks.js';
  */
 const STEPS = [700, 800, 900, 900, 1000, 1000, 900, 1200, 1400];
 const STILL = 5;
-const BASE = '/images/entomology/module-3/';
 
 export default function PestLive({ picture, paused, still, run }) {
   const [step] = useDemo(STEPS, { paused, still, run, stillAt: STILL });
   const spot = picture.spot ?? { x: 50, y: 50 };
   const zoom = step >= 2 ? 2.2 : 1;
-  const pest = picture.pest?.file ?? picture.specimens?.[1]?.thumb?.replace('thumbs/', '');
+  const pest = pestPhotoSrc(picture.pest, true) ?? picture.specimens?.[1]?.thumb;
   return (
     <div className="mi-lab">
       <div className="mi-lab__photo">
         <span className="mi-lab__zoomer" style={{ transform: `scale(${zoom})`, transformOrigin: `${spot.x}% ${spot.y}%` }}>
-          {picture.photo ? <img src={`${BASE}thumbs/${picture.photo}`} alt="" loading="lazy" decoding="async" /> : <span className="mi-lab__illus"><Icon name="bug" size={48} /></span>}
+          {picture.photo ? <img src={picture.photo} alt="" loading="lazy" decoding="async" /> : <span className="mi-lab__illus"><Icon name="bug" size={48} /></span>}
           <span className={`mi-lab__ring ${step >= 3 ? 'is-hit' : ''}`} style={{ left: `${spot.x}%`, top: `${spot.y}%` }} />
         </span>
         <span className={`mi-lab__zoom ${step >= 2 ? 'is-on' : ''}`}>{zoom}x</span>
@@ -41,10 +41,10 @@ export default function PestLive({ picture, paused, still, run }) {
       <div className="mi-lab__field">
         <GreenField variant="field" className="mi-lab__bg" />
         <span className={`mi-lab__pest ${step >= 8 ? 'is-cleared' : ''}`}>
-          {pest ? <img src={`${BASE}thumbs/${pest}`} alt="" style={{ objectPosition: picture.pest?.focus ? `${picture.pest.focus[0]}% ${picture.pest.focus[1]}%` : 'center' }} /> : <Icon name="bug" size={20} />}
+          {pest ? <img src={pest} alt="" style={{ objectPosition: picture.pest?.focus ? `${picture.pest.focus[0]}% ${picture.pest.focus[1]}%` : 'center' }} /> : <Icon name="bug" size={20} />}
         </span>
         <span className={`mi-lab__friend ${step >= 7 ? 'is-flying' : ''}`} aria-hidden="true">
-          <img src={`${BASE}thumbs/lady-beetle.webp`} alt="" style={{ objectPosition: '47% 54%' }} />
+          <img src={`${PHOTO_BASE}thumbs/lady-beetle.webp`} alt="" style={{ objectPosition: '47% 54%' }} />
         </span>
       </div>
     </div>

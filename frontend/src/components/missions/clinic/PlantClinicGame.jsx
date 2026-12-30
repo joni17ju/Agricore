@@ -6,6 +6,7 @@ import CoachTour from '../ipmfarm/CoachTour.jsx';
 import { useMissionSound } from '../sound/MissionSound.jsx';
 import { CharacterBadge } from '../scenario/Characters.jsx';
 import { ATTEMPT_ENDED_CODES, clinicHint, clinicPageSubmit, clinicState, clinicToolUse, getClinicResult } from '../../../services/missionService.js';
+import { useEditMarks } from '../edit/editMode.js';
 import ClinicResultPanel from './ClinicResultPanel.jsx';
 import { NO_REQUEST, clinicProgress, legacyUnmatched, pageMissing } from '../../../utils/plantClinic.js';
 import { Greenhouse, MicroscopeView, PottedPlant } from './clinicArt.jsx';
@@ -205,7 +206,11 @@ function TopMenu({ open, setOpen, hint, hintDisabled, hintsLeft, penalty, onTuto
  *
  * The screen is one fixed grid (see clinicLayout.js for the layouts).
  */
-export default function PlantClinicGame({ mission, onComplete, attempt, resume, autosave, seed, api: givenApi, openTutorial = false, onRetry = null, isRetrying = false, bestScore = 0, onAttemptEnded = null }) {
+export default function PlantClinicGame({ mission, onComplete, attempt, resume, autosave, seed, api: givenApi, openTutorial = false, onRetry = null, isRetrying = false, bestScore = 0, onAttemptEnded = null,
+  mode = 'play', // 'edit': the frozen screen of the mission editor, opened at `at` (components/missions/edit/screens/ClinicScreen.jsx)
+  at = null }) {
+  const editing = mode === 'edit';
+  const ed = useEditMarks();
   const data = mission.scenarioData;
   const level = mission.levelNumber ?? 1;
   const { user } = useAuth();
@@ -214,7 +219,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
   const api = useMemo(() => givenApi ?? serverApi(attempt?.id ?? autosave?.attemptId, mission._id, user?._id), [givenApi, attempt?.id, autosave?.attemptId, mission._id, user?._id]);
   const calm = useMemo(reducedMotion, []);
   const { layout, compact, menu } = useClinicLayout();
-  const saved = resume?.clinic ?? null;
+  const saved = resume?.clinic ?? at?.run ?? null;
   /** The attempt ended on the server (a time out, another tab): the page shows one banner, not a message here. */
   const attemptEnded = (err) => {
     if (!onAttemptEnded || !ATTEMPT_ENDED_CODES.includes(err?.code)) return false;
@@ -223,12 +228,12 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
   };
 
   const [selected, setSelected] = useState(saved?.selected ?? null);
-  const [tool, setTool] = useState(null);
-  const [clue, setClue] = useState(null);
+  const [tool, setTool] = useState(at?.tool ?? null);
+  const [clue, setClue] = useState(at?.clue ?? null);
   const [clues, setClues] = useState(saved?.clues ?? {});
   const [pages, setPages] = useState(saved?.pages ?? {});
   const [order, setOrder] = useState(saved?.order ?? []);
-  const [bookPage, setBookPage] = useState('summary');
+  const [bookPage, setBookPage] = useState(at?.page ?? 'summary');
   const [bookOpen, setBookOpen] = useState(true); // desktop: the book open in the side column
   const [left, setLeft] = useState(saved?.left ?? data.limits ?? {});
   const [hintsLeft, setHintsLeft] = useState(saved?.hintsLeft ?? data.hintsPerLevel ?? 3);
@@ -242,15 +247,15 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
   const [fresh, setFresh] = useState(null);
   const [landed, setLanded] = useState(0);
   const [flying, setFlying] = useState(0); // clues still in the air: the badge counts them when they land
-  const [sheet, setSheet] = useState(null); // tablets and phones: 'requests' | 'journal' | null (one at a time)
-  const [popover, setPopover] = useState(null); // desktop: { focus } while the requests popover is open
+  const [sheet, setSheet] = useState(at?.sheet ?? null); // tablets and phones: 'requests' | 'journal' | null (one at a time)
+  const [popover, setPopover] = useState(at?.popover ?? null); // desktop: { focus } while the requests popover is open
   const [menuOpen, setMenuOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [tour, setTour] = useState(null);
   const [confirm, setConfirm] = useState(null); // { kind: 'page', plantId } | { kind: 'finish' }
   const [sending, setSending] = useState(false);
   const [finishing, setFinishing] = useState(false);
-  const [results, setResults] = useState(null); // after the level: the server's result (score, breakdown, levelEnd…)
+  const [results, setResults] = useState(at?.results ?? null); // after the level: the server's result (score, breakdown, levelEnd…)
   const [cheer, setCheer] = useState(false); // the "All clients helped!" celebration
   const [cheerTimeUp, setCheerTimeUp] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
@@ -286,6 +291,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
 
   // The greenhouse music and ambience, only while this game is on screen.
   useEffect(() => {
+    if (editing) return undefined;
     sound.setBed({ music: 'calm', ambience: 'birds' });
     return () => sound.setBed(null);
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -611,13 +617,13 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
   // The panel opens once the result is in and the celebration is over (or skipped).
   const panelShown = useRef(false);
   useEffect(() => {
-    if (!results || panelShown.current) return;
+    if (!results || panelShown.current || editing) return;
     if (cheer && !cheerTimeUp) return;
     panelShown.current = true;
     setCheer(false);
     setToast(null);
     setPanelOpen(true);
-  }, [results, cheer, cheerTimeUp]);
+  }, [results, cheer, cheerTimeUp, editing]);
   // A failed completion: the celebration ends, then the Retry message shows.
   useEffect(() => {
     if (completeError && cheer && cheerTimeUp) setCheer(false);
@@ -730,7 +736,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
   }, [tour, userId, level, pages, order, clues]);
   const opened = useRef(false);
   useEffect(() => {
-    if (opened.current || submitted) return;
+    if (opened.current || submitted || editing) return;
     opened.current = true;
     if (openTutorial) {
       startTour('full');
@@ -740,7 +746,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
     const seen = readClinicTour(userId);
     if (level === 1 && !seen.full) startTour('full');
     else if (level > 1 && !seen.levels.includes(level)) startTour('new');
-  }, [openTutorial, resume, userId, level, startTour, submitted]);
+  }, [openTutorial, resume, userId, level, startTour, submitted, editing]);
   const ctl = {
     selected,
     tool,
@@ -793,7 +799,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
   const bookProps = {
     data: tour ? { ...data, requests } : data, plants, pages, order, page: bookPage, onPage: goPage, onChange: changePage, statusOf, flipKey, fresh,
     onSubmitPage: askSubmit, canFinish: requestsDone && !tour, onFinish: askFinish, finishing, results, done: submitted,
-    onShowResult: results ? () => setPanelOpen(true) : null, lockedRequest, onAmend: amendPage, sending,
+    onShowResult: results ? () => setPanelOpen(true) : null, lockedRequest, onAmend: amendPage, sending, lists: Boolean(at?.lists),
   };
   // Stem & Roots: its photo in the examination glass, with the same zoom as the leaf.
   const rootClass = ['pc', 'pc5', calm && 'is-calm', !compact && !bookOpen && 'is-book-closed'].filter(Boolean).join(' ');
@@ -835,8 +841,8 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
                 data-own-sound
                 data-tour={p.id === PRACTICE_ID ? 'shelf-practice' : undefined}
               >
-                <PottedPlant photo={p.plantPhoto} shelf />
-                <span className="pc-tag">{p.tag}</span>
+                <PottedPlant photo={p.plantPhoto} shelf mark={ed(`plants.${p.id}.photos.plant`)} />
+                <span className="pc-tag" {...ed(`plants.${p.id}.tag`)}>{p.tag}</span>
                 {stateOf(p.id) === 'diagnosed' && <span className="pc-badge is-diagnosed" aria-hidden="true"><Icon name="check" size={12} /><span className="pc-badge__text">Diagnosed</span></span>}
                 {stateOf(p.id) === 'examined' && <span className="pc-badge is-examined" aria-hidden="true"><Icon name="search" size={12} /></span>}
               </button>
@@ -878,7 +884,7 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
                     {tool === 'microscope' && clue && <MicroscopeView visual={clue.visual} image={clue.image} />}
                     {(!tool || tool === 'notes' || !clue) && (
                       <div className="pc-table__plant">
-                        <PottedPlant crop={plant.crop} look={plant.art.look} spots={plant.art.spots} title={plant.tag} photo={plant.plantPhoto} big />
+                        <PottedPlant crop={plant.crop} look={plant.art.look} spots={plant.art.spots} title={plant.tag} photo={plant.plantPhoto} big mark={ed(`plants.${plant.id}.photos.plant`)} />
                         {tool === 'notes' && <span className="pc-fx pc-fx--notes" aria-hidden="true"><Icon name="clipboard" size={34} /></span>}
                       </div>
                     )}
@@ -888,11 +894,11 @@ export default function PlantClinicGame({ mission, onComplete, attempt, resume, 
             </div>
             {/* The observation note: beside or under the stage, never over the plant */}
             <div className="pc-note" aria-label="Observation note" data-tour="note">
-              {plant && <p className="pc-note__head"><strong>{plant.tag}</strong>{clue && !error ? <span> · {NOTE_HEAD[clue.tool] ?? TOOLS.find((t) => t.id === clue.tool)?.label}</span> : null}</p>}
+              {plant && <p className="pc-note__head"><strong {...ed(`plants.${plant.id}.tag`)}>{plant.tag}</strong>{clue && !error ? <span> · {NOTE_HEAD[clue.tool] ?? TOOLS.find((t) => t.id === clue.tool)?.label}</span> : null}</p>}
               <div className="pc-note__body">
                 {error && <p className="pc-note__error" role="alert"><Icon name="alert" size={14} /> {error}</p>}
                 {!error && !clue && <p className="pc-muted">{plant ? 'Choose a tool to examine this plant.' : 'Pick a plant first.'}</p>}
-                {!error && clue && <p className={`pc-note__text ${clue.neutral ? 'is-neutral' : ''}`}>{clue.text}</p>}
+                {!error && clue && <p className={`pc-note__text ${clue.neutral ? 'is-neutral' : ''}`} {...(ed(`plants.${plant?.id}.tools.${clue.tool}`) ?? ed(`plants.${plant?.id}.tools.${clue.tool}.text`))}>{clue.text || (editing ? 'Add text' : '')}</p>}
               </div>
               {!error && clue && (
                 <button type="button" className="pc-pin" onClick={pinClue} disabled={submitted || inBook || Boolean(pages[clue.plantId]?.locked)} data-own-sound>

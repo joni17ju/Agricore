@@ -1,7 +1,7 @@
 /**
  * "Created by" and "Last edited by" on the instructor side, in a real browser:
  * the editor header line, the lesson list rows, the Manage modules cards and
- * "Last changed by" on the level settings (Course Content, Missions). Long names shorten with an
+ * "Published by" and "Settings changed by" on the module's Mission tab. Long names shorten with an
  * ellipsis (full name in the title), nothing overflows at 360 or 1366 px, and
  * only names are shown.
  */
@@ -28,7 +28,7 @@ import { ToastProvider } from '../../../src/context/ToastContext.jsx';
 import { EditorLineFull } from '../../../src/components/instructor/EditorLine.jsx';
 import ReorderableLessonList from '../../../src/components/instructor/ReorderableLessonList.jsx';
 import InstructorModuleCard from '../../../src/components/instructor/InstructorModuleCard.jsx';
-import { MissionsTab } from '../../../src/components/instructor/CourseContentTabs.jsx';
+import MissionTab from '../../../src/components/instructor/missionContent/MissionTab.jsx';
 
 window.__mount = (data) => createRoot(document.getElementById('root')).render(
   <MemoryRouter>
@@ -36,7 +36,7 @@ window.__mount = (data) => createRoot(document.getElementById('root')).render(
       <div className="workspace-header" id="header"><h2>{data.lesson.title}</h2><EditorLineFull item={data.lesson} /></div>
       <div id="list"><ReorderableLessonList module={data.module} lessons={[{ lesson: data.lesson, missions: [] }]} onReorder={() => {}} readOnly /></div>
       <div id="card" style={{ maxWidth: 340 }}><InstructorModuleCard module={data.module} lessonCount={1} missionCount={1} mediaCount={0} index={0} /></div>
-      <div id="settings"><MissionsTab canEdit structure={[{ module: data.module, lessons: [{ lesson: data.lesson, missions: [{ _id: 'x1', levelNumber: 1, scenarioData: { title: 'Spray time' } }] }] }]} /></div>
+      <div id="settings"><MissionTab moduleId="m1" isAdmin /></div>
     </ToastProvider>
   </MemoryRouter>,
 );
@@ -88,6 +88,7 @@ async function open(width) {
     const level = { missionId: 'x1', position: 1, title: 'Spray time', gameType: 'decision-making', keys: ['passMark', 'published'], defaults: { passMark: 70, published: true }, overrides: { passMark: 80 }, values: { passMark: 80, published: true }, lastChange: { name: longName, at: '2026-12-09T00:15:00.000Z' } };
     const replies = {
       '/api/health': { ok: true },
+      '/api/modules/m1/mission-content': { canEdit: true, xp: { total: 100, normal: 100, far: false }, levels: [{ missionId: 'x1', position: 1, title: 'Spray time', gameType: 'decision-making', maxXP: 100, defaultXP: 100, status: 'published', hasDraft: false, canEdit: true, lastChange: { by: longName, at: '2026-12-10T00:15:00.000Z' } }] },
       '/api/game-settings/sections': [{ _id: 's1', sectionName: 'BSA 1-A' }],
       '/api/game-settings': { section: { _id: 's1', sectionName: 'BSA 1-A' }, modules: [{ _id: 'm1', moduleNumber: 1, title: 'Insect pests of rice', levels: [level] }] },
     };
@@ -100,7 +101,9 @@ async function open(width) {
   await page.addStyleTag({ content: styles });
   await page.addScriptTag({ content: bundle });
   await page.evaluate((data) => window.__mount(data), { module, lesson });
-  await page.waitForSelector('.gs-last-change');
+  await page.waitForSelector('[aria-label="Section settings for Spray time"]');
+  await page.click('[aria-label="Section settings for Spray time"]');
+  await page.waitForSelector('.gs-form');
   return { page, errors };
 }
 
@@ -116,7 +119,8 @@ describe('who created and last edited, on screen', { skip: !CHROME && 'Chrome is
           row: text('#list .lesson-row .editor-line'),
           rowTitle: document.querySelector('#list .editor-line').getAttribute('title'),
           card: text('#card .editor-line'),
-          settings: text('.gs-last-change'),
+          published: text('.mt-last'),
+          settings: text('.gs-last-change:not(.mt-last)'),
           titles: names.map((n) => n.getAttribute('title')),
           clipped: names.filter((n) => n.scrollWidth > n.clientWidth + 1).length,
           over: [...document.querySelectorAll('.editor-line')].filter((e) => e.getBoundingClientRect().right > window.innerWidth + 1).length,
@@ -130,7 +134,8 @@ describe('who created and last edited, on screen', { skip: !CHROME && 'Chrome is
       assert.match(info.row, /^Updated [A-Z][a-z]{2} \d{1,2}, \d{4} by Maria Concepcion Esperanza Dela Cruz Villanueva$/);
       assert.match(info.rowTitle, /^Updated [A-Z][a-z]{2} \d{1,2}, \d{4}, .+ by Maria/);
       assert.match(info.card, /^Updated [A-Z][a-z]{2} \d{1,2}, \d{4} by Maria/);
-      assert.match(info.settings, /^Last changed by Maria Concepcion Esperanza Dela Cruz Villanueva on Dec 9, 2026$/);
+      assert.match(info.published, /^Published by Maria Concepcion Esperanza Dela Cruz Villanueva on Dec 10, 2026$/);
+      assert.match(info.settings, /^Settings changed by Maria Concepcion Esperanza Dela Cruz Villanueva on Dec 9, 2026$/);
       assert.ok(info.titles.every((t) => t === 'System' || t === 'Maria Concepcion Esperanza Dela Cruz Villanueva'));
       assert.ok(info.clipped >= 1, 'the long name shortens with an ellipsis somewhere');
       assert.equal(info.over, 0);

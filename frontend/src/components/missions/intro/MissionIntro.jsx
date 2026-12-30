@@ -8,8 +8,10 @@ import { PLAY_AGAIN } from '../../../utils/playLabel.js';
 import IntroArt from './IntroArt.jsx';
 import './missionIntro.css';
 
-function Expander({ label, count, children, id }) {
-  const [open, setOpen] = useState(false);
+const nothing = () => undefined;
+
+function Expander({ label, count, children, id, startOpen = false }) {
+  const [open, setOpen] = useState(startOpen);
   return (
     <div className={`mi__more ${open ? 'is-open' : ''}`}>
       <button type="button" className="mi__toggle" aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)}>
@@ -39,6 +41,7 @@ export default function MissionIntro({
   resume = null, // { label, onResume }
   onTutorial = null,
   settings = null, // the section's effective game settings (constants/gameSettings.js)
+  ed = nothing, // edit mode (components/missions/edit): marks the words that can be changed
 }) {
   const uid = useId().replace(/:/g, '');
   const [skip, setSkip] = useHowtoSkip();
@@ -68,7 +71,7 @@ export default function MissionIntro({
           )}
           <header className="mi__head">
             <span className="mi__kicker">{lessonTo ? <Link to={lessonTo}>{intro.kicker}</Link> : intro.kicker}</span>
-            <h2 id={`${uid}-title`}>{intro.title}</h2>
+            <h2 id={`${uid}-title`} {...ed('title')}>{intro.title}</h2>
             <p className="mi__goal">{intro.goal}</p>
             {facts.length > 0 && (
               <ul className="mi__facts" aria-label="This level">
@@ -101,7 +104,7 @@ export default function MissionIntro({
               </label>
             )}
 
-            {(intro.goals.length > 0 || intro.instructions) && (
+            {(intro.goals.length > 0 || intro.instructions || ed('instructions')) && (
               <div className="mi__row">
                 <div className="mi__rowhead">
                   <Icon name="target" size={18} />
@@ -110,11 +113,11 @@ export default function MissionIntro({
                     {intro.goals.slice(0, 3).map((g) => <li key={g.id}><Icon name="check" size={12} strokeWidth={3} /> {g.chip}</li>)}
                   </ul>
                 </div>
-                <Expander label="all goals" count={intro.goals.length} id={`${uid}-goals`}>
+                <Expander label="all goals" count={intro.goals.length} id={`${uid}-goals`} startOpen={Boolean(ed('instructions'))}>
                   <ul className="mi__list">
                     {intro.goals.map((g) => <li key={g.id}><Icon name="check" size={14} strokeWidth={3} /> {g.text}</li>)}
                   </ul>
-                  {intro.instructions && <p className="mi__note"><strong>Instructions:</strong> {intro.instructions}</p>}
+                  {(intro.instructions || ed('instructions')) && <p className="mi__note" {...ed('instructions')}><strong>Instructions:</strong> {intro.instructions}</p>}
                 </Expander>
               </div>
             )}

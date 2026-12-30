@@ -32,6 +32,7 @@ const ModuleDetailPage = lazy(() => import('../pages/student/ModuleDetailPage.js
 const ModuleMissionPage = lazy(() => import('../pages/student/ModuleMissionPage.jsx'));
 const LessonViewerPage = lazy(() => import('../pages/student/LessonViewerPage.jsx'));
 const MissionsPage = lazy(() => import('../pages/student/MissionsPage.jsx'));
+const MissionContentPage = lazy(() => import('../pages/instructor/MissionContentPage.jsx'));
 const MissionPlayPage = lazy(() => import('../pages/student/MissionPlayPage.jsx'));
 const LeaderboardPage = lazy(() => import('../pages/student/LeaderboardPage.jsx'));
 const ProfilePage = lazy(() => import('../pages/student/ProfilePage.jsx'));
@@ -121,6 +122,8 @@ export default function AppRouter() {
           </Route>
 
           <Route element={<RequireRole role={ROLES.INSTRUCTOR} />}>
+            {/* The mission content editor uses the whole window, without the sidebar. */}
+            <Route path="/instructor/course-content/:moduleId/mission/:missionId" element={<MissionContentPage />} />
             <Route path="/instructor" element={<InstructorLayout />}>
               <Route index element={<InstructorDashboard />} />
               <Route path="course-content" element={<ModulesOverviewPage />} />
@@ -147,6 +150,8 @@ export default function AppRouter() {
           </Route>
 
           <Route element={<RequireRole role={ROLES.ADMIN} />}>
+            {/* The mission content editor uses the whole window, without the sidebar. */}
+            <Route path="/admin/course-content/:moduleId/mission/:missionId" element={<MissionContentPage />} />
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<AdminOverviewPage />} />
               <Route path="course-content" element={<ModulesOverviewPage />} />
@@ -154,8 +159,8 @@ export default function AppRouter() {
               <Route path="course-content/:moduleId/lessons/:lessonId" element={<LessonEditorPage />} />
               {/* Old addresses keep working. */}
               <Route path="modules/*" element={<OldContentRedirect />} />
-              {/* Game settings moved into Course Content: the level settings are in Missions. */}
-              <Route path="game-settings" element={<Navigate to="/admin/course-content?tab=missions" replace />} />
+              {/* Game settings moved into Course Content: the level settings are in the Mission tab of each module. */}
+              <Route path="game-settings" element={<Navigate to="/admin/course-content" replace />} />
               <Route path="batches" element={<BatchesPage />} />
               <Route path="school-years" element={<Navigate to="/admin/batches" replace />} />
               <Route path="syllabus" element={<Navigate to="/admin/course-content" replace />} />

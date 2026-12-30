@@ -279,9 +279,9 @@ function clinicFields(data, { terms } = {}) {
         text(v, `${p}.diagnosis.pathogen`, 'Name of the pathogen', 120, { required: false }),
       );
     }
-    if (plant.why !== undefined || sick) out.push(long(v, `${p}.why`, 'Why (shown in the results)', 400, { required: sick }));
-    if (plant.tip !== undefined || sick) out.push(long(v, `${p}.tip`, 'Tip (shown in the results)', 300, { required: false }));
-    if (plant.lookFor !== undefined || sick) out.push(long(v, `${p}.lookFor`, 'What to look for next time', 300, { required: false }));
+    if (plant.why !== undefined || sick) out.push(long(v, `${p}.why`, 'Why (shown in the results)', 400, { required: sick, state: { result: true } }));
+    if (plant.tip !== undefined || sick) out.push(long(v, `${p}.tip`, 'Tip (shown in the results)', 300, { required: false, state: { result: true } }));
+    if (plant.lookFor !== undefined || sick) out.push(long(v, `${p}.lookFor`, 'What to look for next time', 300, { required: false, state: { result: true } }));
   });
   const approvedSymptoms = mergeTerms(terms?.symptoms, symptoms);
   const approvedDiseases = mergeTerms(terms?.diseases, diseases);
@@ -420,6 +420,7 @@ function pestFields(data) {
       arr(s.speciesChoices).forEach((_, n) => out.push(field('choice', v, `${p}.speciesChoices.${n}`, `Name card ${n + 1}`, { options: speciesOptions, state: { names: true } })));
       out.push(field('answer', v, `${p}.answer.species`, 'Right name', {
         options: arr(s.speciesChoices).map((id) => speciesOptions.find((o) => o.value === id) ?? { value: id, label: id }), state: { names: true },
+        mark: (id) => `${p}.speciesChoices.${arr(s.speciesChoices).indexOf(id)}`,
       }));
     }
     out.push(
@@ -427,7 +428,7 @@ function pestFields(data) {
       long(v, `${p}.tip`, 'Tip', 240, { required: false, state: { done: true } }),
     );
     if (isObj(s.dex)) {
-      const dex = { state: { done: true } };
+      const dex = { state: { dex: true } };
       out.push(
         text(v, `${p}.dex.common`, 'Pest Dex: common name', 50, dex),
         text(v, `${p}.dex.scientific`, 'Pest Dex: scientific name', 60, { ...dex, required: false }),
@@ -447,13 +448,13 @@ function pestFields(data) {
     ));
   });
   Object.keys(isObj(data?.key?.results) ? data.key.results : {}).forEach((id, i) => out.push(
-    text('key', `key.results.${id}.label`, `Result ${i + 1}: name`, 80),
-    text('key', `key.results.${id}.note`, `Result ${i + 1}: short note`, 60, { required: false }),
+    text('key', `key.results.${id}.label`, `Result ${i + 1}: name`, 80, { state: { result: id } }),
+    text('key', `key.results.${id}.note`, `Result ${i + 1}: short note`, 60, { required: false, state: { result: id } }),
   ));
   if (data?.key?.note !== undefined) out.push(text('key', 'key.note', 'Note above the questions', 90));
   if (named) species.forEach((o, i) => out.push(
-    text('names', `speciesOptions.${o.id}.label`, `Pest name ${i + 1}`, 50, { state: { names: true } }),
-    text('names', `speciesOptions.${o.id}.note`, `Pest name ${i + 1}: note`, 110, { required: false, state: { names: true } }),
+    text('names', `speciesOptions.${o.id}.label`, `Pest name ${i + 1}`, 50, { state: { name: o.id } }),
+    text('names', `speciesOptions.${o.id}.note`, `Pest name ${i + 1}: note`, 110, { required: false, state: { name: o.id } }),
   ));
   if (isObj(data?.defense)) {
     const trayName = (id) => str(arr(data.defense.tray).find((t) => t.id === id)?.label) || id;
@@ -464,15 +465,15 @@ function pestFields(data) {
       out.push(text('field', `${q}.label`, `Pest ${i + 1}: name`, 40));
       if (p.photo) out.push(pestPhotoField('field', q, `Pest ${i + 1}: photo`, (d) => str(valueAt(d, `${q}.label`))));
       out.push(field('answers', 'field', `${q}.accept`, `Pest ${i + 1}: right cards`, { options: tray }));
-      if (typeof p.how === 'string') out.push(long('field', `${q}.how`, `Pest ${i + 1}: why it works`, 200));
-      else if (isObj(p.how)) for (const id of Object.keys(p.how)) out.push(long('field', `${q}.how.${id}`, `Pest ${i + 1}: why ${trayName(id)} works`, 200));
+      if (typeof p.how === 'string') out.push(long('field', `${q}.how`, `Pest ${i + 1}: why it works`, 200, { state: { say: `${q}.how` } }));
+      else if (isObj(p.how)) for (const id of Object.keys(p.how)) out.push(long('field', `${q}.how.${id}`, `Pest ${i + 1}: why ${trayName(id)} works`, 200, { state: { say: `${q}.how.${id}` } }));
     });
     arr(data.defense.tray).forEach((t, i) => {
       const q = `defense.tray.${t.id}`;
       out.push(text('field', `${q}.label`, `Card ${i + 1}: name`, 40));
       if (t.photo) out.push(pestPhotoField('field', q, `Card ${i + 1}: photo`, (d) => str(valueAt(d, `${q}.label`))));
-      if (t.how !== undefined) out.push(long('field', `${q}.how`, `Card ${i + 1}: how it helps`, 200));
-      out.push(long('field', `${q}.whyNot`, `Card ${i + 1}: shown when it is wrong`, 200));
+      if (t.how !== undefined) out.push(long('field', `${q}.how`, `Card ${i + 1}: how it helps`, 200, { state: { say: `${q}.how` } }));
+      out.push(long('field', `${q}.whyNot`, `Card ${i + 1}: shown when it is wrong`, 200, { state: { say: `${q}.whyNot` } }));
     });
   }
   return out;

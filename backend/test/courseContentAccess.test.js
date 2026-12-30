@@ -54,8 +54,10 @@ describe('Course Content access', () => {
       assert.equal((await ctx.models.Lesson.findById(lessonA.body._id)).isPublished, false);
       assert.equal((await as(who, 'PATCH', `/lessons/${lessonA.body._id}/published`, { published: true })).status, 200);
       assert.equal((await as(who, 'PATCH', `/lessons/${lessonA.body._id}/published`, {})).status, 400);
-      assert.equal((await as(who, 'POST', '/missions', {})).status, 400, 'the role is allowed; the empty mission is refused for its content');
-      assert.equal((await as(who, 'PATCH', `/missions/${fx.mission._id}`, { maxXP: 100 })).status < 400, true);
+      // Adding a level and the old way to change one are for the administrator; instructors use the mission content editor.
+      const isAdmin = who === 'admin';
+      assert.equal((await as(who, 'POST', '/missions', {})).status, isAdmin ? 400 : 403);
+      assert.equal((await as(who, 'PATCH', `/missions/${fx.mission._id}`, { maxXP: 100 })).status, isAdmin ? 200 : 403);
       assert.equal((await as(who, 'DELETE', `/lessons/${lessonA.body._id}`)).status, 200);
       assert.equal((await as(who, 'GET', '/lessons/archived')).status, 200);
       assert.equal((await as(who, 'POST', `/lessons/${lessonA.body._id}/unarchive`)).status, 200);

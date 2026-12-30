@@ -1,8 +1,6 @@
 import PhotoInfo from '../../common/PhotoInfo.jsx';
 import { SpecimenIllustration } from './pestArt.jsx';
-
-export const PHOTO_BASE = '/images/entomology/module-3/';
-
+import { pestPhotoSrc } from './photoSrc.js';
 
 /**
  * A specimen's real photo (never filtered or edited), or its labelled
@@ -11,8 +9,8 @@ export const PHOTO_BASE = '/images/entomology/module-3/';
  */
 export default function SpecimenPhoto({ specimen, thumb = false, credit = false, className = '', alt = '' }) {
   const photo = specimen?.photo;
-  if (!photo?.file) return <div className={`pid-photo is-illus ${className}`}><SpecimenIllustration kind={specimen?.illustration?.kind} /></div>;
-  const src = `${PHOTO_BASE}${thumb ? `thumbs/${photo.file}` : photo.file}`;
+  const src = pestPhotoSrc(photo, thumb);
+  if (!src) return <div className={`pid-photo is-illus ${className}`}><SpecimenIllustration kind={specimen?.illustration?.kind} /></div>;
   return (
     <figure className={`pid-photo ${className}`}>
       <img src={src} alt={alt} loading="lazy" decoding="async" draggable={false} />

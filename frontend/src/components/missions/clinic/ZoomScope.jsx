@@ -1,5 +1,6 @@
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import ImageInspector from '../../common/ImageInspector.jsx';
+import { useEditMarks } from '../edit/editMode.js';
 import { PhotoMissing, leafShot, warnPhoto } from './clinicArt.jsx';
 
 export const SCOPE_MAX_ZOOM = 4;
@@ -15,6 +16,7 @@ export const SCOPE_MAX_ZOOM = 4;
  */
 const ZoomScope = forwardRef(function ZoomScope({ plant, photo = null, waiting = false, roots = false, children }, ref) {
   const inspector = useRef(null);
+  const ed = useEditMarks();
   // The leaf photo (from the hand lens clue), or an older level's photo pair. Never a drawn leaf.
   const src = leafShot(photo)?.src ?? (roots ? null : plant.photo?.base) ?? null;
   const what = `${roots ? 'Stem and roots' : 'Leaf'} of ${plant.tag || "the client's plant"}`;
@@ -26,7 +28,7 @@ const ZoomScope = forwardRef(function ZoomScope({ plant, photo = null, waiting =
   }));
 
   return (
-    <div className={`pc-scope ${roots ? 'is-roots' : ''}`} data-tour="scope" style={roots && photo?.w ? { '--glass': `${Math.floor(Math.min(photo.w, photo.h) / 1.5)}px` } : undefined}>
+    <div className={`pc-scope ${roots ? 'is-roots' : ''}`} data-tour="scope" {...ed(`plants.${plant.id}.photos.${roots ? 'stem' : 'leaf'}`)} style={roots && photo?.w ? { '--glass': `${Math.floor(Math.min(photo.w, photo.h) / 1.5)}px` } : undefined}>
       {roots && <p className="pc-scope__caption" aria-hidden="true">{what}</p>}
       <ImageInspector
         ref={inspector}

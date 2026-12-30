@@ -177,8 +177,6 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
   const [historyOpen, setHistoryOpen] = useState(false);
   const [copyOpen, setCopyOpen] = useState(false);
   const editorHandle = useRef(null);
-  // An open mission editor with unsaved edits; switching tabs would unmount it.
-  const [missionDirty, setMissionDirty] = useState(false);
   const [pendingTab, setPendingTab] = useState(null);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -186,10 +184,9 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
   const isDirty = isFourA
     ? draftRevision !== null && JSON.stringify(draftValue) !== JSON.stringify(savedDraft)
     : html !== lesson.contentBody || title !== lesson.title || theme !== savedTheme;
-  useLeaveWarning(isDirty || missionDirty);
+  useLeaveWarning(isDirty);
   const changeTab = (next) => {
-    if (tab === 'missions' && next !== 'missions' && missionDirty) setPendingTab(next);
-    else if (isFourA && draftRevision !== null && isDirty && next === 'media') setPendingTab(next);
+    if (isFourA && draftRevision !== null && isDirty && next === 'media') setPendingTab(next);
     else setTab(next);
   };
   const editorLesson = isFourA && draftRevision !== null
@@ -713,10 +710,8 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
             module={module}
             missions={missions}
             templateMission={templateMission}
-            moduleLevelCount={moduleEntry.lessons.reduce((sum, item) => sum + item.missions.length, 0)}
-            existingOnly={scoped}
+            canManage={user?.role === 'admin' && !scoped}
             onChanged={onChanged}
-            onDirtyChange={setMissionDirty}
           />
         </div>
       )}
@@ -732,13 +727,12 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
               return;
             }
           }
-          setMissionDirty(false);
           setTab(pendingTab);
           setPendingTab(null);
         }}
-        title={pendingTab === 'media' ? 'Save the draft before editing figures?' : 'Leave this mission without saving?'}
-        message={pendingTab === 'media' ? 'Figure changes belong to the 4 A’s draft. Save your current section before editing them.' : 'The mission you are editing has unsaved changes. Switching tabs throws them away.'}
-        confirmLabel={pendingTab === 'media' ? 'Save and continue' : 'Discard changes'}
+        title="Save the draft before editing figures?"
+        message="Figure changes belong to the 4 A’s draft. Save your current section before editing them."
+        confirmLabel="Save and continue"
       />
       <ConfirmDialog
         isOpen={confirmDiscard}

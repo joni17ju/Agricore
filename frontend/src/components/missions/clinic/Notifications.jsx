@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Icon from '../../common/Icon.jsx';
+import { useEditMarks } from '../edit/editMode.js';
 import { CharacterBadge } from '../scenario/Characters.jsx';
 
 const STATUS = { open: 'Open', diagnosing: 'Diagnosing', answered: 'Answered' };
@@ -20,19 +21,21 @@ export const byStatus = (requests, statusOf) => [
  */
 export function RequestCard({ q, status, expanded, onToggle, onDiagnose, clamp = true, index = 0 }) {
   const answered = status === 'answered';
+  const ed = useEditMarks();
+  const at = `requests.${q.id}`;
   // On a short screen the preview card shows the first sentence only; "See all" has every word.
   const [first, ...rest] = String(q.text ?? '').split(/(?<=[.?!])\s/);
   const text = clamp && !expanded && rest.length ? <>{first} <span className="pc-note-card__rest">{rest.join(' ')}</span></> : q.text;
   return (
     <li className={`pc-note-card is-${status} ${expanded ? 'is-expanded' : ''} ${clamp ? 'is-clamped' : ''}`} style={{ '--i': index }} data-request={q.id}>
       <button type="button" className="pc-note-card__main" onClick={onToggle} aria-expanded={expanded}>
-        <CharacterBadge id={q.avatar || 'ramon'} expression={answered ? 'happy' : 'thinking'} />
+        <span className="pc-note-card__face" {...ed(`${at}.avatar`)}><CharacterBadge id={q.avatar || 'ramon'} expression={answered ? 'happy' : 'thinking'} /></span>
         <span className="pc-note-card__body">
           <span className="pc-note-card__who">
-            <strong>{q.from}</strong>
+            <strong {...ed(`${at}.from`)}>{q.from}</strong>
             <span className={`pc-chip is-${status}`}>{answered && <Icon name="check" size={12} />} {STATUS[status]}</span>
           </span>
-          <span className="pc-note-card__msg">
+          <span className="pc-note-card__msg" {...ed(`${at}.text`)}>
             {answered && <span className="sr-only">Answered: </span>}
             {answered ? <s>{text}</s> : text}
           </span>
@@ -40,8 +43,8 @@ export function RequestCard({ q, status, expanded, onToggle, onDiagnose, clamp =
       </button>
       {expanded && (
         <div className="pc-note-card__more">
-          {q.role && <p className="pc-muted">{q.role}</p>}
-          {q.history && <p><strong>Field history:</strong> {q.history}</p>}
+          {(q.role || ed(`${at}.role`)) && <p className="pc-muted" {...ed(`${at}.role`)}>{q.role || 'Add who they are'}</p>}
+          {(q.history || ed(`${at}.history`)) && <p {...ed(`${at}.history`)}><strong>Field history:</strong> {q.history || 'Add text'}</p>}
           <button type="button" className="pc-diagnose" onClick={() => onDiagnose(q)}>
             <Icon name="book" size={16} /> {answered ? 'See the page' : 'Diagnose this'}
           </button>

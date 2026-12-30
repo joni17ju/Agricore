@@ -2,16 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import Icon from '../../common/Icon.jsx';
 import GreenField from './GreenField.jsx';
 import { Plant, TrayIcon } from './pestArt.jsx';
-import { PHOTO_BASE } from './SpecimenPhoto.jsx';
+import { useEditMarks } from '../edit/editMode.js';
+import { pestPhotoSrc } from './photoSrc.js';
 
 /** A real photo cropped into a circle around its focus point. */
-export function Medallion({ photo, label, className = '' }) {
-  if (!photo?.file) return <span className={`pid-medal ${className}`} aria-hidden="true"><Icon name="bug" size={22} /></span>;
+export function Medallion({ photo, label, className = '', mark = undefined }) {
+  const src = pestPhotoSrc(photo, true);
+  if (!src) return <span className={`pid-medal ${className}`} aria-hidden="true"><Icon name="bug" size={22} /></span>;
   const [fx, fy] = photo.focus ?? [50, 50];
   return (
-    <span className={`pid-medal ${className}`}>
+    <span className={`pid-medal ${className}`} {...mark}>
       <img
-        src={`${PHOTO_BASE}thumbs/${photo.file}`}
+        src={src}
         alt={label ?? ''}
         draggable={false}
         style={{ objectPosition: `${fx}% ${fy}%`, transformOrigin: `${fx}% ${fy}%`, transform: `scale(${photo.scale ?? 1})` }}
@@ -20,8 +22,8 @@ export function Medallion({ photo, label, className = '' }) {
   );
 }
 
-function TrayFace({ card }) {
-  return card.photo ? <Medallion photo={card.photo} className="is-tray" /> : <span className="pid-medal is-tray is-icon"><TrayIcon name={card.icon} /></span>;
+function TrayFace({ card, mark = undefined }) {
+  return card.photo ? <Medallion photo={card.photo} className="is-tray" mark={mark} /> : <span className="pid-medal is-tray is-icon"><TrayIcon name={card.icon} /></span>;
 }
 
 /**
@@ -32,12 +34,13 @@ function TrayFace({ card }) {
  * short flight onto the pest and a line on how it helps; a wrong one shakes
  * gently with the reason.
  */
-export default function DefenseField({ defense, state, onMatch, busy, calm, sound }) {
+export default function DefenseField({ defense, state, onMatch, busy, calm, sound, say = null }) {
+  const ed = useEditMarks();
   const [picked, setPicked] = useState(null);
   const [ghost, setGhost] = useState(null);
   const [flight, setFlight] = useState(null);
   const [shake, setShake] = useState(null);
-  const [said, setSaid] = useState(null);
+  const [said, setSaid] = useState(say);
   const drag = useRef(null);
   const fieldRef = useRef(null);
   const flights = useRef(0);
@@ -112,7 +115,7 @@ export default function DefenseField({ defense, state, onMatch, busy, calm, soun
       <div className="pid-defense__field" ref={fieldRef}>
         <GreenField variant="field" className="pid-defense__bg" />
         <p className={`pid-defense__intro ${said ? `is-${said.tone}` : ''}`} role="status">
-          {said ? <><Icon name={said.tone === 'good' ? 'check-circle' : said.tone === 'bad' ? 'x-circle' : 'eye'} size={16} /> {said.text}</> : (defense.intro || 'Drag the right natural enemy or tactic onto each pest.')} <strong>{left} to go.</strong>
+          {said ? <><Icon name={said.tone === 'good' ? 'check-circle' : said.tone === 'bad' ? 'x-circle' : 'eye'} size={16} /> <span {...ed(said.key)}>{said.text}</span></> : <span {...ed('defense.intro')}>{defense.intro || 'Drag the right natural enemy or tactic onto each pest.'}</span>} <strong>{left} to go.</strong>
         </p>
         <ul className="pid-plots">
           {defense.pests.map((p) => {
@@ -129,10 +132,10 @@ export default function DefenseField({ defense, state, onMatch, busy, calm, soun
                   aria-label={`${p.label}${over ? (s.done ? ': handled' : ': answer shown') : picked ? ': drop the chosen card here' : ''}`}
                   data-own-sound
                 >
-                  <Medallion photo={p.photo} />
+                  <Medallion photo={p.photo} mark={ed(`defense.pests.${p.id}.photo`)} />
                   {over && <span className="pid-plot__badge" aria-hidden="true"><Icon name={s.done ? 'check' : 'eye'} size={16} /></span>}
                 </button>
-                <span className="pid-plot__label">{p.label}</span>
+                <span className="pid-plot__label" {...ed(`defense.pests.${p.id}.label`)}>{p.label}</span>
               </li>
             );
           })}
@@ -155,8 +158,8 @@ export default function DefenseField({ defense, state, onMatch, busy, calm, soun
             disabled={busy}
             data-own-sound
           >
-            <TrayFace card={c} />
-            <span>{c.label}</span>
+            <TrayFace card={c} mark={ed(`defense.tray.${c.id}.photo`)} />
+            <span {...ed(`defense.tray.${c.id}.label`)}>{c.label}</span>
           </button>
         ))}
         <p className="pid-muted pid-tray__help">{picked ? `Now tap the pest for "${defense.tray.find((c) => c.id === picked)?.label}".` : 'Drag a card onto a pest, or tap a card and then a pest.'}</p>

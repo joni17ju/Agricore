@@ -1,0 +1,64 @@
+/* The game screen of the mission content editor (EditStage.jsx). The rules under .is-edit-stage work inside the frame. */
+.edit-stage { position: relative; width: 100%; height: 100%; min-height: 0; overflow: hidden; display: grid; place-items: start center; }
+.edit-stage.is-scroll { display: block; overflow: auto; overscroll-behavior: contain; }
+.edit-stage__frame { overflow: hidden; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--canvas); }
+.edit-stage.is-scroll .edit-stage__frame { border: 0; border-radius: 0; }
+.edit-stage iframe { display: block; border: 0; transform-origin: 0 0; background: var(--canvas); }
+
+.is-edit-stage, .is-edit-stage body { height: 100%; margin: 0; }
+.is-edit-stage .edit-stage__screen { height: 100%; }
+.is-edit-stage .edit-stage__wait { padding: var(--space-6); text-align: center; color: var(--text-muted); }
+/* Nothing moves in edit mode. */
+.is-edit-stage *, .is-edit-stage *::before, .is-edit-stage *::after { animation-duration: 0.001s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important; }
+.is-edit-stage button, .is-edit-stage a, .is-edit-stage input, .is-edit-stage select, .is-edit-stage summary { cursor: default; }
+
+/* What can be changed: a dashed frame on hover and focus, a solid one when selected. */
+.is-edit-stage [data-edit] { cursor: pointer; outline: 2px dashed rgba(var(--green-700-rgb), 0.45); outline-offset: 2px; border-radius: 4px; pointer-events: auto; }
+/* Words inside a sentence: a thin frame, so it does not cover the words beside it. */
+.is-edit-stage :is(b, span, em)[data-edit] { outline-width: 1px; outline-offset: 0; }
+.is-edit-stage [data-edit]:hover, .is-edit-stage [data-edit]:focus-visible { outline: 3px dashed var(--green-700); }
+.is-edit-stage [data-edit].is-edit-selected { outline: 3px solid var(--green-700); box-shadow: 0 0 0 3px var(--white); }
+.is-edit-stage [data-edit].is-edit-correct::after { content: '✓ Correct'; position: absolute; top: 6px; right: 6px; z-index: 3; padding: 2px 8px; border-radius: var(--radius-full); background: var(--green-700); color: var(--white); font: 700 0.875rem/1.5 var(--font-sans, sans-serif); }
+/* An empty required part: a dashed box that asks for it. */
+.edit-slot { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 6rem; min-height: 2.75rem; padding: 4px 12px; border: 2px dashed var(--warning-fg); border-radius: var(--radius-sm); background: var(--warning-bg); color: var(--warning-strong); font-size: 1rem; font-weight: 600; }
+.edit-slot.is-photo { width: 100%; height: 100%; min-height: 8rem; }
+
+/* The text box over a text of the game (InlineText.jsx). */
+.edit-inline { position: fixed; z-index: 2000; display: grid; box-shadow: var(--shadow-lg); border-radius: var(--radius-sm); }
+.edit-inline textarea { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 3px solid var(--green-700); border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: var(--white); color: var(--text); resize: vertical; field-sizing: content; max-height: 50vh; cursor: text; }
+.edit-inline textarea:focus { outline: none; }
+.edit-inline__foot { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 4px 8px; border-radius: 0 0 var(--radius-sm) var(--radius-sm); background: var(--green-900); color: var(--white); font: 500 0.875rem/1.4 var(--font-sans); }
+.edit-inline__foot.is-bad { background: var(--danger-strong); }
+
+/* The menu on a photo (PhotoMenu.jsx). */
+.edit-photomenu { position: fixed; z-index: 1900; display: flex; flex-wrap: wrap; max-width: calc(100vw - 16px); padding: 4px; gap: 4px; border-radius: var(--radius-md); background: var(--green-900); box-shadow: var(--shadow-lg); }
+.is-edit-stage .edit-photomenu button { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 14px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--white); font: 600 1rem/1 var(--font-sans); cursor: pointer; }
+.is-edit-stage .edit-photomenu button:hover, .is-edit-stage .edit-photomenu button:focus-visible { background: var(--green-700); outline: 2px solid var(--white); outline-offset: -2px; }
+
+/* A text that was emptied: the same dashed box, on the game screen. */
+.is-edit-stage [data-edit]:empty:not(img, svg, input)::before { content: 'Add text'; padding: 2px 10px; border: 2px dashed var(--warning-fg); border-radius: var(--radius-sm); background: var(--warning-bg); color: var(--warning-strong); font-weight: 600; }
+
+/* Circles and pins on a photo (PlaceLayer.jsx). They are part of the editor, students never see them. */
+.edit-place { position: absolute; z-index: 5; transform: translate(-50%, -50%); touch-action: none; cursor: grab; pointer-events: auto; user-select: none; }
+.edit-place:active { cursor: grabbing; }
+.edit-place.is-spot { aspect-ratio: 1; min-width: 20px; border: 3px solid var(--white); border-radius: 50%; background: rgba(var(--green-700-rgb), 0.18); box-shadow: 0 0 0 2px var(--green-900), inset 0 0 0 2px var(--green-900); }
+/* A larger place to grab a very small circle. */
+.edit-place.is-spot::before { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 48px); height: max(100%, 48px); transform: translate(-50%, -50%); border-radius: 50%; }
+.edit-place.is-on { z-index: 7; }
+.edit-place.is-spot.is-on { border-color: var(--gold-400, #ffd24d); background: rgba(var(--green-700-rgb), 0.3); }
+.edit-place.is-bad { box-shadow: 0 0 0 3px var(--danger-strong); }
+.edit-place:focus-visible { outline: 3px solid var(--gold-400, #ffd24d); outline-offset: 4px; }
+.edit-place__name { position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-full); background: var(--green-900); color: var(--white); font: 600 1rem/1.4 var(--font-sans, sans-serif); white-space: nowrap; pointer-events: none; }
+.edit-place.is-quiet:not(:hover, :focus-visible) .edit-place__name { display: none; }
+.edit-place__name.is-above { top: auto; bottom: calc(100% + 6px); }
+.edit-place.is-bad .edit-place__name { background: var(--danger-strong); }
+.edit-place__size { position: absolute; right: 0; top: 50%; width: 48px; height: 48px; transform: translate(50%, -50%); display: grid; place-items: center; cursor: ew-resize; touch-action: none; }
+.edit-place__size::after { content: ''; width: 20px; height: 20px; border: 3px solid var(--green-900); border-radius: 50%; background: var(--gold-400, #ffd24d); }
+.edit-place.is-pin { width: 48px; height: 48px; display: grid; place-items: center; }
+.edit-place__pin { display: grid; place-items: center; width: 32px; height: 32px; border: 3px solid var(--white); border-radius: 50%; background: var(--green-700); color: var(--white); box-shadow: 0 0 0 2px var(--green-900); }
+.edit-place.is-pin.is-on .edit-place__pin { background: var(--gold-400, #ffd24d); color: var(--green-900); }
+.edit-place.is-pin.is-bad { box-shadow: none; }
+.edit-place.is-pin.is-bad .edit-place__pin { background: var(--danger-strong); color: var(--white); }
+.edit-place.is-pin .edit-place__name { top: calc(100% - 4px); }
+.edit-place.is-pin .edit-place__name.is-above { top: auto; bottom: calc(100% - 4px); }
+.is-edit-stage [data-edit].is-edit-correct { position: relative; }

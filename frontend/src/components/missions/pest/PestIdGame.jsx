@@ -109,7 +109,10 @@ const emptyLab = () => ({ found: {}, key: { path: [] }, wrong: null, species: {}
  * onto them. Every reveal, answer and match is checked and counted by the
  * server; the score comes from the server's record only.
  */
-export default function PestIdGame({ mission, onComplete, attempt, resume, autosave, seed, api: givenApi, openTutorial = false }) {
+export default function PestIdGame({ mission, onComplete, attempt, resume, autosave, seed, api: givenApi, openTutorial = false,
+  mode = 'play', // 'edit': the frozen screen of the mission editor, opened at `at` (components/missions/edit/screens/PestScreen.jsx)
+  at = null }) {
+  const editing = mode === 'edit';
   const data = mission.scenarioData;
   const level = mission.levelNumber ?? 1;
   const { user } = useAuth();
@@ -120,7 +123,7 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
   const realApi = useMemo(() => givenApi ?? serverApi(attempt?.id ?? autosave?.attemptId), [givenApi, attempt?.id, autosave?.attemptId]);
   const demo = useMemo(() => demoApi(), []);
   // An autosave from an older version of the game is not resumed (its server record restarts too).
-  const saved = resume?.pest?.lab === LAB_VERSION ? resume.pest : null;
+  const saved = resume?.pest?.lab === LAB_VERSION ? resume.pest : at?.run ?? null;
   const hasDefend = (data.steps ?? []).includes('defend');
 
   const [selected, setSelected] = useState(saved?.selected ?? data.specimens[0]?.id ?? null);
@@ -139,9 +142,9 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [pop, setPop] = useState(null);
-  const [sheet, setSheet] = useState(null); // 'card' | 'key' | 'defend' | null
-  const [openSec, setOpenSec] = useState({ card: true, key: true, defend: true });
-  const [overlay, setOverlay] = useState(null); // 'dex'
+  const [sheet, setSheet] = useState(at?.sheet ?? null); // 'card' | 'key' | 'defend' | null
+  const [openSec, setOpenSec] = useState(at?.open ?? { card: true, key: true, defend: true });
+  const [overlay, setOverlay] = useState(at?.overlay ?? null); // 'dex'
   const [toast, setToast] = useState(null);
   const [submitted, setSubmitted] = useState(false);
   const [tour, setTour] = useState(null);
@@ -150,7 +153,7 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
   const limitSeconds = data.timeLimitSeconds ?? timeLimitOf(data);
   const timer = useMemo(() => (givenApi || !attemptId ? localTimer(limitSeconds) : (body) => pestTimer(attemptId, body)), [givenApi, attemptId, limitSeconds]);
   const markStale = useCallback(() => setStale(true), []);
-  const clock = useLabClock({ timer, limitSeconds, active: true, frozen: submitted, sound, onStale: markStale });
+  const clock = useLabClock({ timer, limitSeconds, active: !editing, frozen: submitted, sound, onStale: markStale });
 
   const specimens = useMemo(() => (tour ? [DEMO_PUBLIC, ...data.specimens] : data.specimens), [tour, data.specimens]);
   const specimen = specimens.find((s) => s.id === selected) ?? specimens[0];
@@ -200,6 +203,7 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
   const update = useCallback((id, fn) => setLab((all) => ({ ...all, [id]: fn(all[id] ?? emptyLab()) })), []);
 
   useEffect(() => {
+    if (editing) return undefined;
     sound.setBed({ music: 'calm', ambience: 'birds' });
     return () => sound.setBed(null);
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -414,7 +418,7 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
   }, [tour, userId, level, data.specimens]);
   const opened = useRef(false);
   useEffect(() => {
-    if (opened.current || submitted) return;
+    if (opened.current || submitted || editing) return;
     opened.current = true;
     if (openTutorial) {
       startTour('full');
@@ -424,7 +428,7 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
     const seen = readPestTour(userId);
     if (!seen.full) startTour('full');
     else if (!seen.levels.includes(level)) startTour('new');
-  }, [openTutorial, resume, userId, level, startTour, submitted]);
+  }, [openTutorial, resume, userId, level, startTour, submitted, editing]);
   const ctl = {
     compact,
     selectDemo: () => { setSelected(DEMO_ID); setView('lab'); },
@@ -505,7 +509,7 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
           <button type="button" className="pid-btn is-primary" onClick={() => { try { if (autosave?.key) window.localStorage.removeItem(autosave.key); } catch { /* nothing to clear */ } window.location.reload(); }}>Start again</button>
         </div>
       )}
-      {clock.loaded && !clock.started && !tour && !submitted && !stale && <StartPanel clock={clock} onTutorial={() => startTour('full')} />}
+      {!editing && clock.loaded && !clock.started && !tour && !submitted && !stale && <StartPanel clock={clock} onTutorial={() => startTour('full')} />}
       {(clock.timeUp === 'live' || clock.timeUp === 'resume') && !submitted && <TimeUpBanner onClose={clock.dismissTimeUp} />}
       <header className="pid-top">
         <div className="pid-top__title">
@@ -532,7 +536,7 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
       <section className="pid-stagecol" aria-label={view === 'defend' ? 'Field defence' : 'Specimen stage'}>
         <div className="pid-stagebox" ref={stageRef}>
           {view === 'defend' && hasDefend ? (
-            <DefenseField defense={data.defense} state={defense} onMatch={match} busy={busy || submitted} calm={calm} sound={sound} />
+            <DefenseField defense={data.defense} state={defense} onMatch={match} busy={busy || submitted} calm={calm} sound={sound} say={at?.said ?? null} />
           ) : specimen && (
             <LensStage
               key={specimen.id}
@@ -546,7 +550,7 @@ export default function PestIdGame({ mission, onComplete, attempt, resume, autos
               calm={calm}
             />
           )}
-          {compact && view === 'lab' && specimen && showKey && ((keyAt && !lockedNow) || namePending) && !ask && !submitted && !tour && (
+          {compact && view === 'lab' && specimen && showKey && ((keyAt && !lockedNow) || namePending) && !ask && !submitted && !tour && !editing && (
             <button type="button" className="pid-btn is-primary pid-askbtn" onClick={openAsk}>
               <Icon name="list-ordered" size={18} /> {namePending ? 'Name the pest' : 'Answer question'}
             </button>

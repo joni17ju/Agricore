@@ -1,38 +1,33 @@
 /**
- * Mission level management for instructors: the list of a lesson's levels,
- * and the visual mission editor for one of them.
+ * The mission levels of one lesson. The words, pictures and XP of a level are
+ * changed in the mission content editor (the module's Mission tab); here the
+ * administrator only adds, copies and archives levels.
  */
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useToast } from '../../context/ToastContext.jsx';
 import { GAME_TYPE_INFO } from '../../constants/gameTypes.js';
 import { createMission, deleteMission } from '../../services/missionService.js';
+import { portalBase } from '../../utils/portalBase.js';
 import { missionCode } from '../../utils/format.js';
 import Button, { IconButton } from '../common/Button.jsx';
 import { EmptyState } from '../common/Display.jsx';
 import Icon from '../common/Icon.jsx';
 import { ConfirmDialog } from '../common/Modal.jsx';
-import { cloneData } from './missionEditor/draft.js';
-import MissionEditor from './missionEditor/MissionEditor.jsx';
 import ArchivedList from '../history/ArchivedList.jsx';
 
-export function MissionManager({ lesson, module, missions, templateMission, moduleLevelCount, existingOnly, onChanged, onDirtyChange }) {
+export function MissionManager({ lesson, module, missions, templateMission, canManage, onChanged }) {
   const toast = useToast();
-  // { source, isNew } while the editor is open.
-  const [editing, setEditing] = useState(null);
   const [toDelete, setToDelete] = useState(null);
   const [duplicating, setDuplicating] = useState(null);
+  const missionTab = `${portalBase()}/course-content/${module._id}?tab=mission`;
 
-  /**
-   * Copy a level to the end of this lesson. The server numbers it after the
-   * last level, exactly as for a new one; the copy keeps every setting.
-   */
-  const duplicate = async (mission) => {
+  /** A copy of a level at the end of this lesson. The server numbers it after the last level. */
+  const copyOf = async (mission, title) => {
     setDuplicating(mission._id);
     try {
-      const scenarioData = cloneData(mission.scenarioData);
-      scenarioData.title = `${mission.scenarioData.title} (copy)`.slice(0, 160);
-      const copy = await createMission({ lessonId: lesson._id, maxXP: mission.maxXP, scenarioData, gameType: mission.gameType });
-      toast.success(`Duplicated as level ${copy.levelNumber}.`);
+      const copy = await createMission({ lessonId: lesson._id, maxXP: mission.maxXP, scenarioData: { ...mission.scenarioData, title }, gameType: mission.gameType });
+      toast.success(`Level ${copy.levelNumber} added. Change its texts and pictures in the Mission tab.`);
       onChanged();
     } catch (err) {
       toast.error(err.message);
@@ -40,7 +35,7 @@ export function MissionManager({ lesson, module, missions, templateMission, modu
       setDuplicating(null);
     }
   };
-  const nextLevel = missions.reduce((top, m) => Math.max(top, m.levelNumber), 0) + 1;
+  const duplicate = (mission) => copyOf(mission, `${mission.scenarioData.title} (copy)`.slice(0, 120));
 
   const confirmDelete = async () => {
     try {
@@ -53,44 +48,20 @@ export function MissionManager({ lesson, module, missions, templateMission, modu
     setToDelete(null);
   };
 
-  /** A new level starts as a copy of a level in this module, retitled. */
-  const startNew = () => {
-    const scenarioData = cloneData(templateMission.scenarioData);
-    scenarioData.title = 'New level';
-    setEditing({ isNew: true, source: { maxXP: templateMission.maxXP, scenarioData } });
-  };
-
-  if (editing) {
-    return (
-      <MissionEditor
-        key={editing.isNew ? 'new' : editing.source._id}
-        source={editing.source}
-        isNew={editing.isNew}
-        lesson={lesson}
-        module={module}
-        levelNumber={editing.isNew ? nextLevel : editing.source.levelNumber}
-        totalLevels={Math.max(moduleLevelCount ?? 0, editing.isNew ? (moduleLevelCount ?? 0) + 1 : 0)}
-        onDirtyChange={onDirtyChange}
-        onClose={() => setEditing(null)}
-        onSaved={() => {
-          setEditing(null);
-          onChanged();
-        }}
-      />
-    );
-  }
-
   return (
     <div className="stack">
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <p className="text-muted text-sm">
           Game type: <strong>{GAME_TYPE_INFO[module.gameType].label}</strong> for Module {module.moduleNumber}; a level marked with another game keeps it. Levels are numbered across the module.
         </p>
-        {!existingOnly && <Button size="sm" icon="plus" onClick={startNew} disabled={!templateMission}>Add Level</Button>}
+        <div className="row">
+          <Link className="btn btn--secondary btn--sm touch-44" to={missionTab}><Icon name="edit" size={16} /> <span>Edit content</span></Link>
+          {canManage && <Button size="sm" icon="plus" className="touch-44" onClick={() => copyOf(templateMission, 'New level')} disabled={!templateMission || Boolean(duplicating)}>Add Level</Button>}
+        </div>
       </div>
 
       {missions.length === 0 ? (
-        <EmptyState icon="target" title="No mission levels" message={existingOnly ? 'There are no mission levels to edit.' : 'Add a level so students can practice this topic.'} />
+        <EmptyState icon="target" title="No mission levels" message={canManage ? 'Add a level so students can practice this topic.' : 'This lesson has no mission level yet.'} />
       ) : (
         <ul className="manage-list">
           {missions.map((mission, index) => (
@@ -106,8 +77,7 @@ export function MissionManager({ lesson, module, missions, templateMission, modu
                 </small>
               </div>
               <div className="cell-actions">
-                <IconButton icon="edit" label={`Edit ${mission.scenarioData.title}`} size="sm" onClick={() => setEditing({ isNew: false, source: mission })} />
-                {!existingOnly && <><IconButton
+                {canManage && <><IconButton
                   icon="copy"
                   label={`Duplicate ${mission.scenarioData.title}`}
                   size="sm"
@@ -121,7 +91,7 @@ export function MissionManager({ lesson, module, missions, templateMission, modu
         </ul>
       )}
 
-      {!existingOnly && <ArchivedList bare kind="mission" lessonId={lesson._id} refreshKey={missions.length} onChanged={onChanged} />}
+      {canManage && <ArchivedList bare kind="mission" lessonId={lesson._id} refreshKey={missions.length} onChanged={onChanged} />}
 
       <ConfirmDialog
         isOpen={Boolean(toDelete)}

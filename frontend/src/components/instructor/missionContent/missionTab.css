@@ -1,0 +1,8 @@
+/* The Mission tab of a module page (MissionTab.jsx). The rows reuse the styles of settings/gameSettings.css. */
+.mt-xp { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0 0 var(--space-3); }
+.mt-xp svg { flex: none; margin-top: 2px; color: var(--green-700); }
+.mt-xp.is-far { padding: var(--space-3); border: 1px solid var(--warning-border); border-radius: var(--radius-md); background: var(--warning-bg); }
+.mt-xp.is-far svg { color: var(--warning-fg); }
+.mt-level { display: inline-block; margin-right: var(--space-1); color: var(--green-700); }
+.mt-sections { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--border); display: grid; gap: var(--space-3); }
+.module-tabs { margin-bottom: var(--space-4); }

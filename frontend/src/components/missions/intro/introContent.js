@@ -7,6 +7,7 @@
  * buildIntro() returns { kicker, title, goal, facts, steps, goals,
  * challenges, keys, picture, tutorial, skippable, primaryLabel, notes }.
  */
+import { pestPhotoSrc } from '../pest/photoSrc.js';
 import { GAME_TYPES } from '../../../constants/gameTypes.js';
 import { CHALLENGES as FARM_CHALLENGES, OBJECTIVES as FARM_OBJECTIVES, resolveFarm } from '../../../utils/ipmFarm.js';
 import { formatClock } from '../../../utils/format.js';
@@ -357,10 +358,10 @@ function pestId(d) {
       live: true,
       kind: 'pest-live',
       clock: formatClock(limit),
-      photo: first?.photo?.file ?? null,
+      photo: pestPhotoSrc(first?.photo, true),
       spot: spot ? { x: spot.x, y: spot.y } : null,
       pest: d.defense?.pests?.[0]?.photo ?? specimens[1]?.photo ?? null,
-      specimens: specimens.slice(0, 4).map((s) => ({ thumb: s.photo?.thumb ?? (s.photo?.file ? `thumbs/${s.photo.file}` : null) })),
+      specimens: specimens.slice(0, 4).map((s) => ({ thumb: pestPhotoSrc(s.photo, true) })),
     },
     primaryLabel: 'Open the Bug Lab',
     tutorial: true,

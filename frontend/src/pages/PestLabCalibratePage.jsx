@@ -6,7 +6,7 @@ import { CAT_LABELS, FEATURE_CATS, publicIds } from '../utils/pestId.js';
 import { api } from '../services/apiClient.js';
 import Icon from '../components/common/Icon.jsx';
 import LensStage from '../components/missions/pest/LensStage.jsx';
-import { PHOTO_BASE } from '../components/missions/pest/SpecimenPhoto.jsx';
+import { PHOTO_BASE } from '../components/missions/pest/photoSrc.js';
 import '../components/missions/pest/pest.css';
 
 const round1 = (v) => Math.round(v * 10) / 10;

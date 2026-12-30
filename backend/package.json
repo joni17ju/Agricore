@@ -41,6 +41,7 @@
     "check:lesson-content": "node scripts/check-lesson-content.js",
     "check:responsive": "node scripts/check-responsive.js",
     "check:layout": "node scripts/check-layout.js",
+    "check:mission-editor": "node scripts/check-mission-editor.js",
     "check:plant-clinic": "node scripts/check-plant-clinic.js",
     "check:mission-fit": "node scripts/check-mission-fit.js",
     "check:image-quality": "node scripts/check-image-quality.js",

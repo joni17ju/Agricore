@@ -337,6 +337,7 @@
 .pc-note-card.is-answered { background: #eaf8ec; }
 @keyframes pc-notify { from { transform: translateX(40px); opacity: 0; } }
 .pc-note-card__main { display: flex; gap: 8px; align-items: flex-start; width: 100%; min-height: 44px; padding: 8px 10px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.pc-note-card__face { flex: none; display: block; line-height: 0; }
 .pc-note-card__main .ch-badge { width: 34px; height: 34px; flex: none; }
 .pc-note-card__body { display: grid; gap: 2px; min-width: 0; flex: 1 1 auto; }
 .pc-note-card__who { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useBreadcrumb } from '../../context/BreadcrumbContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { moduleGameLabel } from '../../constants/gameTypes.js';
@@ -12,6 +12,8 @@ import Card from '../../components/common/Card.jsx';
 import { EmptyState, ErrorState, LoadingState, PageHeader, StatusPill } from '../../components/common/Display.jsx';
 import { TextArea, TextInput } from '../../components/common/Form.jsx';
 import Icon from '../../components/common/Icon.jsx';
+import Tabs from '../../components/common/Tabs.jsx';
+import MissionTab from '../../components/instructor/missionContent/MissionTab.jsx';
 import Modal, { ConfirmDialog } from '../../components/common/Modal.jsx';
 import ModuleGamePicker, { NO_LEVELS_WARNING } from '../../components/instructor/ModuleGamePicker.jsx';
 import ReorderableLessonList from '../../components/instructor/ReorderableLessonList.jsx';
@@ -28,7 +30,7 @@ import { api } from '../../services/apiClient.js';
 import { ModuleCover, gameIcon } from '../../components/student/CourseMap.jsx';
 import { portalBase } from '../../utils/portalBase.js';
 
-/** Step 2: the lessons inside one module. */
+/** Step 2: one module, with its lessons (Lessons tab) and its mission (Mission tab, ?tab=mission). */
 export default function ModuleLessonsPage() {
   const { moduleId } = useParams();
   const { user } = useAuth();
@@ -45,6 +47,13 @@ export default function ModuleLessonsPage() {
   const entry = structure?.find((item) => item.module._id === moduleId);
   const mapped = syllabus.mapping.find((row) => row.moduleId === moduleId);
   const canChangeStructure = canEdit && !syllabus.scoped;
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') === 'mission' ? 'mission' : 'lessons';
+  const setTab = (next) => setParams((old) => {
+    const search = new URLSearchParams(old);
+    if (next === 'mission') search.set('tab', 'mission'); else search.delete('tab');
+    return search;
+  }, { replace: true });
 
   /** Persist a new lesson order, then refresh so numbering comes from the server. */
   const saveOrder = async (lessonIds) => {
@@ -80,13 +89,13 @@ export default function ModuleLessonsPage() {
       <PageHeader
         eyebrow={`${gameLabel} game`}
         title={`Module ${module.moduleNumber}: ${module.title}`}
-        subtitle={syllabus.scoped ? 'Edit Learning Content · select a mapped lesson to edit its content, media and missions.' : `${lessons.length} lesson${lessons.length === 1 ? '' : 's'} · select a lesson to edit its content, media and missions`}
+        subtitle={syllabus.scoped ? 'Edit Learning Content · select a mapped lesson to edit its content and media.' : `${lessons.length} lesson${lessons.length === 1 ? '' : 's'} · the mission of this module is in the Mission tab`}
         backTo={modulesPath}
         backLabel="Back to Course Content"
         actions={canEdit ? (
           <>
             <Button variant="secondary" icon="clock" onClick={() => setModuleHistoryOpen(true)}>History</Button>
-            {canChangeStructure && can(user, 'content.create') && <Button icon="plus" onClick={() => setAddOpen(true)}>Add Lesson</Button>}
+            {canChangeStructure && tab === 'lessons' && can(user, 'content.create') && <Button icon="plus" onClick={() => setAddOpen(true)}>Add Lesson</Button>}
           </>
         ) : null}
       />
@@ -95,6 +104,11 @@ export default function ModuleLessonsPage() {
       {adminRole && <SyllabusContentNotice versions={syllabus.data} moduleId={moduleId} version={syllabus.version} />}
       {!canEdit && <ContentManagedNote />}
 
+      <div className="module-tabs">
+        <Tabs label="Parts of this module" value={tab} onChange={setTab} tabs={[{ value: 'lessons', label: 'Lessons', icon: 'file', count: lessons.length }, { value: 'mission', label: 'Mission', icon: 'target' }]} />
+      </div>
+      {tab === 'mission' && <MissionTab moduleId={moduleId} isAdmin={adminRole} />}
+      {tab === 'lessons' && <>
       <Card title="Lessons" icon="file" actions={<StatusPill tone="green" icon={gameIcon(module.gameType)}>{gameLabel}</StatusPill>}>
         {lessons.length === 0 ? (
           <EmptyState
@@ -133,6 +147,7 @@ export default function ModuleLessonsPage() {
       />}
 
       {canChangeStructure && <ArchivedList kind="lesson" moduleId={module._id} onChanged={reload} />}
+      </>}
       {canEdit && <ModuleHistoryDrawer canDownloadHistory={canEdit} isOpen={moduleHistoryOpen} onClose={() => setModuleHistoryOpen(false)} module={module} onRestored={reload} />}
 
       {canChangeStructure && <AddLessonModal

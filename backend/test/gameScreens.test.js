@@ -25,9 +25,9 @@ describe('the merged game screens', () => {
     assert.equal(LESSON_XP_CAP, 40);
   });
 
-  test('Game settings left the sidebar; its old address opens Course Content, Missions', () => {
+  test('Game settings left the sidebar; its old address opens Course Content', () => {
     assert.ok(!read('layouts/AdminLayout.jsx').includes('/admin/game-settings'));
-    assert.match(read('routes/AppRouter.jsx'), /path="game-settings" element=\{<Navigate to="\/admin\/course-content\?tab=missions" replace \/>\}/);
+    assert.match(read('routes/AppRouter.jsx'), /path="game-settings" element=\{<Navigate to="\/admin\/course-content" replace \/>\}/);
     assert.ok(!fs.existsSync(path.join(FRONTEND, 'pages/instructor/GameSettingsPage.jsx')));
   });
 
@@ -37,6 +37,6 @@ describe('the merged game screens', () => {
     assert.match(form, /level\.keys\.map\(\(key\) =>/, 'one control for every key the level offers');
     assert.match(form, /saveLevelSettings\(level\.missionId, sectionId, values\)/);
     assert.match(read('services/gameSettingsService.js'), /api\.put\(`\/game-settings\/\$\{missionId\}`, \{ sectionId, values \}\)/);
-    assert.match(read('components/instructor/CourseContentTabs.jsx'), /<LevelSettingsForm level=\{level\} sectionId=\{settings\.sectionId\}/);
+    assert.match(read('components/instructor/missionContent/MissionTab.jsx'), /<LevelSettingsForm level=\{setting\} sectionId=\{sectionId\}/);
   });
 });

@@ -110,7 +110,7 @@ describe('the StepEditor (source)', () => {
 
   test('the page warns before leaving with unsaved changes and Done publishes a new version', () => {
     const page = read('frontend/src/pages/instructor/LessonEditorPage.jsx');
-    assert.match(page, /useLeaveWarning\(isDirty \|\| missionDirty\)/);
+    assert.match(page, /useLeaveWarning\(isDirty\)/);
     assert.match(page, /You have unsaved changes\. Leave this page and lose them\?/);
     assert.match(page, /onDone=\{publish\}/);
     assert.match(page, /onAutosave=\{\(\) => doSave\(\{ quiet: true \}\)\}/);

@@ -59,7 +59,7 @@ describe('one clean page', () => {
     assert.match(page, /allowFullscreen=\{false\}/);
     assert.match(page, /<MoreMenu items=\{menuItems\} \/>/);
     assert.match(page, /label: 'Discard changes'.*onClick: \(\) => setConfirmDiscard\(true\)/);
-    assert.match(page, /useLeaveWarning\(isDirty \|\| missionDirty\)/, 'the unsaved changes warning stays');
+    assert.match(page, /useLeaveWarning\(isDirty\)/, 'the unsaved changes warning stays');
   });
 
   test('the page styles have nothing sticky or fixed and no scroll box except the phone button row', () => {

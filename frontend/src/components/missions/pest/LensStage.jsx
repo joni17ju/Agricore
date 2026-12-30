@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import Icon from '../../common/Icon.jsx';
 import ImageInspector, { InspectorSpot } from '../../common/ImageInspector.jsx';
 import { SpecimenIllustration } from './pestArt.jsx';
-import { PHOTO_BASE, SpecimenCredit } from './SpecimenPhoto.jsx';
+import PlaceLayer from '../edit/PlaceLayer.jsx';
+import { useEditMarks } from '../edit/editMode.js';
+import { pestPhotoSrc } from './photoSrc.js';
+import { SpecimenCredit } from './SpecimenPhoto.jsx';
 import { MISS_MS, SHOW_MS, nextSpot, spotAt } from './lensSpots.js';
 
 const MAX_ZOOM = 4;
@@ -28,7 +31,9 @@ export default function LensStage({ specimen, found, need, onReveal, busy, sound
   const [miss, setMiss] = useState(null); // { x, y, key }: a tap on no part
   const [natural, setNatural] = useState(null);
   const photo = specimen?.photo;
-  const src = photo?.file ? `${PHOTO_BASE}${photo.file}` : null;
+  const src = pestPhotoSrc(photo);
+  const ed = useEditMarks();
+  const photoKey = `specimens.${specimen?.id}.photo`;
   const spots = specimen?.hotspots ?? [];
   const done = spots.filter((h) => found?.[h.id]).length;
   const next = nextSpot(spots, found);
@@ -91,7 +96,7 @@ export default function LensStage({ specimen, found, need, onReveal, busy, sound
           : `All ${spots.length} parts found.`;
 
   return (
-    <div className={`pid-lab-stage ${calm ? 'is-calm' : ''}`} data-tour="lens">
+    <div className={`pid-lab-stage ${calm ? 'is-calm' : ''}`} data-tour="lens" {...ed(photoKey)}>
       <ImageInspector
         ref={inspector}
         className="pid-ii"
@@ -99,7 +104,8 @@ export default function LensStage({ specimen, found, need, onReveal, busy, sound
         width={natural?.w ?? 3}
         height={natural?.h ?? 2}
         maxZoom={MAX_ZOOM}
-        label="Specimen photo"
+        alt={photo?.alt ?? ''}
+        label={photo?.alt ? `Specimen photo: ${photo.alt}` : 'Specimen photo'}
         disabled={busy}
         hint={false}
         cursor
@@ -122,6 +128,7 @@ export default function LensStage({ specimen, found, need, onReveal, busy, sound
         ))}
         {hint && next?.id === hint.id && <InspectorSpot key={hint.key} x={next.x} y={next.y} r={next.r} pulse={false} className="pid-hintring" data-hint aria-hidden="true" />}
         {miss && <span key={miss.key} className="pid-miss" style={{ left: `${miss.x}%`, top: `${miss.y}%` }} data-miss aria-hidden="true" />}
+        <PlaceLayer photo={photoKey} kind="spot" />
       </ImageInspector>
       <p id="pid-lens-status" className={`pid-lens-status ${miss ? 'is-miss' : next ? '' : 'is-found'}`} aria-live="polite" data-progress>{status}</p>
       {photo?.credit && <SpecimenCredit credit={photo.credit} className="pid-lens-info" />}

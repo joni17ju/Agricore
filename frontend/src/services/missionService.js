@@ -129,8 +129,14 @@ function lessonEntryFor(curriculum, lessonId) {
  *
  * @returns {Promise<{ attemptId: string, startedAt: string, minSeconds: number, seed: number }>} (seed: for simulation games)
  */
-export async function startMissionAttempt(missionId) {
-  return api.post('/missionAttempts/start', { missionId });
+/** contentVersionId: the content this page shows; the server sends the level along when newer content was published. */
+export async function startMissionAttempt(missionId, contentVersionId = null) {
+  return api.post('/missionAttempts/start', { missionId, contentVersionId });
+}
+
+/** The level as a play started it (to continue a saved run). */
+export async function getAttemptMission(attemptId) {
+  return api.get(`/missionAttempts/${attemptId}/mission`);
 }
 
 /** Photo labelling: the server checks a round's placements { boxId: cardId } (the key never reaches the browser). */
@@ -288,17 +294,6 @@ export async function createMission({ lessonId, maxXP, scenarioData, gameType = 
   const { lessonsById } = await getCourse();
   if (!lessonsById.get(String(lessonId))) throw new ServiceError('Lesson not found.', 404);
   const mission = await api.post('/missions', { lessonId, maxXP: Number(maxXP), scenarioData, ...(gameType && { gameType }) });
-  invalidateCourse();
-  return mission;
-}
-
-export async function updateMission(missionId, { maxXP, scenarioData }) {
-  validateMissionInput({ maxXP, scenarioData });
-  await requireMission(missionId);
-  const mission = await api.patch(`/missions/${missionId}`, {
-    ...(maxXP !== undefined && { maxXP: Number(maxXP) }),
-    ...(scenarioData !== undefined && { scenarioData }),
-  });
   invalidateCourse();
   return mission;
 }
