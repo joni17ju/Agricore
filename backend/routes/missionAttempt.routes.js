@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { attemptMission, checkLabellingRound, clinicHintRoute, clinicPageRoute, clinicResultRoute, clinicStateRoute, createMissionAttempt, hintLabellingRound, listMissionAttempts, startMissionAttempt, clinicToolRoute, pestActRoute, pestTimerRoute, pingMissionAttempt } from '../controllers/missionAttempt.controller.js';
+import { attemptMission, checkLabellingRound, clinicHintRoute, clinicPageRoute, clinicResultRoute, clinicStateRoute, createMissionAttempt, decideRoute, hintLabellingRound, listMissionAttempts, startMissionAttempt, clinicToolRoute, pestActRoute, pestTimerRoute, pingMissionAttempt } from '../controllers/missionAttempt.controller.js';
 import { requireAuth, requireSelfOrStaff, requirePermission } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 
@@ -19,6 +19,7 @@ const checkLimit = rateLimit({ name: 'labelling-check', windowMs: 5 * 60 * 1000,
 // Resume: the level as this play started it, without the answers.
 router.get('/missionAttempts/:attemptId/mission', requireAuth, checkLimit, attemptMission);
 router.post('/missionAttempts/:attemptId/ping', requireAuth, checkLimit, pingMissionAttempt);
+router.post('/missionAttempts/:attemptId/decide', requireAuth, checkLimit, decideRoute);
 router.post('/missionAttempts/:attemptId/check', requireAuth, checkLimit, checkLabellingRound);
 router.post('/missionAttempts/:attemptId/hint', requireAuth, checkLimit, hintLabellingRound);
 // Plant Clinic: each tool use and hint is answered and counted by the server.

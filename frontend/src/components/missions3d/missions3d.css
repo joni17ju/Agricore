@@ -39,6 +39,7 @@
 .m3d-panel__h { margin: var(--space-2) 0 0; font-size: var(--text-sm); font-weight: 700; color: var(--ink); }
 .m3d-panel__lock { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--text-sm); color: var(--ink-muted); }
 .m3d-hint { margin: 0; padding: 8px 10px; border-radius: var(--radius-md); background: #fbf0d0; color: #6a4f00; font-size: var(--text-sm); }
+.m3d-hint .icon { display: inline-block; vertical-align: -2px; }
 
 .m3d-choices, .m3d-options { display: flex; flex-direction: column; gap: var(--space-2); }
 .m3d-options--compact { gap: 6px; }

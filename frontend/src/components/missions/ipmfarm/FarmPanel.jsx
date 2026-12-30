@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { CROPS, DOSES, OPTIONS, PESTS, PPE_COST, PRODUCTS, SCOUT_COST, controlOptions } from '../../../utils/ipmFarm.js';
+import { pestWords } from '../../../utils/ipmFarmText.js';
 import Icon from '../../common/Icon.jsx';
+import { useEditMarks } from '../edit/editMode.js';
 import { sprite } from './farmArt.js';
 import { PEST_LIST, controlsFor } from './ipmGuide.js';
 import PixelIcon from './PixelIcon.jsx';
@@ -39,13 +41,18 @@ export function SafetyBadge({ safety, long = false }) {
   );
 }
 
+/** The words of a control in this level: the usual ones, with the changes made in the mission content editor. */
+const withWords = (info, data, id) => ({ ...info, ...data?.farm?.words?.controls?.[id] });
+
 /** The three easy lines of a control: what it does, good for, watch out. */
-export function ThreeLines({ info }) {
+export function ThreeLines({ info, id }) {
+  const ed = useEditMarks();
+  const at = `farm.words.controls.${id}`;
   return (
     <dl className="ipm-three">
-      <div><dt>What it does</dt><dd>{info.does}</dd></div>
-      {info.goodFor && <div><dt>Good for</dt><dd>{info.goodFor}</dd></div>}
-      {info.watch && <div><dt>Watch out</dt><dd>{info.watch}</dd></div>}
+      <div><dt>What it does</dt><dd {...ed(`${at}.does`)}>{info.does}</dd></div>
+      {info.goodFor && <div><dt>Good for</dt><dd {...ed(`${at}.goodFor`)}>{info.goodFor}</dd></div>}
+      {info.watch && <div><dt>Watch out</dt><dd {...ed(`${at}.watch`)}>{info.watch}</dd></div>}
     </dl>
   );
 }
@@ -60,7 +67,7 @@ function resistanceLabel(farm, row) {
 }
 
 /** Control Options: one card or row per option for the selected plot and tool, with an Apply button. */
-function ControlOptions({ game, plotId, tool, setTool, onApply }) {
+function ControlOptions({ game, data, plotId, tool, setTool, onApply }) {
   const { farm } = game;
   const [dose, setDose] = useState('label');
   const [ppe, setPpe] = useState(true);
@@ -119,7 +126,7 @@ function ControlOptions({ game, plotId, tool, setTool, onApply }) {
               </thead>
               <tbody>
                 {rows.map((row) => {
-                  const info = controlInfo(row);
+                  const info = withWords(controlInfo(row), data, row.id);
                   const scope = row.kind === 'option' && row.option.scope === 'farm' ? 'farm' : plotId;
                   const action = row.kind === 'product'
                     ? { action: 'spray', plot: plotId, option: row.id, dose, ppe }
@@ -145,7 +152,7 @@ function ControlOptions({ game, plotId, tool, setTool, onApply }) {
                           </span>
                         </span>
                       </th>
-                      <td data-label={HEADINGS.what} className="ipm-effect"><ThreeLines info={info} /></td>
+                      <td data-label={HEADINGS.what} className="ipm-effect"><ThreeLines info={info} id={row.id} /></td>
                       <td data-label={HEADINGS.helpers}><SafetyBadge safety={info.safety} /></td>
                       <td data-label={HEADINGS.resistance}><span className={`ipm-tag ipm-tag--${risk.tone}`}>{risk.text}</span></td>
                       <td className="ipm-apply-cell">
@@ -197,9 +204,9 @@ function CountBar({ ratio, et, eil, unit, count }) {
 }
 
 /** One pest found by scouting: its picture, name, count against the lines, and what to look for. */
-function PestFound({ id, count, ratio }) {
+function PestFound({ id, count, ratio, data }) {
   const pest = PESTS[id];
-  const t = PEST_TEXT[id];
+  const t = PEST_TEXT[id] ? pestWords(data, id) : null;
   return (
     <div className="ipm-pest-row">
       <SpriteIcon name={pest.sprite} size={34} label={pest.name} />
@@ -219,7 +226,7 @@ function PestFound({ id, count, ratio }) {
 }
 
 /** Scouting Report: every pest found on a plot, with its count against the action line (ET). */
-function ScoutingReport({ game, plotId, onSelectPlot }) {
+function ScoutingReport({ game, data, plotId, onSelectPlot }) {
   const { farm } = game;
   const day = farm.state.day;
   const plots = farm.params.plots;
@@ -245,7 +252,7 @@ function ScoutingReport({ game, plotId, onSelectPlot }) {
                 crop health {Math.round(seen.health * 100)}% · helpful insects about {seen.enemies}
               </p>
               {seen.pests.filter((x) => x.count > 0).length === 0 && <p className="ipm-note"><Icon name="check" size={14} /> No pests found.</p>}
-              {seen.pests.filter((x) => x.count > 0).map((x) => <PestFound key={x.id} {...x} />)}
+              {seen.pests.filter((x) => x.count > 0).map((x) => <PestFound key={x.id} {...x} data={data} />)}
             </>
           )}
         </section>
@@ -275,7 +282,7 @@ function ScoutingReport({ game, plotId, onSelectPlot }) {
 }
 
 /** Season Plan: prevention, set before the first day ends. */
-function SeasonPlan({ game, onApply }) {
+function SeasonPlan({ game, data, onApply }) {
   const { farm } = game;
   const s = farm.state;
   const c = farm.params.currency;
@@ -289,7 +296,7 @@ function SeasonPlan({ game, onApply }) {
       </p>
       {options.map((id) => {
         const o = OPTIONS[id];
-        const info = CONTROL_TEXT[id] ?? { icon: 'practice', kind: 'prevent', safety: 'good', name: o.name, does: o.text };
+        const info = withWords(CONTROL_TEXT[id] ?? { icon: 'practice', kind: 'prevent', safety: 'good', name: o.name, does: o.text }, data, id);
         const targets = o.scope === 'farm' ? [{ id: 'farm', name: 'Whole farm' }] : farm.params.plots.filter((x) => !o.crops || o.crops.includes(x.crop));
         return (
           <article key={id} className="ipm-plan__item">
@@ -300,7 +307,7 @@ function SeasonPlan({ game, onApply }) {
                 <strong>{info.name}</strong> <span className="text-muted">{money(c, o.cost)}{o.scope === 'plot' ? ' per plot' : ''}</span>
               </span>
             </header>
-            <ThreeLines info={info} />
+            <ThreeLines info={info} id={id} />
             <div className="ipm-plan__targets">
               {targets.map((x) => {
                 const key = `${id}:${x.id}`;
@@ -321,11 +328,18 @@ function SeasonPlan({ game, onApply }) {
   );
 }
 
-/** The in-game guide, in easy words: the rules, the tools, every control, the pests and the helpers. */
-function Guide() {
+/**
+ * The in-game guide, in easy words: the rules, the tools, every control, the
+ * pests and the helpers. `only` ('controls' or 'pests') is the mission content
+ * editor: that part alone, with only the lines of this level, open.
+ */
+function Guide({ data, only = null }) {
+  const ed = useEditMarks();
+  const opened = only ? { open: true } : {};
+  const shown = (key) => !only || Boolean(ed(key));
   return (
     <div className="ipm-guide">
-      <section>
+      {!only && <><section>
         <h4>The IPM rules in this game</h4>
         <ul className="ipm-easyrules">{EASY_RULES.map((r) => <li key={r.title}><PixelIcon name={r.icon} size={22} /> <span><strong>{r.title}.</strong> {r.text}</span></li>)}</ul>
       </section>
@@ -345,39 +359,40 @@ function Guide() {
           <li><SafetyBadge safety="careful" long /></li>
           <li><SafetyBadge safety="risky" long /></li>
         </ul>
-      </section>
-      <section>
+      </section></>}
+      {only !== 'pests' && <section>
         <h4>Every control</h4>
-        {[...Object.keys(CONTROL_TEXT).map((id) => ({ id, kind: 'option', option: OPTIONS[id] })), ...Object.keys(PRODUCTS).map((id) => ({ id, kind: 'product', product: PRODUCTS[id] }))].map((row) => {
-          const info = controlInfo(row);
+        {[...Object.keys(CONTROL_TEXT).map((id) => ({ id, kind: 'option', option: OPTIONS[id] })), ...Object.keys(PRODUCTS).map((id) => ({ id, kind: 'product', product: PRODUCTS[id] }))].filter((row) => shown(`farm.words.controls.${row.id}.does`)).map((row) => {
+          const info = withWords(controlInfo(row), data, row.id);
           return (
-            <details key={row.id} className="ipm-guide__item">
+            <details key={row.id} className="ipm-guide__item" {...opened}>
               <summary><PixelIcon name={info.icon} size={24} /> <strong>{info.name}</strong> <KindBadge kind={info.kind} /> <SafetyBadge safety={info.safety} /></summary>
-              <ThreeLines info={info} />
+              <ThreeLines info={info} id={row.id} />
             </details>
           );
         })}
-      </section>
-      <section>
+      </section>}
+      {only !== 'controls' && <section>
         <h4>Pests</h4>
-        {PEST_LIST.map((p) => {
+        {PEST_LIST.filter((p) => shown(`farm.words.pests.${p.id}.what`)).map((p) => {
           const ctl = controlsFor(p.id);
-          const t = PEST_TEXT[p.id];
+          const t = PEST_TEXT[p.id] ? pestWords(data, p.id) : null;
+          const at = `farm.words.pests.${p.id}`;
           return (
-            <details key={p.id} className="ipm-guide__item">
+            <details key={p.id} className="ipm-guide__item" {...opened}>
               <summary><SpriteIcon name={p.sprite} /> <strong>{p.name}</strong> <em className="text-muted">{p.sci}</em></summary>
               <p><span className="ipm-label">Crops</span> {p.crops.map((x) => CROPS[x].name).join(', ')}</p>
-              {t && <p><span className="ipm-label">What it is</span> {t.what}</p>}
-              {t && <p><span className="ipm-label">What it eats</span> {t.eats}</p>}
-              {t && <p><span className="ipm-label">Signs</span> {t.signs}</p>}
+              {t && <p><span className="ipm-label">What it is</span> <span {...ed(`${at}.what`)}>{t.what}</span></p>}
+              {t && <p><span className="ipm-label">What it eats</span> <span {...ed(`${at}.eats`)}>{t.eats}</span></p>}
+              {t && <p><span className="ipm-label">Signs</span> <span {...ed(`${at}.signs`)}>{t.signs}</span></p>}
               <p><span className="ipm-label">Action line (ET)</span> {p.et} {p.unit}. <span className="ipm-label">Money-loss line (EIL)</span> {p.eil}. (Teaching numbers: real ones come from local advice.)</p>
               <p><span className="ipm-label">Non-chemical</span> {ctl.options.map((o) => CONTROL_TEXT[o.id]?.name ?? o.name).join('; ')}.</p>
               <p><span className="ipm-label">Sprays</span> {ctl.products.map((o) => `${PRODUCTS[o.id].name}${o.selective ? ' (gentle)' : ' (strong)'}`).join('; ')}.</p>
             </details>
           );
         })}
-      </section>
-      <section>
+      </section>}
+      {!only && <section>
         <h4>Helpers (beneficials)</h4>
         {Object.entries(HELPER_TEXT).map(([id, b]) => (
           <p key={id} className="ipm-guide__friend">
@@ -385,7 +400,7 @@ function Guide() {
             <span><strong>{b.name}.</strong> {b.text}</span>
           </p>
         ))}
-      </section>
+      </section>}
     </div>
   );
 }
@@ -403,7 +418,7 @@ export const PANEL_TABS = [
  * in phone landscape. The header and the tab row never shrink: only the body
  * scrolls, so the tabs are always fully visible.
  */
-export default function FarmPanel({ game, open, tab, setTab, plotId, tool, setTool, onApply, onSelectPlot, onClose, quietFocus = false }) {
+export default function FarmPanel({ game, data, guideOnly = null, open, tab, setTab, plotId, tool, setTool, onApply, onSelectPlot, onClose, quietFocus = false }) {
   const { farm } = game;
   const def = plotId ? farm.plotDef(plotId) : null;
   const live = plotId ? farm.plots.find((x) => x.id === plotId) : null;
@@ -480,10 +495,10 @@ export default function FarmPanel({ game, open, tab, setTab, plotId, tool, setTo
         ))}
       </div>
       <div className="ipm-panel__body" role="tabpanel" id="ipm-tabpanel" aria-labelledby={`ipm-tab-${tab}`}>
-        {tab === 'options' && <ControlOptions game={game} plotId={plotId} tool={tool} setTool={setTool} onApply={onApply} />}
-        {tab === 'report' && <ScoutingReport game={game} plotId={plotId} onSelectPlot={onSelectPlot} />}
-        {tab === 'plan' && <SeasonPlan game={game} onApply={onApply} />}
-        {tab === 'guide' && <Guide />}
+        {tab === 'options' && <ControlOptions game={game} data={data} plotId={plotId} tool={tool} setTool={setTool} onApply={onApply} />}
+        {tab === 'report' && <ScoutingReport game={game} data={data} plotId={plotId} onSelectPlot={onSelectPlot} />}
+        {tab === 'plan' && <SeasonPlan game={game} data={data} onApply={onApply} />}
+        {tab === 'guide' && <Guide data={data} only={guideOnly} />}
       </div>
     </aside>
   );

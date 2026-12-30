@@ -60,6 +60,9 @@ function summary(field, data) {
   return v || 'Empty';
 }
 
+/** On a phone the row of screens scrolls: the open one stays in it. */
+const showPill = (el) => { if (el && el.parentElement.scrollWidth > el.parentElement.clientWidth) el.parentElement.scrollLeft = el.offsetLeft - el.parentElement.offsetLeft - 60; };
+
 /**
  * The mission content editor: the real game screen in edit mode with the list
  * of what can be changed next to it (laptops), or a form with the game screen
@@ -133,7 +136,11 @@ export default function MissionContentPage() {
       row?.querySelector('input, textarea, select, button.edit-slot, .mce-field__buttons button')?.focus({ preventScroll: true });
     }));
   };
-  const changeView = (id) => { setView(id); setState({}); setSelected(null); setTouched(null); setInline(false); };
+  const changeView = (id) => {
+    // A screen with one text only opens at that text.
+    const own = content.fields.filter((f) => f.view === id);
+    setView(id); setState({}); setSelected(own.length === 1 ? own[0].key : null); setTouched(null); setInline(false);
+  };
 
   if (editor.error) return <div className="page"><ErrorState error={editor.error} onRetry={editor.reload} backTo={backTo} /></div>;
   if (!level) return <LoadingState label="Loading the editor…" />;
@@ -219,7 +226,7 @@ export default function MissionContentPage() {
           {views.map((v) => {
             const bad = problems.some((p) => p.view === v.id && p.key !== '@xp');
             return (
-              <button key={v.id} type="button" role="tab" aria-selected={view === v.id} className={`mce-view ${view === v.id ? 'is-active' : ''}`} onClick={() => changeView(v.id)}>
+              <button key={v.id} type="button" role="tab" aria-selected={view === v.id} ref={view === v.id ? showPill : undefined} className={`mce-view ${view === v.id ? 'is-active' : ''}`} onClick={() => changeView(v.id)}>
                 {v.label}{bad && <><Icon name="alert" size={16} /><span className="sr-only"> (something to fix)</span></>}
               </button>
             );

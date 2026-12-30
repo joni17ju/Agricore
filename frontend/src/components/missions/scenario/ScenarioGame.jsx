@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import Icon from '../../common/Icon.jsx';
+import { ATTEMPT_ENDED_CODES, decideCard } from '../../../services/missionService.js';
+import { useEditMarks } from '../edit/editMode.js';
 import { useMissionPaused } from '../exit/missionPause.js';
 import { useFitHeight } from '../labelling/labelHooks.js';
 import AudioSettings from './audio/AudioSettings.jsx';
@@ -33,17 +35,19 @@ const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.
  * cards are shown in a seeded order per attempt (cardOrder.js), and the
  * meters, streak and XP pops are visual only.
  */
-export default function ScenarioGame({ mission, onComplete, seed }) {
+export default function ScenarioGame({ mission, onComplete, seed, attempt = null, onAttemptEnded, mode = 'play', at = null }) {
   const data = mission.scenarioData;
   const scenarios = useMemo(() => (Array.isArray(data.scenarios) ? data.scenarios : []), [data]);
   const level = mission.levelNumber ?? 1;
-  const { audio, settings, update, unlocked, muted, setMuted, buzz } = useScenarioAudio();
+  const { audio, settings, update, unlocked, muted, setMuted, buzz } = useScenarioAudio({ off: mode === 'edit' });
+  const editing = mode === 'edit';
+  const ed = useEditMarks();
   const rootRef = useRef(null);
   const fit = useFitHeight(rootRef);
-  const calm = useMemo(reducedMotion, []);
+  const calm = useMemo(() => editing || reducedMotion(), [editing]);
 
-  const [index, setIndex] = useState(0);
-  const [phase, setPhase] = useState('dialogue'); // dialogue → deal → choose → outcome → (next) … → final
+  const [index, setIndex] = useState(at?.index ?? 0);
+  const [phase, setPhase] = useState(at?.phase ?? 'dialogue'); // dialogue → deal → choose → outcome → (next) … → final
   const [bubble, setBubble] = useState(0);
   const [typed, setTyped] = useState(0);
   const [talking, setTalking] = useState(false);
@@ -61,7 +65,11 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
   const fxTimers = useRef([]);
   const fxClock = useRef({ start: 0, elapsed: 0, running: false });
   const [focusPos, setFocusPos] = useState(0);
-  const [answers, setAnswers] = useState({});
+  const [answers, setAnswers] = useState(at?.answers ?? {});
+  // The server's answer to each confirmed card: { [scenarioId]: { points, isBest, outcome, explanation, best } }.
+  const [verdicts, setVerdicts] = useState(at?.verdicts ?? {});
+  const [asking, setAsking] = useState(false);
+  const [askError, setAskError] = useState('');
   const [results, setResults] = useState([]);
   const [meters, setMeters] = useState({ food: 50, income: 50, health: 50 });
   const [streak, setStreak] = useState(0);
@@ -87,17 +95,18 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
   const sc = useMemo(() => (scenario ? sceneFor(level, scenario) : null), [level, scenario]);
   const sceneDef = sc ? SCENES[sc.scene] : null;
   const bubbles = useMemo(() => (scenario ? splitBubbles(scenario.prompt) : []), [scenario]);
-  const order = useMemo(() => (scenario ? displayOrder(scenario.choices, seed, `${level}:${scenario.id}`) : []), [scenario, seed, level]);
+  const order = useMemo(() => (!scenario ? [] : editing ? scenario.choices : displayOrder(scenario.choices, seed, `${level}:${scenario.id}`)), [scenario, seed, level, editing]);
   const palettes = useMemo(() => framesFor(order), [order]);
   const chosen = scenario ? order.find((c) => c.id === answers[scenario.id]) : null;
-  const best = scenario ? scenario.choices.reduce((a, b) => (b.points > a.points ? b : a), scenario.choices[0]) : null;
-  const isGood = chosen && best && chosen.points === best.points;
+  const verdict = scenario ? verdicts[scenario.id] : null;
+  const best = verdict?.best ?? null;
+  const isGood = Boolean(verdict?.isBest);
   const xpPer = Math.round((mission.maxXP ?? 100) / Math.max(1, scenarios.length));
 
   // What is being said right now: a prompt bubble, or the guide's outcome line.
   const line = useMemo(() => (phase === 'outcome' && chosen
-    ? { who: 'mila', text: chosen.outcome, key: urls.outcome(sc.key, chosen.id) }
-    : phase === 'dialogue' ? { who: sc?.speaker ?? 'mila', text: bubbles[bubble] ?? '', key: urls.voice(sc?.key, bubble + 1) } : null), [phase, chosen, sc, bubbles, bubble]);
+    ? { who: 'mila', text: verdict?.outcome ?? '', key: urls.outcome(sc.key, chosen.id) }
+    : phase === 'dialogue' ? { who: sc?.speaker ?? 'mila', text: (editing ? scenario?.prompt : bubbles[bubble]) ?? '', key: urls.voice(sc?.key, bubble + 1) } : null), [phase, chosen, verdict, sc, scenario, bubbles, bubble, editing]);
   const lineText = line?.text ?? '';
   // While a recorded line is being fetched (at most a moment), the text waits so the voice starts with it.
   const [waitingVoice, setWaitingVoice] = useState(false);
@@ -260,9 +269,27 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
   }, [paused, phase]);
   useEffect(() => clearFxTimers, []);
 
-  const confirm = (choice) => {
-    if (phase !== 'choose' || !choice) return;
-    const good = choice.points === best.points;
+  /** A confirmed card goes to the server, which keeps it and answers with its feedback. */
+  const confirm = async (choice) => {
+    if (phase !== 'choose' || !choice || asking) return;
+    setAsking(true);
+    setAskError('');
+    try {
+      const got = await decideCard(attempt?.id, scenario.id, choice.id);
+      setVerdicts((v) => ({ ...v, [scenario.id]: got }));
+      // The server keeps the first card (for example one confirmed just before the connection dropped).
+      play(order.find((c) => c.id === got.choiceId) ?? choice, got);
+    } catch (err) {
+      if (ATTEMPT_ENDED_CODES.includes(err?.code)) onAttemptEnded?.(err.code);
+      setAskError(err?.message ?? 'Your card could not be sent. Please try again.');
+      dispatch({ type: 'reset' });
+      audio.sfx('wrong');
+    } finally {
+      setAsking(false);
+    }
+  };
+  /** Acts the decision out. */
+  const play = (choice, { points, isBest: good }) => {
     setAnswers((a) => ({ ...a, [scenario.id]: choice.id }));
     setResults((list) => [...list, { scenario, choice, good }]);
     setConfirmedOnce(true);
@@ -282,7 +309,7 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
         at: at.meters,
         fn: () => {
           // Meters and XP pops: visual only (the server scores the decision ids).
-          const d = meterDelta(choice.points);
+          const d = meterDelta(points);
           setMeters((m) => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, Math.max(5, Math.min(100, v + d[k]))])));
           setDeltas({ key: Date.now(), ...d });
         },
@@ -302,7 +329,7 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
         fn: () => {
           fxClock.current.running = false;
           setFxMode('done');
-          setXpPop({ key: Date.now(), xp: Math.round((xpPer * choice.points) / 100) });
+          setXpPop({ key: Date.now(), xp: Math.round((xpPer * points) / 100) });
           audio.sfx('xp');
           setPhase('outcome');
         },
@@ -321,6 +348,7 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
     if (phase !== 'choose') return;
     setFocusPos(pos);
     if (selected !== choice.id) audio.sfx('select');
+    setAskError('');
     dispatch({ type: 'select', id: choice.id });
   };
   const unpick = () => {
@@ -495,7 +523,7 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
                 <span><strong>{CHARACTERS[line.who]?.name}</strong> <small>{CHARACTERS[line.who]?.role}</small></span>
                 {scenario.dataVisual && phase === 'dialogue' && (
                   <span className={`sg-data is-${scenario.dataVisual.trend}`}>
-                    <Icon name={scenario.dataVisual.trend === 'down' ? 'trend-down' : 'trend-up'} size={14} /> {scenario.dataVisual.value} <small>{scenario.dataVisual.label}</small>
+                    <span {...ed(`scenarios.${scenario.id}.dataVisual.trend`)}><Icon name={scenario.dataVisual.trend === 'down' ? 'trend-down' : 'trend-up'} size={14} /></span> <span {...ed(`scenarios.${scenario.id}.dataVisual.value`)}>{scenario.dataVisual.value}</span> <small {...ed(`scenarios.${scenario.id}.dataVisual.label`)}>{scenario.dataVisual.label}</small>
                   </span>
                 )}
                 <button
@@ -515,7 +543,7 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
                   <Icon name="refresh" size={16} />
                 </button>
               </div>
-              <p className="sg-bubble__text" aria-hidden="true">{lineText.slice(0, typed)}<span className="sg-caret" /></p>
+              <p className="sg-bubble__text" aria-hidden="true"><span {...ed(phase === 'outcome' ? `scenarios.${scenario.id}.choices.${chosen?.id}.outcome` : `scenarios.${scenario.id}.prompt`)}>{editing ? lineText : lineText.slice(0, typed)}</span><span className="sg-caret" /></p>
               <p className="sr-only" aria-live="polite">{CHARACTERS[line.who]?.name}: {lineText}</p>
 
               {phase === 'dialogue' && (
@@ -525,7 +553,7 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
               )}
               {phase === 'outcome' && lineDone && (
                 <div className="sg-why">
-                  <p><strong>Why?</strong> {scenario.explanation}</p>
+                  <p><strong>Why?</strong> <span {...ed(`scenarios.${scenario.id}.explanation`)}>{verdict?.explanation}</span></p>
                   {!isGood && best && <p className="sg-tip"><Icon name="lightbulb" size={16} /> <span>Next time, try: <strong>{best.title}</strong>.</span></p>}
                   <button type="button" className="sg-next is-primary" data-own-sound onClick={nextScenario}>
                     {index < scenarios.length - 1 ? 'Next situation' : 'See my summary'} <Icon name="arrow-right" size={18} />
@@ -543,7 +571,7 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
           {(phase === 'deal' || phase === 'choose') && (
             <section className={`sg-recap ${selected ? 'is-compact' : ''}`} aria-label="The situation">
               <CharacterBadge id={sc.speaker} expression={sc.mood} />
-              <p>{scenario.prompt}</p>
+              <p {...ed(`scenarios.${scenario.id}.prompt`)}>{scenario.prompt}</p>
               {(sc.speaker !== 'mila' || (villager && villager !== 'mila')) && <span className="sg-recap__other"><CharacterBadge id={sc.speaker === 'mila' ? villager : 'mila'} expression="thinking" /></span>}
             </section>
           )}
@@ -552,7 +580,7 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
           {(phase === 'deal' || phase === 'choose' || phase === 'effect' || phase === 'outcome') && (
             <div className={`sg-hand ${selected ? 'has-selected' : ''}`} role="group" aria-label="Your choices">
               {phase === 'choose' && (
-                <p className="sg-hand__help" id="sg-hand-help">{selected ? 'Confirm your card, or pick a different one.' : 'Pick a card: tap it, or press 1, 2 or 3.'}</p>
+                <p className={`sg-hand__help ${askError ? 'is-error' : ''}`} id="sg-hand-help" role={askError ? 'alert' : undefined}>{askError ? askError : asking ? 'Checking your card…' : selected ? 'Confirm your card, or pick a different one.' : 'Pick a card: tap it, or press 1, 2 or 3.'}</p>
               )}
               {order.map((choice, pos) => {
                 const isChosen = chosen?.id === choice.id;
@@ -569,14 +597,14 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
                     style={{ '--rot': `${(pos - (order.length - 1) / 2) * 6}deg`, '--lift': `${Math.abs(pos - (order.length - 1) / 2) * 10}px` }}
                     onClick={() => choose(choice, pos)}
                     onPointerEnter={() => phase === 'choose' && audio.sfx('hover')}
-                    disabled={phase !== 'choose'}
+                    disabled={phase !== 'choose' && !editing}
                     tabIndex={phase === 'choose' ? (focusPos === pos ? 0 : -1) : -1}
                     aria-pressed={isPicked}
                     aria-describedby={phase === 'choose' ? 'sg-hand-help' : undefined}
                     aria-label={`Card ${pos + 1}: ${choice.title}. ${choice.description}`}
                   >
                     <span className="dc__inner">
-                      <CardFace choice={choice} palette={palettes[pos]} number={pos + 1} />
+                      <CardFace choice={choice} palette={palettes[pos]} number={pos + 1} ed={ed} at={`scenarios.${scenario.id}.choices.${choice.id}`} />
                       <CardBack />
                     </span>
                   </button>
@@ -602,7 +630,7 @@ export default function ScenarioGame({ mission, onComplete, seed }) {
                 </span>
               </button>
               <div className="sg-pick__actions">
-                <button ref={confirmRef} type="button" className="sg-confirm" data-own-sound onClick={() => dispatch({ type: 'confirm' })}>
+                <button ref={confirmRef} type="button" className="sg-confirm" disabled={asking} data-own-sound onClick={() => dispatch({ type: 'confirm' })}>
                   <Icon name="check" size={20} /> Confirm
                 </button>
                 <button type="button" className="sg-unpick" data-own-sound onClick={unpick}>Pick a different card</button>

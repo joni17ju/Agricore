@@ -4,15 +4,16 @@
  */
 import { GAME_TYPES } from '../../constants/gameTypes.js';
 
-function decisionFeedback(scenarioData, breakdown) {
+/** `review` comes with the server's result: the page itself never knew the best cards. */
+function decisionFeedback(scenarioData, breakdown, review = []) {
   return breakdown.results.map((result, index) => {
     const scenario = scenarioData.scenarios.find((s) => s.id === result.scenarioId);
     const chosen = scenario.choices.find((c) => c.id === result.choiceId);
-    const best = scenario.choices.reduce((a, b) => (b.points > a.points ? b : a));
+    const { best, explanation = '' } = review.find((r) => r.scenarioId === result.scenarioId) ?? {};
     return {
       ok: result.isBest,
       title: `Scenario ${index + 1}: you chose “${chosen?.title ?? 'no decision'}”`,
-      detail: result.isBest ? scenario.explanation : `Best decision: “${best.title}”. ${scenario.explanation}`,
+      detail: result.isBest || !best ? explanation : `Best decision: “${best.title}”. ${explanation}`,
     };
   });
 }
@@ -163,7 +164,7 @@ function populationFeedback(scenarioData, breakdown) {
   if (ref.never && ref.weekly && ref.et) {
     lines.push({ ok: true, title: 'On this same field', detail: `Never spraying would have made ${money(ref.never.profit)}; spraying every week ${money(ref.weekly.profit)}; spraying when pests reach the ET ${money(ref.et.profit)}. You made ${money(b.profit)}.` });
   }
-  if (scenarioData.explanation) lines.push({ ok: true, title: 'Why', detail: scenarioData.explanation });
+  if (scenarioData.explanation) lines.push({ ok: true, title: 'Why', detail: scenarioData.explanation, edit: 'explanation' });
   return lines;
 }
 
@@ -172,7 +173,7 @@ function ipmFarmFeedback(scenarioData, breakdown) {
   const b = breakdown;
   if (!b || b.invalid) return [{ ok: false, title: 'This season could not be checked', detail: b?.error }];
   const lines = (b.objectives ?? []).map((o) => ({ ok: o.done, title: o.text }));
-  if (scenarioData.explanation) lines.push({ ok: true, title: 'Why it matters', detail: scenarioData.explanation });
+  if (scenarioData.explanation) lines.push({ ok: true, title: 'Why it matters', detail: scenarioData.explanation, edit: 'explanation' });
   return lines;
 }
 
@@ -209,10 +210,10 @@ function pestFeedback(breakdown) {
   }));
 }
 
-export function describeFeedback({ gameType, scenarioData, breakdown, answers }) {
+export function describeFeedback({ gameType, scenarioData, breakdown, answers, review }) {
   switch (gameType) {
     case GAME_TYPES.DECISION_MAKING:
-      return decisionFeedback(scenarioData, breakdown);
+      return decisionFeedback(scenarioData, breakdown, review);
     case GAME_TYPES.IDENTIFICATION:
       return identificationFeedback(scenarioData, breakdown);
     case GAME_TYPES.MATCHING:

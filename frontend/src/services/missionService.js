@@ -144,6 +144,11 @@ export async function checkLabellingRound(attemptId, roundId, placements) {
   return api.post(`/missionAttempts/${attemptId}/check`, { roundId, placements });
 }
 
+/** Decision game: a card is confirmed. The server keeps it and answers with its feedback. */
+export async function decideCard(attemptId, scenarioId, choiceId) {
+  return api.post(`/missionAttempts/${attemptId}/decide`, { scenarioId, choiceId });
+}
+
 /** Photo labelling: one correct box and its card, for a small penalty. */
 export async function hintLabellingRound(attemptId, roundId) {
   return api.post(`/missionAttempts/${attemptId}/hint`, { roundId });
@@ -248,6 +253,8 @@ export async function submitAttempt({ studentId, missionId, attemptId, answers, 
     score,
     isPassed,
     breakdown,
+    // Decision game: the best card and the "Why?" of each situation, for the result screen.
+    ...(submitted.review ? { review: submitted.review } : {}),
     xpEarned,
     // The Bug Lab clock (time, speed bonus and the XP split), from the server.
     ...(timer ? { timer } : {}),

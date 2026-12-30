@@ -67,7 +67,7 @@ function Place({ field, value, isSelected, isQuiet, problem, onSelect, onSave })
       onPointerDown={(e) => down(e, 'move')} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       onKeyDown={onKeyDown} onFocus={() => { if (!isSelected && !drag.current) onSelect(field.key, el.current); }}
     >
-      {!isSpot && <span className="edit-place__pin"><Icon name="target" size={18} /></span>}
+      {!isSpot && <span className="edit-place__pin">{field.number ?? <Icon name="target" size={18} />}</span>}
       <span className={`edit-place__name ${at.y > 82 ? 'is-above' : ''}`}>{problem && <Icon name="alert" size={14} />} {field.name ?? field.label}</span>
       {isSpot && isSelected && <span className="edit-place__size" onPointerDown={(e) => down(e, 'size')} aria-hidden="true" />}
     </span>

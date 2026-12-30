@@ -17,6 +17,7 @@ import { validateFarmLog } from '../utils/ipmFarm.js';
 import { checkRound, dealCards, factsFor, hintFor, labellingRules, revealRound, roundsOf } from '../utils/photoLabelling.js';
 import { checkClinicAnswers, clinicPagesStale, clinicProgress, clinicReady, clinicRules, hintFor as clinicHintFor, applyToolUse, submitClinicPage, submittedPages } from '../utils/plantClinic.js';
 import { speedFactor, speedXp, timeLimitOf } from '../utils/speedBonus.js';
+import { decisionReview, isDecisionScenario, situationOf, verdictOf } from '../utils/decisionCards.js';
 import { LAB_VERSION, applyDefend, applyKey, applyReveal, applySpecies, checkPestAnswers, pestFinished, recOf } from '../utils/pestId.js';
 
 /** Games scored by replaying the student's moves with the session's seed. */
@@ -417,6 +418,9 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
     answers = { ...answers, timeRemainingSeconds: Math.min(Number(answers.timeRemainingSeconds) || 0, allowed) };
   }
 
+  // The cards confirmed during the play are the answers: a card cannot be changed after its feedback was shown.
+  if (session?.decision?.picks) answers = { ...answers, choices: { ...answers.choices, ...session.decision.picks } };
+
   // Authoritative scoring, from the stored scenario rather than the request.
   const scored = scoreMission({
     gameType,
@@ -574,6 +578,8 @@ async function recordAttempt(res, { student, mission, lesson, module, gameType, 
     xpEarned,
     ...(timer ? { timer: { ...timer, timeSpentSeconds: attempt.timeSpentSeconds } } : {}),
     breakdown,
+    // The decision game's result screen names the best cards: only now, with the play recorded.
+    ...(isDecisionScenario(mission.scenarioData) ? { review: decisionReview(mission.scenarioData) } : {}),
     lessonStatus: status,
     lessonId: lesson._id,
     moduleId: module._id,
@@ -629,8 +635,8 @@ function keyFitsScenario(data, key) {
   });
 }
 
-/** The student's own in-progress labelling session (photo labelling or drag-and-drop), with its mission. */
-async function labellingSession(req) {
+/** The student's own play that is still open. */
+async function openSession(req) {
   const attemptId = req.params.attemptId;
   if (!mongoose.isValidObjectId(attemptId)) throw sessionError(400, 'attempt_invalid', 'Invalid attempt id.');
   const session = await MissionSession.findById(attemptId).lean();
@@ -640,6 +646,34 @@ async function labellingSession(req) {
   if (session.status !== SESSION_STATUS.IN_PROGRESS) throw sessionError(409, 'attempt_already_submitted', 'This attempt has already been submitted.');
   if (sessionExpired(session)) throw sessionError(409, 'attempt_expired', EXPIRED_MESSAGE);
   await touchSession(session);
+  return session;
+}
+
+/**
+ * POST /api/missionAttempts/:attemptId/decide  { scenarioId, choiceId }
+ *
+ * Decision game: a card is confirmed. The first card of a situation is kept
+ * (it is what the play is scored from), and its feedback comes back. Asking
+ * again gives the feedback of that first card.
+ */
+export async function decideRoute(req, res) {
+  const session = await openSession(req);
+  const mission = await pinnedContent(await Mission.findById(session.missionId).lean(), session);
+  if (!mission) throw httpError(404, 'Mission not found.');
+  const scene = situationOf(mission.scenarioData, String(req.body?.scenarioId ?? ''));
+  if (!scene || !Array.isArray(scene.choices)) throw httpError(400, 'Unknown situation.');
+  const choiceId = String(req.body?.choiceId ?? '');
+  if (!verdictOf(scene, choiceId)) throw httpError(400, 'Unknown card.');
+  const path = `decision.picks.${scene.id}`;
+  await MissionSession.updateOne({ _id: session._id, status: SESSION_STATUS.IN_PROGRESS, [path]: { $exists: false } }, { $set: { [path]: choiceId } });
+  const kept = (await MissionSession.findById(session._id).select('decision').lean())?.decision?.picks?.[scene.id];
+  if (!kept) throw sessionError(409, 'attempt_already_submitted', 'This attempt has already been submitted.');
+  res.json(verdictOf(scene, kept));
+}
+
+/** The student's own in-progress labelling session (photo labelling or drag-and-drop), with its mission. */
+async function labellingSession(req) {
+  const session = await openSession(req);
   if (!session.labelling?.key) throw httpError(400, 'This attempt is not a labelling activity.');
   const mission = await pinnedContent(await Mission.findById(session.missionId).lean(), session);
   if (!mission) throw httpError(404, 'Mission not found.');

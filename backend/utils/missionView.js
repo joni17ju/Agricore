@@ -2,6 +2,7 @@ import { GAME_TYPES } from '../constants/gameTypes.js';
 import { isDragDropScenario, publicScenario } from './photoLabelling.js';
 import { publicClinic } from './plantClinic.js';
 import { publicPest } from './pestId.js';
+import { isDecisionScenario, publicDecision } from './decisionCards.js';
 
 /**
  * Whether a mission carries a labelling answer key (by its game type or its
@@ -18,7 +19,9 @@ const isLabelling = (mission) =>
  * drag-and-drop) lose their
  * answer key (label texts, which label goes in which box, the facts): the
  * cards arrive when an attempt starts, and the facts after each check (see
- * missionAttempt.controller.js). Every other game is returned unchanged.
+ * missionAttempt.controller.js). A decision level loses the points and the
+ * feedback of its cards: they arrive when a card is confirmed. Every other
+ * game is returned unchanged.
  */
 export function missionForStudent(mission) {
   if (!mission) return mission;
@@ -27,6 +30,8 @@ export function missionForStudent(mission) {
   if (plain.gameType === GAME_TYPES.PLANT_CLINIC) return { ...plain, scenarioData: publicClinic(plain.scenarioData) };
   // Pest Identification: photos, clue names and choices only; answers, clue texts and the Pest Dex stay on the server (utils/pestId.js).
   if (plain.gameType === GAME_TYPES.PEST_ID) return { ...plain, scenarioData: publicPest(plain.scenarioData) };
+  // A Module 1 level often has no game type of its own: its shape tells.
+  if (isDecisionScenario(plain.scenarioData)) return { ...plain, scenarioData: publicDecision(plain.scenarioData) };
   if (!isLabelling(mission)) return mission;
   return { ...plain, scenarioData: publicScenario(plain.scenarioData) };
 }

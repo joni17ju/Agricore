@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from '../../common/Icon.jsx';
 import PhotoInfo from '../../common/PhotoInfo.jsx';
+import { useEditMarks, useEditMode } from '../edit/editMode.js';
+import PlaceLayer from '../edit/PlaceLayer.jsx';
 import { scrollParent, spreadAlong, useCompactLayout, useShortLandscape } from './labelHooks.js';
 import PhotoZoom from './PhotoZoom.jsx';
 
@@ -63,6 +65,8 @@ export default function LabelBoard({
   round, cards, placements, onPlace, marks, locked, reveal, hintBox, selected, setSelected, sound,
   picture = null, controls = null, tools = null, trayContent = null, overlay = null, credit = null, final = false,
 }) {
+  const editing = Boolean(useEditMode());
+  const ed = useEditMarks();
   const compact = useCompactLayout();
   const short = useShortLandscape();
   const boardRef = useRef(null);
@@ -158,6 +162,8 @@ export default function LabelBoard({
       // Numbered dots (portrait phones), relative to the picture frame.
       // The picture's own rectangle inside the frame (for the photo credit).
       img: { top: Math.round(r.top - fr.top), width: Math.round(r.width), right: Math.round(r.left - fr.left + r.width), bottom: Math.round(r.top - fr.top + r.height) },
+      // The same rectangle inside the board (the editor's pins lie over the arrows).
+      place: { left: Math.round(r.left - b.left), top: Math.round(r.top - b.top), width: Math.round(r.width), height: Math.round(r.height) },
       mk: Object.fromEntries(boxes.map((box) => [box.id, { x: Math.round(r.left - fr.left + (box.x / 100) * r.width), y: Math.round(r.top - fr.top + (box.y / 100) * r.height) }])),
       pos,
       need: Math.round(need),
@@ -342,8 +348,9 @@ export default function LabelBoard({
       aria-pressed={selected === card.id}
       aria-label={`${card.text}${selected === card.id ? ', picked up' : ''}${inBoxId ? `, in box ${numberOf[inBoxId]}` : ''}`}
       title={card.hint || undefined}
-      disabled={locked || (inBoxId && marks?.[inBoxId] === true)}
+      disabled={!editing && (locked || (inBoxId && marks?.[inBoxId] === true))}
       data-card={card.id}
+      {...ed(card.edit)}
     >
       {card.text}
     </button>
@@ -404,17 +411,17 @@ export default function LabelBoard({
   const photo = (
     <div className={`lab-photo ${src && !loaded ? 'is-loading' : ''}`} ref={frameRef}>
       {src ? (
-        <img ref={imgRef} src={src} alt={alt} width={picture?.width} height={picture?.height} onLoad={onImgLoad} onError={() => setLoaded(true)} draggable={false} />
+        <img ref={imgRef} src={src} alt={alt} width={picture?.width} height={picture?.height} srcSet={picture?.small ? `${picture.small} 1000w, ${src} ${picture.width}w` : undefined} sizes={picture?.small ? '(max-width: 640px) 100vw, 60vw' : undefined} {...ed(`rounds.${round.id}.photo`)} onLoad={onImgLoad} onError={() => setLoaded(true)} draggable={false} />
       ) : (
         <div className="lab-photo__art" role="img" aria-label={alt}>{picture?.node}</div>
       )}
       {src && !loaded && <span className="lab-photo__wait" role="status">Loading photo...</span>}
       {credit && (
         <span className="lab-photo__info" style={geo?.img ? { right: 'auto', bottom: 'auto', left: geo.img.right - 2, top: geo.img.bottom - 2 } : undefined}>
-          <PhotoInfo author={credit.author} licence={credit.licence} />
+          <PhotoInfo author={credit.author} licence={credit.licence} licenceUrl={credit.licenceUrl} source={credit.source} />
         </span>
       )}
-      {compact && geo && (
+      {compact && geo && !editing && (
         <div className="lab-markers" aria-hidden="true">
           {boxes.map((box) => (
             <span key={box.id} className={`lab-marker ${marks?.[box.id] === true ? 'is-right' : marks?.[box.id] === false ? 'is-wrong' : ''} ${hintBox === box.id ? 'is-hint' : ''} ${hover === box.id ? 'is-hover' : ''}`} style={{ left: geo.mk[box.id].x, top: geo.mk[box.id].y }} data-marker={box.id}>{numberOf[box.id]}</span>
@@ -460,6 +467,10 @@ export default function LabelBoard({
             </g>
           ))}
         </svg>
+      )}
+
+      {editing && geo && (
+        <div className="edit-places" style={geo.place}><PlaceLayer kind="pin" photo={`rounds.${round.id}.photo`} /></div>
       )}
 
       {overlay}

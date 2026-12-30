@@ -153,14 +153,15 @@ function Rain({ calm }) {
   );
 }
 
-export default function PopulationSim3D({ mission, module, onComplete, calm, seed }) {
+/** mode="edit": the first day of the season, held still (the mission content editor). */
+export default function PopulationSim3D({ mission, module, onComplete, calm, seed, mode = 'play' }) {
   const data = mission.scenarioData;
   // The how-to is on the mission intro (shared by every game), so the scene starts at once: no second click.
   const [started, setStarted] = useState(true);
   const { pops, pop } = useXpPops();
   const { finale, finish } = useFinale(onComplete, calm);
   const game = usePopulationGame({ scenarioData: data, seed, started, onFinish: finish });
-  usePopulationKeys(game, started && !game.ended && !finale);
+  usePopulationKeys(game, mode !== 'edit' && started && !game.ended && !finale);
   const p = game.params;
   const tier = graphicsTier();
   const maxBugs = MAX_BUGS[tier] ?? 70;

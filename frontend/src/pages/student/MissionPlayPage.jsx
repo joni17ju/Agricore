@@ -12,7 +12,6 @@ import Icon from '../../components/common/Icon.jsx';
 import MissionResult from '../../components/missions/MissionResult.jsx';
 import MissionIntro from '../../components/missions/intro/MissionIntro.jsx';
 import { buildIntro } from '../../components/missions/intro/introContent.js';
-import DecisionGame from '../../components/missions/decision/DecisionGame.jsx';
 import IdentificationGame from '../../components/missions/identification/IdentificationGame.jsx';
 import MatchingGame from '../../components/missions/matching/MatchingGame.jsx';
 import StrategyGame from '../../components/missions/strategy/StrategyGame.jsx';
@@ -41,7 +40,6 @@ import { useExitGuard } from '../../components/missions/exit/useExitGuard.js';
  * missions are played on the flat labelling stage (no 3D scene).
  */
 const LOADERS_3D = {
-  [GAME_TYPES.DECISION_MAKING]: () => import('../../components/missions3d/Decision3D.jsx'),
   [GAME_TYPES.IDENTIFICATION]: () => import('../../components/missions3d/Identification3D.jsx'),
   [GAME_TYPES.MATCHING]: () => import('../../components/missions3d/Matching3D.jsx'),
   [GAME_TYPES.STRATEGY_MANAGEMENT]: () => import('../../components/missions3d/Strategy3D.jsx'),
@@ -101,7 +99,8 @@ class Fallback2D extends Component {
 
 /** The 2D games are kept only for devices without WebGL (and the instructor's preview). */
 const GAMES = {
-  [GAME_TYPES.DECISION_MAKING]: DecisionGame,
+  // Each confirmed card is answered by the server: the page never has the points.
+  [GAME_TYPES.DECISION_MAKING]: ScenarioGame,
   [GAME_TYPES.IDENTIFICATION]: IdentificationGame,
   [GAME_TYPES.MATCHING]: MatchingGame,
   // Module 4: the drag-and-drop levels are played as labelling rounds, checked on the server.
@@ -353,9 +352,8 @@ function MissionPlayScreen() {
   const mission = played ? { ...data.mission, ...played } : data.mission;
   const mapPath = moduleMission?.path ?? `/student/modules/${module._id}`;
   const gameType = missionGameType(module, mission);
-  const scenarioGame = gameType === GAME_TYPES.DECISION_MAKING && module.moduleNumber === 1;
-  const Game = scenarioGame ? ScenarioGame : GAMES[gameType];
-  const use3D = Boolean(GAMES_3D[gameType]) && !scenarioGame;
+  const Game = GAMES[gameType];
+  const use3D = Boolean(GAMES_3D[gameType]);
   const intro = buildIntro({ gameType, mission, lesson, totalLevels, moduleMission, moduleNumber: module.moduleNumber });
   const autosaves = AUTOSAVE_GAMES.includes(gameType);
   const savedRun = autosaves && phase === 'intro' ? readRun(runKey) : null;
@@ -594,6 +592,7 @@ function MissionPlayScreen() {
                     seed={seed}
                     {...(autosaves ? { resume, autosave: { key: runKey, attemptId: runAttemptId } } : {})}
                     {...(gameType === GAME_TYPES.IPM_FARM ? { openTutorial } : {})}
+                    {...(gameType === GAME_TYPES.DECISION_MAKING ? { attempt: { id: runAttemptId }, onAttemptEnded: handleAttemptEnded } : {})}
                     {...(gameType === GAME_TYPES.PLANT_CLINIC || gameType === GAME_TYPES.PEST_ID ? { attempt: { id: runAttemptId }, openTutorial, onAttemptEnded: handleAttemptEnded } : {})}
                     {...(gameType === GAME_TYPES.PLANT_CLINIC ? {
                       // The level completes by itself and shows its own result panel (no second result screen):

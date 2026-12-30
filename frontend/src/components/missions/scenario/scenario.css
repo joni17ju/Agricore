@@ -623,3 +623,5 @@ img.sc-layer { object-fit: cover; object-position: center bottom; }
 }
 .sg.is-calm .ch.is-talking .ch__mouth-open { animation: ch-talk 260ms steps(1) infinite !important; }
 .sg.is-calm .ch.is-talking .ch__mouth-closed { animation: ch-talk-closed 260ms steps(1) infinite !important; }
+/* A card that could not be sent: shown on every screen size. */
+.sg-hand .sg-hand__help.is-error { display: block; width: max-content; max-width: min(92vw, 30rem); border-color: #b42318; color: #8a1c12; white-space: normal; text-align: center; }

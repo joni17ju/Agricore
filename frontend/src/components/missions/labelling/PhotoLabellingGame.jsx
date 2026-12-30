@@ -3,6 +3,7 @@ import { checkRound, dealCards, factsFor, hintFor, labellingRules, publicScenari
 import { ATTEMPT_ENDED_CODES, checkLabellingRound, hintLabellingRound } from '../../../services/missionService.js';
 import Icon from '../../common/Icon.jsx';
 import WeedSpecimen from '../../illustrations/WeedSpecimen.jsx';
+import { useEditMarks } from '../edit/editMode.js';
 import { useMissionSound } from '../sound/MissionSound.jsx';
 import LabelBoard from './LabelBoard.jsx';
 import { CartoonBackdrop, Celebration, IconStrip, RoundIntro, StageDialog, StarRow } from './LabelScreens.jsx';
@@ -88,9 +89,14 @@ const freshRound = (rules) => ({ placements: {}, last: null, marks: {}, facts: {
  * When every round has ended, the attempt is submitted on its own and the
  * level-complete panel shows the server's score with Next level / Finish
  * module, Retry level, See results and Back to module missions.
+ *
+ * mode="edit" is the mission content editor: the same screen, held at `at`
+ * ({ index, rounds, cards, facts }), with nothing running.
  */
-export default function PhotoLabellingGame({ mission, onComplete, seed, attempt = null, resume = null, autosave = null, onRetry = null, onShowResult = null, isRetrying = false }) {
+export default function PhotoLabellingGame({ mode = 'play', at = null, mission, onComplete, seed, attempt = null, resume = null, autosave = null, onRetry = null, onShowResult = null, isRetrying = false }) {
   const data = mission.scenarioData;
+  const editing = mode === 'edit';
+  const ed = useEditMarks();
   const sound = useMissionSound();
   const checker = useChecker({ data, attempt, seed });
   const { scenario, rules } = checker;
@@ -99,13 +105,13 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
   const saved = resume?.labelling && rounds.every((r) => resume.labelling.rounds?.[r.id]) ? resume.labelling : null;
   // The title and how-to-play are on the mission's intro screen (shared by every game): the game opens on the stage.
   const screen = 'play';
-  const [index, setIndex] = useState(Math.min(saved?.index ?? 0, Math.max(0, rounds.length - 1)));
-  const [state, setState] = useState(() => saved?.rounds ?? Object.fromEntries(rounds.map((r) => [r.id, freshRound(rules)])));
+  const [index, setIndex] = useState(at?.index ?? Math.min(saved?.index ?? 0, Math.max(0, rounds.length - 1)));
+  const [state, setState] = useState(() => at?.rounds ?? saved?.rounds ?? Object.fromEntries(rounds.map((r) => [r.id, freshRound(rules)])));
   const [selected, setSelected] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
   const [celebrate, setCelebrate] = useState(0);
-  const [showFacts, setShowFacts] = useState(false);
+  const [showFacts, setShowFacts] = useState(Boolean(at?.facts));
   // The level's end: { status: 'saving' | 'done' | 'error', result, error }.
   const [final, setFinal] = useState(null);
   // The attempt can no longer be used (for example the level was updated while it was open).
@@ -117,7 +123,7 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
 
   const round = rounds[index];
   const rs = state[round?.id] ?? freshRound(rules);
-  const cards = checker.cards[round?.id] ?? [];
+  const cards = (editing ? at.cards : checker.cards)[round?.id] ?? [];
   const finished = rs.solved || rs.revealed;
   const allFinished = rounds.every((r) => state[r.id]?.solved || state[r.id]?.revealed);
   const isLast = index >= rounds.length - 1;
@@ -180,8 +186,8 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
 
   // Every round has ended: the level is submitted by itself.
   useEffect(() => {
-    if (screen === 'play' && allFinished && !final && !submitted.current) submitLevel();
-  }, [screen, allFinished, final, submitLevel]);
+    if (!editing && screen === 'play' && allFinished && !final && !submitted.current) submitLevel();
+  }, [editing, screen, allFinished, final, submitLevel]);
 
   const check = async () => {
     if (busy || finished || rs.needsFix) return;
@@ -275,7 +281,7 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
   };
 
   const roundScore = scoreRound({ tries: rs.tries, hints: rs.hints, solved: rs.solved, correct: rs.correct, total: rs.total || round?.boxes.length });
-  const factList = round ? round.boxes.map((b, i) => ({ b, i, fact: rs.facts[b.id] ?? (rs.answers?.[b.id]?.fact), text: (rs.answers?.[b.id]?.text) ?? cards.find((c) => c.id === rs.placements[b.id])?.text })).filter((x) => x.fact) : [];
+  const factList = round ? round.boxes.map((b, i) => ({ b, i, fact: rs.facts[b.id] ?? (rs.answers?.[b.id]?.fact), text: (rs.answers?.[b.id]?.text) ?? cards.find((c) => c.id === rs.placements[b.id])?.text })).filter((x) => x.fact || editing) : [];
   const levelEnded = allFinished && isLast && finished;
 
   // The level-complete panel can sit below the fold on a phone: bring it into view.
@@ -376,12 +382,12 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
       {screen === 'play' && round && (
         <section className="lab-play" aria-labelledby="lab-round-title">
           <header className="lab-top">
-            <h3 id="lab-round-title" className="lab-top__title">{round.title}{round.subtitle ? <em> ({round.subtitle})</em> : null}</h3>
+            <h3 id="lab-round-title" className="lab-top__title"><span {...ed(`rounds.${round.id}.title`)}>{round.title}</span>{round.subtitle ? <em> ({round.subtitle})</em> : null}</h3>
             <div className="lab-top__chips">
               {!finished && <span className={`lab-chip ${rs.triesLeft === 1 ? 'is-low' : ''}`}>{rs.triesLeft} {rs.triesLeft === 1 ? 'try' : 'tries'} left</span>}
               <span className="lab-chip lab-chip--count" aria-label={rounds.length > 1 ? `Photo ${index + 1} of ${rounds.length}` : `Level ${mission.levelNumber}`}>{counter}</span>
             </div>
-            {round.intro && <RoundIntro key={round.id} text={round.intro} />}
+            {(round.intro || editing) && <RoundIntro key={round.id} text={round.intro} startOpen={Boolean(at?.intro)} mark={ed(`rounds.${round.id}.intro`)} />}
           </header>
 
           <LabelBoard
@@ -399,8 +405,8 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
             sound={sound}
             picture={art
               ? { node: <WeedSpecimen imageKey={art} />, aspect: 1, alt: `${round.title} specimen drawing` }
-              : round.width && round.height ? { src: round.image, width: round.width, height: round.height, aspect: round.width / round.height, alt: round.title } : null}
-            credit={round.credit || round.license ? { author: round.credit, licence: round.license } : null}
+              : round.width && round.height ? { src: round.image, small: round.imageSmall, width: round.width, height: round.height, aspect: round.width / round.height, alt: round.alt || round.title } : null}
+            credit={round.credit || round.license ? { author: round.credit, licence: round.license, licenceUrl: round.licenseUrl, source: round.source } : null}
             controls={controls}
             tools={<IconStrip sound={sound} full={full} />}
             trayContent={trayContent}
@@ -413,7 +419,7 @@ export default function PhotoLabellingGame({ mission, onComplete, seed, attempt 
                   <StageDialog title="Did you know?" onClose={() => setShowFacts(false)}>
                     <ul className="lab-facts">
                       {factList.map(({ b, i, fact, text }) => (
-                        <li key={b.id}><span className="lab-facts__num">{i + 1}</span><span><strong>{text}</strong>: {fact}</span></li>
+                        <li key={b.id}><span className="lab-facts__num">{i + 1}</span><span><strong>{text}</strong>: <span {...ed(`${b.edit}.fact`)}>{fact}</span></span></li>
                       ))}
                     </ul>
                   </StageDialog>

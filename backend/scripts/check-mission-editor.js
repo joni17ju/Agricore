@@ -414,6 +414,139 @@ const parts = {
     await tab.done();
   },
 
+  /** Label the plant: pins, labels, a card that is there two times, and what the student gets. */
+  async labels() {
+    const level = levelOf(4, 1);
+    await clean(level);
+    const tab = await openEditor(app.admin, level);
+    const first = (await api(app.admin, 'GET', `/missions/${level.id}/content`)).body;
+    const r = first.base.rounds[0];
+    const at = `rounds.${r.id}`;
+    const [one, two] = r.labels;
+    const pin = `[data-place="${at}.labels.${one.id}.pin"]`;
+    await showView(tab, 'Photo 1');
+    await (await stage(tab)).waitForSelector(pin, { timeout: 12000 });
+    await wait(500);
+    const now = async () => (await stage(tab)).$eval(pin, (e) => ({ x: parseFloat(e.style.left), y: parseFloat(e.style.top) }));
+    const was = await now();
+    const frame = await stage(tab);
+    const p = await placeOf(tab, frame, await frame.$(pin));
+    await tab.mouse.move(p.x, p.y); await tab.mouse.down(); await tab.mouse.move(p.x + 30, p.y + 20, { steps: 6 }); await tab.mouse.up();
+    await wait(400);
+    const moved = await now();
+    check(moved.x > was.x + 2 && moved.y > was.y + 2, `a pin moves with the mouse (${JSON.stringify(was)} to ${JSON.stringify(moved)})`);
+    const tip = await frame.evaluate((sel, box) => {
+      const q = document.querySelector(sel).getBoundingClientRect();
+      const l = document.querySelector(`[data-arrow="${box}"] line`);
+      const s = l.ownerSVGElement.getBoundingClientRect();
+      return Math.hypot(q.x + q.width / 2 - s.x - Number(l.getAttribute('x2')), q.y + q.height / 2 - s.y - Number(l.getAttribute('y2')));
+    }, pin, 'b1');
+    check(tip < 2, `the arrow follows the pin (${tip.toFixed(1)} px off)`);
+    await shot(tab, 'labels-pin');
+    await typeIn(tab, `${at}.labels.${one.id}.text`, two.text);
+    await wait(300);
+    if (!(await words(tab)).includes('Every card must be different')) await tab.click('.mce-fixes button');
+    check((await words(tab)).includes('Every card must be different'), 'two cards with the same words are something to fix');
+    await shot(tab, 'labels-same');
+    await typeIn(tab, `${at}.labels.${one.id}.text`, 'Test seed head');
+    await typeIn(tab, `${at}.intro`, 'A test description.');
+    check(await saved(tab), 'the draft is saved');
+    await press(tab, 'Publish'); await tab.waitForSelector('.modal__footer'); await press(tab, 'Publish', '.modal__footer');
+    check(await until(tab, () => document.body.innerText.includes('Published. New plays use this content.')), 'publish');
+    const got = (await api(app.students[1], 'GET', `/missions/${level.id}`)).body;
+    const box = got.scenarioData.rounds[0].boxes[0];
+    check(Math.abs(box.x - moved.x) < 0.2 && Math.abs(box.y - moved.y) < 0.2, 'the student gets the new place');
+    check(got.scenarioData.rounds[0].intro === 'A test description.', 'and the new description');
+    const text = JSON.stringify(got);
+    check(!text.includes('Test seed head') && !/"fact"|"labels"|"decoys"/.test(text), 'without the right labels or facts');
+    await clean(level);
+    await tab.done();
+  },
+
+  /** Decision game: another best card, then a student plays it: every card is answered by the server. */
+  async cards() {
+    const level = levelOf(1, 1);
+    await clean(level);
+    const tab = await openEditor(app.admin, level);
+    const first = (await api(app.admin, 'GET', `/missions/${level.id}/content`)).body;
+    const [s1, s2] = first.base.scenarios;
+    const top = (s) => s.choices.reduce((a, b) => (b.points > a.points ? b : a));
+    const next = s1.choices.find((c) => c.id !== top(s1).id);
+    await showView(tab, 'Situation 1');
+    await openField(tab, `scenarios.${s1.id}.@best`);
+    await tab.evaluate((k, n) => document.querySelectorAll(`[data-field="${k}"] .mce-option input`)[n].click(), `scenarios.${s1.id}.@best`, s1.choices.indexOf(next));
+    await wait(400);
+    const marked = await (await stage(tab)).$$eval('.is-edit-correct', (els) => els.map((e) => e.dataset.edit));
+    check(marked.length === 1 && marked[0].includes(next.id), `one card is marked as correct (${marked})`);
+    await shot(tab, 'cards-best');
+    await typeIn(tab, `scenarios.${s1.id}.choices.${next.id}.outcome`, 'Test feedback for this card.');
+    await typeIn(tab, `scenarios.${s1.id}.explanation`, 'Test reason.');
+    check(await until(await stage(tab), () => document.body.innerText.includes('Test reason.')), 'the feedback shows on the game screen');
+    check(await saved(tab), 'the draft is saved');
+    await press(tab, 'Publish'); await tab.waitForSelector('.modal__footer'); await press(tab, 'Publish', '.modal__footer');
+    check(await until(tab, () => document.body.innerText.includes('Published. New plays use this content.')), 'publish');
+    await tab.done();
+
+    const got = JSON.stringify((await api(app.students[0], 'GET', `/missions/${level.id}`)).body);
+    check(!/"points"|"outcome"|"explanation"|Test feedback/.test(got), 'the student gets no points and no feedback');
+    const play = await open(app.students[0], `/student/missions/${level.id}/play`);
+    await play.waitForSelector('.mi__start', { timeout: 15000 });
+    await play.evaluate(() => document.querySelector('.mi__start').click());
+    for (const [s, title] of [[s1, next.title], [s2, top(s2).title]]) {
+      for (let i = 0; i < 8 && !(await play.$('.sg--choose')); i += 1) { await play.evaluate(() => document.querySelector('.sg--dialogue .sg-next')?.click()); await wait(350); }
+      await play.evaluate((t) => [...document.querySelectorAll('.sg-hand .dc')].find((c) => c.getAttribute('aria-label').includes(t)).click(), title);
+      await play.waitForSelector('.sg-confirm', { timeout: 5000 });
+      await play.evaluate(() => document.querySelector('.sg-confirm').click());
+      const ok = await until(play, () => document.querySelector('.sg--outcome .sg-bubble.is-good .sg-why'));
+      check(ok, `${s.id}: the right card gets good feedback`);
+      if (s === s1) { check((await words(play)).includes('Test feedback for this card.') && (await words(play)).includes('Test reason.'), 'with the new texts'); await shot(play, 'cards-student'); }
+      await play.evaluate(() => document.querySelector('.sg-why .sg-next').click());
+      await wait(400);
+    }
+    await play.evaluate(() => [...document.querySelectorAll('.sg-final button')].at(-1).click());
+    check(await until(play, () => document.querySelector('.mission-result')?.innerText.includes('100%') && document.body.innerText.includes('Test reason.')), 'the result screen: 100% and the reasons');
+    await shot(play, 'cards-result');
+    await play.done();
+    await clean(level);
+  },
+
+  /** The farm: the name of a plot and the words of a control, in the editor and in the student's Guide. */
+  async farm() {
+    const level = levelOf(5, 1);
+    await clean(level);
+    const tab = await openEditor(app.admin, level);
+    const { base } = (await api(app.admin, 'GET', `/missions/${level.id}/content`)).body;
+    const plot = base.farm.plots[0];
+    await showView(tab, 'Farm map');
+    await typeIn(tab, `farm.plots.${plot.id}.name`, 'Test paddy');
+    check(await until(await stage(tab), () => document.querySelector('.ipm-plots')?.innerText.includes('Test paddy')), 'the plot has its new name on the game screen');
+    await showView(tab, 'Controls');
+    const key = await tab.$eval('[data-field^="farm.words.controls."]', (e) => e.dataset.field);
+    await typeIn(tab, key, 'Test words about this control.');
+    const inFrame = await (await stage(tab)).$eval(`[data-edit="${key}"]`, (e) => e.innerText);
+    check(inFrame === 'Test words about this control.', `the control has its new words (${inFrame})`);
+    await shot(tab, 'farm-words');
+    await showView(tab, 'Result screen');
+    check(await until(await stage(tab), () => Boolean(document.querySelector('.is-edit-selected[data-edit="explanation"]'))), 'the result screen opens at its text');
+    check(await saved(tab), 'the draft is saved');
+    await press(tab, 'Publish'); await tab.waitForSelector('.modal__footer'); await press(tab, 'Publish', '.modal__footer');
+    check(await until(tab, () => document.body.innerText.includes('Published. New plays use this content.')), 'publish');
+    await tab.done();
+    const play = await open(app.students[0], `/student/missions/${level.id}/play`);
+    await play.waitForSelector('.mi__start', { timeout: 15000 });
+    await play.evaluate(() => document.querySelector('.mi__start').click());
+    await play.waitForSelector('.ipm-plots', { timeout: 15000 });
+    check((await words(play)).includes('Test paddy'), 'the student sees the new name of the plot');
+    await wait(800);
+    await play.evaluate(() => { [...document.querySelectorAll('button')].find((b) => /^(Skip|Close)/i.test(b.innerText.trim()) && b.closest('[class*="coach"], [class*="tour"]'))?.click(); });
+    await wait(400);
+    await play.evaluate(() => document.querySelector('.ipm-tool--guide').click());
+    check(await until(play, () => [...document.querySelectorAll('.ipm-guide details')].some((d) => d.textContent.includes('Test words about this control.'))), 'and the new words in the Guide');
+    check(!(await play.$('[data-edit]')), 'the student page has no trace of the editor');
+    await play.done();
+    await clean(level);
+  },
+
   /** G11: the form on a phone, for a level of every module. */
   async phone() {
     for (const m of [...new Set(app.levels.map((l) => l.m))].sort()) {

@@ -69,13 +69,13 @@ function Window({ icon, palette }) {
 }
 
 /** The face of a decision card. */
-export function CardFace({ choice, palette, number }) {
+export function CardFace({ choice, palette, number, ed = () => undefined, at = '' }) {
   return (
     <div className="dc__face" style={{ '--frame': palette.frame }}>
       <span className="dc__num" aria-hidden="true">{number}</span>
       <Window icon={choice.icon} palette={palette} />
-      <div className="dc__tab"><span>{choice.title}</span></div>
-      <p className="dc__text">{choice.description}</p>
+      <div className="dc__tab"><span {...ed(`${at}.title`)}>{choice.title}</span></div>
+      <p className="dc__text"><span {...ed(`${at}.description`)}>{choice.description}</span></p>
     </div>
   );
 }

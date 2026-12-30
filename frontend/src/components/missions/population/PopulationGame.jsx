@@ -44,10 +44,11 @@ export function FieldSketch({ game }) {
  * `seed` is the server's seed for this attempt; the preview, which is never
  * submitted, makes its own.
  */
-export default function PopulationGame({ mission, module, onComplete, seed }) {
+export default function PopulationGame({ mission, module, onComplete, seed, mode = 'play' }) {
   const data = mission.scenarioData;
   const [ownSeed] = useState(previewSeed);
-  const [started, setStarted] = useState(false);
+  const editing = mode === 'edit';
+  const [started, setStarted] = useState(editing);
   const [finishing, setFinishing] = useState(false);
   const game = usePopulationGame({
     scenarioData: data,
@@ -58,7 +59,7 @@ export default function PopulationGame({ mission, module, onComplete, seed }) {
       onComplete(answers);
     },
   });
-  usePopulationKeys(game, started && !game.ended);
+  usePopulationKeys(game, !editing && started && !game.ended);
   const steps = howToPlay(data, game.params);
 
   return (

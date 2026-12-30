@@ -131,6 +131,31 @@ describe('Mission content on the server', () => {
     assert.equal((await attempts())[0].isPassed, true);
   });
 
+  test('the decision game: no points or feedback before a card is confirmed, and the first card counts', async () => {
+    const leaks = /"points"|"outcome"|"explanation"|isBest/;
+    const seen = await ok(ctx.call('GET', `/missions/${id}`, { token: fx.tokens.ana }));
+    assert.doesNotMatch(JSON.stringify(seen), leaks);
+    assert.equal(seen.scenarioData.scenarios[0].choices[0].description, S1.choices[0].description);
+    const { attemptId } = await start();
+    assert.doesNotMatch(JSON.stringify(await ok(ctx.call('GET', `/missionAttempts/${attemptId}/mission`, { token: fx.tokens.ana }))), leaks);
+    const decide = (scenarioId, choiceId, token = fx.tokens.ana) => ctx.call('POST', `/missionAttempts/${attemptId}/decide`, { token, body: { scenarioId, choiceId } });
+    const worst = S1.choices.reduce((a, b) => (b.points < a.points ? b : a));
+    const best = S1.choices.reduce((a, b) => (b.points > a.points ? b : a));
+    const first = await ok(decide(S1.id, worst.id));
+    assert.deepEqual([first.isBest, first.points, first.outcome, first.explanation, first.best], [false, worst.points, worst.outcome, S1.explanation, { id: best.id, title: best.title }]);
+    // Asking again with the best card changes nothing: not the answer, not the score.
+    assert.equal((await ok(decide(S1.id, best.id))).choiceId, worst.id);
+    assert.equal((await decide('nope', best.id)).status, 400);
+    assert.equal((await decide(S1.id, 'nope')).status, 400);
+    assert.equal((await decide('__proto__', best.id)).status, 400);
+    assert.equal((await decide(S1.id, best.id, fx.tokens.ben ?? fx.tokens.teachA)).status, 403);
+    const done = await submit(attemptId, choices(true));
+    assert.equal(done.breakdown.results[0].choiceId, worst.id);
+    assert.equal(done.score, Math.round((worst.points + 100) / 2));
+    assert.deepEqual(done.review[0], { scenarioId: S1.id, best: { id: best.id, title: best.title }, explanation: S1.explanation });
+    assert.equal((await decide(S1.id, best.id)).status, 409, 'nothing after the play is sent');
+  });
+
   test('two editors: the second save is told, nothing is lost', async () => {
     const mine = await ok(content('PUT', '/draft', { changes: [{ key: 'title', value: 'One' }], revision: 0 }));
     const theirs = await content('PUT', '/draft', { changes: [{ key: 'title', value: 'Two' }], revision: 0 }, fx.tokens.teachA);

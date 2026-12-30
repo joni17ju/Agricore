@@ -1,6 +1,7 @@
 import { PASSING_SCORE } from '../../../constants/rules.js';
 import Button from '../../common/Button.jsx';
 import Icon from '../../common/Icon.jsx';
+import { useEditMarks } from '../edit/editMode.js';
 import PopulationChart from './PopulationChart.jsx';
 import { SPEEDS } from './usePopulationGame.js';
 import './population.css';
@@ -106,9 +107,10 @@ function Harvest({ game, finishing }) {
 
 export default function PopulationPanel({ game, locked = false, finishing = false, goal, hint }) {
   const { params: p, state, message } = game;
+  const ed = useEditMarks();
   return (
     <div className="pop-panel">
-      {goal && <p className="m3d-panel__prompt">{goal}</p>}
+      {goal && <p className="m3d-panel__prompt" {...ed('goal')}>{goal}</p>}
       <PopulationStats game={game} />
       <ScoutCard game={game} />
       {message && !game.ended && (
@@ -122,7 +124,7 @@ export default function PopulationPanel({ game, locked = false, finishing = fals
         <Controls game={game} locked={locked} />
       )}
       <PopulationChart mode="live" days={p.days} et={p.et} eil={p.eil} unit={p.unit} day={state.day} estimates={game.scouts} sprays={game.sprays} />
-      {hint && !game.ended && <p className="m3d-hint"><Icon name="info" size={14} /> {hint} ET {p.et}, EIL {p.eil} {p.unit}.{p.spray.delayDays ? ` A spray takes ${p.spray.delayDays} days to work.` : ''}</p>}
+      {hint && !game.ended && <p className="m3d-hint"><Icon name="info" size={14} /> <span {...ed('hint')}>{hint}</span> ET {p.et}, EIL {p.eil} {p.unit}.{p.spray.delayDays ? ` A spray takes ${p.spray.delayDays} days to work.` : ''}</p>}
       {!game.ended && (
         <div className="pop-quit">
           <button type="button" className="link-button" onClick={game.quit} disabled={locked}>End the season now</button>

@@ -54,11 +54,18 @@
 .edit-place.is-bad .edit-place__name { background: var(--danger-strong); }
 .edit-place__size { position: absolute; right: 0; top: 50%; width: 48px; height: 48px; transform: translate(50%, -50%); display: grid; place-items: center; cursor: ew-resize; touch-action: none; }
 .edit-place__size::after { content: ''; width: 20px; height: 20px; border: 3px solid var(--green-900); border-radius: 50%; background: var(--gold-400, #ffd24d); }
+/* The layer over a photo that does not fill its own box. */
+.edit-places { position: absolute; z-index: 4; pointer-events: none; }
+/* A pin shows its number; its name only when it is in use. */
+.edit-place.is-pin:not(.is-on, :hover, :focus-visible) .edit-place__name { display: none; }
 .edit-place.is-pin { width: 48px; height: 48px; display: grid; place-items: center; }
-.edit-place__pin { display: grid; place-items: center; width: 32px; height: 32px; border: 3px solid var(--white); border-radius: 50%; background: var(--green-700); color: var(--white); box-shadow: 0 0 0 2px var(--green-900); }
+.edit-place__pin { display: grid; place-items: center; width: 32px; height: 32px; border: 3px solid var(--white); border-radius: 50%; background: var(--green-700); color: var(--white); font: 800 1rem/1 var(--font-sans, sans-serif); box-shadow: 0 0 0 2px var(--green-900); }
 .edit-place.is-pin.is-on .edit-place__pin { background: var(--gold-400, #ffd24d); color: var(--green-900); }
 .edit-place.is-pin.is-bad { box-shadow: none; }
 .edit-place.is-pin.is-bad .edit-place__pin { background: var(--danger-strong); color: var(--white); }
 .edit-place.is-pin .edit-place__name { top: calc(100% - 4px); }
 .edit-place.is-pin .edit-place__name.is-above { top: auto; bottom: calc(100% - 4px); }
 .is-edit-stage [data-edit].is-edit-correct { position: relative; }
+/* On a decision card the badge sits over the picture, so the title stays readable. */
+.is-edit-stage .dc__tab [data-edit].is-edit-correct { position: static; }
+.is-edit-stage .dc__tab [data-edit].is-edit-correct::after { top: auto; bottom: calc(100% + 4px); right: 0; letter-spacing: 0; text-transform: none; white-space: nowrap; }

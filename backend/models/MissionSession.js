@@ -58,6 +58,8 @@ const missionSessionSchema = new Schema(
      * The attempt is scored from this record, not from the browser.
      */
     labelling: { type: Schema.Types.Mixed, default: undefined },
+    /** Decision game only: the first card confirmed in each situation ({ picks: { scenarioId: choiceId } }). The play is scored from it. */
+    decision: { type: Schema.Types.Mixed, default: undefined },
     /** Plant Clinic only: the tool uses, plants examined and hints of this play (utils/plantClinic.js). */
     clinic: { type: Schema.Types.Mixed, default: undefined },
     /** Pest Identification only: the clues unlocked, each specimen's checks, and the hints of this play (utils/pestId.js). */

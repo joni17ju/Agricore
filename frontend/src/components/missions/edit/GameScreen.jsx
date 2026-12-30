@@ -13,9 +13,15 @@ import '../mission-fit.css';
 
 /** The screens of each game in edit mode. A game without one here is edited with the form only. */
 const SCREENS = {
+  'decision-making': lazy(() => import('./screens/DecisionScreen.jsx')),
+  'population-sim': lazy(() => import('./screens/SprayScreen.jsx')),
   'plant-clinic': lazy(() => import('./screens/ClinicScreen.jsx')),
   'pest-identification': lazy(() => import('./screens/PestScreen.jsx')),
+  'photo-labelling': lazy(() => import('./screens/LabelScreen.jsx')),
+  'ipm-farm': lazy(() => import('./screens/FarmScreen.jsx')),
 };
+
+const ResultScreen = lazy(() => import('./screens/ResultScreen.jsx'));
 
 export const hasScreen = (gameType, view) => view === 'intro' || Boolean(SCREENS[gameType]);
 
@@ -52,7 +58,9 @@ function IntroScreen({ level, data, maxXP }) {
 export default function GameScreen({ level, data, maxXP, view, state }) {
   if (view === 'intro') return <MissionFrame gameType={level.gameType} level={level}><IntroScreen level={level} data={data} maxXP={maxXP} /></MissionFrame>;
   const Screen = SCREENS[level.gameType];
+  const onResult = view === 'result';
   const mission = { _id: level.missionId, levelNumber: level.position, maxXP, gameType: level.gameType, scenarioData: data };
+  if (onResult) return <MissionFrame gameType={level.gameType} level={level}><ResultScreen mission={mission} module={level.module} /></MissionFrame>;
   return (
     <MissionFrame gameType={level.gameType} level={level} playing>
       <Screen mission={mission} module={level.module} totalLevels={level.levels.length} view={view} state={state} />

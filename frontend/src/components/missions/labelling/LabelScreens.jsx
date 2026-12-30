@@ -91,11 +91,11 @@ export function Celebration({ text = 'Well done!' }) {
  * laptops and tablets; on phones a "Read more" button that opens the same card
  * over the stage, so the picture keeps its place. Escape or "Show less" closes it.
  */
-export function RoundIntro({ text }) {
+export function RoundIntro({ text, startOpen = false, mark }) {
   const compact = useCompactLayout();
   const short = useShortLandscape();
   const id = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const folded = compact || short;
   useEffect(() => {
     if (!open) return undefined;
@@ -103,11 +103,11 @@ export function RoundIntro({ text }) {
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
   }, [open]);
-  if (!folded) return <p className="lab-top__intro"><Icon name="info" size={16} /> <span>{text}</span></p>;
+  if (!folded) return <p className="lab-top__intro"><Icon name="info" size={16} /> <span {...mark}>{text}</span></p>;
   return (
     <>
       <button type="button" className="lab-top__more" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>{open ? 'Show less' : 'Read more'}</button>
-      {open && <p id={id} className="lab-top__intro is-over"><Icon name="info" size={18} /> <span>{text}</span></p>}
+      {open && <p id={id} className="lab-top__intro is-over"><Icon name="info" size={18} /> <span {...mark}>{text}</span></p>}
     </>
   );
 }

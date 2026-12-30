@@ -129,6 +129,7 @@ function decisionFields(data) {
       options: arr(s.choices).map((c, i) => ({ value: c.id, label: `Card ${i + 1}: ${str(c.title) || 'no title yet'}` })),
       state: { phase: 'choose' },
       help: 'The points of the cards stay the same. The best card gets the full points.',
+      mark: (id) => `${p}.choices.${id}.title`,
       get: (d) => bestCard(valueAt(d, p))?.id ?? null,
       set: (d, id) => {
         const scene = valueAt(d, p);
@@ -539,7 +540,7 @@ function labellingFields(data) {
     const p = `rounds.${r.id}`;
     out.push(
       text(v, `${p}.title`, 'Title of the photo', 60),
-      long(v, `${p}.intro`, 'Description', 300, { required: false }),
+      long(v, `${p}.intro`, 'Description', 300, { required: false, state: { intro: true } }),
       field('photo', v, `${p}.photo`, 'Photo', {
         help: 'After you change the photo, drag every pin to its part.',
         get: (d) => {
@@ -566,7 +567,7 @@ function labellingFields(data) {
       const q = `${p}.labels.${l.id}`;
       out.push(
         field('pin', v, `${q}.pin`, `Pin ${i + 1}: place on the photo`, {
-          photo: `${p}.photo`, name: `Pin ${i + 1}`,
+          photo: `${p}.photo`, name: `Pin ${i + 1}`, number: i + 1,
           get: (d) => {
             const x = valueAt(d, q);
             return x ? { x: num(x.x, 50), y: num(x.y, 50) } : null;
@@ -614,7 +615,6 @@ export const FARM_PEST_NAMES = Object.freeze({
 
 function farmFields(data) {
   const out = [...common(),
-    long('intro', 'hint', 'Hint', 300),
     long('result', 'explanation', 'Why it matters (shown after the season)', 1000),
   ];
   arr(data?.farm?.plots).forEach((p, i) => out.push(text('map', `farm.plots.${p.id}.name`, `Plot ${i + 1}: name`, 24, { state: { plot: p.id } })));

@@ -3,6 +3,7 @@ import { CROPS, PESTS, SCOUT_COST, TOOLS } from '../../../utils/ipmFarm.js';
 import { useAuth } from '../../../context/AuthContext.jsx';
 import Button from '../../common/Button.jsx';
 import Icon from '../../common/Icon.jsx';
+import { useEditMarks } from '../edit/editMode.js';
 import { useMissionSound } from '../sound/MissionSound.jsx';
 import CoachTour from './CoachTour.jsx';
 import FarmMap, { MapKeyList } from './FarmMap.jsx';
@@ -235,9 +236,14 @@ function Chips({ game, open, setOpen, pests }) {
  * `seed` is the server's seed for this attempt; the instructor's preview,
  * which is never submitted, makes its own. `resume` (a saved log and day)
  * continues a run after a refresh; `autosave` says where to keep it.
+ *
+ * mode="edit" is the mission content editor: day 1, held still, with `at`
+ * ({ guide: 'controls' or 'pests' }) saying which part of the Guide is open.
  */
-export default function IpmFarmGame({ mission, onComplete, seed, resume = null, autosave = null, openTutorial = false }) {
+export default function IpmFarmGame({ mode = 'play', at = null, mission, onComplete, seed, resume = null, autosave = null, openTutorial = false }) {
   const data = mission.scenarioData;
+  const editing = mode === 'edit';
+  const ed = useEditMarks();
   const level = mission.levelNumber ?? 1;
   const { user } = useAuth();
   const userId = user?._id ?? 'guest';
@@ -252,8 +258,8 @@ export default function IpmFarmGame({ mission, onComplete, seed, resume = null, 
   const [mapView] = useState(createMapView);
   const [tool, setTool] = useState(null);
   const [plotId, setPlotId] = useState(null);
-  const [panelOpen, setPanelOpen] = useState(false);
-  const [tab, setTab] = useState('options');
+  const [panelOpen, setPanelOpen] = useState(Boolean(at?.guide));
+  const [tab, setTab] = useState(at?.guide ? 'guide' : 'options');
   const [tour, setTour] = useState(null);
   const [statsOpen, setStatsOpen] = useState(false);
   const [hint, setHint] = useState(null);
@@ -350,7 +356,7 @@ export default function IpmFarmGame({ mission, onComplete, seed, resume = null, 
    */
   const opened = useRef(false);
   useEffect(() => {
-    if (opened.current) return;
+    if (opened.current || editing) return;
     opened.current = true;
     if (openTutorial) {
       startTour('full');
@@ -361,7 +367,7 @@ export default function IpmFarmGame({ mission, onComplete, seed, resume = null, 
     if (level === 1 && !seen.full) startTour('full');
     else if (level > 1 && !seen.levels.includes(level)) startTour('new');
     else if (p.seasonPlan) openPanel('plan', null);
-  }, [openTutorial, resume, userId, level, p.seasonPlan, startTour, openPanel]);
+  }, [editing, openTutorial, resume, userId, level, p.seasonPlan, startTour, openPanel]);
 
   const showHint = () => {
     const r = game.act({ action: 'hint' });
@@ -389,7 +395,7 @@ export default function IpmFarmGame({ mission, onComplete, seed, resume = null, 
 
   // Keyboard: 1–6 tools, Space pause/play, N next day, H hint, G guide, Escape closes the panel (off during the tour).
   useEffect(() => {
-    if (!started || tour) return undefined;
+    if (!started || tour || editing) return undefined;
     const onKey = (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       const tag = e.target?.tagName;
@@ -465,6 +471,8 @@ export default function IpmFarmGame({ mission, onComplete, seed, resume = null, 
         )}
         <FarmPanel
           game={game}
+          data={data}
+          guideOnly={at?.guide ?? null}
           open={panelOpen}
           tab={tab}
           setTab={setTab}
@@ -474,7 +482,7 @@ export default function IpmFarmGame({ mission, onComplete, seed, resume = null, 
           onApply={apply}
           onSelectPlot={(id) => setPlotId(id)}
           onClose={() => setPanelOpen(false)}
-          quietFocus={Boolean(tour)}
+          quietFocus={Boolean(tour) || editing}
         />
       </aside>
 
@@ -484,7 +492,7 @@ export default function IpmFarmGame({ mission, onComplete, seed, resume = null, 
           const stale = s.day - live.lastScout > 7;
           return (
             <button key={def.id} type="button" className={`ipm-plotchip ${plotId === def.id ? 'is-on' : ''}`} onClick={() => pick(def.id)}>
-              <strong>{def.name}</strong>
+              <strong {...ed(`farm.plots.${def.id}.name`)}>{def.name}</strong>
               <span><span aria-label={`Crop health ${Math.round(live.health * 100)}%`}>{Math.round(live.health * 100)}%</span> · <span className={stale ? 'is-warn' : ''}>{live.lastScout < 0 ? 'not scouted' : `day ${live.lastScout + 1}`}</span></span>
             </button>
           );

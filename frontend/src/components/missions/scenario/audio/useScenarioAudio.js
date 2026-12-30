@@ -25,9 +25,10 @@ function readSettings(userId) {
  * the mission's single global mute and volume (the header speaker), with the
  * student's own layer volumes and voice options (saved on this device).
  * Nothing plays before the first tap or key; everything pauses while the tab
- * is hidden and stops when the student leaves.
+ * is hidden and stops when the student leaves. `off`: no sound at all (the
+ * mission content editor).
  */
-export function useScenarioAudio() {
+export function useScenarioAudio({ off = false } = {}) {
   const { user } = useAuth();
   const userId = user?._id ?? 'guest';
   const global = useMissionSound();
@@ -52,6 +53,7 @@ export function useScenarioAudio() {
       setAudio(createAudioManager(DEV_OPTIONS));
       return undefined;
     }
+    if (off) return undefined;
     const unlock = () => {
       if (audio.unlock()) setUnlocked(true);
     };
@@ -70,7 +72,7 @@ export function useScenarioAudio() {
       window.removeEventListener('pagehide', audio.suspend);
       audio.close();
     };
-  }, [audio]);
+  }, [audio, off]);
 
   const update = useCallback((patch) => {
     setSettings((s) => {

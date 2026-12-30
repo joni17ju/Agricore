@@ -8,6 +8,7 @@ import { ProgressBar, ProgressRing } from '../common/Progress.jsx';
 import BadgeTile from '../student/BadgeTile.jsx';
 import { NextStepActions } from '../student/LessonNextStep.jsx';
 import { missionGameType } from '../../constants/gameTypes.js';
+import { useEditMarks } from './edit/editMode.js';
 import { describeFeedback } from './missionFeedback.js';
 import PopulationSeason from './population/PopulationSeason.jsx';
 import IpmSeasonReport from './ipmfarm/IpmSeasonReport.jsx';
@@ -49,6 +50,7 @@ function SpeedSplit({ timer, isPassed, xpEarned }) {
 export default function MissionResult({ result, answers, mission, module, onRetry, isRetrying = false }) {
   const { isPassed, score, xpEarned, totalXP, level, leveledUp, newBadges, unlockedLessons, unlockedModule, moduleCleared, rankBefore, rankAfter } = result;
   const sound = useMissionSound();
+  const ed = useEditMarks();
 
   // The server's verdict: a fanfare for a pass (70% or more), a soft try-again tone otherwise,
   // then a sparkle for each newly earned badge.
@@ -60,7 +62,7 @@ export default function MissionResult({ result, answers, mission, module, onRetr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result]);
   const gameType = missionGameType(module, mission);
-  const feedback = describeFeedback({ gameType, scenarioData: mission.scenarioData, breakdown: result.breakdown, answers });
+  const feedback = describeFeedback({ gameType, scenarioData: mission.scenarioData, breakdown: result.breakdown, answers, review: result.review });
   const next = nextStepLink(result.nextStep);
   // Passed: the same next step as the end of the lesson (next level, topic or module).
   const lessonNext = isPassed ? result.lessonNext : null;
@@ -174,7 +176,7 @@ export default function MissionResult({ result, answers, mission, module, onRetr
               <span className="feedback-list__icon"><Icon name={line.ok ? 'check' : 'x'} size={14} strokeWidth={2.6} /></span>
               <div>
                 <strong>{line.title}</strong>
-                {line.detail && <p>{line.detail}</p>}
+                {line.detail && <p {...ed(line.edit)}>{line.detail}</p>}
               </div>
             </li>
           ))}
