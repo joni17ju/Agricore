@@ -11,7 +11,7 @@ const CONTENT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../.
 
 /** stageSel: the work area. panelSel: what counts as a side panel beside it. sheetSel: layers that work like a dialog. popSel: lists that open over the game. */
 export const GAMES = {
-  1: { stageSel: '.sg, .pop', panelSel: '.sg-audio__panel, .pop-panel', popSel: '.sg-audio__panel, .sg-hand, .sg-pick' },
+  1: { stageSel: '.sg, .pop-game__field, .m3d__stage', panelSel: '.sg-audio__panel, .pop-panel', popSel: '.sg-audio__panel, .sg-hand, .sg-pick' },
   2: { stageSel: '.pc-stage', panelSel: '.pc-pane, .pcp, .pc-drawer', sheetSel: '.pcp, .pc-sheet' },
   3: { stageSel: '.pid-stagebox', panelSel: '.pid-side [data-sec], .pid-sheet', sheetSel: '.pid-sheet, .pid-start-wrap' },
   4: { stageSel: '.lab-photo', panelSel: '.lab-side, .lab-dialog', popSel: '.lab-top__intro.is-over' },
@@ -74,9 +74,25 @@ const ending = async ({ tab, check, wait, has, text }) => {
   await check('level end, end of the page', { reading: true });
 };
 
+/* ── Module 1, Spray or Wait: the field, its buttons and the end of the season. ── */
+async function season(ctx) {
+  const { check, text, wait } = ctx;
+  await text(/^pause/);
+  await check('the field', { newStage: true });
+  if (await text(/^hide this tip/)) await check('without the tip');
+  for (const [name, re] of [['after scouting', /^scout/], ['after a spray', /^spray/], ['after a day', /^wait a day/]]) if (await text(re, 'button', 600)) await check(name, { keepStage: true });
+  await text(/^end the season now/, 'button', 800);
+  await check('harvest', { keepStage: true });
+  await text(/^see the result/, 'button', 500);
+  await wait(300);
+  await ending(ctx);
+}
+
 /* ── Module 1: scenes, bubbles, decision cards. ── */
 async function scenes(ctx) {
   const { check, press, text, has, tab, wait } = ctx;
+  await tab.waitForSelector('.sg, .pop-panel', { timeout: 15000 });
+  if (await has('.pop-panel')) return season(ctx);
   await check('scene', { newStage: true });
   if (await press('.sg-audio button')) { await check('sound settings', { keepStage: true }); await press('.sg-audio button'); }
   const seen = new Set();

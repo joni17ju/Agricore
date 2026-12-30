@@ -8,7 +8,7 @@ const MIN_R = 1.5;
 const MAX_R = 30;
 
 /** One circle (spot) or pin on the photo. Drag it; a circle also has a handle for its size. Arrow keys move it, + and - change the size. */
-function Place({ field, value, isSelected, isQuiet, problem, onSelect, onSave }) {
+function Place({ field, value, isSelected, problem, onSelect, onSave }) {
   const [live, setLive] = useState(null); // while it is dragged
   const drag = useRef(null);
   const el = useRef(null);
@@ -60,7 +60,7 @@ function Place({ field, value, isSelected, isQuiet, problem, onSelect, onSave })
   };
   return (
     <span
-      ref={el} className={`edit-place is-${field.kind} ${isSelected ? 'is-on' : ''} ${isQuiet ? 'is-quiet' : ''} ${problem ? 'is-bad' : ''}`} data-edit-tool data-place={field.key}
+      ref={el} className={`edit-place is-${field.kind} ${isSelected ? 'is-on' : ''} ${problem ? 'is-bad' : ''}`} data-edit-tool data-place={field.key}
       style={{ left: `${at.x}%`, top: `${at.y}%`, ...(isSpot ? { width: `${at.r * 2}%` } : {}) }}
       role="button" tabIndex={0} aria-pressed={isSelected}
       aria-label={`${field.name ?? field.label}. ${isSpot ? 'Drag to move. Arrow keys move the circle, plus and minus change its size.' : 'Drag to move, or use the arrow keys.'}${problem ? ` ${problem}` : ''}`}
@@ -84,10 +84,9 @@ export default function PlaceLayer({ photo, kind }) {
   if (!edit) return null;
   const list = [...edit.fields.values()].filter((f) => f.kind === kind && f.photo === photo);
   // With one selected, the names of the others would cover it: they show on hover.
-  const quiet = list.some((f) => f.key === edit.selected);
   return list.map((f) => {
     const value = f.get(edit.data);
     if (!value) return null;
-    return <Place key={f.key} field={f} value={value} isSelected={edit.selected === f.key} isQuiet={quiet && edit.selected !== f.key} problem={edit.problems?.get(f.key) ?? ''} onSelect={edit.onSelect} onSave={edit.onSave} />;
+    return <Place key={f.key} field={f} value={value} isSelected={edit.selected === f.key} problem={edit.problems?.get(f.key) ?? ''} onSelect={edit.onSelect} onSave={edit.onSave} />;
   });
 }

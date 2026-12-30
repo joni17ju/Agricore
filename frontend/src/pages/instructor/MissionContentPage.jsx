@@ -116,7 +116,13 @@ export default function MissionContentPage() {
   const fields = useMemo(() => new Map(content.fields.map((f) => [f.key, f])), [content]);
   const keys = useMemo(() => new Set(fields.keys()), [fields]);
   const inView = useMemo(() => content.fields.filter((f) => f.view === view), [content, view]);
-  const problemOf = useMemo(() => new Map([...problems].reverse().map((p) => [p.key, p.message.replace(/^[^:]*: /, '')])), [problems]);
+  // Under the field itself: without the name of the screen and of the field.
+  const problemOf = useMemo(() => new Map([...problems].reverse().map((p) => {
+    const text = p.message.replace(/^[^:]*: /, '');
+    const name = `${fields.get(p.key)?.label}: `;
+    const own = text.startsWith(name) ? text.slice(name.length) : text;
+    return [p.key, own.charAt(0).toUpperCase() + own.slice(1)];
+  })), [problems, fields]);
   const field = selected ? fields.get(selected) : null;
   // The options that are right now, marked on the game screen.
   const correct = useMemo(() => new Set(content.fields.filter((f) => f.kind === 'answer' && f.mark).flatMap((f) => [f.mark(f.get(data))])), [content, data]);

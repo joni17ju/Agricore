@@ -3,7 +3,7 @@
    density chart, the controls and the simple (2D) view.
    ───────────────────────────────────────────────────────────── */
 
-.pop-panel { display: flex; flex-direction: column; gap: var(--space-3); }
+.pop-panel { container: pop / inline-size; display: flex; flex-direction: column; gap: var(--space-3); }
 
 .pop-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; }
 .pop-stats > div { padding: 6px 8px; border-radius: var(--radius-md); background: var(--paper); border: 1px solid var(--paper-rule); min-width: 0; }
@@ -26,7 +26,7 @@
 .pop-message { animation: fade-in 240ms ease both; }
 
 /* Chart */
-.pop-chart { margin: 0; }
+.pop-chart { container: chart / inline-size; margin: 0; }
 .pop-chart svg { display: block; width: 100%; height: auto; max-height: 230px; }
 .pop-chart__zone.is-safe { fill: #eaf5e4; }
 .pop-chart__zone.is-act { fill: #fff2cf; }
@@ -102,6 +102,13 @@
 
 @media (max-width: 420px) {
   .pop-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* A narrow panel (phones, also sideways): two boxes in a row. A narrow chart is drawn smaller, so its words are larger. */
+@container pop (max-width: 339px) {
+  .pop-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container chart (max-width: 339px) {
+  .pop-chart__label, .pop-chart__tag, .pop-chart__spray text { font-size: 1.0625rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pop-message, .pop-harvest { animation: none; }

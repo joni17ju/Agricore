@@ -171,3 +171,4 @@
 .mce-term__check input { flex: none; width: 20px; height: 20px; }
 .mce-term__buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .mce-term__buttons .button, .mce-term__open { min-height: 44px; }
+@media (max-width: 600px) { .mce-fixes__head { flex-wrap: nowrap; } .mce-fixes__head > strong { flex: none; } .mce-fixes__head > span { min-width: 0; } .mce-fixes__head > svg { flex: none; } }

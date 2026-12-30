@@ -3,7 +3,8 @@
  *
  *   - golden plays: every built-in level shows and scores exactly as before
  *     the editor existed (test/fixtures/missionGolden.json was recorded with
- *     the code of commit a736000);
+ *     the code of commit a736000; since the decide route the student data of
+ *     the four decision levels no longer holds points or feedback);
  *   - which fields can be edited, and that every rule of a game is locked;
  *   - text, photo, circle, pin, answer and XP checks;
  *   - what must be true before a level is published, per mission.

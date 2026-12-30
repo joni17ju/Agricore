@@ -63,12 +63,14 @@ Fixed counts: 2 situations in a level, 3 cards in a situation.
 | `scenarios.ID.prompt`* | long | 600 |
 | `scenarios.ID.dataVisual.value`*, `.label`*, `.trend`* | text, text, choice | 24, 40 |
 | `scenarios.ID.explanation`* (the "Why?" text) | long | 600 |
-| `scenarios.ID.choices.ID.title`*, `.description`*, `.outcome`* (feedback) | text, long, long | 80, 200, 400 |
+| `scenarios.ID.choices.ID.title`*, `.description`*, `.outcome`* (feedback) | text, long, long | 60, 160, 300 |
 | `scenarios.ID.@best`* | answer | one of the 3 cards |
 
 Locked: the number of situations and cards, the points of each card (100 for the best card and the fixed lower steps), the drawn scenes, the characters, the card pictures.
 
 There is no photo in this game. The scenes are drawings made in code, so the scene is locked.
+
+**Answers stay on the server.** A student gets the cards without points, feedback or the "Why?" text. When a card is confirmed, the page asks `POST /api/missionAttempts/:attemptId/decide`. The server keeps the first card of each situation and answers with its result. Scoring uses the kept cards.
 
 ### Module 1, level 4: "Spray or Wait"
 
@@ -86,20 +88,20 @@ Fixed counts: 4 plants, 2 or 3 clients, 5 diseases to choose from, 6 or 7 sympto
 | Field | Type | Limit |
 | --- | --- | --- |
 | `title`*, `instructions` | text, long | 160, 600 |
-| `plants.ID.tag`* (name) | text | 40 |
+| `plants.ID.tag`* (name) | text | 24 |
 | `plants.ID.crop`* | choice | the crop list |
 | `plants.ID.photos.plant`* (cut-out), `.leaf`*, `.stem`* | photo | |
-| `plants.ID.tools.scope`*, `.stem.text`*, `.microscope.text`*, `.notes`* (where the plant has the clue) | long | 400 |
+| `plants.ID.tools.scope`*, `.stem.text`*, `.microscope.text`*, `.notes`* (where the plant has the clue) | long | 300 |
 | `plants.ID.diagnosis.disease`*, `.cause`* | answer | one of the 5 diseases, one of the 6 causes |
 | `plants.ID.diagnosis.symptoms`* | answers | from the symptom list of the level |
-| `plants.ID.diagnosis.pathogen`, `.why`*, `.tip`, `.lookFor` | long | 400 |
-| `requests.ID.from`*, `.role`*, `.avatar`* | text, text, choice | 30, 60 |
-| `requests.ID.text`* (message), `.history` (field history) | long | 400 |
+| `plants.ID.diagnosis.pathogen`, `.why`*, `.tip`, `.lookFor` | text, long, long, long | 120, 400, 300, 300 |
+| `requests.ID.from`*, `.role`*, `.avatar`* | text, text, choice | 24, 50 |
+| `requests.ID.text`* (message), `.history` (field history) | long | 260, 240 |
 | `requests.ID.@plant`* (the client's plant) | answer | one of the 4 plants |
 | `requests.ID.requestMatch.symptoms`* (what the client describes) | answers | from the symptom list |
 | `symptomOptions.N`*, `diseaseOptions.N`* | choice | from the approved terms |
 
-The approved terms are the symptoms and diseases already used in the Module 2 levels, plus terms an admin adds (new collection `missionterms`). An instructor only picks from the list.
+The approved terms are the symptoms and diseases already used in the Module 2 levels, plus terms an admin adds (new collection `missionterms`). An instructor only picks from the list. The admin has "Add a new disease to the list" and "Add a new symptom to the list" under a choice.
 
 Locked: which plants are sick and which are healthy (a healthy plant has no clue slots), the tools, the microscope uses, the circles used by the old drawn leaves, hints and penalties.
 
@@ -109,22 +111,22 @@ Fixed counts: 3 specimens, 5 to 7 parts on each, the questions of the key and th
 
 | Field | Type | Limit |
 | --- | --- | --- |
-| `title`*, `topic`*, `instructions` | text, text, long | 160, 120, 600 |
+| `title`*, `topic`*, `instructions` | text, text, long | 160, 80, 600 |
 | `specimens.ID.photo`* | photo | |
-| `specimens.ID.features.ID.title`*, `.text`* (part name and fact) | text, long | 60, 300 |
+| `specimens.ID.features.ID.title`*, `.text`* (part name and fact) | text, long | 40, 200 |
 | `specimens.ID.features.ID.hotspot`* (parts shown on the photo) | spot | radius 1 to 30 |
 | `specimens.ID.answer.kind`* | answer | one of the results of the key |
 | `specimens.ID.answer.species`* | answer | one of its name cards |
 | `specimens.ID.speciesChoices.N`* | choice | from the pest names of the level |
-| `specimens.ID.why`*, `.tip` | long | 400 |
-| `specimens.ID.dex.common`*, `.scientific`, other card lines | text or long | 300 |
-| `key.nodes.ID.q`*, `.options.ID.label`*, `.options.ID.whyNot`* | text, text, long | 160, 120, 300 |
-| `key.results.ID.label`*, `.note`; `key.note` | text | 120 |
-| `speciesOptions.ID.label`*, `.note` | text | 80, 160 |
-| `defense.intro`, `defense.pests.ID.label`*, `.how`* | long | 300 |
+| `specimens.ID.why`*, `.tip` | long | 300, 240 |
+| `specimens.ID.dex.common`*, `.scientific`, `.order`, other card lines | text or long | 50, 60, 60, 160 |
+| `key.nodes.ID.q`*, `.options.ID.label`*, `.options.ID.whyNot`* | text, text, long | 110, 80, 200 |
+| `key.results.ID.label`*, `.note`; `key.note`* | text | 80, 60, 90 |
+| `speciesOptions.ID.label`*, `.note` | text | 50, 110 |
+| `defense.intro`*, `defense.pests.ID.label`*, `.how`* (also `defense.tray.ID.how`*) | long, text, long | 200, 40, 200 |
 | `defense.pests.ID.photo`*, `defense.tray.ID.photo`* | photo | |
 | `defense.pests.ID.accept`* (right cards) | answers | from the tray |
-| `defense.tray.ID.label`*, `.whyNot`* | text, long | 60, 300 |
+| `defense.tray.ID.label`*, `.whyNot`* | text, long | 40, 200 |
 
 "Exactly one option is correct": for a specimen, the right option of each question is worked out from its answer in the key. One result has one path, so there is always exactly one right option.
 
@@ -137,7 +139,7 @@ Fixed counts: the photos of a level, the pins on each photo, the extra (wrong) c
 | Field | Type | Limit |
 | --- | --- | --- |
 | `title`*, `instructions` | text, long | 160, 600 |
-| `rounds.ID.title`*, `.intro` (description) | text, long | 160, 600 |
+| `rounds.ID.title`*, `.intro` (description) | text, long | 60, 300 |
 | `rounds.ID.photo`* (`image`, `width`, `height`, `credit`, `license`, `alt`) | photo | |
 | `rounds.ID.labels.ID.text`* | text | 40 |
 | `rounds.ID.labels.ID.fact` | long | 240 |
@@ -153,12 +155,12 @@ Locked: the number of pins and cards, tries and hints of a photo.
 
 | Field | Type | Limit |
 | --- | --- | --- |
-| `title`*, `instructions`, `hint`*, `explanation`* | text or long | 160, 600, 400, 1000 |
-| `farm.plots.ID.name`* | text | 40 |
-| `farm.words.controls.ID.does`*, `.goodFor`*, `.watch`* for each control and spray of the level | long | 160 |
-| `farm.words.pests.ID.what`*, `.eats`*, `.signs`* for each pest of the level | long | 200 |
+| `title`*, `instructions`, `explanation`* | text or long | 160, 600, 1000 |
+| `farm.plots.ID.name`* | text | 24 |
+| `farm.words.controls.ID.does`*, `.goodFor`*, `.watch`* for each control and spray of the level | long | 130, 110, 110 |
+| `farm.words.pests.ID.what`*, `.eats`*, `.signs`* for each pest of the level | long | 130, 110, 150 |
 
-The words of controls and pests come from one shared file (`utils/ipmFarmText.js`). A level may hold its own words on top, in `farm.words`.
+The words of controls and pests come from one shared file (`utils/ipmFarmText.js`). A level may hold its own words on top, in `farm.words`. They show in the Guide, the Control Options, the Scouting Report and the Season Plan. The level's old `hint` text is not shown anywhere in the game, so it is not in the editor.
 
 Locked: weeks, budget, tools, the control list, prices, weather, pests and counts, goals and challenges. The pictures are pixel art drawn by code, so they are locked too.
 
@@ -166,7 +168,7 @@ Locked: weeks, budget, tools, the control list, prices, weather, pests and count
 
 - Every mission: required fields are filled, limits are kept, the XP reward is a whole number in the range, every new picture has a description and is at least 800 px.
 - Plant Clinic: each client's description fits exactly one plant on the shelf, and that is the answer. The 4 plants are 4 different crops. Terms come from the approved list and are not repeated. The answers are in the lists of the level. Every plant has its cut-out photo, and every sick plant has its leaf and its stem photo.
-- Bug Lab: every hotspot is inside the photo. Hotspots of one photo do not cover each other. The answer can be reached in the key, and the photo has a part for each question on the way. The name is one of the cards.
+- Bug Lab: every hotspot is inside the photo. Two hotspots of one photo may touch, but their middles stay at least half of both radii apart. The answer can be reached in the key, and the photo has a part for each question on the way. The name is one of the cards.
 - Label levels: every pin is inside the photo. No two pins sit on the same place. Labels and extra cards of a photo are all different.
 - Decision game: each situation has exactly one best card, and every card has feedback.
 - Farm and simulator: the required texts.
@@ -190,3 +192,16 @@ Locked: weeks, budget, tools, the control list, prices, weather, pests and count
 9. **`content.missions` is replaced by `editMissionContent`.** The old key could change rules. The old addresses that write a whole level stay for admins only.
 10. **Stem photos of healthy plants.** Healthy plants have no stem clue today, so the photo is only required where the clue exists.
 11. **Below 1024 px** the editor is a form with the game screen above it. The game screen needs the width of a laptop to be clicked with care.
+12. **Game picture on phones.** It stays above the form. It gets smaller when the person scrolls to the fields, so the field and the keyboard fit too.
+13. **Credits.** The Photo credits page lists the photos of the versions students play now, with the module only. It never says what a photo shows, because that can be an answer.
+14. **Permission script.** Only a list that is exactly the old Standard instructor or Course editor set gets the new permission. A set the administrator picked by hand stays as it is.
+15. **Lesson pages keep their own tools.** Adding, copying and archiving lessons did not change.
+
+## Commands
+
+| What | Command (in `backend`) |
+| --- | --- |
+| Version 1 of every level | `node scripts/seed-mission-content.js` (dry run), then `--apply` |
+| Permission for current instructors | `node scripts/add-mission-edit-permission.js` (dry run), then `--apply` |
+| Undo | the same script with `--restore <backup file> --apply` |
+| Browser check of the editor | `npm run check:mission-editor` |
