@@ -263,15 +263,13 @@ export async function startApp() {
 
 const freePort = () => new Promise((resolve) => { const s = http.createServer().listen(0, () => { const { port } = s.address(); s.close(() => resolve(port)); }); });
 
+// The API of this run. A reused build holds the port of an older run: the server swaps it while sending
+// the files, so several checks can share one build at the same time.
+let liveApi = '';
+
 export async function buildFrontend(apiUrl) {
-  if (reuseBuild && fs.existsSync(path.join(BUILD, 'index.html'))) {
-    // The API port changes each run: point the old build at the new one.
-    for (const file of fs.readdirSync(path.join(BUILD, 'assets')).filter((f) => f.endsWith('.js'))) {
-      const full = path.join(BUILD, 'assets', file);
-      fs.writeFileSync(full, fs.readFileSync(full, 'utf8').replace(/http:\/\/127\.0\.0\.1:\d+\/api/g, apiUrl));
-    }
-    return;
-  }
+  liveApi = apiUrl;
+  if (reuseBuild && fs.existsSync(path.join(BUILD, 'index.html'))) return;
   await new Promise((resolve, reject) => {
     const vite = path.join(FRONTEND, 'node_modules', 'vite', 'bin', 'vite.js');
     const child = spawn(process.execPath, [vite, 'build', '--outDir', BUILD, '--emptyOutDir', '--logLevel', 'error'], { cwd: FRONTEND, env: { ...process.env, VITE_API_URL: apiUrl }, stdio: ['ignore', 'ignore', 'pipe'] });
@@ -288,7 +286,8 @@ export function serveBuild(port) {
     let file = path.join(BUILD, url);
     if (!file.startsWith(BUILD) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(BUILD, 'index.html');
     res.writeHead(200, { 'Content-Type': types[path.extname(file)] ?? 'application/octet-stream' });
-    fs.createReadStream(file).pipe(res);
+    if (liveApi && file.endsWith('.js')) res.end(fs.readFileSync(file, 'utf8').replace(/http:\/\/127\.0\.0\.1:\d+\/api/g, liveApi));
+    else fs.createReadStream(file).pipe(res);
   });
   return new Promise((resolve) => server.listen(port, '127.0.0.1', () => resolve(server)));
 }

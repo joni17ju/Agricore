@@ -1061,6 +1061,21 @@ button.pc-book__todo { min-height: 44px; }
 .pc[data-layout="phone"] .pc-pin { align-self: center; }
 /* The leaf photo keeps about half of the screen; a long note scrolls inside its card. */
 .pc[data-layout="phone"][data-inspecting] .pc-stage__grid:has(.pc-scope:not(.is-roots)) .pc-note { max-height: 120px; }
+/* Short phones: one line names, slightly smaller pots, thinner gaps and frames, so the open photo gets about half of the
+   screen. The same with and without a tool: opening a tool never changes the size of the table. */
+@media (max-height: 800px) {
+  .pc[data-layout="phone"], .pc[data-layout="phone"] .pc-center { gap: 6px; }
+  .pc[data-layout="phone"] .pc-shelves { --plant: 60px; gap: 2px; padding: 2px 3px 2px; }
+  .pc[data-layout="phone"] .pc-shelfplant { flex: 1 0 auto; width: auto; padding: 2px 0 0; }
+  .pc[data-layout="phone"] .pc-tag { margin-top: 0; padding-inline: 3px; white-space: nowrap; }
+  .pc[data-layout="phone"] .pc-tool { min-height: 50px; }
+  .pc[data-layout="phone"] .pc-tool__icon { width: 24px; height: 24px; }
+  .pc[data-layout="phone"] .pc-dockbtn { min-height: 44px; height: 44px; }
+  .mission-page--plant-clinic.mission-page--playing .mission-main:has(.pc[data-layout="phone"]) { padding-block: 6px calc(6px + var(--safe-bottom, 0px)); }
+  .pc[data-layout="phone"][data-inspecting] .pc-stage { padding: 3px; }
+  .pc[data-layout="phone"][data-inspecting] .pc-scope:not(.is-roots) { padding: 0; border: 0; }
+  .pc[data-layout="phone"][data-inspecting] .pc-stage__grid:has(.pc-scope:not(.is-roots)) .pc-note { max-height: 113px; row-gap: 2px; padding-block: 3px; }
+}
 /* Phone held sideways: the pinned request waits behind the Requests button,
    and the zoom buttons stand beside the photo. */
 .pc[data-layout="landscape"] .pc-stage:has(.pc-pin) .pc-pinreq,

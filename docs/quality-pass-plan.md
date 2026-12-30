@@ -55,7 +55,7 @@ Started 2026-12-29. One line per acceptance item. A line is ticked only with evi
 - The old Level 5 corn root photo showed roots damaged by aluminium, but that plant is healthy. It was replaced by healthy prop roots.
 - No free photo of eggplant roots was on the photo sites. The two used come from an open access paper (CC BY 4.0). They are about 500 px, so the glass is smaller for them.
 - Peanut: one picture made of two real photos, the pods of a pulled up plant and the nodules on the roots.
-- On phones held sideways the zoom buttons stand beside the photo. The shelf looks the same with or without a tool (changed in Unit 6, so a tool never moves the table).
+- On phones held sideways the zoom buttons stand beside the photo. The shelf looks the same with or without a tool (changed in Unit 6, so a tool never moves the table). Short phones get one line names and slightly smaller pots all the time, so the open photo still fills about half of the screen.
 - The old photo files stay in the folder until the live levels are updated with scripts/update-plant-clinic-assets.js.
 - Play again (Unit 7): a level counts as passed when its best score is a pass, so the end screen of a failed replay also says Play again. Retry level stays only for a level that was never passed.
 - A cleared mission's Play again opens its level list, because the student picks which level to replay. The big button there starts Level 1.

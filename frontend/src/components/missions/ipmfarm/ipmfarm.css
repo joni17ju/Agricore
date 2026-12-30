@@ -586,7 +586,8 @@
 }
 /* One row of plots on laptops, however many there are. */
 @media (min-width: 1181px) and (min-height: 521px) {
-  .ipm-plots { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(144px, 1fr); }
+  .ipm-plots { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(138px, 1fr); }
+  .ipm-plotchip { padding-inline: 8px; }
   .ipm-game { --ipm-x: 142px; }
   .ipm-hud { grid-template-columns: auto repeat(6, minmax(0, 1fr)) auto; }
   .ipm-box--clock { grid-column: auto; }
