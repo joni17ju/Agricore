@@ -38,6 +38,8 @@
 
 /* Phones and tablets: the game screen above, then the form. */
 .is-form .mce-stage { position: sticky; top: 0; z-index: 5; height: 42dvh; margin: 0 calc(-1 * var(--space-4)); border-block: 1px solid var(--border-strong); background: var(--canvas); }
+/* Scrolled down to the fields: a smaller picture. The space it had stays, so nothing on the page moves. */
+.is-form .mce-stage.is-small { height: 24dvh; margin-bottom: 18dvh; }
 .is-form .mce-panel { max-width: 46rem; width: 100%; margin: 0 auto; }
 
 .mce-panel { min-width: 0; padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
@@ -108,7 +110,7 @@
 .mce-versions p { margin: 0 0 6px; font-size: 0.9375rem; }
 .mce-versions__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .mce-versions .btn, .mce-reset .btn { min-height: 44px; }
-.mce-reset { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--border); display: grid; gap: var(--space-2); justify-items: start; }
+.mce-reset { margin-top: var(--space-5); display: grid; gap: var(--space-2); justify-items: start; }
 .mce-reset p, .mce-reset h3 { margin: 0; }
 
 /* The photo dialog. */
@@ -160,3 +162,12 @@
   .is-form .mce-stage { margin-inline: calc(-1 * var(--space-3)); }
   .mce-banner { padding-inline: var(--space-3); }
 }
+.mce-term { display: grid; gap: var(--space-2); margin: 0 var(--space-3) var(--space-3); padding: var(--space-3); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); }
+.mce-term > label:not(.mce-term__check) { font-weight: 600; }
+.mce-term .input { min-height: 44px; }
+.mce-term p { margin: 0; font-size: 0.875rem; }
+.mce-term p svg { display: inline-block; vertical-align: -3px; }
+.mce-term__check { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; }
+.mce-term__check input { flex: none; width: 20px; height: 20px; }
+.mce-term__buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.mce-term__buttons .button, .mce-term__open { min-height: 44px; }

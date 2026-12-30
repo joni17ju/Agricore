@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import FieldControl from '../../components/instructor/missionContent/FieldControl.jsx';
+import NewTerm from '../../components/instructor/missionContent/NewTerm.jsx';
 import PhotoDialog from '../../components/instructor/missionContent/PhotoDialog.jsx';
 import VersionsDrawer from '../../components/instructor/missionContent/VersionsDrawer.jsx';
 import XpChip from '../../components/instructor/missionContent/XpChip.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { useContentEditor } from '../../components/instructor/missionContent/useContentEditor.js';
 import { relativeTime } from '../../components/instructor/EditorLine.jsx';
 import Button, { IconButton } from '../../components/common/Button.jsx';
@@ -64,6 +66,23 @@ function summary(field, data) {
 const showPill = (el) => { if (el && el.parentElement.scrollWidth > el.parentElement.clientWidth) el.parentElement.scrollLeft = el.offsetLeft - el.parentElement.offsetLeft - 60; };
 
 /**
+ * On a phone the game screen stays above the form. Once the person scrolls
+ * down to the fields it takes less room, so a field and the keyboard fit too.
+ */
+function useSmallStage(ref, on) {
+  const [small, setSmall] = useState(false);
+  useEffect(() => {
+    if (!on) return undefined;
+    const look = () => { if (ref.current) setSmall(-ref.current.getBoundingClientRect().top >= window.innerHeight * 0.18); };
+    look();
+    window.addEventListener('scroll', look, { passive: true });
+    window.addEventListener('resize', look);
+    return () => { window.removeEventListener('scroll', look); window.removeEventListener('resize', look); };
+  }, [ref, on]);
+  return on && small;
+}
+
+/**
  * The mission content editor: the real game screen in edit mode with the list
  * of what can be changed next to it (laptops), or a form with the game screen
  * above it (phones and tablets). Only words, pictures, places, right answers
@@ -72,6 +91,7 @@ const showPill = (el) => { if (el && el.parentElement.scrollWidth > el.parentEle
 export default function MissionContentPage() {
   const { moduleId, missionId } = useParams();
   const editor = useContentEditor(missionId);
+  const { user } = useAuth();
   const { level, data, content, problems, save, isDirty } = editor;
   const navigate = useNavigate();
   const toast = useToast();
@@ -87,6 +107,8 @@ export default function MissionContentPage() {
   const [showFixes, setShowFixes] = useState(false);
   const [busy, setBusy] = useState(false);
   const listRef = useRef(null);
+  const mainRef = useRef(null);
+  const smallStage = useSmallStage(mainRef, !wide && Boolean(level));
   const guard = useUnsavedChangesGuard(isDirty || save.status === 'saving');
   const backTo = `${portalBase()}/course-content/${moduleId}?tab=mission`;
   useDocumentTitle(level ? `Edit Level ${level.position}` : 'Edit mission');
@@ -235,8 +257,8 @@ export default function MissionContentPage() {
         <XpChip value={editor.maxXP} normal={level.defaultXP} totals={editor.xp} onSave={editor.setXp} />
       </div>
 
-      <div className={`mce-main ${screen ? '' : 'has-no-screen'}`}>
-        {screen && <div className="mce-stage">{stage}</div>}
+      <div ref={mainRef} className={`mce-main ${screen ? '' : 'has-no-screen'}`}>
+        {screen && <div className={`mce-stage ${smallStage ? 'is-small' : ''}`}>{stage}</div>}
         <aside className="mce-panel" aria-label="What you can change">
           {fixes}
           <h2 className="mce-panel__title">{views.find((v) => v.id === view)?.label}</h2>
@@ -249,6 +271,7 @@ export default function MissionContentPage() {
                   {open
                     ? <FieldControl field={f} data={data} problem={bad} onSave={editor.setField} onPhoto={(fld, part) => setPhoto({ field: fld, part })} autoFocus={wide && f.key === selected && !inline && !touched} />
                     : <button type="button" className="mce-row" onClick={() => pick(f.key)}><span className="mce-row__label">{f.label}{bad && <Icon name="alert" size={16} />}</span><span className="mce-row__value">{summary(f, data)}</span></button>}
+                  {f.key === selected && f.term && user?.role === 'admin' && <NewTerm kind={f.term} onAdded={(terms, id) => { editor.setTerms(terms); if (id) editor.setField(f.key, id); }} />}
                 </li>
               );
             })}

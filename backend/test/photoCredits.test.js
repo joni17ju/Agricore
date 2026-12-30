@@ -105,7 +105,7 @@ describe('every photo that needs a credit still has one', () => {
 
   test('the Photo credits page lists only photos that need a credit, and only Profile links to it', () => {
     const page = read(SRC + 'pages/student/CreditsPage.jsx');
-    for (const file of ['/images/lessons/credits.json', '/images/entomology/module-3/credits.json', '/images/labelling/module-4/credits.json', '/credits/plant-clinic', 'loadCoverCredits()', 'LEADERBOARD_ART']) {
+    for (const file of ['/images/lessons/credits.json', '/images/entomology/module-3/credits.json', '/images/labelling/module-4/credits.json', '/credits/plant-clinic', '/credits/mission-photos', 'loadCoverCredits()', 'LEADERBOARD_ART']) {
       assert.ok(page.includes(file), `the page reads ${file}`);
     }
     assert.match(page, /filter\(\(item\) => needsCredit\(item\.licence\)\)/);

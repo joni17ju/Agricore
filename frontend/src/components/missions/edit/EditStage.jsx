@@ -160,7 +160,16 @@ export default function EditStage({ children, overlay = null, keys, correct = nu
       if (el && !scrolled) { scrolled = true; bringIntoView(el, box); }
     });
     watch.observe(doc.body, { childList: true, subtree: true });
-    return () => watch.disconnect();
+    // On a phone the box gets smaller or larger while the form scrolls: the part stays in its middle.
+    let height = box.clientHeight;
+    const resized = new ResizeObserver(() => {
+      if (box.clientHeight === height) return;
+      height = box.clientHeight;
+      const el = mark();
+      if (el && box.classList.contains('is-scroll')) bringIntoView(el, box);
+    });
+    resized.observe(box);
+    return () => { watch.disconnect(); resized.disconnect(); };
   }, [doc, selected, correct, screenKey]);
 
   const mark = useCallback((key) => (keys.has(key) ? { 'data-edit': key, tabIndex: 0 } : undefined), [keys]);

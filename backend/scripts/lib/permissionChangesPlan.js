@@ -25,3 +25,14 @@ export function planGrantExportGradesKey(users) {
   return users.filter((u) => u.role === 'instructor' && has(u) && !u.permissions.includes(KEY) && ['standard', 'editor'].includes(presetOf([...u.permissions, KEY])))
     .map((u) => row(u, [...u.permissions, KEY]));
 }
+
+/**
+ * Gives "Edit mission content" to every instructor whose list is the Standard instructor or
+ * Course editor preset from before the key existed. Those presets had the old key
+ * content.missions; a list without it was a Custom choice of the administrator and stays as it is.
+ */
+export function planGrantMissionContentKey(users) {
+  const KEY = 'editMissionContent';
+  return users.filter((u) => u.role === 'instructor' && has(u) && !u.permissions.includes(KEY) && u.permissions.includes('content.missions') && ['standard', 'editor'].includes(presetOf([...u.permissions, KEY])))
+    .map((u) => row(u, [...u.permissions, KEY]));
+}

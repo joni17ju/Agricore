@@ -33,7 +33,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const BACKEND = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const FRONTEND = fs.realpathSync.native(path.resolve(BACKEND, '..', 'frontend'));
-export const REPORTS = path.join(BACKEND, 'reports');
+// AGRICORE_REPORTS: another folder, so two checks can run side by side (each has its own build).
+export const REPORTS = process.env.AGRICORE_REPORTS ? path.resolve(process.env.AGRICORE_REPORTS) : path.join(BACKEND, 'reports');
 const BUILD = path.join(REPORTS, 'build');
 export const CHROME = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => p && fs.existsSync(p));
 
@@ -133,6 +134,8 @@ const CHECKS = String(function runChecks() {
     const s = getComputedStyle(el);
     if (s.position !== 'fixed' && s.position !== 'sticky') return false;
     const r = el.getBoundingClientRect();
+    // A sticky part still in its own place is normal content; it counts once it is held at its edge (looked at again half way down).
+    if (s.position === 'sticky' && r.top > (parseFloat(s.top) || 0) + 1) return false;
     return r.top < H * 0.3 && r.bottom > 0 && r.height < H * 0.9 && r.width > W * 0.5 && !el.closest('[role="dialog"], [aria-modal="true"], [role="menu"], .photo-info__pop'); // an open menu or photo info box is not a header
   });
   const outer = tops.filter((el) => !tops.some((o) => o !== el && o.contains(el)));
@@ -1179,6 +1182,19 @@ export async function pageList(models) {
     { name: 'history-panel', path: `/admin/course-content/${m1._id}`, as: A, action: 'history' },
     // The Mission tab of a module (with a level's settings open), and Points and rules.
     { name: 'module-mission', path: `/admin/course-content/${m1._id}?tab=mission`, as: A, action: 'mission-settings', extraViewports: ['1366x768'] },
+    // The Mission tab and the mission content editor of every module: the start screen, and a game screen with a field open.
+    ...modules.flatMap((mod) => {
+      const ids = new Set(lessons.filter((l) => String(l.moduleId) === String(mod._id)).map((l) => String(l._id)));
+      const level = missions.find((m) => ids.has(String(m.lessonId)) && m.isPublished !== false);
+      if (!level) return [];
+      const base = `/admin/course-content/${mod._id}`;
+      const at = { as: A, onlyViewports: STEP_EDITOR_VIEWPORTS };
+      return [
+        { name: `mission-tab-m${mod.moduleNumber}`, path: `${base}?tab=mission`, ...at },
+        { name: `mission-editor-m${mod.moduleNumber}`, path: `${base}/mission/${level._id}`, action: 'mission-editor', ...at },
+        { name: `mission-editor-m${mod.moduleNumber}-game`, path: `${base}/mission/${level._id}`, action: 'mission-editor-game', ...at },
+      ];
+    }),
     { name: 'course-content-rules', path: '/admin/course-content?tab=rules', as: A, extraViewports: ['1366x768'] },
     { name: 'course-content-rules-instructor', path: '/instructor/course-content?tab=rules', as: I, extraViewports: ['1366x768'] },
     { name: 'admin-batches', path: '/admin/batches', as: A, action: 'batches-list', extraViewports: ['1366x768'] },
@@ -1345,6 +1361,17 @@ export async function act(tab, action) {
     await tab.evaluate(() => [...document.querySelectorAll('.photo-info__btn')].find((b) => b.getClientRects().length > 0)?.click());
     await tab.waitForSelector('.photo-info__pop', { timeout: 8000 }).catch(() => {});
     await wait(300);
+  }
+  if (action === 'mission-editor' || action === 'mission-editor-game') {
+    await tab.waitForSelector('.mce-view', { timeout: 15000 });
+    if (action === 'mission-editor-game') {
+      await tab.evaluate(() => document.querySelectorAll('.mce-view')[1].click());
+      await wait(300);
+      await tab.evaluate(() => document.querySelector('.mce-list .mce-row')?.click());
+    }
+    await tab.waitForFunction(() => { const f = document.querySelector('.mce-stage iframe'); return !f || (f.contentDocument?.body && !f.contentDocument.body.innerText.includes('Loading the game screen')); }, { timeout: 10000 }).catch(() => {});
+    await wait(600);
+    return;
   }
   if (action === 'mission-settings') {
     // The module's Mission tab: open the first level's settings for the first section.

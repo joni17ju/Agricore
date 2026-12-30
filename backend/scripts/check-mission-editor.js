@@ -547,6 +547,101 @@ const parts = {
     await clean(level);
   },
 
+  /** G9: the admin adds a term to the approved list; an instructor cannot; without the permission the editor is locked. */
+  async terms() {
+    const level = levelOf(2, 2);
+    await clean(level);
+    const term = `Test blight ${Date.now() % 100000}`;
+    const tab = await openEditor(app.admin, level);
+    await showView(tab, 'Answer lists');
+    const { base } = (await api(app.admin, 'GET', `/missions/${level.id}/content`)).body;
+    const free = base.diseaseOptions.findIndex((d) => !base.plants.some((p) => p.diagnosis?.disease === d.id));
+    const key = `diseaseOptions.${free}`;
+    await openField(tab, key);
+    await press(tab, 'Add a new disease to the list');
+    await press(tab, 'Add to the list');
+    check(await until(tab, () => document.querySelector('.mce-term [role="alert"]')?.innerText.includes('Write the name')), 'a term needs a name');
+    await tab.type('.mce-term .input', term);
+    await shot(tab, 'terms-new');
+    await press(tab, 'Add to the list');
+    check(await until(tab, (k, t) => { const s = document.querySelector(`[data-field="${k}"] select`); return s?.selectedOptions[0]?.textContent.includes(t); }, key, term), 'the new disease is in the list and chosen');
+    check(await saved(tab), 'the draft with the new disease is saved');
+    await tab.done();
+    await clean(level);
+
+    const me = (await api(app.teacher, 'GET', '/auth/me')).body.user;
+    const give = async (permissions) => { const r = await api(app.admin, 'PUT', `/admin/instructors/${me._id}/permissions`, { permissions }); if (r.status >= 400) throw new Error(`permissions: ${r.status}`); };
+    const all = (await api(app.admin, 'GET', '/admin/permissions')).body.presets.find((p) => p.key === 'standard').keys;
+    try {
+      await give(all);
+      const own = await open(app.teacher, `/instructor/course-content/${level.moduleId}/mission/${level.id}`);
+      await own.waitForSelector('.mce-view', { timeout: 20000 });
+      await showView(own, 'Answer lists');
+      await openField(own, key);
+      check(!(await words(own)).includes('Add a new disease'), 'an instructor with the permission edits, but adds no terms');
+      await own.done();
+      await give(all.filter((k) => k !== 'editMissionContent'));
+      const list = await open(app.teacher, `/instructor/course-content/${level.moduleId}?tab=mission`);
+      await list.waitForSelector('.cc-mission', { timeout: 20000 });
+      const text = await words(list);
+      check(text.includes('ask the administrator for “Edit mission content”') && !text.includes('Edit content\n') && !(await list.$('.cc-mission a[href*="/mission/"]')), 'without the permission: the locked message and no Edit content button');
+      await shot(list, 'terms-locked');
+      await list.done();
+      const direct = await open(app.teacher, `/instructor/course-content/${level.moduleId}/mission/${level.id}`);
+      check(await until(direct, () => !document.querySelector('.mce') && /permission|administrator/i.test(document.body.innerText)), 'the address of the editor is locked too');
+      await shot(direct, 'terms-direct');
+      await direct.done();
+    } finally {
+      await give(all);
+    }
+  },
+
+  /** G7: two people at once, History, Restore and Reset. */
+  async versions() {
+    const level = levelOf(4, 2);
+    await clean(level);
+    const a = await openEditor(app.admin, level);
+    const b = await openEditor(app.admin, level);
+    const publish = async (tab, title) => {
+      await showView(tab, 'Start screen');
+      await typeIn(tab, 'title', title);
+      await saved(tab);
+      await press(tab, 'Publish'); await tab.waitForSelector('.modal__footer'); await press(tab, 'Publish', '.modal__footer');
+      return until(tab, () => document.body.innerText.includes('Published. New plays use this content.'));
+    };
+    const live = async () => (await api(app.students[0], 'GET', `/missions/${level.id}`)).body.scenarioData.title;
+    const first = await live();
+    check(await publish(a, 'First title') && (await live()) === 'First title', 'publish: students get the first title');
+    // The other window still has the old version.
+    await showView(b, 'Start screen');
+    await typeIn(b, 'title', 'Second title');
+    check(await until(b, () => document.querySelector('.mce-alert')?.innerText.includes('Keep mine')), 'the second person is told that the level changed');
+    await shot(b, 'versions-conflict');
+    await press(b, 'Keep mine');
+    check(await saved(b), 'Keep mine saves the draft on top of the newest version');
+    await press(b, 'Publish'); await b.waitForSelector('.modal__footer'); await press(b, 'Publish', '.modal__footer');
+    check(await until(b, () => document.body.innerText.includes('Published. New plays use this content.')) && (await live()) === 'Second title', 'and it can be published');
+    const older = (await api(app.admin, 'GET', `/missions/${level.id}/content/versions`)).body.filter((v) => !v.isCurrent)[0].versionNumber;
+    await press(b, 'History');
+    await b.waitForSelector('.mce-versions li', { timeout: 10000 });
+    await wait(400);
+    await shot(b, 'versions-history');
+    await b.evaluate(() => [...document.querySelectorAll('.mce-versions button')][0].click());
+    await wait(400);
+    await b.evaluate(() => [...document.querySelectorAll('.modal__footer button')].at(-1).click());
+    check(await until(b, (n) => document.body.innerText.includes(`Version ${n} is live again.`), older) && (await live()) === 'First title', 'Restore brings the older version back');
+    await wait(600);
+    await press(b, 'History');
+    await b.waitForSelector('.mce-reset button', { timeout: 10000 });
+    await b.click('.mce-reset button');
+    await wait(400);
+    await b.evaluate(() => [...document.querySelectorAll('.modal__footer button')].at(-1).click());
+    check(await until(b, () => document.body.innerText.includes('The default content is live again.')) && (await live()) === first, 'Reset brings the default content back');
+    await a.done();
+    await b.done();
+    await clean(level);
+  },
+
   /** G11: the form on a phone, for a level of every module. */
   async phone() {
     for (const m of [...new Set(app.levels.map((l) => l.m))].sort()) {
@@ -566,6 +661,18 @@ const parts = {
         check(r.wide <= 0, `Module ${m} view ${i + 1}: ${r.wide} px sideways scroll`);
         check(r.fields > 0, `Module ${m} view ${i + 1}: it has fields`);
       }
+      // Scrolled to a field: the picture stays above it, small, with the part of that field in it, and the page does not jump.
+      await tab.evaluate(() => { document.querySelectorAll('.mce-view')[1].click(); window.scrollTo(0, 0); });
+      await wait(700);
+      const key = await tab.evaluate(() => { const shown = new Set([...document.querySelector('.mce-stage iframe').contentDocument.querySelectorAll('[data-edit]')].map((e) => e.dataset.edit)); return [...document.querySelectorAll('.mce-list > li')].map((li) => li.dataset.field).filter((k) => shown.has(k)).at(-1); });
+      await tab.evaluate((k) => { const f = document.querySelector(`[data-field="${k}"] :is(input, textarea, select, button)`); f.focus({ preventScroll: true }); document.querySelector(`[data-field="${k}"]`).scrollIntoView({ block: 'end' }); }, key);
+      await wait(700);
+      const s = await tab.evaluate((k) => {
+        const box = document.querySelector('.mce-stage').getBoundingClientRect(); const frame = document.querySelector('.mce-stage iframe'); const part = frame.contentDocument.querySelector(`[data-edit="${CSS.escape(k)}"]`)?.getBoundingClientRect(); const y = part ? part.top + part.height / 2 + frame.getBoundingClientRect().top : -1;
+        return { small: document.querySelector('.mce-stage').classList.contains('is-small'), share: box.height / innerHeight, seen: y >= box.top && y <= box.bottom, field: document.querySelector(`[data-field="${k}"]`).getBoundingClientRect().bottom <= innerHeight + 1, y: scrollY };
+      }, key);
+      if (s.y > 420) check(s.small && s.share <= 0.26 && s.seen && s.field, `Module ${m}: the small picture above the field ${key} (${JSON.stringify(s)})`);
+      await shot(tab, `phone-m${m}`);
       await tab.done();
     }
   },

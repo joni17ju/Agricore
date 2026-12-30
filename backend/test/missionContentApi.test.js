@@ -295,9 +295,16 @@ describe('Mission content on the server', () => {
     assert.equal((await content('PUT', '/draft', { changes: [{ key, value: { ...value, src: `/api/mission-pictures/${'f'.repeat(24)}` } }], revision: 1 })).status, 400);
     const empty = await content('POST', '/publish', { changes: [{ key, value: { ...value, alt: '' } }], revision: 1 });
     assert.deepEqual([empty.body.code, /description/.test(empty.body.problems[0].message)], ['content_incomplete', true]);
-    await publish([{ key, value }]);
+    // The Photo credits page: only what students see now, and only the module is named.
+    const credits = async () => (await ok(ctx.call('GET', '/credits/mission-photos', { token: fx.tokens.ana }))).photos;
+    assert.deepEqual(await credits(), [], 'a draft is not listed');
+    await publish([{ key: 'title', value: 'A new title' }, { key, value }]);
     const seen = await ok(ctx.call('GET', `/missions/${id}`, { token: fx.tokens.admin }));
     assert.ok(seen);
+    assert.deepEqual(await credits(), [{ module: 4, author: 'Me', licence: 'CC BY 4.0', licenceUrl: null, source: null }]);
+    assert.equal((await ctx.call('GET', '/credits/mission-photos')).status, 401);
+    await ok(content('POST', '/reset', { revision: (await ok(content('GET'))).revision }));
+    assert.deepEqual(await credits(), [], 'back to the default photo: no credit to list');
   });
 
   test('students never get answers, drafts or the editor', async () => {

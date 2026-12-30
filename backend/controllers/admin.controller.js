@@ -44,12 +44,16 @@ export async function dashboard(req, res) {
 
 const activityRow = (a) => ({ _id: a._id, at: a.at, actorName: a.actorName, actorRole: a.actorRole, entityType: a.entityType, entityTitle: a.entityTitle, action: a.action, summary: a.summary });
 
+/** What the mission content editor writes; each one can be picked in the filter. */
+const MISSION_CONTENT_ACTIONS = ['missionPublish', 'missionRestore', 'missionReset', 'missionXp'];
+
 /** GET /api/admin/activity?limit=&type= */
 export async function activity(req, res) {
   const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 200);
   // "all" (and the old "everything") mean no filter.
   const type = String(req.query.type ?? '').trim();
-  const filter = type && !['all', 'everything'].includes(type.toLowerCase()) ? { entityType: type } : {};
+  const every = !type || ['all', 'everything'].includes(type.toLowerCase());
+  const filter = every ? {} : MISSION_CONTENT_ACTIONS.includes(type) ? { entityType: 'mission', action: type } : { entityType: type };
   const rows = await ActivityLog.find(filter).sort({ at: -1 }).limit(limit).lean();
   res.json(rows.map(activityRow));
 }

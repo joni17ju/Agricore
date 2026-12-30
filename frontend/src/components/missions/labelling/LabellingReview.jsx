@@ -46,7 +46,7 @@ export default function LabellingReview({ breakdown }) {
                 </li>
               ))}
             </ol>
-            {(r.credit || r.license) && <PhotoInfo author={r.credit} licence={r.license} className="lab-review__info" />}
+            {(r.credit || r.license) && <PhotoInfo author={r.credit} licence={r.license} licenceUrl={r.licenseUrl} source={r.source} className="lab-review__info" />}
           </div>
         </article>
       ))}

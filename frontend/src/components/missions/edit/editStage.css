@@ -50,6 +50,8 @@
 .edit-place:focus-visible { outline: 3px solid var(--gold-400, #ffd24d); outline-offset: 4px; }
 .edit-place__name { position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-full); background: var(--green-900); color: var(--white); font: 600 1rem/1.4 var(--font-sans, sans-serif); white-space: nowrap; pointer-events: none; }
 .edit-place.is-quiet:not(:hover, :focus-visible) .edit-place__name { display: none; }
+/* A small photo on a phone: only the chosen circle has its name, so names do not cover each other. */
+@media (max-width: 600px) { .edit-place:not(.is-on, .is-bad, :focus-visible) .edit-place__name { display: none; } }
 .edit-place__name.is-above { top: auto; bottom: calc(100% + 6px); }
 .edit-place.is-bad .edit-place__name { background: var(--danger-strong); }
 .edit-place__size { position: absolute; right: 0; top: 50%; width: 48px; height: 48px; transform: translate(50%, -50%); display: grid; place-items: center; cursor: ew-resize; touch-action: none; }

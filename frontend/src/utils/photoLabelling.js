@@ -318,6 +318,8 @@ export function scoreLabelling(source, answers, record) {
       art: r.art,
       credit: r.credit,
       license: r.license,
+      ...(r.licenseUrl ? { licenseUrl: r.licenseUrl } : {}),
+      ...(r.source ? { source: r.source } : {}),
       score,
       stars: starsFor(score),
       tries: rec.tries,
