@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { answerFourAInteraction, finishFourAThink, readFourAAbstraction, saveLessonPosition, createFourADraft, createLesson, deleteLesson, deleteLessonPermanently, setLessonPublished, getLesson, getLessonVersion, listArchivedLessons, listLessonVersions, listLessons, publishFourADraft, reorderLessons, restoreLessonVersion, unarchiveLesson, updateFourADraft, updateLesson } from '../controllers/lesson.controller.js';
+import { checkLessonVideo, answerFourAInteraction, finishFourAThink, readFourAAbstraction, saveLessonPosition, createFourADraft, createLesson, deleteLesson, deleteLessonPermanently, setLessonPublished, getLesson, getLessonVersion, listArchivedLessons, listLessonVersions, listLessons, publishFourADraft, reorderLessons, restoreLessonVersion, unarchiveLesson, updateFourADraft, updateLesson } from '../controllers/lesson.controller.js';
 import { requireAdmin, requireAnyPermission, requireAuth, requireContentManager, requireRole, requirePermission } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 import { serveLessonPicture, uploadLessonPicture } from '../controllers/lessonPicture.controller.js';
@@ -22,6 +22,8 @@ router.post('/lessons/:id/four-a/think/done', requireAuth, requireRole('student'
 router.post('/lessons/:id/four-a/:stage/answer', requireAuth, requireRole('student'), fourAAnswerLimit, answerFourAInteraction);
 router.post('/lessons/:id/unarchive', ...editor, requirePermission('content.organize'), unarchiveLesson);
 router.get('/lessons/:id', requireAuth, requirePermission('content.view'), getLesson);
+const videoCheckLimit = rateLimit({ name: 'lesson-video-check', windowMs: 5 * 60 * 1000, max: 40 });
+router.post('/lessons/video-check', ...editor, requirePermission('content.edit'), videoCheckLimit, checkLessonVideo);
 router.post('/lessons', requireAuth, requireContentManager, requirePermission('content.create'), createLesson);
 router.patch('/lessons/reorder', requireAuth, requireContentManager, requirePermission('content.organize'), reorderLessons);
 router.patch('/lessons/:id', requireAuth, requireContentManager, requirePermission('content.edit'), updateLesson);

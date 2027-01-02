@@ -66,7 +66,7 @@ export function InsertMenu({ editor, onOpenDialog, onPicture, onVideo }) {
     onPicture && { key: 'picture', icon: 'image', label: 'Picture', hint: 'Photo or drawing, with caption and credit', run: onPicture },
     // Hidden while SHOW_FIGURE_TOOLS is false (constants/editorFeatures.js).
     SHOW_FIGURE_TOOLS && { key: 'figure', icon: 'image', label: 'Figure with caption', hint: 'Picture numbered “Figure N.”', run: () => onOpenDialog('figure') },
-    onVideo && { key: 'video', icon: 'video', label: 'Video', hint: 'YouTube or Vimeo link', run: onVideo },
+    onVideo && { key: 'video', icon: 'video', label: 'Video card', hint: 'YouTube or Vimeo, with a title. Up to 3 in a lesson', run: onVideo },
     { key: 'tip', icon: 'sprout', label: `${CALLOUT_LABELS.tip} box`, hint: 'The one point to remember', run: () => editor.chain().focus().toggleCallout('tip').run() },
     { key: 'info', icon: 'info', label: `${CALLOUT_LABELS.info} box`, hint: 'Local example or observation', run: () => editor.chain().focus().toggleCallout('info').run() },
     { key: 'warning', icon: 'alert', label: `${CALLOUT_LABELS.warning} box`, hint: 'Safety or common mistake', run: () => editor.chain().focus().toggleCallout('warning').run() },

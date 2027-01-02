@@ -6,7 +6,8 @@ import FigureDialog from './FigureDialog.jsx';
 import LessonFigures, { FigureCard, figureCards } from './LessonFigures.jsx';
 import FigureGallery from './FigureGallery.jsx';
 import WatchCard from './WatchCard.jsx';
-import { watchCards } from '../../../utils/lessonFigures.js';
+import { figureKind, watchCards } from '../../../utils/lessonFigures.js';
+import { videoCardIds } from '../../../utils/videoCards.js';
 import { LessonTocDropdown, LessonTocRail, useActiveSection } from './LessonToc.jsx';
 import { prepareLessonContent, renderLessonContent } from './lessonContent.jsx';
 import FourAInteraction from './FourAInteraction.jsx';
@@ -60,6 +61,13 @@ export default function LessonDocument({
   // The lesson's own pictures by id, for question cards that show one.
   const assets = useMemo(() => Object.fromEntries(mediaAssets.filter((item) => item.url && item.type === 'image').map((item) => [item.assetId, item])), [mediaAssets]);
   const pictures = useMemo(() => figures.filter((f) => f.kind === 'image').map((f) => f.item), [figures]);
+  // Video cards are blocks in the text. A card from an older lesson (kept in the media list)
+  // still shows, unless the same video is already a block.
+  const cardText = fourAs ? fourAs.abstraction?.contentBody : html;
+  const olderCards = useMemo(() => {
+    const blocks = videoCardIds(cardText);
+    return watchCards(mediaAssets).filter((item) => { const { video } = figureKind(item); return !video || !blocks.has(`${video.provider}:${video.id}`); });
+  }, [cardText, mediaAssets]);
   const watch = useMemo(
     () => [
       ...figures.map(({ item, kind, video }) => ({
@@ -70,9 +78,9 @@ export default function LessonDocument({
           </div>
         ),
       })),
-      ...watchCards(mediaAssets).map((item) => ({ anchor: item.anchor, element: <WatchCard key={item.assetId} item={item} /> })),
+      ...olderCards.map((item) => ({ anchor: item.anchor, element: <WatchCard key={item.assetId} item={item} /> })),
     ],
-    [mediaAssets, figures, pictures],
+    [olderCards, figures, pictures],
   );
   const content = useMemo(() => renderLessonContent(root, { onZoom: setZoomed, inserts: fourAs ? [] : watch }), [root, fourAs, watch]);
   const stages = useMemo(() => FOUR_A_STAGES.map((stage, stageIndex) => {

@@ -61,6 +61,6 @@ window.copyData = () => {
   return { html: transfer.getData('text/html'), text: transfer.getData('text/plain') };
 };
 `;
-export const EDITOR_SHEETS = ['styles/tokens.css', 'styles/base.css', 'components/common/common.css', 'components/instructor/instructor.css', 'components/common/lesson/lesson.css', 'components/instructor/docEditor.css'];
+export const EDITOR_SHEETS = ['styles/tokens.css', 'styles/base.css', 'components/common/common.css', 'components/instructor/instructor.css', 'components/common/lesson/lesson.css', 'components/instructor/docEditor.css', 'components/common/lesson/watch-card.css', 'components/instructor/videoCard.css'];
 export const pause = (ms = 120) => new Promise((r) => setTimeout(r, ms));
 

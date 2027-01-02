@@ -1,12 +1,12 @@
 /**
- * Built in figures (the "Watch and learn" video cards) inside the editor.
+ * Older "Watch and learn" cards whose video is a file, not a YouTube or Vimeo
+ * link (a link becomes a video card block: see editorVideoCard.jsx).
  *
  * They are not part of the lesson text: the lesson keeps each one in its
  * media list with an anchor, the words of the paragraph it follows, and the
  * student page draws it after the first block holding those words (see
- * renderLessonContent). The editor shows each card in the same place as a
- * locked block: "Built in figure. You can move or remove it.", with Move up,
- * Move down, Remove and Edit settings. Moving changes the anchor only.
+ * renderLessonContent). The editor shows it in the same place as a locked
+ * block with Move up, Move down and Remove. Moving changes the anchor only.
  */
 import { Extension } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
@@ -43,7 +43,6 @@ const ICONS = {
   up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
   down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
   trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
-  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
 };
 const svg = (name) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 
@@ -80,14 +79,13 @@ function cardDom(item, index, count, storage, view) {
   add('up', 'Move up', move(-1), !neighbourAnchor(view.state.doc, index, -1));
   add('down', 'Move down', move(1), index >= count - 1 || !neighbourAnchor(view.state.doc, index, 1));
   add('trash', 'Remove', () => storage.onRemove?.(item.assetId));
-  if (storage.onSettings) add('settings', 'Edit settings', () => storage.onSettings(item.assetId));
   return card;
 }
 
 export const BuiltInFigures = Extension.create({
   name: 'builtInFigures',
   addStorage() {
-    return { items: [], onMove: null, onRemove: null, onSettings: null };
+    return { items: [], onMove: null, onRemove: null };
   },
   addProseMirrorPlugins() {
     const storage = this.storage;

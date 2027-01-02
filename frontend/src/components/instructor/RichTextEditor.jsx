@@ -41,10 +41,16 @@ import BlockToolbar from './BlockToolbar.jsx';
 import { PictureNode, pictureAt } from './editorFigure.jsx';
 import PictureToolbar from './PictureToolbar.jsx';
 import { BuiltInFigures } from './editorBuiltIns.js';
+import { VideoCardNode, countCards, removeCard } from './editorVideoCard.jsx';
+import VideoCardForm from './VideoCardForm.jsx';
+import { MAX_VIDEO_CARDS } from '../../utils/videoCards.js';
+import { checkLessonVideo } from '../../services/lessonService.js';
+import { lessonThemeAttributes } from '../../constants/lessonThemes.js';
 
 const MAX_IMAGE_BYTES = 1.5 * 1024 * 1024;
 /** One shared empty list, so a missing builtIns prop never looks like a change. */
 const NO_BUILT_INS = Object.freeze([]);
+const TOO_MANY_CARDS = `A lesson can have up to ${MAX_VIDEO_CARDS} video cards. Remove one first.`;
 
 const LAYOUT_LABELS = { inline: 'Inline (text wraps)', center: 'Centered block', full: 'Full width' };
 
@@ -107,13 +113,19 @@ export default function RichTextEditor({
   builtIns = NO_BUILT_INS,
   onBuiltInMove = null,
   onBuiltInRemove = null,
-  onBuiltInSettings = null,
+  // Video cards live in the lesson text only (the Abstraction step).
+  allowVideoCards = false,
+  checkVideo = checkLessonVideo,
+  // The lesson's look: the writing page uses its fonts, colours and boxes.
+  theme = null,
   // The page reads the editor from here to add copied lesson content.
   editorHandle = null,
 }) {
   const [linkDialog, setLinkDialog] = useState(null); // { url, text }
   const [imageDialog, setImageDialog] = useState(null); // { url, alt, layout, file }
-  const [videoDialog, setVideoDialog] = useState(null); // { url, error }
+  const [videoDialog, setVideoDialog] = useState(null); // { url }
+  const [cardRemove, setCardRemove] = useState(null); // position of a card to remove
+  const [spoken, setSpoken] = useState('');
   const [contextMenu, setContextMenu] = useState(null); // { x, y }
   const [insertDialog, setInsertDialog] = useState(null); // 'objectives' | 'terms' | 'figure'
   const [details, setDetails] = useState(null); // { pos, focus, caption, alt, credit, href, error }
@@ -142,6 +154,7 @@ export default function RichTextEditor({
         AgriTextColor,
         PictureNode,
         VideoEmbedNode,
+        ...(allowVideoCards ? [VideoCardNode] : []),
         CalloutNode,
         BuiltInFigures,
         LessonListStyle,
@@ -175,7 +188,7 @@ export default function RichTextEditor({
           if (outside.length) setTimeout(() => pasteJobsRef.current?.copyOutside(outside), 0);
           return clean;
         },
-        // Pasting a video link drops in a player instead of a bare link.
+        // Pasting a video link in the lesson text opens the Video card form with the link filled in.
         handlePaste: (view, event) => {
           const data = event.clipboardData;
           const files = [...(data?.files ?? [])].filter((file) => file.type.startsWith('image/'));
@@ -186,10 +199,9 @@ export default function RichTextEditor({
           }
           const text = data?.getData('text/plain')?.trim();
           if (!text) return false;
-          const video = parseVideoUrl(text);
-          if (!video) return false;
+          if (!openCardRef.current || !parseVideoUrl(text) || /\s/.test(text)) return false;
           event.preventDefault();
-          editorRef.current?.chain().focus().insertVideoEmbed(video).run();
+          openCardRef.current(text);
           return true;
         },
       },
@@ -218,20 +230,33 @@ export default function RichTextEditor({
     editor.storage.picture = { openDetails, confirmRemove: setRemovePos };
   }, [editor, openDetails]);
 
-  // Built in figures (Watch and learn cards): shown where students see them, moved by their anchor.
+  // Video cards: one form to add them, three at most.
+  const openCardRef = useRef(null);
+  openCardRef.current = allowVideoCards
+    ? (url = '') => {
+        if (countCards(editorRef.current.state.doc) >= MAX_VIDEO_CARDS) toast.error(TOO_MANY_CARDS);
+        else setVideoDialog({ url });
+      }
+    : null;
+  const openVideoCard = allowVideoCards ? () => openCardRef.current() : null;
+  useEffect(() => {
+    if (!editor?.storage.videoCard) return;
+    Object.assign(editor.storage.videoCard, { checkVideo, confirmRemove: setCardRemove, say: setSpoken, tooMany: () => toast.error(TOO_MANY_CARDS) });
+  }, [editor, checkVideo, toast]);
+
+  // Built in figures (older video cards that are a file, not a link): shown where students see them, moved by their anchor.
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
     const store = editor.storage.builtInFigures;
-    if (store.items === builtIns && store.onMove === onBuiltInMove && store.onSettings === onBuiltInSettings && store.removeSource === onBuiltInRemove) return;
+    if (store.items === builtIns && store.onMove === onBuiltInMove && store.removeSource === onBuiltInRemove) return;
     Object.assign(store, {
       removeSource: onBuiltInRemove,
       items: builtIns,
       onMove: onBuiltInMove,
       onRemove: onBuiltInRemove ? (assetId) => setBuiltInRemove(builtIns.find((item) => item.assetId === assetId) ?? null) : null,
-      onSettings: onBuiltInSettings,
     });
     editor.view.dispatch(editor.state.tr.setMeta('builtInFigures', true));
-  }, [editor, builtIns, onBuiltInMove, onBuiltInRemove, onBuiltInSettings]);
+  }, [editor, builtIns, onBuiltInMove, onBuiltInRemove]);
 
   // Load a different lesson's content into the same editor instance.
   useEffect(() => {
@@ -371,10 +396,9 @@ export default function RichTextEditor({
 
   const applyLink = () => {
     const { url, text } = linkDialog;
-    const video = parseVideoUrl(url);
-    if (video) {
-      editor.chain().focus().insertVideoEmbed(video).run();
+    if (allowVideoCards && parseVideoUrl(url)) {
       setLinkDialog(null);
+      openCardRef.current(url);
       return;
     }
     if (!isSafeLinkUrl(url)) {
@@ -500,16 +524,10 @@ export default function RichTextEditor({
     if (node?.type.name === 'figure') editor.chain().focus().command(({ tr }) => { tr.delete(pos, pos + node.nodeSize); return true; }).run();
   };
 
-  const applyVideo = () => {
-    const video = parseVideoUrl(videoDialog.url);
-    if (!video) {
-      setVideoDialog({ ...videoDialog, error: 'Paste a YouTube or Vimeo link.' });
-      return;
-    }
-    editor.chain().focus().insertVideoEmbed(video).run();
+  const addCard = (card) => {
     setVideoDialog(null);
+    editor.chain().focus().insertVideoCard(card).run();
   };
-
 
   const fullscreenLabel = fullscreenContext?.title
     ? `Editing ${fullscreenContext.title} in full screen`
@@ -598,10 +616,10 @@ export default function RichTextEditor({
 
           <ToolButton icon="link" label="Insert link" isActive={editor.isActive('link')} onClick={openLinkDialog} />
           <ToolButton icon="image" label="Insert image" onClick={() => setImageDialog({ url: '', alt: '', layout: 'center', file: null })} />
-          <ToolButton icon="video" label="Embed video" onClick={() => setVideoDialog({ url: '' })} />
+          {openVideoCard && <ToolButton icon="video" label="Video card" onClick={openVideoCard} />}
           <span className="rte__divider" />
 
-          <InsertMenu editor={editor} onOpenDialog={setInsertDialog} onPicture={() => setImageDialog({ url: '', alt: '', layout: 'center', file: null })} onVideo={() => setVideoDialog({ url: '' })} />
+          <InsertMenu editor={editor} onOpenDialog={setInsertDialog} onPicture={() => setImageDialog({ url: '', alt: '', layout: 'center', file: null })} onVideo={openVideoCard} />
           <ToolButton icon="sprout" label={`${CALLOUT_LABELS.tip} box`} isActive={editor.isActive('callout', { variant: 'tip' })} onClick={() => editor.chain().focus().toggleCallout('tip').run()} />
           <ToolButton icon="info" label={`${CALLOUT_LABELS.info} box`} isActive={editor.isActive('callout', { variant: 'info' })} onClick={() => editor.chain().focus().toggleCallout('info').run()} />
           <ToolButton icon="alert" label={`${CALLOUT_LABELS.warning} box`} isActive={editor.isActive('callout', { variant: 'warning' })} onClick={() => editor.chain().focus().toggleCallout('warning').run()} />
@@ -637,6 +655,7 @@ export default function RichTextEditor({
       <div
         ref={surfaceRef}
         className="rte__surface"
+        {...(theme ? lessonThemeAttributes(theme) : {})}
         onContextMenu={(event) => {
           event.preventDefault();
           setContextMenu({ x: event.clientX, y: event.clientY });
@@ -645,6 +664,7 @@ export default function RichTextEditor({
         <EditorContent editor={editor} />
         {/* Right after the text, so Tab from a selected block reaches its tools. */}
         <BlockToolbar editor={editor} surfaceRef={surfaceRef} hidden={Boolean(pictureAt(editor.state))} />
+        <p className="visually-hidden rte__said" role="status">{spoken}</p>
         <PictureToolbar
           editor={editor}
           surfaceRef={surfaceRef}
@@ -676,9 +696,11 @@ export default function RichTextEditor({
           <button type="button" role="menuitem" onClick={() => { setImageDialog({ url: '', alt: '', layout: 'center', file: null }); closeContextMenu(); }}>
             <Icon name="image" size={15} /> Insert image
           </button>
-          <button type="button" role="menuitem" onClick={() => { setVideoDialog({ url: '' }); closeContextMenu(); }}>
-            <Icon name="video" size={15} /> Embed video
-          </button>
+          {openVideoCard && (
+            <button type="button" role="menuitem" onClick={() => { openVideoCard(); closeContextMenu(); }}>
+              <Icon name="video" size={15} /> Video card
+            </button>
+          )}
           <span className="rte__menu-divider" />
           <button type="button" role="menuitem" onClick={() => { editor.chain().focus().toggleCallout('info').run(); closeContextMenu(); }}>
             <Icon name="info" size={15} /> {CALLOUT_LABELS.info} box
@@ -698,7 +720,7 @@ export default function RichTextEditor({
         isOpen={Boolean(linkDialog)}
         onClose={() => setLinkDialog(null)}
         title="Insert link"
-        description="A YouTube or Vimeo link becomes a playable video."
+        description={allowVideoCards ? 'A YouTube or Vimeo link becomes a video card.' : undefined}
         size="sm"
         footer={
           <>
@@ -812,25 +834,23 @@ export default function RichTextEditor({
         onClose={() => setBuiltInRemove(null)}
       />
 
+      <ConfirmDialog
+        isOpen={cardRemove !== null}
+        title="Remove the video card?"
+        message="Students will no longer see this video in the lesson. Undo brings it back."
+        confirmLabel="Remove"
+        onConfirm={() => { const pos = cardRemove; setCardRemove(null); removeCard(editor, pos); }}
+        onClose={() => setCardRemove(null)}
+      />
+
       <Modal
         isOpen={Boolean(videoDialog)}
         onClose={() => setVideoDialog(null)}
-        title="Embed video"
-        description="Paste a YouTube or Vimeo link. It plays inline for students."
+        title="Add a video card"
+        description="The video plays inside the lesson, at the place of the cursor. You can move it later."
         size="sm"
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setVideoDialog(null)}>Cancel</Button>
-            <Button icon="video" onClick={applyVideo}>Embed</Button>
-          </>
-        }
       >
-        {videoDialog && (
-          <div className="stack">
-            {videoDialog.error && <div className="form-error"><Icon name="alert" size={16} /> {videoDialog.error}</div>}
-            <TextInput label="Video URL" value={videoDialog.url} onChange={(e) => setVideoDialog({ ...videoDialog, url: e.target.value })} placeholder="https://www.youtube.com/watch?v=…" autoFocus />
-          </div>
-        )}
+        {videoDialog && <VideoCardForm card={videoDialog} checkVideo={checkVideo} onSave={addCard} onCancel={() => setVideoDialog(null)} saveLabel="Add" />}
       </Modal>
 
       <InsertDialogs editor={editor} kind={insertDialog} onClose={() => setInsertDialog(null)} mediaImages={mediaImages} />

@@ -88,6 +88,9 @@ export async function saveFourADraft(lessonId, body) {
   return lesson;
 }
 
+/** Can this YouTube or Vimeo video play inside a lesson? { ok, provider, id, title, author } or { ok: false, message }. */
+export const checkLessonVideo = (url) => api.post('/lessons/video-check', { url });
+
 export async function publishFourADraft(lessonId) {
   const lesson = await api.post(`/lessons/${lessonId}/four-a-publish`, {});
   invalidateCourse();
@@ -114,7 +117,7 @@ export const finishFourAThink = (lessonId) => api.post(`/lessons/${lessonId}/fou
  * version history; no note is asked). baseVersion is the version the editor loaded, so the server can refuse a
  * save made on top of someone else's newer change (409, nothing overwritten).
  */
-export async function updateLesson(lessonId, { title, contentBody, theme, baseVersion }) {
+export async function updateLesson(lessonId, { title, contentBody, theme, baseVersion, mediaAssets }) {
   const changes = {};
   if (baseVersion !== undefined && baseVersion !== null) changes.baseVersion = baseVersion;
   if (title !== undefined) {
@@ -122,6 +125,8 @@ export async function updateLesson(lessonId, { title, contentBody, theme, baseVe
     changes.title = title.trim();
   }
   if (contentBody !== undefined) changes.contentBody = contentBody;
+  // Only when older video cards moved from the media list into the text.
+  if (mediaAssets !== undefined) changes.mediaAssets = mediaAssets;
   if (theme !== undefined) changes.theme = normalizeLessonTheme(theme);
   const lesson = await api.patch(`/lessons/${lessonId}`, changes);
   invalidateCourse();

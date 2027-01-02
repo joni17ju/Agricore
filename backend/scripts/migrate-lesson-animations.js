@@ -25,13 +25,16 @@ import mongoose from 'mongoose';
 import { Lesson, Module } from '../models/index.js';
 import cards from '../content/animations.js';
 import { cleanMediaAssets } from '../utils/lessonMedia.js';
+import { videoCardsIn } from '../utils/lessonHtml.js';
 import { lessonSnapshot, recordLessonChange, SYSTEM } from '../utils/contentHistory.js';
 
 export const ADD_NOTE = 'Added animation';
 export const REPLACE_NOTE = 'Replaced animation';
 export const REMOVE_NOTE = 'Restored from the backup made before adding the animation';
 const BACKUP_DIR = path.resolve(import.meta.dirname, '..', 'backups');
-const hasCard = (lesson) => (lesson.mediaAssets ?? []).some((item) => item.placement === 'watch');
+// In the media list (older lessons) or as a block in the lesson text.
+const hasCard = (lesson) => (lesson.mediaAssets ?? []).some((item) => item.placement === 'watch')
+  || videoCardsIn(lesson.contentFormat === 'four-a' ? lesson.fourAs?.abstraction?.contentBody : lesson.contentBody).length > 0;
 
 /** What would change, without writing anything. */
 export async function planAnimations({ module: only = null } = {}) {

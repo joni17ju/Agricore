@@ -37,6 +37,13 @@ The 28 lessons have 84 opening texts (Activity, Analysis and Application). All 8
 - **D8. "Load more" in the History panel moved to the end of the list**, so no footer bar is left. The "Created by, Last edited by" line moved into the same panel.
 - **D9. Practice types that do not exist yet** are listed as gaps in section 4. The next best type is used.
 - **D10. Student background.** One shared layer in the app shell for the normal student pages. Lesson and game pages keep their own full page look.
+- **D11. Old cards open at Full width.** A card from the old media list opens as a block at the same place with the size Full width, so students see no change until the instructor picks another size. The next save stores it in the text and takes it out of the media list. A video that is already a block is never shown twice.
+- **D12. Old cards that are a video file** (not a YouTube or Vimeo link) stay locked figures in the editor: they can be moved and removed, not edited. No shipped lesson has one.
+- **D13. The link is checked when a card is added or its link changes**, not on every save, so a slow video site never blocks saving.
+- **D14. The instruction is optional** in Activity, Analysis and Application. Only the Abstraction needs text. The box takes 300 characters; the server accepts longer old texts.
+- **D15. The Look window stays open** while the teacher tries looks; Done or Esc closes it.
+- **D16. Plain embedded videos** (no card) in old texts still show and play. New ones are added as video cards only.
+- **D17. Legacy mode lessons: none.** All 84 opening texts of the shipped lessons are plain text. The rule is in the code (`utils/stepInstruction.js`) for texts an instructor formatted.
 
 ## 3. Logic
 

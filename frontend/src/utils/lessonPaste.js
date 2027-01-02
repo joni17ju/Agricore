@@ -28,7 +28,7 @@ const KEEP_ATTRS = {
   IMG: ['src', 'alt', 'data-layout'],
   UL: ['class'],
   FIGURE: ['data-layout', 'data-size', 'data-align', 'data-credit', 'data-href'],
-  DIV: ['data-callout', 'data-video', 'data-id'],
+  DIV: ['data-callout', 'data-video', 'data-id', 'data-card', 'data-size', 'data-title', 'data-notice', 'data-about', 'data-credit'],
   MARK: ['style'],
   P: ['data-align'],
   H2: ['data-align'],

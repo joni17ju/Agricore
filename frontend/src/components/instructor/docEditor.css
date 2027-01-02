@@ -82,6 +82,8 @@
 }
 .doc-editor__switch button.is-on { background: var(--green-700); color: var(--white); }
 .doc-editor__switch button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+/* Tablets: words only, so the whole button row stays on one line. */
+@media (max-width: 900px) { .doc-editor__switch button .icon, .doc-editor__switch button svg { display: none; } }
 
 .doc-editor__line { padding-inline: var(--space-2); }
 .doc-editor__conflict { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
@@ -112,11 +114,12 @@
 /* The text editor grows with its content: no scrollbar of its own. */
 .doc-page .rte { border-color: var(--border); }
 .doc-page .rte__surface { flex: none; overflow: visible; min-height: 50vh; overscroll-behavior: auto; scrollbar-gutter: auto; }
-.doc-page .rte__content { padding: var(--space-4) var(--space-5); font-size: 1.0625rem; line-height: 1.7; }
+/* The writing page takes the lesson's look: paper, ink, fonts and boxes, at the students' text size. */
+.doc-page .rte__surface[data-lesson-theme] { background: var(--surface); color: var(--ink); }
+.doc-page .rte__content { padding: var(--space-4) var(--space-5); }
 
-.doc-settings { width: min(100%, 52rem); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
-.doc-settings > summary { display: flex; align-items: center; gap: var(--space-2); min-height: 48px; padding: 0 var(--space-4); font-weight: 600; cursor: pointer; }
-.doc-settings__body { display: grid; gap: var(--space-4); padding: 0 var(--space-4) var(--space-4); min-width: 0; }
+/* Activity, Analysis and Application: a small box instead of the full editor. */
+.step-instruction textarea { min-height: 84px; resize: vertical; }
 
 .doc-editor__preview, .doc-editor__wide { min-width: 0; }
 
@@ -137,9 +140,8 @@
   .doc-page .rte__surface { min-height: 40vh; }
 }
 
-/* Small controls inside the page and its settings get the full 44px target. */
+/* Small controls inside the page get the full 44px target. */
 .doc-page .four-a-choice-list__answer { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
-.doc-settings .theme-ribbon__arrow { min-width: 44px; min-height: 44px; }
 
 /* Admin only: one small line under the title with the syllabus versions, and its popover. */
 /* Admin: the "Used in" text sits right under the title; the 44px info button sits at the end of the title row, so nothing overlaps. */

@@ -109,6 +109,12 @@ export const HIGHLIGHT_COLORS = Object.keys(LEGACY_HIGHLIGHTS);
 
 const oneOf = (allowed) => (value) => (allowed.includes(value) ? value : null);
 
+/** Words kept in an attribute of a video card: one line, no angle brackets. */
+export const cardText = (max) => (value) => String(value ?? '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max) || null;
+const CARD_ATTRIBUTES = ['data-size', 'data-title', 'data-notice', 'data-about', 'data-credit'];
+/** A lesson has at most this many video cards (the server checks it too). */
+export const MAX_VIDEO_CARDS = 3;
+
 /**
  * Allow-list: tag → permitted attributes, each with a validator.
  * Anything not listed here is dropped.
@@ -163,6 +169,13 @@ export const ALLOWED_TAGS = Object.freeze({
     'data-callout': oneOf(CALLOUT_VARIANTS),
     'data-video': oneOf(Object.values(VIDEO_PROVIDERS)),
     'data-id': (value) => String(value ?? '').slice(0, 40),
+    // A video card (data-card): a titled card around the same player. Kept only on a card.
+    'data-card': oneOf(['true']),
+    'data-size': oneOf(FIGURE_SIZES),
+    'data-title': cardText(200),
+    'data-notice': cardText(600),
+    'data-about': cardText(600),
+    'data-credit': cardText(300),
   },
 });
 
@@ -202,6 +215,7 @@ export function sanitizeRichHtml(html) {
         child.replaceWith(...child.childNodes);
         return;
       }
+      const isVideo = child.tagName === 'DIV' && child.hasAttribute('data-video');
       for (const attribute of [...child.attributes]) {
         const validate = ownRule(rules, attribute.name);
         const value = validate ? validate(attribute.value) : null;
@@ -209,11 +223,12 @@ export function sanitizeRichHtml(html) {
         else child.setAttribute(attribute.name, value);
       }
       // A video placeholder must carry a valid id, or it is dropped entirely.
-      if (child.tagName === 'DIV' && child.hasAttribute('data-video')) {
+      if (isVideo && !child.hasAttribute('data-callout')) {
         if (!isValidVideoId(child.getAttribute('data-video'), child.getAttribute('data-id'))) {
           child.remove();
           return;
         }
+        if (!child.hasAttribute('data-card')) for (const name of CARD_ATTRIBUTES) child.removeAttribute(name);
         child.textContent = '';
         return;
       }

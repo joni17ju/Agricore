@@ -1,6 +1,6 @@
 import { httpError } from './http.js';
 import { cleanImage, publicImage, withImage } from './questionImage.js';
-import { sanitizeLessonHtml } from './lessonHtml.js';
+import { MAX_VIDEO_CARDS, sanitizeLessonHtml, videoCardsIn } from './lessonHtml.js';
 import { cleanKindFields, evaluateKind, matchPairResults, publicKindFields, usesOptions } from './questionKinds.js';
 import { checkGameQuestions, cleanGame, publicGame } from './fourAGames.js';
 
@@ -92,13 +92,27 @@ function cleanMissionLevel(value) {
   return Number.isInteger(number) && number > 0 ? number : null;
 }
 
+/** Video cards live in the lesson text only: the Abstraction step, at most three, each a YouTube or Vimeo video. */
+export function checkVideoCards(html, key = 'abstraction') {
+  const cards = videoCardsIn(html);
+  if (!cards.length) return;
+  if (key !== 'abstraction') {
+    const label = FOUR_A_STAGES.find((stage) => stage.key === key)?.label ?? key;
+    throw httpError(400, `A video card can only be in the Abstraction step. Remove it from ${label}.`);
+  }
+  if (cards.length > MAX_VIDEO_CARDS) throw httpError(400, `A lesson can have up to ${MAX_VIDEO_CARDS} video cards.`);
+  if (cards.some((card) => !card.isValid)) throw httpError(400, 'A video card needs a YouTube or Vimeo link.');
+}
+
 function cleanStage(stage, key) {
   if (!stage || typeof stage !== 'object' || Array.isArray(stage)) {
     throw httpError(400, `The ${key} stage must be an object.`);
   }
+  checkVideoCards(stage.contentBody, key);
   const contentBody = sanitizeLessonHtml(typeof stage.contentBody === 'string' ? stage.contentBody : '');
   const plain = contentBody.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!plain) throw httpError(400, `Add learner-facing content to the ${key} stage.`);
+  // The lesson text lives in the Abstraction. The short instruction of the other steps is optional.
+  if (!plain && key === 'abstraction') throw httpError(400, 'Add the lesson text to the Abstraction step.');
 
   const questions = cleanQuestions(stage.questions, key);
   if (questions !== undefined) {
@@ -186,6 +200,7 @@ export function cleanFourAsDraft(value) {
     if (!stage || typeof stage !== 'object' || Array.isArray(stage)) {
       throw httpError(400, `The ${key} stage must be an object.`);
     }
+    checkVideoCards(stage.contentBody, key);
     const raw = stage.interaction && typeof stage.interaction === 'object' && !Array.isArray(stage.interaction)
       ? stage.interaction
       : {};

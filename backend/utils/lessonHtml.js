@@ -62,6 +62,12 @@ function isSafeImageSrc(value) {
 
 const oneOf = (allowed) => (value) => (allowed.includes(value) ? value : null);
 
+/** Words kept in an attribute of a video card: one line, no angle brackets. */
+const cardText = (max) => (value) => String(value ?? '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max) || null;
+const CARD_ATTRIBUTES = ['data-size', 'data-title', 'data-notice', 'data-about', 'data-credit'];
+/** A lesson has at most this many video cards. */
+export const MAX_VIDEO_CARDS = 3;
+
 /** Tag → permitted attributes, each with a validator. Mirrors ALLOWED_TAGS. */
 const ALLOWED_TAGS = Object.freeze({
   P: { 'data-align': oneOf(ALIGNMENTS) },
@@ -108,6 +114,13 @@ const ALLOWED_TAGS = Object.freeze({
     'data-callout': oneOf(CALLOUT_VARIANTS),
     'data-video': oneOf(VIDEO_PROVIDERS),
     'data-id': (value) => String(value ?? '').slice(0, 40),
+    // A video card (data-card): a titled card around the same player. Kept only on a card.
+    'data-card': oneOf(['true']),
+    'data-size': oneOf(FIGURE_SIZES),
+    'data-title': cardText(200),
+    'data-notice': cardText(600),
+    'data-about': cardText(600),
+    'data-credit': cardText(300),
   },
 });
 
@@ -141,6 +154,8 @@ function cleanNodes(nodes) {
       continue;
     }
 
+    // Read before the attributes are checked: a video with an unknown provider is dropped, not left as an empty div.
+    const isVideo = tag === 'DIV' && own(node.attribs, 'data-video') !== undefined;
     for (const name of Object.keys(node.attribs)) {
       const validate = own(rules, name);
       const value = validate ? validate(node.attribs[name]) : null;
@@ -148,9 +163,10 @@ function cleanNodes(nodes) {
       else node.attribs[name] = value;
     }
 
-    if (tag === 'DIV' && own(node.attribs, 'data-video') !== undefined) {
+    if (isVideo && own(node.attribs, 'data-callout') === undefined) {
       // A video placeholder must carry a valid id, and holds nothing else.
       if (!isValidVideoId(node.attribs['data-video'], node.attribs['data-id'])) continue;
+      if (own(node.attribs, 'data-card') === undefined) for (const name of CARD_ATTRIBUTES) delete node.attribs[name];
       node.children = [];
       out.push(node);
       continue;
@@ -171,4 +187,21 @@ export function sanitizeLessonHtml(html) {
   if (typeof html !== 'string' || html.length === 0) return '';
   const document = parseDocument(html, { decodeEntities: true });
   return render(cleanNodes(document.children), { encodeEntities: 'utf8' });
+}
+
+/** Every div in the markup that says it is a video card, as it was sent (before sanitising). */
+export function videoCardsIn(html) {
+  if (typeof html !== 'string' || !/data-card/i.test(html)) return [];
+  const found = [];
+  const walk = (nodes) => {
+    for (const node of nodes) {
+      if (!isTag(node)) continue;
+      if (own(node.attribs, 'data-card') !== undefined) {
+        found.push({ provider: node.attribs['data-video'] ?? '', id: node.attribs['data-id'] ?? '', isValid: node.name === 'div' && isValidVideoId(node.attribs['data-video'], node.attribs['data-id']) });
+      }
+      walk(node.children);
+    }
+  };
+  walk(parseDocument(html, { decodeEntities: true }).children);
+  return found;
 }

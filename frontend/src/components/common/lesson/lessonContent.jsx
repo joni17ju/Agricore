@@ -27,6 +27,9 @@ import Callout from '../Callout.jsx';
 import PhotoInfo from '../PhotoInfo.jsx';
 import VideoEmbed from '../VideoEmbed.jsx';
 import { diagramCredit, diagramFor } from '../../../data/lessonDiagrams.js';
+import { figureKind, isWatchCard } from '../../../utils/lessonFigures.js';
+import { MAX_VIDEO_CARDS, cardAttributes, cardItem, readCard, videoCardIds } from '../../../utils/videoCards.js';
+import WatchCard from './WatchCard.jsx';
 
 /** Box kinds and their labels. */
 export const LESSON_BOXES = Object.freeze({
@@ -186,12 +189,75 @@ export function prepareLessonContent(html) {
   const template = document.createElement('template');
   template.innerHTML = sanitizeRichHtml(html);
   const root = template.content;
+  return { root, outline: enhance(root) };
+}
+
+/** Step 2: the reading layout, on a sanitised DOM. Returns the "On this page" list. */
+function enhance(root) {
   wrapMarkedLists(root);
   wrapLegacySections(root);
   markBackMatter(root);
   wrapFigures(root);
   numberFigures(root);
-  return { root, outline: outlineHeadings(root) };
+  return outlineHeadings(root);
+}
+
+const plainText = (value) => String(value ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+/** The block each card or figure goes after: the first that holds its anchor words, else the last one. */
+function placesOf(nodes, items) {
+  return items.map(({ anchor }) => {
+    const words = plainText(anchor);
+    const found = words ? nodes.findIndex((node) => plainText(node.textContent).includes(words)) : -1;
+    return found === -1 ? nodes.length - 1 : found;
+  });
+}
+
+/**
+ * Older lessons keep their video card in the media list, with the words of the
+ * paragraph it follows. This puts each one into the lesson text as a block, at
+ * the very place students see it (the same enhanced page, the same rule), and
+ * takes it out of the media list. Nothing is saved here: the editor shows the
+ * result, and the next save stores it as part of the lesson.
+ *
+ * @returns {{ html: string, mediaAssets: object[], converted: number }}
+ */
+export function cardsToBlocks(html, mediaAssets) {
+  const list = mediaAssets ?? [];
+  const same = { html: html ?? '', mediaAssets: list, converted: 0 };
+  const already = videoCardIds(html);
+  const isVideo = (item) => isWatchCard(item) && figureKind(item).kind === 'video-link';
+  const cards = list.filter(isVideo).filter((item) => { const { video } = figureKind(item); return !already.has(`${video.provider}:${video.id}`); });
+  if (!list.some(isVideo) || typeof document === 'undefined') return same;
+  const moved = cards.slice(0, Math.max(0, MAX_VIDEO_CARDS - already.size));
+
+  const template = document.createElement('template');
+  template.innerHTML = sanitizeRichHtml(html);
+  const source = template.content;
+  const blocks = [...source.childNodes];
+  // The page students read, made from a copy. Each copied block remembers its parts, because
+  // the reading layout wraps blocks in boxes and moves captions into figures.
+  const page = source.cloneNode(true);
+  const parts = [...page.childNodes].map((node) => [node, ...(node.querySelectorAll?.('*') ?? [])]);
+  enhance(page);
+  const shown = [...page.childNodes];
+  const last = blocks.map(() => null);
+  placesOf(shown, moved).forEach((place, i) => {
+    // The last original block that ended up inside the block the card follows.
+    let after = blocks.length - 1;
+    if (place >= 0) for (let b = 0; b < parts.length; b += 1) if (parts[b].some((part) => shown[place].contains(part))) after = b;
+    const card = moved[i];
+    const { video } = figureKind(card);
+    const element = document.createElement('div');
+    const attributes = cardAttributes({ provider: video.provider, videoId: video.id, size: 'full', title: card.title, notice: card.caption, about: card.description, credit: card.credit });
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+    const previous = after >= 0 ? last[after] ?? blocks[after] : null;
+    if (previous) previous.after(element);
+    else source.append(element);
+    if (after >= 0) last[after] = element;
+  });
+  const gone = new Set([...moved, ...list.filter(isVideo).filter((item) => !cards.includes(item))]);
+  return { html: template.innerHTML, mediaAssets: list.filter((item) => !gone.has(item)), converted: gone.size };
 }
 
 const VOID_TAGS = new Set(['BR', 'HR', 'IMG']);
@@ -300,6 +366,10 @@ function toReact(node, key, context) {
   const rules = ownRule(ALLOWED_TAGS, tag);
   if (!rules) return null;
 
+  if (tag === 'DIV' && node.hasAttribute('data-card')) {
+    const card = readCard(node);
+    return card && <WatchCard key={key} item={cardItem(card, `${card.videoId}-${key}`)} size={card.size} />;
+  }
   if (tag === 'DIV' && node.hasAttribute('data-video')) {
     return <VideoEmbed key={key} provider={node.getAttribute('data-video')} videoId={node.getAttribute('data-id')} />;
   }
@@ -346,13 +416,8 @@ export function renderLessonContent(root, { onZoom, inserts = [] } = {}) {
   if (!root) return null;
   if (!inserts.length) return childrenOf(root, { onZoom });
   // Each insert goes after the first block that holds its anchor words, else at the end.
-  const plain = (value) => String(value ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
   const nodes = [...root.childNodes];
-  const places = inserts.map(({ anchor }) => {
-    const words = plain(anchor);
-    const found = words ? nodes.findIndex((node) => plain(node.textContent).includes(words)) : -1;
-    return found === -1 ? nodes.length - 1 : found;
-  });
+  const places = placesOf(nodes, inserts);
   const result = [];
   nodes.forEach((node, index) => {
     const element = toReact(node, index, { onZoom });

@@ -163,7 +163,7 @@ describe('blocks from the Insert menu', { skip: !CHROME && 'Chrome not found' },
     await pause();
     const items = await tab.$$eval('.rte-insert__item', (nodes) => nodes.map((n) => ({ text: n.textContent, icon: Boolean(n.querySelector('svg')), hint: n.querySelector('small')?.textContent ?? '' })));
     const names = items.map((i) => i.text);
-    for (const name of ['Learning objectives', 'Numbered section', 'Notes list', 'Key terms', 'Table', 'Picture', 'Video', 'Divider line']) assert.ok(names.some((n) => n.startsWith(name)), `${name} in ${names}`);
+    for (const name of ['Learning objectives', 'Numbered section', 'Notes list', 'Key terms', 'Table', 'Picture', 'Divider line']) assert.ok(names.some((n) => n.startsWith(name)), `${name} in ${names}`);
     assert.ok(items.every((i) => i.icon && i.hint.length > 5), 'icon and description on each');
   });
 
@@ -432,7 +432,7 @@ describe('pictures', { skip: !CHROME && 'Chrome not found' }, () => {
     assert.equal(await tab.evaluate(() => window.getHtml()), html);
     await clickPicture(tab);
     assert.ok(await tab.$('.picture-bar'), 'picture bar inside a box');
-    const handle = await tab.$eval('.rte-figure__handle--right', (n) => { const r = n.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+    const handle = await tab.$eval('.rte-figure__handle--right', (n) => { n.scrollIntoView({ block: 'center' }); const r = n.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
     await tab.mouse.move(handle.x, handle.y);
     await tab.mouse.down();
     await tab.mouse.move(handle.x - 500, handle.y, { steps: 8 });
@@ -441,7 +441,7 @@ describe('pictures', { skip: !CHROME && 'Chrome not found' }, () => {
     assert.match(await tab.evaluate(() => window.getHtml()), /<figure data-layout="center" data-size="(small|medium)">/);
   });
 
-  test('built in figures show where students see them, locked, with Move, Remove and Edit settings', async () => {
+  test('built in figures show where students see them, locked, with Move and Remove', async () => {
     const tab = await page.tab({ width: 1366 });
     await tab.evaluate(() => {
       window.calls = [];
@@ -449,7 +449,6 @@ describe('pictures', { skip: !CHROME && 'Chrome not found' }, () => {
         builtIns: [{ assetId: 'w1', title: 'Stem borer life cycle', anchor: 'Life cycle of the stem borer' }],
         onBuiltInMove: (id, anchor) => window.calls.push(['move', id, anchor]),
         onBuiltInRemove: (id) => window.calls.push(['remove', id]),
-        onBuiltInSettings: (id) => window.calls.push(['settings', id]),
       });
     });
     await pause(300);
@@ -459,14 +458,13 @@ describe('pictures', { skip: !CHROME && 'Chrome not found' }, () => {
     });
     assert.match(card.text, /Built in figure\. You can move or remove it\./);
     assert.equal(card.after, 'Life cycle of the stem borer.');
-    assert.deepEqual(card.buttons, ['Move up', 'Move down', 'Remove', 'Edit settings']);
+    assert.deepEqual(card.buttons, ['Move up', 'Move down', 'Remove']);
     await tab.evaluate(() => document.querySelector('.builtin-figure button[aria-label="Move up"]').click());
-    await tab.evaluate(() => document.querySelector('.builtin-figure button[aria-label="Edit settings"]').click());
     await tab.evaluate(() => document.querySelector('.builtin-figure button[aria-label="Remove"]').click());
     await pause(250);
     await modalButton(tab, 'Remove');
     await pause();
-    assert.deepEqual(await tab.evaluate(() => window.calls), [['move', 'w1', 'Pests eat crops.'], ['settings', 'w1'], ['remove', 'w1']]);
+    assert.deepEqual(await tab.evaluate(() => window.calls), [['move', 'w1', 'Pests eat crops.'], ['remove', 'w1']]);
     assert.equal(await tab.evaluate(() => window.getHtml()), '<p>Pests eat crops.</p><p>Life cycle of the stem borer.</p><p>Control methods.</p>', 'the card is not lesson text');
   });
 

@@ -90,8 +90,7 @@ describe('golden round trip: every shipped section saves back unchanged', { skip
     assert.equal(await tab.evaluate(() => document.activeElement?.closest('.field')?.querySelector('label')?.textContent), 'URL', 'the URL field has the focus');
     await tab.keyboard.press('Escape');
     await tab.waitForFunction(() => !document.querySelector('.modal'));
-    await pause(100);
-    assert.equal(await tab.evaluate(() => document.activeElement?.classList.contains('ProseMirror')), true, 'back in the editor');
+    await tab.waitForFunction(() => document.activeElement?.classList.contains('ProseMirror'), { timeout: 5000 }); // back in the editor
   });
 
   test('old callouts that hold a list keep it, and a picture alone in a paragraph stays that way', async () => {

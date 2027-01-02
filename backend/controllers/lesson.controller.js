@@ -9,10 +9,11 @@ const isStaff = (user) => Boolean(user) && user.role !== 'student';
 import { assertMayRestore, actorOf, assertNotOutdated, cleanChangeNote, currentVersionNumber, getVersion, lessonSnapshot, listVersions, logActivity, recordLessonChange } from '../utils/contentHistory.js';
 import { findOr404, httpError, toObjectId } from '../utils/http.js';
 import { sanitizeLessonHtml } from '../utils/lessonHtml.js';
+import { checkVideoLink } from '../utils/videoCheck.js';
 import { cleanMediaAssets, forViewer } from '../utils/lessonMedia.js';
 import { withEditorAnswers } from '../utils/questionKinds.js';
 import { hasPermission } from '../utils/permissions.js';
-import { cleanFourAs, cleanFourAsDraft, emptyFourAs, evaluateFourAInteraction, fourAsChangeNeeds, evaluateFourAQuestion, FOUR_A_STAGES, QUESTION_STAGES } from '../utils/fourAs.js';
+import { checkVideoCards, cleanFourAs, cleanFourAsDraft, emptyFourAs, evaluateFourAInteraction, fourAsChangeNeeds, evaluateFourAQuestion, FOUR_A_STAGES, QUESTION_STAGES } from '../utils/fourAs.js';
 import { completeStep, progressOf, recordCorrectAnswer } from '../utils/lessonXp.js';
 import { assertStudentLessonAccessible } from '../utils/studentCurriculum.js';
 import { studentSyllabusScope } from '../utils/studentSyllabus.js';
@@ -25,8 +26,9 @@ import { POSITION_STAGES } from '../utils/continueReading.js';
  * what it sends, so for a normal save this changes nothing; it is here for
  * requests that did not come from the editor.
  */
-function cleanContentBody(contentBody) {
+function cleanContentBody(contentBody, step) {
   if (typeof contentBody !== 'string') throw httpError(400, 'contentBody must be a string.');
+  checkVideoCards(contentBody, step);
   return sanitizeLessonHtml(contentBody);
 }
 
@@ -75,7 +77,11 @@ export async function listLessonOutlines(filter = {}) {
         theme: { $ifNull: ['$theme', 'classic'] },
         createdAt: 1,
         updatedAt: 1,
-        mediaCount: { $size: { $ifNull: ['$mediaAssets', []] } },
+        // The media list, and the video cards inside the lesson text.
+        mediaCount: { $add: [
+          { $size: { $ifNull: ['$mediaAssets', []] } },
+          { $subtract: [{ $size: { $split: [{ $ifNull: [{ $cond: [{ $eq: ['$contentFormat', 'four-a'] }, '$fourAs.abstraction.contentBody', '$contentBody'] }, ''] }, 'data-card="true"'] } }, 1] },
+        ] },
         contentBody: { $substrCP: [{ $ifNull: ['$contentBody', ''] }, 0, OUTLINE_CHARS] },
         contentFormat: { $ifNull: ['$contentFormat', 'legacy'] },
         activityBody: { $substrCP: [{ $ifNull: ['$fourAs.activity.contentBody', ''] }, 0, OUTLINE_CHARS] },
@@ -167,7 +173,7 @@ export async function createLesson(req, res) {
       mediaAssets: cleanMediaAssets(mediaAssets),
       fourAs: {
         ...emptyFourAs(),
-        activity: { ...emptyFourAs().activity, contentBody: cleanContentBody(contentBody) },
+        activity: { ...emptyFourAs().activity, contentBody: cleanContentBody(contentBody, 'activity') },
       },
       baseVersion: 0,
       revision: 0,
@@ -357,6 +363,14 @@ export async function saveLessonPosition(req, res) {
     await Progress.updateOne(key, { $set: { lastStage: stage, lastStageAt: now }, $setOnInsert: { status: 'in-progress', fourAXp: 0 } }, { upsert: true });
   }
   res.json({ saved: true, stage, at: now });
+}
+
+/**
+ * POST /api/lessons/video-check  { url }: can this YouTube or Vimeo video play
+ * inside a lesson? Asked by the editor when a video card is added or its link changes.
+ */
+export async function checkLessonVideo(req, res) {
+  res.json(await checkVideoLink(req.body?.url));
 }
 
 /** PATCH /api/lessons/:id */

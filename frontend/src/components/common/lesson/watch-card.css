@@ -1,5 +1,6 @@
 /* "Watch and learn" card inside a lesson. Uses the lesson theme's colors. */
 .watch-card {
+  box-sizing: border-box;
   display: grid;
   gap: 0.75rem;
   min-width: 0;
@@ -10,6 +11,12 @@
   border-radius: 1.25rem;
   background: var(--surface, #fff);
 }
+
+/* Sizes: a share of the lesson column, never narrower than the player's buttons need. Phones: always full width. */
+.watch-card[data-size='small'] { width: max(50%, min(100%, 21rem)); margin-inline: auto; }
+.watch-card[data-size='medium'] { width: max(70%, min(100%, 24rem)); margin-inline: auto; }
+.watch-card[data-size='large'] { width: max(85%, min(100%, 27rem)); margin-inline: auto; }
+@media (max-width: 760px) { .watch-card[data-size] { width: 100%; } }
 
 .watch-card p { margin: 0; overflow-wrap: anywhere; }
 .watch-card__label { display: flex; align-items: center; gap: 0.35rem; font-size: 0.875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
@@ -73,7 +80,7 @@
 }
 
 /* The compact bar: one row of icon buttons (44 px touch area, 36 px circle), the position line below. */
-.watch-card__controls { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.watch-card__controls { display: flex; flex-direction: column; gap: 4px; min-width: 0; container-type: inline-size; }
 .watch-card__row { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; min-height: 48px; min-width: 0; }
 .watch-card__spacer { flex: 1 1 0; min-width: 0; }
 
@@ -272,6 +279,14 @@
 @media (max-width: 479px) {
   .watch-card__pip { display: none; }
 }
+/* A narrow card on a wide screen (Small, or inside the editor) needs the phone bar too. */
+@container (max-width: 480px) { .watch-card__volume, .watch-card__pip { display: none; } }
+@container (max-width: 300px) {
+  .watch-card__row { gap: 2px; }
+  .watch-card__pill, .watch-card__pill-face { min-width: 44px; }
+  .watch-card__pill-face { padding: 0 0.25rem; }
+}
+@container (max-width: 240px) { .watch-card__row { gap: 0; } }
 @media (max-width: 900px), (hover: none) {
   .watch-card__keys { display: none; }
 }

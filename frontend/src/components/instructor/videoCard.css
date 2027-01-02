@@ -1,0 +1,49 @@
+/* The video card block in the Abstraction editor: a slim tool row, then the card as students see it. */
+.vc { position: relative; margin: 1.5em 0; border-radius: var(--radius-md); user-select: none; }
+.vc__card { cursor: pointer; }
+/* The same outer space as on the student page: the row above already leaves room. */
+.vc .watch-card { margin-block: 0; }
+/* One ring, around the card itself. */
+.rte__content .react-renderer:has(> .vc).ProseMirror-selectednode { outline: none; }
+.vc.is-selected .watch-card { outline: 3px solid var(--green-600); outline-offset: 2px; }
+
+.vc-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px; width: fit-content; max-width: 100%; margin: 0 auto var(--space-2); padding: 2px;
+  border: 1px solid #cfdcd3; border-radius: var(--radius-md); background: #ffffff; color: #1d3326;
+  font-family: var(--font-sans, inherit); font-size: 0.875rem; line-height: 1.2;
+}
+.vc-bar__handle { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-sm); color: #3c5647; cursor: grab; touch-action: none; }
+.vc-bar__handle:active { cursor: grabbing; }
+.vc-bar__name { padding-right: 4px; font-weight: 700; color: #14532d; }
+.vc-bar__tool {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 10px;
+  border: 0; border-radius: var(--radius-sm); background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer;
+}
+.vc-bar__tool.is-icon { padding: 0; }
+.vc-bar__tool:hover:not(:disabled), .vc-bar__handle:hover, .vc-bar__tool[aria-expanded='true'] { background: #e6f4ea; }
+.vc-bar__tool:disabled { opacity: 0.45; cursor: default; }
+.vc-bar__tool:focus-visible, .vc-bar__handle:focus-visible, .vc-bar__size select:focus-visible { outline: 3px solid #15803d; outline-offset: 1px; }
+.vc-bar__size { display: inline-flex; align-items: center; gap: 6px; padding-left: 6px; font-weight: 600; }
+.vc-bar__size select { min-height: 44px; padding: 0 8px; border: 1px solid #cfdcd3; border-radius: var(--radius-sm); background: #ffffff; color: inherit; font: inherit; }
+.vc-bar__group { display: inline-flex; gap: 2px; }
+
+.vc-popover {
+  position: absolute; z-index: 30; top: 56px; left: 50%; width: min(440px, 100%); transform: translateX(-50%); padding: var(--space-4);
+  border: 1px solid #cfdcd3; border-radius: var(--radius-md); background: #ffffff; color: #1d3326; box-shadow: var(--shadow-lg);
+  font-family: var(--font-sans, inherit); font-size: 1rem; line-height: 1.5; user-select: text;
+}
+.vc-form { display: grid; gap: var(--space-3); }
+.vc-form__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
+.vc-form__actions .btn { min-height: 44px; }
+
+/* Where a dragged card will land. */
+.vc-drop-line { position: absolute; z-index: 20; left: 0; right: 0; height: 4px; border-radius: 2px; background: #15803d; pointer-events: none; }
+
+@media (max-width: 760px) {
+  .vc-bar { width: fit-content; }
+  .vc-bar__name { display: none; }
+  /* The list keeps its name for screen readers; the word goes, so the tools fit in two rows. */
+  .vc-bar__size { padding-left: 0; }
+  .vc-bar__size > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .vc-popover { padding: var(--space-3); }
+}

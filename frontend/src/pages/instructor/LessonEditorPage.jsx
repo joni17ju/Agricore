@@ -22,9 +22,9 @@ import StepEditor, { CONTENT_LOCKED_NOTE } from '../../components/instructor/ste
 import { uploadQuestionPicture } from '../../services/questionPicture.js';
 import { UploadModal } from '../../components/instructor/MediaManager.jsx';
 import { gameProblems } from '../../constants/fourAGames.js';
-import LessonThemeGallery from '../../components/instructor/LessonThemeGallery.jsx';
+import LessonLook from '../../components/instructor/LessonLook.jsx';
+import { StepText } from '../../components/instructor/StepInstruction.jsx';
 import MediaManager from '../../components/instructor/MediaManager.jsx';
-import WatchCardEditor from '../../components/instructor/WatchCardEditor.jsx';
 import { MissionManager } from '../../components/instructor/MissionManager.jsx';
 import { gameIcon } from '../../components/student/CourseMap.jsx';
 import LessonDocument, { LessonFooter } from '../../components/common/lesson/LessonDocument.jsx';
@@ -39,6 +39,7 @@ import { missionCode } from '../../utils/format.js';
 import { copyFourAs, FOUR_A_STAGES } from '../../constants/fourAs.js';
 import { FourAInteractionEditor } from '../../components/common/lesson/FourAInteraction.jsx';
 import { portalBase } from '../../utils/portalBase.js';
+import { cardsToBlocks } from '../../components/common/lesson/lessonContent.jsx';
 import { watchCards } from '../../utils/lessonFigures.js';
 import CopyLessonContent from '../../components/instructor/CopyLessonContent.jsx';
 import '../../components/instructor/docEditor.css';
@@ -51,6 +52,17 @@ const RichTextEditor = lazy(() => import('../../components/instructor/RichTextEd
 
 /** No built in figures outside Abstraction (one shared list, so it never looks changed). */
 const NO_BUILT_INS = Object.freeze([]);
+
+/**
+ * Older lessons keep their video card in the media list. It opens as a block in
+ * the Abstraction, where students see it; the next save stores it that way.
+ * (Students still see cards of lessons that were never saved again.)
+ */
+function openFourACards(fourAs, mediaAssets) {
+  const next = cardsToBlocks(fourAs?.abstraction?.contentBody ?? '', mediaAssets);
+  if (!next.converted) return { fourAs, mediaAssets };
+  return { fourAs: { ...fourAs, abstraction: { ...fourAs.abstraction, contentBody: next.html } }, mediaAssets: next.mediaAssets };
+}
 
 /** How long after the last change a 4 A's draft saves by itself. */
 const AUTOSAVE_MS = 4000;
@@ -152,19 +164,25 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
   const showFigures = SHOW_FIGURE_TOOLS || scoped;
   const [tab, setTab] = useState(canEdit ? (new URLSearchParams(window.location.search).get('tab') === 'missions' ? 'missions' : 'content') : 'preview');
   const [title, setTitle] = useState(lesson.fourAsDraft?.title ?? lesson.title);
-  const [html, setHtml] = useState(lesson.contentBody);
+  // Cards open as blocks only for people who may change the lesson text.
+  const withCards = (value, media) => (canContent ? openFourACards(value, media) : { fourAs: value, mediaAssets: media });
+  const openText = (body, media) => (canContent ? cardsToBlocks(body, media) : { html: body ?? '', mediaAssets: media ?? [], converted: 0 });
+  // An older one-text lesson as it opened: its text with the cards in place, and the media that stay.
+  const [textBase, setTextBase] = useState(() => openText(lesson.contentBody, lesson.mediaAssets));
+  const [html, setHtml] = useState(textBase.html);
+  const [opened] = useState(() => withCards(copyFourAs(lesson.fourAsDraft?.fourAs ?? lesson.fourAs), lesson.fourAsDraft?.mediaAssets ?? lesson.mediaAssets ?? []));
   // The lesson's theme, and a theme being tried from the gallery (hover or focus), not yet picked.
   const savedTheme = normalizeLessonTheme(lesson.theme);
   const [theme, setTheme] = useState(normalizeLessonTheme(lesson.fourAsDraft?.theme ?? lesson.theme));
   const [isFourA, setIsFourA] = useState(lesson.contentFormat === 'four-a' || Boolean(lesson.fourAsDraft));
-  const [fourAs, setFourAs] = useState(() => copyFourAs(lesson.fourAsDraft?.fourAs ?? lesson.fourAs));
-  const [draftMediaAssets, setDraftMediaAssets] = useState(lesson.fourAsDraft?.mediaAssets ?? lesson.mediaAssets ?? []);
+  const [fourAs, setFourAs] = useState(opened.fourAs);
+  const [draftMediaAssets, setDraftMediaAssets] = useState(opened.mediaAssets);
   const [draftRevision, setDraftRevision] = useState(lesson.fourAsDraft?.revision ?? null);
   const [savedDraft, setSavedDraft] = useState(() => ({
     title: lesson.fourAsDraft?.title ?? lesson.title,
     theme: normalizeLessonTheme(lesson.fourAsDraft?.theme ?? lesson.theme),
-    fourAs: copyFourAs(lesson.fourAsDraft?.fourAs ?? lesson.fourAs),
-    mediaAssets: lesson.fourAsDraft?.mediaAssets ?? lesson.mediaAssets ?? [],
+    fourAs: opened.fourAs,
+    mediaAssets: opened.mediaAssets,
   }));
   const [activeStage, setActiveStage] = useState('activity');
   const [isSaving, setIsSaving] = useState(false);
@@ -183,7 +201,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
   const draftValue = { title, theme, fourAs, mediaAssets: draftMediaAssets };
   const isDirty = isFourA
     ? draftRevision !== null && JSON.stringify(draftValue) !== JSON.stringify(savedDraft)
-    : html !== lesson.contentBody || title !== lesson.title || theme !== savedTheme;
+    : html !== textBase.html || title !== lesson.title || theme !== savedTheme;
   useLeaveWarning(isDirty);
   const changeTab = (next) => {
     if (isFourA && draftRevision !== null && isDirty && next === 'media') setPendingTab(next);
@@ -191,8 +209,10 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
   };
   const editorLesson = isFourA && draftRevision !== null
     ? { ...lesson, mediaAssets: draftMediaAssets }
-    : lesson;
-  // The "Watch and learn" card: part of the draft in the 4 A's editor, saved at once otherwise.
+    : isFourA ? lesson : { ...lesson, mediaAssets: textBase.mediaAssets };
+  // The media list as it is stored (an older one-text lesson keeps its cards there until the next save).
+  const storedMedia = isFourA ? draftMediaAssets : lesson.mediaAssets ?? [];
+  // Older cards that are a video file: part of the draft in the 4 A's editor, saved at once otherwise.
   const changeWatchCards = async (nextMedia) => {
     if (isFourA) {
       setDraftMediaAssets(nextMedia);
@@ -209,22 +229,15 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
   };
   /*
    * The lesson text editor: pictures upload through the lesson picture route
-   * (made smaller for phones); the Watch and learn cards show inside the text
-   * where students see them and can be moved, removed or set up from there.
+   * (made smaller for phones). Older cards that are a video file show inside the
+   * text where students see them and can be moved or removed from there.
    */
-  const settingsRef = useRef(null);
   const textEditorTools = useMemo(() => ({
     uploadPicture: canContent ? (file) => uploadQuestionPicture(lesson._id, file) : null,
-    onBuiltInMove: canContent ? (assetId, anchor) => changeWatchCards(editorLesson.mediaAssets.map((asset) => (asset.assetId === assetId ? { ...asset, anchor } : asset))) : null,
-    onBuiltInRemove: canContent ? (assetId) => changeWatchCards(editorLesson.mediaAssets.filter((asset) => asset.assetId !== assetId)) : null,
-    onBuiltInSettings: canContent ? () => {
-      const box = settingsRef.current;
-      if (!box) return;
-      box.open = true;
-      box.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    } : null,
+    onBuiltInMove: canContent ? (assetId, anchor) => changeWatchCards(storedMedia.map((asset) => (asset.assetId === assetId ? { ...asset, anchor } : asset))) : null,
+    onBuiltInRemove: canContent ? (assetId) => changeWatchCards(storedMedia.filter((asset) => asset.assetId !== assetId)) : null,
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [canContent, lesson._id, editorLesson.mediaAssets]);
+  }), [canContent, lesson._id, storedMedia]);
   // Copy lesson content from another lesson: add it at the cursor or at the end of this section.
   const insertCopied = (copied, where, source) => {
     const instance = editorHandle.current;
@@ -266,12 +279,13 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
       const changedSince = fresh.updatedAt && lesson.updatedAt && fresh.updatedAt !== lesson.updatedAt;
       {
         const freshDraft = fresh.fourAsDraft;
-        const freshFourAs = copyFourAs(freshDraft?.fourAs ?? fresh.fourAs);
+        const { fourAs: freshFourAs, mediaAssets: freshMedia } = withCards(copyFourAs(freshDraft?.fourAs ?? fresh.fourAs), freshDraft?.mediaAssets ?? fresh.mediaAssets ?? []);
+        const freshText = openText(fresh.contentBody, fresh.mediaAssets);
         const freshTitle = freshDraft?.title ?? fresh.title;
         const freshTheme = normalizeLessonTheme(freshDraft?.theme ?? fresh.theme);
-        const freshMedia = freshDraft?.mediaAssets ?? fresh.mediaAssets ?? [];
         setTitle(freshTitle);
-        setHtml(fresh.contentBody ?? '');
+        setTextBase(freshText);
+        setHtml(freshText.html);
         setTheme(freshTheme);
         setIsFourA(fresh.contentFormat === 'four-a' || Boolean(freshDraft));
         setFourAs(freshFourAs);
@@ -317,8 +331,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
           baseDraftRevision: draftRevision,
         });
         const updated = saved.fourAsDraft;
-        const nextFourAs = copyFourAs(updated.fourAs);
-        const nextMedia = updated.mediaAssets ?? [];
+        const { fourAs: nextFourAs, mediaAssets: nextMedia } = withCards(copyFourAs(updated.fourAs), updated.mediaAssets ?? []);
         setFourAs(nextFourAs);
         setDraftMediaAssets(nextMedia);
         setDraftRevision(updated.revision);
@@ -333,9 +346,10 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
         return true;
       }
       const clean = sanitizeHtml(html);
-      const saved = await updateLesson(lesson._id, { title, contentBody: clean, theme, baseVersion: baseVersion ?? undefined });
+      const saved = await updateLesson(lesson._id, { title, contentBody: clean, theme, baseVersion: baseVersion ?? undefined, ...(textBase.converted ? { mediaAssets: textBase.mediaAssets } : {}) });
       if (saved?.currentVersion !== undefined) setBaseVersion(saved.currentVersion);
       setHtml(clean);
+      setTextBase({ html: clean, mediaAssets: textBase.mediaAssets, converted: 0 });
       setConflict(null);
       toast.success('Lesson saved.');
       onChanged();
@@ -365,8 +379,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
     try {
       const saved = await createFourADraft(lesson._id);
       const draft = saved.fourAsDraft;
-      const nextFourAs = copyFourAs(draft.fourAs);
-      const nextMedia = draft.mediaAssets ?? [];
+      const { fourAs: nextFourAs, mediaAssets: nextMedia } = withCards(copyFourAs(draft.fourAs), draft.mediaAssets ?? []);
       const nextTheme = normalizeLessonTheme(draft.theme);
       setIsFourA(true);
       setFourAs(nextFourAs);
@@ -402,9 +415,8 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
           baseDraftRevision: draftRevision,
         });
         const draft = saved.fourAsDraft;
-        const nextFourAs = copyFourAs(draft.fourAs);
+        const { fourAs: nextFourAs, mediaAssets: nextMedia } = withCards(copyFourAs(draft.fourAs), draft.mediaAssets ?? []);
         const nextTheme = normalizeLessonTheme(draft.theme);
-        const nextMedia = draft.mediaAssets ?? [];
         setFourAs(nextFourAs);
         setTitle(draft.title);
         setTheme(nextTheme);
@@ -446,9 +458,8 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
       const fresh = await getLessonForEditing(lesson._id);
       const draft = fresh.fourAsDraft;
       if (!draft) return;
-      const nextFourAs = copyFourAs(draft.fourAs);
+      const { fourAs: nextFourAs, mediaAssets: nextMedia } = withCards(copyFourAs(draft.fourAs), draft.mediaAssets ?? []);
       const nextTheme = normalizeLessonTheme(draft.theme);
-      const nextMedia = draft.mediaAssets ?? [];
       setTitle(draft.title);
       setTheme(nextTheme);
       setFourAs(nextFourAs);
@@ -506,7 +517,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
       setDraftMediaAssets(savedDraft.mediaAssets);
     } else {
       setTitle(lesson.title);
-      setHtml(lesson.contentBody);
+      setHtml(textBase.html);
       setTheme(savedTheme);
     }
     setTab('content');
@@ -515,7 +526,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
   };
   const menuItems = canEdit ? [
     { label: 'Version history', icon: 'clock', onClick: () => setHistoryOpen(true), disabled: isDirty, title: isDirty ? 'Save or discard your changes first' : undefined },
-    { label: 'Copy lesson content from another lesson', icon: 'copy', onClick: () => setCopyOpen(true), hidden: !(canContent && draftOpen && tab === 'content') },
+    { label: 'Copy lesson content from another lesson', icon: 'copy', onClick: () => setCopyOpen(true), hidden: !(canContent && draftOpen && tab === 'content' && (!isFourA || activeStage === 'abstraction')) },
     { label: 'Figures and photos', icon: 'image', onClick: () => changeTab('media'), hidden: !(canContent && showFigures && draftOpen) },
     { label: 'Start 4 A’s conversion', icon: 'layers', onClick: startFourADraft, hidden: !(!isFourA && lesson.isPublished !== false) },
     { label: 'Unpublish lesson', icon: 'eye-off', onClick: () => setConfirmUnpublish(true), hidden: !can(user, 'content.publish') || !(draftRevision === null && !scoped && lesson.isPublished !== false), disabled: isDirty },
@@ -554,6 +565,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
                 <button type="button" className={tab === 'preview' ? 'is-on' : ''} aria-pressed={tab === 'preview'} onClick={() => changeTab('preview')}><Icon name="eye" size={16} /> Preview</button>
                 <button type="button" className={tab === 'missions' ? 'is-on' : ''} aria-pressed={tab === 'missions'} onClick={() => changeTab('missions')}><Icon name="target" size={16} /> Missions{missions.length ? ` (${missions.length})` : ''}</button>
               </div>
+              {canContent && draftOpen && tab === 'content' && <LessonLook value={theme} onChange={setTheme} />}
               {draftOpen && (
                 <Button size="sm" variant="secondary" icon="save" onClick={save} disabled={!isDirty} isLoading={isSaving && !isFourA}>{isFourA ? 'Save draft' : 'Save'}</Button>
               )}
@@ -602,7 +614,7 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
                 </nav>
               )}
               <article className="doc-page">
-                {isFourA && <p className="doc-page__purpose">{stageInfo?.purpose}{isCardFormat && activeStage !== 'abstraction' ? ' Write the opening text here; build the practice below.' : ''}</p>}
+                {isFourA && <p className="doc-page__purpose">{stageInfo?.purpose}{activeStage === 'abstraction' ? ' The whole lesson text goes here.' : isCardFormat ? ' Build the practice below.' : ''}</p>}
                 {!canContent && (
                   <>
                     <p className="se-lock" role="note"><Icon name="lock" size={16} /> {CONTENT_LOCKED_NOTE}</p>
@@ -610,20 +622,28 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
                   </>
                 )}
                 {canContent && <Suspense fallback={<div className="rte rte--loading">Loading editor…</div>}>
-                  {isFourA ? (
-                    <RichTextEditor
-                      key={activeStage}
-                      documentKey={`${lesson._id}-${revision}-${activeStage}`}
-                      initialHtml={fourAs[activeStage]?.contentBody ?? ''}
-                      onChange={(contentBody) => updateStage(activeStage, { contentBody })}
-                      mediaImages={editorLesson.mediaAssets.filter((asset) => asset.type === 'image' && asset.url).map((asset) => ({ title: asset.title, url: asset.url }))}
-                      onInsertMedia={openMedia}
-                      allowFullscreen={false}
-                      {...textEditorTools}
-                      editorHandle={editorHandle}
-                      builtIns={activeStage === 'abstraction' ? builtIns : NO_BUILT_INS}
-                    />
-                  ) : (
+                  {isFourA ? (() => {
+                    const value = fourAs[activeStage]?.contentBody ?? '';
+                    const change = (contentBody) => updateStage(activeStage, { contentBody });
+                    const richText = (
+                      <RichTextEditor
+                        key={activeStage}
+                        documentKey={`${lesson._id}-${revision}-${activeStage}`}
+                        initialHtml={value}
+                        onChange={change}
+                        mediaImages={editorLesson.mediaAssets.filter((asset) => asset.type === 'image' && asset.url).map((asset) => ({ title: asset.title, url: asset.url }))}
+                        onInsertMedia={openMedia}
+                        allowFullscreen={false}
+                        {...textEditorTools}
+                        editorHandle={editorHandle}
+                        builtIns={activeStage === 'abstraction' ? builtIns : NO_BUILT_INS}
+                        allowVideoCards={activeStage === 'abstraction'}
+                        theme={theme}
+                      />
+                    );
+                    // The lesson text lives in the Abstraction; the other steps take a short plain instruction.
+                    return activeStage === 'abstraction' ? richText : <StepText key={`${revision}-${activeStage}`} value={value} onChange={change}>{richText}</StepText>;
+                  })() : (
                     <RichTextEditor
                       documentKey={`${lesson._id}-${revision}`}
                       initialHtml={html}
@@ -634,6 +654,8 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
                       {...textEditorTools}
                       editorHandle={editorHandle}
                       builtIns={builtIns}
+                      allowVideoCards
+                      theme={theme}
                     />
                   )}
                 </Suspense>}
@@ -666,18 +688,6 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
                 </div>
               )}
               <UploadModal lessonId={lesson._id} isOpen={uploadOpen && tab === 'content'} onClose={() => setUploadOpen(false)} onUploaded={refreshDraft} draft={isFourA} />
-              {canContent && <details className="doc-settings" ref={settingsRef}>
-                <summary><Icon name="settings" size={16} /> Lesson look and video cards</summary>
-                <div className="doc-settings__body">
-                  <LessonThemeGallery value={theme} onChange={setTheme} onPreview={() => {}} userId={user?._id} />
-                  <WatchCardEditor
-                    items={editorLesson.mediaAssets}
-                    note={isFourA ? 'Changes are kept with this draft. Publish so students see them.' : 'Changes are saved right away and kept in the version history.'}
-                    onSave={(assetId, patch) => changeWatchCards(editorLesson.mediaAssets.map((asset) => (asset.assetId === assetId ? { ...asset, ...patch } : asset)))}
-                    onRemove={(assetId) => changeWatchCards(editorLesson.mediaAssets.filter((asset) => asset.assetId !== assetId))}
-                  />
-                </div>
-              </details>}
             </>
           )}
         </div>
@@ -756,10 +766,11 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
             // Show the restored content in the editor right away.
             const restoredDraft = restored.fourAsDraft;
             setTitle(restoredDraft?.title ?? restored.title);
-            setHtml(restored.contentBody);
+            const restoredText = openText(restored.contentBody, restored.mediaAssets);
+            setTextBase(restoredText);
+            setHtml(restoredText.html);
             const restoredTheme = normalizeLessonTheme(restoredDraft?.theme ?? restored.theme);
-            const restoredFourAs = copyFourAs(restoredDraft?.fourAs ?? restored.fourAs);
-            const restoredMedia = restoredDraft?.mediaAssets ?? restored.mediaAssets ?? [];
+            const { fourAs: restoredFourAs, mediaAssets: restoredMedia } = withCards(copyFourAs(restoredDraft?.fourAs ?? restored.fourAs), restoredDraft?.mediaAssets ?? restored.mediaAssets ?? []);
             setTheme(restoredTheme);
             setIsFourA(restored.contentFormat === 'four-a' || Boolean(restoredDraft));
             setFourAs(restoredFourAs);

@@ -33,6 +33,7 @@ Where the batch label is only displayed (kept):
 - One `Card` with `workspace--editor` that pins the card to the viewport on the content tab, so the text scrolls inside the card (a nested scroll area).
 - Header: back link, module pill, title, editor line, a row of buttons (Edit Title, Start 4 A's conversion, History, Unpublish or Publish, Archive).
 - Tabs: Lesson Content Editor, Preview, Figures and photos (hidden by `SHOW_FIGURE_TOOLS`), Missions.
+- (Changed in January 2027: the video cards are blocks in the Abstraction text and the look is a button in the header. See `docs/improve-2027-01.md`. The next line describes the page before that.)
 - Content tab: draft note, `WatchCardEditor` (video cards), `LessonThemeGallery` (theme picker with hover preview), then `lesson-split`: the editor column (4 A's stage tabs, `RichTextEditor`, then `FourAQuestionsEditor` or `FourAInteractionEditor`) and `LessonLivePreview` squeezed beside it with its own scrollbar.
 - Sticky bottom `workspace-footer`: conflict message, "What did you change?" (`ChangeNoteInput` from `components/history/SaveHelpers.jsx`), dirty status, Discard, Publish 4 A's lesson, Save draft.
 - `RichTextEditor` has its own full screen mode (`fullscreenContext`) with an upload modal.

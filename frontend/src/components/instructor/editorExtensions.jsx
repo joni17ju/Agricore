@@ -236,7 +236,8 @@ export const VideoEmbedNode = Node.create({
   parseHTML() {
     return [
       {
-        tag: 'div[data-video]',
+        // A video card (data-card) is its own block: see editorVideoCard.jsx.
+        tag: 'div[data-video]:not([data-card])',
         getAttrs: (element) =>
           isValidVideoId(element.getAttribute('data-video'), element.getAttribute('data-id')) && null,
       },

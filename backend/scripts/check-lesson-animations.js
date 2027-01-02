@@ -130,7 +130,8 @@ const files = [
   'frontend/src/components/common/lesson/VimeoPlayer.jsx',
   'frontend/src/components/common/lesson/HostedPlayer.jsx',
   'frontend/src/components/common/lesson/PlayerControls.jsx',
-  'frontend/src/components/instructor/WatchCardEditor.jsx',
+  'frontend/src/components/instructor/VideoCardForm.jsx',
+  'frontend/src/components/instructor/editorVideoCard.jsx',
   'docs/lesson-animations.md',
 ];
 for (const file of files) if (/[\u2013\u2014]/.test(read(file))) fail(`${file}: has a long dash`);

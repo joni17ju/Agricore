@@ -446,6 +446,8 @@ async function checkWatchCard(tab, width) {
       over: row.scrollWidth - row.clientWidth,
       outside: Math.max(...boxes.map((b) => b.right)) > card.right + 0.5,
       height: Math.round(row.getBoundingClientRect().height),
+      // A Small card is narrow on a wide screen too: it keeps the phone bar.
+      room: row.clientWidth,
       volume: getComputedStyle(row.querySelector('.watch-card__volume') ?? document.body).display !== 'none' && Boolean(row.querySelector('.watch-card__volume')),
     };
   });
@@ -456,7 +458,7 @@ async function checkWatchCard(tab, width) {
   if (m.over > 0 || m.outside) out.push({ check: 'watch-card', detail: 'the video bar is wider than its card' });
   if (m.height > 50) out.push({ check: 'watch-card', detail: `the video bar is ${m.height} px high (about 48)` });
   if (width < 640 && m.volume) out.push({ check: 'watch-card', detail: 'the volume slider shows under 640 px' });
-  if (width >= 640 && !m.volume) out.push({ check: 'watch-card', detail: 'the volume slider is missing from 640 px' });
+  if (width >= 640 && m.room > 480 && !m.volume) out.push({ check: 'watch-card', detail: 'the volume slider is missing from 640 px' });
   return out;
 }
 
@@ -615,7 +617,9 @@ async function checkDocEditor(tab) {
       const name = String(el.className || el.tagName).split(' ')[0];
       // The student view in Preview keeps its own sticky step bar, as students see it.
       // The StepEditor keeps its live preview beside the questions and its Back and Next bar on phones in view, on purpose.
-      const stepEditorSticky = el.matches('.step-editor .se-preview, .step-editor .se-actions');
+      const stepEditorSticky = el.matches('.step-editor .se-preview, .step-editor .se-actions')
+        // The open Look window: a sheet on small screens, with its own list of looks.
+        || Boolean(el.closest('.lesson-look__popover'));
       if ((st.position === 'sticky' || st.position === 'fixed') && !el.closest('.doc-editor__preview') && !stepEditorSticky) out.push({ check: 'doc-editor', detail: `${name} is ${st.position}` });
       if (['auto', 'scroll'].includes(st.overflowY) && !el.matches('input, textarea, select') && !stepEditorSticky && el.scrollHeight > el.clientHeight + 1) out.push({ check: 'doc-editor', detail: `${name} scrolls on its own` });
     }
@@ -627,6 +631,7 @@ async function checkDocEditor(tab) {
 /** The lesson editor starts high: on a laptop screen the formatting toolbar shows without scrolling. */
 async function checkEditorTop(tab, width, height) {
   if (width < 1024) return [];
+  await openAbstraction(tab);
   await tab.waitForSelector('.rte__toolbar', { timeout: 8000 }).catch(() => {});
   const box = await tab.evaluate(() => { window.scrollTo(0, 0); const r = document.querySelector('.rte__toolbar')?.getBoundingClientRect(); return r ? { top: r.top, bottom: r.bottom } : null; });
   if (!box) return [{ check: 'editor-top', detail: 'no formatting toolbar on the page' }];
@@ -1028,6 +1033,13 @@ async function checkBugLab(tab, width, height) {
 /** The StepEditor sizes asked for: phones, a tablet both ways and a laptop. */
 const STEP_EDITOR_VIEWPORTS = ['360x740', '412x915', '768x1024', '1024x768', '1366x768'];
 
+/** The lesson editor on its Abstraction step, where the full editor is. */
+async function openAbstraction(tab) {
+  await tab.waitForSelector('.doc-page', { timeout: 15000 }).catch(() => {});
+  await tab.evaluate(() => [...document.querySelectorAll('.doc-editor__stages [role="tab"]')].find((t) => /Abstraction/.test(t.textContent))?.click());
+  await tab.waitForSelector('.ProseMirror', { timeout: 15000 }).catch(() => {});
+}
+
 /**
  * StepEditor pages on the draft lesson (in-memory database only). Each page's
  * setup writes the draft's sections with one practice type and a picture on
@@ -1088,6 +1100,17 @@ export async function pageList(models) {
   if (draftLesson) {
     await Lesson.updateOne({ _id: draftLesson._id }, { $set: { fourAsDraft: { title: draftLesson.title, theme: draftLesson.theme ?? 'classic', mediaAssets: draftLesson.mediaAssets ?? [], fourAs: draftLesson.fourAs, baseVersion: 0, revision: 1, updatedAt: new Date() } } });
   }
+  // A lesson with video cards as blocks, one of each narrower size (in-memory database only).
+  const cardLesson = lessons.find((l) => String(l.moduleId) === String(m1._id) && l.contentFormat === 'four-a' && ![String(l1._id), String(draftLesson?._id)].includes(String(l._id)));
+  if (cardLesson) {
+    let n = 0;
+    const body = (cardLesson.fourAs?.abstraction?.contentBody ?? '').replace(/<\/p>(?!\s*<\/li>)/g, (end) => {
+      n += 1;
+      const size = { 1: 'small', 3: 'medium', 5: 'large' }[n];
+      return size ? `${end}<div data-video="youtube" data-id="6TGNIMEPS2k" data-card="true" data-size="${size}" data-title="Complete and incomplete metamorphosis" data-notice="Notice which type has a pupa stage."></div>` : end;
+    });
+    await Lesson.updateOne({ _id: cardLesson._id }, { $set: { 'fourAs.abstraction.contentBody': body } });
+  }
   const gameOf = (n) => {
     const mod = modules.find((m) => m.moduleNumber === n);
     const ids = new Set(lessons.filter((l) => String(l.moduleId) === String(mod?._id)).map((l) => String(l._id)));
@@ -1128,6 +1151,7 @@ export async function pageList(models) {
     { name: 'lesson-practice-q2', path: `/student/lessons/${l1._id}#application`, as: S, action: 'pager-q2', scrollTo: '#application .is-current .four-a-card__actions', extraViewports: ['1366x768'] },
     { name: 'lesson-photo-info', path: creditLesson ? `/student/lessons/${creditLesson._id}#abstraction` : null, as: S, action: 'photo-info', extraViewports: ['1366x768'] },
     { name: 'lesson-watch', path: watchLesson ? `/student/lessons/${watchLesson._id}` : null, as: S, watch: true, extraViewports: ['1366x768'] },
+    { name: 'lesson-video-blocks', path: cardLesson ? `/student/lessons/${cardLesson._id}#abstraction` : null, as: S, watch: true, scrollTo: '.watch-card', extraViewports: ['1366x768'] },
     { name: 'lesson-match', path: matchLesson ? `/student/lessons/${matchLesson._id}#activity` : null, as: S, scrollTo: '#activity', match: true, spacing: true, stepBar: true, extraViewports: ['1366x768'] },
     { name: 'module-mission', path: `/student/modules/${m1._id}/mission`, as: S },
     ...[1, 2, 3, 4, 5].map((n) => ({ name: `game-module-${n}`, path: gameOf(n) ? `/student/missions/${gameOf(n)._id}/play` : null, as: S, game: true })),
@@ -1171,8 +1195,8 @@ export async function pageList(models) {
     { name: 'lesson-editor', path: `/admin/course-content/${m1._id}/lessons/${l1._id}`, as: A, docEditor: true, extraViewports: ['1366x768'] },
     { name: 'lesson-editor-draft', path: draftLesson ? `/admin/course-content/${m1._id}/lessons/${draftLesson._id}` : null, as: A, docEditor: true, editorTop: true, extraViewports: ['1366x768'] },
     // The lesson editor's menus and bars, open, at the editor sizes: Insert, highlight styles,
-    // a selected picture, a block's bar and the "Used in" popover.
-    ...(draftLesson ? ['insert', 'highlight', 'picture', 'blocks', 'usage'].map((what) => ({
+    // a selected picture, a block's bar, the "Used in" popover, a video card, its form and the Look window.
+    ...(draftLesson ? ['insert', 'highlight', 'picture', 'blocks', 'usage', 'video-card', 'video-form', 'look'].map((what) => ({
       name: `editor-${what}`, path: `/admin/course-content/${m1._id}/lessons/${draftLesson._id}`, as: A, docEditor: true, action: `editor-${what}`, onlyViewports: STEP_EDITOR_VIEWPORTS,
     })) : []),
     // The 4 A's StepEditor: the gallery of each section, every practice type with pictures, settings, preview.
@@ -1308,7 +1332,8 @@ export async function act(tab, action) {
   if (action.startsWith('editor-')) {
     // The lesson editor with one of its menus or bars open (nothing is saved).
     const what = action.slice('editor-'.length);
-    await tab.waitForSelector('.ProseMirror', { timeout: 15000 }).catch(() => {});
+    // The full editor is in the Abstraction; the other steps have a small instruction box.
+    await openAbstraction(tab);
     await wait(400);
     const editor = (code) => tab.evaluate((source) => {
       const ed = document.querySelector('.ProseMirror')?.editor;
@@ -1318,6 +1343,17 @@ export async function act(tab, action) {
     if (what === 'highlight') await tab.evaluate(() => document.querySelector('.hl-menu .rte-color__chevron')?.click());
     if (what === 'picture') await editor("ed.chain().focus('start').insertPicture({ src: '/images/lessons/module-1/w02-fig1-world-population-top-20-countries.jpg', alt: 'A table of countries' }).run();");
     if (what === 'blocks') await editor("ed.chain().focus('start').insertNewBlock('objectives').run();");
+    if (what.startsWith('video')) {
+      await editor("ed.chain().focus('start').insertVideoCard({ provider: 'youtube', videoId: '6TGNIMEPS2k', size: 'medium', title: 'Complete and incomplete metamorphosis', notice: 'Notice which type has a pupa stage.' }).run();");
+      await wait(500);
+      if (what === 'video-form') await tab.evaluate(() => document.querySelector('.vc [data-vc="edit"]')?.click());
+      await tab.evaluate(() => document.querySelector('.vc')?.scrollIntoView({ block: 'center' }));
+    }
+    if (what === 'look') {
+      await tab.evaluate(() => document.querySelector('.lesson-look__button')?.click());
+      await wait(200);
+      await tab.evaluate(() => document.querySelector('.theme-option[data-key="meadow"]')?.click());
+    }
     if (what === 'usage') await tab.evaluate(() => document.querySelector('.syllabus-usage__info')?.click());
     await wait(500);
   }

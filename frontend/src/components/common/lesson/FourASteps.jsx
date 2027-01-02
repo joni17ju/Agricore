@@ -466,7 +466,10 @@ export default function FourASteps({ fourAs, progress, onAnswer, onReadEnd, onTh
               </div>
             </header>
 
-            <div className={key === 'abstraction' ? 'rich-text lesson-prose' : 'rich-text four-a-step__intro'}>{intros[key]}</div>
+            {/* The instruction of the practice steps is optional: no empty box when there is none. */}
+            {(key === 'abstraction' || (fourAs?.[key]?.contentBody ?? '').trim()) && (
+              <div className={key === 'abstraction' ? 'rich-text lesson-prose' : 'rich-text four-a-step__intro'}>{intros[key]}</div>
+            )}
 
             {key === 'abstraction' && !done.has(key) && <ReadEndMarker onEnd={readEnd} />}
 
