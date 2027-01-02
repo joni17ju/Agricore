@@ -426,6 +426,66 @@ async function checkDashboard(tab, width) {
   return out;
 }
 
+/**
+ * The student background: one layer whose box is exactly the page area (beside
+ * the sidebar, from under the header to the bottom of the page), and text that
+ * sits straight on it with a contrast of at least 4.5:1 (on the leaf lines too).
+ */
+async function checkBackdrop(tab) {
+  const m = await tab.evaluate(async () => {
+    const layer = document.querySelector('.app-backdrop');
+    if (!layer) return null;
+    const settle = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const from = window.scrollY;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    await settle();
+    const side = document.querySelector('.sidebar').getBoundingClientRect();
+    const want = {
+      left: Math.max(0, side.right),
+      top: document.querySelector('.topbar').getBoundingClientRect().bottom,
+      right: document.documentElement.clientWidth,
+      bottom: Math.max(document.documentElement.scrollHeight, window.innerHeight),
+    };
+    const top = layer.getBoundingClientRect();
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    await settle();
+    const end = layer.getBoundingClientRect();
+    const endGap = window.innerHeight - end.bottom;
+    window.scrollTo({ top: from, behavior: 'instant' });
+    const rgb = (text) => (text.match(/[\d.]+/g) ?? []).map(Number);
+    const lum = ([r, g, b]) => [r, g, b].map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+    // The darkest spot of the layer: its green end with a leaf line (7% of #14713c) over it.
+    const green = [239, 250, 242];
+    const darkest = green.map((v, i) => v * 0.93 + [20, 113, 60][i] * 0.07);
+    const weak = new Map();
+    const walker = document.createTreeWalker(document.querySelector('.app-content'), NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const el = walker.currentNode.parentElement;
+      if (!walker.currentNode.textContent.trim() || !el.getClientRects().length || el.closest('.visually-hidden, svg, :disabled')) continue;
+      let node = el;
+      let bare = true;
+      while (node && !node.classList.contains('app-content')) {
+        const st = getComputedStyle(node);
+        if (st.backgroundImage !== 'none' || (rgb(st.backgroundColor)[3] ?? 1) > 0.05) { bare = false; break; }
+        node = node.parentElement;
+      }
+      if (!bare) continue;
+      const value = ratio(rgb(getComputedStyle(el).color), darkest);
+      if (value < 4.5) weak.set(`"${walker.currentNode.textContent.trim().slice(0, 30)}" ${value.toFixed(2)}`, true);
+    }
+    return { want, got: { left: top.left, top: top.top, right: top.right, bottom: top.bottom }, endGap, weak: [...weak.keys()] };
+  });
+  if (!m) return [{ check: 'backdrop', detail: 'the student page has no shared background' }];
+  const out = [];
+  for (const edge of ['left', 'top', 'right', 'bottom']) {
+    if (Math.abs(m.want[edge] - m.got[edge]) > 1) out.push({ check: 'backdrop', detail: `the background ${edge} edge is at ${m.got[edge].toFixed(1)}, the page area ends at ${m.want[edge].toFixed(1)}` });
+  }
+  if (Math.abs(m.endGap) > 1) out.push({ check: 'backdrop', detail: `scrolled to the end, the background stops ${m.endGap.toFixed(1)} px from the bottom` });
+  if (m.weak.length) out.push({ check: 'backdrop', detail: `weak text on the background: ${m.weak.slice(0, 4).join(', ')}` });
+  return out;
+}
+
 /** The compact video bar of the Watch and learn card: one row of icon buttons, 44 px targets, no sideways scroll. */
 async function checkWatchCard(tab, width) {
   const out = [];
@@ -1597,6 +1657,7 @@ async function main() {
           }
           if (page.dashboard) findings.push(...(await checkDashboard(tab, width)));
           if (page.performance) findings.push(...(await checkPerformance(tab)));
+          if (/^\/student(?!\/lessons|\/missions\/[^/]+\/play)/.test(page.path)) findings.push(...(await checkBackdrop(tab)));
           if (page.watch) findings.push(...(await checkWatchCard(tab, width)));
           if (page.about) {
             await tab.waitForFunction(() => !document.querySelector('.landing-stat--loading'), { timeout: 8000 }).catch(() => {});

@@ -4,6 +4,7 @@ import AppShell from '../components/layout/AppShell.jsx';
 import { XPPill } from '../components/common/Display.jsx';
 import Icon from '../components/common/Icon.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { hasLeafBackground } from '../utils/pageBackground.js';
 import { getStudentXpSummary } from '../services/progressService.js';
 
 const NAV_GROUPS = [
@@ -42,6 +43,7 @@ export default function StudentLayout() {
 
   return (
     <AppShell
+      leafBackground={hasLeafBackground(location.pathname)}
       navGroups={NAV_GROUPS}
       homePath="/student"
       outletContext={{ refreshSummary, summary }}

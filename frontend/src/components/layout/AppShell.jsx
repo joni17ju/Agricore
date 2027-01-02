@@ -16,6 +16,7 @@ import ScrollToTopButton from '../common/ScrollToTopButton.jsx';
  * breadcrumb, and the animated content area.
  *
  * @param {{ label: string, items: { to: string, label: string, icon: string, end?: boolean, badge?: number }[] }[]} navGroups
+ * @param {boolean} leafBackground the student background over the whole page area
  */
 export default function AppShell(props) {
   return (
@@ -47,7 +48,7 @@ function routeMatches(item, pathname) {
   return item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`);
 }
 
-function AppShellInner({ navGroups, topbarRight, homePath, outletContext }) {
+function AppShellInner({ navGroups, topbarRight, homePath, outletContext, leafBackground = false }) {
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -272,14 +273,18 @@ function AppShellInner({ navGroups, topbarRight, homePath, outletContext }) {
           </div>
         </header>
 
-        <main className="app-content">
-          <div key={location.pathname} className="page-transition">
-            {/* Pages load on first visit; the shell stays put and the page area shows its shape meanwhile. */}
-            <Suspense fallback={<SkeletonBlock variant="page" rows={4} label="Loading page" />}>
-              <Outlet context={outletContext} />
-            </Suspense>
-          </div>
-        </main>
+        {/* Everything beside the sidebar and under the header; a page background fills all of it. */}
+        <div className={`app-area${leafBackground ? ' app-area--leaf' : ''}`}>
+          {leafBackground && <div className="app-backdrop" aria-hidden="true" />}
+          <main className="app-content">
+            <div key={location.pathname} className="page-transition">
+              {/* Pages load on first visit; the shell stays put and the page area shows its shape meanwhile. */}
+              <Suspense fallback={<SkeletonBlock variant="page" rows={4} label="Loading page" />}>
+                <Outlet context={outletContext} />
+              </Suspense>
+            </div>
+          </main>
+        </div>
       </div>
 
       <ScrollToTopButton />

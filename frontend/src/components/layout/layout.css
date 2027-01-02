@@ -136,6 +136,26 @@
 }
 .topbar__streak { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: var(--text-sm); color: var(--warning-fg); }
 
+/* The page area: beside the sidebar, from under the header to the bottom of the page. */
+.app-area { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; }
+/*
+ * The student background: one layer over the whole page area, so it has no edges
+ * inside the page. Very light leaves; they fade out only at the bottom.
+ */
+.app-backdrop {
+  --leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'%3E%3Cg fill='none' stroke='%2314713c' stroke-opacity='0.07' stroke-width='1.4'%3E%3Cpath d='M14 40c10-16 26-18 32-16-4 14-18 24-32 16z'/%3E%3Cpath d='M14 40c10-6 20-10 32-16'/%3E%3Cpath d='M58 80c4-12 14-16 20-16-2 10-10 18-20 16z'/%3E%3C/g%3E%3C/svg%3E");
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, var(--green-50), rgba(var(--green-50-rgb), 0)) bottom / 100% 220px no-repeat,
+    var(--leaves),
+    linear-gradient(180deg, var(--paper-soft), var(--green-50));
+  pointer-events: none;
+}
+.app-area--leaf { --text-subtle: var(--gray-600); } /* small grey text stays readable on the leaves */
+.app-area--leaf > .app-content { position: relative; }
+@media print { .app-backdrop { display: none; } }
+
 .app-content { flex: 1; width: 100%; max-width: var(--content-max); margin: 0 auto; padding: var(--space-6) calc(var(--space-6) + var(--safe-right)) calc(var(--space-6) + var(--fab-safe-area) + var(--safe-bottom)) var(--space-6); }
 
 /* Desktop: the sidebar can be collapsed to the same icon rail the tablet

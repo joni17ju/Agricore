@@ -36,7 +36,7 @@ The 28 lessons have 84 opening texts (Activity, Analysis and Application). All 8
 - **D7. The instruction is optional**, so a practice step can be published without one.
 - **D8. "Load more" in the History panel moved to the end of the list**, so no footer bar is left. The "Created by, Last edited by" line moved into the same panel.
 - **D9. Practice types that do not exist yet** are listed as gaps in section 4. The next best type is used.
-- **D10. Student background.** One shared layer in the app shell for the normal student pages. Lesson and game pages keep their own full page look.
+- **D10. Student background.** One shared layer in the app shell for the normal student pages. Lesson and game pages keep their own full page look. It is `.app-backdrop` in `layout.css` (`utils/pageBackground.js` decides where). `check:responsive` tests on every student page that its box equals the page area and that text on it has at least 4.5:1 contrast.
 - **D11. Old cards open at Full width.** A card from the old media list opens as a block at the same place with the size Full width, so students see no change until the instructor picks another size. The next save stores it in the text and takes it out of the media list. A video that is already a block is never shown twice.
 - **D12. Old cards that are a video file** (not a YouTube or Vimeo link) stay locked figures in the editor: they can be moved and removed, not edited. No shipped lesson has one.
 - **D13. The link is checked when a card is added or its link changes**, not on every save, so a slow video site never blocks saving.
