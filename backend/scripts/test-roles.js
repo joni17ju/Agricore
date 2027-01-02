@@ -6,16 +6,26 @@
  * left exactly as they were.
  *
  *   node --env-file=.env scripts/test-roles.js [baseUrl]
+ *
+ * Needs SEED_PASSWORD and SEED_SECTION_PASSWORD (the demo accounts and section)
+ * and TEST_ACCOUNT_PASSWORD (for the throwaway student it creates).
  */
 import mongoose from 'mongoose';
 import { Notification, Section, User } from '../models/index.js';
 
+// Passwords are never written in this file: it stops here, before any request, if one is not set.
+const missingVars = ['SEED_PASSWORD', 'SEED_SECTION_PASSWORD', 'TEST_ACCOUNT_PASSWORD'].filter((name) => !process.env[name]?.trim());
+if (missingVars.length > 0) {
+  console.error(`Set ${missingVars.join(', ')} in backend/.env or the terminal first. Nothing was run.`);
+  process.exit(1);
+}
+
 const stamp = Date.now();
 
 const BASE = process.argv[2] ?? 'http://localhost:5000/api';
-const PASSWORD = 'agricore123';
+const PASSWORD = process.env.SEED_PASSWORD;
 // The demo section password set by scripts/seed.js (docs/section-passwords.md).
-const SECTION_PASSWORD = process.env.SEED_SECTION_PASSWORD ?? '1234';
+const SECTION_PASSWORD = process.env.SEED_SECTION_PASSWORD;
 const INSTRUCTOR = 'c.reyes@dorsu.edu.ph';
 /*
  * A second instructor is needed to prove one instructor cannot touch another's
@@ -31,7 +41,7 @@ const NEW_STUDENT = {
   lastName: 'Probe',
   email: `rolecheck.${stamp}@dorsu.edu.ph`,
   schoolId: `2024-${String(stamp).slice(-4)}`,
-  password: 'rolecheckPass2026',
+  password: process.env.TEST_ACCOUNT_PASSWORD,
 };
 
 let failures = 0;

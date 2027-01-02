@@ -8,11 +8,19 @@
  * attempts, so the cleanup goes through Mongoose.
  *
  * Usage: node scripts/smoke-test.js [baseUrl]
+ * Needs SEED_PASSWORD (the demo accounts' password) in backend/.env or the terminal.
  */
 import 'dotenv/config';
 import mongoose from 'mongoose';
+// Passwords are never written in this file: it stops here, before any request, if one is not set.
+const missingVars = ['SEED_PASSWORD'].filter((name) => !process.env[name]?.trim());
+if (missingVars.length > 0) {
+  console.error(`Set ${missingVars.join(', ')} in backend/.env or the terminal first. Nothing was run.`);
+  process.exit(1);
+}
+
 const BASE = process.argv[2] ?? 'http://localhost:5000/api';
-const ACCOUNT = { email: 'juan.delacruz@dorsu.edu.ph', password: 'agricore123' };
+const ACCOUNT = { email: 'juan.delacruz@dorsu.edu.ph', password: process.env.SEED_PASSWORD };
 
 let failures = 0;
 const check = (label, ok, detail = '') => {

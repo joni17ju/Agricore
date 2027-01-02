@@ -5,16 +5,25 @@
  * unchanged when the run finishes.
  *
  * Usage: node scripts/test-identifiers.js [baseUrl]
+ * Needs SEED_PASSWORD and SEED_SECTION_PASSWORD (the demo accounts and section)
+ * and TEST_ACCOUNT_PASSWORD (for the throwaway accounts it creates).
  */
 import 'dotenv/config';
 import mongoose from 'mongoose';
 
+// Passwords are never written in this file: it stops here, before any request, if one is not set.
+const missingVars = ['SEED_PASSWORD', 'SEED_SECTION_PASSWORD', 'TEST_ACCOUNT_PASSWORD'].filter((name) => !process.env[name]?.trim());
+if (missingVars.length > 0) {
+  console.error(`Set ${missingVars.join(', ')} in backend/.env or the terminal first. Nothing was run.`);
+  process.exit(1);
+}
+
 const BASE = process.argv[2] ?? 'http://localhost:5000/api';
-const PASSWORD = 'testing-pass-1234';
+const PASSWORD = process.env.TEST_ACCOUNT_PASSWORD;
 const NEW_ID = '2026-9911';
 const EXISTING_ID = '2023-0101';
 const EXISTING_EMAIL = 'juan.delacruz@dorsu.edu.ph';
-const SEED_PASSWORD = 'agricore123';
+const SEED_PASSWORD = process.env.SEED_PASSWORD;
 
 let failures = 0;
 const check = (label, ok, detail = '') => {
@@ -43,7 +52,7 @@ const sectionId = sections[0]?._id;
 
 console.log('Registration — school ID rules:');
 // The demo section password set by scripts/seed.js (docs/section-passwords.md).
-const base = { role: 'student', firstName: 'Test', lastName: 'Student', password: PASSWORD, sectionId, sectionPassword: process.env.SEED_SECTION_PASSWORD ?? '1234' };
+const base = { role: 'student', firstName: 'Test', lastName: 'Student', password: PASSWORD, sectionId, sectionPassword: process.env.SEED_SECTION_PASSWORD };
 
 const missing = await call('/auth/register', { method: 'POST', body: { ...base, email: 'id.test1@dorsu.edu.ph' } });
 check('missing school ID → 400', missing.status === 400, `"${missing.data?.message}"`);
