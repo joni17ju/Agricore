@@ -310,3 +310,8 @@ body:has(.step-editor) .scroll-top { display: none; }
 
 /* The older question list (lessons without a practice type) keeps the full 44px answer target here too. */
 .step-editor .four-a-choice-list__answer { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+
+/* Where a suggested card comes from: the sentences of the lesson. */
+.se-source { font-size: 0.875rem; color: var(--text-muted); }
+.se-source summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; }
+.se-source ul { display: grid; gap: 4px; margin: 0; padding-left: 1.25rem; overflow-wrap: anywhere; }

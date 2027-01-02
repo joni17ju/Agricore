@@ -2,18 +2,19 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import QuestionImage from './QuestionImage.jsx';
 import Icon from '../Icon.jsx';
 import { playLessonSound } from './lessonSound.js';
+import { pencilPath, pointOn } from '../../../utils/pencilLine.js';
 
 /**
  * Match pairs, drawn like a line matching worksheet: terms on the left,
- * matches on the right (order shuffled by the server), and a colored curved
- * line in the gutter for every pair. Tap a term, then its match (either side
+ * matches on the right (order shuffled by the server), and a pencil line in
+ * the gutter for every pair. Tap a term, then its match (either side
  * first), or drag from one to the other. Tap a pair or its line to undo.
  *
  * Answer: { pairs: [{ left, right }] } once every term has a pair, else null.
  * The answer key never reaches the browser: after Check the server sends
  * right or wrong for each pair (never the right partner of a wrong pair).
- * Right pairs then lock in green; wrong pairs stay as amber dashed lines
- * until the student changes them.
+ * Right pairs then lock with a green pencil line and a tick; wrong pairs keep
+ * a red pencil line and a cross until the student changes them.
  */
 
 /**
@@ -31,6 +32,8 @@ const altOf = (asset, fallback) => asset?.alt || asset?.caption || asset?.title 
 const nameOf = (item) => item?.text || item?.image?.alt || 'picture';
 /** Texts longer than this get a slightly smaller size on phones. */
 const LONG_TEXT = 40;
+/** On phones the terms column grows to keep a whole word on one line, up to this many letters. */
+const WHOLE_WORD = 16;
 
 function ItemFace({ item, assets }) {
   const asset = pictureOf(assets, item.assetId);
@@ -72,7 +75,7 @@ export function MatchPairs({ question, assets, disabled, result, onChange, onRet
   const colorOf = (leftId) => PAIR_COLORS[Math.max(0, indexOf(leftId)) % PAIR_COLORS.length];
   const verdicts = new Map((result?.pairResults ?? []).map((pair) => [pair.left, pair.correct]));
   const isLocked = (leftId) => locked.includes(leftId);
-  // What a pair shows: right (green), wrong (amber dashed) or its own color.
+  // What a pair shows: right (green), wrong (red) or open (its own color on the cards, plain pencil between them).
   const stateOf = (leftId) => {
     if (result?.isCorrect || isLocked(leftId) || verdicts.get(leftId) === true) return 'right';
     if (verdicts.get(leftId) === false || stale.includes(leftId)) return 'wrong';
@@ -81,13 +84,14 @@ export function MatchPairs({ question, assets, disabled, result, onChange, onRet
   // Short terms beside long cases: the cases get more room (fewer lines on a phone).
   const textSize = (items) => items.reduce((sum, item) => sum + (item.text?.length ?? 0) + (item.assetId || item.image ? 20 : 0), 0);
   const wideRight = textSize(right) >= 1.5 * Math.max(1, textSize(left));
+  const wholeWords = left.every((item) => (item.text ?? '').split(/[\s-]+/).every((word) => word.length <= WHOLE_WORD));
   const done = pairs.filter((pair) => !stale.includes(pair.left)).length;
 
   useEffect(() => {
     onStatus?.({ matched: done, total: left.length, wrong: stale.length });
   }, [done, left.length, stale.length, onStatus]);
 
-  // After a wrong Check: lock the right pairs; the wrong ones stay amber until changed.
+  // After a wrong Check: lock the right pairs; the wrong ones stay red until changed.
   useEffect(() => {
     if (!result?.pairResults || result.isCorrect) return undefined;
     const timer = setTimeout(() => {
@@ -95,7 +99,7 @@ export function MatchPairs({ question, assets, disabled, result, onChange, onRet
       const bad = result.pairResults.filter((pair) => !pair.correct).map((pair) => pair.left);
       setLocked(good);
       setStale(bad);
-      setSaid(`${good.length} of ${left.length} pairs are right. Change the amber pairs, then press Check again.`);
+      setSaid(`${good.length} of ${left.length} pairs are right. Change the red pairs, then press Check again.`);
       onChange(null);
       onRetry?.();
     }, RETRY_PAUSE_MS);
@@ -329,7 +333,7 @@ export function MatchPairs({ question, assets, disabled, result, onChange, onRet
           <span className="qk-mp__body">
             <ItemFace item={item} assets={assets} />
             {side === 'left' && state === 'right' && <span className="qk-mp__mark is-right"><Icon name="check" size={16} />Right</span>}
-            {side === 'left' && state === 'wrong' && <span className="qk-mp__mark is-wrong"><Icon name="refresh" size={16} />Try again</span>}
+            {side === 'left' && state === 'wrong' && <span className="qk-mp__mark is-wrong"><Icon name="x" size={16} />Try again</span>}
           </span>
           <span key={pair ? `on-${pair.left}-${pair.right}` : 'off'} className={`qk-mp__dot${pair ? ' is-on' : ''}`} aria-hidden="true">
             {pair ? number : ''}
@@ -339,12 +343,12 @@ export function MatchPairs({ question, assets, disabled, result, onChange, onRet
     );
   };
 
-  const help = stale.length && !result ? 'Change the amber pairs, then press Check again. Tap a pair to undo it.' : HELP_TEXT;
+  const help = stale.length && !result ? 'Change the red pairs, then press Check again. Tap a pair to undo it.' : HELP_TEXT;
 
   return (
     <div className="qk-mp">
       <p className="qk-help qk-mp__help">{help}</p>
-      <div className={`qk-mp__board${wideRight ? ' is-wide-right' : ''}`} ref={boardRef} data-no-swipe="">
+      <div className={`qk-mp__board${wideRight ? ' is-wide-right' : ''}${wholeWords ? ' keeps-words' : ''}`} ref={boardRef} data-no-swipe="">
         <ul className="qk-mp__col qk-mp__col--left" data-mp-col="left" role="list" aria-label="Terms">
           {left.map((item, index) => card('left', item, index))}
         </ul>
@@ -360,8 +364,9 @@ export function MatchPairs({ question, assets, disabled, result, onChange, onRet
               const line = lineOf(pair);
               if (!line) return null;
               const state = stateOf(pair.left);
-              const d = curveOf(line);
-              const mid = { x: (line.x1 + line.x2) / 2, y: (line.y1 + line.y2) / 2 };
+              // The hand of this pair: the same on every render.
+              const seed = `${pair.left}>${pair.right}`;
+              const d = pencilPath(line, seed);
               return (
                 <g
                   key={`${pair.left}-${pair.right}`}
@@ -370,23 +375,32 @@ export function MatchPairs({ question, assets, disabled, result, onChange, onRet
                   data-left={pair.left}
                   data-right={pair.right}
                 >
-                  <path className="qk-mp__stroke" d={d} pathLength={state === 'wrong' ? undefined : 1} />
-                  <circle className="qk-mp__end" cx={line.x1} cy={line.y1} r="4" />
-                  <circle className="qk-mp__end" cx={line.x2} cy={line.y2} r="4" />
-                  {state === 'right' && (
-                    <g className="qk-mp__tick" transform={`translate(${mid.x} ${mid.y})`}>
-                      <circle r="9" />
-                      <path d="M -4 0 L -1.2 3 L 4.2 -3" />
-                    </g>
-                  )}
+                  <path className="qk-mp__stroke" d={d} pathLength="1" />
+                  <path className="qk-mp__stroke2" d={pencilPath(line, `${seed}:2`, { wobble: 1.6, shift: 1.6 })} pathLength="1" />
+                  <path className="qk-mp__grain" d={d} />
+                  <circle className="qk-mp__end" cx={line.x1} cy={line.y1} r="3.5" />
+                  <circle className="qk-mp__end" cx={line.x2} cy={line.y2} r="3.5" />
                   {state !== 'right' && !disabled && (
-                    <path className="qk-mp__hit" d={d} clipPath={`url(#${clipId})`} onClick={() => unpair(pair)} />
+                    <path className="qk-mp__hit" d={curveOf(line)} clipPath={`url(#${clipId})`} onClick={() => unpair(pair)} />
                   )}
                 </g>
               );
             })}
+            {/* A tick or a cross on every checked line, above all lines and near the term, so two crossing lines never share a spot. */}
+            {pairs.map((pair) => {
+              const line = lineOf(pair);
+              const state = stateOf(pair.left);
+              if (!line || state === 'open') return null;
+              const at = pointOn(line, 0.25);
+              return (
+                <g key={`sign-${pair.left}`} className={state === 'right' ? 'qk-mp__tick' : 'qk-mp__cross'} data-sign={pair.left} transform={`translate(${at.x} ${at.y})`}>
+                  <circle r="9" />
+                  <path d={state === 'right' ? 'M -4 0 L -1.2 3 L 4.2 -3' : 'M -3.2 -3.2 L 3.2 3.2 M 3.2 -3.2 L -3.2 3.2'} />
+                </g>
+              );
+            })}
             {dragLine && (
-              <path className="qk-mp__drag" d={curveOf(dragLine)} style={drag.side === 'left' ? { '--pair': colorOf(drag.id) } : undefined} />
+              <path className="qk-mp__drag" d={pencilPath(dragLine, drag.id)} />
             )}
           </svg>
         )}

@@ -275,6 +275,12 @@ function ItemCard({ card, index, count, type, onCard, onMove, onDuplicate, onRem
           ? <TrueFalseEditor card={card} onCard={onCard} problems={problems} />
           : <ChoicesEditor card={card} type={type} onCard={onCard} Picture={Picture} problems={problems} />)}
         <TextArea label={reasonLabel(type)} rows={2} maxLength={2000} value={card.explanation ?? ''} error={problems.explanation} onChange={(e) => onCard({ explanation: e.target.value })} />
+        {card.answerEvidence && (
+          <details className="se-source">
+            <summary>From the lesson text{card.sourceAnchor ? `, "${card.sourceAnchor}"` : ''}</summary>
+            <ul>{card.answerEvidence.split('\n').map((quote) => <li key={quote}>{quote}</li>)}</ul>
+          </details>
+        )}
       </div>
     </section>
   );

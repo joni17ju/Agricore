@@ -122,7 +122,7 @@ export function QuestionCard({ stageKey, question, alreadyCorrect, onAnswer, onA
   const promptIsHelp = isMatch && /^\s*(tap|drag)\b/i.test(question.prompt ?? '');
   const checkLabel = !isMatch || !matchStatus ? 'Check'
     : response ? `Check ${matchStatus.total} of ${matchStatus.total}`
-      : matchStatus.wrong ? 'Fix the amber pairs to check' : 'Match all pairs to check';
+      : matchStatus.wrong ? 'Fix the red pairs to check' : 'Match all pairs to check';
   const groupId = `${stageKey}-${question.id}`;
 
   return (

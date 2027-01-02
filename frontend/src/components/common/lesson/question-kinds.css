@@ -165,7 +165,7 @@
 .qk-spot { width: 100%; max-width: 40rem; justify-self: center; }
 
 /* Match pairs, like a line matching worksheet: terms on the left, matches on
-   the right, and a colored line in the gutter between them for every pair. */
+   the right, and a pencil line in the gutter between them for every pair. */
 .qk-mp { display: grid; gap: 0.75rem; min-width: 0; }
 .qk-mp__board {
   --mp-gutter: 28px;
@@ -177,6 +177,12 @@
   min-width: 0;
 }
 .qk-mp__board.is-wide-right { grid-template-columns: minmax(0, 2fr) var(--mp-gutter) minmax(0, 3fr); }
+/* Phones: a term like Vertebrates stays in one piece; the matches take the rest. */
+@media (max-width: 480px) {
+  .qk-mp__board.keeps-words { grid-template-columns: minmax(min-content, 1fr) var(--mp-gutter) minmax(0, 1fr); }
+  .qk-mp__board.keeps-words.is-wide-right { grid-template-columns: minmax(min-content, 2fr) var(--mp-gutter) minmax(0, 3fr); }
+  .qk-mp__board.keeps-words .qk-mp__card--left .qk-item__text { flex-basis: auto; hyphens: manual; }
+}
 @media (min-width: 768px) { .qk-mp__board { --mp-gutter: 56px; row-gap: 12px; } }
 /* The two lists share one grid, so a row is as tall as its taller card on either side. */
 .qk-mp__col { display: contents; list-style: none; }
@@ -233,7 +239,7 @@
 .qk-mp__card--right.is-paired { border-left: 4px solid var(--pc); }
 .qk-mp__card.is-selected { border-color: var(--pc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc) 35%, transparent); }
 .qk-mp__card.is-right { --pc: var(--green-700, #0f7a3a); }
-.qk-mp__card.is-wrong { --pc: var(--amber-700, #945209); border-style: dashed; }
+.qk-mp__card.is-wrong { --pc: var(--red-600, #b42a26); border-style: dashed; }
 .qk-mp__card.is-wrong.qk-mp__card--left { border-right-style: solid; }
 .qk-mp__card.is-wrong.qk-mp__card--right { border-left-style: solid; }
 .qk-mp__card[aria-disabled='true'] { cursor: default; }
@@ -242,22 +248,34 @@
   .qk-mp__card:not([aria-disabled='true']):hover { border-color: var(--pc); }
 }
 .qk-mp__mark { display: inline-flex; flex-basis: 100%; align-items: center; gap: 0.25rem; white-space: nowrap; font-size: 0.9375rem; font-weight: 700; }
+.qk-mp__mark svg { flex: none; }
 .qk-mp__mark.is-right { color: var(--green-800, #0e4d2c); }
-.qk-mp__mark.is-wrong { color: var(--amber-900, #5a3d00); }
+.qk-mp__mark.is-wrong { color: var(--red-800, #7a1f1c); }
 
-/* The lines: drawn over the board, taps go through except on a line itself. */
+/*
+ * The lines: pencil on paper, drawn over the board. A main stroke, a thin
+ * second stroke beside it and specks of paper in it (the grain). Taps go
+ * through except on a line itself.
+ */
 .qk-mp__lines { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
-.qk-mp__line { --pc: var(--pair, #5f6b63); }
-.qk-mp__stroke, .qk-mp__drag { fill: none; stroke: var(--pc); stroke-width: 4; stroke-linecap: round; }
-.qk-mp__stroke { stroke-dasharray: 1; stroke-dashoffset: 0; animation: qk-mp-draw 250ms ease-out; }
+.qk-mp { --pencil: var(--ink-soft, #33453a); --pencil-right: var(--green-700, #0f7a3a); --pencil-wrong: var(--red-600, #b42a26); }
+[data-lesson-theme='night-lab'] .qk-mp { --pencil-right: var(--green-500, #22b35e); --pencil-wrong: #f0787b; }
+.qk-mp__line { --pc: var(--pencil); }
+.qk-mp__line.is-right { --pc: var(--pencil-right); }
+.qk-mp__line.is-wrong { --pc: var(--pencil-wrong); }
+.qk-mp__lines path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.qk-mp__stroke, .qk-mp__drag { stroke: var(--pc); stroke-width: 2.75; }
+.qk-mp__stroke2 { stroke: var(--pc); stroke-width: 1; opacity: 0.55; }
+.qk-mp__stroke, .qk-mp__stroke2 { stroke-dasharray: 1; stroke-dashoffset: 0; animation: qk-mp-draw 250ms ease-out; }
+.qk-mp__grain { stroke: var(--surface, #fffcf6); stroke-width: 0.9; stroke-dasharray: 0.5 4 1.5 6 0.5 3 2 7; opacity: 0.6; animation: qk-mp-fade 250ms ease-in; }
 .qk-mp__end { fill: var(--pc); }
-.qk-mp__line.is-right { --pc: var(--green-700, #0f7a3a); }
-.qk-mp__line.is-wrong { --pc: var(--amber-700, #945209); }
-.qk-mp__line.is-wrong .qk-mp__stroke { stroke-dasharray: 7 7; animation: none; }
-.qk-mp__tick circle { fill: var(--green-700, #0f7a3a); stroke: var(--surface, #fffcf6); stroke-width: 2; }
-.qk-mp__tick path { fill: none; stroke: #fff; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
-.qk-mp__hit { fill: none; stroke: transparent; stroke-width: 18; pointer-events: stroke; cursor: pointer; }
-.qk-mp__drag { --pc: var(--pair, #3d5245); stroke-dasharray: 2 7; opacity: 0.9; }
+.qk-mp__tick { --pc: var(--pencil-right); }
+.qk-mp__cross { --pc: var(--pencil-wrong); }
+.qk-mp__tick circle, .qk-mp__cross circle { fill: var(--pc); stroke: var(--surface, #fffcf6); stroke-width: 2; }
+.qk-mp__tick path, .qk-mp__cross path { stroke: #fff; stroke-width: 2.25; }
+.qk-mp__lines .qk-mp__hit { stroke: transparent; stroke-width: 18; pointer-events: stroke; cursor: pointer; }
+.qk-mp__drag { --pc: var(--pencil); opacity: 0.75; }
+@keyframes qk-mp-fade { from { opacity: 0; } }
 @keyframes qk-mp-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes qk-mp-pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
 
@@ -273,10 +291,11 @@
   .qk-mp__body { padding: 0.5rem 0.375rem 0.5rem 0.5rem; gap: 0.375rem; }
   .qk-mp__card--right .qk-mp__body { padding: 0.5rem 0.5rem 0.5rem 0.375rem; }
   .qk-mp__dot { margin: 0 3px; }
+  .qk-mp__mark.is-wrong svg { display: none; } /* no room beside the words; the cross is on the line */
   /* A very long match text gets a little smaller (never under 14px), so it never needs clipping. */
   .qk-mp__card.is-long { font-size: 0.875rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .qk-mp__card { transition: none; }
-  .qk-mp__stroke, .qk-mp__dot.is-on { animation: none; }
+  .qk-mp__stroke, .qk-mp__stroke2, .qk-mp__grain, .qk-mp__dot.is-on { animation: none; }
 }

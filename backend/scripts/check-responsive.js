@@ -1151,6 +1151,21 @@ export async function pageList(models) {
   // The Module 2 lesson with a Watch and learn card (Disease Cycle).
   const watchLesson = lessons.find((l) => String(l.moduleId) === String(modules.find((m) => m.moduleNumber === 2)?._id) && l.lessonNumber === 4);
   // The Module 1 lesson with the Yield loss and Post-harvest losses match card.
+  // Suggested Activity types (in-memory database only): one lesson of each type as students see it
+  // after publishing, and one draft waiting for review.
+  const { ACTIVITIES } = await import('../content/activity-types.js');
+  const { activityOf, REVIEW_NOTE } = await import('./lib/activityTypes.js');
+  const suggested = {};
+  for (const [key, moduleNumber, lessonNumber] of [['match', 3, 3], ['sort', 2, 5], ['order', 2, 1], ['ideas', 2, 6], ['draft', 3, 4]]) {
+    const item = ACTIVITIES.find((a) => a.module === moduleNumber && a.lesson === lessonNumber);
+    const lesson = lessons.find((l) => l.title === item.title);
+    if (!lesson?.fourAs) continue;
+    suggested[key] = lesson._id;
+    const activity = { ...lesson.fourAs.activity, ...activityOf(item, lesson.fourAs.activity) };
+    await Lesson.updateOne({ _id: lesson._id }, { $set: key === 'draft'
+      ? { fourAsDraft: { title: lesson.title, theme: 'classic', mediaAssets: lesson.mediaAssets ?? [], fourAs: { ...lesson.fourAs, activity }, baseVersion: 0, revision: 0, updatedAt: new Date(), reviewNote: REVIEW_NOTE } }
+      : { 'fourAs.activity': activity } });
+  }
   const matchLesson = lessons.find((l) => String(l.moduleId) === String(m1._id) && l.lessonNumber === 4);
   // A lesson with a figure whose license asks for a credit (its small (i) button).
   const creditLesson = lessons.find((l) => (l.mediaAssets ?? []).some((a) => /CC BY/.test(a.credit ?? '') && /\.(jpe?g|png|webp)$/i.test(a.url ?? '')));
@@ -1212,6 +1227,10 @@ export async function pageList(models) {
     { name: 'lesson-photo-info', path: creditLesson ? `/student/lessons/${creditLesson._id}#abstraction` : null, as: S, action: 'photo-info', extraViewports: ['1366x768'] },
     { name: 'lesson-watch', path: watchLesson ? `/student/lessons/${watchLesson._id}` : null, as: S, watch: true, extraViewports: ['1366x768'] },
     { name: 'lesson-video-blocks', path: cardLesson ? `/student/lessons/${cardLesson._id}#abstraction` : null, as: S, watch: true, scrollTo: '.watch-card', extraViewports: ['1366x768'] },
+    ...['sort', 'order', 'ideas'].map((key) => ({ name: `activity-${key}`, path: suggested[key] ? `/student/lessons/${suggested[key]}#activity` : null, as: S, scrollTo: '#activity', extraViewports: ['1366x768'] })),
+    { name: 'activity-match', path: suggested.match ? `/student/lessons/${suggested.match}#activity` : null, as: S, scrollTo: '#activity', match: true, extraViewports: ['1366x768'] },
+    { name: 'activity-match-checked', path: suggested.match ? `/student/lessons/${suggested.match}#activity` : null, as: S, scrollTo: '#activity', match: true, matchCheck: true, extraViewports: ['1366x768'] },
+    { name: 'editor-suggested', path: suggested.draft ? `/instructor/course-content/${lessons.find((l) => String(l._id) === String(suggested.draft)).moduleId}/lessons/${suggested.draft}` : null, as: I, extraViewports: ['1366x768'] },
     { name: 'lesson-match', path: matchLesson ? `/student/lessons/${matchLesson._id}#activity` : null, as: S, scrollTo: '#activity', match: true, spacing: true, stepBar: true, extraViewports: ['1366x768'] },
     { name: 'module-mission', path: `/student/modules/${m1._id}/mission`, as: S },
     ...[1, 2, 3, 4, 5].map((n) => ({ name: `game-module-${n}`, path: gameOf(n) ? `/student/missions/${gameOf(n)._id}/play` : null, as: S, game: true })),
@@ -1667,6 +1686,13 @@ async function main() {
           }
           if (page.spacing) findings.push(...(await checkLessonSpacing(tab, width, height, spacingMetrics)));
           if (page.match) findings.push(...(await checkMatchCard(tab)));
+          if (page.matchCheck) {
+            // After Check every line has a tick or a cross, not only a color.
+            await tab.evaluate(() => document.querySelector('.qk-mp')?.closest('.four-a-card').querySelector('.four-a-check')?.click());
+            await tab.waitForSelector('.qk-mp__tick, .qk-mp__cross', { timeout: 8000 }).catch(() => {});
+            const signs = await tab.evaluate(() => [document.querySelectorAll('.qk-mp__line').length, document.querySelectorAll('.qk-mp__tick, .qk-mp__cross').length]);
+            if (!signs[0] || signs[0] !== signs[1]) findings.push({ check: 'match-card', detail: `${signs[1]} tick or cross signs on ${signs[0]} checked lines` });
+          }
           if (page.stepBar) findings.push(...(await checkStepBar(tab)));
           if (page.docEditor) findings.push(...(await checkDocEditor(tab)));
           if (page.editorTop) findings.push(...(await checkEditorTop(tab, width, height)));

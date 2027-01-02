@@ -3,7 +3,7 @@
  * term then its match (either order) or drag from one to the other, and a
  * colored curved line joins them; replace and undo (tap the pair or its line);
  * the Check button waits with a clear label; after Check right pairs turn
- * green and wrong ones amber and dashed until changed; keyboard and aria-live;
+ * green with a tick and wrong ones red with a cross until changed; keyboard and aria-live;
  * lines follow resizes and sit on the card edges at phone, tablet and desktop
  * sizes; reduced motion draws at once. Skipped without Chrome.
  * Set MATCH_SHOTS to a folder to save screenshots (never committed).
@@ -48,6 +48,7 @@ const fourAs = { activity: { contentBody: '<p>A</p>', questions: [question] }, a
 createRoot(document.getElementById('root')).render(<FourASteps fourAs={fourAs} progress={{ stages: [], correct: [], xp: 0 }} onAnswer={onAnswer} renderHtml={(h) => h} assets={assets} onZoom={() => {}} />);
 `;
 const SHEETS = ['styles/tokens.css', 'styles/base.css', 'components/common/common.css', 'components/common/lesson/four-a-steps.css', 'components/common/lesson/question-kinds.css'];
+const PENCIL = '#33453a';
 const SHOTS = process.env.MATCH_SHOTS;
 
 const hex = (rgb) => '#' + rgb.match(/\d+/g).slice(0, 3).map((n) => Number(n).toString(16).padStart(2, '0')).join('');
@@ -89,7 +90,9 @@ describe('match pairs card', { skip: !CHROME }, () => {
         state: g.getAttribute('class').replace('qk-mp__line ', ''),
         color: getComputedStyle(g.querySelector('.qk-mp__stroke')).stroke,
         dash: getComputedStyle(g.querySelector('.qk-mp__stroke')).strokeDasharray,
-        tick: Boolean(g.querySelector('.qk-mp__tick')),
+        tick: Boolean(root.querySelector(`.qk-mp__tick[data-sign="${g.dataset.left}"]`)),
+        cross: Boolean(root.querySelector(`.qk-mp__cross[data-sign="${g.dataset.left}"]`)),
+        path: g.querySelector('.qk-mp__stroke').getAttribute('d'),
       })),
     };
   }, card);
@@ -120,7 +123,7 @@ describe('match pairs card', { skip: !CHROME }, () => {
   };
   const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: true }); };
 
-  test('tap to connect, colored line, replace, undo by pair and by line, Check states, results', async () => {
+  test('tap to connect, pencil line, replace, undo by pair and by line, Check states, results', async () => {
     const tab = await page.tab({ width: 360 });
     await tab.waitForSelector(`${card} .qk-mp__card`);
     let s = await state(tab);
@@ -132,12 +135,20 @@ describe('match pairs card', { skip: !CHROME }, () => {
     assert.deepEqual(s.check, { disabled: true, text: 'Match all pairs to check', opacity: '1' });
     assert.equal(s.lines.length, 0);
 
-    // Tap Injury, then the long text: one teal line.
+    // Tap Injury, then the long text: one pencil line that keeps its shape.
     await tap(tab, 'Term: Injury');
     assert.equal(await tab.$eval(`${card} [data-mp-id="l1"]`, (n) => n.getAttribute('aria-pressed')), 'true');
     await tap(tab, 'Match: A very long');
     s = await state(tab);
-    assert.deepEqual(s.lines.map((l) => [l.left, l.right, hex(l.color)]), [['l1', 'r1', PALETTE[0]]]);
+    assert.deepEqual(s.lines.map((l) => [l.left, l.right, hex(l.color)]), [['l1', 'r1', PENCIL]]);
+    const drawn = s.lines[0].path;
+    assert.ok(drawn.split('C').length > 5, 'a hand drawn path, not one smooth curve');
+    await tap(tab, 'Term: Pest');
+    assert.equal((await state(tab)).lines[0].path, drawn, 'the wobble stays the same on a new render');
+    await tap(tab, 'Term: Pest');
+    await tap(tab, 'Term: Injury'); await tap(tab, 'Term: Injury'); await tap(tab, 'Match: A very long');
+    s = await state(tab);
+    assert.equal(s.lines[0].path, drawn, 'and the same when the pair is drawn again');
     assert.match(s.labels[0], /^Term: Injury, matched with A very long/);
     assert.match(s.labels[4], /^Match: A very long.*matched with Injury$/);
     assert.equal(s.live, `Injury matched with ${LONG}`);
@@ -147,7 +158,7 @@ describe('match pairs card', { skip: !CHROME }, () => {
     await tap(tab, 'Match: Loss of yield'); await tap(tab, 'Term: Pest');
     await tap(tab, 'Term: Damage'); await tap(tab, 'Match: Loss of yield');
     s = await state(tab);
-    assert.deepEqual(s.lines.map((l) => [l.left, l.right, hex(l.color)]).sort(), [['l1', 'r1', PALETTE[0]], ['l2', 'r2', PALETTE[1]]]);
+    assert.deepEqual(s.lines.map((l) => [l.left, l.right, hex(l.color)]).sort(), [['l1', 'r1', PENCIL], ['l2', 'r2', PENCIL]]);
     assert.match(s.labels[2], /^Term: Pest, not matched$/);
 
     // Undo by tapping a matched card, then by tapping its line.
@@ -172,30 +183,31 @@ describe('match pairs card', { skip: !CHROME }, () => {
     const byLeft = Object.fromEntries(s.lines.map((l) => [l.left, l]));
     assert.equal(byLeft.l3.state, 'is-right');
     assert.equal(byLeft.l3.tick, true, 'a check icon on a right line');
+    assert.equal(byLeft.l3.cross, false);
     assert.equal(hex(byLeft.l3.color), '#0f7a3a');
     for (const id of ['l1', 'l2']) {
       assert.equal(byLeft[id].state, 'is-wrong');
-      assert.equal(hex(byLeft[id].color), '#945209');
-      assert.notEqual(byLeft[id].dash, 'none');
+      assert.equal(hex(byLeft[id].color), '#b42a26');
       assert.equal(byLeft[id].tick, false);
+      assert.equal(byLeft[id].cross, true, 'a cross on a wrong line');
     }
     assert.deepEqual(await tab.$$eval(`${card} .qk-mp__mark`, (n) => n.map((x) => x.textContent)), ['Try again', 'Try again', 'Right']);
     await shot(tab, '360-checked');
 
-    // The card opens again: right pair locked, amber pairs stay until changed.
+    // The card opens again: right pair locked, red pairs stay until changed.
     await tab.waitForFunction((sel) => document.querySelector(sel + ' .four-a-check'), {}, card);
     s = await state(tab);
-    assert.deepEqual(s.check, { disabled: true, text: 'Fix the amber pairs to check', opacity: '1' });
-    assert.match(s.help, /^Change the amber pairs/);
+    assert.deepEqual(s.check, { disabled: true, text: 'Fix the red pairs to check', opacity: '1' });
+    assert.match(s.help, /^Change the red pairs/);
     assert.match(s.labels[0], /matched with Loss of yield, not right yet, try again$/);
     assert.match(s.labels[2], /matched with Leaf photo, right$/);
     await tap(tab, 'Term: Pest'); // locked: nothing happens
     assert.match((await state(tab)).labels[2], /matched with Leaf photo, right$/);
-    // Tapping an amber pair undoes it; connecting onto the other amber pair replaces it.
+    // Tapping a red pair undoes it; connecting onto the other red pair replaces it.
     await tap(tab, 'Term: Injury');
     s = await state(tab);
     assert.match(s.labels[0], /^Term: Injury, not matched$/);
-    assert.equal(s.check.text, 'Fix the amber pairs to check');
+    assert.equal(s.check.text, 'Fix the red pairs to check');
     await tap(tab, 'Term: Injury'); await tap(tab, 'Match: A very long');
     s = await state(tab);
     assert.match(s.labels[1], /^Term: Damage, not matched$/);
@@ -267,13 +279,13 @@ describe('match pairs card', { skip: !CHROME }, () => {
     await tab.close();
   });
 
-  test('lines sit on the card edges at 4 sizes, follow a resize, no sideways scroll, no overlap', async () => {
+  test('lines sit on the card edges at 5 sizes, follow a resize and a turned phone, no sideways scroll, no overlap', async () => {
     const tab = await page.tab({ width: 360 });
     await tab.waitForSelector(`${card} .qk-mp__card`);
     await tap(tab, 'Term: Injury'); await tap(tab, 'Match: Leaf photo');
     await tap(tab, 'Term: Damage'); await tap(tab, 'Match: A very long');
     await tap(tab, 'Term: Pest'); await tap(tab, 'Match: Loss of yield');
-    for (const [width, height] of [[360, 740], [412, 915], [768, 1024], [1366, 768]]) {
+    for (const [width, height] of [[360, 740], [740, 360], [412, 915], [768, 1024], [1366, 768]]) {
       await tab.setViewport({ width, height });
       await tab.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
       const g = await geometry(tab);

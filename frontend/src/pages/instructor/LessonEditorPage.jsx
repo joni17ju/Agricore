@@ -586,6 +586,12 @@ function LessonWorkspace({ structure, moduleEntry, lessonEntry, scoped, search, 
           <button type="button" className="doc-editor__version-bar-close" aria-label="Hide this note" title="Hide this note" onClick={hideBar}><Icon name="x" size={16} /></button>
         </div>
       )}
+      {draftOpen && lesson.fourAsDraft?.reviewNote && (
+        <div className="doc-editor__review-note" role="note">
+          <Icon name="sparkles" size={16} />
+          <span><strong>{lesson.fourAsDraft.reviewNote}</strong> Open the Activity step to see it. Each card shows the lesson text it comes from. Students see it only after you publish.</span>
+        </div>
+      )}
       {conflict && (
         <div className="form-error doc-editor__conflict" role="alert">
           <Icon name="alert" size={16} /> {conflict}

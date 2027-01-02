@@ -186,6 +186,8 @@ export const fourADraftSchema = new Schema(
     revision: { type: Number, default: 0, min: 0 },
     updatedAt: { type: Date, default: Date.now },
     updatedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    // A note for the reviewer of a suggested draft (scripts/suggest-activity-types.js). Staff only; gone after publishing.
+    reviewNote: { type: String },
   },
   { _id: false },
 );
