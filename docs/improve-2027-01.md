@@ -49,6 +49,7 @@ The 28 lessons have 84 opening texts (Activity, Analysis and Application). All 8
 - **D19. Reviewer notes.** A suggested draft has the note "Suggested by system, please review." (`fourAsDraft.reviewNote`, staff only, gone after publishing). The source sentences are in `answerEvidence` of each card and never go to students.
 - **D20. The script writes only the draft field.** A lesson with an open draft, another title or a changed text is skipped and listed. `--restore` takes out only drafts nobody worked on.
 - **D21. Pencil lines.** The line between two cards is graphite; the cards keep their number and soft color, so a pair is easy to follow. The grain is a dashed stroke, not a filter, so it stays fast on phones. Right is a green line with a tick, wrong a red line with a cross. The sign sits near the term, so signs of crossing lines never cover each other.
+- **D22. The permission script** gives keys to one account and never takes any away. `--restore` puts the old list back; if an administrator changed the list since, it takes out only the keys the script gave. The backup holds the account id, the masked email and the key lists, no password hash.
 
 ## 3. Logic
 
