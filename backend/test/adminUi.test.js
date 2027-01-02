@@ -219,7 +219,9 @@ describe('the administrator on screen', { skip: !CHROME && 'Chrome not found' },
       const text = await textOf(page);
       for (const tab of ['Modules', 'Lessons']) assert.ok(text.includes(tab), `${role} has the ${tab} tab`);
       assert.ok(!(await page.$$eval('[role="tab"]', (tabs) => tabs.some((t) => /Missions/.test(t.textContent)))), 'no all-missions tab: the mission is in each module');
-      assert.ok(text.includes('Points and rules') && !text.includes('Game rules'), `${role} has the Points and rules tab (read only for instructors)`);
+      assert.equal(text.includes('Points and rules'), role === 'admin', 'Points and rules is for the administrator only');
+      assert.ok(!text.includes('Game rules'));
+      assert.ok(!/shared by the department|carry over every school year/i.test(text), 'no notice box on Course Content');
       assert.ok(!/Manage Modules/.test(text), 'the old heading is gone');
       assert.deepEqual(errors, []);
       await page.close();
@@ -417,9 +419,25 @@ describe('the administrator on screen', { skip: !CHROME && 'Chrome not found' },
     await page.close();
   });
 
-  test('an instructor sees Points and rules read only and no level settings', async () => {
+  test('the module page has no notice box, and its History panel has no CSV button (admin and instructor)', async () => {
+    for (const role of ['instructor', 'admin']) {
+      const { page, errors } = await open({ role, width: 1366, at: `/${role}/course-content/m1` });
+      await waitText(page, 'Lessons');
+      assert.ok(!/shared by the department|carry over every school year|Created by/i.test(await textOf(page)), `${role}: the notice is gone`);
+      assert.equal(await page.$('.module-shared-info'), null);
+      // The header and the tabs are neighbours: one page gap between them, nothing empty.
+      const gap = await page.evaluate(() => { const kids = [...document.querySelector('.page').children].filter((k) => k.getBoundingClientRect().height > 0); const at = kids.findIndex((k) => k.classList.contains('module-tabs')); const space = (a, b) => Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom); return [space(kids[at - 1], kids[at]), space(kids[at], kids[at + 1])]; });
+      assert.ok(Math.max(...gap) <= 24, `${role}: only the normal page gap above and below the tabs (${gap.join(' and ')} px)`);
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+  });
+
+  test('an instructor has no Points and rules: the old link opens Modules; no level settings', async () => {
     const { page } = await open({ role: 'instructor', width: 1366, at: '/instructor/course-content?tab=rules' });
-    await waitText(page, 'Read only. The program head sets these rules.');
+    await waitText(page, 'Course Syllabus');
+    assert.deepEqual(await page.$$eval('[role="tab"]', (tabs) => tabs.map((t) => [t.innerText.replace(/\s*\d+$/, '').trim(), t.getAttribute('aria-selected')])), [['Modules', 'true'], ['Lessons', 'false']]);
+    assert.ok(!/How points, bonuses and the pass mark work/.test(await textOf(page)));
     await page.close();
     // Without the permission the Mission tab is a list: no Edit content button, a note says why.
     const list = (await open({ role: 'instructor', width: 1366, at: '/instructor/course-content/m1?tab=mission' })).page;

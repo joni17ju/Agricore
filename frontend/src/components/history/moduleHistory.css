@@ -1,4 +1,5 @@
-/* The History drawer of a module: filters, a timeline by day, a footer. */
+/* The History drawer of a module: who made it, filters, a timeline by day. */
+.editor-line + .mh-filters { margin-top: var(--space-3); }
 .mh-filters { display: flex; flex-direction: column; gap: var(--space-2); margin-bottom: var(--space-4); }
 .mh-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .mh-chip {
@@ -86,8 +87,8 @@
   cursor: pointer;
 }
 
-.mh-footer { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: space-between; width: 100%; }
-.mh-footer .btn { min-height: 44px; }
+.mh-more { display: flex; justify-content: center; padding-top: var(--space-3); }
+.mh-more .btn { min-height: 44px; }
 
 .mh-empty { padding: var(--space-8) var(--space-4); text-align: center; border: 1px dashed var(--border); border-radius: var(--radius-lg, 12px); }
 .mh-empty__title { margin: 0 0 var(--space-1); font-weight: 700; }

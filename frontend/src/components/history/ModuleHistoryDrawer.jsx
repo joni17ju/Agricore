@@ -4,8 +4,8 @@ import './moduleHistory.css';
 import Button from '../common/Button.jsx';
 import Modal from '../common/Modal.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
-import { downloadModuleActivityCsv, downloadModuleVersionsCsv, moduleActivity } from '../../services/historyService.js';
-import { RoleBadge, formatDay, formatWhen, relativeTime } from '../instructor/EditorLine.jsx';
+import { moduleActivity } from '../../services/historyService.js';
+import { EditorLineFull, RoleBadge, formatDay, formatWhen, relativeTime } from '../instructor/EditorLine.jsx';
 import { VersionsPanel } from './HistoryDrawer.jsx';
 
 const KINDS = [
@@ -61,26 +61,15 @@ function Skeleton() {
 /**
  * The history of one module in a drawer: what changed in the module, its
  * lessons and the game settings of its levels, by whom and when. Filters,
- * "Load more", a CSV download, and the versions of a lesson ("View
+ * "Load more", who created the module, and the versions of a lesson ("View
  * versions", with Restore) in the same drawer. Close button, Esc, the focus
  * trap and returning focus to the button come from Modal.
  *
  * @param {{ isOpen: boolean, onClose: () => void, module: { _id: string, title: string },
  *   onRestored?: () => void }} props
  */
-export default function ModuleHistoryDrawer({ isOpen, onClose, module, onRestored, canDownloadHistory = false }) {
+export default function ModuleHistoryDrawer({ isOpen, onClose, module, onRestored }) {
   const toast = useToast();
-  const [isVersionsCsv, setIsVersionsCsv] = useState(false);
-  const versionsCsv = async () => {
-    setIsVersionsCsv(true);
-    try {
-      await downloadModuleVersionsCsv(module._id, module.title);
-    } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setIsVersionsCsv(false);
-    }
-  };
   const [filters, setFilters] = useState(ALL);
   const [items, setItems] = useState(null);
   const [total, setTotal] = useState(0);
@@ -89,7 +78,6 @@ export default function ModuleHistoryDrawer({ isOpen, onClose, module, onRestore
   const [people, setPeople] = useState([]);
   const [error, setError] = useState('');
   const [isMore, setIsMore] = useState(false);
-  const [isCsv, setIsCsv] = useState(false);
   const [view, setView] = useState(null);
   const request = useRef(0);
   const returnTo = useRef(null);
@@ -147,34 +135,15 @@ export default function ModuleHistoryDrawer({ isOpen, onClose, module, onRestore
     }
   };
 
-  const csv = async () => {
-    setIsCsv(true);
-    try {
-      await downloadModuleActivityCsv(module._id, query(filters), module.title);
-    } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setIsCsv(false);
-    }
-  };
-
   const openVersions = (entry) => {
     returnTo.current = String(entry._id);
     setView({ kind: entry.entityType, id: String(entry.entityId), title: entry.entityTitle });
   };
 
-  const footer = view ? null : (
-    <div className="mh-footer">
-      <Button variant="secondary" size="sm" icon="arrow-down" onClick={csv} isLoading={isCsv} disabled={!items?.length}>Download activity (CSV)</Button>
-      {canDownloadHistory && <Button variant="secondary" size="sm" icon="arrow-down" onClick={versionsCsv} isLoading={isVersionsCsv}>Download history (CSV)</Button>}
-      {cursor && <Button variant="ghost" size="sm" onClick={more} isLoading={isMore}>Load more</Button>}
-    </div>
-  );
-
   const filtered = filters.kind !== 'all' || filters.actorId;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} placement="drawer" size="lg" title={`History of ${module.title}`} description="Who changed this module, its lessons and its game settings." footer={footer}>
+    <Modal isOpen={isOpen} onClose={onClose} placement="drawer" size="lg" title={`History of ${module.title}`} description="Who changed this module, its lessons and its game settings.">
       {view ? (
         <div className="mh-versions">
           <div className="mh-versions__bar">
@@ -185,6 +154,7 @@ export default function ModuleHistoryDrawer({ isOpen, onClose, module, onRestore
         </div>
       ) : (
         <>
+          <EditorLineFull item={module} />
           <div className="mh-filters">
             <div className="mh-chips" role="group" aria-label="Show changes to">
               {KINDS.map((k) => (
@@ -252,6 +222,7 @@ export default function ModuleHistoryDrawer({ isOpen, onClose, module, onRestore
                   </ul>
                 </section>
               ))}
+              {cursor && <div className="mh-more"><Button variant="secondary" onClick={more} isLoading={isMore}>Load more</Button></div>}
             </div>
           )}
         </>

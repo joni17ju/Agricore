@@ -23,7 +23,6 @@ import ArchivedList from '../../components/history/ArchivedList.jsx';
 import ModuleHistoryDrawer from '../../components/history/ModuleHistoryDrawer.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { can, canManageCourseContent, isAdminUser } from '../../utils/contentPermission.js';
-import ModuleSharedInfo from '../../components/instructor/ModuleSharedInfo.jsx';
 import { ChangeNoteInput, conflictMessage } from '../../components/history/SaveHelpers.jsx';
 import SyllabusContentNotice, { useSyllabusContent } from '../../components/instructor/SyllabusContentNotice.jsx';
 import { api } from '../../services/apiClient.js';
@@ -100,7 +99,6 @@ export default function ModuleLessonsPage() {
         ) : null}
       />
 
-      <ModuleSharedInfo module={module} />
       {adminRole && <SyllabusContentNotice versions={syllabus.data} moduleId={moduleId} version={syllabus.version} />}
       {!canEdit && <ContentManagedNote />}
 
@@ -148,7 +146,7 @@ export default function ModuleLessonsPage() {
 
       {canChangeStructure && <ArchivedList kind="lesson" moduleId={module._id} onChanged={reload} />}
       </>}
-      {canEdit && <ModuleHistoryDrawer canDownloadHistory={canEdit} isOpen={moduleHistoryOpen} onClose={() => setModuleHistoryOpen(false)} module={module} onRestored={reload} />}
+      {canEdit && <ModuleHistoryDrawer isOpen={moduleHistoryOpen} onClose={() => setModuleHistoryOpen(false)} module={module} onRestored={reload} />}
 
       {canChangeStructure && <AddLessonModal
         isOpen={addOpen}

@@ -24,7 +24,7 @@ import { ToastProvider } from '../../../src/context/ToastContext.jsx';
 import InstructorModuleCard from '../../../src/components/instructor/InstructorModuleCard.jsx';
 import ModuleHistoryDrawer from '../../../src/components/history/ModuleHistoryDrawer.jsx';
 
-const module = { _id: 'm1', moduleNumber: 1, title: 'Insect pests of rice', gameType: 'decision-making', updatedAt: new Date().toISOString(), updatedByName: 'Ana Reyes' };
+const module = { _id: 'm1', moduleNumber: 1, title: 'Insect pests of rice', gameType: 'decision-making', createdAt: '2026-08-01T02:00:00Z', createdByName: 'System', updatedAt: new Date().toISOString(), updatedByName: 'Ana Reyes' };
 function App({ canEdit }) {
   const [open, setOpen] = useState(null);
   return (
@@ -96,7 +96,10 @@ async function open(width, canEdit = true) {
       if (u.pathname === '/api/modules/m1/activity') {
         const kind = u.searchParams.get('kind') ?? 'all';
         const list = items.filter((e) => kind === 'all' || (kind === 'lessons' && e.entityType === 'lesson') || (kind === 'settings' && e.entityType === 'gameSettings') || (kind === 'module' && e.entityType === 'module'));
-        body = { items: list, total: list.length, nextCursor: null, lessons: [{ _id: 'l1', title: 'Plant Disease Symptoms', lessonNumber: 1 }], people: [{ id: 'u1', name: 'Maria Concepcion Esperanza Dela Cruz Villanueva' }] };
+        // Two pages when nothing is filtered: the rest comes with "Load more".
+        const paged = kind === 'all' && window.__paged;
+        const shown = !paged ? list : u.searchParams.get('before') || u.searchParams.get('cursor') ? list.slice(2) : list.slice(0, 2);
+        body = { items: shown, total: list.length, nextCursor: paged && shown.length === 2 ? 'next' : null, lessons: [{ _id: 'l1', title: 'Plant Disease Symptoms', lessonNumber: 1 }], people: [{ id: 'u1', name: 'Maria Concepcion Esperanza Dela Cruz Villanueva' }] };
       }
       if (u.pathname === '/api/lessons/l1/versions') body = { versions: [{ versionNumber: 2, changeType: 'edited', editorName: 'Ana Reyes', role: 'instructor', editedAt: new Date().toISOString() }, { versionNumber: 1, changeType: 'baseline', isOriginal: true, editorName: 'System', role: 'system', editedAt: new Date().toISOString() }] };
       if (/^\/api\/lessons\/l1\/versions\/\d$/.test(u.pathname)) body = { versionNumber: 2, title: 'Plant Disease Symptoms', contentBody: '<p>Now</p>', mediaAssets: [] };
@@ -142,6 +145,10 @@ describe('a module History button and drawer', { skip: !CHROME && 'Chrome is not
           small: [...d.querySelectorAll('button, select')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43.5).length,
         };
       });
+      const text = await page.evaluate(() => document.querySelector('.modal--drawer').innerText);
+      assert.ok(!/CSV|Download/i.test(text), 'no download buttons');
+      assert.equal(await page.$('.modal--drawer .modal__footer'), null, 'no empty footer bar');
+      assert.match(text.replace(/\s+/g, ' '), /Created by System on .+ Last edited by Ana Reyes on/, 'who made it stays in the History panel');
       assert.equal(first.title, 'History of Insect pests of rice');
       assert.equal(first.list, 'UL');
       assert.equal(first.entries.length, 3);
@@ -182,6 +189,20 @@ describe('a module History button and drawer', { skip: !CHROME && 'Chrome is not
       await page.close();
     });
   }
+
+  test('Load more sits at the end of the list and brings the rest', async () => {
+    const { page, errors } = await open(360);
+    await page.evaluate(() => { window.__paged = true; });
+    await page.click('.module-card__history');
+    await page.waitForSelector('.mh-more .btn');
+    await settle();
+    assert.equal(await page.evaluate(() => document.querySelectorAll('.mh-entry').length), 2);
+    await page.evaluate(() => document.querySelector('.mh-more .btn').click());
+    await page.waitForFunction(() => document.querySelectorAll('.mh-entry').length === 3);
+    assert.equal(await page.$('.mh-more'), null);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
 
   test('the old Activity log route goes to Course Content and the menu item is gone', () => {
     const router = fs.readFileSync(path.join(FRONTEND, 'src/routes/AppRouter.jsx'), 'utf8');

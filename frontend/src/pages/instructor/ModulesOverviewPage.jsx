@@ -1,4 +1,4 @@
-import { lazy, Suspense, useId, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CourseContentTabBar, LessonsTab, RulesTab } from '../../components/instructor/CourseContentTabs.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
@@ -135,8 +135,14 @@ export default function ModulesOverviewPage() {
   const setSelectedId = (id) => setParams(syllabusSearch(id), { replace: true });
   const requestedTab = params.get('tab');
   // The old Missions tab (?tab=missions) is now the Mission tab of each module: the module list shows instead.
-  const tab = ['lessons', 'rules'].includes(requestedTab) ? requestedTab : 'modules';
+  // Points and rules is for the administrator. An instructor's old link goes to Modules.
+  const tabs = canEdit ? ['lessons', 'rules'] : ['lessons'];
+  const tab = tabs.includes(requestedTab) ? requestedTab : 'modules';
   const setTab = (next) => setParams(next === 'modules' ? {} : { tab: next }, { replace: true });
+  const isOldLink = Boolean(requestedTab) && requestedTab !== 'modules' && !tabs.includes(requestedTab);
+  useEffect(() => {
+    if (isOldLink) setParams((current) => { const next = new URLSearchParams(current); next.delete('tab'); return next; }, { replace: true });
+  }, [isOldLink, setParams]);
   const [historyOf, setHistoryOf] = useState(null);
 
   if (isLoading && !structure) return <LoadingState label="Loading Course Content…" />;
@@ -175,10 +181,10 @@ export default function ModulesOverviewPage() {
         title="Course Content"
         subtitle="Open a module to see its lessons and its mission. Browse the shared course or the curriculum mapped to a syllabus version."
       />
-      <CourseContentTabBar value={tab} onChange={setTab}
+      <CourseContentTabBar value={tab} onChange={setTab} showRules={canEdit}
         counts={{ modules: structure.length, lessons: structure.reduce((n, e) => n + e.lessons.length, 0) }} />
       {tab === 'lessons' && <LessonsTab structure={structure} />}
-      {tab === 'rules' && <RulesTab canEdit={canEdit} />}
+      {tab === 'rules' && <RulesTab />}
       {tab === 'modules' && <>
       <CourseSyllabusOverview structure={structure} canEdit={canEdit} catalog={catalog}
         version={version} curriculum={curriculum} onSelect={setSelectedId} onVersionChange={updateVersion} />
@@ -203,7 +209,7 @@ export default function ModulesOverviewPage() {
         {canManage && can(user, 'content.create') && !version && <AddModuleTile nextNumber={nextNumber} onCreated={reload} />}
       </div>
       {canManage && can(user, 'content.organize') && !version && <div style={{ marginTop: 'var(--space-6)' }}><ArchivedList kind="module" onChanged={reload} /></div>}
-      {canManage && historyOf && <ModuleHistoryDrawer canDownloadHistory={canManage} isOpen={Boolean(historyOf)} onClose={() => setHistoryOf(null)} module={historyOf} onRestored={reload} />}
+      {canManage && historyOf && <ModuleHistoryDrawer isOpen={Boolean(historyOf)} onClose={() => setHistoryOf(null)} module={historyOf} onRestored={reload} />}
       </>}
     </div>
   );

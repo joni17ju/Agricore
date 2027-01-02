@@ -48,8 +48,7 @@ Yes = allowed. 403 = refused by the server.
 
 ## Tabs inside Course Content
 
-Modules, Lessons, Missions and Points and rules. Missions lists every level with Edit (its
-content) and, for the administrator, Settings (the level settings per section, which were on
-the Game settings page). Points and rules explains the XP, bonus, cap and pass mark rules in
-plain words; instructors see it read only.
+Instructors have Modules and Lessons. The administrator also has Points and rules, which
+explains the XP, bonus, cap and pass mark rules in plain words. An instructor who opens an old
+link to it (`?tab=rules`) lands on Modules. Missions live in the Mission tab of each module.
 Students keep "Modules" and "Lessons" in their own menu.

@@ -343,7 +343,7 @@ describe('course content controls', { skip: !CHROME && 'Chrome not found' }, () 
     text = await textOf(overview.page);
     assert.ok(await overview.page.$('[aria-label="Add module"]'), 'Add Module tile');
     const tabs = await overview.page.$$eval('[aria-label="Course Content sections"] [role="tab"]', (els) => els.map((e) => e.textContent.replace(/\d+/g, '').trim()));
-    assert.deepEqual(tabs, ['Modules', 'Lessons', 'Points and rules'], 'the tabs: a mission is edited in its module');
+    assert.deepEqual(tabs, ['Modules', 'Lessons'], 'the tabs: a mission is edited in its module, the rules are for the administrator');
     assert.ok(!/Game rules/.test(text), 'Game rules tab is admin only');
     assert.equal(await buttonLike(overview.page, /^(View Syllabus|Edit Curriculum|Version History|Batch Assignments|New Version)$/), null);
     assert.deepEqual([...errors, ...overview.errors], []);

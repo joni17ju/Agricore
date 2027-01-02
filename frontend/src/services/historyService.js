@@ -39,14 +39,7 @@ const query = (filters = {}) => {
  */
 export const moduleActivity = (moduleId, filters) => api.get(`/modules/${moduleId}/activity${query(filters)}`);
 
-/** Downloads the filtered history of one module as a CSV file. */
-export const downloadModuleActivityCsv = (moduleId, filters, title = 'module') => downloadCsv(`/modules/${moduleId}/activity/export${query(filters)}`, `agricore-history-${slugOf(title)}`);
-
-/** For the administrator: every version of the module and its lessons as CSV. */
-export const downloadModuleVersionsCsv = (moduleId, title = 'module') => downloadCsv(`/modules/${moduleId}/versions/export`, `agricore-versions-${slugOf(title)}`);
-
-const slugOf = (title) => String(title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'module';
-
+/** Downloads a CSV file from the API (reports), with the sign-in token. */
 export async function downloadCsv(path, name) {
   const root = (import.meta.env.VITE_API_URL ?? 'http://localhost:5000/api').replace(/\/$/, '');
   const response = await fetch(`${root}${path}`, { headers: { Authorization: `Bearer ${getToken()}` } });

@@ -6,4 +6,3 @@
 .mt-xp.is-far svg { color: var(--warning-fg); }
 .mt-level { display: inline-block; margin-right: var(--space-1); color: var(--green-700); }
 .mt-sections { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--border); display: grid; gap: var(--space-3); }
-.module-tabs { margin-bottom: var(--space-4); }

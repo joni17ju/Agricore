@@ -7,7 +7,7 @@ import { PASSING_SCORE, XP_PER_LEVEL } from '../../constants/rules.js';
 import '../settings/gameSettings.css';
 import { portalBase } from '../../utils/portalBase.js';
 
-/** Tab names inside Course Content ("rules" is Points and rules). */
+/** Tab names inside Course Content ("rules" is Points and rules, for the administrator only). */
 export const COURSE_CONTENT_TABS = ['modules', 'lessons', 'rules'];
 
 export const TAB_HELP = Object.freeze({
@@ -21,7 +21,7 @@ export const TAB_HELP = Object.freeze({
 export const LESSON_STEP_XP = Object.freeze({ activity: 5, analysis: 10, abstraction: 5, application: 10, bonus: 10 });
 export const LESSON_XP_CAP = 40;
 
-export function CourseContentTabBar({ value, onChange, counts }) {
+export function CourseContentTabBar({ value, onChange, counts, showRules = false }) {
   return (
     <Tabs
       label="Course Content sections"
@@ -30,7 +30,7 @@ export function CourseContentTabBar({ value, onChange, counts }) {
       tabs={[
         { value: 'modules', label: 'Modules', icon: 'folder', count: counts.modules },
         { value: 'lessons', label: 'Lessons', icon: 'file', count: counts.lessons },
-        { value: 'rules', label: 'Points and rules', icon: 'settings' },
+        ...(showRules ? [{ value: 'rules', label: 'Points and rules', icon: 'settings' }] : []),
       ]}
     />
   );
@@ -61,22 +61,21 @@ export function LessonsTab({ structure }) {
 }
 
 /** The rules of the whole game, in plain words. The numbers are fixed in the code, so they are read only here. */
-export function RulesTab({ canEdit = false }) {
+export function RulesTab() {
   const steps = `Activity ${LESSON_STEP_XP.activity}, Analysis ${LESSON_STEP_XP.analysis}, Abstraction ${LESSON_STEP_XP.abstraction}, Application ${LESSON_STEP_XP.application}`;
   const rules = [
     { key: 'lessonXp', title: 'Lesson XP', value: steps, what: "Students earn XP once for each of the 4 A's steps of a lesson." },
     { key: 'bonus', title: 'Lesson bonus', value: `${LESSON_STEP_XP.bonus} XP`, what: 'Extra XP when all four steps of a lesson are finished. It is paid once.' },
     { key: 'cap', title: 'Most XP per lesson', value: `${LESSON_XP_CAP} XP`, what: 'A lesson never pays more than this, however many times it is opened.' },
-    { key: 'passMark', title: 'Pass mark', value: `${PASSING_SCORE}%`, what: canEdit ? 'The score a student needs to pass a mission level and open the next one. You can change it for one level and one section in the Mission tab of the module, Settings.' : 'The score a student needs to pass a mission level and open the next one.' },
+    { key: 'passMark', title: 'Pass mark', value: `${PASSING_SCORE}%`, what: 'The score a student needs to pass a mission level and open the next one. You can change it for one level and one section in the Mission tab of the module, Settings.' },
     { key: 'missionXp', title: 'Mission XP', value: 'Best run counts', what: 'A passed mission gives XP for its score. Playing again only adds the XP above the best earlier pass, so replaying cannot farm XP.' },
     { key: 'speed', title: 'Bug Lab speed bonus', value: '80% to 100% of the XP', what: 'A fast run earns the full XP and a slow one 80%. Being slow never fails a student: the pass mark uses accuracy only. The matching game also gives a small bonus for time left on its clock.' },
-    { key: 'tries', title: 'Tries and time', value: 'Set per level', what: canEdit ? 'Tries per photo and time per specimen are set for each level in the Mission tab of the module, Settings.' : 'Tries per photo and time per specimen are set for each level by the program head.' },
+    { key: 'tries', title: 'Tries and time', value: 'Set per level', what: 'Tries per photo and time per specimen are set for each level in the Mission tab of the module, Settings.' },
     { key: 'levels', title: 'Student level', value: `Every ${XP_PER_LEVEL} XP`, what: 'A student goes up one level for every 500 XP in total.' },
   ];
   return (
     <Card title="Points and rules" icon="settings" className="cc-rules">
       <p className="cc-tab__help">{TAB_HELP.rules}</p>
-      {!canEdit && <p className="text-muted text-sm">Read only. The program head sets these rules.</p>}
       <dl className="cc-rules__list">
         {rules.map((rule) => (
           <div className="cc-rule" key={rule.key} data-rule={rule.key}>
